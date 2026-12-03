@@ -461,16 +461,22 @@
                         <div class="term">
                             <div class="term-bar"><i></i><i></i><i></i></div>
                             <div class="term-body">
+                                <span class="ln">$ git clone http://kiln.internal:8000/git/1</span>
+                                <span class="ln">$ cd my-repo && git push</span>
+                                <span class="ln"><span class="dim">→ build #42 started</span></span>
                                 <span class="ln"
-                                    >$ git clone http://kiln.internal:8000/git/1 $ cd my-repo && git push</span
-                                ><span class="ln"><span class="dim">→ build #42 started</span></span
-                                ><span class="ln"
-                                    ><span class="dim"> fetch source</span> <span class="ok">✓ 1.2s</span></span
-                                ><span class="ln"
-                                    ><span class="dim"> make build</span> <span class="ok">✓ 8.4s</span></span
-                                ><span class="ln"
-                                    ><span class="dim"> make test</span> <span class="ok">✓ 11.9s</span></span
-                                ><span class="ln"
+                                    ><span class="dim">&nbsp;&nbsp;fetch source</span>
+                                    <span class="ok">✓ 1.2s</span></span
+                                >
+                                <span class="ln"
+                                    ><span class="dim">&nbsp;&nbsp;make build</span>
+                                    <span class="ok">✓ 8.4s</span></span
+                                >
+                                <span class="ln"
+                                    ><span class="dim">&nbsp;&nbsp;make test</span>
+                                    <span class="ok">✓ 11.9s</span></span
+                                >
+                                <span class="ln"
                                     ><span class="ok">build #42 passed</span> <span class="cursor"></span
                                 ></span>
                             </div>
@@ -537,11 +543,10 @@
                             <div class="term-bar"><i></i><i></i><i></i></div>
                             <div class="term-body">
                                 <span class="ln"
-                                    >$ export APP_KEY=$(docker compose run --rm migrate key:generate --show) $ docker
-                                    compose</span
-                                ><span class="ln"
-                                    >up -d --build <span class="ok">kiln is up at http://localhost:8000</span></span
+                                    >$ export APP_KEY=$(docker compose run --rm migrate key:generate --show)</span
                                 >
+                                <span class="ln">$ docker compose up -d --build</span>
+                                <span class="ln"><span class="ok">kiln is up at http://localhost:8000</span></span>
                             </div>
                         </div>
                     </section>
