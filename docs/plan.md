@@ -1,5 +1,16 @@
 # kiln plan
 
+## Focus
+
+The app centers on the journey of each change. Repositories, issues,
+builds, mirrors, and agents all exist to move a change through its journey,
+and the journey — not the repo view — is what the app organizes around.
+
+And kiln tracks everything: every push, build, step, agent run, issue,
+change request, comment, merge, mirror sync, and git operation lands on
+that change's kiln log as it happens. Nothing about a change happens off
+the record.
+
 Where kiln goes next, in order. Each requirement lists its work items and how
 we'll know it's done. Scope decision already made: no OAuth; accounts live in
 the app.
@@ -140,7 +151,10 @@ rejected, or sent back for another round.
   syncs, and the final state of the change.
 - Every event in a firing lands in its **kiln log** — an append-only record
   written as the change moves, so the firing stays auditable rather than
-  reconstructed after the fact.
+  reconstructed after the fact. The log is comprehensive: pushes, builds and
+  their steps, agent runs, issue activity, change request reviews, merges,
+  mirror syncs, even the git operations behind them. If kiln did it, the
+  journey records it.
 - Agents receive the firing's kiln log as their context, so an agent in
   build #57 knows what happened in builds #53 through #56: what was tried,
   what cracked, and what was already decided.
@@ -174,16 +188,46 @@ The app UI, docs, and API error messages should use the kiln terms, with
 the GitHub term in parentheses on first mention until the vocabulary is
 familiar.
 
+## R6. Automatic branching
+
+Creating a change request — or starting an agent that produces changes —
+should never begin with "first, push a branch". kiln branches for you.
+
+- The bare repository is the branch source of truth: kiln cuts every working
+  branch from the current default branch with `git worktree add`, so the
+  working copy shares the repository's object store instead of paying for a
+  second clone.
+- **Change requests without a pre-existing branch**: creating a change
+  request from the UI or from an issue creates a worktree on
+  `change/{number}` from the default branch. The author (or an agent) commits
+  into the worktree; pushes to kiln through the normal git endpoint land on
+  that branch; opening the kiln fires it.
+- **Agent runs get their own worktree** on `agent/{run-id}/{slug}`, cut from
+  the same base. An agent that edits files commits there; the run either
+  pushes onto an open change request's branch or opens a new change request
+  with the diff attached to the kiln log.
+- Worktrees live under the repository's storage directory and are cleaned up
+  when the change request merges, closes, or ages out — same lifecycle as the
+  build directories.
+- Merging keeps today's behavior: the change request's head joins the base
+  branch and the merge itself starts a build.
+
+Done when: a user opens the web UI on a fresh repository, clicks "new change
+request", and the branch exists — created from the default branch, ready to
+commit into, without touching a terminal.
+
 ## Order and sequencing
 
 1. R1 first: it removes the OAuth dependency and everything after it keys off
    real in-app users.
 2. R2 and R3 together: mirroring-by-default needs the extra forges to make
    sense as a default choice.
-3. R4 last of the core: it's the security hardening pass that R1's tokens
-   enable.
+3. R4 after that: it's the security hardening pass that R1's tokens enable.
 4. R5 after R4: agents ride on the pipeline and the credential storage R1
    and R4 establish.
+5. R6 alongside R5's later stages: automatic branching serves both the
+   change request flow and agent runs, so it lands once agents start
+   producing changes.
 
 Each requirement ships as its own slice behind a green test suite; CI runs
 the same checks locally (`cargo fmt`, `clippy -D warnings`, serial tests,
