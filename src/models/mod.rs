@@ -1,3 +1,5 @@
+mod agent_run;
+mod agent_session_line;
 mod build;
 mod build_step;
 mod issue;
@@ -8,6 +10,8 @@ mod pull_request;
 mod repository;
 mod user;
 
+pub use agent_run::{AgentRun, AgentRunFactory, AgentStatus};
+pub use agent_session_line::{AgentSessionLine, AgentSessionLineFactory};
 pub use build::{Build, BuildFactory, BuildPolicy, BuildStatus};
 pub use build_step::{BuildStep, BuildStepFactory, StepStatus};
 pub use issue::{Issue, IssueFactory, IssueState};

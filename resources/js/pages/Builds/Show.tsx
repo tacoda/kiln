@@ -1,5 +1,5 @@
 import { useEcho } from '@laravel/echo-react';
-import { Link } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
 type Step = {
@@ -74,6 +74,29 @@ export default function Show({ build }: { build: Build }) {
                         </pre>
                     </section>
                 ))}
+
+                <section className="mt-8 rounded-lg border border-zinc-800 p-5">
+                    <h2 className="mb-3 text-sm font-medium text-zinc-300">Dispatch an agent</h2>
+                    <Form action={`/builds/${build.id}/agent-runs`} method="post" className="space-y-2">
+                        {({ processing }) => (
+                            <>
+                                <textarea
+                                    name="prompt"
+                                    rows={2}
+                                    placeholder="What should the agent look at?"
+                                    className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-sm"
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="rounded-md bg-amber-500 px-4 py-1.5 text-xs font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-50"
+                                >
+                                    Dispatch
+                                </button>
+                            </>
+                        )}
+                    </Form>
+                </section>
             </div>
         </main>
     );

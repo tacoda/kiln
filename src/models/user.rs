@@ -1,4 +1,5 @@
 use laravel::auth::{Authenticatable, RememberToken};
+use laravel::crypt::Encrypted;
 use laravel::hash::PasswordHash;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
@@ -14,10 +15,15 @@ pub struct User {
     pub password: Option<PasswordHash>,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
-    /// The HMAC of the user's git access token; the token itself is never
+    /// The SHA-256 of the user's git access token; the token itself is never
     /// stored.
     #[serde(skip)]
     pub git_token_hash: Option<String>,
+    pub llm_provider: Option<String>,
+    pub llm_base_url: Option<String>,
+    #[serde(skip)]
+    pub llm_api_key: Option<Encrypted<String>>,
+    pub llm_model: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }

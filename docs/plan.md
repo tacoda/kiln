@@ -6,6 +6,13 @@ The app centers on the journey of each change. Repositories, issues,
 builds, mirrors, and agents all exist to move a change through its journey,
 and the journey — not the repo view — is what the app organizes around.
 
+kiln is for **people and agents working together**. A human can create a
+change request themselves; an agent can make one from a run. The value
+point is the collaboration of the whole team — humans and agents — on each
+product they keep a repository for: one shared journey log, the same
+reviews and findings visible to both, and roles that say who may do what
+regardless of who (or what) is asking.
+
 kiln is also an **agent dispatcher**: agents run on the same queue and
 pipeline machinery builds run on, dispatched per change, with their session
 logs recorded on the journey. Agents need the internet (they talk to LLM
@@ -138,14 +145,13 @@ mix ordinary build steps with agent steps: "review this diff",
 Agent steps need credentials for the model providers, and kiln should accept
 both ways users actually connect:
 
-- **API keys**: paste a provider key (OpenAI, Anthropic, a self-hosted
-  OpenAI-compatible endpoint) on a settings page; stored encrypted with
-  `Encrypted<String>`, never serialized into pages or logs.
-- **OAuth**: where a provider offers it (Anthropic, Google, and the
-  OpenAI-compatible flows), sign in through OAuth so users don't hand raw
-  keys to kiln. The social-login machinery gives the redirect/state/token
-  handling; a custom provider driver per LLM provider fits the same
-  `Driver` shape.
+- **API keys**: paste a provider key (Anthropic, an OpenAI-compatible
+  endpoint) on the settings page; stored encrypted with `Encrypted<String>`,
+  never serialized into pages or logs.
+- **OAuth**: where a provider offers it, sign in through OAuth so users
+  don't hand raw keys to kiln. The social-login machinery gives the
+  redirect/state/token handling; a custom provider driver per LLM provider
+  fits the same `Driver` shape.
 - Credentials can come from the environment too (`ANTHROPIC_API_KEY` and
   friends) for self-hosters who configure at deploy time.
 - Per-scope selection: an agent step names its provider; the runner resolves
@@ -261,6 +267,36 @@ Done when: an external IDE agent can open a change request on kiln, dispatch
 a kiln agent to work on it, and read the resulting journey — end to end over
 MCP, with every step attributed and logged.
 
+## R8. The interface pass
+
+The app's UI is functional and ugly; it should read like the site: the
+same dark shell, the same ember identity, and a structure that makes the
+journey of each change the obvious main object.
+
+- **App shell**: a fixed sidebar like the site's — kiln mark, journey feed,
+  repositories, settings — with the user and sign-out at the bottom. No
+  more full-page-reload navigation feel; Inertia partials and persistent
+  layout.
+- **Dashboard**: a journey feed first — the most recent events across the
+  user's repositories (firing started, step passed, agent dispatched) —
+  with repositories below it.
+- **Repository page**: tabs for builds, issues, change requests, and
+  mirror; a copyable clone box; status badges with one color language
+  (amber running, green passed, red failed, gray pending).
+- **Build page**: terminal-styled step panes (mono, ember accents), step
+  durations, a live-updating view while the firing runs, and the journey
+  entries underneath.
+- **Agent run pages**: session log rendered as a transcript (prompts, tool
+  calls, outputs), styled like the build terminal.
+- **Empty states**: each one carries the kiln art and a one-line pointer to
+  the next action.
+- **Typography rhythm**: mono for anything a machine produced, sans for
+  anything a human reads; consistent spacing scale across pages.
+
+Done when: a stranger lands on the dashboard and can follow the journey of
+a change without instruction, and the app is recognizably the same product
+as the site.
+
 ## Order and sequencing
 
 1. R1 first: it removes the OAuth dependency and everything after it keys off
@@ -275,6 +311,9 @@ MCP, with every step attributed and logged.
    producing changes.
 6. R7 after R6: the MCP server exposes the tool set R5 built, and R6's
    auto-branching is what makes "create a change request" a one-call tool.
+7. R8 last: the interface pass lands once the journey has all its sources
+   (builds, agents, MCP), so the UI is designed around everything it must
+   show.
 
 Each requirement ships as its own slice behind a green test suite; CI runs
 the same checks locally (`cargo fmt`, `clippy -D warnings`, serial tests,

@@ -1,0 +1,77 @@
+use laravel::config::Section;
+use laravel::http::client;
+use serde_json::{Value, json};
+
+use crate::config::llm::Llm;
+use crate::models::User;
+
+/// The credential set an agent dispatch resolves to.
+pub struct Credentials {
+    pub api_key: String,
+    pub model: String,
+}
+
+/// Resolves the credential in order: the dispatching user's connection, then
+/// the environment. Returns `None` when nothing is connected.
+pub fn resolve(user: &User, llm: Section<Llm>) -> Option<Credentials> {
+    if let Some(key) = &user.llm_api_key {
+        return Some(Credentials {
+            api_key: key.to_string(),
+            model: user.llm_model.clone().unwrap_or_else(|| llm.anthropic_model.clone()),
+        });
+    }
+
+    llm.anthropic_key.clone().map(|api_key| Credentials {
+        api_key,
+        model: llm.anthropic_model.clone(),
+    })
+}
+
+/// Sends one Anthropic messages request and returns the response's content
+/// blocks plus its stop reason.
+pub async fn messages(
+    credentials: &Credentials,
+    system: &str,
+    messages: &[Value],
+    tools: &Value,
+) -> laravel::Result<(Vec<Value>, String)> {
+    let response = client::post("https://api.anthropic.com/v1/messages")
+        .header("x-api-key", &credentials.api_key)
+        .header("anthropic-version", "2023-06-01")
+        .json(json!({
+            "model": credentials.model,
+            "max_tokens": 4096,
+            "system": system,
+            "messages": messages,
+            "tools": tools,
+        }))
+        .ensure_successful()
+        .await?;
+
+    let body: Value = response.json()?;
+
+    let blocks = body["content"].as_array().cloned().unwrap_or_default();
+
+    let stop = body["stop_reason"].as_str().unwrap_or("error").to_owned();
+
+    Ok((blocks, stop))
+}
+
+/// Pulls the JSON out of a `tool_use` block's input.
+pub fn tool_input(block: &Value) -> Value {
+    block["input"].clone()
+}
+
+/// The text of a `text` block, if this block is one.
+pub fn block_text(block: &Value) -> Option<String> {
+    block["text"].as_str().map(str::to_owned)
+}
+
+/// The tool call of a `tool_use` block, if this block is one: its id, name,
+/// and input.
+pub fn block_tool_use(block: &Value) -> Option<(String, String, Value)> {
+    let id = block["id"].as_str()?.to_owned();
+    let name = block["name"].as_str()?.to_owned();
+
+    Some((id, name, tool_input(block)))
+}

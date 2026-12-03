@@ -1,7 +1,5 @@
-use laravel::event::Event;
+mod agent_session_appended;
+mod build_updated;
 
-#[derive(Event)]
-#[event(broadcast(private = "builds.{build_id}"))]
-pub struct BuildUpdated {
-    pub build_id: u64,
-}
+pub use agent_session_appended::AgentSessionAppended;
+pub use build_updated::BuildUpdated;

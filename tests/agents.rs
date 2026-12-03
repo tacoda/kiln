@@ -1,0 +1,156 @@
+use laravel::model::{create, update};
+use laravel::testing::prelude::*;
+
+use app::models::{AgentRun, AgentSessionLine, AgentStatus, Build, Issue, Repository, User};
+use app::support;
+use app::workflows::AgentSession;
+
+fn anthropic_response(blocks: serde_json::Value) -> serde_json::Value {
+    let wants_tool = blocks["content"]
+        .as_array()
+        .is_some_and(|content| content.iter().any(|block| block["type"] == "tool_use"));
+
+    serde_json::json!({
+        "id": "msg_1",
+        "type": "message",
+        "role": "assistant",
+        "stop_reason": if wants_tool { "tool_use" } else { "end_turn" },
+        "content": blocks["content"],
+    })
+}
+
+fn tool_use(id: &str, name: &str, input: serde_json::Value) -> serde_json::Value {
+    serde_json::json!({ "type": "tool_use", "id": id, "name": name, "input": input })
+}
+
+#[laravel::test]
+async fn dispatching_requires_a_connected_provider(app: Application) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let repository = create!(Repository {
+        user: &user,
+        name: "kiln-demo",
+        commands: (laravel::db::Json(Vec::new())),
+    })
+    .await?;
+
+    let build = create!(Build {
+        repository: &repository,
+        branch: "main".to_owned(),
+        sha: "abc123def456".to_owned(),
+        status: app::models::BuildStatus::Succeeded,
+    })
+    .await?;
+
+    app.post(format!("/builds/{}/agent-runs", build.id))
+        .acting_as(&user)
+        .json(serde_json::json!({ "prompt": "look around" }))
+        .await
+        .assert_status(409);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_agent_reads_the_source_and_files_an_issue(app: Application) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Ada",
+        email: "ada@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let repository = create!(Repository {
+        user: &user,
+        name: "kiln-demo",
+        commands: (laravel::db::Json(Vec::new())),
+    })
+    .await?;
+
+    support::create_repository(repository.id).await?;
+
+    let build = create!(Build {
+        repository: &repository,
+        branch: "main".to_owned(),
+        sha: "abc123def456".to_owned(),
+        status: app::models::BuildStatus::Succeeded,
+    })
+    .await?;
+
+    let mut user = user;
+    update!(user {
+        llm_api_key: "sk-test-key"
+    })
+    .await?;
+
+    // Seed the fetched source the agent will read.
+    tokio::fs::create_dir_all(support::build_dir(build.id)).await?;
+    tokio::fs::write(support::build_dir(build.id) + "/README.md", "# kiln\n").await?;
+
+    let agent_run = create!(AgentRun {
+        user: &user,
+        repository: &repository,
+        build: &build,
+        provider: "anthropic".to_owned(),
+        model: "claude-sonnet-4-5".to_owned(),
+        prompt: "Look at the README and file an issue about it.".to_owned(),
+        status: AgentStatus::Running,
+    })
+    .await?;
+
+    let http = laravel::http::client::fake().with(
+        "api.anthropic.com/*",
+        laravel::http::client::sequence()
+            .push(anthropic_response(serde_json::json!({ "content": [tool_use(
+                    "tool_1",
+                    "read_file",
+                    serde_json::json!({ "path": "README.md" }),
+                )] })))
+            .push(anthropic_response(serde_json::json!({ "content": [
+                    tool_use("tool_2", "file_issue", serde_json::json!({
+                        "title": "README is thin",
+                        "body": "The README only has a title.",
+                    })),
+                ] })))
+            .push(anthropic_response(serde_json::json!({ "content": [
+                    { "type": "text", "text": "Filed the issue." },
+                ] }))),
+    );
+
+    let run = app
+        .workflow(AgentSession {
+            agent_run_id: agent_run.id,
+        })
+        .await;
+
+    run.assert_completed();
+
+    let agent_run = AgentRun::find_or_fail(agent_run.id).await?;
+
+    assert_eq!(agent_run.status, AgentStatus::Succeeded);
+    assert_eq!(agent_run.result.as_deref(), Some("Filed the issue."));
+
+    let issue = Issue::first_where(Issue::repository_id.eq(repository.id))
+        .await?
+        .unwrap();
+
+    assert_eq!(issue.title, "README is thin");
+    assert!(issue.body.as_deref().unwrap().contains("Filed by an agent"));
+
+    // Two assistant exchanges plus two tool-result messages, in order.
+    assert_eq!(
+        AgentSessionLine::query()
+            .filter(AgentSessionLine::agent_run_id.eq(agent_run.id))
+            .count()
+            .await?,
+        5
+    );
+
+    let _ = http;
+    Ok(())
+}
