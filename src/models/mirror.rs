@@ -29,6 +29,20 @@ pub struct Mirror {
     pub repository: BelongsTo<Repository>,
 }
 
+impl Mirror {
+    /// The URL `git push` authenticates against, per forge.
+    pub fn push_url(&self) -> String {
+        match self.forge {
+            Forge::Github => {
+                format!("https://x-access-token:{}@{}.git", *self.token, self.remote)
+            }
+            Forge::Gitlab => {
+                format!("https://oauth2:{}@{}.git", *self.token, self.remote)
+            }
+        }
+    }
+}
+
 #[factory(Mirror)]
 pub struct MirrorFactory;
 
@@ -37,7 +51,7 @@ impl MirrorFactory {
         create!(Mirror {
             repository_id: 1,
             forge: Forge::Github,
-            remote: format!("github.com/{forge}", forge = fake.word()),
+            remote: format!("{}/{}", fake.word(), fake.word()),
             token: "mirror-token".to_owned(),
             enabled: true,
         })

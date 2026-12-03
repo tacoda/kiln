@@ -1,10 +1,11 @@
+use laravel::db;
 use laravel::db::Json;
 use laravel::inertia::{self, Page, props};
 use laravel::model::create;
 use laravel::prelude::*;
 
 use crate::http::handlers::git;
-use crate::models::{Build, Issue, PullRequest, Repository, RepositoryPolicy, User};
+use crate::models::{Build, Forge, Issue, Mirror, PullRequest, Repository, RepositoryPolicy, User};
 use crate::support;
 
 #[laravel::input]
@@ -15,6 +16,12 @@ pub struct NewRepository {
     description: Option<String>,
     #[validate(required)]
     commands: String,
+    /// Mirror settings; leave the forge empty for a repo that stays local.
+    #[validate(one_of("github", "gitlab"))]
+    mirror_forge: Option<String>,
+    #[validate(regex(r"\A[\w.-]+/[\w.-]+\z"))]
+    mirror_remote: Option<String>,
+    mirror_token: Option<String>,
 }
 
 #[laravel::auth::page(home)]
@@ -37,11 +44,34 @@ pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>
         .map(str::to_owned)
         .collect();
 
-    let repository = create!(Repository {
-        user: &*user,
-        name: &input.name,
-        description: &input.description,
-        commands: (Json(commands)),
+    let forge = input.mirror_forge.as_deref().map(|forge| match forge {
+        "gitlab" => Forge::Gitlab,
+        _ => Forge::Github,
+    });
+
+    // A repository and its mirror row commit together, so a repo never
+    // exists without the mirror its owner asked for.
+    let repository = db::transaction(async |_| {
+        let repository = create!(Repository {
+            user: &*user,
+            name: &input.name,
+            description: &input.description,
+            commands: (Json(commands)),
+        })
+        .await?;
+
+        if let Some(forge) = forge {
+            create!(Mirror {
+                repository: &repository,
+                forge,
+                remote: input.mirror_remote.as_deref().unwrap_or_default(),
+                token: input.mirror_token.as_deref().unwrap_or_default(),
+                enabled: true,
+            })
+            .await?;
+        }
+
+        Ok(repository)
     })
     .await?;
 

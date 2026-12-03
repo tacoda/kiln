@@ -4,9 +4,9 @@ use laravel::queue::Queueable;
 use laravel::queue::job;
 
 use crate::features;
-use crate::models::{Build, BuildStatus};
+use crate::models::{Build, BuildStatus, Mirror};
 use crate::support;
-use crate::workflows::BuildPipeline;
+use crate::workflows::{BuildPipeline, SyncMirror};
 
 /// Starts a build for the repository's default branch after a push lands.
 #[derive(Queueable)]
@@ -32,6 +32,15 @@ impl AfterPush {
         .await?;
 
         start_pipeline(&build).await?;
+
+        // Every push is also a chance to catch the mirror up.
+        if let Some(mirror) = Mirror::query()
+            .filter(Mirror::repository_id.eq(self.repository_id) & Mirror::enabled.eq(true))
+            .first()
+            .await?
+        {
+            SyncMirror { mirror_id: mirror.id }.start().await?;
+        }
 
         Ok(())
     }

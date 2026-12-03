@@ -2,7 +2,7 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    auth, builds, issue_comments, issues, mirrors, pull_request_merges, pull_requests, repositories,
+    auth, builds, issue_comments, issues, mirror_syncs, mirrors, pull_request_merges, pull_requests, repositories,
 };
 
 pub fn routes(route: &mut Router) {
@@ -24,6 +24,7 @@ pub fn routes(route: &mut Router) {
 
         route.post("/repositories/{repository}/mirrors", mirrors::store);
         route.delete("/repositories/{repository}/mirrors", mirrors::destroy);
+        route.post("/repositories/{repository}/mirror-syncs", mirror_syncs::store);
 
         route.get("/builds/{build}", builds::show);
 

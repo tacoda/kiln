@@ -36,6 +36,19 @@ export default function Show({ repository, builds, issues, pull_requests, can_wr
                     <code className="rounded bg-zinc-900 px-2 py-1 font-mono text-sm text-amber-200">
                         git clone {clone_url}
                     </code>
+                    {can_write && (
+                        <Form action={`/repositories/${repository.id}/mirror-syncs`} method="post" className="mt-3">
+                            {({ processing }) => (
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="rounded-md border border-zinc-700 px-3 py-1.5 font-mono text-xs text-zinc-300 hover:border-zinc-500"
+                                >
+                                    Sync mirror now
+                                </button>
+                            )}
+                        </Form>
+                    )}
                 </Section>
 
                 <Section title="Builds">

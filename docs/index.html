@@ -43,6 +43,37 @@
             }
             html {
                 background: var(--bg);
+                /* Firefox fallback for the ember scrollbar. */
+                scrollbar-color: #f97316 var(--bg);
+            }
+            ::-webkit-scrollbar {
+                width: 10px;
+            }
+            ::-webkit-scrollbar-track {
+                background: var(--bg);
+                border-left: 1px solid var(--border);
+            }
+            /* The thumb is a slow ember: bright at its base, darkening to
+               smoke at the tip. */
+            ::-webkit-scrollbar-thumb {
+                background: linear-gradient(180deg, #451a03, #9a3412 55%, #f97316 100%);
+                border-radius: 8px;
+                box-shadow: 0 0 6px rgba(249, 115, 22, 0.25);
+            }
+            /* Heat rising from the kiln: a faint glow along the right edge,
+               strongest at the bottom corner. */
+            body::after {
+                content: '';
+                position: fixed;
+                inset: 0 0 0 auto;
+                width: 200px;
+                pointer-events: none;
+                background: radial-gradient(
+                    130% 90% at 100% 100%,
+                    rgba(249, 115, 22, 0.13),
+                    rgba(251, 191, 36, 0.05) 45%,
+                    transparent 68%
+                );
             }
             body {
                 font:

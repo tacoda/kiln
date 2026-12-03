@@ -4,7 +4,7 @@ use laravel::queue::Queueable;
 use laravel::time::ToSpan;
 use laravel::workflow::{Run, workflow};
 
-use crate::models::{Forge, Mirror};
+use crate::models::Mirror;
 
 /// Pushes a repository to its second forge (GitHub or GitLab). The step
 /// retries with growing backoff, so an outage on the other forge is caught up
@@ -32,14 +32,9 @@ impl SyncMirror {
     async fn push(&self) -> laravel::Result<()> {
         let mirror = Mirror::find_or_fail(self.mirror_id).await?;
 
-        let url = match mirror.forge {
-            Forge::Github => format!("https://x-access-token:{}@{}.git", *mirror.token, mirror.remote),
-            Forge::Gitlab => format!("https://oauth2:{}@{}.git", *mirror.token, mirror.remote),
-        };
-
         // The token can appear in this machine's process list; swap in a
         // credential helper before sharing a server with untrusted users.
-        Process::new(["git", "push", "--mirror", &url])
+        Process::new(["git", "push", "--mirror", &mirror.push_url()])
             .timeout(30.minutes())
             .run()
             .await?
