@@ -31,7 +31,7 @@ pub async fn merge_pull_request(pr: &PullRequest) -> laravel::Result<String> {
 
     // The forge itself commits the merge, so the identity never depends on
     // the runner's git config.
-    let mut merge = vec![
+    let merge = vec![
         "git",
         "-C",
         &dir,
