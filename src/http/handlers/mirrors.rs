@@ -6,7 +6,7 @@ use crate::models::{Forge, Mirror, Repository, RepositoryPolicy, User};
 #[laravel::input]
 #[validate(authenticated)]
 pub struct NewMirror {
-    #[validate(required, one_of("github", "gitlab"))]
+    #[validate(required, one_of("github", "gitlab", "bitbucket", "gitea"))]
     forge: String,
     #[validate(required, regex(r"\A[\w.-]+/[\w.-]+\z"))]
     remote: String,
@@ -23,6 +23,8 @@ pub async fn store(
 
     let forge = match input.forge.as_str() {
         "gitlab" => Forge::Gitlab,
+        "bitbucket" => Forge::Bitbucket,
+        "gitea" => Forge::Gitea,
         _ => Forge::Github,
     };
 

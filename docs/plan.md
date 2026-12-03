@@ -85,13 +85,87 @@ honest gap: git endpoints currently run without authentication.
 
 Done when: a fresh clone-push cycle prompts for a token and enforces roles.
 
+# docs/plan.md — append R5 after R4 section
+
+## R5. Agents in the pipeline (agent-friendly kiln)
+
+kiln should run agents the way it runs commands, so a workflow pipeline can
+mix ordinary build steps with agent steps: "review this diff",
+"triage this failure", "summarize the release notes", "open a fix-up PR".
+
+- An **agent step** is a workflow step whose work is an LLM agent with a tool
+  set. The agent runs inside the step, so it gets durability, retries, and
+  live-streamed output for free — the same mechanics a build command gets.
+- The tool set is kiln's own actions, exposed internally: read files from the
+  fetched source, run a command in the build directory, create or comment on
+  issues, open pull requests, post build status, dispatch a mirror sync.
+- Agents are configured per step: which model, which tools, which prompt
+  template. Prompts live in `resources/views` or a prompts module so they
+  version with the app.
+- Agent output is structured (JSON validated into a typed result), so the
+  workflow can branch on it — a failing review agent can close the merge
+  attempt, a triage agent can file an issue and continue the build.
+- Every agent call records its prompt, tool calls, and token cost on the
+  build step, so runs stay auditable and reproducible.
+
+### Connecting to LLM providers
+
+Agent steps need credentials for the model providers, and kiln should accept
+both ways users actually connect:
+
+- **API keys**: paste a provider key (OpenAI, Anthropic, a self-hosted
+  OpenAI-compatible endpoint) on a settings page; stored encrypted with
+  `Encrypted<String>`, never serialized into pages or logs.
+- **OAuth**: where a provider offers it (Anthropic, Google, and the
+  OpenAI-compatible flows), sign in through OAuth so users don't hand raw
+  keys to kiln. The social-login machinery gives the redirect/state/token
+  handling; a custom provider driver per LLM provider fits the same
+  `Driver` shape.
+- Credentials can come from the environment too (`ANTHROPIC_API_KEY` and
+  friends) for self-hosters who configure at deploy time.
+- Per-scope selection: an agent step names its provider; the runner resolves
+  the credential in order — step config, user connection, environment.
+
+### Tracking context like Entire.io's trails
+
+Entire calls the whole journey of a change a trail. Kiln gets the same
+capability under its own name, because the journey of a change through
+kiln **is** a firing: the change goes in raw, the kiln heats it through
+builds and agent steps, and something transformed comes out — merged,
+rejected, or sent back for another round.
+
+- A **firing** starts when a commit lands and accumulates everything that
+  happened since: the builds and their step results, the agent runs with
+  their prompts and findings, the issue and PR discussion, the mirror
+  syncs, and the final state of the change.
+- Every event in a firing lands in its **kiln log** — an append-only record
+  written as the change moves, so the firing stays auditable rather than
+  reconstructed after the fact.
+- Agents receive the firing's kiln log as their context, so an agent in
+  build #57 knows what happened in builds #53 through #56: what was tried,
+  what cracked, and what was already decided.
+- The kiln log renders on the build page as a timeline, so people follow
+  the same firing agents did.
+
+**MCP stays an open question.** kiln exposing an MCP server (so external
+IDE agents can drive kiln) and kiln *consuming* MCP servers (so agent steps
+can use external tools) are both plausible, but neither is needed for the
+core loop. Decide after R5's internal tools prove out.
+
+Done when: a build can include an agent step that reads the pushed diff,
+comments on findings in the build page, and opens an issue — all inside one
+workflow run.
+
 ## Order and sequencing
 
 1. R1 first: it removes the OAuth dependency and everything after it keys off
    real in-app users.
 2. R2 and R3 together: mirroring-by-default needs the extra forges to make
    sense as a default choice.
-3. R4 last: it's the security hardening pass that R1's tokens enable.
+3. R4 last of the core: it's the security hardening pass that R1's tokens
+   enable.
+4. R5 after R4: agents ride on the pipeline and the credential storage R1
+   and R4 establish.
 
 Each requirement ships as its own slice behind a green test suite; CI runs
 the same checks locally (`cargo fmt`, `clippy -D warnings`, serial tests,

@@ -17,7 +17,7 @@ pub struct NewRepository {
     #[validate(required)]
     commands: String,
     /// Mirror settings; leave the forge empty for a repo that stays local.
-    #[validate(one_of("github", "gitlab"))]
+    #[validate(one_of("github", "gitlab", "bitbucket", "gitea"))]
     mirror_forge: Option<String>,
     #[validate(regex(r"\A[\w.-]+/[\w.-]+\z"))]
     mirror_remote: Option<String>,
@@ -46,6 +46,8 @@ pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>
 
     let forge = input.mirror_forge.as_deref().map(|forge| match forge {
         "gitlab" => Forge::Gitlab,
+        "bitbucket" => Forge::Bitbucket,
+        "gitea" => Forge::Gitea,
         _ => Forge::Github,
     });
 

@@ -62,6 +62,8 @@ export default function Dashboard({ repositories }: { repositories: Repository[]
                                         <option value="">no mirror</option>
                                         <option value="github">GitHub</option>
                                         <option value="gitlab">GitLab</option>
+                                        <option value="bitbucket">Bitbucket</option>
+                                        <option value="gitea">Gitea</option>
                                     </select>
                                     <input
                                         name="mirror_remote"
