@@ -199,6 +199,55 @@
                 max-width: 640px;
             }
 
+            /* The kiln in the hero, lit. The heat halo breathes and the flame
+               flickers; both go still for reduced motion. */
+            .kiln-art {
+                margin-top: 8px;
+                width: 150px;
+            }
+            .kiln-art svg {
+                width: 100%;
+                height: auto;
+                overflow: visible;
+            }
+            .art-heat {
+                transform-origin: 60px 96px;
+                animation: heat-breathe 4.2s ease-in-out infinite;
+            }
+            .art-flame {
+                transform-origin: 60px 97px;
+                animation: flame-flicker 2.6s ease-in-out infinite;
+            }
+            @keyframes heat-breathe {
+                0%,
+                100% {
+                    opacity: 0.85;
+                    transform: scaleY(1);
+                }
+                50% {
+                    opacity: 1;
+                    transform: scaleY(1.08);
+                }
+            }
+            @keyframes flame-flicker {
+                0%,
+                100% {
+                    transform: scale(1) skewX(0deg);
+                }
+                30% {
+                    transform: scale(1.04, 0.97) skewX(1.5deg);
+                }
+                60% {
+                    transform: scale(0.97, 1.05) skewX(-2deg);
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .art-heat,
+                .art-flame {
+                    animation: none;
+                }
+            }
+
             section {
                 margin-top: 56px;
             }
@@ -417,10 +466,11 @@
                     <p>free · self-hosted · MIT</p>
                 </div>
                 <div class="nav-group">
-                    <p class="nav-label">The forge</p>
+                    <p class="nav-label">The kiln</p>
                     <a class="nav-link" href="#why">Why kiln</a>
-                    <a class="nav-link" href="#push">One push, end to end</a>
-                    <a class="nav-link" href="#builds">Builds</a>
+                    <a class="nav-link" href="#push">One push, one firing</a>
+                    <a class="nav-link" href="#firings">Firings</a>
+                    <a class="nav-link" href="#cracks">Cracks &amp; joins</a>
                     <a class="nav-link" href="#mirrors">Mirrors</a>
                 </div>
                 <div class="nav-group">
@@ -440,12 +490,66 @@
                     <h2 class="hero">A git forge<br /><span class="grad">that also fires your builds.</span></h2>
                     <p class="lede">
                         kiln is a free, self-hosted, open-source git forge: repositories, issues, and pull requests,
-                        with builds wired in. It runs on your laptop, in Docker, on a VM, or on a VPS, and it mirrors
-                        your repositories to GitHub, GitLab, Bitbucket, or Gitea.
+                        with builds wired in. Every push is a firing — code goes in raw, and something transformed comes
+                        out. It runs on your laptop, in Docker, on a VM, or on a VPS, and it mirrors your repositories
+                        to GitHub, GitLab, Bitbucket, or Gitea.
                     </p>
 
+                    <div class="kiln-art" aria-hidden="true">
+                        <svg viewBox="0 0 120 110" fill="none">
+                            <defs>
+                                <linearGradient
+                                    id="art-ember"
+                                    x1="60"
+                                    y1="72"
+                                    x2="60"
+                                    y2="102"
+                                    gradientUnits="userSpaceOnUse"
+                                >
+                                    <stop offset="0" stop-color="#fbbf24" />
+                                    <stop offset="1" stop-color="#f97316" />
+                                </linearGradient>
+                                <radialGradient id="art-heat" cx="0.5" cy="0.9" r="0.9">
+                                    <stop offset="0" stop-color="#f97316" stop-opacity="0.9" />
+                                    <stop offset="1" stop-color="#f97316" stop-opacity="0" />
+                                </radialGradient>
+                            </defs>
+                            <ellipse class="art-heat" cx="60" cy="96" rx="34" ry="18" fill="url(#art-heat)" />
+                            <path
+                                d="M20 103V60c0-22.1 17.9-40 40-40s40 17.9 40 40v43"
+                                stroke="var(--border-bright)"
+                                stroke-width="3"
+                                stroke-linecap="round"
+                            />
+                            <path
+                                d="M12 103h96"
+                                stroke="var(--border-bright)"
+                                stroke-width="3"
+                                stroke-linecap="round"
+                            />
+                            <path
+                                d="M46 103V87a14 14 0 0 1 28 0v16"
+                                stroke="var(--border-bright)"
+                                stroke-width="3"
+                                stroke-linecap="round"
+                            />
+                            <path d="M46 103v-16a14 14 0 0 1 28 0v16z" fill="#160d06" />
+                            <g class="art-flame">
+                                <path
+                                    d="M60 97c-5 0-9-4-9-9 0-5.5 5.5-9.5 9-15 3.5 5.5 9 9.5 9 15 0 5-4 9-9 9z"
+                                    fill="url(#art-ember)"
+                                />
+                                <path
+                                    d="M60 94c-2.4 0-4.3-2-4.3-4.4 0-2.7 2.7-4.6 4.3-7.3 1.6 2.7 4.3 4.6 4.3 7.3 0 2.4-1.9 4.4-4.3 4.4z"
+                                    fill="#fde68a"
+                                    opacity="0.85"
+                                />
+                            </g>
+                        </svg>
+                    </div>
+
                     <section id="why">
-                        <p class="section-label">the forge</p>
+                        <p class="section-label">the kiln</p>
                         <h3>Your code, your machines</h3>
                         <p>
                             Repositories live on hardware you control, with issues and pull requests beside them. When
@@ -455,8 +559,8 @@
                     </section>
 
                     <section id="push">
-                        <p class="section-label">one push, end to end</p>
-                        <h3>Clone, push, watch it build</h3>
+                        <p class="section-label">one push, one firing</p>
+                        <h3>Clone, push, watch it fire</h3>
                         <p>
                             Repositories speak git's smart HTTP protocol. Every push starts a build and streams the
                             output to your browser.
@@ -466,7 +570,7 @@
                             <div class="term-body">
                                 <span class="ln">$ git clone http://kiln.internal:8000/git/1</span>
                                 <span class="ln">$ cd my-repo && git push</span>
-                                <span class="ln"><span class="dim">→ build #42 started</span></span>
+                                <span class="ln"><span class="dim">→ firing #42 loaded</span></span>
                                 <span class="ln"
                                     ><span class="dim">&nbsp;&nbsp;fetch source</span>
                                     <span class="ok">✓ 1.2s</span></span
@@ -480,58 +584,70 @@
                                     <span class="ok">✓ 11.9s</span></span
                                 >
                                 <span class="ln"
-                                    ><span class="ok">build #42 passed</span> <span class="cursor"></span
+                                    ><span class="ok">firing #42 passed</span> <span class="cursor"></span
                                 ></span>
                             </div>
                         </div>
                     </section>
 
-                    <section id="builds">
-                        <p class="section-label">builds</p>
-                        <h3>A durable pipeline per push</h3>
+                    <section id="firings">
+                        <p class="section-label">firings</p>
+                        <h3>A durable firing per push</h3>
                         <p>
-                            Each build runs as a durable workflow on the queue. Steps retry with backoff when a runner
-                            hiccups, commands run in parallel, and every log line streams live over WebSockets. A failed
-                            build emails the owner, and a crashed worker resumes where it left off.
+                            Each push starts a firing: a durable workflow that heats your code through its stages. Steps
+                            retry with backoff when a runner hiccups, commands fire in parallel, and every log line
+                            streams live over WebSockets. A cracked firing emails the owner, and a crashed worker
+                            resumes where it left off.
                         </p>
                         <div class="pipeline">
                             <div class="phase" style="--phase-color: var(--accent)">
                                 <div class="phase-num">1</div>
                                 <div>
-                                    <p class="phase-name">fetch source</p>
-                                    <p class="phase-desc">clone the repository at the pushed commit</p>
+                                    <p class="phase-name">load</p>
+                                    <p class="phase-desc">fetch the pushed branch into the kiln</p>
                                 </div>
                             </div>
                             <div class="phase" style="--phase-color: var(--accent2)">
                                 <div class="phase-num">2</div>
                                 <div>
-                                    <p class="phase-name">run commands</p>
-                                    <p class="phase-desc">your build steps, in parallel, streamed live</p>
+                                    <p class="phase-name">fire</p>
+                                    <p class="phase-desc">your commands, in parallel, streamed live</p>
                                 </div>
                             </div>
                             <div class="phase" style="--phase-color: var(--accent3)">
                                 <div class="phase-num">3</div>
                                 <div>
-                                    <p class="phase-name">report</p>
-                                    <p class="phase-desc">status on the forge mirror, mail on failure</p>
+                                    <p class="phase-name">open</p>
+                                    <p class="phase-desc">post the cone to the mirror, mail on a crack</p>
                                 </div>
                             </div>
                         </div>
                     </section>
 
+                    <section id="cracks">
+                        <p class="section-label">cracks &amp; joins</p>
+                        <h3>Inspect the ware, propose the join</h3>
+                        <p>
+                            When something's off, file a <b>crack</b> — an issue against the ware — and discuss it
+                            beside the code. To land work, open a <b>join</b>: a pull request that proposes firing two
+                            branches together. Merging a join fires the result as a new firing, cones and all.
+                        </p>
+                    </section>
+
                     <section id="mirrors">
                         <p class="section-label">mirrors</p>
-                        <h3>Your repos, synced out</h3>
+                        <h3>Your ware, synced out</h3>
                         <p>
-                            Every repository can mirror to a second forge. kiln pushes after each build window and every
-                            fifteen minutes, and catches up automatically when the far end was down. Access tokens are
-                            stored encrypted.
+                            Every repository can mirror to a second forge. kiln pushes after each firing and every
+                            fifteen minutes, and catches up automatically when the far end was down. Each firing also
+                            posts its cone — the commit status — so the mirror shows what held. Access tokens are stored
+                            encrypted.
                         </p>
                         <div class="forge-grid">
-                            <div class="forge" style="--c: var(--accent)"><i></i><b>GitHub</b> commit status API</div>
-                            <div class="forge" style="--c: var(--accent2)"><i></i><b>GitLab</b> commit status API</div>
-                            <div class="forge" style="--c: var(--accent3)"><i></i><b>Bitbucket</b> sync + status</div>
-                            <div class="forge" style="--c: var(--accent4)"><i></i><b>Gitea</b> sync + status</div>
+                            <div class="forge" style="--c: var(--accent)"><i></i><b>GitHub</b> cones + sync</div>
+                            <div class="forge" style="--c: var(--accent2)"><i></i><b>GitLab</b> cones + sync</div>
+                            <div class="forge" style="--c: var(--accent3)"><i></i><b>Bitbucket</b> cones + sync</div>
+                            <div class="forge" style="--c: var(--accent4)"><i></i><b>Gitea</b> cones + sync</div>
                         </div>
                     </section>
 
@@ -558,9 +674,9 @@
                         <p class="section-label">where it is today</p>
                         <h3>A working core</h3>
                         <p>
-                            Repositories, issues, pull requests, builds, and mirrors all work. Git endpoints don't
-                            authenticate yet, and pull requests merge without a diff view. The README lists every limit
-                            honestly. Free, self-hosted, open source, MIT licensed.
+                            Ware, cracks, joins, firings, and mirrors all work. Git endpoints don't authenticate yet,
+                            and joins merge without a diff view. The README lists every limit honestly. Free,
+                            self-hosted, open source, MIT licensed.
                         </p>
                     </section>
 

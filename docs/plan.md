@@ -156,6 +156,24 @@ Done when: a build can include an agent step that reads the pushed diff,
 comments on findings in the build page, and opens an issue — all inside one
 workflow run.
 
+## Naming
+
+The kiln vocabulary is the product language; standard git terms stay
+standard (branch, commit, clone, push, merge).
+
+| GitHub says | kiln says | Why |
+| --- | --- | --- |
+| Repository | **Ware** | the piece you're shaping and firing |
+| Issue | **Crack** | a flaw to inspect and repair |
+| Pull request | **Join** | slip two branches together, propose firing them as one |
+| Build / run | **Firing** | the whole journey of a change through the kiln |
+| Commit status / check | **Cone** | the pyrometric cone that says a firing reached temperature |
+| The change journey | **Firing** with its **kiln log** | recorded as it happens, auditable after |
+
+The app UI, docs, and API error messages should use the kiln terms, with
+the GitHub term in parentheses on first mention until the vocabulary is
+familiar.
+
 ## Order and sequencing
 
 1. R1 first: it removes the OAuth dependency and everything after it keys off
