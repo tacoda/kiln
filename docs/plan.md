@@ -197,33 +197,39 @@ GitHub name — repository, issue, build, commit status. Standard git terms
 (branch, commit, clone, push, merge) stay standard too. Kiln and fire live
 in the visual identity only.
 
-## R6. Automatic branching
+## R6. Trunk-based development, by default
 
-Creating a change request — or starting an agent that produces changes —
-should never begin with "first, push a branch". kiln branches for you.
+Agents collide when they share branches, so kiln defaults to trunk-based
+development: **everything bases on `origin/main`**, and nothing lives on a
+long-lived branch. The trunk is the only integration point, and changes land
+back onto it quickly.
 
 - The bare repository is the branch source of truth: kiln cuts every working
-  branch from the current default branch with `git worktree add`, so the
-  working copy shares the repository's object store instead of paying for a
-  second clone.
-- **Change requests without a pre-existing branch**: creating a change
-  request from the UI or from an issue creates a worktree on
-  `change/{number}` from the default branch. The author (or an agent) commits
-  into the worktree; pushes to kiln through the normal git endpoint land on
-  that branch; opening the kiln fires it.
-- **Agent runs get their own worktree** on `agent/{run-id}/{slug}`, cut from
-  the same base. An agent that edits files commits there; the run either
-  pushes onto an open change request's branch or opens a new change request
-  with the diff attached to the kiln log.
+  branch from the current trunk with `git worktree add`, so the working copy
+  shares the repository's object store instead of paying for a second clone.
+- **Agent runs never share a branch.** Dispatching an agent cuts a fresh
+  worktree on `agent/{run-id}/{slug}` from the trunk *at dispatch time*, and
+  the run lands its diff back onto the trunk as soon as its verification
+  build passes — one firing, then merged. Two agents working the same change
+  are serialized by the queue (workflow unique keys), so the next run always
+  starts from the trunk the previous one just updated; their contexts never
+  fork.
+- **Change requests are short-lived too.** Creating one cuts
+  `change/{number}` from the trunk; merging lands it and deletes the branch.
+  If the trunk moved while the branch was out, the merge surfaces the
+  conflict (the existing 409) instead of hiding it — the author re-bases by
+  opening a fresh change request on the newer trunk.
 - Worktrees live under the repository's storage directory and are cleaned up
   when the change request merges, closes, or ages out — same lifecycle as the
   build directories.
-- Merging keeps today's behavior: the change request's head joins the base
-  branch and the merge itself starts a build.
+- The base branch is always the repository's default branch (the bare
+  repo's `HEAD`), so "origin/main" stays true whether the trunk is called
+  `main`, `master`, or anything else.
 
-Done when: a user opens the web UI on a fresh repository, clicks "new change
-request", and the branch exists — created from the default branch, ready to
-commit into, without touching a terminal.
+Done when: an agent dispatched on a fresh repository produces a change,
+lands it on the trunk, and a second agent dispatched immediately after
+bases on the first one's result — no shared branches, no collisions, no
+manual git.
 
 ## R7. The MCP server
 

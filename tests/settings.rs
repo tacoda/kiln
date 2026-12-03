@@ -68,6 +68,8 @@ async fn pushes_without_a_token_get_challenged(app: Application) -> laravel::Res
     })
     .await?;
 
+    app::support::create_repository(repository.id).await?;
+
     app.post(format!("/git/{}/{}", repository.id, RECEIVE_PATH))
         .header("content-type", "application/x-git-receive-pack-request")
         .await

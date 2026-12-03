@@ -27,8 +27,8 @@ export default function Settings({ name, email, has_git_token, git_token }: Prop
             <section className="rounded-lg border border-zinc-800 p-5">
                 <h2 className="mb-3 text-sm font-medium text-zinc-300">Git access token</h2>
                 <p className="mb-4 text-sm text-zinc-400">
-                    Authenticates pushes over git's smart HTTP protocol. kiln stores only
-                    a SHA-256 of the token, so a minted one is shown exactly once.
+                    Authenticates pushes over git's smart HTTP protocol. kiln stores only a SHA-256 of the token, so a
+                    minted one is shown exactly once.
                 </p>
 
                 {git_token && (

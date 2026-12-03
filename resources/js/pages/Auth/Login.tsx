@@ -10,7 +10,9 @@ export default function Login() {
                     <KilnMark className="h-9 w-9 text-amber-500" />
                     <h1 className="font-mono text-2xl tracking-tight text-amber-400">kiln</h1>
                 </div>
-                <p className="text-center text-sm text-zinc-400">A free, self-hosted git forge that runs your builds and agents.</p>
+                <p className="text-center text-sm text-zinc-400">
+                    A free, self-hosted git forge that runs your builds and agents.
+                </p>
 
                 <Form action="/login" method="post" className="space-y-3">
                     {({ errors, processing }) => (
