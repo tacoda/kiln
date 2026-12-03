@@ -4,7 +4,6 @@ use laravel::inertia::{self, Page, props};
 use laravel::model::create;
 use laravel::prelude::*;
 
-use crate::http::handlers::git;
 use crate::models::{Build, Forge, Issue, Mirror, PullRequest, Repository, RepositoryPolicy, User};
 use crate::support;
 
@@ -98,7 +97,7 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
         .get()
         .await?;
 
-    let clone_url = route!(git::info_refs, &repository, "")?;
+    let clone_url = format!("{}/git/{}", laravel::config::config().app.url, repository.id);
 
     Ok(inertia::render(
         "Repositories/Show",
