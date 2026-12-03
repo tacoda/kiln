@@ -6,6 +6,17 @@ The app centers on the journey of each change. Repositories, issues,
 builds, mirrors, and agents all exist to move a change through its journey,
 and the journey — not the repo view — is what the app organizes around.
 
+kiln is also an **agent dispatcher**: agents run on the same queue and
+pipeline machinery builds run on, dispatched per change, with their session
+logs recorded on the journey. Agents need the internet (they talk to LLM
+providers); everything else runs happily without one.
+
+**Kiln is to the agent what git is to code: history.** Git records what
+happened to the code; kiln records what happened to the work — every
+command, every agent session, every decision, every review. An agent
+without history repeats itself; with kiln, it walks in knowing exactly what
+was already tried.
+
 The word is **journey** on purpose: it says *history* without ceremony.
 Kiln and fire stay in the visual identity, not the vocabulary.
 
@@ -214,6 +225,30 @@ Done when: a user opens the web UI on a fresh repository, clicks "new change
 request", and the branch exists — created from the default branch, ready to
 commit into, without touching a terminal.
 
+## R7. The MCP server
+
+Decision made: kiln exposes an **MCP server**, so agents in IDEs and other
+tools (Claude Code, Codex, anything MCP-speaking) can drive kiln directly
+instead of scraping its UI.
+
+- The same tool implementations R5 built for pipeline agents get a second
+  front door: an MCP server that exposes them to external agents — read the
+  journey log, list builds and their outputs, create a change request (which
+  auto-branches per R6), file an issue, dispatch a kiln agent onto a change,
+  read agent session logs.
+- Transport is streamable HTTP on the same server, behind the same auth:
+  git access tokens authenticate MCP sessions, so a tool's actions are
+  attributed to a user and its authorization is the same policy set the UI
+  uses.
+- kiln as an MCP *client* stays out of scope until a pipeline agent needs an
+  external tool; R5's internal tool set is the dependency, not the reverse.
+- The MCP tools are the audit boundary too: every MCP-driven action lands on
+  the change's journey log like any other event.
+
+Done when: an external IDE agent can open a change request on kiln, dispatch
+a kiln agent to work on it, and read the resulting journey — end to end over
+MCP, with every step attributed and logged.
+
 ## Order and sequencing
 
 1. R1 first: it removes the OAuth dependency and everything after it keys off
@@ -226,6 +261,8 @@ commit into, without touching a terminal.
 5. R6 alongside R5's later stages: automatic branching serves both the
    change request flow and agent runs, so it lands once agents start
    producing changes.
+6. R7 after R6: the MCP server exposes the tool set R5 built, and R6's
+   auto-branching is what makes "create a change request" a one-call tool.
 
 Each requirement ships as its own slice behind a green test suite; CI runs
 the same checks locally (`cargo fmt`, `clippy -D warnings`, serial tests,

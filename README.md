@@ -71,8 +71,8 @@ cargo test -- --test-threads=1
 
 This is a working core, not a GitHub replacement:
 
-- Git endpoints run without authentication; put a reverse proxy in front if
-  you expose kiln beyond localhost.
+- Pushes require a git access token (Settings page); read access stays
+  open, so put a reverse proxy in front if that matters to you.
 - Mirror sync stores the forge token in the clone URL for `git push`, which
   shows up in the machine's process list. A credential helper is the next step.
 - Pull requests merge with `git merge --no-ff`; there's no diff view or merge

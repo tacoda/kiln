@@ -3,6 +3,7 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     auth, builds, issue_comments, issues, mirror_syncs, mirrors, pull_request_merges, pull_requests, repositories,
+    settings,
 };
 
 pub fn routes(route: &mut Router) {
@@ -27,6 +28,9 @@ pub fn routes(route: &mut Router) {
         route.post("/repositories/{repository}/mirror-syncs", mirror_syncs::store);
 
         route.get("/builds/{build}", builds::show);
+
+        route.get("/settings", settings::show);
+        route.post("/settings/tokens", settings::store);
 
         route.post("/logout", auth::logout);
     });

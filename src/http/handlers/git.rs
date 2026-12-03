@@ -5,19 +5,20 @@ use laravel::prelude::*;
 use laravel::process::Process;
 
 use crate::jobs::AfterPush;
-use crate::models::Repository;
+use crate::models::{Repository, RepositoryPolicy};
+use crate::support;
 
 /// Answers git's smart HTTP protocol by running `git http-backend` as a CGI
 /// process and translating its output into an HTTP response.
 ///
-/// The git endpoints run without authentication in this trial build; protect
-/// them behind a reverse proxy before exposing kiln beyond localhost.
+/// Reads stay open in this trial build; pushes authenticate through
+/// `service`.
 pub async fn info_refs(
     repository: Repository,
     Params((_, path)): Params<(String, String)>,
     request: Request,
 ) -> laravel::Result<Response> {
-    bridge(repository.id, path, request).await
+    bridge(repository.id, path, request, None).await
 }
 
 pub async fn service(
@@ -25,10 +26,32 @@ pub async fn service(
     Params((_, path)): Params<(String, String)>,
     request: Request,
 ) -> laravel::Result<Response> {
-    bridge(repository.id, path, request).await
+    // A push changes the repository's history, so it needs a token held by a
+    // user with write access; reads stay open in this trial build.
+    let push = path.ends_with("git-receive-pack");
+
+    let user = match request.header("authorization") {
+        Some(header) => support::authenticate_git_token(header).await?,
+        None => None,
+    };
+
+    if push {
+        let Some(user) = user.as_ref() else {
+            return Ok(challenge());
+        };
+
+        user.authorize(RepositoryPolicy::write, &repository).await?;
+    }
+
+    bridge(repository.id, path, request, user.as_ref()).await
 }
 
-async fn bridge(repository_id: u64, path: String, request: Request) -> laravel::Result<Response> {
+async fn bridge(
+    repository_id: u64,
+    path: String,
+    request: Request,
+    user: Option<&crate::models::User>,
+) -> laravel::Result<Response> {
     let method = request.method().as_str().to_owned();
 
     let query = request.uri().query().unwrap_or_default().to_owned();
@@ -45,6 +68,10 @@ async fn bridge(repository_id: u64, path: String, request: Request) -> laravel::
         .env("QUERY_STRING", &query)
         .env("GIT_PROTOCOL", request.header("git-protocol").unwrap_or_default())
         .remove_env("GIT_DIR");
+
+    if let Some(user) = user {
+        cgi = cgi.env("REMOTE_USER", user.email.as_str());
+    }
 
     if let Some(content_type) = request.header("content-type") {
         cgi = cgi.env("CONTENT_TYPE", content_type);
@@ -112,6 +139,13 @@ fn status_from(headers: &[(String, String)]) -> u16 {
         .and_then(|(_, value)| value.split(' ').next())
         .and_then(|code| code.parse().ok())
         .unwrap_or(200)
+}
+
+/// Asks the git client for credentials with HTTP basic authentication.
+fn challenge() -> laravel::http::Response {
+    laravel::http::Response::new("")
+        .with_status(401)
+        .with_header("WWW-Authenticate", r#"Basic realm="kiln", charset="UTF-8""#)
 }
 
 fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {

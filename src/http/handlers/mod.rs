@@ -8,3 +8,4 @@ pub mod mirrors;
 pub mod pull_request_merges;
 pub mod pull_requests;
 pub mod repositories;
+pub mod settings;

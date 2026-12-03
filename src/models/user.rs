@@ -14,6 +14,10 @@ pub struct User {
     pub password: Option<PasswordHash>,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
+    /// The HMAC of the user's git access token; the token itself is never
+    /// stored.
+    #[serde(skip)]
+    pub git_token_hash: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
