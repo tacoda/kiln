@@ -7,7 +7,7 @@
 #   docker compose run --rm migrate key:generate --show
 #   export APP_KEY=base64:...
 x-kiln-env: &kiln-env
-    APP_NAME: kiln
+    APP_NAME: Kiln
     APP_ENV: production
     APP_URL: http://localhost:8000
     APP_KEY: '${APP_KEY:?generate one with: docker compose run --rm migrate key:generate --show}'
