@@ -1,0 +1,13 @@
+<div style="font-family: sans-serif; max-width: 40rem;">
+    <h1>Build #{{ build_id }} failed</h1>
+
+    <p>
+        <strong>{{ repository }}</strong> — branch <code>{{ branch }}</code>
+    </p>
+
+    <pre style="background: #f4f4f5; padding: 1rem; overflow-x: auto;">{{ error }}</pre>
+
+    <p>
+        <a href="/builds/{{ build_id }}">Open the build in kiln</a>
+    </p>
+</div>

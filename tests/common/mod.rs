@@ -1,0 +1,99 @@
+use laravel::model::create;
+use laravel::process::Process;
+
+use app::models::Repository;
+use app::support;
+
+/// Creates a repository row plus its bare git directory with a `main` branch
+/// holding one commit. Returns the repository and the commit's SHA.
+pub async fn seed_repository(user_name: &str, name: &str) -> laravel::Result<(Repository, String)> {
+    let user = create!(app::models::User {
+        name: user_name.to_owned(),
+        email: format!("{user_name}@example.com"),
+        password: "password",
+    })
+    .await?;
+
+    let repository = create!(Repository {
+        user: &user,
+        name,
+        commands: (laravel::db::Json(vec!["echo building".to_owned(), "echo testing".to_owned()])),
+    })
+    .await?;
+
+    support::create_repository(repository.id).await?;
+
+    let work = work_dir(repository.id);
+
+    tokio::fs::remove_dir_all(&work).await.ok();
+    tokio::fs::create_dir_all(&work).await?;
+
+    git(&work, ["init", "--initial-branch=main"]).await?;
+    tokio::fs::write(format!("{work}/README.md"), "# kiln\n").await?;
+    git(&work, ["add", "-A"]).await?;
+    git_configured(&work, ["commit", "-m", "first"]).await?;
+
+    let sha = git_output(&work, ["rev-parse", "HEAD"]).await?;
+
+    git(&work, ["push", &support::repository_dir(repository.id), "--all"]).await?;
+
+    tokio::fs::remove_dir_all(&work).await.ok();
+
+    Ok((repository, sha))
+}
+
+/// Adds a branch with one new commit, and pushes it to the bare repository.
+/// The commit rewrites `README.md`, so two seeded branches conflict.
+#[expect(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn seed_branch(repository: &Repository, name: &str) -> laravel::Result<()> {
+    let work = format!("{}-{}", work_dir(repository.id), name);
+
+    tokio::fs::remove_dir_all(&work).await.ok();
+    tokio::fs::create_dir_all(&work).await?;
+
+    git(&work, ["clone", &support::repository_dir(repository.id), "."]).await?;
+    git(&work, ["switch", "-c", name]).await?;
+    tokio::fs::write(format!("{work}/README.md"), format!("# {name}\n")).await?;
+    git(&work, ["add", "-A"]).await?;
+    git_configured(&work, ["commit", "-m", name]).await?;
+    git(&work, ["push", "origin", name]).await?;
+
+    tokio::fs::remove_dir_all(&work).await.ok();
+
+    Ok(())
+}
+
+pub fn work_dir(repository_id: u64) -> String {
+    format!("storage/app/test-work/{repository_id}")
+}
+
+async fn git<'a>(work: &'a str, args: impl IntoIterator<Item = &'a str>) -> laravel::Result<()> {
+    let full = ["git", "-C", work].into_iter().chain(args);
+
+    Process::new(full).run().await?.ensure_successful()?;
+
+    Ok(())
+}
+
+async fn git_configured<'a>(
+    work: &'a str,
+    args: impl IntoIterator<Item = &'a str>,
+) -> laravel::Result<()> {
+    let identity = ["user.email=taylor@example.com", "user.name=Taylor"];
+
+    let full = ["git", "-C", work, "-c", identity[0], "-c", identity[1]]
+        .into_iter()
+        .chain(args);
+
+    Process::new(full).run().await?.ensure_successful()?;
+
+    Ok(())
+}
+
+async fn git_output<'a>(work: &'a str, args: impl IntoIterator<Item = &'a str>) -> laravel::Result<String> {
+    let full = ["git", "-C", work].into_iter().chain(args);
+
+    let result = Process::new(full).run().await?.ensure_successful()?;
+
+    Ok(result.output().trim().to_owned())
+}

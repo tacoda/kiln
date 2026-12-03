@@ -1,0 +1,133 @@
+use laravel::mail;
+use laravel::model::create;
+use laravel::process;
+use laravel::testing::prelude::*;
+
+use app::models::{Build, BuildStatus, BuildStep, StepStatus};
+use app::workflows::BuildPipeline;
+
+mod common;
+
+#[laravel::test]
+async fn a_pipeline_runs_every_command(app: Application) -> laravel::Result<()> {
+    let (repository, sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+
+    let build = create!(Build {
+        repository: &repository,
+        branch: "main".to_owned(),
+        sha,
+        status: BuildStatus::Queued,
+    })
+    .await?;
+
+    // The commands would clone kiln's own repo and run shell scripts; fake
+    // both so the test stays hermetic.
+    let processes = process::fake()
+        .with("git clone *", "")
+        .with("sh -c *", |command: &process::Invocation| {
+            let args: Vec<String> = command
+                .arguments()
+                .iter()
+                .map(|argument| argument.to_string_lossy().to_string())
+                .collect();
+
+            match args.as_slice() {
+                [_, argument] if argument.ends_with("building") => process::result().output("building\n"),
+                [_, argument] if argument.ends_with("testing") => process::result().output("testing\n"),
+                _ => process::result().exit_code(127),
+            }
+        })
+        .prevent_stray_processes();
+
+    let run = app
+        .workflow(BuildPipeline {
+            build_id: build.id,
+            commands: repository.commands.0.clone(),
+            runner_limit: 4,
+            verbose_logs: true,
+        })
+        .await;
+
+    run.assert_completed();
+
+    processes.assert_ran_times("sh -c 'echo building'", 1);
+    processes.assert_ran_times("sh -c 'echo testing'", 1);
+
+    let build = Build::find_or_fail(build.id).await?;
+
+    assert_eq!(build.status, BuildStatus::Succeeded);
+    assert!(build.finished_at.is_some());
+    assert!(build.run_id.is_some());
+
+    let step = BuildStep::first_where(BuildStep::name.eq("command 0")).await?.unwrap();
+
+    assert_eq!(step.status, StepStatus::Succeeded);
+    assert_eq!(step.output.as_deref(), Some("building\n"));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_failed_pipeline_mails_the_owner(app: Application) -> laravel::Result<()> {
+    let (repository, sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+
+    let build = create!(Build {
+        repository: &repository,
+        branch: "main".to_owned(),
+        sha,
+        status: BuildStatus::Queued,
+    })
+    .await?;
+
+    let _processes = process::fake()
+        .with("git clone *", "")
+        .with("sh -c *", |command: &process::Invocation| {
+            let args: Vec<String> = command
+                .arguments()
+                .iter()
+                .map(|argument| argument.to_string_lossy().to_string())
+                .collect();
+
+            match args.as_slice() {
+                [_, argument] if argument.ends_with("building") => process::result().output("building\n"),
+                [_, argument] if argument.ends_with("testing") => process::result().output("failing\n").exit_code(1),
+                _ => process::result().exit_code(127),
+            }
+        })
+        .prevent_stray_processes();
+
+    let mails = mail::fake();
+    let _http = laravel::http::client::fake();
+
+    let run = app
+        .workflow(BuildPipeline {
+            build_id: build.id,
+            commands: repository.commands.0.clone(),
+            runner_limit: 4,
+            verbose_logs: true,
+        })
+        .await;
+
+    run.assert_retrying("command 1");
+
+    // Exhaust the step's three attempts, travelling past each backoff.
+    app.travel(2.minutes());
+    run.advance().await;
+    app.travel(2.minutes());
+    run.advance().await;
+
+    run.assert_failed();
+
+    let build = Build::find_or_fail(build.id).await?;
+
+    assert_eq!(build.status, BuildStatus::Failed);
+
+    mails.assert_sent_where::<app::mail::BuildFailed>(|message| {
+        message.has_to("taylor@example.com")
+    });
+
+    
+    Ok(())
+}

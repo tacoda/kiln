@@ -1,0 +1,7 @@
+target
+node_modules
+storage
+.env
+.env.testing
+README.md
+docs

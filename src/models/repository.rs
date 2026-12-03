@@ -1,0 +1,82 @@
+use laravel::auth::policy;
+use laravel::db::Json;
+use laravel::model::{BelongsTo, HasMany, Faker, IntoCreate, create, factory, model};
+use laravel::time::Timestamp;
+
+use crate::models::{Build, Issue, Membership, PullRequest, Role, User};
+
+#[model]
+pub struct Repository {
+    pub id: u64,
+    pub user_id: u64,
+    pub name: String,
+    pub description: Option<String>,
+    pub commands: Json<Vec<String>>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+
+    #[belongs_to]
+    pub user: BelongsTo<User>,
+    #[has_many]
+    pub builds: HasMany<Build>,
+    #[has_many]
+    pub issues: HasMany<Issue>,
+    #[has_many]
+    pub pull_requests: HasMany<PullRequest>,
+    #[has_many]
+    pub members: HasMany<Membership>,
+}
+
+pub struct RepositoryPolicy;
+
+#[policy]
+impl RepositoryPolicy {
+    pub async fn view(user: &User, repository: &Repository) -> laravel::Result<bool> {
+        Ok(repository.user_id == user.id || Self::role_of(user, repository).await?.is_some())
+    }
+
+    pub async fn write(user: &User, repository: &Repository) -> laravel::Result<bool> {
+        Ok(
+            repository.user_id == user.id
+                || matches!(
+                    Self::role_of(user, repository).await?,
+                    Some(Role::Admin) | Some(Role::Write)
+                ),
+        )
+    }
+
+    pub async fn admin(user: &User, repository: &Repository) -> laravel::Result<bool> {
+        Ok(
+            repository.user_id == user.id
+                || matches!(Self::role_of(user, repository).await?, Some(Role::Admin)),
+        )
+    }
+
+    async fn role_of(
+        user: &User,
+        repository: &Repository,
+    ) -> laravel::Result<Option<Role>> {
+        Membership::query()
+            .filter(
+                Membership::repository_id.eq(repository.id) & Membership::user_id.eq(user.id),
+            )
+            .first()
+            .await?
+            .map(|membership| Ok(membership.role))
+            .transpose()
+    }
+}
+
+#[factory(Repository)]
+pub struct RepositoryFactory;
+
+impl RepositoryFactory {
+    fn definition(fake: &mut Faker) -> impl IntoCreate<Repository> {
+        create!(Repository {
+            user_id: 1,
+            name: fake.word(),
+            description: Some(fake.sentence()),
+            commands: (Json(vec!["echo building".to_owned(), "echo testing".to_owned()])),
+        })
+    }
+}

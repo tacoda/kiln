@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kiln — a free, self-hosted git forge with builds</title>
+<meta name="description" content="kiln hosts your git repositories, runs your builds in parallel, and streams the logs live. Free, MIT licensed, self-hosted on a laptop, in Docker, on a VM, or on a VPS.">
+<style>
+:root {
+  --bg:     #242424;
+  --panel:  #2e2e2e;
+  --border: #3d3d3d;
+  --fg:     #d6d6d6;
+  --dim:    #8a8a8a;
+  --faint:  #6a6a6a;
+  --m1: #4fb89a;
+  --m2: #7ee0c0;
+  --m3: #a8f0d8;
+  --m4: #3e8c74;
+}
+* { margin: 0; box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  font: 16px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: var(--fg);
+}
+.wrap { max-width: 760px; margin: 0 auto; padding: 8vh 24px 12vh; }
+header { margin-bottom: 3rem; }
+footer { margin-top: 4rem; }
+
+.wordmark {
+  font-size: clamp(2.5rem, 9vw, 4.5rem);
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+.wordmark span {
+  background: linear-gradient(90deg, var(--m1), var(--m3), var(--m1));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wordmark span { background: var(--m2); -webkit-background-clip: initial; background-clip: initial; color: var(--m2); }
+}
+.tagline { margin-top: .25rem; font-size: 1rem; color: var(--faint); }
+.lede { margin-top: 2rem; font-size: 1.15rem; }
+
+h2 {
+  margin: 2.5rem 0 .75rem;
+  font-size: 1.1rem;
+  font-weight: 400;
+  color: var(--m2);
+}
+p { margin: .75rem 0; }
+a { color: var(--m2); text-decoration: none; border-bottom: 1px solid var(--m4); }
+a:hover { color: var(--m3); border-bottom-color: var(--m2); }
+
+pre {
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+  color: var(--m3);
+}
+code, pre { font-family: inherit; }
+p code {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .1em .4em;
+  color: var(--m2);
+}
+
+ul.features { list-style: none; padding: 0; }
+ul.features li {
+  padding: .6rem 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--dim);
+}
+ul.features li:last-child { border-bottom: none; }
+ul.features b { color: var(--fg); font-weight: 400; }
+
+footer { color: var(--faint); }
+footer a { border-bottom: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <header>
+        <div class="wordmark"><span>kiln</span></div>
+        <p class="tagline">free · self-hosted · MIT</p>
+        <p class="lede">A git forge that also runs your builds. Push a commit, watch the
+        logs stream in, sync to GitHub when it suits you.</p>
+    </header>
+
+    <h2>What it does</h2>
+    <ul class="features">
+        <li><b>Repositories</b>: clone, fetch, and push over git's smart HTTP protocol</li>
+        <li><b>Issues and pull requests</b>: file, comment, merge; a merge starts a build</li>
+        <li><b>Builds</b>: your commands run in parallel on a durable workflow, with retries</li>
+        <li><b>Live logs</b>: build output streams to the page over WebSockets</li>
+        <li><b>Mirrors</b>: push to GitHub or GitLab, catch up after an outage, tokens encrypted</li>
+    </ul>
+
+    <h2>Run it</h2>
+    <p>Docker Compose brings up Postgres, the server, a queue worker, the scheduler,
+    and the WebSocket server. Everything kiln stores lives in named volumes, so a
+    rebuild doesn't throw your repositories away.</p>
+    <pre>$ export APP_KEY=$(docker compose run --rm migrate key:generate --show)
+$ docker compose up -d --build</pre>
+
+    <p>Open <code>http://localhost:8000</code>, sign in with GitHub, create a
+    repository, and push:</p>
+    <pre>$ git clone http://localhost:8000/git/1
+$ git push</pre>
+
+    <h2>Why</h2>
+    <p>GitHub is down sometimes, and some code shouldn't leave your machines at
+    all. kiln costs nothing, runs anywhere you can start a container, and keeps
+    your history and your builds on the hardware you own.</p>
+
+    <h2>Where it is today</h2>
+    <p>A working core, not a GitHub replacement. Git endpoints run without
+    authentication yet, and pull requests merge without a diff view. The
+    <a href="https://github.com/tacoda/kiln#honest-limits">README</a> lists every limit
+    honestly. It's MIT licensed, and contributions are welcome.</p>
+
+    <footer>
+        <p><a href="https://github.com/tacoda/kiln">source</a> · <a href="https://laravel.com/rust/docs">built on Laravel for Rust</a></p>
+    </footer>
+</div>
+</body>
+</html>
