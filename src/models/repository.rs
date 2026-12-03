@@ -1,6 +1,6 @@
 use laravel::auth::policy;
 use laravel::db::Json;
-use laravel::model::{BelongsTo, HasMany, Faker, IntoCreate, create, factory, model};
+use laravel::model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
 use crate::models::{Build, Issue, Membership, PullRequest, Role, User};
@@ -36,30 +36,20 @@ impl RepositoryPolicy {
     }
 
     pub async fn write(user: &User, repository: &Repository) -> laravel::Result<bool> {
-        Ok(
-            repository.user_id == user.id
-                || matches!(
-                    Self::role_of(user, repository).await?,
-                    Some(Role::Admin) | Some(Role::Write)
-                ),
-        )
+        Ok(repository.user_id == user.id
+            || matches!(
+                Self::role_of(user, repository).await?,
+                Some(Role::Admin) | Some(Role::Write)
+            ))
     }
 
     pub async fn admin(user: &User, repository: &Repository) -> laravel::Result<bool> {
-        Ok(
-            repository.user_id == user.id
-                || matches!(Self::role_of(user, repository).await?, Some(Role::Admin)),
-        )
+        Ok(repository.user_id == user.id || matches!(Self::role_of(user, repository).await?, Some(Role::Admin)))
     }
 
-    async fn role_of(
-        user: &User,
-        repository: &Repository,
-    ) -> laravel::Result<Option<Role>> {
+    async fn role_of(user: &User, repository: &Repository) -> laravel::Result<Option<Role>> {
         Membership::query()
-            .filter(
-                Membership::repository_id.eq(repository.id) & Membership::user_id.eq(user.id),
-            )
+            .filter(Membership::repository_id.eq(repository.id) & Membership::user_id.eq(user.id))
             .first()
             .await?
             .map(|membership| Ok(membership.role))

@@ -6,15 +6,27 @@ use tokio::sync::Mutex;
 /// paths (anchored at the application's base path) so git commands launched
 /// from other working directories can always resolve them.
 pub fn repository_dir(repository_id: u64) -> String {
-    config().app.storage_path(format!("repos/{repository_id}.git")).display().to_string()
+    config()
+        .app
+        .storage_path(format!("repos/{repository_id}.git"))
+        .display()
+        .to_string()
 }
 
 pub fn build_dir(build_id: u64) -> String {
-    config().app.storage_path(format!("builds/{build_id}")).display().to_string()
+    config()
+        .app
+        .storage_path(format!("builds/{build_id}"))
+        .display()
+        .to_string()
 }
 
 pub fn merge_dir(pull_request_id: u64) -> String {
-    config().app.storage_path(format!("merges/{pull_request_id}")).display().to_string()
+    config()
+        .app
+        .storage_path(format!("merges/{pull_request_id}"))
+        .display()
+        .to_string()
 }
 
 /// Serializes bare-repository creation, so concurrent tests (which share this

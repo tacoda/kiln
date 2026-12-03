@@ -6,10 +6,7 @@ use crate::jobs::start_pipeline;
 use crate::models::{Build, BuildStatus, PullRequest, PullRequestState, RepositoryPolicy, User};
 
 /// Merges an open pull request, then starts a build on the base branch.
-pub async fn store(
-    user: Authenticated<User>,
-    pull_request: PullRequest,
-) -> laravel::Result<Redirect> {
+pub async fn store(user: Authenticated<User>, pull_request: PullRequest) -> laravel::Result<Redirect> {
     let repository = pull_request.repository().first_or_fail().await?;
 
     user.authorize(RepositoryPolicy::write, &repository).await?;

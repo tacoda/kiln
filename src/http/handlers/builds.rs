@@ -9,10 +9,13 @@ pub async fn show(user: Authenticated<User>, build: Build) -> laravel::Result<Pa
 
     let build_id = build.id;
 
-    Ok(inertia::render("Builds/Show", props! {
-        build => inertia::lazy(async move || load_build(build_id).await)
-            .live(inertia::on(&BuildUpdated { build_id })?),
-    }))
+    Ok(inertia::render(
+        "Builds/Show",
+        props! {
+            build => inertia::lazy(async move || load_build(build_id).await)
+                .live(inertia::on(&BuildUpdated { build_id })?),
+        },
+    ))
 }
 
 async fn load_build(build_id: u64) -> laravel::Result<Build> {

@@ -30,10 +30,7 @@ async fn syncing_pushes_the_mirror_with_its_token(app: Application) -> laravel::
     })
     .await?;
 
-    let processes = process::fake().with(
-        "git push --mirror *",
-        "",
-    );
+    let processes = process::fake().with("git push --mirror *", "");
 
     let run = app.workflow(SyncMirror { mirror_id: mirror.id }).await;
 
@@ -44,7 +41,8 @@ async fn syncing_pushes_the_mirror_with_its_token(app: Application) -> laravel::
     assert!(mirror.last_synced_at.is_some());
 
     processes.assert_ran_where(|push| {
-        push.command().contains("x-access-token:secret-token@github.com/tacoda/kiln-demo")
+        push.command()
+            .contains("x-access-token:secret-token@github.com/tacoda/kiln-demo")
     });
 
     Ok(())

@@ -33,13 +33,13 @@ async fn users_create_repositories(app: Application) -> laravel::Result<()> {
         .unwrap();
 
     assert_eq!(repository.commands.0, ["echo building", "echo testing"]);
-    assert!(tokio::fs::metadata(support::repository_dir(repository.id)).await.is_ok());
+    assert!(
+        tokio::fs::metadata(support::repository_dir(repository.id))
+            .await
+            .is_ok()
+    );
 
-    app.get("/")
-        .acting_as(&user)
-        .await
-        .assert_ok()
-        .assert_see("kiln-demo");
+    app.get("/").acting_as(&user).await.assert_ok().assert_see("kiln-demo");
 
     Ok(())
 }

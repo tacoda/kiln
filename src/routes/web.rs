@@ -2,7 +2,9 @@ use laravel::auth::Authenticate;
 use laravel::auth::RedirectIfAuthenticated;
 use laravel::prelude::*;
 
-use crate::http::handlers::{builds, issues, issue_comments, mirrors, pull_request_merges, pull_requests, repositories, social};
+use crate::http::handlers::{
+    builds, issue_comments, issues, mirrors, pull_request_merges, pull_requests, repositories, social,
+};
 
 pub fn routes(route: &mut Router) {
     route.middleware(Authenticate).group(|route| {

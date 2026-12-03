@@ -52,10 +52,7 @@ pub async fn store(
     Ok(redirect!(crate::http::handlers::repositories::show, &repository))
 }
 
-pub async fn destroy(
-    user: Authenticated<User>,
-    repository: Repository,
-) -> laravel::Result<Redirect> {
+pub async fn destroy(user: Authenticated<User>, repository: Repository) -> laravel::Result<Redirect> {
     user.authorize(RepositoryPolicy::admin, &repository).await?;
 
     if let Some(mut mirror) = Mirror::query()

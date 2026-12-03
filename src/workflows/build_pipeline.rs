@@ -47,11 +47,8 @@ impl BuildPipeline {
             self.commands.iter().enumerate(),
             self.runner_limit,
             async |(index, command)| {
-                run.step(
-                    command_step_name(index),
-                    self.run_command(index, command.to_owned()),
-                )
-                .await
+                run.step(command_step_name(index), self.run_command(index, command.to_owned()))
+                    .await
             },
         )
         .await?;
@@ -212,7 +209,7 @@ impl BuildPipeline {
         let mut chunks = process.chunks();
 
         while let Some(chunk) = chunks.next().await {
-            let text = chunk.text().to_owned();
+            let text = chunk.text().into_owned();
 
             // Log streaming is best effort: a Reverb outage slows the
             // dashboard down, but the build itself must keep going.

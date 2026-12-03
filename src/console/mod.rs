@@ -11,7 +11,10 @@ fn schedule(schedule: &mut Schedule) {
     schedule.command("workflow:recover").every_five_minutes();
     schedule.command("workflow:prune").daily();
     schedule.call(prune_old_builds).daily().name("prune-old-builds");
-    schedule.call(sync_due_mirrors).every_fifteen_minutes().name("sync-due-mirrors");
+    schedule
+        .call(sync_due_mirrors)
+        .every_fifteen_minutes()
+        .name("sync-due-mirrors");
 }
 
 /// Removes builds older than 30 days and their working directories.

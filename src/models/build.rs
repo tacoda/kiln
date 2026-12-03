@@ -1,5 +1,5 @@
 use laravel::auth::policy;
-use laravel::model::{BelongsTo, HasMany, Faker, IntoCreate, create, factory, model};
+use laravel::model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 use laravel::workflow::RunId;
 use serde::{Deserialize, Serialize};

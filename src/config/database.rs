@@ -1,6 +1,6 @@
 use laravel::config;
-use laravel::config::database::{ConnectionConfig, Database};
 use laravel::config::Env;
+use laravel::config::database::{ConnectionConfig, Database};
 
 #[config::section]
 fn database(env: &Env) -> Database {

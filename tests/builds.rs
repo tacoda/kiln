@@ -12,7 +12,6 @@ mod common;
 async fn a_pipeline_runs_every_command(app: Application) -> laravel::Result<()> {
     let (repository, sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 
-
     let build = create!(Build {
         repository: &repository,
         branch: "main".to_owned(),
@@ -72,7 +71,6 @@ async fn a_pipeline_runs_every_command(app: Application) -> laravel::Result<()> 
 async fn a_failed_pipeline_mails_the_owner(app: Application) -> laravel::Result<()> {
     let (repository, sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 
-
     let build = create!(Build {
         repository: &repository,
         branch: "main".to_owned(),
@@ -124,10 +122,7 @@ async fn a_failed_pipeline_mails_the_owner(app: Application) -> laravel::Result<
 
     assert_eq!(build.status, BuildStatus::Failed);
 
-    mails.assert_sent_where::<app::mail::BuildFailed>(|message| {
-        message.has_to("taylor@example.com")
-    });
+    mails.assert_sent_where::<app::mail::BuildFailed>(|message| message.has_to("taylor@example.com"));
 
-    
     Ok(())
 }

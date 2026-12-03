@@ -25,10 +25,7 @@ async fn the_git_bridge_advertises_upload_pack(app: Application) -> laravel::Res
     app.get(format!("/git/{}/info/refs?service=git-upload-pack", repository.id))
         .await
         .assert_ok()
-        .assert_header(
-            "content-type",
-            "application/x-git-upload-pack-advertisement",
-        );
+        .assert_header("content-type", "application/x-git-upload-pack-advertisement");
 
     Ok(())
 }

@@ -49,7 +49,7 @@ pub async fn merge_pull_request(pr: &PullRequest) -> laravel::Result<String> {
         Err(error) => {
             tokio::fs::remove_dir_all(&dir).await.ok();
 
-            return Err(error.into());
+            return Err(error);
         }
     }
 

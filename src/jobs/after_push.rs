@@ -1,4 +1,3 @@
-
 use laravel::model::create;
 use laravel::prelude::*;
 use laravel::queue::Queueable;

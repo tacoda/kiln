@@ -48,11 +48,7 @@ pub async fn store(
     user.authorize(RepositoryPolicy::write, &repository).await?;
 
     let issue = db::transaction(async |_| {
-        let last = repository
-            .issues()
-            .order_by(Issue::number.desc())
-            .first()
-            .await?;
+        let last = repository.issues().order_by(Issue::number.desc()).first().await?;
 
         let number = last.map_or(1, |issue| issue.number + 1);
 

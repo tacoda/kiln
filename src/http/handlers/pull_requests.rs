@@ -26,7 +26,10 @@ pub async fn index(user: Authenticated<User>, repository: Repository) -> laravel
         .get()
         .await?;
 
-    Ok(inertia::render("PullRequests/Index", props! { repository, pull_requests }))
+    Ok(inertia::render(
+        "PullRequests/Index",
+        props! { repository, pull_requests },
+    ))
 }
 
 pub async fn show(user: Authenticated<User>, pull_request: PullRequest) -> laravel::Result<Page> {

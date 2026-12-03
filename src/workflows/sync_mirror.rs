@@ -33,8 +33,8 @@ impl SyncMirror {
         let mirror = Mirror::find_or_fail(self.mirror_id).await?;
 
         let url = match mirror.forge {
-            Forge::Github => format!("https://x-access-token:{}@{}.git", &*mirror.token, mirror.remote),
-            Forge::Gitlab => format!("https://oauth2:{}@{}.git", &*mirror.token, mirror.remote),
+            Forge::Github => format!("https://x-access-token:{}@{}.git", *mirror.token, mirror.remote),
+            Forge::Gitlab => format!("https://oauth2:{}@{}.git", *mirror.token, mirror.remote),
         };
 
         // The token can appear in this machine's process list; swap in a
@@ -51,7 +51,10 @@ impl SyncMirror {
     async fn record(&self) -> laravel::Result<()> {
         let mut mirror = Mirror::find_or_fail(self.mirror_id).await?;
 
-        update!(mirror { last_synced_at: laravel::now() }).await?;
+        update!(mirror {
+            last_synced_at: laravel::now()
+        })
+        .await?;
 
         Ok(())
     }

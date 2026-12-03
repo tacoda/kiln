@@ -53,9 +53,7 @@ async fn bridge(repository_id: u64, path: String, request: Request) -> laravel::
     if method == "POST" {
         let body = request.content().or_abort(400)?.clone();
 
-        cgi = cgi
-            .env("CONTENT_LENGTH", body.len().to_string())
-            .input(&body[..]);
+        cgi = cgi.env("CONTENT_LENGTH", body.len().to_string()).input(&body[..]);
     }
 
     let result = cgi.run().await?.ensure_successful()?;
@@ -66,10 +64,13 @@ async fn bridge(repository_id: u64, path: String, request: Request) -> laravel::
         AfterPush { repository_id }.dispatch().await?;
     }
 
-    let (headers, body) = split_cgi_output(&output);
+    let (headers, body) = split_cgi_output(output);
 
     // Skip any blank lines between the CGI header block and the body.
-    let body = &body[body.iter().take_while(|byte| **byte == b'\r' || **byte == b'\n').count()..];
+    let body = &body[body
+        .iter()
+        .take_while(|byte| **byte == b'\r' || **byte == b'\n')
+        .count()..];
 
     let mut builder = laravel::axum::http::Response::builder().status(status_from(&headers));
 
@@ -114,7 +115,5 @@ fn status_from(headers: &[(String, String)]) -> u16 {
 }
 
 fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
-    haystack
-        .windows(needle.len())
-        .position(|window| window == needle)
+    haystack.windows(needle.len()).position(|window| window == needle)
 }

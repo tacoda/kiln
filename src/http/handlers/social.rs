@@ -1,5 +1,5 @@
-use laravel::auth::social::{self, Provider};
 use laravel::auth::Auth;
+use laravel::auth::social::{self, Provider};
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
 use laravel::prelude::*;
@@ -15,10 +15,7 @@ pub async fn redirect(Params(provider): Params<Provider>) -> laravel::Result<Red
     social::provider(provider).scopes(["repo"]).redirect()
 }
 
-pub async fn callback(
-    Params(provider): Params<Provider>,
-    auth: Auth<User>,
-) -> laravel::Result<Redirect> {
+pub async fn callback(Params(provider): Params<Provider>, auth: Auth<User>) -> laravel::Result<Redirect> {
     let profile = match social::user(provider).await {
         Ok(profile) => profile,
         Err(social::Error::Denied) => return Ok(redirect!(crate::http::handlers::social::show_login)),
@@ -26,10 +23,8 @@ pub async fn callback(
     };
 
     let Some(user) = find_or_create_user(&profile).await? else {
-        return Ok(
-            redirect!(crate::http::handlers::social::show_login)
-                .with("status", "We couldn't confirm your GitHub email address."),
-        );
+        return Ok(redirect!(crate::http::handlers::social::show_login)
+            .with("status", "We couldn't confirm your GitHub email address."));
     };
 
     auth.login(&user).remember(true).await?;
@@ -38,10 +33,8 @@ pub async fn callback(
 }
 
 async fn find_or_create_user(profile: &social::User) -> laravel::Result<Option<User>> {
-    let linked = User::first_where(
-        User::provider.eq(profile.provider.to_string()) & User::provider_id.eq(&profile.id),
-    )
-    .await?;
+    let linked =
+        User::first_where(User::provider.eq(profile.provider.to_string()) & User::provider_id.eq(&profile.id)).await?;
 
     if linked.is_some() {
         return Ok(linked);
@@ -53,7 +46,11 @@ async fn find_or_create_user(profile: &social::User) -> laravel::Result<Option<U
 
     if let Some(mut user) = User::first_where(User::email.eq(email)).await? {
         if user.email_verified_at.is_none() {
-            update!(user { password: None, email_verified_at: laravel::now() }).await?;
+            update!(user {
+                password: None,
+                email_verified_at: laravel::now()
+            })
+            .await?;
         }
 
         if user.provider.is_none() {

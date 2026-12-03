@@ -53,7 +53,9 @@ jobs:
               run: cargo clippy --all-targets -- -D warnings
 
             - name: Test
-              run: cargo test
+              # The tests share one filesystem (git repositories on disk),
+              # so they run one at a time.
+              run: cargo test -- --test-threads=1
 
     frontend:
         name: Frontend

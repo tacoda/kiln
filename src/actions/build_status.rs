@@ -9,9 +9,7 @@ use crate::models::{Build, Forge, Mirror};
 pub async fn report(build: &Build, state: &str, description: &str) -> laravel::Result<()> {
     let Some(mirror) = Mirror::query()
         .filter(
-            Mirror::repository_id.eq(build.repository_id)
-                & Mirror::forge.eq(Forge::Github)
-                & Mirror::enabled.eq(true),
+            Mirror::repository_id.eq(build.repository_id) & Mirror::forge.eq(Forge::Github) & Mirror::enabled.eq(true),
         )
         .first()
         .await?

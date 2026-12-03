@@ -44,7 +44,7 @@ pub async fn seed_repository(user_name: &str, name: &str) -> laravel::Result<(Re
 
 /// Adds a branch with one new commit, and pushes it to the bare repository.
 /// The commit rewrites `README.md`, so two seeded branches conflict.
-#[expect(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
 pub async fn seed_branch(repository: &Repository, name: &str) -> laravel::Result<()> {
     let work = format!("{}-{}", work_dir(repository.id), name);
 
@@ -75,10 +75,7 @@ async fn git<'a>(work: &'a str, args: impl IntoIterator<Item = &'a str>) -> lara
     Ok(())
 }
 
-async fn git_configured<'a>(
-    work: &'a str,
-    args: impl IntoIterator<Item = &'a str>,
-) -> laravel::Result<()> {
+async fn git_configured<'a>(work: &'a str, args: impl IntoIterator<Item = &'a str>) -> laravel::Result<()> {
     let identity = ["user.email=taylor@example.com", "user.name=Taylor"];
 
     let full = ["git", "-C", work, "-c", identity[0], "-c", identity[1]]

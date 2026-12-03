@@ -83,7 +83,10 @@ async fn numbers_count_up_per_repository(app: Application) -> laravel::Result<()
     }
 
     assert_eq!(
-        Issue::query().filter(Issue::repository_id.eq(repository.id)).count().await?,
+        Issue::query()
+            .filter(Issue::repository_id.eq(repository.id))
+            .count()
+            .await?,
         2
     );
 

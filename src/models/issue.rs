@@ -1,4 +1,4 @@
-use laravel::model::{BelongsTo, HasMany, Faker, IntoCreate, create, factory, model};
+use laravel::model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model};
 use serde::{Deserialize, Serialize};
 
 use crate::models::{IssueComment, Repository, User};

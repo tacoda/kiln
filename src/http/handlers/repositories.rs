@@ -27,10 +27,7 @@ pub async fn index(user: Authenticated<User>) -> laravel::Result<Page> {
     Ok(inertia::render("Dashboard", props! { repositories }))
 }
 
-pub async fn store(
-    user: Authenticated<User>,
-    Valid(input): Valid<NewRepository>,
-) -> laravel::Result<Redirect> {
+pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>) -> laravel::Result<Redirect> {
     let commands: Vec<String> = input
         .commands
         .lines()
@@ -70,12 +67,15 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
 
     let clone_url = route!(git::info_refs, &repository, "")?;
 
-    Ok(inertia::render("Repositories/Show", props! {
-        repository,
-        builds,
-        issues,
-        pull_requests,
-        can_write,
-        clone_url,
-    }))
+    Ok(inertia::render(
+        "Repositories/Show",
+        props! {
+            repository,
+            builds,
+            issues,
+            pull_requests,
+            can_write,
+            clone_url,
+        },
+    ))
 }
