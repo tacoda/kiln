@@ -29,11 +29,22 @@ pub async fn merge_pull_request(pr: &PullRequest) -> laravel::Result<String> {
 
     let head = format!("origin/{}", pr.head_branch);
 
-    match Process::new(["git", "-C", &dir, "merge", "--no-ff", &head])
-        .timeout(2.minutes())
-        .run()
-        .await
-    {
+    // The forge itself commits the merge, so the identity never depends on
+    // the runner's git config.
+    let mut merge = vec![
+        "git",
+        "-C",
+        &dir,
+        "-c",
+        "user.name=kiln",
+        "-c",
+        "user.email=forge@kiln.local",
+        "merge",
+        "--no-ff",
+        &head,
+    ];
+
+    match Process::new(merge).timeout(2.minutes()).run().await {
         Ok(result) if result.successful() => {}
         Ok(result) => {
             tokio::fs::remove_dir_all(&dir).await.ok();

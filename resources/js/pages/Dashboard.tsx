@@ -1,5 +1,7 @@
 import { Form, Link } from '@inertiajs/react';
 
+import { KilnMark } from '../components/kiln_mark';
+
 type Repository = {
     id: number;
     name: string;
@@ -10,7 +12,10 @@ export default function Dashboard({ repositories }: { repositories: Repository[]
     return (
         <main className="mx-auto min-h-screen max-w-3xl bg-zinc-950 px-6 py-10 text-zinc-200">
             <header className="mb-8 flex items-center justify-between">
-                <h1 className="font-mono text-xl text-amber-400">kiln</h1>
+                <h1 className="flex items-center gap-2 font-mono text-xl text-amber-400">
+                    <KilnMark className="h-6 w-6 text-amber-500" />
+                    kiln
+                </h1>
                 <span className="font-mono text-xs text-zinc-500">free · self-hosted · MIT</span>
             </header>
 
