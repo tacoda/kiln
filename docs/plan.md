@@ -208,17 +208,23 @@ back onto it quickly.
   branch from the current trunk with `git worktree add`, so the working copy
   shares the repository's object store instead of paying for a second clone.
 - **Agent runs never share a branch.** Dispatching an agent cuts a fresh
-  worktree on `agent/{run-id}/{slug}` from the trunk *at dispatch time*, and
-  the run lands its diff back onto the trunk as soon as its verification
-  build passes — one firing, then merged. Two agents working the same change
-  are serialized by the queue (workflow unique keys), so the next run always
+  worktree on `agent/{run-id}/{slug}` from the trunk *at dispatch time*. The
+  run's commits become a change request of their own: the verification
+  firing must pass before anything lands, and the landing fast-forwards the
+  trunk onto the passed commits. Two agents working the same change are
+  serialized by the queue (workflow unique keys), so the next run always
   starts from the trunk the previous one just updated; their contexts never
   fork.
-- **Change requests are short-lived too.** Creating one cuts
-  `change/{number}` from the trunk; merging lands it and deletes the branch.
-  If the trunk moved while the branch was out, the merge surfaces the
-  conflict (the existing 409) instead of hiding it — the author re-bases by
-  opening a fresh change request on the newer trunk.
+- **A change request is a set of commits on top of `origin/main` whose
+  latest firing passed.** Creating one cuts `change/{number}` from the
+  trunk; every push to the branch starts a firing, and the firing's result
+  is recorded on the change request. When the latest firing passes, the
+  request is landable: kiln fast-forwards the trunk onto the branch's tip,
+  so the commit that ships is byte-for-byte the commit that passed. If the
+  trunk moved while the branch was out (no fast-forward possible), the
+  landing is refused — the author opens a fresh change request rebased on
+  the newer trunk, which fires again before it can land. The branch is
+  deleted on landing.
 - Worktrees live under the repository's storage directory and are cleaned up
   when the change request merges, closes, or ages out — same lifecycle as the
   build directories.
@@ -226,10 +232,10 @@ back onto it quickly.
   repo's `HEAD`), so "origin/main" stays true whether the trunk is called
   `main`, `master`, or anything else.
 
-Done when: an agent dispatched on a fresh repository produces a change,
-lands it on the trunk, and a second agent dispatched immediately after
-bases on the first one's result — no shared branches, no collisions, no
-manual git.
+Done when: an agent dispatched on a fresh repository produces commits on
+top of `origin/main` whose firing passes, lands them on the trunk by
+fast-forward, and a second agent dispatched immediately after bases on the
+first one's result — no shared branches, no collisions, no manual git.
 
 ## R7. The MCP server
 
