@@ -35,9 +35,9 @@ export APP_KEY=$(docker compose run --rm migrate key:generate --show)
 docker compose up -d --build
 ```
 
-Then open http://localhost:8000 and sign in with GitHub (set
-`GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `.env` for local use, or see
-the compose file for the container environment).
+Then open http://localhost:8000 and create an account with your email and a
+password (at least 8 characters). Failed sign-in attempts are throttled to
+5 per minute.
 
 ## Run it locally for development
 

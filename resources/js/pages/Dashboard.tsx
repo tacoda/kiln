@@ -16,7 +16,17 @@ export default function Dashboard({ repositories }: { repositories: Repository[]
                     <KilnMark className="h-6 w-6 text-amber-500" />
                     kiln
                 </h1>
-                <span className="font-mono text-xs text-zinc-500">free · self-hosted · MIT</span>
+                <Form action="/logout" method="post">
+                    {({ processing }) => (
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            className="font-mono text-xs text-zinc-500 hover:text-zinc-300"
+                        >
+                            sign out
+                        </button>
+                    )}
+                </Form>
             </header>
 
             <section className="mb-10 rounded-lg border border-zinc-800 p-5">

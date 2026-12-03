@@ -1,9 +1,8 @@
-use laravel::auth::Authenticate;
-use laravel::auth::RedirectIfAuthenticated;
+use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    builds, issue_comments, issues, mirrors, pull_request_merges, pull_requests, repositories, social,
+    auth, builds, issue_comments, issues, mirrors, pull_request_merges, pull_requests, repositories,
 };
 
 pub fn routes(route: &mut Router) {
@@ -27,14 +26,17 @@ pub fn routes(route: &mut Router) {
         route.delete("/repositories/{repository}/mirrors", mirrors::destroy);
 
         route.get("/builds/{build}", builds::show);
+
+        route.post("/logout", auth::logout);
     });
 
     route.middleware(RedirectIfAuthenticated).group(|route| {
-        route.get("/auth/{provider}/redirect", social::redirect);
-        route.get("/auth/{provider}/callback", social::callback);
+        route.get("/login", auth::show_login);
+        route.get("/register", auth::show_register);
     });
 
-    route.get("/login", social::show_login);
+    route.post("/login", auth::login);
+    route.post("/register", auth::register);
 
     route
         .fallback(async || laravel::abort(404))

@@ -1,3 +1,4 @@
+pub mod auth;
 pub mod builds;
 pub mod git;
 pub mod issue_comments;
@@ -6,4 +7,3 @@ pub mod mirrors;
 pub mod pull_request_merges;
 pub mod pull_requests;
 pub mod repositories;
-pub mod social;

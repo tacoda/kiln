@@ -14,10 +14,6 @@ pub struct User {
     pub password: Option<PasswordHash>,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
-    #[serde(skip)]
-    pub provider: Option<String>,
-    #[serde(skip)]
-    pub provider_id: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
