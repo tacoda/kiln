@@ -6,9 +6,12 @@ The app centers on the journey of each change. Repositories, issues,
 builds, mirrors, and agents all exist to move a change through its journey,
 and the journey — not the repo view — is what the app organizes around.
 
+The word is **journey** on purpose: it says *history* without ceremony.
+Kiln and fire stay in the visual identity, not the vocabulary.
+
 And kiln tracks everything: every push, build, step, agent run, issue,
 change request, comment, merge, mirror sync, and git operation lands on
-that change's kiln log as it happens. Nothing about a change happens off
+that change's journey log as it happens. Nothing about a change happens off
 the record.
 
 Where kiln goes next, in order. Each requirement lists its work items and how
@@ -149,17 +152,22 @@ rejected, or sent back for another round.
   happened since: the builds and their step results, the agent runs with
   their prompts and findings, the issue and PR discussion, the mirror
   syncs, and the final state of the change.
-- Every event in a firing lands in its **kiln log** — an append-only record
-  written as the change moves, so the firing stays auditable rather than
-  reconstructed after the fact. The log is comprehensive: pushes, builds and
-  their steps, agent runs, issue activity, change request reviews, merges,
-  mirror syncs, even the git operations behind them. If kiln did it, the
-  journey records it.
-- Agents receive the firing's kiln log as their context, so an agent in
+- Every event in a change lands in its **journey log** — an append-only
+  record written as the change moves, so the journey stays auditable rather
+  than reconstructed after the fact. The log is comprehensive: pushes, builds
+  and their steps, agent runs, issue activity, change request reviews,
+  merges, mirror syncs, even the git operations behind them. If kiln did it,
+  the journey records it.
+- Agents receive the change's journey log as their context, so an agent in
   build #57 knows what happened in builds #53 through #56: what was tried,
-  what cracked, and what was already decided.
-- The kiln log renders on the build page as a timeline, so people follow
-  the same firing agents did.
+  what failed, and what was already decided.
+- **Agent session logs are captured.** An agent runs with a session of its
+  own — prompts, reasoning, tool calls, outputs. kiln ingests that session
+  stream the way it ingests build logs: live on the build page, stored
+  verbatim on the step, so anyone can replay exactly what the agent did and
+  why, and later agents can pick up where one left off.
+- The journey log renders as a timeline, so people follow the same journey
+  agents did.
 
 **MCP stays an open question.** kiln exposing an MCP server (so external
 IDE agents can drive kiln) and kiln *consuming* MCP servers (so agent steps
@@ -172,21 +180,11 @@ workflow run.
 
 ## Naming
 
-The kiln vocabulary is the product language; standard git terms stay
-standard (branch, commit, clone, push, merge).
-
-| GitHub says | kiln says | Why |
-| --- | --- | --- |
-| Repository | **Ware** | the piece you're shaping and firing |
-| Issue | **Crack** | a flaw to inspect and repair |
-| Pull request | **Join** | slip two branches together, propose firing them as one |
-| Build / run | **Firing** | the whole journey of a change through the kiln |
-| Commit status / check | **Cone** | the pyrometric cone that says a firing reached temperature |
-| The change journey | **Firing** with its **kiln log** | recorded as it happens, auditable after |
-
-The app UI, docs, and API error messages should use the kiln terms, with
-the GitHub term in parentheses on first mention until the vocabulary is
-familiar.
+The product language is plain: **journey** for the whole history of a
+change, **change request** for a pull request. Everything else keeps its
+GitHub name — repository, issue, build, commit status. Standard git terms
+(branch, commit, clone, push, merge) stay standard too. Kiln and fire live
+in the visual identity only.
 
 ## R6. Automatic branching
 

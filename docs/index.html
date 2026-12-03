@@ -6,7 +6,7 @@
         <title>kiln — a git forge you own</title>
         <meta
             name="description"
-            content="kiln is a free, self-hosted git forge: repositories, issues, pull requests, parallel builds with live logs, and mirrors to GitHub, GitLab, Bitbucket, or Gitea."
+            content="kiln is a free, self-hosted git forge built around the journey of each change: repositories, issues, change requests, parallel builds with live logs, and mirrors to GitHub, GitLab, Bitbucket, or Gitea."
         />
         <link
             rel="icon"
@@ -489,10 +489,10 @@
                     <p class="eyebrow">free · self-hosted · open source</p>
                     <h2 class="hero">A git forge<br /><span class="grad">that also fires your builds.</span></h2>
                     <p class="lede">
-                        kiln is a free, self-hosted, open-source git forge: repositories, issues, and pull requests,
-                        with builds wired in. Every push is a firing — code goes in raw, and something transformed comes
-                        out. It runs on your laptop, in Docker, on a VM, or on a VPS, and it mirrors your repositories
-                        to GitHub, GitLab, Bitbucket, or Gitea.
+                        kiln is a free, self-hosted, open-source git forge built around the journey of each change.
+                        Every push starts one, and kiln tracks everything that happens on it — builds, agents, reviews,
+                        mirrors — as it happens. It runs on your laptop, in Docker, on a VM, or on a VPS, and it mirrors
+                        your repositories to GitHub, GitLab, Bitbucket, or Gitea.
                     </p>
 
                     <div class="kiln-art" aria-hidden="true">
@@ -594,10 +594,10 @@
                         <p class="section-label">builds</p>
                         <h3>A durable build per push</h3>
                         <p>
-                            Each push starts a build as a durable workflow, heated through the stages of a firing. Steps
-                            retry with backoff when a runner hiccups, commands run in parallel, and every log line
-                            streams live over WebSockets. A failed build emails the owner, and a crashed worker resumes
-                            where it left off.
+                            Each push starts a build as a durable workflow, and every step lands on the change's
+                            journey. Steps retry with backoff when a runner hiccups, commands run in parallel, and every
+                            log line streams live over WebSockets. A failed build emails the owner, and a crashed worker
+                            resumes where it left off.
                         </p>
                         <div class="pipeline">
                             <div class="phase" style="--phase-color: var(--accent)">
@@ -629,9 +629,8 @@
                         <h3>Track what's off, propose the merge</h3>
                         <p>
                             When something's off, file an <b>issue</b> against the repository and discuss it beside the
-                            code. To land work, open a <b>change request</b> — kiln's take on the pull request —
-                            proposing to fire two branches as one. Merging a change request starts a new build, status
-                            and all.
+                            code. To land work, open a <b>change request</b> — kiln's pull request — proposing to fire
+                            two branches as one. Merging a change request starts a new build, status and all.
                         </p>
                     </section>
 
