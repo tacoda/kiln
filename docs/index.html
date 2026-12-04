@@ -41,6 +41,10 @@
                 margin: 0;
                 box-sizing: border-box;
             }
+            ::selection {
+                background: rgba(249, 115, 22, 0.28);
+                color: #fff7ed;
+            }
             html {
                 background: var(--bg);
                 scroll-behavior: smooth;
@@ -63,16 +67,25 @@
             }
             /* Heat rising from the kiln: a faint glow along the right edge,
                strongest at the bottom corner. */
+            body::before,
             body::after {
                 content: '';
                 position: fixed;
-                inset: 0 0 0 auto;
-                width: 200px;
                 pointer-events: none;
+                z-index: 0;
+            }
+            body::before {
+                inset: 0 0 40% auto;
+                width: 420px;
+                background: radial-gradient(60% 50% at 100% 0%, rgba(249, 115, 22, 0.05), transparent 70%);
+            }
+            body::after {
+                inset: 30% 0 0 auto;
+                width: 260px;
                 background: radial-gradient(
-                    130% 90% at 100% 100%,
-                    rgba(249, 115, 22, 0.13),
-                    rgba(251, 191, 36, 0.05) 45%,
+                    120% 90% at 100% 100%,
+                    rgba(249, 115, 22, 0.08),
+                    rgba(251, 191, 36, 0.03) 45%,
                     transparent 68%
                 );
             }
@@ -183,6 +196,18 @@
                 text-transform: uppercase;
                 color: var(--muted);
             }
+            .lede::after {
+                content: '';
+                display: block;
+                margin-top: 40px;
+                height: 1px;
+                background: linear-gradient(
+                    90deg,
+                    rgba(249, 115, 22, 0.55),
+                    rgba(249, 115, 22, 0.12) 40%,
+                    transparent 80%
+                );
+            }
             h2.hero {
                 margin-top: 14px;
                 font:
@@ -198,56 +223,6 @@
                 font-size: 0.95rem;
                 color: var(--text-dim);
                 max-width: 640px;
-            }
-
-            /* The kiln in the hero, lit. The heat halo breathes and the flame
-               flickers; both go still for reduced motion. */
-            .kiln-art {
-                margin-top: 8px;
-                width: 150px;
-            }
-            .kiln-art svg {
-                width: 100%;
-                height: auto;
-                overflow: visible;
-                filter: drop-shadow(0 0 28px rgba(249, 115, 22, 0.14));
-            }
-            .art-heat {
-                transform-origin: 60px 96px;
-                animation: heat-breathe 4.2s ease-in-out infinite;
-            }
-            .art-flame {
-                transform-origin: 60px 97px;
-                animation: flame-flicker 2.6s ease-in-out infinite;
-            }
-            @keyframes heat-breathe {
-                0%,
-                100% {
-                    opacity: 0.85;
-                    transform: scaleY(1);
-                }
-                50% {
-                    opacity: 1;
-                    transform: scaleY(1.08);
-                }
-            }
-            @keyframes flame-flicker {
-                0%,
-                100% {
-                    transform: scale(1) skewX(0deg);
-                }
-                30% {
-                    transform: scale(1.04, 0.97) skewX(1.5deg);
-                }
-                60% {
-                    transform: scale(0.97, 1.05) skewX(-2deg);
-                }
-            }
-            @media (prefers-reduced-motion: reduce) {
-                .art-heat,
-                .art-flame {
-                    animation: none;
-                }
             }
 
             section {
@@ -310,10 +285,10 @@
                 background: var(--surface2);
             }
             .term-bar i {
-                width: 10px;
-                height: 10px;
+                width: 9px;
+                height: 9px;
                 border-radius: 50%;
-                background: var(--border-bright);
+                background: var(--border);
             }
             .term-body {
                 font-size: 0;
@@ -500,59 +475,6 @@
                         mirrors — as it happens. It runs on your laptop, in Docker, on a VM, or on a VPS, and it mirrors
                         your repositories to GitHub, GitLab, Bitbucket, or Gitea.
                     </p>
-
-                    <div class="kiln-art" aria-hidden="true">
-                        <svg viewBox="0 0 120 110" fill="none">
-                            <defs>
-                                <linearGradient
-                                    id="art-ember"
-                                    x1="60"
-                                    y1="72"
-                                    x2="60"
-                                    y2="102"
-                                    gradientUnits="userSpaceOnUse"
-                                >
-                                    <stop offset="0" stop-color="#fbbf24" />
-                                    <stop offset="1" stop-color="#f97316" />
-                                </linearGradient>
-                                <radialGradient id="art-heat" cx="0.5" cy="0.9" r="0.9">
-                                    <stop offset="0" stop-color="#f97316" stop-opacity="0.9" />
-                                    <stop offset="1" stop-color="#f97316" stop-opacity="0" />
-                                </radialGradient>
-                            </defs>
-                            <ellipse class="art-heat" cx="60" cy="96" rx="34" ry="18" fill="url(#art-heat)" />
-                            <path
-                                d="M20 103V60c0-22.1 17.9-40 40-40s40 17.9 40 40v43"
-                                stroke="var(--border-bright)"
-                                stroke-width="3"
-                                stroke-linecap="round"
-                            />
-                            <path
-                                d="M12 103h96"
-                                stroke="var(--border-bright)"
-                                stroke-width="3"
-                                stroke-linecap="round"
-                            />
-                            <path
-                                d="M46 103V87a14 14 0 0 1 28 0v16"
-                                stroke="var(--border-bright)"
-                                stroke-width="3"
-                                stroke-linecap="round"
-                            />
-                            <path d="M46 103v-16a14 14 0 0 1 28 0v16z" fill="#160d06" />
-                            <g class="art-flame">
-                                <path
-                                    d="M60 97c-5 0-9-4-9-9 0-5.5 5.5-9.5 9-15 3.5 5.5 9 9.5 9 15 0 5-4 9-9 9z"
-                                    fill="url(#art-ember)"
-                                />
-                                <path
-                                    d="M60 94c-2.4 0-4.3-2-4.3-4.4 0-2.7 2.7-4.6 4.3-7.3 1.6 2.7 4.3 4.6 4.3 7.3 0 2.4-1.9 4.4-4.3 4.4z"
-                                    fill="#fde68a"
-                                    opacity="0.85"
-                                />
-                            </g>
-                        </svg>
-                    </div>
 
                     <section id="why">
                         <p class="section-label">the kiln</p>
