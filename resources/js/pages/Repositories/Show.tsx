@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { CopyBox } from '../../components/copy_box';
 import { EmptyState } from '../../components/empty_state';
+import { CoalBed } from '../../components/coal_bed';
 import { StatusBadge } from '../../components/status_badge';
 
 type Build = { id: number; branch: string; sha: string; status: string };
@@ -31,6 +32,13 @@ export default function Show({ repository, builds, issues, change_requests, can_
 
             <div className="mt-6">
                 <CopyBox label="Clone" value={`git clone ${clone_url}`} />
+            </div>
+
+            <div className="mt-6">
+                <p className="mb-2 font-mono text-xs uppercase tracking-wider text-kiln-muted">the coal bed</p>
+                <CoalBed
+                    embers={builds.map((build) => ({ id: build.id, status: build.status, title: build.branch }))}
+                />
             </div>
 
             <nav className="mt-8 flex gap-1 border-b border-zinc-800 font-mono text-sm">
