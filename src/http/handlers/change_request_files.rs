@@ -1,12 +1,10 @@
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
-use laravel::validation::{Valid, ValidRequest};
+use laravel::validation::Valid;
 
 use crate::http::handlers::change_requests;
 use crate::jobs::start_pipeline;
-use crate::models::{
-    Build, BuildStatus, ChangeRequest, ChangeRequestState, Repository, RepositoryPolicy, User,
-};
+use crate::models::{Build, BuildStatus, ChangeRequest, ChangeRequestState, Repository, RepositoryPolicy, User};
 use crate::support;
 
 /// The Files tab: the worktree as a file tree with an editor.
@@ -131,10 +129,7 @@ pub async fn commit(
 ) -> laravel::Result<Redirect> {
     authorize_write(&user, &change_request).await?;
 
-    laravel::abort_unless(
-        change_request.state == ChangeRequestState::Open,
-        409,
-    )?;
+    laravel::abort_unless(change_request.state == ChangeRequestState::Open, 409)?;
 
     let sha = support::commit_worktree(&change_request, &input.message).await?;
 
@@ -163,19 +158,13 @@ pub async fn commit(
     Ok(redirect!(builds::show, &build_id))
 }
 
-async fn authorize_write(
-    user: &User,
-    change_request: &ChangeRequest,
-) -> laravel::Result<()> {
+async fn authorize_write(user: &User, change_request: &ChangeRequest) -> laravel::Result<()> {
     let repository = change_request.repository().first_or_fail().await?;
 
     user.authorize(RepositoryPolicy::write, &repository).await
 }
 
-async fn authorize(
-    user: &User,
-    change_request: &ChangeRequest,
-) -> laravel::Result<()> {
+async fn authorize(user: &User, change_request: &ChangeRequest) -> laravel::Result<()> {
     let repository = change_request.repository().first_or_fail().await?;
 
     user.authorize(RepositoryPolicy::view, &repository).await

@@ -11,4 +11,7 @@ pub use git::{
     workflow_files, worktree_dir,
 };
 pub use git_token::{authenticate as authenticate_git_token, issue as issue_git_token};
-pub use worktree::{commit as commit_worktree, dir as worktree_dir_of, files as worktree_files, fire_checks as fire_change_checks, jail as jail_to_worktree, read as read_worktree_file, status as worktree_status, write as write_worktree_file};
+pub use worktree::{
+    commit as commit_worktree, dir as worktree_dir_of, files as worktree_files, fire_checks as fire_change_checks,
+    jail as jail_to_worktree, read as read_worktree_file, status as worktree_status, write as write_worktree_file,
+};

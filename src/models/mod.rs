@@ -8,8 +8,8 @@ mod issue;
 mod issue_comment;
 mod journey_event;
 mod membership;
-mod notification;
 mod mirror;
+mod notification;
 mod repository;
 mod user;
 
@@ -23,7 +23,7 @@ pub use issue::{Issue, IssueFactory, IssueState};
 pub use issue_comment::{IssueComment, IssueCommentFactory};
 pub use journey_event::{JourneyEvent, JourneyEventFactory};
 pub use membership::{Membership, MembershipFactory, Role};
-pub use notification::Notification;
 pub use mirror::{Forge, Mirror, MirrorFactory};
+pub use notification::Notification;
 pub use repository::{Repository, RepositoryFactory, RepositoryPolicy};
 pub use user::User;

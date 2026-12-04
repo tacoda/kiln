@@ -1,5 +1,4 @@
 use laravel::model::{create, update};
-use laravel::prelude::*;
 
 use crate::models::{AgentRun, Build, ChangeRequest, JourneyEvent, Notification, Repository, User};
 
@@ -71,7 +70,10 @@ async fn notify_participants(
 
 /// Marks one notification read.
 pub async fn mark_read(notification: &mut Notification) -> laravel::Result<()> {
-    update!(notification { read_at: Some(laravel::now()) }).await?;
+    update!(notification {
+        read_at: Some(laravel::now())
+    })
+    .await?;
 
     Ok(())
 }

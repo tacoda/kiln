@@ -11,11 +11,9 @@ pub fn jail(worktree: &str, path: &str) -> laravel::Result<String> {
 
     let full = format!("{worktree}/{path}");
 
-    let canonical = std::fs::canonicalize(&full)
-        .unwrap_or_else(|_| std::path::PathBuf::from(&full));
+    let canonical = std::fs::canonicalize(&full).unwrap_or_else(|_| std::path::PathBuf::from(&full));
 
-    let root = std::fs::canonicalize(worktree)
-        .unwrap_or_else(|_| std::path::PathBuf::from(worktree));
+    let root = std::fs::canonicalize(worktree).unwrap_or_else(|_| std::path::PathBuf::from(worktree));
 
     laravel::abort_unless(canonical.starts_with(&root), 400)?;
 
@@ -45,11 +43,7 @@ pub async fn files(change_request: &ChangeRequest) -> laravel::Result<Vec<(Strin
                 continue;
             }
 
-            let relative = entry
-                .path()
-                .display()
-                .to_string()
-                .replace(&format!("{worktree}/"), "");
+            let relative = entry.path().display().to_string().replace(&format!("{worktree}/"), "");
 
             let size = entry.metadata().await.map(|meta| meta.len()).unwrap_or(0);
 
@@ -83,11 +77,7 @@ pub async fn read(change_request: &ChangeRequest, path: &str) -> laravel::Result
 }
 
 /// Writes one text file into the worktree, creating parent directories.
-pub async fn write(
-    change_request: &ChangeRequest,
-    path: &str,
-    content: &str,
-) -> laravel::Result<()> {
+pub async fn write(change_request: &ChangeRequest, path: &str, content: &str) -> laravel::Result<()> {
     let full = jail(&worktree_dir(change_request.id), path)?;
 
     if let Some(parent) = std::path::Path::new(&full).parent() {

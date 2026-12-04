@@ -13,8 +13,7 @@ pub async fn show(user: Authenticated<User>) -> laravel::Result<Page> {
 
     let change_requests = ChangeRequest::query()
         .filter(
-            ChangeRequest::repository_id
-                .is_in(repositories.iter().map(|repository| repository.id).collect::<Vec<_>>())
+            ChangeRequest::repository_id.is_in(repositories.iter().map(|repository| repository.id).collect::<Vec<_>>())
                 & ChangeRequest::state.eq(ChangeRequestState::Open),
         )
         .order_by(ChangeRequest::id.desc())

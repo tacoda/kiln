@@ -86,12 +86,19 @@ export default function Show({ build, pending_deploy_jobs, can_write, journey }:
                         {build.branch} @ {build.sha.slice(0, 7)}
                     </p>
                 </div>
-                <HeatDial
-                    passed={build.steps.filter((step) => step.status === 'succeeded').length}
-                    total={build.steps.length}
-                    status={build.status as 'running' | 'succeeded' | 'failed' | 'pending'}
-                    label={`firing #${build.id}: ${build.status}`}
-                />
+                <div className="flex items-start gap-3">
+                    <HeatDial
+                        passed={build.steps.filter((step) => step.status === 'succeeded').length}
+                        total={build.steps.length}
+                        status={build.status as 'running' | 'succeeded' | 'failed' | 'pending'}
+                        label={`firing #${build.id}: ${build.status}`}
+                    />
+                    <Cone
+                        state={build.status as ConeState}
+                        label={`firing #${build.id}: ${build.status}`}
+                        className="h-10 w-10"
+                    />
+                </div>
             </div>
 
             <div className="mt-8 space-y-4">
