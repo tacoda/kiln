@@ -512,27 +512,28 @@
 
                     <section id="why">
                         <p class="section-label">the kiln</p>
-                        <h3>The journey is the record</h3>
+                        <h3>History as it happens</h3>
                         <p>
-                            Each change travels the kiln once, and the log travels with it: every push, build, step,
-                            agent session, review, approval, and mirror sync recorded as it happens — nothing off the
-                            record. The log lives on hardware you control.
+                            Every change travels the kiln once, and its history travels with it: every push, build,
+                            step, agent session, review, approval, and mirror sync recorded as it happens — nothing off
+                            the record. The history lives on hardware you control.
                         </p>
                     </section>
 
                     <section id="push">
                         <p class="section-label">edit, commit, fire</p>
-                        <h3>All development happens here</h3>
+                        <h3>All development happens on the server</h3>
                         <p>
-                            Open a change request and kiln attaches a worktree: a file tree and an editor in the
-                            browser. Press commit and checks fire on the spot — no local setup, nothing to install.
-                            Prefer your own tools? Cloning still works, and everything converges on the same branch.
+                            Every change request gets a worktree on the server — the branch and the editing surface in
+                            one place. Commits arrive from you or from an agent, and every one fires checks. In-browser
+                            editing is the next thing landing; until then, local clones still push into the same
+                            branches.
                         </p>
                         <div class="term">
                             <div class="term-bar"><i></i><i></i><i></i></div>
                             <div class="term-body">
                                 <span class="ln">$ git clone http://kiln.internal:8000/git/1</span>
-                                <span class="ln">$ cd my-repo && git push</span>
+                                <span class="ln">$ cd my-repo && git push origin main</span>
                                 <span class="ln"><span class="dim">→ build #42 started</span></span>
                                 <span class="ln"
                                     ><span class="dim">&nbsp;&nbsp;fetch source</span>
@@ -558,9 +559,9 @@
                         <h3>Trunk-based, by default</h3>
                         <p>
                             kiln is trunk-based: everything bases on <code>main</code>, and change requests are
-                            short-lived. Opening one cuts the branch from the trunk and attaches a worktree — no
+                            short-lived. Opening one cuts the branch from the trunk and attaches the worktree — no
                             pre-pushing. A change request is the whole thing: the issue it came from, the code, its
-                            checks, and one shared discussion for people and agents. When the build passes, one press of
+                            checks, and one shared discussion for people and agents. When the checks pass, one press of
                             <b>Land</b> fast-forwards the trunk onto exactly those commits — what passed is what ships —
                             and the branch is gone.
                         </p>
@@ -617,9 +618,10 @@
                         <p class="section-label">mirrors</p>
                         <h3>Your repositories, synced out</h3>
                         <p>
-                            Every repository can mirror to a second forge. kiln pushes after each build and every
-                            fifteen minutes, and catches up automatically when the far end was down. Each build also
-                            posts its commit status, so the mirror shows what held. Access tokens are stored encrypted.
+                            Every repository can mirror a branch to a second forge — the trunk by default, any branch
+                            you name. kiln pushes after each build and every fifteen minutes, and catches up
+                            automatically when the far end was down. Each build also posts its commit status, so the
+                            mirror shows what held. Access tokens are stored encrypted.
                         </p>
                         <div class="forge-grid">
                             <div class="forge" style="--c: var(--accent)"><i></i><b>GitHub</b> commit status API</div>
@@ -635,12 +637,12 @@
                         <p>
                             Any build can dispatch an agent with a prompt: it reads the fetched source, runs commands,
                             files findings as issues, and its full session — every prompt, tool call, and output — is
-                            recorded on the journey and replayable. Agents are optional but suggested:
+                            recorded in the history and replayable. Agents are optional but suggested:
                             <code>kiln init</code> writes a starter workflow with one ready to review.
                         </p>
                         <p>
                             Outside agents are invited too: kiln speaks <b>MCP</b>, so your IDE's agent can read the
-                            journey, open change requests, and dispatch kiln agents — authenticated with the same access
+                            history, open change requests, and dispatch kiln agents — authenticated with the same access
                             tokens, attributed on the same log.
                         </p>
                     </section>
@@ -666,12 +668,13 @@
 
                     <section id="state">
                         <p class="section-label">where it is today</p>
-                        <h3>A working core</h3>
+                        <h3>A working core, mid-pivot</h3>
                         <p>
                             Trunk-based change requests with landings, YAML workflows with deploy gates, agent dispatch
-                            with session replay, the MCP server, mirrors, and the journey log all work. Pushes need an
-                            access token; reads stay open. There's no diff view on change requests yet. The README lists
-                            every limit honestly. Free, self-hosted, open source, MIT licensed.
+                            with session replay, the MCP server, branch mirrors, and full history all work. Pushes need
+                            an access token; reads stay open. In-browser editing is in active development — the next
+                            thing landing. There's no diff view on change requests yet. The README lists every limit
+                            honestly. Free, self-hosted, open source, MIT licensed.
                         </p>
                     </section>
 
