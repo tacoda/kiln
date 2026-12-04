@@ -515,18 +515,23 @@
                                 <linearGradient
                                     id="cyc-flame"
                                     x1="280"
-                                    y1="86"
+                                    y1="90"
                                     x2="280"
-                                    y2="102"
+                                    y2="108"
                                     gradientUnits="userSpaceOnUse"
                                 >
                                     <stop offset="0" stop-color="#fbbf24" />
                                     <stop offset="1" stop-color="#f97316" />
                                 </linearGradient>
+                                <radialGradient id="cyc-bed" cx="0.5" cy="0.5" r="0.5">
+                                    <stop offset="0" stop-color="#f97316" stop-opacity="0.4" />
+                                    <stop offset="1" stop-color="#f97316" stop-opacity="0" />
+                                </radialGradient>
                             </defs>
 
-                            <!-- the rail: the change travels it left to right -->
-                            <path d="M 30 110 H 560" stroke="var(--border-bright)" stroke-width="1.5" />
+                            <!-- the rail, in two segments: it stops at the kiln and resumes past it -->
+                            <path d="M 30 110 H 240" stroke="var(--border-bright)" stroke-width="1.5" />
+                            <path d="M 320 110 H 560" stroke="var(--border-bright)" stroke-width="1.5" />
                             <text
                                 x="30"
                                 y="132"
@@ -537,8 +542,8 @@
                                 a change
                             </text>
                             <text
-                                x="244"
-                                y="24"
+                                x="192"
+                                y="126"
                                 fill="var(--muted)"
                                 font-family="IBM Plex Mono, monospace"
                                 font-size="10"
@@ -546,7 +551,7 @@
                                 the kiln
                             </text>
                             <text
-                                x="508"
+                                x="504"
                                 y="132"
                                 fill="var(--muted)"
                                 font-family="IBM Plex Mono, monospace"
@@ -555,247 +560,284 @@
                                 the coal bed
                             </text>
 
-                            <!-- the kiln over the rail -->
+                            <!-- the kiln: chamber on top, fire underneath. the crown has an opening
+                                 the change is loaded through -->
                             <path
-                                d="M230 110V70c0-20.4 16.6-37 37-37h26c20.4 0 37 16.6 37 37v40"
+                                d="M240 110V52c0-14.4 11.6-26 26-26h6"
                                 stroke="var(--border-bright)"
                                 stroke-width="2"
                                 stroke-linecap="round"
                             />
                             <path
-                                d="M262 110V92a18 18 0 0 1 36 0v20"
+                                d="M320 110V52c0-14.4-11.6-26-26-26h-6"
                                 stroke="var(--border-bright)"
                                 stroke-width="2"
+                                stroke-linecap="round"
+                            />
+                            <path d="M252 84 H 308" stroke="var(--border-bright)" stroke-width="1.5" />
+                            <path
+                                d="M266 110 V 102 a 14 14 0 0 1 28 0 v 8"
+                                stroke="var(--border-bright)"
+                                stroke-width="1.5"
                                 stroke-linecap="round"
                             />
 
-                            <!-- the flame, working while something is inside -->
+                            <!-- the fire, underneath the chamber -->
                             <path
-                                d="M280 104c-3.7 0-6.7-3-6.7-6.7 0-4.2 4.2-7.2 6.7-11.2 2.5 4 6.7 7 6.7 11.2 0 3.7-3 6.7-6.7 6.7z"
+                                d="M280 108c-3.7 0-6.7-3-6.7-6.7 0-4.2 4.2-7.2 6.7-11.2 2.5 4 6.7 7 6.7 11.2 0 3.7-3 6.7-6.7 6.7z"
                                 fill="url(#cyc-flame)"
                             >
                                 <animate
                                     attributeName="opacity"
-                                    values="0.75;1;1;0.75"
-                                    keyTimes="0;0.08;0.42;1"
+                                    values="0.7;0.7;1;1;0.7;0.7;1;1;0.7;0.7"
+                                    keyTimes="0;0.18;0.22;0.32;0.36;0.66;0.70;0.80;0.84;1"
                                     dur="20s"
                                     repeatCount="indefinite"
                                 />
                             </path>
 
-                            <!-- the heat gauge: low to high, with the target band marked.
-                                 the needle's rest position depends on the firing: inside the
-                                 amber band is a pass, in the red zone is a failure. -->
-                            <path d="M 567.2 82.4 A 30 30 0 1 1 621.9 62.6" stroke="var(--border)" stroke-width="5" />
+                            <!-- the heat gauge, bolted to the chamber wall. the needle sweeps low
+                                 to high: inside the amber band is a pass, past it into red is a failure -->
                             <path
-                                d="M 609.2 35.4 A 30 30 0 0 1 621.9 62.6"
+                                d="M 247.6 50.5 A 8.5 8.5 0 1 1 264.4 50.5"
+                                stroke="var(--border)"
+                                stroke-width="2.5"
+                            />
+                            <path
+                                d="M 258.6 43.9 A 8.5 8.5 0 0 1 262.3 46.3"
                                 stroke="#fbbf24"
-                                stroke-width="5"
+                                stroke-width="2.5"
                                 opacity="0.85"
                             />
                             <path
-                                d="M 621 67.8 A 30 30 0 0 1 613.2 81.2"
+                                d="M 263.0 47.2 A 8.5 8.5 0 0 1 264.4 50.5"
                                 stroke="#f87171"
-                                stroke-width="5"
+                                stroke-width="2.5"
                                 opacity="0.7"
                             />
-                            <g>
-                                <line
-                                    x1="592"
-                                    y1="60"
-                                    x2="568"
-                                    y2="81"
-                                    stroke="#e7e5e4"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                >
-                                    <animateTransform
-                                        attributeName="transform"
-                                        type="rotate"
-                                        values="0 592 60; 170 592 60; 170 592 60; 0 592 60; 250 592 60; 250 592 60; 0 592 60; 0 592 60"
-                                        keyTimes="0;0.11;0.2;0.27;0.57;0.66;0.75;0.82;1"
-                                        dur="20s"
-                                        repeatCount="indefinite"
-                                    />
-                                </line>
-                                <circle cx="592" cy="60" r="2.6" fill="#e7e5e4" />
-                            </g>
-                            <text
-                                x="560"
-                                y="22"
-                                fill="var(--muted)"
-                                font-family="IBM Plex Mono, monospace"
-                                font-size="10"
+                            <circle cx="256" cy="52" r="10" stroke="var(--border-bright)" stroke-width="1.5" />
+                            <line
+                                x1="256"
+                                y1="52"
+                                x2="256"
+                                y2="44"
+                                stroke="#e7e5e4"
+                                stroke-width="2"
+                                stroke-linecap="round"
                             >
-                                heat
-                            </text>
-
-                            <!-- the cone: added in the kiln while the change fires, tossed after -->
-                            <g opacity="0">
-                                <path d="M264 110 L272 110 L268 94 Z" fill="#b45309">
-                                    <animateTransform
-                                        attributeName="transform"
-                                        type="rotate"
-                                        values="0 268 110; 0 268 110; 46 268 110; 46 268 110; 0 268 110"
-                                        keyTimes="0;0.15;0.21;0.27;1"
-                                        dur="20s"
-                                        repeatCount="indefinite"
-                                    />
-                                </path>
-                                <animate
-                                    attributeName="opacity"
-                                    values="0;0;1;1;0;0"
-                                    keyTimes="0;0.09;0.12;0.26;0.3;1"
+                                <animateTransform
+                                    attributeName="transform"
+                                    type="rotate"
+                                    values="-75 256 52; -75 256 52; 35 256 52; 35 256 52; -75 256 52; -75 256 52; -75 256 52; 72 256 52; 72 256 52; -75 256 52; -75 256 52"
+                                    keyTimes="0;0.20;0.24;0.30;0.34;0.52;0.68;0.76;0.80;0.84;1"
                                     dur="20s"
                                     repeatCount="indefinite"
                                 />
-                            </g>
+                            </line>
+                            <circle cx="256" cy="52" r="2.2" fill="#e7e5e4" />
+
+                            <!-- the witness cone, firing 1: stands on the chamber floor beside the
+                                 ware, bends when the gauge holds the band, then drops out of the bottom -->
                             <g opacity="0">
-                                <path d="M264 110 L272 110 L268 94 Z" fill="#b45309">
-                                    <animateTransform
-                                        attributeName="transform"
-                                        type="rotate"
-                                        values="0 268 110; 0 268 110; -32 268 110; -32 268 110; 0 268 110"
-                                        keyTimes="0;0.63;0.68;0.73;1"
+                                <animate
+                                    attributeName="opacity"
+                                    values="0;0;1;1;0;0"
+                                    keyTimes="0;0.18;0.21;0.30;0.35;1"
+                                    dur="20s"
+                                    repeatCount="indefinite"
+                                />
+                                <animateTransform
+                                    attributeName="transform"
+                                    type="translate"
+                                    values="0 0;0 0;0 95;0 95"
+                                    keyTimes="0;0.30;0.35;1"
+                                    dur="20s"
+                                    repeatCount="indefinite"
+                                />
+                                <path d="M292 84 L296 72 Q298 68 300 72 L304 84 Z" fill="#b45309">
+                                    <animate
+                                        attributeName="d"
+                                        values="M292 84 L296 72 Q298 68 300 72 L304 84 Z; M292 84 L296 72 Q298 68 300 72 L304 84 Z; M292 84 L296 72 Q302 67 308 81 L304 84 Z; M292 84 L296 72 Q302 67 308 81 L304 84 Z"
+                                        keyTimes="0;0.24;0.28;1"
                                         dur="20s"
                                         repeatCount="indefinite"
                                     />
                                 </path>
-                                <path d="M266 102 L270 106" stroke="#f87171" stroke-width="1" opacity="0.9">
+                            </g>
+
+                            <!-- the witness cone, firing 2: cracks when the gauge overshoots, drops
+                                 with the change -->
+                            <g opacity="0">
+                                <animate
+                                    attributeName="opacity"
+                                    values="0;0;1;1;0;0"
+                                    keyTimes="0;0.66;0.69;0.78;0.84;1"
+                                    dur="20s"
+                                    repeatCount="indefinite"
+                                />
+                                <animateTransform
+                                    attributeName="transform"
+                                    type="translate"
+                                    values="0 0;0 0;0 95;0 95"
+                                    keyTimes="0;0.78;0.84;1"
+                                    dur="20s"
+                                    repeatCount="indefinite"
+                                />
+                                <g>
+                                    <animateTransform
+                                        attributeName="transform"
+                                        type="translate"
+                                        values="0 0;0 0;-3 2;-3 2"
+                                        keyTimes="0;0.74;0.77;1"
+                                        dur="20s"
+                                        repeatCount="indefinite"
+                                    />
+                                    <path d="M298 68 L292 84 L298 84 Z" fill="#b45309" />
+                                </g>
+                                <g>
+                                    <animateTransform
+                                        attributeName="transform"
+                                        type="translate"
+                                        values="0 0;0 0;3 0;3 0"
+                                        keyTimes="0;0.74;0.77;1"
+                                        dur="20s"
+                                        repeatCount="indefinite"
+                                    />
+                                    <path d="M298 68 L298 84 L304 84 Z" fill="#b45309" />
+                                </g>
+                            </g>
+
+                            <!-- the coal bed: the newest lands hottest on the left, coals shift right
+                                 and cool in order, the coolest is distributed off the right edge -->
+                            <ellipse cx="560" cy="112" rx="60" ry="9" fill="url(#cyc-bed)" />
+                            <g>
+                                <animateTransform
+                                    attributeName="transform"
+                                    type="translate"
+                                    values="0 0;0 0;26 0;26 0"
+                                    keyTimes="0;0.46;0.50;1"
+                                    dur="20s"
+                                    repeatCount="indefinite"
+                                />
+                                <circle cx="536" cy="111" r="4.5" fill="#fbbf24">
+                                    <animate
+                                        attributeName="fill"
+                                        values="#fbbf24;#fbbf24;#ea580c"
+                                        keyTimes="0;0.5;1"
+                                        dur="20s"
+                                        repeatCount="indefinite"
+                                    />
+                                </circle>
+                                <circle cx="562" cy="111" r="4" fill="#ea580c">
+                                    <animate
+                                        attributeName="fill"
+                                        values="#ea580c;#ea580c;#c2410c"
+                                        keyTimes="0;0.5;1"
+                                        dur="20s"
+                                        repeatCount="indefinite"
+                                    />
+                                </circle>
+                                <circle cx="588" cy="111" r="4" fill="#c2410c">
+                                    <animate
+                                        attributeName="fill"
+                                        values="#c2410c;#c2410c;#9a3412"
+                                        keyTimes="0;0.5;1"
+                                        dur="20s"
+                                        repeatCount="indefinite"
+                                    />
+                                </circle>
+                                <g>
+                                    <animateTransform
+                                        attributeName="transform"
+                                        type="translate"
+                                        values="0 0;0 0;70 0;70 0"
+                                        keyTimes="0;0.46;0.52;1"
+                                        dur="20s"
+                                        repeatCount="indefinite"
+                                    />
                                     <animate
                                         attributeName="opacity"
-                                        values="0;0;1;1;0;0"
-                                        keyTimes="0;0.68;0.72;0.76;0.8;1"
+                                        values="1;1;0;0"
+                                        keyTimes="0;0.46;0.52;1"
                                         dur="20s"
                                         repeatCount="indefinite"
                                     />
-                                </path>
-                                <animate
-                                    attributeName="opacity"
-                                    values="0;0;1;1;0;0"
-                                    keyTimes="0;0.6;0.64;0.76;0.8;1"
-                                    dur="20s"
-                                    repeatCount="indefinite"
-                                />
+                                    <circle cx="614" cy="111" r="4" fill="#9a3412" />
+                                </g>
                             </g>
-
-                            <!-- the change, first firing: rolls in, heats, rolls out to the coal bed -->
-                            <circle cx="30" cy="110" r="6" fill="#b8a89a" opacity="0">
-                                <animateMotion
-                                    dur="20s"
-                                    repeatCount="indefinite"
-                                    path="M 30 110 L 280 110 L 530 110"
-                                    keyPoints="0;0;0.5;0.5;0.62;0.72;1;1"
-                                    keyTimes="0;0.02;0.12;0.22;0.32;0.4;0.46;1"
-                                    calcMode="linear"
-                                />
-                                <animate
-                                    attributeName="fill"
-                                    values="#b8a89a;#b8a89a;#f97316;#f97316;#fbbf24;#fbbf24"
-                                    keyTimes="0;0.1;0.16;0.3;0.38;1"
-                                    dur="20s"
-                                    repeatCount="indefinite"
-                                />
+                            <circle cx="536" cy="111" r="5" fill="#fbbf24" opacity="0">
                                 <animate
                                     attributeName="opacity"
-                                    values="0;1;1;1;0;0"
-                                    keyTimes="0;0.02;0.36;0.42;0.47;1"
+                                    values="0;0;1;1;0.85;0.85"
+                                    keyTimes="0;0.45;0.48;0.55;0.9;1"
                                     dur="20s"
                                     repeatCount="indefinite"
                                 />
                             </circle>
 
-                            <!-- the second change: fires, misses the band, turns red, drops out the bottom -->
-                            <circle cx="30" cy="110" r="6" fill="#b8a89a" opacity="0">
+                            <!-- firing 1: the white change rolls in, is lifted in through the crown,
+                                 sits on the chamber floor above the fire, warms to gold inside the
+                                 band, rises out and lands as the newest hottest coal -->
+                            <circle cx="0" cy="0" r="5" fill="#f4f1ea">
                                 <animateMotion
                                     dur="20s"
                                     repeatCount="indefinite"
-                                    path="M 30 110 L 280 110 L 280 170"
-                                    keyPoints="0;0;0.5;0.5;1"
-                                    keyTimes="0;0.54;0.64;0.74;0.84"
+                                    path="M 30 110 L 240 110 L 280 14 L 280 79 L 280 14 L 320 110 L 536 110"
+                                    keyPoints="0;0.275;0.411;0.496;0.581;0.717;1;1"
+                                    keyTimes="0;0.10;0.16;0.20;0.36;0.40;0.46;1"
                                     calcMode="linear"
                                 />
                                 <animate
                                     attributeName="fill"
-                                    values="#b8a89a;#b8a89a;#ef4444;#ef4444"
-                                    keyTimes="0;0.6;0.72;0.8;1"
+                                    values="#f4f1ea;#f4f1ea;#fbbf24;#fbbf24"
+                                    keyTimes="0;0.20;0.28;1"
                                     dur="20s"
                                     repeatCount="indefinite"
                                 />
                                 <animate
                                     attributeName="opacity"
-                                    values="0;1;1;0;0"
-                                    keyTimes="0;0.54;0.72;0.84;1"
+                                    values="1;1;1;0;0"
+                                    keyTimes="0;0.46;0.48;0.52;1"
                                     dur="20s"
                                     repeatCount="indefinite"
                                 />
                             </circle>
-                            <text
-                                x="290"
-                                y="164"
-                                fill="#f87171"
-                                font-family="IBM Plex Mono, monospace"
-                                font-size="10"
-                                opacity="0"
-                            >
-                                rejected
+
+                            <!-- firing 2: loaded the same way, the gauge overshoots into red, the
+                                 change turns red and drops through the firebox out of the bottom -->
+                            <circle cx="0" cy="0" r="5" fill="#f4f1ea" opacity="0">
+                                <animateMotion
+                                    dur="20s"
+                                    repeatCount="indefinite"
+                                    path="M 30 110 L 240 110 L 280 14 L 280 79 L 280 168"
+                                    keyPoints="0;0.449;0.671;0.810;1;1"
+                                    keyTimes="0;0.62;0.68;0.72;0.86;1"
+                                    calcMode="linear"
+                                />
+                                <animate
+                                    attributeName="fill"
+                                    values="#f4f1ea;#f4f1ea;#ef4444;#ef4444"
+                                    keyTimes="0;0.72;0.76;1"
+                                    dur="20s"
+                                    repeatCount="indefinite"
+                                />
                                 <animate
                                     attributeName="opacity"
                                     values="0;0;1;1;0;0"
-                                    keyTimes="0;0.74;0.78;0.84;0.9;1"
-                                    dur="20s"
-                                    repeatCount="indefinite"
-                                />
-                            </text>
-
-                            <!-- the coal bed: hottest left, coolest right, refreshed by each landing -->
-                            <ellipse cx="540" cy="112" rx="46" ry="9" fill="#f97316" opacity="0.12" />
-                            <circle cx="522" cy="110" r="4" fill="#f97316">
-                                <animate
-                                    attributeName="opacity"
-                                    values="1;1;0.45;1;1"
-                                    keyTimes="0;0.36;0.6;0.9;1"
-                                    dur="20s"
-                                    repeatCount="indefinite"
-                                />
-                            </circle>
-                            <circle cx="544" cy="111" r="3.5" fill="#ea580c">
-                                <animate
-                                    attributeName="opacity"
-                                    values="0.75;0.75;0.35;0.75;0.75"
-                                    keyTimes="0;0.36;0.6;0.9;1"
-                                    dur="20s"
-                                    repeatCount="indefinite"
-                                />
-                            </circle>
-                            <circle cx="566" cy="110" r="3" fill="#c2410c">
-                                <animate
-                                    attributeName="cx"
-                                    values="566;566;588;588"
-                                    keyTimes="0;0.4;0.5;1"
-                                    dur="20s"
-                                    repeatCount="indefinite"
-                                />
-                                <animate
-                                    attributeName="opacity"
-                                    values="0.5;0.5;0;0"
-                                    keyTimes="0;0.4;0.5;1"
-                                    dur="20s"
-                                    repeatCount="indefinite"
-                                />
-                            </circle>
-                            <circle cx="522" cy="110" r="4.5" fill="#fbbf24" opacity="0">
-                                <!-- the freshly landed change, hottest in the bed -->
-                                <animate
-                                    attributeName="opacity"
-                                    values="0;0;1;0.5;0"
-                                    keyTimes="0;0.36;0.42;0.62;1"
+                                    keyTimes="0;0.519;0.52;0.82;0.86;1"
                                     dur="20s"
                                     repeatCount="indefinite"
                                 />
                             </circle>
                         </svg>
                     </div>
+                    <script>
+                        if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                            document
+                                .querySelectorAll('.cycle animate, .cycle animateMotion, .cycle animateTransform')
+                                .forEach((animation) => animation.remove());
+                        }
+                    </script>
 
                     <section id="why">
                         <p class="section-label">the kiln</p>
