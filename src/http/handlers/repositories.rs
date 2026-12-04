@@ -78,7 +78,9 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
 
     let can_write = user.can(RepositoryPolicy::write, &repository).await?;
 
-    let has_ci = !repository.commands.0.is_empty();
+    // CI is either the legacy build commands or workflow files on the trunk.
+    let has_ci =
+        !repository.commands.0.is_empty() || !crate::support::workflow_files(repository.id, "main").await?.is_empty();
 
     let builds = repository.builds().order_by(Build::id.desc()).limit(20).get().await?;
 

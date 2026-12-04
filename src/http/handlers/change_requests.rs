@@ -34,9 +34,9 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
 
     let repository = change_request.repository().first_or_fail().await?;
 
-    // A repository has CI when it declares build commands; workflow files
-    // (R9) will count too once they exist.
-    let has_ci = !repository.commands.0.is_empty();
+    // CI is either the legacy build commands or workflow files on the trunk.
+    let has_ci =
+        !repository.commands.0.is_empty() || !crate::support::workflow_files(repository.id, "main").await?.is_empty();
 
     // The checks for this request: the firings of its change branch, newest
     // first, with their steps.

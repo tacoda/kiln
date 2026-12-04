@@ -453,3 +453,37 @@ async fn the_approval_route_records_who_decided_and_when(app: Application) -> la
 
     Ok(())
 }
+
+#[laravel::test]
+async fn workflow_files_count_as_ci(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let owner = repository.user().first_or_fail().await?;
+
+    // The seed ships build commands; take them away so only workflows
+    // can count as CI.
+    let mut repository = repository;
+    laravel::model::update!(repository {
+        commands: laravel::db::Json(Vec::new())
+    })
+    .await?;
+
+    // Without build commands or workflows, the repository warns that
+    // change requests here cannot land.
+    // Inertia pages carry props as JSON, so the assertion reads the prop.
+    app.get(format!("/repositories/{}", repository.id))
+        .acting_as(&owner)
+        .await
+        .assert_ok()
+        .assert_see(r#""has_ci":false"#);
+
+    // Declaring a workflow on the trunk is CI.
+    common::seed_branch_with_files(&repository, "main", &[(".kiln/workflows/ci.toml", CI_TOML)]).await?;
+
+    app.get(format!("/repositories/{}", repository.id))
+        .acting_as(&owner)
+        .await
+        .assert_ok()
+        .assert_see(r#""has_ci":true"#);
+
+    Ok(())
+}

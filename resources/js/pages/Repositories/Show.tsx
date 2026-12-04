@@ -149,7 +149,7 @@ export default function Show({ repository, builds, issues, change_requests, can_
                                 )}
                             </Form>
                         )}
-                        {!has_ci && change_requests.length > 0 && (
+                        {!has_ci && (
                             <p className="mb-3 font-mono text-xs text-amber-400">
                                 risk: no CI/CD setup — change requests here cannot land.
                             </p>
