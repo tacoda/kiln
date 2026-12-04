@@ -12,6 +12,7 @@ pub struct NewMirror {
     remote: String,
     #[validate(required)]
     token: String,
+    branch: Option<String>,
 }
 
 pub async fn store(
@@ -36,6 +37,7 @@ pub async fn store(
         update!(mirror {
             forge: forge,
             remote: &input.remote,
+            branch: input.branch.as_deref().unwrap_or("main"),
             token: &input.token,
             enabled: true,
         })
@@ -45,6 +47,7 @@ pub async fn store(
             repository: &repository,
             forge,
             remote: &input.remote,
+            branch: input.branch.as_deref().unwrap_or("main"),
             token: &input.token,
             enabled: true,
         })

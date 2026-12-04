@@ -26,6 +26,7 @@ async fn syncing_pushes_the_mirror_with_its_token(app: Application) -> laravel::
         repository: &repository,
         forge: Forge::Github,
         remote: "github.com/tacoda/kiln-demo".to_owned(),
+        branch: "main".to_owned(),
         token: "secret-token".to_owned(),
         enabled: true,
     })
@@ -126,6 +127,7 @@ async fn pushes_start_mirror_syncs(app: Application) -> laravel::Result<()> {
         repository: &repository,
         forge: Forge::Github,
         remote: "github.com/tacoda/kiln-demo".to_owned(),
+        branch: "main".to_owned(),
         token: "secret-token".to_owned(),
         enabled: true,
     })
@@ -188,6 +190,7 @@ async fn push_urls_follow_the_forge_conventions(_app: Application) -> laravel::R
             repository: &repository,
             forge,
             remote: remote.to_owned(),
+            branch: "main".to_owned(),
             token: "t".to_owned(),
             enabled: true,
         })
@@ -255,6 +258,7 @@ async fn build_statuses_reach_each_forges_api(_app: Application) -> laravel::Res
             repository: &repository,
             forge,
             remote: remote.to_owned(),
+            branch: "main".to_owned(),
             token: "t".to_owned(),
             enabled: true,
         })

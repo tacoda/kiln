@@ -25,11 +25,18 @@ browser. Nothing local is required.**
 5. **Naming:** metaphor stays in the identity; GitHub-familiar words
    appear on first mention per page. A pull request is a change request.
    Repositories are not called products.
+6. **Not a public forge.** kiln is a git-based change system. Mirrors stay
+   — they sync a configured branch to another forge (the trunk by default,
+   configurable per mirror), and commit statuses are posted there. But the
+   git endpoints are no longer a user surface: they exist for the agents
+   and workflows running on the server. All human development is in the
+   browser.
 
 ## Where the product stands
 
 Shipped and reviewed (docs/review.md): in-app accounts, per-repository
-mirrors to four forges, token-authenticated pushes, trunk-based change
+branch sync to four forges, token-authenticated git endpoints for the
+server-side agents, trunk-based change
 requests cut from the default branch with attached worktrees, YAML
 workflows with deploy-approval gates, agent dispatch with session replay,
 the MCP server, and the journey event log recording everything.

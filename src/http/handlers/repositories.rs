@@ -21,6 +21,8 @@ pub struct NewRepository {
     #[validate(regex(r"\A[\w.-]+/[\w.-]+\z"))]
     mirror_remote: Option<String>,
     mirror_token: Option<String>,
+    /// The synced branch; empty means the trunk.
+    mirror_branch: Option<String>,
 }
 
 #[laravel::auth::page(home)]
@@ -84,6 +86,7 @@ pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>
                 repository: &repository,
                 forge,
                 remote: input.mirror_remote.as_deref().unwrap_or_default(),
+                branch: input.mirror_branch.as_deref().unwrap_or("main").to_owned(),
                 token: input.mirror_token.as_deref().unwrap_or_default(),
                 enabled: true,
             })

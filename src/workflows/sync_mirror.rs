@@ -34,11 +34,16 @@ impl SyncMirror {
 
         // The token can appear in this machine's process list; swap in a
         // credential helper before sharing a server with untrusted users.
-        Process::new(["git", "push", "--mirror", &mirror.push_url()])
-            .timeout(30.minutes())
-            .run()
-            .await?
-            .ensure_successful()?;
+        Process::new([
+            "git",
+            "push",
+            &mirror.push_url(),
+            &format!("refs/heads/{}:refs/heads/{}", mirror.branch, mirror.branch),
+        ])
+        .timeout(30.minutes())
+        .run()
+        .await?
+        .ensure_successful()?;
 
         Ok(())
     }

@@ -133,9 +133,7 @@ pub async fn remove_worktree(repository_id: u64, change_request_id: u64) -> lara
 }
 
 pub fn worktree_dir(change_request_id: u64) -> String {
-    let path = config()
-        .app
-        .storage_path(format!("worktrees/{change_request_id}"));
+    let path = config().app.storage_path(format!("worktrees/{change_request_id}"));
 
     // `storage_path` follows the configured base path, which may be relative;
     // worktrees must resolve absolutely so git commands that run from other
@@ -143,9 +141,7 @@ pub fn worktree_dir(change_request_id: u64) -> String {
     let absolute = if path.is_absolute() {
         path
     } else {
-        std::env::current_dir()
-            .unwrap_or_default()
-            .join(path)
+        std::env::current_dir().unwrap_or_default().join(path)
     };
 
     absolute.display().to_string()

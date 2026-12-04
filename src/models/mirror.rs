@@ -20,6 +20,8 @@ pub struct Mirror {
     pub repository_id: u64,
     pub forge: Forge,
     pub remote: String,
+    /// The branch the mirror keeps in sync; the trunk by default.
+    pub branch: String,
     #[serde(skip)]
     pub token: Encrypted<String>,
     pub enabled: bool,
@@ -107,6 +109,7 @@ impl MirrorFactory {
             repository_id: 1,
             forge: Forge::Github,
             remote: format!("{}/{}", fake.word(), fake.word()),
+            branch: "main".to_owned(),
             token: "mirror-token".to_owned(),
             enabled: true,
         })

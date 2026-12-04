@@ -116,6 +116,11 @@ export default function Dashboard({ repositories, journey }: Props) {
                                         placeholder="Access token"
                                         className="flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-sm"
                                     />
+                                    <input
+                                        name="mirror_branch"
+                                        placeholder="Branch (defaults to the trunk)"
+                                        className="flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-sm"
+                                    />
                                 </div>
                             </fieldset>
                             {errors.name && <p className="text-sm text-red-400">{errors.name}</p>}
