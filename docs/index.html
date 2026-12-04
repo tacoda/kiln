@@ -6,7 +6,7 @@
         <title>kiln — a git forge you own</title>
         <meta
             name="description"
-            content="kiln is a free, self-hosted git forge built around the journey of each change: repositories, issues, change requests, parallel builds with live logs, and mirrors to GitHub, GitLab, Bitbucket, or Gitea."
+            content="kiln is a free, self-hosted change system built on git: edit in the browser, every commit fires checks, land fast-forwards the trunk, and agents work the same changes. Mirrors sync a branch to GitHub, GitLab, Bitbucket, or Gitea."
         />
         <link
             rel="icon"
@@ -21,19 +21,18 @@
         />
         <style>
             :root {
-                --bg: #0d0f14;
-                --surface: #13161d;
-                --surface2: #1a1e28;
-                --border: #252a38;
-                --border-bright: #2f3548;
+                --bg: #120e0b;
+                --surface: #191411;
+                --surface2: #201914;
+                --border: #322619;
+                --border-bright: #3e2f21;
                 --accent: #fb923c; /* ember */
                 --accent2: #f59e0b; /* amber */
                 --accent3: #f87171; /* ember red */
                 --accent4: #e879a0; /* pink */
                 --accent5: #a78bfa; /* violet */
-                --text: #e2e8f0;
-                --text-dim: #94a3b8;
-                --muted: #64748b;
+                --text: #ece4da;
+                --text-dim: #b8a89a;
                 --sidebar-w: 280px;
                 --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
             }
@@ -195,6 +194,16 @@
                 letter-spacing: 0.14em;
                 text-transform: uppercase;
                 color: var(--muted);
+            }
+            .kiln-line {
+                margin-top: 44px;
+                width: 140px;
+                opacity: 0.9;
+            }
+            .kiln-line svg {
+                width: 100%;
+                height: auto;
+                filter: drop-shadow(0 0 18px rgba(249, 115, 22, 0.12));
             }
             .lede::after {
                 content: '';
@@ -468,13 +477,48 @@
             <main class="content">
                 <div class="column">
                     <p class="eyebrow">free · self-hosted · open source</p>
-                    <h2 class="hero">A git forge<br /><span class="grad">that also fires your builds.</span></h2>
+                    <h2 class="hero">A change system<br /><span class="grad">fired in the browser.</span></h2>
                     <p class="lede">
                         kiln is a free, self-hosted, open-source git forge built around the journey of each change.
                         Every push starts one, and kiln tracks everything that happens on it — builds, agents, reviews,
                         mirrors — as it happens. It runs on your laptop, in Docker, on a VM, or on a VPS, and it mirrors
                         your repositories to GitHub, GitLab, Bitbucket, or Gitea.
                     </p>
+
+                    <div class="kiln-line" aria-hidden="true">
+                        <svg viewBox="0 0 140 64" fill="none">
+                            <path
+                                d="M28 58V34c0-15.5 12.5-28 28-28s28 12.5 28 28v24"
+                                stroke="var(--border-bright)"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                            />
+                            <path d="M16 58h96" stroke="var(--border-bright)" stroke-width="2" stroke-linecap="round" />
+                            <path
+                                d="M56 58V46a8 8 0 0 1 16 0v12"
+                                stroke="var(--border-bright)"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                            />
+                            <path
+                                d="M64 56c-2.2 0-4-1.8-4-4 0-2.4 2.4-4.2 4-6.6 1.6 2.4 4 4.2 4 6.6 0 2.2-1.8 4-4 4z"
+                                fill="url(#hero-ember)"
+                            />
+                            <defs>
+                                <linearGradient
+                                    id="hero-ember"
+                                    x1="64"
+                                    y1="45"
+                                    x2="64"
+                                    y2="56"
+                                    gradientUnits="userSpaceOnUse"
+                                >
+                                    <stop offset="0" stop-color="#fbbf24" />
+                                    <stop offset="1" stop-color="#f97316" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
 
                     <section id="why">
                         <p class="section-label">the kiln</p>
@@ -487,11 +531,12 @@
                     </section>
 
                     <section id="push">
-                        <p class="section-label">one push, end to end</p>
-                        <h3>Clone, push, watch it fire</h3>
+                        <p class="section-label">edit, commit, fire</p>
+                        <h3>All development happens here</h3>
                         <p>
-                            Repositories speak git's smart HTTP protocol. Every push starts a build and streams the
-                            output to your browser.
+                            Open a change request and kiln attaches a worktree: a file tree and an editor in the
+                            browser. Press commit and checks fire on the spot — no local setup, nothing to install.
+                            Prefer your own tools? Cloning still works, and everything converges on the same branch.
                         </p>
                         <div class="term">
                             <div class="term-bar"><i></i><i></i><i></i></div>
