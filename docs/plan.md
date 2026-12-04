@@ -1,0 +1,105 @@
+# kiln plan — the browser-first pivot
+
+Written after the December 4 review (docs/review.md) and the direction set
+in brainstorm: **all development happens on the server, reached from the
+browser. Nothing local is required.**
+
+## Decisions locked in
+
+1. **Browser-first development.** The worktree attached to a change request
+   is the editing surface: a file browser and editor in the app, commits
+   made with a button. Every commit fires checks automatically — the
+   worktree-commit gap (review finding 2) disappears because there is no
+   push step to forget. Cloning and pushing stay available for people who
+   prefer local tools, but nothing assumes them.
+2. **Dashboard home, not a feed.** The home page gives one-glance access to
+   repositories, open change requests, and notifications. The cross-repo
+   event feed is not the home.
+3. **No journey object.** The event log stays — it is the history of the
+   repository, shown on the repository page — but "journey" is not a
+   first-class object or a dashboard. In the UI, the log is called
+   **history**; "journey" lives only in prose where it reads well.
+4. **Agent session inline.** The change request page embeds the latest
+   agent session (collapsed transcript), so a human never leaves the
+   request to see what the agent did.
+5. **Naming:** metaphor stays in the identity; GitHub-familiar words
+   appear on first mention per page. A pull request is a change request.
+   Repositories are not called products.
+
+## Where the product stands
+
+Shipped and reviewed (docs/review.md): in-app accounts, per-repository
+mirrors to four forges, token-authenticated pushes, trunk-based change
+requests cut from the default branch with attached worktrees, YAML
+workflows with deploy-approval gates, agent dispatch with session replay,
+the MCP server, and the journey event log recording everything.
+
+Review findings open: unknown workflow keys are silently ignored (1),
+worktree commits never fire checks (2 — closed by this pivot), the no-CI
+warning doesn't read workflow files (4), the dispatch conflict is a bare
+"Conflict" page (5).
+
+## R10. In-browser development
+
+The pivot itself.
+
+- A change request's **Files** tab shows its worktree: a file tree and an
+  editor (CodeMirror, dark, ember accents) for text files; binary files
+  show size and a download link.
+- **Commit is a button**: message input, commit lands in the worktree on
+  the change branch, and checks fire immediately — no push step exists.
+- New files and renames are supported; deleting asks first.
+- The worktree's git status shows as changed/staged files so nothing is
+  lost on refresh.
+- Clone and push remain available (the clone box keeps its copy button),
+  and a push to the change branch still fires checks — the two paths
+  converge.
+- Tests: commit through the UI fires checks; a second commit replaces the
+  first as the branch tip; the editor loads the worktree's actual files.
+
+Done when: a person opens a change request, fixes a file in the browser,
+presses commit, watches checks fire and pass, and lands — phone to
+production, no terminal anywhere.
+
+## R11. The dashboard
+
+The home page, replacing the event feed.
+
+- Three sections: **repositories** (name, description, open-change count),
+  **change requests** (open ones across the user's repositories, with
+  check status), and **notifications** (unread first).
+- Empty states carry the kiln art and the next action.
+- The repository history (the event log) moves to the repository page,
+  where it belongs.
+
+Done when: a returning user lands on the dashboard and reaches any open
+change request in one click.
+
+## R12. Notifications
+
+- A notification is written when something the user is party to changes: a
+  change request they opened or commented on gets a comment, an agent
+  handoff finishes, checks fail on their branch, a deploy waits for their
+  approval, a change request lands.
+- Sourced from the existing event recorders — the same record that writes
+  history writes notifications to participants — so nothing is tracked
+  twice.
+- Unread count in the app shell; the list marks read on view; email
+  delivery comes later.
+
+Done when: a comment by a teammate produces a notification for the change
+request's author without any manual subscription.
+
+## R13. Review-finding fixes
+
+- Workflow files reject unknown keys (finding 1) — a typo fails the parse
+  loudly with file and line named.
+- The no-CI warning reads workflow files too (finding 4).
+- The dispatch conflict routes back to the page with its guidance
+  (finding 5).
+
+## Order
+
+R10 first — the pivot makes everything after it natural. R11 and R12
+follow (they share the dashboard), then R13 as cleanup. The interface pass
+(R8) continues alongside: it now designs for the editor and the dashboard.
