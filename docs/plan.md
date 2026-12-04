@@ -48,11 +48,12 @@ warning doesn't read workflow files (4), the dispatch conflict is a bare
 
 ## R10. In-browser development
 
-The pivot itself.
+The pivot itself, and the interface that carries the brand.
 
 - A change request's **Files** tab shows its worktree: a file tree and an
   editor (CodeMirror, dark, ember accents) for text files; binary files
-  show size and a download link.
+  show size and a download link. The editing surface is where the
+  clay-and-fire identity is felt, not just seen.
 - **Commit is a button**: message input, commit lands in the worktree on
   the change branch, and checks fire immediately — no push step exists.
 - New files and renames are supported; deleting asks first.
