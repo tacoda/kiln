@@ -86,8 +86,10 @@ pub async fn write(change_request: &ChangeRequest, path: &str, content: &str) ->
 }
 
 /// The worktree's git status, one `XY path` line per changed file.
+/// Untracked files expand individually rather than collapsing to their
+/// directory, so consumers match real paths.
 pub async fn status(change_request: &ChangeRequest) -> laravel::Result<Vec<String>> {
-    let result = Process::new(["git", "status", "--porcelain"])
+    let result = Process::new(["git", "status", "--porcelain", "-uall"])
         .path(worktree_dir(change_request.id))
         .run()
         .await?

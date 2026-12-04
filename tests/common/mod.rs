@@ -64,7 +64,11 @@ pub async fn seed_branch(repository: &Repository, name: &str) -> laravel::Result
 }
 
 pub fn work_dir(repository_id: u64) -> String {
-    format!("storage/app/test-work/{repository_id}")
+    laravel::config()
+        .app
+        .storage_path(format!("app/test-work/{repository_id}"))
+        .to_string_lossy()
+        .into_owned()
 }
 
 async fn git<'a>(work: &'a str, args: impl IntoIterator<Item = &'a str>) -> laravel::Result<()> {
