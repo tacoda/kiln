@@ -36,15 +36,58 @@ browser. Nothing local is required.**
 
 Shipped and reviewed (docs/review.md): in-app accounts, per-repository
 branch sync to four forges, token-authenticated git endpoints for the
-server-side agents, trunk-based change
-requests cut from the default branch with attached worktrees, YAML
-workflows with deploy-approval gates, agent dispatch with session replay,
-the MCP server, and the journey event log recording everything.
+server-side agents, trunk-based change requests cut from the default
+branch with attached worktrees, TOML workflows with deploy-approval
+gates, agent dispatch with session replay, the MCP server, and the event
+log recording everything.
 
 Review findings open: unknown workflow keys are silently ignored (1),
 worktree commits never fire checks (2 — closed by this pivot), the no-CI
 warning doesn't read workflow files (4), the dispatch conflict is a bare
 "Conflict" page (5).
+
+## How we work
+
+The assumptions behind how kiln is built — and what the workflow model
+encodes:
+
+- **ATDD / BDD / TDD.** Acceptance criteria first at the feature level,
+  behavior specifications for the flows, tests under every change. The
+  test suite is the specification: 48 tests and counting, run serially
+  against isolated databases.
+- **CI.** Every commit fires checks — trunk pushes, change branches,
+  worktree commits alike. Nothing merges without a passing firing.
+- **CD — delivery, not deployment.** A passing change on the trunk is
+  deliverable by definition: the landing fast-forwards the trunk and the
+  change is done. Deployment to servers is a separate, gated step for the
+  people who need it (`environment` jobs), not something that happens
+  automatically.
+- **Trunk-based development.** Short-lived change branches cut from the
+  trunk, landed fast by fast-forward, deleted on landing. No long-lived
+  branches anywhere.
+- **Browser-first.** All development happens on the server, reached from
+  the browser; cloning stays as the optional path.
+
+## R14. TOML workflow format
+
+The workflow format is **TOML** — same semantics people know from GitHub
+Actions (triggers, jobs, steps, `needs`, environments) with TOML's plain
+tables and fewer indentation traps. Files live at
+`.kiln/workflows/*.toml`, read from the branch the firing runs on; the
+YAML reader is replaced entirely.
+
+- The schema: `name`, `on` (`"push"`, `"change_request"`, `"manual"`, or a
+  list/table with `branches`), `[jobs.<name>]` with `steps` (`run` shell
+  commands, `uses = "kiln/agent"` with `with.prompt` for agent
+  dispatches), `needs` for dependencies, and `environment` to mark a
+  deploy job. Jobs run in parallel by default.
+- Strict parsing: unknown keys fail the parse loudly with the file named —
+  the ungated-deploy mistake (review finding 1) can't happen silently.
+- `kiln init` writes the starter `ci.toml`.
+
+Done when: the starter `ci.toml` fires jobs from a push, a deploy job
+with an `environment` waits for approval, and a typo in the file fails
+the firing with the file named.
 
 ## R10. In-browser development
 
