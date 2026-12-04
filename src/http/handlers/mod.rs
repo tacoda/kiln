@@ -6,6 +6,7 @@ pub mod build_deploy_approvals;
 pub mod builds;
 pub mod change_request_agent_runs;
 pub mod change_request_lands;
+pub mod change_request_files;
 pub mod change_requests;
 pub mod git;
 pub mod issue_change_requests;

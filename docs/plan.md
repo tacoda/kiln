@@ -69,6 +69,30 @@ encodes:
 - **Browser-first.** All development happens on the server, reached from
   the browser; cloning stays as the optional path.
 
+## Evidence before the decision
+
+A change request isn't accepted on a person's say-so. The decision to land
+it is made against **evidence the kiln itself produced**: the firings and
+their steps, the agent sessions and what they found, the discussion, and
+the commit history — all of it already recorded on the request. The rules:
+
+- The **Land** action stays disabled until the evidence clears: the latest
+  firing passed, and — when the repository's workflow declares a review
+  step — an agent session has run and reported.
+- Evidence is **attached, not linked elsewhere**: the request page shows
+  the check results, the agent transcripts, and the discussion together,
+  so the reviewer reads the case file, not a list of links.
+- Every piece of evidence is kiln-produced and kiln-recorded: it comes
+  from firings, agent sessions, and the discussion — all already in the
+  history — never from a claim on a form.
+- A landing **cites its evidence**: the history entry for a landing names
+  the firing and the agent runs it was decided on.
+
+Done when: landing a change request without a passing firing is
+impossible (already true), and landing without a declared review is
+blocked with the reason shown — the request page reads as a complete case
+file before the decision.
+
 ## R14. TOML workflow format
 
 The workflow format is **TOML** — same semantics people know from GitHub
