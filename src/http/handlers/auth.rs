@@ -7,7 +7,7 @@ use laravel::prelude::*;
 use laravel::rate_limit::{self, Limit};
 use laravel::validation::{Valid, ValidRequest};
 
-use crate::http::handlers::repositories;
+use crate::http::handlers::dashboard;
 use crate::models::User;
 
 #[laravel::auth::page(login)]
@@ -44,7 +44,7 @@ pub async fn login(auth: Auth<User>, login: ValidRequest<Credentials>) -> larave
 
     rate_limit::clear(&key).await?;
 
-    Ok(Redirect::intended(repositories::index, ()))
+    Ok(Redirect::intended(dashboard::show, ()))
 }
 
 #[laravel::input]
@@ -70,7 +70,7 @@ pub async fn register(auth: Auth<User>, Valid(input): Valid<NewUser>) -> laravel
 
     auth.login(&user).remember(true).await?;
 
-    Ok(redirect!(repositories::index))
+    Ok(redirect!(dashboard::show))
 }
 
 pub async fn logout(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redirect> {

@@ -4,7 +4,7 @@ use laravel::inertia::{self, Page, props};
 use laravel::model::create;
 use laravel::prelude::*;
 
-use crate::models::{Build, ChangeRequest, Forge, Issue, JourneyEvent, Mirror, Repository, RepositoryPolicy, User};
+use crate::models::{Build, ChangeRequest, Forge, Issue, Mirror, Repository, RepositoryPolicy, User};
 use crate::support;
 
 #[laravel::input]
@@ -23,35 +23,6 @@ pub struct NewRepository {
     mirror_token: Option<String>,
     /// The synced branch; empty means the trunk.
     mirror_branch: Option<String>,
-}
-
-#[laravel::auth::page(home)]
-pub async fn index(user: Authenticated<User>) -> laravel::Result<Page> {
-    // The user's repositories: owned, plus ones they hold a membership in.
-    let member_ids: Vec<u64> = crate::models::Membership::query()
-        .filter(crate::models::Membership::user_id.eq(user.id))
-        .pluck(crate::models::Membership::repository_id)
-        .await?;
-
-    let repositories = Repository::query()
-        .filter(Repository::user_id.eq(user.id) | Repository::id.is_in(member_ids))
-        .order_by(Repository::id.desc())
-        .get()
-        .await?;
-
-    // The journey feed: the most recent events across the user's repositories.
-    let repository_ids: Vec<u64> = repositories.iter().map(|repository| repository.id).collect();
-
-    let journey = JourneyEvent::query()
-        .filter(JourneyEvent::repository_id.is_in(repository_ids))
-        .order_by(JourneyEvent::id.desc())
-        .limit(30)
-        .with(JourneyEvent::repository)
-        .with(JourneyEvent::actor)
-        .get()
-        .await?;
-
-    Ok(inertia::render("Dashboard", props! { repositories, journey }))
 }
 
 pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>) -> laravel::Result<Redirect> {

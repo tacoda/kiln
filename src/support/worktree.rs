@@ -1,8 +1,7 @@
-use laravel::prelude::*;
 use laravel::process::Process;
 
 use crate::models::ChangeRequest;
-use crate::support::{build_dir, repository_dir, worktree_dir};
+use crate::support::{repository_dir, worktree_dir};
 
 /// Everything the browser editor needs, jailed to a change request's
 /// worktree: paths never escape it, and writes stay inside it.
@@ -69,10 +68,7 @@ pub async fn read(change_request: &ChangeRequest, path: &str) -> laravel::Result
 
     match tokio::fs::read_to_string(&full).await {
         Ok(contents) => Ok(contents),
-        Err(error) => Err(laravel::abort!(
-            409,
-            "couldn't read {path}: {error} — is it a text file?"
-        )),
+        Err(error) => laravel::abort!(409, "couldn't read {path}: {error} — is it a text file?"),
     }
 }
 
@@ -175,12 +171,4 @@ pub async fn fire_checks(change_request: &ChangeRequest) -> laravel::Result<u64>
 /// handler's binary-file downloads.
 pub fn dir(change_request: &ChangeRequest) -> String {
     worktree_dir(change_request.id)
-}
-
-pub fn repository_dir_of(change_request: &ChangeRequest) -> String {
-    repository_dir(change_request.repository_id)
-}
-
-pub fn build_dir_of(build_id: u64) -> String {
-    build_dir(build_id)
 }

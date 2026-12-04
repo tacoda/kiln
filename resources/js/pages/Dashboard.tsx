@@ -1,6 +1,7 @@
 import { Form, Link } from '@inertiajs/react';
 
 import { EmptyState } from '../components/empty_state';
+import { KIND_LABELS } from '../components/kind_labels';
 
 type Repository = {
     id: number;
@@ -17,28 +18,93 @@ type JourneyEvent = {
     actor?: { name: string } | null;
 };
 
+type ChangeRequestSummary = {
+    id: number;
+    number: number;
+    title: string;
+    head_branch: string;
+    state: string;
+    repository: { name: string };
+};
+
+type NotificationItem = {
+    id: number;
+    read_at: string | null;
+    journey_event: { kind: string; summary: string; created_at: string };
+};
+
 type Props = {
     repositories: Repository[];
+    change_requests: ChangeRequestSummary[];
+    notifications: NotificationItem[];
     journey: JourneyEvent[];
 };
 
-const KIND_LABELS: Record<string, string> = {
-    'firing.started': 'firing started',
-    'firing.passed': 'firing passed',
-    'firing.failed': 'firing failed',
-    'agent.dispatched': 'agent dispatched',
-    'discussion.comment': 'commented',
-    'change_request.opened': 'opened',
-    'change_request.landed': 'landed',
-};
-
-export default function Dashboard({ repositories, journey }: Props) {
+export default function Dashboard({ repositories, change_requests, notifications, journey }: Props) {
     return (
         <div className="mx-auto max-w-3xl">
-            <h1 className="font-mono text-2xl text-amber-400">journey</h1>
-            <p className="mt-1 text-sm text-zinc-500">Everything that happens to your changes, as it happens.</p>
+            <h1 className="font-mono text-2xl text-amber-400">dashboard</h1>
+            <p className="mt-1 text-sm text-zinc-500">
+                Your repositories, open changes, and what the kiln is telling you.
+            </p>
 
             <section className="mt-8">
+                <h2 className="mb-3 font-mono text-xs uppercase tracking-wider text-zinc-500">open change requests</h2>
+                {change_requests.length === 0 && (
+                    <p className="text-sm text-zinc-600">Nothing in the kiln right now.</p>
+                )}
+                <ul className="space-y-2">
+                    {change_requests.map((change_request) => (
+                        <li key={change_request.id}>
+                            <Link
+                                href={`/change-requests/${change_request.id}`}
+                                className="block rounded-md border border-zinc-800 px-4 py-3 hover:border-zinc-600"
+                            >
+                                <span className="font-mono text-xs text-zinc-500">#{change_request.number}</span>{' '}
+                                <span className="text-sm text-zinc-200">{change_request.title}</span>
+                                <span className="ml-3 font-mono text-xs text-zinc-600">
+                                    {change_request.repository.name} · {change_request.head_branch}
+                                </span>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+
+            <section className="mt-8">
+                <div className="mb-3 flex items-center justify-between">
+                    <h2 className="font-mono text-xs uppercase tracking-wider text-zinc-500">notifications</h2>
+                    <Link href="/notifications" className="font-mono text-xs text-amber-300 hover:underline">
+                        view all →
+                    </Link>
+                </div>
+                {notifications.length === 0 && (
+                    <p className="text-sm text-zinc-600">Nothing unread — the kiln is quiet.</p>
+                )}
+                <ul className="space-y-1">
+                    {notifications.map((notification) => (
+                        <li
+                            key={notification.id}
+                            className="flex items-baseline gap-2 border-l-2 border-amber-500/50 pl-3"
+                        >
+                            <span className="font-mono text-xs text-amber-400">
+                                {KIND_LABELS[notification.journey_event.kind] ?? notification.journey_event.kind}
+                            </span>
+                            <span className="text-sm text-zinc-300">{notification.journey_event.summary}</span>
+                            <span className="ml-auto font-mono text-xs text-zinc-600">
+                                {new Date(notification.journey_event.created_at).toLocaleString()}
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+
+            <section className="mt-8">
+                <h2 className="mb-3 font-mono text-xs uppercase tracking-wider text-zinc-500">journey</h2>
+                <p className="-mt-2 mb-3 text-sm text-zinc-500">
+                    Everything that happens to your changes, as it happens.
+                </p>
+
                 {journey.length === 0 && (
                     <EmptyState hint="Nothing on the journey yet — open a change request to get one firing.">
                         <Link

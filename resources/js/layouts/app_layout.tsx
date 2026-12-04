@@ -23,7 +23,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                         href="/"
                         className="block rounded-md px-3 py-2 text-zinc-300 hover:bg-zinc-800 hover:text-amber-300"
                     >
-                        journey
+                        home
+                    </Link>
+                    <Link
+                        href="/notifications"
+                        className="block rounded-md px-3 py-2 text-zinc-300 hover:bg-zinc-800 hover:text-amber-300"
+                    >
+                        notifications
                     </Link>
                     <Link
                         href="/settings"

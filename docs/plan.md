@@ -93,6 +93,34 @@ impossible (already true), and landing without a declared review is
 blocked with the reason shown — the request page reads as a complete case
 file before the decision.
 
+## R15. The code as an interactive floor plan
+
+Reading a diff tells you which lines moved; it doesn't tell you where
+you are in the building. Kiln renders the repository's code as an
+interactive C4-style diagram — the plan view a reviewer walks instead of
+a wall of files:
+
+- **The repository floor plan**: containers and components drawn from
+  the code itself — module boundaries, who-calls-what, the paths a
+  request takes through the system — generated from the worktree, never
+  hand-drawn, regenerated as the code moves.
+- **The change request's rooms**: the same plan narrowed to the affected
+  code — the files and functions a change touches, lit up, with their
+  callers and callees one step out, so review starts from impact, not
+  from line one.
+- **Execution paths**: through the affected code, the routes a request
+  actually takes (handler → action → model → job) render as walkable
+  paths on the plan, so a reviewer can trace what runs when a check
+  fires without opening a single file.
+- **In the case file**: the diagram is part of the change request's
+  evidence — interactive in the browser, and the landing's history entry
+  cites what the plan showed.
+
+Inspiration: the floorplan agent plugin — code presented as navigable
+space rather than text. Done when: opening a change request shows the
+affected code as an interactive plan with execution paths, generated
+from the worktree.
+
 ## R14. TOML workflow format
 
 The workflow format is **TOML** — same semantics people know from GitHub

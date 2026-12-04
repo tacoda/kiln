@@ -2,10 +2,8 @@ use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use laravel::validation::Valid;
 
-use crate::jobs::start_pipeline;
+use crate::models::{Build, ChangeRequest, ChangeRequestState, RepositoryPolicy, User};
 use crate::support;
-use crate::models::{Build, BuildStatus, ChangeRequest, ChangeRequestState, RepositoryPolicy, User};
-
 
 /// The Files tab: the worktree as a file tree with an editor.
 pub async fn show(
@@ -83,7 +81,7 @@ pub async fn save(
 
     support::write_worktree_file(&change_request, &input.path, &input.content).await?;
 
-    Ok(Redirect::to(&format!(
+    Ok(Redirect::to(format!(
         "/change-requests/{}/files?path={}",
         change_request.id,
         urlencode(&input.path)
@@ -107,7 +105,7 @@ pub async fn store(
 
     support::write_worktree_file(&change_request, &input.path, "").await?;
 
-    Ok(Redirect::to(&format!(
+    Ok(Redirect::to(format!(
         "/change-requests/{}/files?path={}",
         change_request.id,
         urlencode(&input.path)
