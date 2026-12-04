@@ -43,6 +43,7 @@
             }
             html {
                 background: var(--bg);
+                scroll-behavior: smooth;
                 /* Firefox fallback for the ember scrollbar. */
                 scrollbar-color: #f97316 var(--bg);
             }
@@ -209,6 +210,7 @@
                 width: 100%;
                 height: auto;
                 overflow: visible;
+                filter: drop-shadow(0 0 28px rgba(249, 115, 22, 0.14));
             }
             .art-heat {
                 transform-origin: 60px 96px;
@@ -250,6 +252,9 @@
 
             section {
                 margin-top: 56px;
+                padding-top: 28px;
+                border-top: 1px solid var(--border);
+                scroll-margin-top: 24px;
             }
             .section-label {
                 font:
@@ -553,9 +558,9 @@
                         <p class="section-label">the kiln</p>
                         <h3>The journey is the record</h3>
                         <p>
-                            Each change travels the kiln once, and the log travels with it: every build, step, agent
-                            run, review, and mirror sync recorded as it happens — nothing off the record. The log lives
-                            on hardware you control.
+                            Each change travels the kiln once, and the log travels with it: every push, build, step,
+                            agent session, review, approval, and mirror sync recorded as it happens — nothing off the
+                            record. The log lives on hardware you control.
                         </p>
                     </section>
 
@@ -596,21 +601,24 @@
                         <h3>Trunk-based, by default</h3>
                         <p>
                             kiln is trunk-based: everything bases on <code>main</code>, and change requests are
-                            short-lived. A change request is a set of commits on top of <code>main</code> whose build
-                            passed — landing fast-forwards the trunk onto exactly those commits, so what passed is what
-                            ships. If the trunk moved in the meantime, the landing is refused and the change fires again
-                            on the newer trunk. No long-lived branches, no sneaky merges.
+                            short-lived. Opening one cuts the branch from the trunk and attaches a worktree — no
+                            pre-pushing. A change request is the whole thing: the issue it came from, the code, its
+                            checks, and one shared discussion for people and agents. When the build passes, one press of
+                            <b>Land</b> fast-forwards the trunk onto exactly those commits — what passed is what ships —
+                            and the branch is gone.
                         </p>
                     </section>
 
                     <section id="builds">
-                        <p class="section-label">ci, headed for cd</p>
-                        <h3>A durable build per push</h3>
+                        <p class="section-label">ci &amp; cd</p>
+                        <h3>Workflows, not scripts</h3>
                         <p>
-                            Each push starts a build as a durable workflow, and every step lands on the change's
-                            journey. Steps retry with backoff when a runner hiccups, commands run in parallel, and every
-                            log line streams live over WebSockets. A failed build emails the owner, and a crashed worker
-                            resumes where it left off.
+                            Builds come from YAML — the GitHub Actions shape you already know, read from
+                            <code>.github/workflows/</code> or <code>.kiln/workflows/</code>. Jobs run in parallel
+                            lanes, steps retry with backoff, and every line streams live over WebSockets. A
+                            <code>deploy</code>
+                            job runs only after CI passed on the trunk, and a production gate waits for a person to
+                            press approve — recorded, of course.
                         </p>
                         <div class="pipeline">
                             <div class="phase" style="--phase-color: var(--accent)">
@@ -639,11 +647,12 @@
 
                     <section id="issues">
                         <p class="section-label">issues &amp; change requests</p>
-                        <h3>Track what's off, propose the merge</h3>
+                        <h3>From issue to landed change, in one place</h3>
                         <p>
-                            When something's off, file an <b>issue</b> against the repository and discuss it beside the
-                            code. To land work, open a <b>change request</b> — kiln's pull request — proposing to fire
-                            two branches as one. Merging a change request starts a new build, status and all.
+                            File an <b>issue</b> when something's off. When it's time to fix it, open the
+                            <b>change request</b> from the issue with one click — kiln cuts the branch, attaches the
+                            worktree, and carries the discussion over. Checks, comments, and the landing all live on the
+                            request, visible to people and agents alike.
                         </p>
                     </section>
 
@@ -661,6 +670,22 @@
                             <div class="forge" style="--c: var(--accent3)"><i></i><b>Bitbucket</b> sync + status</div>
                             <div class="forge" style="--c: var(--accent4)"><i></i><b>Gitea</b> sync + status</div>
                         </div>
+                    </section>
+
+                    <section id="agents">
+                        <p class="section-label">agents, dispatched</p>
+                        <h3>Agents on the pipeline, by invitation</h3>
+                        <p>
+                            Any build can dispatch an agent with a prompt: it reads the fetched source, runs commands,
+                            files findings as issues, and its full session — every prompt, tool call, and output — is
+                            recorded on the journey and replayable. Agents are optional but suggested:
+                            <code>kiln init</code> writes a starter workflow with one ready to review.
+                        </p>
+                        <p>
+                            Outside agents are invited too: kiln speaks <b>MCP</b>, so your IDE's agent can read the
+                            journey, open change requests, and dispatch kiln agents — authenticated with the same access
+                            tokens, attributed on the same log.
+                        </p>
                     </section>
 
                     <section id="run">
@@ -686,9 +711,10 @@
                         <p class="section-label">where it is today</p>
                         <h3>A working core</h3>
                         <p>
-                            Repositories, issues, change requests, builds, and mirrors all work. Git endpoints don't
-                            authenticate yet, and change requests merge without a diff view. The README lists every
-                            limit honestly. Free, self-hosted, open source, MIT licensed.
+                            Trunk-based change requests with landings, YAML workflows with deploy gates, agent dispatch
+                            with session replay, the MCP server, mirrors, and the journey log all work. Pushes need an
+                            access token; reads stay open. There's no diff view on change requests yet. The README lists
+                            every limit honestly. Free, self-hosted, open source, MIT licensed.
                         </p>
                     </section>
 
