@@ -3,8 +3,8 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     agent_plugins, agent_runs, agent_skills, auth, build_deploy_approvals, builds, change_request_agent_runs,
-    change_request_files, change_request_lands, change_requests, dashboard, issue_change_requests, issue_comments,
-    issues, mirror_syncs, mirrors, notifications, repositories, settings,
+    change_request_files, change_request_lands, change_request_plans, change_requests, dashboard,
+    issue_change_requests, issue_comments, issues, mirror_syncs, mirrors, notifications, repositories, settings,
 };
 
 pub fn routes(route: &mut Router) {
@@ -43,6 +43,7 @@ pub fn routes(route: &mut Router) {
         route.get("/agent-runs/{agent_run}", agent_runs::show);
 
         route.get("/change-requests/{change_request}/files", change_request_files::show);
+        route.get("/change-requests/{change_request}/plan", change_request_plans::show);
         route.get(
             "/change-requests/{change_request}/files/content",
             change_request_files::content,

@@ -1,10 +1,12 @@
 mod agent_config;
+mod code_plan;
 mod git;
 mod git_token;
 mod worktree;
 
 pub use agent_config::{AgentConfig, AgentPlugin, AgentSkill, INTERNAL_TOOLS, McpServer, PluginManifest};
 
+pub use code_plan::{CodePlan, code_plan};
 pub use git::{
     attach_worktree, build_dir, create_change_branch, create_repository, default_branch, delete_branch,
     ensure_repository_dir, head_sha, is_ancestor, merge_dir, remove_worktree, repository_dir, update_branch_ref,
