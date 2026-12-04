@@ -59,9 +59,10 @@ encodes:
   worktree commits alike. Nothing merges without a passing firing.
 - **CD — delivery, not deployment.** A passing change on the trunk is
   deliverable by definition: the landing fast-forwards the trunk and the
-  change is done. Deployment to servers is a separate, gated step for the
-  people who need it (`environment` jobs), not something that happens
-  automatically.
+  change is done. Continuous deployment is just a particular
+  configuration of the workflow — a deploy job with no gate — while
+  production deploys default to a person's approval. Both are
+  configurations, not separate concepts.
 - **Trunk-based development.** Short-lived change branches cut from the
   trunk, landed fast by fast-forward, deleted on landing. No long-lived
   branches anywhere.
