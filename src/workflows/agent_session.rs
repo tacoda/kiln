@@ -9,8 +9,9 @@ use serde_json::{Value, json};
 
 use crate::config::llm::Llm;
 use crate::events::AgentSessionAppended;
-use crate::models::{AgentRun, AgentSessionLine, AgentStatus, Issue};
+use crate::models::{AgentRun, AgentSessionLine, AgentStatus, Issue, IssueComment, User};
 use crate::services::{self, llm};
+use crate::support::AgentConfig;
 
 const MAX_EXCHANGES: usize = 12;
 const TOOL_OUTPUT_LIMIT: usize = 4_000;
@@ -76,61 +77,55 @@ impl AgentSession {
         })
         .await?;
 
-        let system = "You are a kiln agent: you inspect a build of a git repository \
+        let mut system = String::from(
+            "You are a kiln agent: you inspect a build of a git repository \
             and answer the dispatcher's prompt. Use the tools to look around. \
-            Be concise and concrete.";
+            Be concise and concrete.",
+        );
+
+        // Enabled skills are installed instructions: each SKILL.md joins the
+        // agent's context.
+        let config = AgentConfig::for_user(owner.agent_config.as_ref());
+
+        for skill in config.skills.iter().filter(|skill| skill.enabled) {
+            match skill.instructions(owner.id).await {
+                Ok(instructions) => {
+                    system.push_str(&format!("\n\n# Skill: {}\n{instructions}", skill.name));
+                }
+                Err(error) => {
+                    tracing::warn!(skill = %skill.name, %error, "couldn't load the skill's instructions");
+                }
+            }
+        }
+
+        // Enabled agent plugins contribute their instructions the same way.
+        for plugin in config.plugins.iter().filter(|plugin| plugin.enabled) {
+            match plugin.instructions(owner.id).await {
+                Ok(Some(instructions)) => {
+                    system.push_str(&format!("\n\n# Plugin: {}\n{instructions}", plugin.name));
+                }
+                Ok(None) => {}
+                Err(error) => {
+                    tracing::warn!(plugin = %plugin.name, %error, "couldn't load the plugin's instructions");
+                }
+            }
+        }
 
         let mut messages = vec![json!({
             "role": "user",
             "content": format!(
-                "{}\n\nThe build's working directory is {}.",
+                "{}\n\nThe working directory is {}.",
                 agent_run.prompt,
                 self.working_dir(&agent_run),
             ),
         })];
 
-        let tools = json!([
-            {
-                "name": "list_files",
-                "description": "List the files in the build directory (two levels deep).",
-                "input_schema": { "type": "object", "properties": {} },
-            },
-            {
-                "name": "read_file",
-                "description": "Read one file from the build directory by relative path.",
-                "input_schema": {
-                    "type": "object",
-                    "properties": { "path": { "type": "string" } },
-                    "required": ["path"],
-                },
-            },
-            {
-                "name": "run_command",
-                "description": "Run a shell command inside the build directory and get its output.",
-                "input_schema": {
-                    "type": "object",
-                    "properties": { "command": { "type": "string" } },
-                    "required": ["command"],
-                },
-            },
-            {
-                "name": "file_issue",
-                "description": "File an issue on the repository.",
-                "input_schema": {
-                    "type": "object",
-                    "properties": {
-                        "title": { "type": "string" },
-                        "body": { "type": "string" },
-                    },
-                    "required": ["title", "body"],
-                },
-            },
-        ]);
+        let tools = self.tool_definitions(&owner).await?;
 
         let mut seq: i64 = 0;
 
         for _ in 0..MAX_EXCHANGES {
-            let (blocks, stop) = llm::messages(&credentials, system, &messages, &tools).await?;
+            let (blocks, stop) = llm::messages(&credentials, &system, &messages, &tools).await?;
 
             messages.push(json!({ "role": "assistant", "content": blocks }));
 
@@ -176,8 +171,58 @@ impl AgentSession {
         ))
     }
 
+    /// The tools this run may use: the dispatcher's enabled internal tools
+    /// plus every tool of their enabled MCP servers, namespaced
+    /// `mcp__{server}__{tool}`.
+    async fn tool_definitions(&self, owner: &User) -> laravel::Result<Value> {
+        let config = AgentConfig::for_user(owner.agent_config.as_ref());
+
+        let mut tools = Vec::new();
+
+        for name in &config.tools {
+            if let Some(definition) = internal_tool(name) {
+                tools.push(definition);
+            }
+        }
+
+        // MCP servers come from the config and from enabled agent plugins.
+        let mut mcp_servers = config.mcp_servers.clone();
+
+        for plugin in config.plugins.iter().filter(|plugin| plugin.enabled) {
+            match plugin.manifest(owner.id).await {
+                Ok(manifest) => mcp_servers.extend(manifest.mcp_servers),
+                Err(error) => {
+                    tracing::warn!(plugin = %plugin.name, %error, "couldn't read the plugin's manifest");
+                }
+            }
+        }
+
+        for server in mcp_servers.iter().filter(|server| server.enabled) {
+            match services::mcp::list_tools(server).await {
+                Ok(mcp_tools) => {
+                    for tool in mcp_tools {
+                        tools.push(json!({
+                            "name": format!("mcp__{}__{}", server.name, tool.name),
+                            "description": format!("[{}] {}", server.name, tool.description),
+                            "input_schema": tool.input_schema,
+                        }));
+                    }
+                }
+                Err(error) => {
+                    tracing::warn!(server = %server.name, %error, "couldn't list the MCP server's tools");
+                }
+            }
+        }
+
+        Ok(Value::Array(tools))
+    }
+
     async fn execute_tool(&self, agent_run: &AgentRun, name: &str, input: &Value) -> String {
         let dir = self.working_dir(agent_run);
+
+        if let Some((server_name, tool_name)) = name.strip_prefix("mcp__").and_then(|rest| rest.split_once("__")) {
+            return self.tool_call_mcp(agent_run, server_name, tool_name, input).await;
+        }
 
         match name {
             "list_files" => self.tool_list_files(&dir).await,
@@ -198,6 +243,35 @@ impl AgentSession {
                 .await
             }
             _ => format!("unknown tool {name}"),
+        }
+    }
+
+    async fn tool_call_mcp(&self, agent_run: &AgentRun, server_name: &str, tool_name: &str, input: &Value) -> String {
+        let owner = match agent_run.user().first_or_fail().await {
+            Ok(owner) => owner,
+            Err(error) => return format!("couldn't load the dispatcher: {error}"),
+        };
+
+        let config = AgentConfig::for_user(owner.agent_config.as_ref());
+
+        let mut servers = config.mcp_servers.clone();
+
+        for plugin in config.plugins.iter().filter(|plugin| plugin.enabled) {
+            if let Ok(manifest) = plugin.manifest(owner.id).await {
+                servers.extend(manifest.mcp_servers);
+            }
+        }
+
+        let Some(server) = servers
+            .iter()
+            .find(|server| server.name == server_name && server.enabled)
+        else {
+            return format!("the MCP server {server_name} is not configured or enabled");
+        };
+
+        match services::mcp::call_tool(server, tool_name, input).await {
+            Ok(output) => output,
+            Err(error) => format!("the MCP call failed: {error}"),
         }
     }
 
@@ -295,6 +369,21 @@ impl AgentSession {
         })
         .await?;
 
+        // An agent working a change request reports into its discussion, so
+        // the handoff between user and agent stays in one place.
+        if let Some(change_request_id) = agent_run.change_request_id
+            && let Some(result) = &agent_run.result
+        {
+            let owner = agent_run.user().first_or_fail().await?;
+
+            create!(IssueComment {
+                change_request_id: Some(change_request_id),
+                author: &owner,
+                body: result,
+            })
+            .await?;
+        }
+
         AgentSessionAppended {
             agent_run_id: agent_run.id,
         }
@@ -329,11 +418,58 @@ impl AgentSession {
     }
 
     fn working_dir(&self, agent_run: &AgentRun) -> String {
-        match agent_run.build_id {
-            Some(build_id) => crate::support::build_dir(build_id),
-            None => crate::support::repository_dir(agent_run.repository_id),
+        if let Some(change_request_id) = agent_run.change_request_id {
+            crate::support::worktree_dir(change_request_id)
+        } else if let Some(build_id) = agent_run.build_id {
+            crate::support::build_dir(build_id)
+        } else {
+            crate::support::repository_dir(agent_run.repository_id)
         }
     }
+}
+
+/// The definition of one of kiln's internal agent tools, by name.
+fn internal_tool(name: &str) -> Option<Value> {
+    let definition = match name {
+        "list_files" => json!({
+            "name": "list_files",
+            "description": "List the files in the working directory (two levels deep).",
+            "input_schema": { "type": "object", "properties": {} },
+        }),
+        "read_file" => json!({
+            "name": "read_file",
+            "description": "Read one file from the working directory by relative path.",
+            "input_schema": {
+                "type": "object",
+                "properties": { "path": { "type": "string" } },
+                "required": ["path"],
+            },
+        }),
+        "run_command" => json!({
+            "name": "run_command",
+            "description": "Run a shell command inside the working directory and get its output.",
+            "input_schema": {
+                "type": "object",
+                "properties": { "command": { "type": "string" } },
+                "required": ["command"],
+            },
+        }),
+        "file_issue" => json!({
+            "name": "file_issue",
+            "description": "File an issue on the repository.",
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "title": { "type": "string" },
+                    "body": { "type": "string" },
+                },
+                "required": ["title", "body"],
+            },
+        }),
+        _ => return None,
+    };
+
+    Some(definition)
 }
 
 async fn next_issue_number(repository_id: u64) -> i64 {

@@ -1,4 +1,5 @@
 use laravel::broadcast;
+use laravel::config::Section;
 use laravel::mail;
 use laravel::model::{create, update};
 use laravel::process::{Process, ProcessResult, RunningProcess};
@@ -9,17 +10,26 @@ use laravel::time::ToSpan;
 use laravel::workflow::{Run, workflow};
 
 use crate::actions::{build_status, report};
+use crate::config::llm::Llm;
 use crate::events::BuildUpdated;
 use crate::mail::BuildFailed;
-use crate::models::{Build, BuildStatus, BuildStep, StepStatus};
+use crate::models::{AgentRun, AgentStatus, Build, BuildStatus, BuildStep, StepStatus};
+use crate::services;
 use crate::support::{build_dir, repository_dir};
+use crate::workflows::AgentSession;
+use crate::workflows::definition::{JobPlan, StepKind};
 
-/// Runs one build: fetches the repository, runs its commands in parallel, and
-/// reports the result back to any GitHub mirror.
+/// Runs one build: fetches the repository, runs its commands or workflow
+/// jobs, and reports the result back to any mirror. Workflow jobs win when
+/// present; `commands` is the legacy fallback.
 #[derive(Queueable)]
 pub struct BuildPipeline {
     pub build_id: u64,
     pub commands: Vec<String>,
+    /// Workflow jobs from the repository's YAML files; empty means legacy
+    /// command mode.
+    #[serde(default)]
+    pub jobs: Vec<JobPlan>,
     /// Max commands running at once. Beta runners run 8, the stable pool runs 4.
     pub runner_limit: usize,
     /// Verbose builds keep every log line; sampled builds keep the tail only.
@@ -28,7 +38,7 @@ pub struct BuildPipeline {
 
 #[workflow(name = "builds.pipeline")]
 impl BuildPipeline {
-    async fn handle(self, run: &Run) -> laravel::Result<()> {
+    async fn handle(self, run: &Run, llm: Section<Llm>) -> laravel::Result<()> {
         run.step("report pending status", self.report_status("pending", "build queued"))
             .tries(3)
             .backoff([2.seconds(), 10.seconds()])
@@ -41,17 +51,40 @@ impl BuildPipeline {
             .backoff([2.seconds(), 10.seconds()])
             .await?;
 
-        // `task::map` returns the first step's error and cancels the other
-        // in-flight commands, which fails the run and calls `failed` below.
-        task::map(
-            self.commands.iter().enumerate(),
-            self.runner_limit,
-            async |(index, command)| {
-                run.step(command_step_name(index), self.run_command(index, command.to_owned()))
-                    .await
-            },
-        )
-        .await?;
+        if !self.jobs.is_empty() {
+            let deploy = self.run_ci_jobs(run, &llm).await?;
+
+            // Deploy jobs sit behind a production approval gate: the run
+            // suspends at the top level until a person decides.
+            for job in &deploy {
+                run.step(format!("gate {}", job.name), self.gate_approval(job)).await?;
+
+                let token = format!("builds.{}.deploy.{}", self.build_id, job.name);
+
+                let decision = run.wait_for::<String>(token).await?;
+
+                if decision != "approved" {
+                    return Err(laravel::Error::msg(format!(
+                        "the deploy job {} was rejected: {decision}",
+                        job.name
+                    )));
+                }
+
+                run.step(format!("job {}", job.name), self.run_job(job, &llm)).await?;
+            }
+        } else {
+            // `task::map` returns the first step's error and cancels the other
+            // in-flight commands, which fails the run and calls `failed` below.
+            task::map(
+                self.commands.iter().enumerate(),
+                self.runner_limit,
+                async |(index, command)| {
+                    run.step(command_step_name(index), self.run_command(index, command.to_owned()))
+                        .await
+                },
+            )
+            .await?;
+        }
 
         run.step("report success status", self.report_status("success", "build passed"))
             .tries(3)
@@ -113,8 +146,28 @@ impl BuildPipeline {
         })
         .await?;
 
+        let repository = build.repository().first_or_fail().await?;
+
+        crate::actions::record_journey(
+            &repository,
+            "firing.started",
+            &format!("firing #{} started on {}", build.id, build.branch),
+            None,
+            Some(&build),
+            None,
+            None,
+        )
+        .await?;
+
         let mut names = vec!["fetch source".to_owned()];
-        names.extend((0..self.commands.len()).map(command_step_name));
+
+        if !self.jobs.is_empty() {
+            for job in &self.jobs {
+                names.extend(job.steps.iter().map(|step| step.name.clone()));
+            }
+        } else {
+            names.extend((0..self.commands.len()).map(command_step_name));
+        }
 
         for name in names {
             create!(BuildStep {
@@ -160,6 +213,162 @@ impl BuildPipeline {
         Ok(())
     }
 
+    /// Runs the workflow's CI jobs in waves — jobs whose `needs` are all done
+    /// run in parallel; a failed job fails the build — and returns the deploy
+    /// jobs, which the caller gates on approval.
+    async fn run_ci_jobs(&self, run: &Run, llm: &Section<Llm>) -> laravel::Result<Vec<JobPlan>> {
+        let (deploy, ci): (Vec<JobPlan>, Vec<JobPlan>) = self.jobs.iter().cloned().partition(|job| job.deploy);
+
+        let mut pending = ci;
+        let mut done: Vec<String> = Vec::new();
+
+        while !pending.is_empty() {
+            let ready: Vec<JobPlan> = pending
+                .extract_if(.., |job| job.needs.iter().all(|need| done.contains(need)))
+                .collect();
+
+            if ready.is_empty() {
+                return Err(laravel::Error::msg(
+                    "the workflow's `needs` have a cycle or name a missing job",
+                ));
+            }
+
+            task::map(ready.iter(), self.runner_limit, async |job| {
+                run.step(format!("job {}", job.name), self.run_job(job, llm)).await
+            })
+            .await?;
+
+            done.extend(ready.iter().map(|job| job.name.clone()));
+        }
+
+        Ok(deploy)
+    }
+
+    /// Opens the approval gate for a deploy job: a pending row the approving
+    /// person's decision is recorded on.
+    async fn gate_approval(&self, job: &JobPlan) -> laravel::Result<()> {
+        let build = Build::find_or_fail(self.build_id).await?;
+
+        create!(crate::models::DeployApproval {
+            build: &build,
+            job: job.name.clone(),
+            decision: "pending",
+        })
+        .await?;
+
+        Ok(())
+    }
+
+    async fn run_job(&self, job: &JobPlan, llm: &Section<Llm>) -> laravel::Result<()> {
+        for step in &job.steps {
+            self.run_step(step, llm).await?;
+        }
+
+        Ok(())
+    }
+
+    async fn run_step(&self, step: &crate::workflows::definition::StepPlan, llm: &Section<Llm>) -> laravel::Result<()> {
+        match &step.kind {
+            StepKind::Run(command) => self.run_named_command(&step.name, command.clone()).await,
+            StepKind::Agent { prompt, required } => self.run_agent_step(&step.name, prompt, *required, llm).await,
+        }
+    }
+
+    /// An agent step dispatches an agent onto the build's working directory.
+    /// Without a connected provider the step is skipped with a recorded
+    /// notice, unless the workflow marks it required.
+    async fn run_agent_step(
+        &self,
+        name: &str,
+        prompt: &str,
+        required: bool,
+        llm: &Section<Llm>,
+    ) -> laravel::Result<()> {
+        let build = Build::find_or_fail(self.build_id).await?;
+        let repository = build.repository().first_or_fail().await?;
+        let owner = repository.user().first_or_fail().await?;
+
+        let Some(credentials) = services::llm::resolve(&owner, llm.clone()) else {
+            if required {
+                return Err(laravel::Error::msg(format!(
+                    "{name}: required agent step but no LLM provider is connected"
+                )));
+            }
+
+            self.mark_step(name, StepStatus::Succeeded, "skipped: no LLM provider connected")
+                .await?;
+
+            return Ok(());
+        };
+
+        let agent_run = create!(AgentRun {
+            user: &owner,
+            repository: &repository,
+            build: &build,
+            provider: "anthropic",
+            model: credentials.model,
+            prompt: prompt.to_owned(),
+            status: AgentStatus::Running,
+        })
+        .await?;
+
+        AgentSession {
+            agent_run_id: agent_run.id,
+        }
+        .start()
+        .await?;
+
+        self.mark_step(
+            name,
+            StepStatus::Succeeded,
+            &format!("agent run #{} dispatched", agent_run.id),
+        )
+        .await?;
+
+        Ok(())
+    }
+
+    async fn mark_step(&self, name: &str, status: StepStatus, output: &str) -> laravel::Result<()> {
+        let mut step = step_row(self.build_id, name).await?;
+
+        update!(step {
+            status,
+            output: Some(output.to_owned()),
+            started_at: Some(laravel::now()),
+            finished_at: Some(laravel::now()),
+        })
+        .await?;
+
+        Ok(())
+    }
+
+    async fn run_named_command(&self, name: &str, command: String) -> laravel::Result<()> {
+        let mut step = step_row(self.build_id, name).await?;
+
+        update!(step {
+            status: StepStatus::Running,
+            started_at: Some(laravel::now()),
+        })
+        .await?;
+
+        // The command comes from the repository's owner, so `sh -c` is trusted
+        // here; pass user input as separate arguments instead.
+        let mut process = Process::new(["sh", "-c", &command])
+            .path(build_dir(self.build_id))
+            .idle_timeout(15.minutes())
+            .start()?;
+
+        self.stream(name, &mut process).await?;
+
+        let result = process.wait().await?;
+
+        self.finish_step(name, &result).await?;
+
+        result.ensure_successful()?;
+
+        Ok(())
+    }
+
     async fn run_command(&self, index: usize, command: String) -> laravel::Result<()> {
         let name = command_step_name(index);
 
@@ -196,6 +405,22 @@ impl BuildPipeline {
             status: status,
             finished_at: Some(laravel::now()),
         })
+        .await?;
+
+        let (kind, summary) = match status {
+            BuildStatus::Succeeded => ("firing.passed", format!("firing #{} passed", build.id)),
+            _ => ("firing.failed", format!("firing #{} failed", build.id)),
+        };
+
+        crate::actions::record_journey(
+            &build.repository().first_or_fail().await?,
+            kind,
+            &summary,
+            None,
+            Some(&build),
+            None,
+            None,
+        )
         .await?;
 
         if let Err(error) = (BuildUpdated { build_id: build.id }).dispatch().await {

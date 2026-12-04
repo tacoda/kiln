@@ -1,0 +1,118 @@
+use laravel::inertia::{self, Page, props};
+use laravel::prelude::*;
+
+use crate::actions;
+use crate::models::{
+    AgentRun, Build, ChangeRequest, Issue, IssueComment, JourneyEvent, Repository, RepositoryPolicy, User,
+};
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct NewChangeRequest {
+    #[validate(required, max_length(255))]
+    title: String,
+    body: Option<String>,
+}
+
+pub async fn index(user: Authenticated<User>, repository: Repository) -> laravel::Result<Page> {
+    user.authorize(RepositoryPolicy::view, &repository).await?;
+
+    let change_requests = repository
+        .change_requests()
+        .order_by(ChangeRequest::id.desc())
+        .get()
+        .await?;
+
+    Ok(inertia::render(
+        "ChangeRequests/Index",
+        props! { repository, change_requests },
+    ))
+}
+
+pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> laravel::Result<Page> {
+    authorize(user, &change_request).await?;
+
+    let repository = change_request.repository().first_or_fail().await?;
+
+    // A repository has CI when it declares build commands; workflow files
+    // (R9) will count too once they exist.
+    let has_ci = !repository.commands.0.is_empty();
+
+    // The checks for this request: the firings of its change branch, newest
+    // first, with their steps.
+    let checks = Build::query()
+        .filter(Build::repository_id.eq(repository.id) & Build::branch.eq(&change_request.head_branch))
+        .order_by(Build::id.desc())
+        .limit(10)
+        .with(Build::steps)
+        .get()
+        .await?;
+
+    // The whole thing on one page: the issue the request came from, and the
+    // one discussion — the issue's comments and the request's own — together.
+    let issue = match change_request.issue_id {
+        Some(issue_id) => Some(Issue::query().with(Issue::author).find_or_fail(issue_id).await?),
+        None => None,
+    };
+
+    let mut discussion_filter = IssueComment::change_request_id.eq(change_request.id);
+
+    if let Some(issue_id) = change_request.issue_id {
+        discussion_filter |= IssueComment::issue_id.eq(issue_id);
+    }
+
+    let discussion = IssueComment::query()
+        .filter(discussion_filter)
+        .order_by(IssueComment::created_at.asc())
+        .with(IssueComment::author)
+        .get()
+        .await?;
+
+    // The agent runs working this request — the handoff history between the
+    // user and agents.
+    let agent_runs = AgentRun::query()
+        .filter(AgentRun::change_request_id.eq(change_request.id))
+        .order_by(AgentRun::id.desc())
+        .with(AgentRun::user)
+        .get()
+        .await?;
+
+    // The journey log ties the request's parts together.
+    let journey = JourneyEvent::query()
+        .filter(JourneyEvent::change_request_id.eq(change_request.id))
+        .order_by(JourneyEvent::id.asc())
+        .with(JourneyEvent::actor)
+        .get()
+        .await?;
+
+    Ok(inertia::render(
+        "ChangeRequests/Show",
+        props! {
+            change_request,
+            issue,
+            discussion,
+            agent_runs,
+            journey,
+            checks,
+            has_ci,
+        },
+    ))
+}
+
+pub async fn store(
+    user: Authenticated<User>,
+    repository: Repository,
+    Valid(input): Valid<NewChangeRequest>,
+) -> laravel::Result<Redirect> {
+    user.authorize(RepositoryPolicy::write, &repository).await?;
+
+    let change_request = actions::open_change_request(&repository, &user, &input.title, &input.body, None).await?;
+
+    Ok(redirect!(crate::http::handlers::change_requests::show, &change_request))
+}
+
+async fn authorize(user: Authenticated<User>, change_request: &ChangeRequest) -> laravel::Result<()> {
+    let repository = change_request.repository().first_or_fail().await?;
+
+    user.authorize(RepositoryPolicy::view, &repository).await
+}

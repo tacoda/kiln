@@ -4,7 +4,7 @@ use laravel::inertia::{self, Page, props};
 use laravel::model::create;
 use laravel::prelude::*;
 
-use crate::models::{Build, Forge, Issue, Mirror, PullRequest, Repository, RepositoryPolicy, User};
+use crate::models::{Build, ChangeRequest, Forge, Issue, JourneyEvent, Mirror, Repository, RepositoryPolicy, User};
 use crate::support;
 
 #[laravel::input]
@@ -25,13 +25,31 @@ pub struct NewRepository {
 
 #[laravel::auth::page(home)]
 pub async fn index(user: Authenticated<User>) -> laravel::Result<Page> {
+    // The user's repositories: owned, plus ones they hold a membership in.
+    let member_ids: Vec<u64> = crate::models::Membership::query()
+        .filter(crate::models::Membership::user_id.eq(user.id))
+        .pluck(crate::models::Membership::repository_id)
+        .await?;
+
     let repositories = Repository::query()
-        .filter(Repository::user_id.eq(user.id))
+        .filter(Repository::user_id.eq(user.id) | Repository::id.is_in(member_ids))
         .order_by(Repository::id.desc())
         .get()
         .await?;
 
-    Ok(inertia::render("Dashboard", props! { repositories }))
+    // The journey feed: the most recent events across the user's repositories.
+    let repository_ids: Vec<u64> = repositories.iter().map(|repository| repository.id).collect();
+
+    let journey = JourneyEvent::query()
+        .filter(JourneyEvent::repository_id.is_in(repository_ids))
+        .order_by(JourneyEvent::id.desc())
+        .limit(30)
+        .with(JourneyEvent::repository)
+        .with(JourneyEvent::actor)
+        .get()
+        .await?;
+
+    Ok(inertia::render("Dashboard", props! { repositories, journey }))
 }
 
 pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>) -> laravel::Result<Redirect> {
@@ -86,13 +104,15 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
 
     let can_write = user.can(RepositoryPolicy::write, &repository).await?;
 
+    let has_ci = !repository.commands.0.is_empty();
+
     let builds = repository.builds().order_by(Build::id.desc()).limit(20).get().await?;
 
     let issues = repository.issues().order_by(Issue::id.desc()).limit(20).get().await?;
 
-    let pull_requests = repository
-        .pull_requests()
-        .order_by(PullRequest::id.desc())
+    let change_requests = repository
+        .change_requests()
+        .order_by(ChangeRequest::id.desc())
         .limit(20)
         .get()
         .await?;
@@ -105,8 +125,9 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
             repository,
             builds,
             issues,
-            pull_requests,
+            change_requests,
             can_write,
+            has_ci,
             clone_url,
         },
     ))

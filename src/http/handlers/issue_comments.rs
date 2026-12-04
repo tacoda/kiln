@@ -1,8 +1,9 @@
 use laravel::model::create;
 use laravel::prelude::*;
 
-use crate::http::handlers::issues;
-use crate::models::{Issue, IssueComment, RepositoryPolicy, User};
+use crate::actions;
+use crate::http::handlers::{change_requests, issues};
+use crate::models::{ChangeRequest, Issue, IssueComment, RepositoryPolicy, User};
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -20,12 +21,57 @@ pub async fn store(
 
     user.authorize(RepositoryPolicy::write, &repository).await?;
 
-    create!(IssueComment {
+    let comment = create!(IssueComment {
         issue: &issue,
         author: &*user,
         body: &input.body,
     })
     .await?;
 
+    actions::record_journey(
+        &repository,
+        "discussion.comment",
+        &format!("{} commented on issue #{}", user.name, issue.number),
+        None,
+        None,
+        None,
+        Some(&user),
+    )
+    .await?;
+
+    let _ = comment;
+
     Ok(redirect!(issues::show, &issue))
+}
+
+/// Adds a comment to a change request's discussion — the same discussion the
+/// linked issue uses, shown together on the request's page.
+pub async fn store_on_change_request(
+    user: Authenticated<User>,
+    change_request: ChangeRequest,
+    Valid(input): Valid<NewIssueComment>,
+) -> laravel::Result<Redirect> {
+    let repository = change_request.repository().first_or_fail().await?;
+
+    user.authorize(RepositoryPolicy::write, &repository).await?;
+
+    create!(IssueComment {
+        change_request_id: Some(change_request.id),
+        author: &*user,
+        body: &input.body,
+    })
+    .await?;
+
+    actions::record_journey(
+        &repository,
+        "discussion.comment",
+        &format!("{} commented on change request #{}", user.name, change_request.number),
+        Some(&change_request),
+        None,
+        None,
+        Some(&user),
+    )
+    .await?;
+
+    Ok(redirect!(change_requests::show, &change_request))
 }

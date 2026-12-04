@@ -43,6 +43,7 @@ async fn a_pipeline_runs_every_command(app: Application) -> laravel::Result<()> 
         .workflow(BuildPipeline {
             build_id: build.id,
             commands: repository.commands.0.clone(),
+            jobs: Vec::new(),
             runner_limit: 4,
             verbose_logs: true,
         })
@@ -103,6 +104,7 @@ async fn a_failed_pipeline_mails_the_owner(app: Application) -> laravel::Result<
         .workflow(BuildPipeline {
             build_id: build.id,
             commands: repository.commands.0.clone(),
+            jobs: Vec::new(),
             runner_limit: 4,
             verbose_logs: true,
         })

@@ -1,12 +1,16 @@
 import { useEcho } from '@laravel/echo-react';
-import { Form, Link } from '@inertiajs/react';
+import { Form } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+
+import { StatusBadge } from '../../components/status_badge';
 
 type Step = {
     id: number;
     name: string;
     status: string;
     output: string | null;
+    started_at: string | null;
+    finished_at: string | null;
 };
 
 type Build = {
@@ -32,7 +36,28 @@ const statusColor = (status: string) =>
             ? 'text-amber-300'
             : 'text-zinc-500';
 
-export default function Show({ build }: { build: Build }) {
+type JourneyEvent = {
+    id: number;
+    kind: string;
+    summary: string;
+    created_at: string;
+    actor?: { name: string } | null;
+};
+
+type Props = {
+    build: Build;
+    pending_deploy_jobs: string[];
+    can_write: boolean;
+    journey: JourneyEvent[];
+};
+
+function duration(step: Step): string {
+    if (!step.started_at || !step.finished_at) return '';
+    const seconds = Math.round((new Date(step.finished_at).getTime() - new Date(step.started_at).getTime()) / 1000);
+    return `${seconds}s`;
+}
+
+export default function Show({ build, pending_deploy_jobs, can_write, journey }: Props) {
     const [tail, setTail] = useState<Record<string, string>>({});
 
     // The build prop refreshes through the live prop on every step change, and
@@ -50,24 +75,26 @@ export default function Show({ build }: { build: Build }) {
     });
 
     return (
-        <main className="mx-auto min-h-screen max-w-5xl bg-zinc-950 px-6 py-10 text-zinc-200">
-            <Link href="/" className="font-mono text-xs text-zinc-500 hover:text-zinc-300">
-                ← kiln
-            </Link>
-            <h1 className="mt-2 font-mono text-xl text-amber-400">
-                {build.repository.name} · build #{build.id}
+        <div className="mx-auto max-w-4xl">
+            <h1 className="font-mono text-xl text-amber-400">
+                {build.repository.name} · firing #{build.id}
             </h1>
             <p className="mt-1 font-mono text-xs text-zinc-500">
-                {build.branch} @ {build.sha.slice(0, 7)} ·{' '}
-                <span className={statusColor(build.status)}>{build.status}</span>
+                {build.branch} @ {build.sha.slice(0, 7)} · <StatusBadge status={build.status} />
             </p>
 
             <div className="mt-8 space-y-4">
                 {build.steps.map((step) => (
-                    <section key={step.id} className="rounded-lg border border-zinc-800">
+                    <section key={step.id} className="overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/60">
                         <header className="flex items-center justify-between border-b border-zinc-800 px-4 py-2">
-                            <span className="font-mono text-xs text-zinc-300">{step.name}</span>
-                            <span className={`font-mono text-xs ${statusColor(step.status)}`}>{step.status}</span>
+                            <span className="font-mono text-xs text-zinc-300">
+                                <span className="mr-2 text-amber-500">$</span>
+                                {step.name}
+                            </span>
+                            <span className="flex items-center gap-2 font-mono text-xs">
+                                {duration(step) && <span className="text-zinc-600">{duration(step)}</span>}
+                                <span className={statusColor(step.status)}>{step.status}</span>
+                            </span>
                         </header>
                         <pre className="max-h-96 overflow-auto px-4 py-3 font-mono text-xs whitespace-pre-wrap text-zinc-300">
                             {(step.output ?? '') + (tail[step.name] ?? '') || 'no output yet'}
@@ -98,6 +125,58 @@ export default function Show({ build }: { build: Build }) {
                     </Form>
                 </section>
             </div>
-        </main>
+            {can_write && pending_deploy_jobs.length > 0 && (
+                <section className="mt-8 rounded-lg border border-amber-800 bg-amber-950/40 p-4">
+                    <p className="font-mono text-xs text-amber-300">production deploy awaiting approval</p>
+                    {pending_deploy_jobs.map((job) => (
+                        <div key={job} className="mt-3 flex items-center gap-2">
+                            <span className="font-mono text-sm text-zinc-200">{job}</span>
+                            <Form
+                                action={`/builds/${build.id}/deploy-approvals`}
+                                method="post"
+                                className="flex items-center gap-2"
+                            >
+                                <input type="hidden" name="job" value={job} />
+                                <input type="hidden" name="decision" value="approved" />
+                                <button
+                                    type="submit"
+                                    className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-zinc-50 hover:bg-emerald-500"
+                                >
+                                    Approve
+                                </button>
+                            </Form>
+                            <Form
+                                action={`/builds/${build.id}/deploy-approvals`}
+                                method="post"
+                                className="flex items-center gap-2"
+                            >
+                                <input type="hidden" name="job" value={job} />
+                                <input type="hidden" name="decision" value="rejected" />
+                                <button
+                                    type="submit"
+                                    className="rounded-md border border-red-800 px-3 py-1.5 text-xs font-medium text-red-300 hover:bg-red-950"
+                                >
+                                    Reject
+                                </button>
+                            </Form>
+                        </div>
+                    ))}
+                </section>
+            )}
+
+            <section className="mt-8">
+                <h2 className="mb-3 font-mono text-xs uppercase tracking-wider text-zinc-500">journey</h2>
+                <ol className="space-y-1 border-l border-zinc-800 pl-5">
+                    {journey.map((event) => (
+                        <li key={event.id} className="relative py-1">
+                            <span className="absolute -left-[23px] top-3 h-1.5 w-1.5 rounded-full bg-amber-500" />
+                            <p className="font-mono text-xs text-zinc-400">
+                                {event.kind} — {event.summary}
+                            </p>
+                        </li>
+                    ))}
+                </ol>
+            </section>
+        </div>
     );
 }

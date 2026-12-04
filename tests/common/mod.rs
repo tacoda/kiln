@@ -94,3 +94,37 @@ async fn git_output<'a>(work: &'a str, args: impl IntoIterator<Item = &'a str>) 
 
     Ok(result.output().trim().to_owned())
 }
+
+/// Adds a branch with the given files committed on top of the trunk, and
+/// pushes it to the bare repository.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn seed_branch_with_files(
+    repository: &Repository,
+    name: &str,
+    files: &[(&str, &str)],
+) -> laravel::Result<()> {
+    let work = format!("{}-{}", work_dir(repository.id), name);
+
+    tokio::fs::remove_dir_all(&work).await.ok();
+    tokio::fs::create_dir_all(&work).await?;
+
+    git(&work, ["clone", &support::repository_dir(repository.id), "."]).await?;
+
+    if git(&work, ["checkout", name]).await.is_err() {
+        git(&work, ["checkout", "-b", name]).await?;
+    }
+
+    for (path, contents) in files {
+        let full = format!("{work}/{path}");
+        tokio::fs::create_dir_all(std::path::Path::new(&full).parent().unwrap()).await?;
+        tokio::fs::write(full, contents).await?;
+    }
+
+    git(&work, ["add", "-A"]).await?;
+    git_configured(&work, ["commit", "-m", name]).await?;
+    git(&work, ["push", "origin", name]).await?;
+
+    tokio::fs::remove_dir_all(&work).await.ok();
+
+    Ok(())
+}

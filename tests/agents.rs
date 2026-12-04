@@ -154,3 +154,196 @@ async fn an_agent_reads_the_source_and_files_an_issue(app: Application) -> larav
     let _ = http;
     Ok(())
 }
+
+#[laravel::test]
+async fn enabled_skills_are_injected_into_the_agent_context(app: Application) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Ada",
+        email: "ada@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let repository = create!(Repository {
+        user: &user,
+        name: "kiln-demo",
+        commands: (laravel::db::Json(Vec::new())),
+    })
+    .await?;
+
+    support::create_repository(repository.id).await?;
+
+    // Install a skill for the dispatching user.
+    let source = format!(
+        "{}/review",
+        support::worktree_dir(0).replace("worktrees/0", "test-skill-src")
+    );
+    tokio::fs::create_dir_all(&source).await?;
+    tokio::fs::write(
+        format!("{source}/SKILL.md"),
+        "# Review skill\nAlways check the tests.\n",
+    )
+    .await?;
+
+    let mut user = user;
+    update!(user {
+        llm_api_key: "sk-test-key",
+        agent_config: Some(laravel::db::Json(app::support::AgentConfig {
+            tools: vec!["list_files".to_owned()],
+            mcp_servers: Vec::new(),
+            skills: vec![app::support::AgentSkill {
+                name: "review".to_owned(),
+                source: source.clone(),
+                enabled: true,
+            }],
+            plugins: Vec::new(),
+        })),
+    })
+    .await?;
+
+    app::actions::install_agent_skill(&user, "review", &source).await?;
+
+    let agent_run = create!(AgentRun {
+        user: &user,
+        repository: &repository,
+        provider: "anthropic".to_owned(),
+        model: "claude-sonnet-4-5".to_owned(),
+        prompt: "look around".to_owned(),
+        status: AgentStatus::Running,
+    })
+    .await?;
+
+    let http = laravel::http::client::fake().with(
+        "api.anthropic.com/*",
+        laravel::http::client::sequence().push(anthropic_response(serde_json::json!({
+            "content": [{ "type": "text", "text": "Done." }],
+        }))),
+    );
+
+    let run = app
+        .workflow(AgentSession {
+            agent_run_id: agent_run.id,
+        })
+        .await;
+
+    run.assert_completed();
+
+    // The skill's SKILL.md was part of the system prompt sent to the model.
+    http.assert_sent(|request| {
+        request.url().contains("api.anthropic.com")
+            && request.data()["system"]
+                .as_str()
+                .is_some_and(|system| system.contains("Always check the tests."))
+    });
+
+    let _ = http;
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_agent_plugin_shapes_the_agents_context_and_tools(app: Application) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Ada",
+        email: "ada@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let repository = create!(Repository {
+        user: &user,
+        name: "kiln-demo",
+        commands: (laravel::db::Json(Vec::new())),
+    })
+    .await?;
+
+    support::create_repository(repository.id).await?;
+
+    // An agent plugin package: instructions plus an MCP server it brings.
+    let source = "storage/app/test-plugin-src/deploy-kit";
+    tokio::fs::create_dir_all(source).await?;
+    tokio::fs::write(
+        format!("{source}/kiln.agent-plugin.json"),
+        r#"{
+            "name": "deploy-kit",
+            "version": "0.3.0",
+            "instructions": "INSTRUCTIONS.md",
+            "mcp_servers": [{ "name": "deploy", "url": "https://deploy.example.com/mcp" }]
+        }"#,
+    )
+    .await?;
+    tokio::fs::write(format!("{source}/INSTRUCTIONS.md"), "Deploy on Fridays only.\n").await?;
+
+    let mut user = user;
+    update!(user {
+        llm_api_key: "sk-test-key"
+    })
+    .await?;
+
+    app::actions::install_agent_plugin(&user, source).await?;
+
+    let agent_run = create!(AgentRun {
+        user: &user,
+        repository: &repository,
+        provider: "anthropic".to_owned(),
+        model: "claude-sonnet-4-5".to_owned(),
+        prompt: "ship it".to_owned(),
+        status: AgentStatus::Running,
+    })
+    .await?;
+
+    let http = laravel::http::client::fake()
+        .with(
+            "deploy.example.com/*",
+            laravel::http::client::sequence()
+                .push(serde_json::json!({
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": { "protocolVersion": "2025-03-26", "capabilities": {}, "serverInfo": { "name": "deploy" }, "sessionId": "sess-9" },
+                }))
+                .push(serde_json::json!({ "jsonrpc": "2.0", "id": 1, "result": {} }))
+                .push(serde_json::json!({
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": { "tools": [{
+                        "name": "ship",
+                        "description": "Ship a release.",
+                        "inputSchema": { "type": "object", "properties": {} },
+                    }] },
+                })),
+        )
+        .with(
+            "api.anthropic.com/*",
+            laravel::http::client::sequence().push(anthropic_response(serde_json::json!({
+                "content": [{ "type": "text", "text": "Standing by." }],
+            }))),
+        );
+
+    let run = app
+        .workflow(AgentSession {
+            agent_run_id: agent_run.id,
+        })
+        .await;
+
+    run.assert_completed();
+
+    // The plugin's instructions reached the model's system prompt, and the
+    // plugin's MCP server was listed so its tools were offered.
+    http.assert_sent(|request| {
+        request.url().contains("api.anthropic.com")
+            && request.data()["system"]
+                .as_str()
+                .is_some_and(|system| system.contains("Deploy on Fridays only."))
+    });
+    http.assert_sent(|request| {
+        request.url().contains("api.anthropic.com")
+            && request.data()["tools"]
+                .as_array()
+                .is_some_and(|tools| tools.iter().any(|tool| tool["name"] == "mcp__deploy__ship"))
+    });
+    http.assert_sent(|request| {
+        request.url().contains("deploy.example.com") && request.data()["method"] == "tools/list"
+    });
+
+    let _ = http;
+    Ok(())
+}

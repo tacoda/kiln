@@ -10,16 +10,14 @@ type Props = {
         body: string | null;
         state: string;
         comments: Comment[];
+        change_requests: { id: number; number: number; title: string; state: string }[];
         author?: { name: string } | null;
     };
 };
 
 export default function Show({ issue }: Props) {
     return (
-        <main className="mx-auto min-h-screen max-w-3xl bg-zinc-950 px-6 py-10 text-zinc-200">
-            <Link href="/" className="font-mono text-xs text-zinc-500 hover:text-zinc-300">
-                ← kiln
-            </Link>
+        <div className="mx-auto max-w-3xl">
             <h1 className="mt-2 text-xl text-zinc-100">
                 #{issue.number} {issue.title}
                 <span className="ml-3 rounded bg-zinc-800 px-2 py-0.5 font-mono text-xs text-zinc-400">
@@ -27,6 +25,36 @@ export default function Show({ issue }: Props) {
                 </span>
             </h1>
             {issue.body && <p className="mt-3 whitespace-pre-wrap text-sm text-zinc-400">{issue.body}</p>}
+
+            <div className="mt-6">
+                {issue.change_requests.length > 0 ? (
+                    <ul className="space-y-1">
+                        {issue.change_requests.map((change_request) => (
+                            <li key={change_request.id} className="text-sm">
+                                <Link
+                                    href={`/change-requests/${change_request.id}`}
+                                    className="text-amber-300 hover:text-amber-200"
+                                >
+                                    change request #{change_request.number} {change_request.title}
+                                </Link>
+                                <span className="ml-2 font-mono text-xs text-zinc-500">{change_request.state}</span>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <Form action={`/issues/${issue.id}/change-requests`} method="post">
+                        {({ processing }) => (
+                            <button
+                                type="submit"
+                                disabled={processing}
+                                className="rounded-md bg-amber-500 px-3 py-1.5 text-xs font-medium text-zinc-950 hover:bg-amber-400"
+                            >
+                                Open change request
+                            </button>
+                        )}
+                    </Form>
+                )}
+            </div>
 
             <section className="mt-8 space-y-4">
                 {issue.comments.map((comment) => (
@@ -68,6 +96,6 @@ export default function Show({ issue }: Props) {
                     </button>
                 )}
             </Form>
-        </main>
+        </div>
     );
 }

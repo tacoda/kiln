@@ -1,16 +1,14 @@
 use laravel::config::Section;
 use laravel::inertia::{self, Page, props};
-use laravel::model::create;
 use laravel::prelude::*;
 use laravel::validation::Valid;
 
+use crate::actions;
 use crate::events::AgentSessionAppended;
 use crate::models::RepositoryPolicy;
 
 use crate::config::llm::Llm;
-use crate::models::{AgentRun, AgentStatus, Build, User};
-use crate::services;
-use crate::workflows::AgentSession;
+use crate::models::{AgentRun, Build, User};
 
 /// Dispatches an agent onto a build's working directory.
 pub async fn store(
@@ -23,29 +21,7 @@ pub async fn store(
 
     user.authorize(RepositoryPolicy::write, &repository).await?;
 
-    let Some(credentials) = services::llm::resolve(&user, llm) else {
-        laravel::abort!(
-            409,
-            "no LLM provider connected: add one on the settings page or set ANTHROPIC_API_KEY"
-        );
-    };
-
-    let agent_run = create!(AgentRun {
-        user: &*user,
-        repository: &repository,
-        build: &build,
-        provider: "anthropic",
-        model: credentials.model,
-        prompt: &input.prompt,
-        status: AgentStatus::Running,
-    })
-    .await?;
-
-    AgentSession {
-        agent_run_id: agent_run.id,
-    }
-    .start()
-    .await?;
+    let agent_run = actions::dispatch_agent(&user, &repository, &input.prompt, Some(&build), None, llm).await?;
 
     Ok(redirect!(crate::http::handlers::agent_runs::show, &agent_run))
 }
@@ -71,6 +47,7 @@ async fn load_agent_run(agent_run_id: u64) -> laravel::Result<AgentRun> {
         .with(AgentRun::session_lines)
         .with(AgentRun::repository)
         .with(AgentRun::user)
+        .with(AgentRun::change_request)
         .find_or_fail(agent_run_id)
         .await
 }
@@ -79,5 +56,5 @@ async fn load_agent_run(agent_run_id: u64) -> laravel::Result<AgentRun> {
 #[validate(authenticated)]
 pub struct NewAgentRun {
     #[validate(required, max_length(2000))]
-    prompt: String,
+    pub prompt: String,
 }

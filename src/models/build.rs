@@ -4,7 +4,7 @@ use laravel::time::Timestamp;
 use laravel::workflow::RunId;
 use serde::{Deserialize, Serialize};
 
-use crate::models::{BuildStep, Repository, RepositoryPolicy, User};
+use crate::models::{BuildStep, DeployApproval, Repository, RepositoryPolicy, User};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, laravel::Enum)]
 #[serde(rename_all = "snake_case")]
@@ -32,6 +32,8 @@ pub struct Build {
     pub repository: BelongsTo<Repository>,
     #[has_many]
     pub steps: HasMany<BuildStep>,
+    #[has_many(foreign_key = "build_id")]
+    pub deploy_approvals: HasMany<DeployApproval>,
 }
 
 pub struct BuildPolicy;

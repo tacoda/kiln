@@ -1,0 +1,269 @@
+import { Form, Link } from '@inertiajs/react';
+
+import { StatusBadge } from '../../components/status_badge';
+
+type CheckStep = { id: number; name: string; status: string };
+
+type Check = {
+    id: number;
+    branch: string;
+    sha: string;
+    status: string;
+    steps: CheckStep[];
+};
+
+type ChangeRequest = {
+    id: number;
+    number: number;
+    title: string;
+    body: string | null;
+    head_branch: string;
+    base_branch: string;
+    state: string;
+    merge_commit_sha: string | null;
+};
+
+type Issue = {
+    id: number;
+    number: number;
+    title: string;
+    state: string;
+};
+
+type Comment = { id: number; body: string; author?: { name: string } | null };
+
+type AgentRun = {
+    id: number;
+    prompt: string;
+    status: string;
+    user?: { name: string } | null;
+};
+
+type JourneyEvent = {
+    id: number;
+    kind: string;
+    summary: string;
+    created_at: string;
+    actor?: { name: string } | null;
+};
+
+type Props = {
+    change_request: ChangeRequest;
+    issue: Issue | null;
+    discussion: Comment[];
+    agent_runs: AgentRun[];
+    journey: JourneyEvent[];
+    checks: Check[];
+    has_ci: boolean;
+};
+
+const statusIcon = (status: string) => (status === 'succeeded' ? '✓' : status === 'failed' ? '✗' : '●');
+
+const statusColor = (status: string) =>
+    status === 'succeeded' ? 'text-emerald-400' : status === 'failed' ? 'text-red-400' : 'text-amber-300';
+
+export default function Show({ change_request, issue, discussion, agent_runs, journey, checks, has_ci }: Props) {
+    const latest = checks[0];
+
+    const landable = has_ci && latest?.status === 'succeeded';
+
+    return (
+        <div className="mx-auto max-w-3xl">
+            <h1 className="text-xl text-zinc-100">
+                #{change_request.number} {change_request.title}
+                <span className="ml-3 align-middle">
+                    <StatusBadge status={change_request.state} />
+                </span>
+            </h1>
+            <p className="mt-2 font-mono text-xs text-zinc-500">
+                {change_request.head_branch} → {change_request.base_branch}
+            </p>
+            {change_request.body && (
+                <p className="mt-3 whitespace-pre-wrap text-sm text-zinc-400">{change_request.body}</p>
+            )}
+            {issue && (
+                <p className="mt-3 font-mono text-xs text-zinc-500">
+                    from issue{' '}
+                    <Link href={`/issues/${issue.id}`} className="text-amber-300 hover:text-amber-200">
+                        #{issue.number} {issue.title}
+                    </Link>
+                </p>
+            )}
+            {change_request.merge_commit_sha && (
+                <p className="mt-3 font-mono text-xs text-emerald-400">
+                    landed as {change_request.merge_commit_sha.slice(0, 7)}
+                </p>
+            )}
+
+            {!has_ci && change_request.state === 'open' && (
+                <div className="mt-6 rounded-lg border border-amber-800 bg-amber-950/40 p-4">
+                    <p className="font-mono text-xs text-amber-300">risk: no CI/CD setup</p>
+                    <p className="mt-1 text-sm text-zinc-300">
+                        This repository declares no build commands, so nothing fires on{' '}
+                        <span className="font-mono">{change_request.head_branch}</span> and this change request cannot
+                        land. Add build commands to the repository first.
+                    </p>
+                </div>
+            )}
+
+            <section className="mt-8 rounded-lg border border-zinc-800">
+                <header className="border-b border-zinc-800 px-4 py-2">
+                    <h2 className="font-mono text-xs uppercase tracking-wider text-zinc-500">checks</h2>
+                </header>
+                <div className="divide-y divide-zinc-800">
+                    {checks.map((check) => (
+                        <div key={check.id} className="px-4 py-3">
+                            <div className="flex items-center justify-between">
+                                <Link
+                                    href={`/builds/${check.id}`}
+                                    className="font-mono text-xs text-zinc-300 hover:text-amber-300"
+                                >
+                                    firing #{check.id} @ {check.sha.slice(0, 7)}
+                                </Link>
+                                <span className={`font-mono text-xs ${statusColor(check.status)}`}>
+                                    {statusIcon(check.status)} {check.status}
+                                </span>
+                            </div>
+                            <ul className="mt-2 space-y-1">
+                                {check.steps.map((step) => (
+                                    <li key={step.id} className="flex items-center gap-2 font-mono text-xs">
+                                        <span className={statusColor(step.status)}>{statusIcon(step.status)}</span>
+                                        <span className="text-zinc-400">{step.name}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
+                    {checks.length === 0 && (
+                        <p className="px-4 py-3 text-sm text-zinc-500">
+                            No firings yet — push to {change_request.head_branch}.
+                        </p>
+                    )}
+                </div>
+            </section>
+
+            <section className="mt-8">
+                <h2 className="font-mono text-xs uppercase tracking-wider text-zinc-500">discussion</h2>
+                <div className="mt-3 space-y-4">
+                    {discussion.map((comment) => (
+                        <div key={comment.id} className="rounded-lg border border-zinc-800 p-4">
+                            <p className="font-mono text-xs text-zinc-500">{comment.author?.name ?? 'unknown'}</p>
+                            <p className="mt-2 whitespace-pre-wrap text-sm text-zinc-300">{comment.body}</p>
+                        </div>
+                    ))}
+                    {discussion.length === 0 && (
+                        <p className="text-sm text-zinc-500">
+                            No discussion yet — say something, or hand off to an agent.
+                        </p>
+                    )}
+                </div>
+
+                <Form
+                    action={`/change-requests/${change_request.id}/comments`}
+                    method="post"
+                    className="mt-6 space-y-2"
+                >
+                    {({ processing }) => (
+                        <>
+                            <textarea
+                                name="body"
+                                rows={3}
+                                placeholder="Add a comment"
+                                className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
+                            />
+                            <button
+                                type="submit"
+                                disabled={processing}
+                                className="rounded-md bg-amber-500 px-4 py-1.5 text-xs font-medium text-zinc-950 hover:bg-amber-400"
+                            >
+                                Comment
+                            </button>
+                        </>
+                    )}
+                </Form>
+            </section>
+
+            <section className="mt-8">
+                <h2 className="font-mono text-xs uppercase tracking-wider text-zinc-500">agents</h2>
+                <div className="mt-3 space-y-2">
+                    {agent_runs.map((run) => (
+                        <div
+                            key={run.id}
+                            className="flex items-center justify-between rounded-lg border border-zinc-800 px-4 py-2"
+                        >
+                            <Link
+                                href={`/agent-runs/${run.id}`}
+                                className="text-sm text-amber-300 hover:text-amber-200"
+                            >
+                                agent run #{run.id} · {run.user?.name ?? 'unknown'}
+                            </Link>
+                            <span className={`font-mono text-xs ${statusColor(run.status)}`}>
+                                {statusIcon(run.status)} {run.status}
+                            </span>
+                        </div>
+                    ))}
+                    {agent_runs.length === 0 && <p className="text-sm text-zinc-500">No agent runs yet.</p>}
+                </div>
+
+                {change_request.state === 'open' && (
+                    <Form
+                        action={`/change-requests/${change_request.id}/agent-runs`}
+                        method="post"
+                        className="mt-4 space-y-2"
+                    >
+                        {({ processing }) => (
+                            <>
+                                <textarea
+                                    name="prompt"
+                                    rows={3}
+                                    placeholder="Hand off to an agent — it works in this request's worktree"
+                                    className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="rounded-md bg-amber-500 px-4 py-1.5 text-xs font-medium text-zinc-950 hover:bg-amber-400"
+                                >
+                                    Hand off to an agent
+                                </button>
+                            </>
+                        )}
+                    </Form>
+                )}
+            </section>
+
+            <section className="mt-8">
+                <h2 className="font-mono text-xs uppercase tracking-wider text-zinc-500">journey</h2>
+                <ol className="mt-3 space-y-1 border-l border-zinc-800 pl-5">
+                    {journey.map((event) => (
+                        <li key={event.id} className="relative py-1">
+                            <span className="absolute -left-[23px] top-3 h-1.5 w-1.5 rounded-full bg-amber-500" />
+                            <p className="font-mono text-xs text-zinc-400">
+                                {event.kind} — {event.summary}
+                            </p>
+                        </li>
+                    ))}
+                </ol>
+            </section>
+
+            {change_request.state === 'open' && (
+                <Form action={`/change-requests/${change_request.id}/lands`} method="post" className="mt-8">
+                    {({ processing }) => (
+                        <button
+                            type="submit"
+                            disabled={processing || !landable}
+                            title={
+                                landable
+                                    ? 'Fast-forward the trunk onto the passing commits'
+                                    : 'Landable once the latest firing passed'
+                            }
+                            className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-zinc-50 hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            Land on the trunk
+                        </button>
+                    )}
+                </Form>
+            )}
+        </div>
+    );
+}

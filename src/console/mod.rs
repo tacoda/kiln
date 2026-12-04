@@ -1,3 +1,5 @@
+mod init;
+
 use laravel::prelude::*;
 
 use laravel::schedule::{self, Schedule};

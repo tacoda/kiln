@@ -21,10 +21,10 @@ pub fn build_dir(build_id: u64) -> String {
         .to_string()
 }
 
-pub fn merge_dir(pull_request_id: u64) -> String {
+pub fn merge_dir(change_request_id: u64) -> String {
     config()
         .app
-        .storage_path(format!("merges/{pull_request_id}"))
+        .storage_path(format!("merges/{change_request_id}"))
         .display()
         .to_string()
 }
@@ -46,11 +46,25 @@ pub async fn create_repository(repository_id: u64) -> laravel::Result<()> {
         .await?
         .ensure_successful()?;
 
-    // http-backend refuses anonymous pushes unless `http.receivepack` allows it.
+    // http-backend refuses anonymous pushes unless `http.receivepack` allows it, and
+    // `updateInstead` lets a push to a worktree-checked-out change branch update
+    // that worktree instead of being refused.
     Process::new(["git", "--git-dir", &dir, "config", "http.receivepack", "true"])
         .run()
         .await?
         .ensure_successful()?;
+
+    Process::new([
+        "git",
+        "--git-dir",
+        &dir,
+        "config",
+        "receive.denyCurrentBranch",
+        "updateInstead",
+    ])
+    .run()
+    .await?
+    .ensure_successful()?;
 
     Ok(())
 }
@@ -74,6 +88,132 @@ pub async fn head_sha(repository_id: u64, branch: &str) -> laravel::Result<Optio
         Ok(result) if result.successful() => Ok(Some(result.output().trim().to_owned())),
         _ => Ok(None),
     }
+}
+
+/// Cuts a change branch from the trunk, so creating a change request never
+/// requires a pre-existing branch.
+pub async fn create_change_branch(repository_id: u64, branch: &str) -> laravel::Result<()> {
+    Process::new(["git", "branch", branch, "HEAD"])
+        .path(repository_dir(repository_id))
+        .run()
+        .await?
+        .ensure_successful()?;
+
+    Ok(())
+}
+
+/// Attaches a worktree for the change branch, under the repository's storage
+/// directory.
+pub async fn attach_worktree(repository_id: u64, change_request_id: u64, branch: &str) -> laravel::Result<()> {
+    let dir = worktree_dir(change_request_id);
+
+    tokio::fs::remove_dir_all(&dir).await.ok();
+
+    Process::new(["git", "worktree", "add", &dir, branch])
+        .path(repository_dir(repository_id))
+        .run()
+        .await?
+        .ensure_successful()?;
+
+    Ok(())
+}
+
+pub async fn remove_worktree(repository_id: u64, change_request_id: u64) -> laravel::Result<()> {
+    let dir = worktree_dir(change_request_id);
+
+    Process::new(["git", "worktree", "remove", "--force", &dir])
+        .path(repository_dir(repository_id))
+        .run()
+        .await
+        .ok();
+
+    tokio::fs::remove_dir_all(&dir).await.ok();
+
+    Ok(())
+}
+
+pub fn worktree_dir(change_request_id: u64) -> String {
+    config()
+        .app
+        .storage_path(format!("worktrees/{change_request_id}"))
+        .display()
+        .to_string()
+}
+
+/// Whether `base` is an ancestor of `head` — the fast-forward condition.
+pub async fn is_ancestor(repository_id: u64, base: &str, head: &str) -> laravel::Result<bool> {
+    match Process::new(["git", "merge-base", "--is-ancestor", base, head])
+        .path(repository_dir(repository_id))
+        .run()
+        .await
+    {
+        Ok(result) => Ok(result.successful()),
+        Err(_) => Ok(false),
+    }
+}
+
+/// Moves a branch ref to `new_sha`, refusing silently when the ref no longer
+/// points at `old_sha` (git's own compare-and-swap).
+pub async fn update_branch_ref(repository_id: u64, branch: &str, new_sha: &str, old_sha: &str) -> laravel::Result<()> {
+    Process::new(["git", "update-ref", &format!("refs/heads/{branch}"), new_sha, old_sha])
+        .path(repository_dir(repository_id))
+        .run()
+        .await?
+        .ensure_successful()?;
+
+    Ok(())
+}
+
+pub async fn delete_branch(repository_id: u64, branch: &str) -> laravel::Result<()> {
+    Process::new(["git", "update-ref", "-d", &format!("refs/heads/{branch}")])
+        .path(repository_dir(repository_id))
+        .run()
+        .await?
+        .ensure_successful()?;
+
+    Ok(())
+}
+
+/// The workflow files (`.kiln/workflows/*.yml`, `.github/workflows/*.yml`)
+/// on a branch, as `(path, contents)` pairs, read straight from the bare
+/// repository.
+pub async fn workflow_files(repository_id: u64, branch: &str) -> laravel::Result<Vec<(String, String)>> {
+    let result = Process::new([
+        "git",
+        "ls-tree",
+        "-r",
+        "--name-only",
+        branch,
+        "--",
+        ".kiln/workflows",
+        ".github/workflows",
+    ])
+    .path(repository_dir(repository_id))
+    .run()
+    .await?;
+
+    if !result.successful() {
+        return Ok(Vec::new());
+    }
+
+    let mut files = Vec::new();
+
+    for path in result.output().lines() {
+        if !(path.ends_with(".yml") || path.ends_with(".yaml")) {
+            continue;
+        }
+
+        let content = Process::new(["git", "show", &format!("{branch}:{path}")])
+            .path(repository_dir(repository_id))
+            .run()
+            .await?;
+
+        if content.successful() {
+            files.push((path.to_owned(), content.output().into_owned()));
+        }
+    }
+
+    Ok(files)
 }
 
 /// Creates a bare repository when it doesn't exist yet.

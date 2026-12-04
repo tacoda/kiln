@@ -1,8 +1,11 @@
 use laravel::auth::{Authenticatable, RememberToken};
 use laravel::crypt::Encrypted;
+use laravel::db::Json;
 use laravel::hash::PasswordHash;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
+
+use crate::support::AgentConfig;
 
 #[model]
 #[derive(Authenticatable)]
@@ -24,6 +27,9 @@ pub struct User {
     #[serde(skip)]
     pub llm_api_key: Option<Encrypted<String>>,
     pub llm_model: Option<String>,
+    /// What agents dispatched by this user may do: enabled tools and external
+    /// MCP servers. Absent means the defaults.
+    pub agent_config: Option<Json<AgentConfig>>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }

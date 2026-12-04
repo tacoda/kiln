@@ -3,7 +3,7 @@ use laravel::db::Json;
 use laravel::model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
-use crate::models::{Build, Issue, Membership, PullRequest, Role, User};
+use crate::models::{Build, ChangeRequest, Issue, Membership, Role, User};
 
 #[model]
 pub struct Repository {
@@ -22,7 +22,7 @@ pub struct Repository {
     #[has_many]
     pub issues: HasMany<Issue>,
     #[has_many]
-    pub pull_requests: HasMany<PullRequest>,
+    pub change_requests: HasMany<ChangeRequest>,
     #[has_many]
     pub members: HasMany<Membership>,
 }

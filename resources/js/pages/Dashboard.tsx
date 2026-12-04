@@ -1,6 +1,6 @@
 import { Form, Link } from '@inertiajs/react';
 
-import { KilnMark } from '../components/kiln_mark';
+import { EmptyState } from '../components/empty_state';
 
 type Repository = {
     id: number;
@@ -8,29 +8,69 @@ type Repository = {
     description: string | null;
 };
 
-export default function Dashboard({ repositories }: { repositories: Repository[] }) {
-    return (
-        <main className="mx-auto min-h-screen max-w-3xl bg-zinc-950 px-6 py-10 text-zinc-200">
-            <header className="mb-8 flex items-center justify-between">
-                <h1 className="flex items-center gap-2 font-mono text-xl text-amber-400">
-                    <KilnMark className="h-6 w-6 text-amber-500" />
-                    kiln
-                </h1>
-                <Form action="/logout" method="post">
-                    {({ processing }) => (
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="font-mono text-xs text-zinc-500 hover:text-zinc-300"
-                        >
-                            sign out
-                        </button>
-                    )}
-                </Form>
-            </header>
+type JourneyEvent = {
+    id: number;
+    kind: string;
+    summary: string;
+    created_at: string;
+    repository: { name: string };
+    actor?: { name: string } | null;
+};
 
-            <section className="mb-10 rounded-lg border border-zinc-800 p-5">
-                <h2 className="mb-4 text-sm font-medium text-zinc-300">New repository</h2>
+type Props = {
+    repositories: Repository[];
+    journey: JourneyEvent[];
+};
+
+const KIND_LABELS: Record<string, string> = {
+    'firing.started': 'firing started',
+    'firing.passed': 'firing passed',
+    'firing.failed': 'firing failed',
+    'agent.dispatched': 'agent dispatched',
+    'discussion.comment': 'commented',
+    'change_request.opened': 'opened',
+    'change_request.landed': 'landed',
+};
+
+export default function Dashboard({ repositories, journey }: Props) {
+    return (
+        <div className="mx-auto max-w-3xl">
+            <h1 className="font-mono text-2xl text-amber-400">journey</h1>
+            <p className="mt-1 text-sm text-zinc-500">Everything that happens to your changes, as it happens.</p>
+
+            <section className="mt-8">
+                {journey.length === 0 && (
+                    <EmptyState hint="Nothing on the journey yet — open a change request to get one firing.">
+                        <Link
+                            href="#new-repository"
+                            className="rounded-md bg-amber-500 px-4 py-2 text-xs font-medium text-zinc-950 hover:bg-amber-400"
+                        >
+                            Create a repository
+                        </Link>
+                    </EmptyState>
+                )}
+                <ol className="space-y-1 border-l border-zinc-800 pl-5">
+                    {journey.map((event) => (
+                        <li key={event.id} className="relative py-1">
+                            <span className="absolute -left-[23px] top-3 h-1.5 w-1.5 rounded-full bg-amber-500" />
+                            <p className="text-sm text-zinc-300">
+                                <span className="font-mono text-xs text-amber-400">
+                                    {KIND_LABELS[event.kind] ?? event.kind}
+                                </span>{' '}
+                                {event.summary}
+                            </p>
+                            <p className="font-mono text-xs text-zinc-600">
+                                {event.repository.name}
+                                {event.actor?.name ? ` · ${event.actor.name}` : ''} ·{' '}
+                                {new Date(event.created_at).toLocaleString()}
+                            </p>
+                        </li>
+                    ))}
+                </ol>
+            </section>
+
+            <section id="new-repository" className="mt-10 rounded-lg border border-zinc-800 p-5">
+                <h2 className="mb-4 font-mono text-xs uppercase tracking-wider text-zinc-500">New repository</h2>
                 <Form action="/repositories" method="post" className="space-y-3">
                     {({ errors, processing }) => (
                         <>
@@ -91,9 +131,9 @@ export default function Dashboard({ repositories }: { repositories: Repository[]
                 </Form>
             </section>
 
-            <section>
-                <h2 className="mb-4 text-sm font-medium text-zinc-300">Your repositories</h2>
-                {repositories.length === 0 && <p className="text-sm text-zinc-500">No repositories yet.</p>}
+            <section className="mt-10">
+                <h2 className="mb-4 font-mono text-xs uppercase tracking-wider text-zinc-500">Repositories</h2>
+                {repositories.length === 0 && <EmptyState hint="No repositories yet — create one above." />}
                 <ul className="space-y-2">
                     {repositories.map((repository) => (
                         <li key={repository.id}>
@@ -110,6 +150,6 @@ export default function Dashboard({ repositories }: { repositories: Repository[]
                     ))}
                 </ul>
             </section>
-        </main>
+        </div>
     );
 }

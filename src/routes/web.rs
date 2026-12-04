@@ -2,7 +2,8 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    agent_runs, auth, builds, issue_comments, issues, mirror_syncs, mirrors, pull_request_merges, pull_requests,
+    agent_plugins, agent_runs, agent_skills, auth, build_deploy_approvals, builds, change_request_agent_runs,
+    change_request_lands, change_requests, issue_change_requests, issue_comments, issues, mirror_syncs, mirrors,
     repositories, settings,
 };
 
@@ -17,23 +18,38 @@ pub fn routes(route: &mut Router) {
         route.get("/issues/{issue}", issues::show);
         route.put("/issues/{issue}", issues::update);
         route.post("/issues/{issue}/comments", issue_comments::store);
+        route.post("/issues/{issue}/change-requests", issue_change_requests::store);
 
-        route.get("/repositories/{repository}/pull-requests", pull_requests::index);
-        route.post("/repositories/{repository}/pull-requests", pull_requests::store);
-        route.get("/pull-requests/{pull_request}", pull_requests::show);
-        route.post("/pull-requests/{pull_request}/merges", pull_request_merges::store);
+        route.get("/repositories/{repository}/change-requests", change_requests::index);
+        route.post("/repositories/{repository}/change-requests", change_requests::store);
+        route.get("/change-requests/{change_request}", change_requests::show);
+        route.post("/change-requests/{change_request}/lands", change_request_lands::store);
+        route.post(
+            "/change-requests/{change_request}/comments",
+            issue_comments::store_on_change_request,
+        );
+        route.post(
+            "/change-requests/{change_request}/agent-runs",
+            change_request_agent_runs::store,
+        );
 
         route.post("/repositories/{repository}/mirrors", mirrors::store);
         route.delete("/repositories/{repository}/mirrors", mirrors::destroy);
         route.post("/repositories/{repository}/mirror-syncs", mirror_syncs::store);
 
         route.get("/builds/{build}", builds::show);
+        route.post("/builds/{build}/deploy-approvals", build_deploy_approvals::store);
         route.post("/builds/{build}/agent-runs", agent_runs::store);
         route.get("/agent-runs/{agent_run}", agent_runs::show);
 
         route.get("/settings", settings::show);
         route.post("/settings/tokens", settings::store);
         route.post("/settings/llm", settings::store_llm);
+        route.post("/settings/agents", settings::store_agents);
+        route.post("/settings/agent-skills", agent_skills::store);
+        route.post("/settings/agent-skills/delete", agent_skills::destroy);
+        route.post("/settings/agent-plugins", agent_plugins::store);
+        route.post("/settings/agent-plugins/delete", agent_plugins::destroy);
 
         route.post("/logout", auth::logout);
     });

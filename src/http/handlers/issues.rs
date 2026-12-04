@@ -34,6 +34,7 @@ pub async fn show(user: Authenticated<User>, issue: Issue) -> laravel::Result<Pa
     let issue = Issue::query()
         .with(Issue::comments.with(IssueComment::author))
         .with(Issue::author)
+        .with(Issue::change_requests)
         .find_or_fail(issue.id)
         .await?;
 

@@ -2,6 +2,8 @@ import { useEcho } from '@laravel/echo-react';
 import { Link } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
+import { StatusBadge } from '../../components/status_badge';
+
 type SessionLine = { id: number; sequence: number; role: string; content: string };
 
 type AgentRun = {
@@ -13,11 +15,9 @@ type AgentRun = {
     result: string | null;
     repository: { name: string };
     user: { name: string };
+    change_request?: { id: number; number: number; title: string } | null;
     session_lines: SessionLine[];
 };
-
-const statusColor = (status: string) =>
-    status === 'succeeded' ? 'text-emerald-400' : status === 'failed' ? 'text-red-400' : 'text-amber-300';
 
 export default function Show({ agent_run }: { agent_run: AgentRun }) {
     const [lines, setLines] = useState<SessionLine[]>(agent_run.session_lines);
@@ -40,16 +40,24 @@ export default function Show({ agent_run }: { agent_run: AgentRun }) {
     });
 
     return (
-        <main className="mx-auto min-h-screen max-w-5xl bg-zinc-950 px-6 py-10 text-zinc-200">
-            <Link href="/" className="font-mono text-xs text-zinc-500 hover:text-zinc-300">
-                ← kiln
-            </Link>
+        <div className="mx-auto max-w-3xl">
             <h1 className="mt-2 font-mono text-xl text-amber-400">
                 {agent_run.repository.name} · agent run #{agent_run.id}
             </h1>
             <p className="mt-1 font-mono text-xs text-zinc-500">
                 {agent_run.user.name} · {agent_run.provider}/{agent_run.model} ·{' '}
-                <span className={statusColor(agent_run.status)}>{agent_run.status}</span>
+                <StatusBadge status={agent_run.status} />
+                {agent_run.change_request && (
+                    <>
+                        {' · on '}
+                        <Link
+                            href={`/change-requests/${agent_run.change_request.id}`}
+                            className="text-amber-300 hover:text-amber-200"
+                        >
+                            change request #{agent_run.change_request.number}
+                        </Link>
+                    </>
+                )}
             </p>
             <p className="mt-3 rounded-md border border-zinc-800 bg-zinc-900 p-3 text-sm text-zinc-300">
                 {agent_run.prompt}
@@ -66,9 +74,13 @@ export default function Show({ agent_run }: { agent_run: AgentRun }) {
                     }
 
                     return (
-                        <section key={line.id} className="rounded-lg border border-zinc-800">
+                        <section
+                            key={line.id}
+                            className="overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/60"
+                        >
                             <header className="flex items-center justify-between border-b border-zinc-800 px-4 py-2">
                                 <span className="font-mono text-xs text-zinc-400">
+                                    <span className="mr-2 text-amber-500">{line.role === 'tool' ? '>' : '$'}</span>
                                     {line.role === 'tool' ? 'tool results' : 'assistant'}
                                 </span>
                                 <span className="font-mono text-xs text-zinc-600">#{line.sequence}</span>
@@ -101,6 +113,6 @@ export default function Show({ agent_run }: { agent_run: AgentRun }) {
                     <p className="whitespace-pre-wrap text-sm text-zinc-200">{agent_run.result}</p>
                 </section>
             )}
-        </main>
+        </div>
     );
 }

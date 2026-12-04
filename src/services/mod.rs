@@ -1,4 +1,5 @@
 pub mod llm;
+pub mod mcp;
 
 pub use llm::Credentials;
 pub use llm::block_text;

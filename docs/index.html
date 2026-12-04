@@ -469,6 +469,7 @@
                     <p class="nav-label">The kiln</p>
                     <a class="nav-link" href="#why">Why kiln</a>
                     <a class="nav-link" href="#push">One push, end to end</a>
+                    <a class="nav-link" href="#trunk">Trunk-based</a>
                     <a class="nav-link" href="#builds">Builds</a>
                     <a class="nav-link" href="#issues">Issues &amp; change requests</a>
                     <a class="nav-link" href="#mirrors">Mirrors</a>
@@ -590,8 +591,20 @@
                         </div>
                     </section>
 
+                    <section id="trunk">
+                        <p class="section-label">how work lands</p>
+                        <h3>Trunk-based, by default</h3>
+                        <p>
+                            kiln is trunk-based: everything bases on <code>main</code>, and change requests are
+                            short-lived. A change request is a set of commits on top of <code>main</code> whose build
+                            passed — landing fast-forwards the trunk onto exactly those commits, so what passed is what
+                            ships. If the trunk moved in the meantime, the landing is refused and the change fires again
+                            on the newer trunk. No long-lived branches, no sneaky merges.
+                        </p>
+                    </section>
+
                     <section id="builds">
-                        <p class="section-label">builds</p>
+                        <p class="section-label">ci, headed for cd</p>
                         <h3>A durable build per push</h3>
                         <p>
                             Each push starts a build as a durable workflow, and every step lands on the change's

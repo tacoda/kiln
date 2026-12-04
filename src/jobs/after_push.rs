@@ -1,4 +1,4 @@
-use laravel::model::create;
+use laravel::model::{create, update};
 use laravel::prelude::*;
 use laravel::queue::Queueable;
 use laravel::queue::job;
@@ -19,19 +19,48 @@ impl AfterPush {
     async fn handle(self) -> laravel::Result<()> {
         let branch = support::default_branch(self.repository_id).await?;
 
-        let Some(sha) = support::head_sha(self.repository_id, &branch).await? else {
-            return Ok(());
-        };
+        if let Some(sha) = support::head_sha(self.repository_id, &branch).await?
+            && self.needs_firing(&branch, &sha).await?
+        {
+            let build = create!(Build {
+                repository_id: self.repository_id,
+                branch,
+                sha,
+                status: BuildStatus::Queued,
+            })
+            .await?;
 
-        let build = create!(Build {
-            repository_id: self.repository_id,
-            branch,
-            sha,
-            status: BuildStatus::Queued,
-        })
-        .await?;
+            start_pipeline(&build).await?;
+        }
 
-        start_pipeline(&build).await?;
+        // Open change requests fire on their own branches: a push to a
+        // change branch starts that request's firing, whose passing makes
+        // it landable.
+        let open = crate::models::ChangeRequest::query()
+            .filter(
+                crate::models::ChangeRequest::repository_id.eq(self.repository_id)
+                    & crate::models::ChangeRequest::state.eq(crate::models::ChangeRequestState::Open),
+            )
+            .get()
+            .await?;
+
+        for change_request in open {
+            let Some(tip) = support::head_sha(self.repository_id, &change_request.head_branch).await? else {
+                continue;
+            };
+
+            if self.needs_firing(&change_request.head_branch, &tip).await? {
+                let build = create!(Build {
+                    repository_id: self.repository_id,
+                    branch: change_request.head_branch.clone(),
+                    sha: tip,
+                    status: BuildStatus::Queued,
+                })
+                .await?;
+
+                start_pipeline(&build).await?;
+            }
+        }
 
         // Every push is also a chance to catch the mirror up.
         if let Some(mirror) = Mirror::query()
@@ -43,6 +72,17 @@ impl AfterPush {
         }
 
         Ok(())
+    }
+
+    /// Whether the branch's latest firing isn't already at this sha.
+    async fn needs_firing(&self, branch: &str, sha: &str) -> laravel::Result<bool> {
+        let latest = Build::query()
+            .filter(Build::repository_id.eq(self.repository_id) & Build::branch.eq(branch))
+            .order_by(Build::id.desc())
+            .first()
+            .await?;
+
+        Ok(latest.is_none_or(|build| build.sha != sha))
     }
 }
 
@@ -60,15 +100,55 @@ pub async fn start_pipeline(build: &Build) -> laravel::Result<()> {
 
     let verbose_logs = owner.features().active(features::verbose_logs).await?;
 
+    // Workflows in the repository win; the commands JSON is the legacy
+    // fallback.
+    let files = support::workflow_files(build.repository_id, &build.branch).await?;
+
+    let mut jobs = Vec::new();
+
+    for (path, text) in &files {
+        let workflow = match crate::workflows::definition::parse(path, text) {
+            Ok(workflow) => workflow,
+            Err(error) => {
+                // A broken workflow file fails the firing loudly, with the
+                // file and line named in the error.
+                let mut build = build.clone();
+
+                update!(build {
+                    status: BuildStatus::Failed,
+                    finished_at: Some(laravel::now()),
+                })
+                .await?;
+
+                create!(crate::models::BuildStep {
+                    build: &build,
+                    name: "load workflows",
+                    status: crate::models::StepStatus::Failed,
+                    output: Some(error.to_string()),
+                })
+                .await?;
+
+                return Ok(());
+            }
+        };
+
+        if workflow.trigger.fires_on(&build.branch) {
+            let is_trunk = build.branch == support::default_branch(build.repository_id).await?;
+
+            jobs.extend(workflow.into_job_plans(is_trunk)?);
+        }
+    }
+
     let commands: Vec<String> = repository.commands.0.clone();
 
-    if commands.is_empty() {
+    if jobs.is_empty() && commands.is_empty() {
         return Ok(());
     }
 
     BuildPipeline {
         build_id: build.id,
         commands,
+        jobs,
         runner_limit,
         verbose_logs,
     }

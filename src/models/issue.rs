@@ -1,7 +1,7 @@
 use laravel::model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model};
 use serde::{Deserialize, Serialize};
 
-use crate::models::{IssueComment, Repository, User};
+use crate::models::{ChangeRequest, IssueComment, Repository, User};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, laravel::Enum)]
 #[serde(rename_all = "snake_case")]
@@ -28,6 +28,8 @@ pub struct Issue {
     pub author: BelongsTo<User>,
     #[has_many]
     pub comments: HasMany<IssueComment>,
+    #[has_many(foreign_key = "issue_id")]
+    pub change_requests: HasMany<ChangeRequest>,
 }
 
 #[factory(Issue)]

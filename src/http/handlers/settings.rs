@@ -4,7 +4,7 @@ use laravel::prelude::*;
 use laravel::validation::invalid;
 
 use crate::models::User;
-use crate::support;
+use crate::support::{self, AgentConfig, INTERNAL_TOOLS};
 
 pub async fn show(user: Authenticated<User>, request: Request) -> laravel::Result<Page> {
     // The plain token is flashed once, on the response that minted it; the
@@ -12,6 +12,8 @@ pub async fn show(user: Authenticated<User>, request: Request) -> laravel::Resul
     let git_token: Option<String> = request.session()?.pull("git_token");
 
     let has_git_token = user.git_token_hash.is_some();
+
+    let agent_config = AgentConfig::for_user(user.agent_config.as_ref());
 
     Ok(inertia::render(
         "Settings",
@@ -24,6 +26,11 @@ pub async fn show(user: Authenticated<User>, request: Request) -> laravel::Resul
             llm_base_url => &user.llm_base_url,
             llm_model => &user.llm_model,
             llm_api_key_set => user.llm_api_key.is_some(),
+            agent_tools => &agent_config.tools,
+            available_tools => INTERNAL_TOOLS,
+            mcp_servers_text => agent_config.mcp_servers_text(),
+            agent_skills => &agent_config.skills,
+            agent_plugins => &agent_config.plugins,
         },
     ))
 }
@@ -71,6 +78,41 @@ pub async fn store_llm(user: Authenticated<User>, Valid(input): Valid<NewLlmConn
     if let Some(api_key) = input.api_key {
         update!(user { llm_api_key: api_key }).await?;
     }
+
+    Ok(redirect!(crate::http::handlers::settings::show))
+}
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct NewAgentConfig {
+    tools: Option<Vec<String>>,
+    mcp_servers: Option<String>,
+}
+
+/// Saves what agents dispatched by this user may do: the enabled internal
+/// tools and the external MCP servers they may call.
+pub async fn store_agents(user: Authenticated<User>, Valid(input): Valid<NewAgentConfig>) -> laravel::Result<Redirect> {
+    let tools = input.tools.unwrap_or_default();
+
+    for tool in &tools {
+        if !INTERNAL_TOOLS.contains(&tool.as_str()) {
+            invalid!(tools => format!("unknown tool: {tool}"));
+        }
+    }
+
+    let mcp_servers = AgentConfig::parse_mcp_servers(input.mcp_servers.as_deref().unwrap_or(""))?;
+
+    let mut config = AgentConfig::for_user(user.agent_config.as_ref());
+
+    config.tools = tools;
+    config.mcp_servers = mcp_servers;
+
+    let mut user = user.0;
+
+    update!(user {
+        agent_config: Some(laravel::db::Json(config)),
+    })
+    .await?;
 
     Ok(redirect!(crate::http::handlers::settings::show))
 }
