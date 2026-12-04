@@ -204,14 +204,14 @@ export default function Show({ change_request, issue, discussion, agent_runs, jo
 
             <section className="mt-8">
                 <h2 className="font-mono text-xs uppercase tracking-wider text-zinc-500">agents</h2>
-                        <p className="mb-2">
-                            <Link
-                                href={`/change-requests/${change_request.id}/files`}
-                                className="font-mono text-xs text-amber-300 hover:underline"
-                            >
-                                open the worktree →
-                            </Link>
-                        </p>
+                <p className="mb-2">
+                    <Link
+                        href={`/change-requests/${change_request.id}/files`}
+                        className="font-mono text-xs text-amber-300 hover:underline"
+                    >
+                        open the worktree →
+                    </Link>
+                </p>
                 <div className="mt-3 space-y-2">
                     {agent_runs.map((run) => (
                         <div

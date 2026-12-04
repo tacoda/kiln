@@ -5,12 +5,12 @@ use crate::http::handlers::{
     agent_plugins, agent_runs, agent_skills, auth, build_deploy_approvals, builds, change_request_agent_runs,
     change_request_files, change_request_lands, change_requests, issue_change_requests,
     issue_comments, issues, mirror_syncs, mirrors,
-    repositories, settings,
+    notifications, repositories, settings,
 };
 
 pub fn routes(route: &mut Router) {
     route.middleware(Authenticate).group(|route| {
-        route.get("/", repositories::index);
+        route.get("/", dashboard::show);
         route.post("/repositories", repositories::store);
         route.get("/repositories/{repository}", repositories::show);
 
@@ -50,6 +50,8 @@ pub fn routes(route: &mut Router) {
         route.post("/change-requests/{change_request}/files/commit", change_request_files::commit);
 
         route.get("/settings", settings::show);
+        route.get("/notifications", notifications::index);
+        route.post("/notifications/read-all", notifications::read_all);
         route.post("/settings/tokens", settings::store);
         route.post("/settings/llm", settings::store_llm);
         route.post("/settings/agents", settings::store_agents);

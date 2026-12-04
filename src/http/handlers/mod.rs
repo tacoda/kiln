@@ -4,6 +4,8 @@ pub mod agent_skills;
 pub mod auth;
 pub mod build_deploy_approvals;
 pub mod builds;
+pub mod dashboard;
+pub mod notifications;
 pub mod change_request_agent_runs;
 pub mod change_request_lands;
 pub mod change_request_files;
