@@ -17,6 +17,7 @@ Account used: Review Raven (raven@kiln.test).
 | 12–14 | Issue → change request from issue: branch cut, worktree attached, whole-thing page | works |
 | 15 | Firing on the change branch (via trunk push) | works, see finding 4 |
 | 16–17 | Landing fast-forwarded the trunk, branch deleted, journey feed shows the full story | works |
+| 18 | Agent dispatch without a connected provider | works, but see finding 5 |
 
 ## Findings
 
@@ -38,7 +39,24 @@ Account used: Review Raven (raven@kiln.test).
    no-CI warning if `commands` is empty; `has_ci` should read the workflow
    files too.
 
+5. **The dispatch conflict is a bare "Conflict" page.** Dispatching an agent
+   without a connected provider 409s with a helpful message server-side, but
+   the browser shows only the word "Conflict" — the guidance ("add one on
+   the settings page") never reaches the user. Route it back to the build
+   with the message, like a validation error.
+
 ## What works well
+
+- The journey-first dashboard is the strongest screen: after one walk the
+  feed reads like the story of the repository, exactly as the plan
+  describes.
+- The landing flow's guarantees hold end to end — the trunk commit is
+  byte-for-byte the passing one, and the branch-and-worktree cleanup is
+  complete.
+- The deploy gate behaves exactly as specified: held without approval, the
+  approval is attributed, and the deploy runs only after CI passed.
+- Validation is honest everywhere: duplicate emails, weak emails, and
+  missing fields all came back with precise messages and the input kept.
 
 The journey-first dashboard is the strongest screen: after one walk the
 feed reads like the story of the repository, exactly as the plan describes.
