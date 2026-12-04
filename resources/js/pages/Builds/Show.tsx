@@ -2,7 +2,8 @@ import { useEcho } from '@laravel/echo-react';
 import { Form } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
-import { StatusBadge } from '../../components/status_badge';
+import { Cone, ConeState } from '../../components/cone';
+import { HeatDial } from '../../components/heat_dial';
 
 type Step = {
     id: number;
@@ -76,19 +77,29 @@ export default function Show({ build, pending_deploy_jobs, can_write, journey }:
 
     return (
         <div className="mx-auto max-w-4xl">
-            <h1 className="font-mono text-xl text-amber-400">
-                {build.repository.name} · firing #{build.id}
-            </h1>
-            <p className="mt-1 font-mono text-xs text-zinc-500">
-                {build.branch} @ {build.sha.slice(0, 7)} · <StatusBadge status={build.status} />
-            </p>
+            <div className="flex items-start justify-between gap-4">
+                <div>
+                    <h1 className="font-mono text-xl text-amber-400">
+                        {build.repository.name} · firing #{build.id}
+                    </h1>
+                    <p className="mt-1 font-mono text-xs text-zinc-500">
+                        {build.branch} @ {build.sha.slice(0, 7)}
+                    </p>
+                </div>
+                <HeatDial
+                    passed={build.steps.filter((step) => step.status === 'succeeded').length}
+                    total={build.steps.length}
+                    status={build.status as 'running' | 'succeeded' | 'failed' | 'pending'}
+                    label={`firing #${build.id}: ${build.status}`}
+                />
+            </div>
 
             <div className="mt-8 space-y-4">
                 {build.steps.map((step) => (
                     <section key={step.id} className="overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/60">
                         <header className="flex items-center justify-between border-b border-zinc-800 px-4 py-2">
-                            <span className="font-mono text-xs text-zinc-300">
-                                <span className="mr-2 text-amber-500">$</span>
+                            <span className="flex items-center gap-2 font-mono text-xs text-zinc-300">
+                                <Cone state={step.status as ConeState} label={`step ${step.name}: ${step.status}`} />
                                 {step.name}
                             </span>
                             <span className="flex items-center gap-2 font-mono text-xs">

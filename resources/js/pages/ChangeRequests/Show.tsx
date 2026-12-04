@@ -1,5 +1,6 @@
 import { Form, Link } from '@inertiajs/react';
 
+import { Cone, ConeState } from '../../components/cone';
 import { StatusBadge } from '../../components/status_badge';
 
 type CheckStep = { id: number; name: string; status: string };
@@ -58,6 +59,15 @@ type Props = {
 };
 
 const statusIcon = (status: string) => (status === 'succeeded' ? '✓' : status === 'failed' ? '✗' : '●');
+
+const toConeState = (status: string): ConeState =>
+    status === 'succeeded'
+        ? 'succeeded'
+        : status === 'failed'
+          ? 'failed'
+          : status === 'running'
+            ? 'running'
+            : 'pending';
 
 const statusColor = (status: string) =>
     status === 'succeeded' ? 'text-emerald-400' : status === 'failed' ? 'text-red-400' : 'text-amber-300';
@@ -120,14 +130,23 @@ export default function Show({ change_request, issue, discussion, agent_runs, jo
                                 >
                                     firing #{check.id} @ {check.sha.slice(0, 7)}
                                 </Link>
-                                <span className={`font-mono text-xs ${statusColor(check.status)}`}>
-                                    {statusIcon(check.status)} {check.status}
+                                <span className="flex items-center gap-2">
+                                    <Cone state={toConeState(check.status)} label={`firing ${check.status}`} />
+                                    <span className={`font-mono text-xs ${statusColor(check.status)}`}>
+                                        {check.status}
+                                    </span>
                                 </span>
                             </div>
                             <ul className="mt-2 space-y-1">
                                 {check.steps.map((step) => (
                                     <li key={step.id} className="flex items-center gap-2 font-mono text-xs">
-                                        <span className={statusColor(step.status)}>{statusIcon(step.status)}</span>
+                                        <span className={statusColor(step.status)}>
+                                            <Cone
+                                                state={toConeState(step.status)}
+                                                label={`step ${step.status}`}
+                                                className="h-4 w-4"
+                                            />
+                                        </span>
                                         <span className="text-zinc-400">{step.name}</span>
                                     </li>
                                 ))}
