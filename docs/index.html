@@ -195,6 +195,83 @@
                 text-transform: uppercase;
                 color: var(--muted);
             }
+            .cycle {
+                margin-top: 44px;
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                background: var(--surface);
+                overflow: hidden;
+            }
+            .cycle svg {
+                display: block;
+                width: 100%;
+                height: auto;
+            }
+            .cycle .dot {
+                offset-path: path('M 20 30 C 90 30, 200 30, 270 30 L 320 58');
+                animation: roll 5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+            }
+            @keyframes roll {
+                0% {
+                    offset-distance: 0%;
+                    opacity: 0;
+                }
+                8% {
+                    opacity: 1;
+                }
+                55% {
+                    offset-distance: 100%;
+                    opacity: 1;
+                }
+                60% {
+                    opacity: 0;
+                }
+                100% {
+                    offset-distance: 100%;
+                    opacity: 0;
+                }
+            }
+            .cycle .cone-bend {
+                transform-origin: 352px 92px;
+                animation: bend 5s ease-in-out infinite;
+            }
+            @keyframes bend {
+                0%,
+                55% {
+                    transform: rotate(0deg);
+                }
+                75%,
+                90% {
+                    transform: rotate(38deg);
+                }
+                100% {
+                    transform: rotate(0deg);
+                }
+            }
+            .cycle .land {
+                opacity: 0;
+                animation: landmark 5s ease-in-out infinite;
+            }
+            @keyframes landmark {
+                0%,
+                58% {
+                    opacity: 0;
+                }
+                70%,
+                92% {
+                    opacity: 1;
+                }
+                100% {
+                    opacity: 0;
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .cycle .dot,
+                .cycle .cone-bend,
+                .cycle .land {
+                    animation: none;
+                }
+            }
             .kiln-line {
                 margin-top: 44px;
                 width: 140px;
@@ -233,6 +310,59 @@
                 padding-top: 28px;
                 border-top: 1px solid var(--border);
                 scroll-margin-top: 24px;
+            }
+            .shot {
+                overflow: hidden;
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                background: var(--surface);
+                transition:
+                    border-color 0.25s var(--ease),
+                    transform 0.25s var(--ease);
+            }
+            .shot:hover {
+                border-color: var(--border-bright);
+                transform: translateY(-2px);
+            }
+            .shot-bar {
+                display: flex;
+                gap: 6px;
+                padding: 8px 12px;
+                border-bottom: 1px solid var(--border);
+                background: var(--surface2);
+            }
+            .shot-bar i {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: var(--border-bright);
+            }
+            .shot img {
+                display: block;
+                width: 100%;
+                height: auto;
+            }
+            .shot-cap {
+                padding: 10px 14px;
+                font:
+                    400 0.72rem 'IBM Plex Mono',
+                    monospace;
+                color: var(--muted);
+                border-top: 1px solid var(--border);
+            }
+            .shot-grid {
+                margin-top: 20px;
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+            @media (min-width: 720px) {
+                .shot-grid {
+                    grid-template-columns: 1fr 1fr;
+                }
+                .shot-grid .wide {
+                    grid-column: 1 / -1;
+                }
             }
             .section-label {
                 font:
@@ -453,6 +583,7 @@
                     <a class="nav-link" href="#why">Why kiln</a>
                     <a class="nav-link" href="#push">One push, end to end</a>
                     <a class="nav-link" href="#trunk">Trunk-based</a>
+                    <a class="nav-link" href="#see-it">See it</a>
                     <a class="nav-link" href="#builds">Builds</a>
                     <a class="nav-link" href="#issues">Issues &amp; change requests</a>
                     <a class="nav-link" href="#mirrors">Mirrors</a>
@@ -507,6 +638,69 @@
                                     <stop offset="1" stop-color="#f97316" />
                                 </linearGradient>
                             </defs>
+                        </svg>
+                    </div>
+
+                    <div class="cycle" aria-hidden="true">
+                        <svg viewBox="0 0 460 130" fill="none">
+                            <text
+                                x="20"
+                                y="18"
+                                fill="var(--muted)"
+                                font-family="IBM Plex Mono, monospace"
+                                font-size="10"
+                            >
+                                change/1
+                            </text>
+                            <text
+                                x="330"
+                                y="18"
+                                fill="var(--muted)"
+                                font-family="IBM Plex Mono, monospace"
+                                font-size="10"
+                            >
+                                the kiln
+                            </text>
+                            <path
+                                d="M 20 30 C 90 30, 200 30, 270 30 L 320 58"
+                                stroke="var(--border-bright)"
+                                stroke-width="1.5"
+                            />
+                            <text
+                                x="330"
+                                y="122"
+                                fill="var(--muted)"
+                                font-family="IBM Plex Mono, monospace"
+                                font-size="10"
+                            >
+                                main
+                            </text>
+                            <path d="M 320 122 H 440" stroke="var(--border-bright)" stroke-width="1.5" />
+                            <path
+                                d="M 320 58 L 320 108"
+                                stroke="var(--border-bright)"
+                                stroke-width="1.5"
+                                stroke-dasharray="3 4"
+                            />
+                            <!-- the branch cone at the kiln mouth -->
+                            <g class="cone-bend">
+                                <path d="M352 92 L356 106 L348 106 Z" fill="#b45309" />
+                            </g>
+                            <!-- the commit dot travelling the branch -->
+                            <circle class="dot" r="5" fill="#f97316" />
+                            <!-- the landing mark on the trunk -->
+                            <g class="land">
+                                <circle cx="392" cy="122" r="5" fill="#fbbf24" />
+                                <text
+                                    x="404"
+                                    y="126"
+                                    fill="#fbbf24"
+                                    font-family="IBM Plex Mono, monospace"
+                                    font-size="10"
+                                >
+                                    landed
+                                </text>
+                            </g>
                         </svg>
                     </div>
 
@@ -628,6 +822,42 @@
                             <div class="forge" style="--c: var(--accent2)"><i></i><b>GitLab</b> commit status API</div>
                             <div class="forge" style="--c: var(--accent3)"><i></i><b>Bitbucket</b> sync + status</div>
                             <div class="forge" style="--c: var(--accent4)"><i></i><b>Gitea</b> sync + status</div>
+                        </div>
+                    </section>
+
+                    <section id="see-it">
+                        <p class="section-label">see it</p>
+                        <h3>Warm darks, live instruments</h3>
+                        <div class="shot-grid">
+                            <div class="shot">
+                                <div class="shot-bar"><i></i><i></i><i></i></div>
+                                <img
+                                    src="images/build-dial.png"
+                                    alt="A firing page with the heat dial climbing and pyrometric cones per step"
+                                    loading="lazy"
+                                />
+                                <div class="shot-cap">firing #6 — the heat dial climbs as steps pass</div>
+                            </div>
+                            <div class="shot">
+                                <div class="shot-bar"><i></i><i></i><i></i></div>
+                                <img
+                                    src="images/change-request.png"
+                                    alt="A change request with cones for checks, its origin issue, and the discussion"
+                                    loading="lazy"
+                                />
+                                <div class="shot-cap">
+                                    a change request — issue, code, checks, and discussion in one place
+                                </div>
+                            </div>
+                            <div class="shot wide">
+                                <div class="shot-bar"><i></i><i></i><i></i></div>
+                                <img
+                                    src="images/coal-bed.png"
+                                    alt="A repository page with the coal bed of recent firings"
+                                    loading="lazy"
+                                />
+                                <div class="shot-cap">the coal bed — recent firings as embers, cooling with age</div>
+                            </div>
                         </div>
                     </section>
 
