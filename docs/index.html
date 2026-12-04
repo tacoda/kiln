@@ -207,81 +207,125 @@
                 width: 100%;
                 height: auto;
             }
-            .cycle .dot {
-                offset-path: path('M 20 30 C 90 30, 200 30, 270 30 L 320 58');
-                animation: roll 5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+            /* 1. the change rolls in as clay */
+            .cycle .change {
+                animation: change-roll 7s ease-in-out infinite;
             }
-            @keyframes roll {
+            @keyframes change-roll {
                 0% {
-                    offset-distance: 0%;
+                    transform: translate(0, 0);
                     opacity: 0;
                 }
-                8% {
+                6% {
                     opacity: 1;
                 }
-                55% {
-                    offset-distance: 100%;
+                20% {
+                    transform: translate(64px, 0);
                     opacity: 1;
+                }
+                100% {
+                    transform: translate(64px, 0);
+                    opacity: 1;
+                }
+            }
+            /* 2. inside the firebox it heats: clay → ember */
+            .cycle .change .clay {
+                animation: heat-up 7s ease-in-out infinite;
+            }
+            @keyframes heat-up {
+                0%,
+                18% {
+                    fill: #b8a89a;
+                }
+                30% {
+                    fill: #f97316;
+                }
+                55% {
+                    fill: #f97316;
+                }
+                70%,
+                100% {
+                    fill: #b8a89a;
+                }
+            }
+            /* the flame leans while a change is in the fire */
+            .cycle .flame {
+                transform-origin: 140px 104px;
+                animation: fire-work 7s ease-in-out infinite;
+            }
+            @keyframes fire-work {
+                0%,
+                16% {
+                    transform: scale(1);
+                    opacity: 0.85;
+                }
+                25%,
+                55% {
+                    transform: scale(1.12, 1.2);
+                    opacity: 1;
+                }
+                70%,
+                100% {
+                    transform: scale(1);
+                    opacity: 0.85;
+                }
+            }
+            /* 3. the dial sweeps while the kiln is hot */
+            .cycle .dial-needle {
+                transform-origin: 492px 58px;
+                animation: dial-sweep 7s cubic-bezier(0.4, 0, 0.4, 1) infinite;
+            }
+            @keyframes dial-sweep {
+                0%,
+                16% {
+                    transform: rotate(0deg);
                 }
                 60% {
-                    opacity: 0;
+                    transform: rotate(240deg);
                 }
-                100% {
-                    offset-distance: 100%;
-                    opacity: 0;
-                }
-            }
-            .cycle .cone-bend {
-                transform-origin: 352px 92px;
-                animation: bend 5s ease-in-out infinite;
-            }
-            @keyframes bend {
-                0%,
-                55% {
-                    transform: rotate(0deg);
-                }
-                75%,
-                90% {
-                    transform: rotate(38deg);
+                78% {
+                    transform: rotate(240deg);
                 }
                 100% {
                     transform: rotate(0deg);
                 }
             }
-            .cycle .land {
+            /* 4. landed changes drop and cool into the coal bed */
+            .cycle .landed {
                 opacity: 0;
-                animation: landmark 5s ease-in-out infinite;
+                animation: land-and-cool 7s ease-in-out infinite;
             }
-            @keyframes landmark {
+            @keyframes land-and-cool {
                 0%,
                 58% {
                     opacity: 0;
+                    transform: translate(0, -14px);
                 }
-                70%,
-                92% {
+                66% {
                     opacity: 1;
+                    transform: translate(0, 0);
                 }
+                82% {
+                    opacity: 1;
+                    transform: translate(52px, 0);
+                }
+                92%,
                 100% {
-                    opacity: 0;
+                    opacity: 0.35;
+                    transform: translate(52px, 0);
                 }
             }
+            /* the reject chute: most loops, nothing; the ember flicker implies it */
             @media (prefers-reduced-motion: reduce) {
-                .cycle .dot,
-                .cycle .cone-bend,
-                .cycle .land {
+                .cycle .change,
+                .cycle .change .clay,
+                .cycle .flame,
+                .cycle .dial-needle,
+                .cycle .landed {
                     animation: none;
                 }
             }
-            .kiln-line {
-                margin-top: 44px;
-                width: 140px;
-                opacity: 0.9;
-            }
-            .kiln-line svg {
-                width: 100%;
-                height: auto;
-                filter: drop-shadow(0 0 18px rgba(249, 115, 22, 0.12));
-            }
+
             h2.hero::after {
                 content: '';
                 display: block;
@@ -606,100 +650,170 @@
                         A change platform<br /><span class="grad">where people and agents build together.</span>
                     </h2>
 
-                    <div class="kiln-line" aria-hidden="true">
-                        <svg viewBox="0 0 140 64" fill="none">
-                            <path
-                                d="M28 58V34c0-15.5 12.5-28 28-28s28 12.5 28 28v24"
-                                stroke="var(--border-bright)"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                            />
-                            <path d="M16 58h96" stroke="var(--border-bright)" stroke-width="2" stroke-linecap="round" />
-                            <path
-                                d="M56 58V46a8 8 0 0 1 16 0v12"
-                                stroke="var(--border-bright)"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                            />
-                            <path
-                                d="M64 56c-2.2 0-4-1.8-4-4 0-2.4 2.4-4.2 4-6.6 1.6 2.4 4 4.2 4 6.6 0 2.2-1.8 4-4 4z"
-                                fill="url(#hero-ember)"
-                            />
+                    <div class="cycle" aria-hidden="true">
+                        <svg viewBox="0 0 660 170" fill="none">
                             <defs>
                                 <linearGradient
-                                    id="hero-ember"
-                                    x1="64"
-                                    y1="45"
-                                    x2="64"
-                                    y2="56"
+                                    id="strip-ember"
+                                    x1="280"
+                                    y1="80"
+                                    x2="280"
+                                    y2="94"
                                     gradientUnits="userSpaceOnUse"
                                 >
                                     <stop offset="0" stop-color="#fbbf24" />
                                     <stop offset="1" stop-color="#f97316" />
                                 </linearGradient>
+                                <radialGradient id="strip-bed" cx="0.5" cy="0.5" r="0.5">
+                                    <stop offset="0" stop-color="#f97316" stop-opacity="0.6" />
+                                    <stop offset="1" stop-color="#f97316" stop-opacity="0" />
+                                </radialGradient>
                             </defs>
-                        </svg>
-                    </div>
 
-                    <div class="cycle" aria-hidden="true">
-                        <svg viewBox="0 0 460 130" fill="none">
+                            {/* the journey rail */}
+                            <path d="M 24 104 H 560" stroke="var(--border-bright)" stroke-width="1.5" />
+
+                            {/* stage labels */}
                             <text
-                                x="20"
-                                y="18"
+                                x="30"
+                                y="130"
                                 fill="var(--muted)"
                                 font-family="IBM Plex Mono, monospace"
                                 font-size="10"
                             >
-                                change/1
+                                opened
                             </text>
                             <text
-                                x="330"
-                                y="18"
+                                x="120"
+                                y="130"
                                 fill="var(--muted)"
                                 font-family="IBM Plex Mono, monospace"
                                 font-size="10"
                             >
-                                the kiln
+                                worktree
                             </text>
+                            <text
+                                x="216"
+                                y="130"
+                                fill="var(--muted)"
+                                font-family="IBM Plex Mono, monospace"
+                                font-size="10"
+                            >
+                                fired
+                            </text>
+                            <text
+                                x="384"
+                                y="130"
+                                fill="var(--muted)"
+                                font-family="IBM Plex Mono, monospace"
+                                font-size="10"
+                            >
+                                checks
+                            </text>
+                            <text
+                                x="442"
+                                y="130"
+                                fill="var(--muted)"
+                                font-family="IBM Plex Mono, monospace"
+                                font-size="10"
+                            >
+                                landed
+                            </text>
+
+                            {/* the kiln over the fired stage */}
                             <path
-                                d="M 20 30 C 90 30, 200 30, 270 30 L 320 58"
+                                d="M226 104V56c0-18.2 14.8-33 33-33h32c18.2 0 33 14.8 33 33v48"
                                 stroke="var(--border-bright)"
-                                stroke-width="1.5"
+                                stroke-width="2"
+                                stroke-linecap="round"
                             />
-                            <text
-                                x="330"
-                                y="122"
-                                fill="var(--muted)"
-                                font-family="IBM Plex Mono, monospace"
-                                font-size="10"
-                            >
-                                main
-                            </text>
-                            <path d="M 320 122 H 440" stroke="var(--border-bright)" stroke-width="1.5" />
                             <path
-                                d="M 320 58 L 320 108"
+                                d="M254 104V88a14 14 0 0 1 28 0v16"
                                 stroke="var(--border-bright)"
-                                stroke-width="1.5"
-                                stroke-dasharray="3 4"
+                                stroke-width="2"
+                                stroke-linecap="round"
                             />
-                            <!-- the branch cone at the kiln mouth -->
-                            <g class="cone-bend">
-                                <path d="M352 92 L356 106 L348 106 Z" fill="#b45309" />
-                            </g>
-                            <!-- the commit dot travelling the branch -->
-                            <circle class="dot" r="5" fill="#f97316" />
-                            <!-- the landing mark on the trunk -->
-                            <g class="land">
-                                <circle cx="392" cy="122" r="5" fill="#fbbf24" />
+                            <path
+                                d="M268 100c-3.7 0-6.7-3-6.7-6.7 0-4.2 4.2-7.2 6.7-11.2 2.5 4 6.7 7 6.7 11.2 0 3.7-3 6.7-6.7 6.7z"
+                                fill="url(#strip-ember)"
+                            />
+
+                            {/* the heat dial, above the kiln */}
+                            <g>
+                                <circle cx="596" cy="44" r="24" stroke="var(--border-bright)" stroke-width="2" />
+                                <g class="dial-needle">
+                                    <line
+                                        x1="596"
+                                        y1="44"
+                                        x2="596"
+                                        y2="26"
+                                        stroke="#fb923c"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                    />
+                                </g>
+                                <circle cx="596" cy="44" r="2.4" fill="#e7e5e4" />
                                 <text
-                                    x="404"
-                                    y="126"
-                                    fill="#fbbf24"
+                                    x="572"
+                                    y="12"
+                                    fill="var(--muted)"
                                     font-family="IBM Plex Mono, monospace"
                                     font-size="10"
                                 >
-                                    landed
+                                    heat
                                 </text>
+                            </g>
+
+                            {/* the pyrometric cone on the checks stage */}
+                            <g class="cone-bend">
+                                <path
+                                    d="M406 104 L410 92 L414 104 Z"
+                                    fill="#b45309"
+                                    transform="rotate(180 410 98) translate(0 -8)"
+                                />
+                            </g>
+
+                            {/* the reject chute, off the kiln */}
+                            <path
+                                d="M268 104 L 252 140"
+                                stroke="var(--border)"
+                                stroke-width="1.5"
+                                stroke-dasharray="3 4"
+                            />
+                            <text
+                                x="188"
+                                y="152"
+                                fill="var(--muted)"
+                                font-family="IBM Plex Mono, monospace"
+                                font-size="10"
+                            >
+                                rejected → cracked, back to the issue
+                            </text>
+                            <path d="M246 142 L250 146 L242 146 Z" fill="#57534e" />
+
+                            {/* the coal bed at the end of the rail */}
+                            <ellipse class="bed-glow" cx="540" cy="101" rx="46" ry="9" fill="url(#strip-bed)" />
+                            <circle cx="522" cy="101" r="3" fill="#f97316" opacity="0.55" />
+                            <circle cx="536" cy="102" r="3.5" fill="#f97316" opacity="0.75" />
+                            <circle cx="550" cy="101" r="3" fill="#f97316" opacity="0.5" />
+                            <text
+                                x="514"
+                                y="84"
+                                fill="var(--muted)"
+                                font-family="IBM Plex Mono, monospace"
+                                font-size="10"
+                            >
+                                coal bed
+                            </text>
+
+                            {/* the landed mark */}
+                            <g class="landed-mark">
+                                <circle cx="464" cy="98" r="5" fill="#fbbf24" />
+                            </g>
+
+                            {/* the travelling change: clay → ember → gold */}
+                            <g class="travel">
+                                <circle cx="44" cy="98" r="6" class="clay" fill="#b8a89a" />
                             </g>
                         </svg>
                     </div>

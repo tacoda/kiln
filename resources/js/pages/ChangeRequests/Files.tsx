@@ -1,0 +1,214 @@
+import { Form, Link } from '@inertiajs/react';
+import ReactCodeMirror from '@uiw/react-codemirror';
+import { EditorView } from '@codemirror/view';
+import { useEffect, useState } from 'react';
+
+import { KilnMark } from '../../components/kiln_mark';
+
+type WorktreeFile = { path: string; size: number; is_text: boolean };
+
+type Props = {
+    change_request: { id: number; number: number; title: string; head_branch: string; state: string };
+    repository: { name: string };
+    files: WorktreeFile[];
+    changed: string[];
+    selected: string | null;
+};
+
+// The dark ember theme for the editor: clay surfaces, warm caret.
+const kilnTheme = EditorView.theme({
+    '&': { backgroundColor: '#191411', color: '#ece4da', height: '100%' },
+    '.cm-content': { caretColor: '#f97316' },
+    '.cm-gutters': { backgroundColor: '#191411', color: '#8a7a6b', border: 'none' },
+    '.cm-activeLine': { backgroundColor: '#201914' },
+    '.cm-activeLineGutter': { backgroundColor: '#201914' },
+    '&.cm-focused': { outline: 'none' },
+});
+
+export default function Files({ change_request, repository, files, changed, selected }: Props) {
+    const [path, setPath] = useState<string | null>(selected);
+    const [content, setContent] = useState('');
+    const [dirty, setDirty] = useState(false);
+    const [binary, setBinary] = useState(false);
+    const [loading, setLoading] = useState(false);
+
+    const selectedFile = files.find((file) => file.path === path);
+
+    // Load the selected file's contents from the content endpoint.
+    useEffect(() => {
+        if (!path) {
+            setContent('');
+            setBinary(false);
+            return;
+        }
+
+        if (selectedFile && (!selectedFile.is_text || selectedFile.size >= 1_000_000)) {
+            setBinary(true);
+            setContent('');
+            return;
+        }
+
+        setBinary(false);
+        setLoading(true);
+
+        fetch(`/change-requests/${change_request.id}/files/content?path=${encodeURIComponent(path)}`)
+            .then((response) => response.json())
+            .then((data: { content: string }) => setContent(data.content))
+            .catch(() => setContent(''))
+            .finally(() => setLoading(false));
+    }, [path, files]);
+
+    const isChanged = (file: WorktreeFile) => changed.some((line) => line.endsWith(file.path));
+
+    return (
+        <main className="mx-auto min-h-screen max-w-6xl bg-kiln-bg px-6 py-10 text-kiln-text">
+            <Link
+                href={`/change-requests/${change_request.id}`}
+                className="font-mono text-xs text-kiln-muted hover:text-kiln-text"
+            >
+                ← #{change_request.number} {change_request.title}
+            </Link>
+            <div className="mt-2 flex items-center justify-between">
+                <h1 className="flex items-center gap-2 font-mono text-xl text-amber-400">
+                    <KilnMark className="h-6 w-6 text-amber-500" />
+                    the worktree
+                </h1>
+                <p className="font-mono text-xs text-kiln-muted">
+                    {repository.name} · {change_request.head_branch}
+                </p>
+            </div>
+
+            <div className="mt-6 grid grid-cols-[240px_1fr] gap-4">
+                {/* The file tree */}
+                <aside className="rounded-lg border border-kiln-border bg-kiln-surface p-3">
+                    <h2 className="mb-2 font-mono text-xs uppercase tracking-wider text-kiln-muted">files</h2>
+                    <ul className="max-h-[420px] space-y-0.5 overflow-auto">
+                        {files.map((file) => (
+                            <li key={file.path}>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setPath(file.path);
+                                        setDirty(false);
+                                    }}
+                                    className={`w-full truncate rounded px-2 py-1 text-left font-mono text-xs ${
+                                        path === file.path
+                                            ? 'bg-kiln-surface2 text-amber-300'
+                                            : 'text-kiln-dim hover:text-kiln-text'
+                                    }`}
+                                >
+                                    {isChanged(file) && <span className="mr-1 text-ember">●</span>}
+                                    {file.path}
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+
+                    <Form
+                        action={`/change-requests/${change_request.id}/files/new`}
+                        method="post"
+                        className="mt-3 flex gap-1"
+                    >
+                        {({ processing }) => (
+                            <>
+                                <input
+                                    name="path"
+                                    placeholder="new/file.txt"
+                                    className="min-w-0 flex-1 rounded border border-kiln-border bg-kiln-surface2 px-2 py-1 font-mono text-xs"
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="rounded border border-kiln-border px-2 py-1 font-mono text-xs text-kiln-dim hover:text-kiln-text"
+                                >
+                                    +
+                                </button>
+                            </>
+                        )}
+                    </Form>
+                </aside>
+
+                {/* The editor */}
+                <section className="rounded-lg border border-kiln-border bg-kiln-surface">
+                    <header className="flex items-center justify-between border-b border-kiln-border px-4 py-2">
+                        <span className="font-mono text-xs text-kiln-dim">{path ?? 'no file selected'}</span>
+                        {dirty && <span className="font-mono text-xs text-ember">unsaved</span>}
+                    </header>
+
+                    {path && !binary ? (
+                        loading ? (
+                            <div className="p-6 font-mono text-xs text-kiln-muted">loading…</div>
+                        ) : (
+                            <ReactCodeMirror
+                                value={content}
+                                height="420px"
+                                theme={kilnTheme}
+                                extensions={[EditorView.lineWrapping]}
+                                basicSetup={{ foldGutter: false }}
+                                onChange={setContent}
+                            />
+                        )
+                    ) : binary ? (
+                        <div className="p-6 font-mono text-xs text-kiln-muted">
+                            binary file — {selectedFile?.size ?? 0} bytes
+                        </div>
+                    ) : (
+                        <div className="p-6 font-mono text-xs text-kiln-muted">pick a file from the tree</div>
+                    )}
+
+                    {/* Save: writes to the worktree; commit is separate and explicit. */}
+                    <Form
+                        action={`/change-requests/${change_request.id}/files/save`}
+                        method="post"
+                        className="border-t border-kiln-border px-4 py-3"
+                    >
+                        {({ processing }) => (
+                            <>
+                                <input type="hidden" name="path" value={path ?? ''} />
+                                <input type="hidden" name="content" value={content} />
+                                <button
+                                    type="submit"
+                                    disabled={processing || !path || binary || !dirty}
+                                    className="rounded-md bg-amber-500 px-3 py-1.5 font-mono text-xs font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-40"
+                                >
+                                    Save to worktree
+                                </button>
+                            </>
+                        )}
+                    </Form>
+                </section>
+            </div>
+
+            {/* Commit and fire: the explicit decision, gated like land. */}
+            <section className="mt-4 rounded-lg border border-kiln-border bg-kiln-surface p-4">
+                <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">commit &amp; fire</h2>
+                <p className="mt-1 text-sm text-kiln-dim">
+                    Commits everything in the worktree to {change_request.head_branch} and fires checks on the new tip.
+                    Changed files: {changed.length}.
+                </p>
+                <Form
+                    action={`/change-requests/${change_request.id}/files/commit`}
+                    method="post"
+                    className="mt-3 flex gap-2"
+                >
+                    {({ processing }) => (
+                        <>
+                            <input
+                                name="message"
+                                placeholder="Commit message"
+                                className="flex-1 rounded border border-kiln-border bg-kiln-surface2 px-3 py-1.5 font-mono text-sm"
+                            />
+                            <button
+                                type="submit"
+                                disabled={processing || changed.length === 0}
+                                className="rounded-md bg-ember px-4 py-1.5 font-mono text-xs font-medium text-white hover:bg-ember-bright disabled:opacity-40"
+                            >
+                                Commit &amp; fire checks
+                            </button>
+                        </>
+                    )}
+                </Form>
+            </section>
+        </main>
+    );
+}
