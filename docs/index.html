@@ -571,9 +571,9 @@
                         <p class="section-label">ci &amp; cd</p>
                         <h3>Workflows, not scripts</h3>
                         <p>
-                            Builds come from YAML — the GitHub Actions shape you already know, read from
-                            <code>.github/workflows/</code> or <code>.kiln/workflows/</code>. Jobs run in parallel
-                            lanes, steps retry with backoff, and every line streams live over WebSockets. A
+                            Builds come from <b>TOML</b> workflows in the repository — the Actions semantics you already
+                            know, in <code>.kiln/workflows/</code>. Jobs run in parallel lanes, steps retry with
+                            backoff, and every line streams live over WebSockets. A
                             <code>deploy</code>
                             job runs only after CI passed on the trunk, and a production gate waits for a person to
                             press approve — recorded, of course.
@@ -670,7 +670,7 @@
                         <p class="section-label">where it is today</p>
                         <h3>A working core, mid-pivot</h3>
                         <p>
-                            Trunk-based change requests with landings, YAML workflows with deploy gates, agent dispatch
+                            Trunk-based change requests with landings, TOML workflows with deploy gates, agent dispatch
                             with session replay, the MCP server, branch mirrors, and full history all work. Pushes need
                             an access token; reads stay open. In-browser editing is in active development — the next
                             thing landing. There's no diff view on change requests yet. The README lists every limit

@@ -181,23 +181,13 @@ pub async fn delete_branch(repository_id: u64, branch: &str) -> laravel::Result<
     Ok(())
 }
 
-/// The workflow files (`.kiln/workflows/*.yml`, `.github/workflows/*.yml`)
-/// on a branch, as `(path, contents)` pairs, read straight from the bare
-/// repository.
+/// The workflow files (`.kiln/workflows/*.toml`) on a branch, as
+/// `(path, contents)` pairs, read straight from the bare repository.
 pub async fn workflow_files(repository_id: u64, branch: &str) -> laravel::Result<Vec<(String, String)>> {
-    let result = Process::new([
-        "git",
-        "ls-tree",
-        "-r",
-        "--name-only",
-        branch,
-        "--",
-        ".kiln/workflows",
-        ".github/workflows",
-    ])
-    .path(repository_dir(repository_id))
-    .run()
-    .await?;
+    let result = Process::new(["git", "ls-tree", "-r", "--name-only", branch, "--", ".kiln/workflows"])
+        .path(repository_dir(repository_id))
+        .run()
+        .await?;
 
     if !result.successful() {
         return Ok(Vec::new());
@@ -206,7 +196,7 @@ pub async fn workflow_files(repository_id: u64, branch: &str) -> laravel::Result
     let mut files = Vec::new();
 
     for path in result.output().lines() {
-        if !(path.ends_with(".yml") || path.ends_with(".yaml")) {
+        if !path.ends_with(".toml") {
             continue;
         }
 

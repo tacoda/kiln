@@ -4,10 +4,11 @@ use serde::Deserialize;
 use serde::Serialize;
 use serde_json::Value;
 
-/// A parsed workflow file (`.kiln/workflows/*.yml` or
-/// `.github/workflows/*.yml`). Fields are typed strictly: a wrong type fails
-/// the parse with the file and line named.
+/// A parsed workflow file (`.kiln/workflows/*.toml`). Fields are typed
+/// strictly: a wrong type or unknown key fails the parse with the file
+/// named — a typo'd `environment` can never silently skip a gate.
 #[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct WorkflowFile {
     pub name: Option<String>,
     #[serde(rename = "on")]
@@ -19,7 +20,7 @@ pub struct WorkflowFile {
 /// Parses one workflow file, naming the file in any error so a broken file
 /// fails the firing loudly.
 pub fn parse(path: &str, text: &str) -> laravel::Result<WorkflowFile> {
-    serde_yaml::from_str(text).map_err(|error| laravel::Error::msg(format!("{path}: {error}")))
+    toml::from_str(text).map_err(|error| laravel::Error::msg(format!("{path}: {error}")))
 }
 
 /// The `on:` trigger: a single event, a list, or a map with options.
@@ -61,6 +62,7 @@ fn trigger_fires(trigger: &str, branch: &str, options: Option<&OnOptions>) -> bo
 }
 
 #[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Job {
     pub name: Option<String>,
     #[serde(default, deserialize_with = "string_or_list")]
@@ -72,6 +74,7 @@ pub struct Job {
 }
 
 #[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Step {
     pub name: Option<String>,
     pub run: Option<String>,

@@ -7,19 +7,20 @@ use app::workflows::definition::{self, StepKind};
 
 mod common;
 
-const CI_YML: &str = r#"
-name: CI
-on: [push, change_request]
-jobs:
-  test:
-    steps:
-      - run: echo testing
-  review:
-    needs: test
-    steps:
-      - uses: kiln/agent
-        with:
-          prompt: review the diff
+const CI_TOML: &str = r#"
+name = "CI"
+on = ["push", "change_request"]
+
+[jobs.test]
+steps = [
+    { run = "echo testing" },
+]
+
+[jobs.review]
+needs = ["test"]
+steps = [
+    { uses = "kiln/agent", with = { prompt = "review the diff" } },
+]
 "#;
 
 /// Seeds a repository and opens change request #1 (`change/1`), returning
@@ -60,15 +61,15 @@ async fn seed_with_change_request(
 async fn workflow_parsing_is_strict_and_names_the_file(app: Application) -> laravel::Result<()> {
     let _ = app;
 
-    let workflow = definition::parse(".github/workflows/ci.yml", CI_YML).unwrap();
+    let workflow = definition::parse(".kiln/workflows/ci.toml", CI_TOML).unwrap();
 
     assert!(workflow.trigger.fires_on("main"));
     assert!(workflow.trigger.fires_on("change/1"));
     assert!(workflow.trigger.fires_on("feature/x"));
 
     let manual = definition::parse(
-        ".kiln/workflows/nightly.yml",
-        "on: manual\njobs:\n  build:\n    steps:\n      - run: echo hi\n",
+        ".kiln/workflows/nightly.toml",
+        "on = \"manual\"\n\n[jobs.build]\nsteps = [{ run = \"echo hi\" }]",
     )
     .unwrap();
 
@@ -76,14 +77,14 @@ async fn workflow_parsing_is_strict_and_names_the_file(app: Application) -> lara
     assert!(!manual.trigger.fires_on("change/1"));
 
     let broken = definition::parse(
-        ".github/workflows/bad.yml",
-        "on: push\njobs:\n  build:\n    steps: nope\n",
+        ".kiln/workflows/bad.toml",
+        "on = \"push\"\n\n[jobs.build]\nsteps = \"nope\"",
     );
 
     let error = broken.unwrap_err().to_string();
 
     assert!(
-        error.contains(".github/workflows/bad.yml"),
+        error.contains(".kiln/workflows/bad.toml"),
         "the error names the file: {error}"
     );
 
@@ -97,7 +98,7 @@ async fn a_push_to_a_change_branch_fires_its_workflow(app: Application) -> larav
     common::seed_branch_with_files(
         &repository,
         &change_request.head_branch,
-        &[(".github/workflows/ci.yml", CI_YML)],
+        &[(".kiln/workflows/ci.toml", CI_TOML)],
     )
     .await?;
 
@@ -141,15 +142,15 @@ async fn a_push_to_a_change_branch_fires_its_workflow(app: Application) -> larav
 }
 
 #[laravel::test]
-async fn a_workflow_with_broken_yaml_fails_the_firing_loudly(app: Application) -> laravel::Result<()> {
+async fn a_workflow_with_broken_toml_fails_the_firing_loudly(app: Application) -> laravel::Result<()> {
     let (repository, _author, change_request) = seed_with_change_request(&app).await?;
 
     common::seed_branch_with_files(
         &repository,
         &change_request.head_branch,
         &[(
-            ".kiln/workflows/bad.yml",
-            "on: push\njobs:\n  build:\n    steps: nope\n",
+            ".kiln/workflows/bad.toml",
+            "on = \"push\"\n\n[jobs.build]\nsteps = \"nope\"",
         )],
     )
     .await?;
@@ -172,7 +173,7 @@ async fn a_workflow_with_broken_yaml_fails_the_firing_loudly(app: Application) -
         .await?;
 
     assert_eq!(step.status, StepStatus::Failed);
-    assert!(step.output.as_deref().unwrap().contains(".kiln/workflows/bad.yml"));
+    assert!(step.output.as_deref().unwrap().contains(".kiln/workflows/bad.toml"));
 
     Ok(())
 }
@@ -189,7 +190,7 @@ async fn workflow_jobs_run_in_needs_waves(app: Application) -> laravel::Result<(
     })
     .await?;
 
-    let workflow = definition::parse(".github/workflows/ci.yml", CI_YML).unwrap();
+    let workflow = definition::parse(".kiln/workflows/ci.toml", CI_TOML).unwrap();
     let jobs = workflow.into_job_plans(true).unwrap();
 
     let processes = laravel::process::fake()
@@ -226,17 +227,16 @@ async fn deploy_jobs_only_run_on_the_trunk(app: Application) -> laravel::Result<
     let _ = app;
 
     let workflow = definition::parse(
-        ".github/workflows/cd.yml",
+        ".kiln/workflows/cd.toml",
         r#"
-on: push
-jobs:
-  ci:
-    steps:
-      - run: echo ci
-  deploy:
-    environment: production
-    steps:
-      - run: echo deploy
+on = "push"
+
+[jobs.ci]
+steps = [{ run = "echo ci" }]
+
+[jobs.deploy]
+environment = "production"
+steps = [{ run = "echo deploy" }]
 "#,
     )
     .unwrap();
@@ -263,15 +263,14 @@ jobs:
 }
 
 const CD_YML: &str = r#"
-on: push
-jobs:
-  ci:
-    steps:
-      - run: echo ci
-  deploy:
-    environment: production
-    steps:
-      - run: echo deploy
+on = "push"
+
+[jobs.ci]
+steps = [{ run = "echo ci" }]
+
+[jobs.deploy]
+environment = "production"
+steps = [{ run = "echo deploy" }]
 "#;
 
 #[laravel::test]
@@ -290,7 +289,7 @@ async fn a_deploy_job_waits_for_a_persons_approval(app: Application) -> laravel:
     })
     .await?;
 
-    let workflow = definition::parse(".github/workflows/cd.yml", CD_YML).unwrap();
+    let workflow = definition::parse(".kiln/workflows/cd.toml", CD_YML).unwrap();
     let jobs = workflow.into_job_plans(true).unwrap();
 
     let processes = laravel::process::fake()
@@ -358,7 +357,7 @@ async fn a_rejected_deploy_fails_the_build(app: Application) -> laravel::Result<
     })
     .await?;
 
-    let workflow = definition::parse(".github/workflows/cd.yml", CD_YML).unwrap();
+    let workflow = definition::parse(".kiln/workflows/cd.toml", CD_YML).unwrap();
     let jobs = workflow.into_job_plans(true).unwrap();
 
     let processes = laravel::process::fake()

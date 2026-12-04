@@ -4,7 +4,7 @@ use laravel::process::Process;
 use crate::models::Repository;
 use crate::support;
 
-/// Writes a starter `.kiln/workflows/ci.yml` into a repository's trunk, with
+/// Writes a starter `.kiln/workflows/ci.toml` into a repository's trunk, with
 /// a build job from the given commands and an optional review-agent step.
 #[command("kiln:init")]
 pub async fn init(
@@ -40,24 +40,24 @@ pub async fn init(
     .await?
     .ensure_successful()?;
 
-    let mut steps = String::new();
-
-    for command in &commands {
-        steps.push_str(&format!("      - run: {command}\n"));
-    }
+    let steps: Vec<String> = commands
+        .iter()
+        .map(|command| format!("{{ run = \"{command}\" }}"))
+        .collect();
 
     let workflow = format!(
-        "name: CI\non: [push, change_request]\njobs:\n  build:\n    steps:\n{steps}\
-      # Optional: dispatch a review agent on every change request.\n\
-      # - uses: kiln/agent\n\
-      #   with:\n\
-      #     prompt: review the diff and comment on findings\n"
+        "name = \"CI\"\n\non = [\"push\", \"change_request\"]\n\n[jobs.build]\nsteps = [\n{}\n]\n\
+# Optional: dispatch a review agent on every change request.\n\
+# [[jobs.review.steps]]\n\
+# uses = \"kiln/agent\"\n\
+# with = {{ prompt = \"review the changes and comment on findings\" }}\n",
+        steps.join(",\n"),
     );
 
     let dir = format!("{work}/.kiln/workflows");
 
     tokio::fs::create_dir_all(&dir).await?;
-    tokio::fs::write(format!("{dir}/ci.yml"), workflow).await?;
+    tokio::fs::write(format!("{dir}/ci.toml"), workflow).await?;
 
     Process::new(["git", "add", "-A"])
         .path(&work)
@@ -89,7 +89,7 @@ pub async fn init(
     tokio::fs::remove_dir_all(&work).await.ok();
 
     console.success(format!(
-        "Wrote .kiln/workflows/ci.yml to {branch} of {} and pushed it.",
+        "Wrote .kiln/workflows/ci.toml to {branch} of {} and pushed it.",
         repository.name
     ));
 

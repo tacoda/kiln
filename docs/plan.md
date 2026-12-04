@@ -90,6 +90,35 @@ Done when: the starter `ci.toml` fires jobs from a push, a deploy job
 with an `environment` waits for approval, and a typo in the file fails
 the firing with the file named.
 
+## R8. The kiln design language
+
+The app's UI is functional and ugly; it should read like the site: the
+same warm dark surfaces, the same ember identity — and it must not read
+like GitHub. The differentiators are metaphor-native components, not a
+reskin:
+
+- **Cones for checks.** Pyrometric cones — the real pottery instrument —
+  replace green/red check dots. A cone stands while a firing runs, bends
+  when it passes, and slumps when it fails. Nobody else has this.
+- **The heat dial.** A running firing shows a temperature-style dial that
+  climbs as steps pass, instead of a progress bar. Landed firings cool to
+  a settled state.
+- **The coal bed.** A repository's recent history renders as a horizontal
+  strip of embers — one per firing, glowing by recency and result — not a
+  vertical activity list.
+- **The chamber.** A repository's home is a stylized kiln cross-section:
+  open change requests are loads sitting in the chamber, firings glow
+  while they run.
+- **Command palette.** `⌘K` opens a palette for navigation and actions —
+  repos, change requests, dispatching agents — so power users never touch
+  the mouse.
+- Warm dark surfaces throughout: mono for anything a machine produced,
+  sans for anything a human reads; generous spacing, thin warm hairlines.
+
+Done when: a stranger lands on the dashboard and can follow the journey of
+a change without instruction — and a GitHub user recognizes instantly that
+this is something else.
+
 ## R10. In-browser development
 
 The pivot itself, and the interface that carries the brand.
