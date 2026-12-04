@@ -56,6 +56,8 @@ type Props = {
     journey: JourneyEvent[];
     checks: Check[];
     has_ci: boolean;
+    review_required: boolean;
+    review_reported: boolean;
 };
 
 const statusIcon = (status: string) => (status === 'succeeded' ? '✓' : status === 'failed' ? '✗' : '●');
@@ -72,10 +74,29 @@ const toConeState = (status: string): ConeState =>
 const statusColor = (status: string) =>
     status === 'succeeded' ? 'text-emerald-400' : status === 'failed' ? 'text-red-400' : 'text-amber-300';
 
-export default function Show({ change_request, issue, discussion, agent_runs, journey, checks, has_ci }: Props) {
+export default function Show({
+    change_request,
+    issue,
+    discussion,
+    agent_runs,
+    journey,
+    checks,
+    has_ci,
+    review_required,
+    review_reported,
+}: Props) {
     const latest = checks[0];
 
-    const landable = has_ci && latest?.status === 'succeeded';
+    // The decision reads its evidence: a passing firing, and — when the
+    // workflow declares a review — a review that reported.
+    const firingPassed = latest?.status === 'succeeded';
+    const reviewClear = !review_required || review_reported;
+    const landable = has_ci && firingPassed && reviewClear;
+    const evidence = !latest
+        ? 'no firing yet'
+        : `firing #${latest.id} ${latest.status} · ${
+              review_required ? (review_reported ? 'review reported' : 'review pending') : 'no review declared'
+          }`;
 
     return (
         <div className="mx-auto max-w-3xl">
@@ -276,18 +297,23 @@ export default function Show({ change_request, issue, discussion, agent_runs, jo
             {change_request.state === 'open' && (
                 <Form action={`/change-requests/${change_request.id}/lands`} method="post" className="mt-8">
                     {({ processing }) => (
-                        <button
-                            type="submit"
-                            disabled={processing || !landable}
-                            title={
-                                landable
-                                    ? 'Fast-forward the trunk onto the passing commits'
-                                    : 'Landable once the latest firing passed'
-                            }
-                            className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-zinc-50 hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                            Land on the trunk
-                        </button>
+                        <>
+                            <p className="mb-3 font-mono text-xs text-zinc-500">evidence: {evidence}</p>
+                            <button
+                                type="submit"
+                                disabled={processing || !landable}
+                                title={
+                                    landable
+                                        ? 'Fast-forward the trunk onto the passing commits'
+                                        : review_required && !review_reported
+                                          ? 'Landable once the declared review reported'
+                                          : 'Landable once the latest firing passed'
+                                }
+                                className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-zinc-50 hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                                Land on the trunk
+                            </button>
+                        </>
                     )}
                 </Form>
             )}

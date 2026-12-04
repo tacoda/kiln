@@ -26,7 +26,25 @@ pub async fn land_change_request(pr: &ChangeRequest) -> laravel::Result<String> 
         .await?;
 
     match passing {
-        Some(firing) if firing.sha == tip => {}
+        Some(firing) if firing.sha == tip => {
+            // Evidence before the decision: when the branch's workflow
+            // declares an agent review, the trunk accepts the change only
+            // after that review reported on the passing firing.
+            if crate::workflows::declared_review::declared(pr.repository_id, &pr.head_branch).await? {
+                let reviewed = crate::models::AgentRun::query()
+                    .filter(
+                        crate::models::AgentRun::build_id.eq(firing.id)
+                            & crate::models::AgentRun::status.eq(crate::models::AgentStatus::Succeeded),
+                    )
+                    .first()
+                    .await?
+                    .is_some();
+
+                if !reviewed {
+                    laravel::abort!(409, "the declared review hasn't reported on firing #{} yet", firing.id);
+                }
+            }
+        }
         Some(_) => {
             laravel::abort!(
                 409,

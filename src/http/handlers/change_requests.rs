@@ -3,7 +3,8 @@ use laravel::prelude::*;
 
 use crate::actions;
 use crate::models::{
-    AgentRun, Build, ChangeRequest, Issue, IssueComment, JourneyEvent, Repository, RepositoryPolicy, User,
+    AgentRun, AgentStatus, Build, BuildStatus, ChangeRequest, Issue, IssueComment, JourneyEvent, Repository,
+    RepositoryPolicy, User,
 };
 
 #[laravel::input]
@@ -85,6 +86,21 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
         .get()
         .await?;
 
+    // The evidence the land decision reads: whether the branch's workflow
+    // declares an agent review, and whether one reported on the latest
+    // firing.
+    let review_required =
+        crate::workflows::declared_review::declared(repository.id, &change_request.head_branch).await?;
+
+    let review_reported = match checks.first().filter(|firing| firing.status == BuildStatus::Succeeded) {
+        Some(firing) => AgentRun::query()
+            .filter(AgentRun::build_id.eq(firing.id) & AgentRun::status.eq(AgentStatus::Succeeded))
+            .first()
+            .await?
+            .is_some(),
+        None => false,
+    };
+
     Ok(inertia::render(
         "ChangeRequests/Show",
         props! {
@@ -95,6 +111,8 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
             journey,
             checks,
             has_ci,
+            review_required,
+            review_reported,
         },
     ))
 }

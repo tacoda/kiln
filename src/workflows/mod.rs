@@ -1,5 +1,6 @@
 mod agent_session;
 mod build_pipeline;
+pub mod declared_review;
 pub mod definition;
 mod sync_mirror;
 
