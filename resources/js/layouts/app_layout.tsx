@@ -1,6 +1,7 @@
 import { Form, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
+import { CommandPalette } from '../components/command_palette';
 import { KilnMark } from '../components/kiln_mark';
 
 type AuthUser = { name: string; email: string } | null;
@@ -39,6 +40,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     </Link>
                 </nav>
 
+                <p className="mt-4 px-3 font-mono text-[10px] text-zinc-600">
+                    <kbd className="rounded border border-zinc-700 px-1">⌘K</kbd> to navigate anywhere
+                </p>
+
                 <div className="mt-auto border-t border-zinc-800 pt-4">
                     {auth?.user && (
                         <>
@@ -58,6 +63,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             </aside>
 
             <main className="ml-56 px-8 py-10">{children}</main>
+
+            <CommandPalette />
         </div>
     );
 }

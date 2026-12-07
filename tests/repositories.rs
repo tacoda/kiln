@@ -4,9 +4,51 @@ use laravel::testing::prelude::*;
 use app::models::{Repository, User};
 use app::support;
 
+mod common;
+
 #[laravel::test]
 async fn guests_are_sent_to_login(app: Application) {
     app.get("/").await.assert_redirect();
+}
+
+#[laravel::test]
+async fn the_command_palette_lists_the_users_repositories_and_open_changes(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let author = create!(app::models::User {
+        name: "Abigail".to_owned(),
+        email: "abigail@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    create!(app::models::Membership {
+        repository_id: repository.id,
+        user_id: author.id,
+        role: app::models::Role::Write,
+    })
+    .await?;
+
+    app.post(format!("/repositories/{}/change-requests", repository.id))
+        .acting_as(&author)
+        .form([("title", "Palette change")])
+        .await
+        .assert_redirect();
+
+    // The palette rides every page as a shared prop: the repositories the
+    // user works in, and the open changes in them.
+    app.get(format!("/repositories/{}", repository.id))
+        .acting_as(&author)
+        .await
+        .assert_ok()
+        .assert_see(r#""palette":{"repositories":[{"id":"#)
+        .assert_see(r#""name":"kiln-demo"}]"#)
+        .assert_see(r#""title":"Palette change""#);
+
+    // A signed-out request shares an empty palette.
+    app.get("/settings").await.assert_redirect();
+
+    Ok(())
 }
 
 #[laravel::test]

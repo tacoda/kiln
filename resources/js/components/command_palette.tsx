@@ -1,0 +1,145 @@
+import { router, usePage } from '@inertiajs/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+
+type PaletteRepository = { id: number; name: string };
+type PaletteChangeRequest = { id: number; number: number; title: string; repository: { name: string } };
+
+type PaletteProps = {
+    auth: { user: { name: string } | null };
+    palette: { repositories: PaletteRepository[]; change_requests: PaletteChangeRequest[] };
+};
+
+type Destination = { label: string; hint: string; href: string };
+
+/// The command palette: ⌘K (or Ctrl-K) opens it anywhere, arrows move the
+/// selection, Enter goes. Power users never touch the mouse.
+export function CommandPalette() {
+    const { auth, palette } = usePage<PaletteProps>().props;
+    const [open, setOpen] = useState(false);
+    const [query, setQuery] = useState('');
+    const [selected, setSelected] = useState(0);
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        const onKey = (event: KeyboardEvent) => {
+            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+                event.preventDefault();
+                setOpen((wasOpen) => !wasOpen);
+            } else if (event.key === 'Escape') {
+                setOpen(false);
+            }
+        };
+
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, []);
+
+    useEffect(() => {
+        if (open) {
+            setQuery('');
+            setSelected(0);
+            inputRef.current?.focus();
+        }
+    }, [open]);
+
+    const destinations = useMemo<Destination[]>(() => {
+        if (!auth.user) {
+            return [];
+        }
+
+        return [
+            { label: 'home', hint: 'the dashboard', href: '/' },
+            { label: 'notifications', hint: 'what the kiln is telling you', href: '/notifications' },
+            { label: 'settings', hint: 'providers, agents, git token', href: '/settings' },
+            { label: 'create a repository', hint: 'new repository', href: '/#new-repository' },
+            ...palette.repositories.map((repository) => ({
+                label: repository.name,
+                hint: 'repository',
+                href: `/repositories/${repository.id}`,
+            })),
+            ...palette.change_requests.map((change_request) => ({
+                label: `#${change_request.number} ${change_request.title}`,
+                hint: `${change_request.repository.name} · open change`,
+                href: `/change-requests/${change_request.id}`,
+            })),
+        ];
+    }, [auth.user, palette]);
+
+    const filtered = useMemo(() => {
+        const needle = query.trim().toLowerCase();
+
+        if (!needle) {
+            return destinations;
+        }
+
+        return destinations.filter(
+            (destination) =>
+                destination.label.toLowerCase().includes(needle) || destination.hint.toLowerCase().includes(needle),
+        );
+    }, [destinations, query]);
+
+    const go = (destination: Destination) => {
+        setOpen(false);
+        router.visit(destination.href);
+    };
+
+    if (!open) {
+        return null;
+    }
+
+    return (
+        <div
+            className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-24"
+            onClick={() => setOpen(false)}
+        >
+            <div
+                role="dialog"
+                aria-label="command palette"
+                className="w-full max-w-lg overflow-hidden rounded-lg border border-kiln-border-bright bg-kiln-surface shadow-2xl shadow-black"
+                onClick={(event) => event.stopPropagation()}
+            >
+                <input
+                    ref={inputRef}
+                    value={query}
+                    onChange={(event) => {
+                        setQuery(event.target.value);
+                        setSelected(0);
+                    }}
+                    onKeyDown={(event) => {
+                        if (event.key === 'ArrowDown') {
+                            event.preventDefault();
+                            setSelected((index) => Math.min(index + 1, filtered.length - 1));
+                        } else if (event.key === 'ArrowUp') {
+                            event.preventDefault();
+                            setSelected((index) => Math.max(index - 1, 0));
+                        } else if (event.key === 'Enter' && filtered[selected]) {
+                            go(filtered[selected]);
+                        }
+                    }}
+                    placeholder="where to? — repositories, changes, settings"
+                    className="w-full border-b border-kiln-border bg-transparent px-4 py-3 font-mono text-sm text-kiln-text outline-none placeholder:text-kiln-muted"
+                />
+                <ul className="max-h-80 overflow-y-auto py-1">
+                    {filtered.length === 0 && (
+                        <li className="px-4 py-3 font-mono text-xs text-kiln-muted">nothing in the kiln by that name</li>
+                    )}
+                    {filtered.map((destination, index) => (
+                        <li key={destination.href + destination.label}>
+                            <button
+                                type="button"
+                                onMouseEnter={() => setSelected(index)}
+                                onClick={() => go(destination)}
+                                className={`flex w-full items-baseline gap-2 px-4 py-2 text-left ${
+                                    index === selected ? 'bg-kiln-surface2' : ''
+                                }`}
+                            >
+                                <span className="font-mono text-sm text-amber-300">{destination.label}</span>
+                                <span className="font-mono text-[10px] text-kiln-muted">{destination.hint}</span>
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </div>
+    );
+}

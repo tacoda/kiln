@@ -3,12 +3,13 @@ import { useState } from 'react';
 
 import { CopyBox } from '../../components/copy_box';
 import { EmptyState } from '../../components/empty_state';
+import { Chamber } from '../../components/chamber';
 import { CoalBed } from '../../components/coal_bed';
 import { StatusBadge } from '../../components/status_badge';
 
 type Build = { id: number; branch: string; sha: string; status: string };
 type Issue = { id: number; number: number; title: string; state: string };
-type ChangeRequest = { id: number; number: number; title: string; state: string };
+type ChangeRequest = { id: number; number: number; title: string; state: string; head_branch: string };
 
 type Props = {
     repository: { id: number; name: string; description: string | null };
@@ -32,6 +33,10 @@ export default function Show({ repository, builds, issues, change_requests, can_
 
             <div className="mt-6">
                 <CopyBox label="Clone" value={`git clone ${clone_url}`} />
+            </div>
+
+            <div className="mt-6">
+                <Chamber loads={change_requests.filter((change_request) => change_request.state === 'open')} firings={builds} />
             </div>
 
             <div className="mt-6">
