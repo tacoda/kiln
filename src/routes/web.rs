@@ -2,9 +2,10 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    agent_plugins, agent_runs, agent_skills, auth, build_deploy_approvals, builds, change_request_agent_runs,
-    change_request_diffs, change_request_files, change_request_lands, change_request_plans, change_requests, dashboard,
-    issue_change_requests, issue_comments, issues, mirror_syncs, mirrors, notifications, repositories, settings,
+    agent_plugins, agent_runs, agent_skills, auth, build_agent_fixes, build_deploy_approvals, builds,
+    change_request_agent_runs, change_request_approvals, change_request_diffs, change_request_files,
+    change_request_lands, change_request_plans, change_requests, dashboard, issue_change_requests, issue_comments,
+    issues, mirror_syncs, mirrors, notifications, repositories, settings,
 };
 
 pub fn routes(route: &mut Router) {
@@ -32,6 +33,10 @@ pub fn routes(route: &mut Router) {
             "/change-requests/{change_request}/agent-runs",
             change_request_agent_runs::store,
         );
+        route.post(
+            "/change-requests/{change_request}/approvals",
+            change_request_approvals::store,
+        );
 
         route.post("/repositories/{repository}/mirrors", mirrors::store);
         route.delete("/repositories/{repository}/mirrors", mirrors::destroy);
@@ -40,6 +45,7 @@ pub fn routes(route: &mut Router) {
         route.get("/builds/{build}", builds::show);
         route.post("/builds/{build}/deploy-approvals", build_deploy_approvals::store);
         route.post("/builds/{build}/agent-runs", agent_runs::store);
+        route.post("/builds/{build}/agent-fix", build_agent_fixes::store);
         route.get("/agent-runs/{agent_run}", agent_runs::show);
 
         route.get("/change-requests/{change_request}/files", change_request_files::show);

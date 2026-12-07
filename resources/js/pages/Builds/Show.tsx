@@ -48,6 +48,7 @@ type JourneyEvent = {
 type Props = {
     build: Build;
     pending_deploy_jobs: string[];
+    fixable_change_request_id: number | null;
     can_write: boolean;
     journey: JourneyEvent[];
 };
@@ -58,7 +59,7 @@ function duration(step: Step): string {
     return `${seconds}s`;
 }
 
-export default function Show({ build, pending_deploy_jobs, can_write, journey }: Props) {
+export default function Show({ build, pending_deploy_jobs, fixable_change_request_id, can_write, journey }: Props) {
     const [tail, setTail] = useState<Record<string, string>>({});
 
     // The build prop refreshes through the live prop on every step change, and
@@ -119,6 +120,27 @@ export default function Show({ build, pending_deploy_jobs, can_write, journey }:
                         </pre>
                     </section>
                 ))}
+
+                {fixable_change_request_id && (
+                    <section className="rounded-lg border border-amber-800 bg-amber-950/40 p-5">
+                        <h2 className="mb-3 text-sm font-medium text-amber-300">let the kiln heal this</h2>
+                        <p className="mb-3 text-xs text-zinc-400">
+                            An agent gets the failing logs and works in the change request's worktree — its fix
+                            commits and re-fires the checks.
+                        </p>
+                        <Form action={`/builds/${build.id}/agent-fix`} method="post">
+                            {({ processing }) => (
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="rounded-md bg-amber-500 px-4 py-1.5 text-xs font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-50"
+                                >
+                                    send the logs to an agent
+                                </button>
+                            )}
+                        </Form>
+                    </section>
+                )}
 
                 <section className="mt-8 rounded-lg border border-zinc-800 p-5">
                     <h2 className="mb-3 text-sm font-medium text-zinc-300">Dispatch an agent</h2>

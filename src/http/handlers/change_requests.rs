@@ -31,7 +31,7 @@ pub async fn index(user: Authenticated<User>, repository: Repository) -> laravel
 }
 
 pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> laravel::Result<Page> {
-    authorize(user, &change_request).await?;
+    authorize(&user, &change_request).await?;
 
     let repository = change_request.repository().first_or_fail().await?;
 
@@ -86,6 +86,15 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
         .get()
         .await?;
 
+    // The people who approved the change: evidence on the case file.
+    let approvals = crate::models::ChangeRequestApproval::query()
+        .filter(crate::models::ChangeRequestApproval::change_request_id.eq(change_request.id))
+        .with(crate::models::ChangeRequestApproval::person)
+        .get()
+        .await?;
+
+    let can_write = user.can(RepositoryPolicy::write, &repository).await?;
+
     // The evidence the land decision reads: whether the branch's workflow
     // declares an agent review, and whether one reported on the latest
     // firing.
@@ -111,6 +120,8 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
             journey,
             checks,
             has_ci,
+            approvals,
+            can_write,
             review_required,
             review_reported,
         },
@@ -129,7 +140,7 @@ pub async fn store(
     Ok(redirect!(crate::http::handlers::change_requests::show, &change_request))
 }
 
-async fn authorize(user: Authenticated<User>, change_request: &ChangeRequest) -> laravel::Result<()> {
+async fn authorize(user: &Authenticated<User>, change_request: &ChangeRequest) -> laravel::Result<()> {
     let repository = change_request.repository().first_or_fail().await?;
 
     user.authorize(RepositoryPolicy::view, &repository).await

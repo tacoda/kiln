@@ -32,6 +32,8 @@ pub async fn land_change_request(pr: &ChangeRequest) -> laravel::Result<String> 
             // declares an agent review, the trunk accepts the change only
             // after that review reported on the passing firing.
             if crate::workflows::declared_review::declared(pr.repository_id, &pr.head_branch).await? {
+                // The review is done when an agent reported on the passing
+                // firing, or when a person read the case file and approved.
                 let reviewed = crate::models::AgentRun::query()
                     .filter(
                         crate::models::AgentRun::build_id.eq(firing.id)
@@ -41,9 +43,15 @@ pub async fn land_change_request(pr: &ChangeRequest) -> laravel::Result<String> 
                     .await?
                     .is_some();
 
-                if !reviewed {
+                let approved = crate::models::ChangeRequestApproval::query()
+                    .filter(crate::models::ChangeRequestApproval::change_request_id.eq(pr.id))
+                    .first()
+                    .await?
+                    .is_some();
+
+                if !reviewed && !approved {
                     return Err(refused(format!(
-                        "the declared review hasn't reported on firing #{} yet",
+                        "the declared review hasn't reported on firing #{} yet, and no person has approved",
                         firing.id
                     ))
                     .into());

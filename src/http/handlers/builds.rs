@@ -2,12 +2,28 @@ use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
 use crate::events::BuildUpdated;
-use crate::models::{Build, BuildPolicy, DeployApproval, JourneyEvent, RepositoryPolicy, User};
+use crate::models::{Build, BuildPolicy, BuildStatus, DeployApproval, JourneyEvent, RepositoryPolicy, User};
 
 pub async fn show(user: Authenticated<User>, build: Build) -> laravel::Result<Page> {
     user.authorize(BuildPolicy::view, &build).await?;
 
     let build_id = build.id;
+
+    // A failed firing of an open change's branch can heal itself: the agent
+    // works in that request's worktree and its fix re-fires the checks.
+    let fixable_change_request_id = if build.status == BuildStatus::Failed {
+        crate::models::ChangeRequest::query()
+            .filter(
+                crate::models::ChangeRequest::repository_id.eq(build.repository_id)
+                    & crate::models::ChangeRequest::head_branch.eq(&build.branch)
+                    & crate::models::ChangeRequest::state.eq(crate::models::ChangeRequestState::Open),
+            )
+            .first()
+            .await?
+            .map(|change_request| change_request.id)
+    } else {
+        None
+    };
 
     let pending_deploy_jobs: Vec<String> = DeployApproval::query()
         .filter(DeployApproval::build_id.eq(build.id) & DeployApproval::decision.eq("pending"))
@@ -32,6 +48,7 @@ pub async fn show(user: Authenticated<User>, build: Build) -> laravel::Result<Pa
             build => inertia::lazy(async move || load_build(build_id).await)
                 .live(inertia::on(&BuildUpdated { build_id })?),
             pending_deploy_jobs,
+            fixable_change_request_id,
             can_write,
             journey,
         },

@@ -48,6 +48,8 @@ type JourneyEvent = {
     actor?: { name: string } | null;
 };
 
+type Approval = { id: number; person: { name: string } };
+
 type Props = {
     change_request: ChangeRequest;
     issue: Issue | null;
@@ -56,6 +58,8 @@ type Props = {
     journey: JourneyEvent[];
     checks: Check[];
     has_ci: boolean;
+    approvals: Approval[];
+    can_write: boolean;
     review_required: boolean;
     review_reported: boolean;
 };
@@ -82,6 +86,8 @@ export default function Show({
     journey,
     checks,
     has_ci,
+    approvals,
+    can_write,
     review_required,
     review_reported,
 }: Props) {
@@ -90,13 +96,17 @@ export default function Show({
     // The decision reads its evidence: a passing firing, and — when the
     // workflow declares a review — a review that reported.
     const firingPassed = latest?.status === 'succeeded';
-    const reviewClear = !review_required || review_reported;
+    const reviewClear = !review_required || review_reported || approvals.length > 0;
     const landable = has_ci && firingPassed && reviewClear;
     const evidence = !latest
         ? 'no firing yet'
         : `firing #${latest.id} ${latest.status} · ${
-              review_required ? (review_reported ? 'review reported' : 'review pending') : 'no review declared'
-          }`;
+              review_required
+                ? review_reported || approvals.length > 0
+                    ? 'review satisfied'
+                    : 'review pending'
+                : 'no review declared'
+          }${approvals.length > 0 ? ` · ${approvals.length} approved` : ''}`;
 
     return (
         <div className="mx-auto max-w-3xl">
@@ -221,6 +231,38 @@ export default function Show({
                         </>
                     )}
                 </Form>
+            </section>
+
+            <section className="mt-8">
+                <h2 className="font-mono text-xs uppercase tracking-wider text-zinc-500">approvals</h2>
+                {approvals.length > 0 ? (
+                    <ul className="space-y-1">
+                        {approvals.map((approval) => (
+                            <li key={approval.id} className="text-sm text-zinc-300">
+                                ✓ {approval.person.name} approved
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p className="text-sm text-zinc-500">Nobody has approved yet.</p>
+                )}
+                {change_request.state === 'open' && can_write && approvals.length === 0 && (
+                    <Form
+                        action={`/change-requests/${change_request.id}/approvals`}
+                        method="post"
+                        className="mt-3"
+                    >
+                        {({ processing }) => (
+                            <button
+                                type="submit"
+                                disabled={processing}
+                                className="rounded-md border border-emerald-800 px-4 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-950/50 disabled:opacity-50"
+                            >
+                                I read the case file — approve
+                            </button>
+                        )}
+                    </Form>
+                )}
             </section>
 
             <section className="mt-8">

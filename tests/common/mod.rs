@@ -1,5 +1,6 @@
 use laravel::model::create;
 use laravel::process::Process;
+use laravel::testing::prelude::*;
 
 use app::models::Repository;
 use app::support;
@@ -40,6 +41,61 @@ pub async fn seed_repository(user_name: &str, name: &str) -> laravel::Result<(Re
     tokio::fs::remove_dir_all(&work).await.ok();
 
     Ok((repository, sha))
+}
+
+/// Seeds a change request whose branch declares an agent review, with the
+/// branch fired and no agent reported yet.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn seed_reviewed_change_request(
+    app: &laravel::Application,
+) -> laravel::Result<(Repository, app::models::User, app::models::ChangeRequest)> {
+    use laravel::model::create;
+
+    let (repository, _sha) = seed_repository("Taylor", "kiln-demo").await?;
+
+    let author = create!(app::models::User {
+        name: "Abigail".to_owned(),
+        email: "abigail@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    create!(app::models::Membership {
+        repository_id: repository.id,
+        user_id: author.id,
+        role: app::models::Role::Write,
+    })
+    .await?;
+
+    app.post(format!("/repositories/{}/change-requests", repository.id))
+        .acting_as(&author)
+        .form([("title", "Reviewed by the kiln")])
+        .await
+        .assert_redirect();
+
+    let change_request =
+        app::models::ChangeRequest::first_where(app::models::ChangeRequest::repository_id.eq(repository.id))
+            .await?
+            .unwrap();
+
+    seed_branch_with_files(
+        &repository,
+        &change_request.head_branch,
+        &[(
+            ".kiln/workflows/ci.toml",
+            "name = \"CI\"\non = [\"push\", \"change_request\"]\n\n[jobs.test]\nsteps = [\n    { run = \"echo testing\" },\n]\n\n[jobs.review]\nneeds = [\"test\"]\nsteps = [\n    { uses = \"kiln/agent\", with = { prompt = \"review the diff\" } },\n]\n",
+        )],
+    )
+    .await?;
+
+    // The change branch fires; no provider is connected, so the declared
+    // review skips with a recorded notice.
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+    })
+    .await;
+
+    Ok((repository, author, change_request))
 }
 
 /// Adds a branch with one new commit, and pushes it to the bare repository.

@@ -88,7 +88,11 @@ pub struct DiffFile {
 pub async fn diff(change_request: &ChangeRequest) -> laravel::Result<Vec<DiffFile>> {
     let worktree = worktree_dir(change_request.id);
 
-    Process::new(["git", "add", "-N", "."]).path(&worktree).run().await?.ensure_successful()?;
+    Process::new(["git", "add", "-N", "."])
+        .path(&worktree)
+        .run()
+        .await?
+        .ensure_successful()?;
 
     let output = Process::new(["git", "diff", &change_request.base_branch])
         .path(&worktree)
@@ -103,13 +107,21 @@ pub async fn diff(change_request: &ChangeRequest) -> laravel::Result<Vec<DiffFil
     for line in output.lines() {
         if let Some(rest) = line.strip_prefix("diff --git a/") {
             let path = rest.rsplit(" b/").next().unwrap_or(rest).to_owned();
-            files.push(DiffFile { path, lines: Vec::new() });
+            files.push(DiffFile {
+                path,
+                lines: Vec::new(),
+            });
             continue;
         }
 
         let Some(file) = files.last_mut() else { continue };
 
-        let kind = if line.starts_with("+++") || line.starts_with("---") || line.starts_with("index ") || line.starts_with("new file") || line.starts_with("\\ No newline") {
+        let kind = if line.starts_with("+++")
+            || line.starts_with("---")
+            || line.starts_with("index ")
+            || line.starts_with("new file")
+            || line.starts_with("\\ No newline")
+        {
             continue;
         } else if line.starts_with("@@") {
             "hunk"
@@ -128,7 +140,10 @@ pub async fn diff(change_request: &ChangeRequest) -> laravel::Result<Vec<DiffFil
             _ => line,
         };
 
-        file.lines.push(DiffLine { kind: kind.to_owned(), text: text.to_owned() });
+        file.lines.push(DiffLine {
+            kind: kind.to_owned(),
+            text: text.to_owned(),
+        });
     }
 
     Ok(files)
