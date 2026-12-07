@@ -1,4 +1,4 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use laravel::process::Process;
 use serde::Serialize;
@@ -16,12 +16,13 @@ pub struct PlanModule {
 }
 
 /// The code as the reviewer walks it: rooms, the routes between them,
-/// and what this change touches.
+/// what this change touches, and the paths a request takes to reach it.
 #[derive(Serialize)]
 pub struct CodePlan {
     pub modules: Vec<PlanModule>,
     pub edges: Vec<(String, String)>,
     pub changed: Vec<String>,
+    pub paths: Vec<Vec<String>>,
 }
 
 /// Builds the floor plan from the worktree: every file is a module, and
@@ -70,11 +71,72 @@ pub async fn code_plan(change_request: &ChangeRequest) -> laravel::Result<CodePl
         }
     }
 
+    let edges: Vec<(String, String)> = edges.into_iter().collect();
+    let changed = changed_files(change_request).await?;
+    let paths = execution_paths(&changed, &edges);
+
     Ok(CodePlan {
         modules,
-        edges: edges.into_iter().collect(),
-        changed: changed_files(change_request).await?,
+        edges,
+        changed,
+        paths,
     })
+}
+
+/// The walkable paths this change takes: for each module the change
+/// touches, the shortest chain of `use`/`mod` routes from an entry module —
+/// one nothing calls — down to it. A chain of one file is not a route, so
+/// an isolated change lights up without one.
+fn execution_paths(changed: &[String], edges: &[(String, String)]) -> Vec<Vec<String>> {
+    let mut callers: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+    let mut called: BTreeSet<&str> = BTreeSet::new();
+
+    for (from, to) in edges {
+        callers.entry(to).or_default().insert(from);
+        called.insert(from);
+    }
+
+    let mut paths = Vec::new();
+
+    for module in changed {
+        // The chain grows one caller out at a time until it reaches a
+        // module with no callers; a depth bound keeps a cycle honest.
+        let mut level = vec![vec![module.as_str()]];
+        let mut path: Option<Vec<&str>> = None;
+
+        for _ in 0..8 {
+            let mut next = Vec::new();
+
+            for chain in &level {
+                for up in callers.get(chain[0]).into_iter().flatten() {
+                    if chain.contains(up) {
+                        continue;
+                    }
+
+                    let mut candidate = vec![*up];
+                    candidate.extend(chain.iter().copied());
+
+                    if callers.contains_key(up) {
+                        next.push(candidate);
+                    } else if path.as_ref().is_none_or(|found| found.len() > candidate.len()) {
+                        path = Some(candidate);
+                    }
+                }
+            }
+
+            level = next;
+
+            if level.is_empty() {
+                break;
+            }
+        }
+
+        if let Some(path) = path.filter(|path| path.len() > 1) {
+            paths.push(path.into_iter().map(str::to_owned).collect());
+        }
+    }
+
+    paths
 }
 
 /// What this change touches: everything different from the trunk, plus

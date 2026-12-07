@@ -79,5 +79,14 @@ async fn the_plan_maps_modules_and_their_routes(app: Application) -> laravel::Re
         .assert_ok()
         .assert_see(r#""changed":["src\/handlers\/users.rs"]"#);
 
+    // The route a request takes to reach the changed file is on the plan as
+    // a walkable path: the entry module wires the handlers, whose users
+    // module this change touches.
+    app.get(format!("/change-requests/{}/plan", change_request.id))
+        .acting_as(&author)
+        .await
+        .assert_ok()
+        .assert_see(r#""paths":[["src\/main.rs","src\/handlers\/mod.rs","src\/handlers\/users.rs"]]"#);
+
     Ok(())
 }

@@ -9,6 +9,7 @@ type Plan = {
     modules: PlanModule[];
     edges: [string, string][];
     changed: string[];
+    paths: string[][];
 };
 
 type Props = {
@@ -164,6 +165,38 @@ export default function Plan({ change_request, repository, plan }: Props) {
                     {plan.changed.length} in this change
                 </p>
             </div>
+
+            {plan.paths.length > 0 && (
+                <section className="mt-6 rounded-lg border border-kiln-border bg-kiln-surface p-4">
+                    <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">
+                        the routes this change takes
+                    </h2>
+                    <ul className="mt-2 space-y-1">
+                        {plan.paths.map((path, index) => (
+                            <li key={index} className="flex flex-wrap items-center gap-x-1 font-mono text-xs">
+                                {path.map((step, stepIndex) => {
+                                    const touched = plan.changed.includes(step);
+
+                                    return (
+                                        <span key={step} className="flex items-center gap-x-1">
+                                            {stepIndex > 0 && <span className="text-kiln-muted">→</span>}
+                                            <Link
+                                                href={`/change-requests/${change_request.id}/files?path=${encodeURIComponent(step)}`}
+                                                title={step}
+                                                className={`hover:bg-kiln-surface2 ${
+                                                    touched ? 'text-amber-300' : 'text-kiln-dim hover:text-kiln-text'
+                                                }`}
+                                            >
+                                                {fileName(step)}
+                                            </Link>
+                                        </span>
+                                    );
+                                })}
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
 
             {plan.modules.length === 0 ? (
                 <p className="mt-6 rounded-lg border border-kiln-border bg-kiln-surface p-6 font-mono text-xs text-kiln-muted">

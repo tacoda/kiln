@@ -115,6 +115,14 @@ async fn a_passing_firing_lets_a_change_request_land(app: Application) -> larave
             .is_err()
     );
 
+    // The landing cites what the plan showed: the files this change touches.
+    let app::models::JourneyEvent { summary, .. } =
+        app::models::JourneyEvent::first_where(app::models::JourneyEvent::kind.eq("change_request.landed"))
+            .await?
+            .unwrap();
+
+    assert!(summary.contains("the plan showed CHANGELOG.md"), "{summary}");
+
     Ok(())
 }
 

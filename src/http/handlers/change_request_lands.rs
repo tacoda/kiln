@@ -15,6 +15,10 @@ pub async fn store(user: Authenticated<User>, change_request: ChangeRequest) -> 
         return Err(crate::support::refused("this change request has already been decided").into());
     }
 
+    // The plan is read while the worktree is still attached: the landing
+    // itself removes it.
+    let plan = crate::support::code_plan(&change_request).await?;
+
     let sha = land_change_request(&change_request).await?;
 
     let mut change_request = change_request;
@@ -49,6 +53,12 @@ pub async fn store(user: Authenticated<User>, change_request: ChangeRequest) -> 
         if !cited.is_empty() {
             evidence = format!("{evidence} and {}", cited.join(", "));
         }
+    }
+
+    let files = plan.changed.join(", ");
+
+    if !files.is_empty() {
+        evidence = format!("{evidence}; the plan showed {files}");
     }
 
     crate::actions::record_journey(
