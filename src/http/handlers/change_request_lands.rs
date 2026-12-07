@@ -11,7 +11,9 @@ pub async fn store(user: Authenticated<User>, change_request: ChangeRequest) -> 
 
     user.authorize(RepositoryPolicy::write, &repository).await?;
 
-    laravel::abort_unless(change_request.state == ChangeRequestState::Open, 409)?;
+    if change_request.state != ChangeRequestState::Open {
+        return Err(crate::support::refused("this change request has already been decided").into());
+    }
 
     let sha = land_change_request(&change_request).await?;
 

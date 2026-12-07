@@ -17,10 +17,10 @@ pub async fn dispatch_agent(
     llm: Section<Llm>,
 ) -> laravel::Result<AgentRun> {
     let Some(credentials) = services::llm::resolve(user, llm) else {
-        laravel::abort!(
-            409,
-            "no LLM provider connected: add one on the settings page or set ANTHROPIC_API_KEY"
-        );
+        return Err(crate::support::refused(
+            "no LLM provider connected: add one on the settings page or set ANTHROPIC_API_KEY",
+        )
+        .into());
     };
 
     let agent_run = create!(AgentRun {

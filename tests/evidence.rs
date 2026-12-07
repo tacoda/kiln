@@ -77,11 +77,13 @@ async fn a_declared_review_blocks_landing_until_it_reports(app: Application) -> 
         .await?;
     assert_eq!(firing.status, BuildStatus::Succeeded);
 
-    // The kiln refuses the decision: the declared review never reported.
+    // The kiln refuses the decision: the declared review never reported,
+    // and the page says why.
     app.post(format!("/change-requests/{}/lands", change_request.id))
         .acting_as(&author)
         .await
-        .assert_status(409);
+        .assert_status(409)
+        .assert_see("the declared review hasn't reported on firing");
 
     let change_request = ChangeRequest::find_or_fail(change_request.id).await?;
     assert_eq!(change_request.state, app::models::ChangeRequestState::Open);

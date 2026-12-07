@@ -66,10 +66,10 @@ impl AgentSession {
         .await?;
 
         let Some(credentials) = services::llm::resolve(&owner, llm) else {
-            laravel::abort!(
-                409,
-                "no LLM provider connected: add one on the settings page or set ANTHROPIC_API_KEY"
-            );
+            return Err(crate::support::refused(
+                "no LLM provider connected: add one on the settings page or set ANTHROPIC_API_KEY",
+            )
+            .into());
         };
 
         update!(agent_run {

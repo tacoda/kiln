@@ -53,7 +53,7 @@ pub async fn store(
     let token = format!("builds.{}.deploy.{}", build.id, input.job);
 
     if workflow::resume(token, value).await? == Resumed::NotFound {
-        laravel::abort!(409, "that deploy gate is no longer waiting");
+        return Err(crate::support::refused("that deploy gate is no longer waiting").into());
     }
 
     Ok(redirect!(builds::show, &build))

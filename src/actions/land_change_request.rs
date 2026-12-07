@@ -1,5 +1,6 @@
 use crate::models::{Build, BuildStatus, ChangeRequest, ChangeRequestState};
 use crate::support;
+use crate::support::refused;
 
 /// Lands a change request by fast-forwarding the trunk onto its branch tip.
 ///
@@ -8,11 +9,11 @@ use crate::support;
 /// guarantee that the commit which ships is the commit that passed.
 pub async fn land_change_request(pr: &ChangeRequest) -> laravel::Result<String> {
     let Some(tip) = support::head_sha(pr.repository_id, &pr.head_branch).await? else {
-        laravel::abort!(
-            409,
+        return Err(refused(format!(
             "the branch {} is gone; open a fresh change request",
             pr.head_branch
-        );
+        ))
+        .into());
     };
 
     let passing = Build::query()
@@ -41,19 +42,23 @@ pub async fn land_change_request(pr: &ChangeRequest) -> laravel::Result<String> 
                     .is_some();
 
                 if !reviewed {
-                    laravel::abort!(409, "the declared review hasn't reported on firing #{} yet", firing.id);
+                    return Err(refused(format!(
+                        "the declared review hasn't reported on firing #{} yet",
+                        firing.id
+                    ))
+                    .into());
                 }
             }
         }
         Some(_) => {
-            laravel::abort!(
-                409,
+            return Err(refused(format!(
                 "the latest firing is stale: push to {} to fire again",
                 pr.head_branch
-            );
+            ))
+            .into());
         }
         None => {
-            laravel::abort!(409, "{} has no passing firing yet", pr.head_branch);
+            return Err(refused(format!("{} has no passing firing yet", pr.head_branch)).into());
         }
     }
 
@@ -62,17 +67,17 @@ pub async fn land_change_request(pr: &ChangeRequest) -> laravel::Result<String> 
         .unwrap_or_default();
 
     if trunk == tip {
-        laravel::abort!(409, "the commits are already on {}", pr.base_branch);
+        return Err(refused(format!("the commits are already on {}", pr.base_branch)).into());
     }
 
     let fast_forwardable = support::is_ancestor(pr.repository_id, &pr.base_branch, &pr.head_branch).await?;
 
     if !fast_forwardable {
-        laravel::abort!(
-            409,
+        return Err(refused(format!(
             "the trunk moved since {} was cut: open a fresh change request on the newer trunk",
             pr.head_branch
-        );
+        ))
+        .into());
     }
 
     // Compare-and-swap: if another landing moved the trunk first, git

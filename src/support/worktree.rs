@@ -1,5 +1,7 @@
 use laravel::process::Process;
 
+use super::refused;
+
 use crate::models::ChangeRequest;
 use crate::support::{repository_dir, worktree_dir};
 
@@ -110,7 +112,9 @@ pub async fn commit(change_request: &ChangeRequest, message: &str) -> laravel::R
 
     let changed = status(change_request).await?;
 
-    laravel::abort_if(changed.is_empty(), 409)?;
+    if changed.is_empty() {
+        return Err(refused("the worktree has nothing to commit yet").into());
+    }
 
     Process::new(["git", "add", "-A"])
         .path(&worktree)
