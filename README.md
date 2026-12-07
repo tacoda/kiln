@@ -1,34 +1,59 @@
 # kiln
 
-A free, self-hosted git forge with a build system. You get repositories you push
-to over git's smart HTTP protocol, issues, pull requests, and builds that run
-your commands in parallel and stream their logs to your browser. It's built on
-[Laravel for Rust](https://laravel.com/rust/docs), it's MIT licensed, and it
-costs nothing to run: on your laptop, in Docker, on a VM, or on a VPS.
+A free, self-hosted change system built on git. All development happens in the
+browser: change requests carry an attached worktree you edit through a file
+tree and an editor, and every commit fires checks automatically. Agents work
+in the same worktrees, and a TOML workflow decides what runs and what a person
+must approve. It's built on [Laravel for Rust](https://laravel.com/rust/docs),
+it's MIT licensed, and it costs nothing to run: on your laptop, in Docker, on
+a VM, or on a VPS.
 
-If GitHub goes down (or you want out), kiln keeps working, and you can sync your
-repositories to GitHub or GitLab later.
+If GitHub goes down (or you want out), kiln keeps working, and you can sync a
+branch of any repository to GitHub, GitLab, Bitbucket, or Gitea later.
 
 ## What works
 
 - **Repositories** with git smart HTTP: clone, fetch, and push to
-  `http://your-host:8000/git/{id}`
-- **Issues** with comments, and open/close state
-- **Pull requests**: file one from a branch, merge it, and kiln pushes the
-  merge commit and starts a build
-- **Builds**: each push starts a durable workflow that clones your repository
-  and runs the commands you configure, in parallel. Logs stream live into the
-  build page over WebSockets. Failed builds email the repository owner and
-  retry steps with backoff, so a flaky mirror or runner recovers on its own.
-- **Mirrors** (optional): push your repository to GitHub or GitLab, on every
-  sync schedule or after an outage, with the access token stored encrypted
+  `http://your-host:8000/git/{id}`. The endpoints are for the server's agents
+  and workflows; people develop in the browser, and cloning stays available.
+- **Change requests**: open one and kiln cuts a branch from the trunk with an
+  attached worktree. Edit files in the browser, press commit, and checks fire
+  on the new tip — there is no push step to forget. Landing fast-forwards the
+  trunk onto the exact commit that passed, then deletes the branch.
+- **Evidence before the decision**: a change request lands only when its
+  latest firing passed — and when its workflow declares an agent review, only
+  after that review reported. The request page reads as a case file: check
+  results, agent transcripts, and the discussion together.
+- **Workflows in TOML** at `.kiln/workflows/*.toml`: jobs, steps, `needs`,
+  and `environment` for deploy jobs that wait for a person's approval. The
+  parser is strict — unknown keys fail the firing loudly with the file named,
+  so a typo'd gate can't silently skip one. `laravel kiln:init <repository>
+  "cargo test" "npm run build"` writes a starter.
+- **Agents**: hand a change request to an agent, or run one as a workflow
+  step (`uses = "kiln/agent"`). Agents work in the request's worktree,
+  report into its discussion, and their sessions replay on the page. Each
+  user connects an LLM provider on the Settings page and can give agents
+  skills, plugins, and MCP tool servers.
+- **The floor plan**: every change request renders its affected code as an
+  interactive plan — modules and routes generated from the worktree, with
+  the walkable path a request takes to reach each changed file.
+- **Issues** with comments, and a discussion that follows an issue into the
+  change request filed from it.
+- **Firings (builds)**: each push or commit starts a durable workflow. Logs
+  stream live into the build page over WebSockets, and failed firings email
+  the repository owner.
+- **Mirrors** (optional): sync a configured branch to GitHub, GitLab,
+  Bitbucket, or Gitea after every push to the trunk, with the access token
+  stored encrypted and retries that catch up after an outage.
+- **Notifications**: a comment, a failed firing, a waiting deploy approval,
+  or a landing writes to the people involved — no manual subscription.
 
 ## Run it in Docker
 
 The compose file wires up Postgres, the web server, a queue worker, the
 scheduler, and the WebSocket server. Everything kiln stores lives in named
 volumes (`postgres-data` and `kiln-storage`), so restarts and upgrades keep
-your repositories, builds, and data.
+your repositories, firings, and data.
 
 ```shell
 export APP_KEY=$(docker compose run --rm migrate key:generate --show)
@@ -69,14 +94,16 @@ cargo test -- --test-threads=1
 
 ## Honest limits
 
-This is a working core, not a GitHub replacement:
+This is a working change system, not a GitHub replacement:
 
 - Pushes require a git access token (Settings page); read access stays
   open, so put a reverse proxy in front if that matters to you.
 - Mirror sync stores the forge token in the clone URL for `git push`, which
   shows up in the machine's process list. A credential helper is the next step.
-- Pull requests merge with `git merge --no-ff`; there's no diff view or merge
-  conflict resolution UI (a conflicting merge fails with a 409).
+- There is no diff view or merge conflict resolution UI. A landing refuses
+  with its reason when the trunk moved, the passing firing is stale, or the
+  declared review hasn't reported.
+- Notification email delivery is still to come; notifications are in-app.
 
 ## License
 
