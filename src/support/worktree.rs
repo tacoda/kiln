@@ -1,4 +1,5 @@
 use laravel::process::Process;
+use serde::Serialize;
 
 use super::refused;
 
@@ -10,15 +11,18 @@ use crate::support::{repository_dir, worktree_dir};
 pub fn jail(worktree: &str, path: &str) -> laravel::Result<String> {
     laravel::abort_if(path.contains("..") || path.starts_with('/'), 400)?;
 
-    let full = format!("{worktree}/{path}");
-
-    let canonical = std::fs::canonicalize(&full).unwrap_or_else(|_| std::path::PathBuf::from(&full));
-
     let root = std::fs::canonicalize(worktree).unwrap_or_else(|_| std::path::PathBuf::from(worktree));
+
+    let full = root.join(path);
+
+    // An existing path resolves through symlinks; a file the worktree
+    // doesn't have yet resolves against the worktree itself, which the
+    // prefix check then trusts.
+    let canonical = std::fs::canonicalize(&full).unwrap_or(full);
 
     laravel::abort_unless(canonical.starts_with(&root), 400)?;
 
-    Ok(full)
+    Ok(canonical.display().to_string())
 }
 
 /// The worktree's files, as `(path, size, is_text)`, skipping `.git`.
@@ -62,6 +66,72 @@ async fn is_text(path: &std::path::Path) -> bool {
         Ok(bytes) => !bytes[..bytes.len().min(8000)].contains(&0),
         Err(_) => false,
     }
+}
+
+/// One line on a diff: an added or deleted line, a hunk header, or context.
+#[derive(Serialize)]
+pub struct DiffLine {
+    pub kind: String,
+    pub text: String,
+}
+
+/// One file's part of a diff against the trunk.
+#[derive(Serialize)]
+pub struct DiffFile {
+    pub path: String,
+    pub lines: Vec<DiffLine>,
+}
+
+/// The change against the trunk, parsed from `git diff`. Untracked files
+/// join through intent-to-add, so an uncommitted new file shows too; the
+/// intent entry is what `git add -A` commits anyway.
+pub async fn diff(change_request: &ChangeRequest) -> laravel::Result<Vec<DiffFile>> {
+    let worktree = worktree_dir(change_request.id);
+
+    Process::new(["git", "add", "-N", "."]).path(&worktree).run().await?.ensure_successful()?;
+
+    let output = Process::new(["git", "diff", &change_request.base_branch])
+        .path(&worktree)
+        .run()
+        .await?
+        .ensure_successful()?
+        .output()
+        .to_string();
+
+    let mut files = Vec::<DiffFile>::new();
+
+    for line in output.lines() {
+        if let Some(rest) = line.strip_prefix("diff --git a/") {
+            let path = rest.rsplit(" b/").next().unwrap_or(rest).to_owned();
+            files.push(DiffFile { path, lines: Vec::new() });
+            continue;
+        }
+
+        let Some(file) = files.last_mut() else { continue };
+
+        let kind = if line.starts_with("+++") || line.starts_with("---") || line.starts_with("index ") || line.starts_with("new file") || line.starts_with("\\ No newline") {
+            continue;
+        } else if line.starts_with("@@") {
+            "hunk"
+        } else if line.starts_with('+') {
+            "add"
+        } else if line.starts_with('-') {
+            "del"
+        } else {
+            "context"
+        };
+
+        let text = match kind {
+            "add" => line.strip_prefix('+').unwrap_or(line),
+            "del" => line.strip_prefix('-').unwrap_or(line),
+            "context" => line.strip_prefix(' ').unwrap_or(line),
+            _ => line,
+        };
+
+        file.lines.push(DiffLine { kind: kind.to_owned(), text: text.to_owned() });
+    }
+
+    Ok(files)
 }
 
 /// Reads one text file from the worktree.

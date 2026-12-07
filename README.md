@@ -44,7 +44,8 @@ branch of any repository to GitHub, GitLab, Bitbucket, or Gitea later.
   the repository owner.
 - **Mirrors** (optional): sync a configured branch to GitHub, GitLab,
   Bitbucket, or Gitea after every push to the trunk, with the access token
-  stored encrypted and retries that catch up after an outage.
+  stored encrypted, retries that catch up after an outage, and the firing's
+  status posted on the mirrored commit.
 - **Notifications**: a comment, a failed firing, a waiting deploy approval,
   or a landing writes to the people involved — no manual subscription.
 

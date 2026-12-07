@@ -231,6 +231,12 @@ export default function Show({
                         className="font-mono text-xs text-amber-300 hover:underline"
                     >
                         open the worktree →
+                    </Link>{' '}
+                    <Link
+                        href={`/change-requests/${change_request.id}/diff`}
+                        className="font-mono text-xs text-amber-300 hover:underline"
+                    >
+                        the diff →
                     </Link>
                 </p>
                 <div className="mt-3 space-y-2">
