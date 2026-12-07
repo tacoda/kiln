@@ -342,6 +342,20 @@ export default function Show({
                 </ol>
             </section>
 
+            {change_request.state === 'open' && can_write && (
+                <Form action={`/change-requests/${change_request.id}/rebases`} method="post" className="mt-8">
+                    {({ processing }) => (
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            className="rounded-md border border-zinc-700 px-4 py-1.5 font-mono text-xs text-zinc-300 hover:border-zinc-500 disabled:opacity-50"
+                        >
+                            the trunk moved? rebase onto it
+                        </button>
+                    )}
+                </Form>
+            )}
+
             {change_request.state === 'open' && (
                 <Form action={`/change-requests/${change_request.id}/lands`} method="post" className="mt-8">
                     {({ processing }) => (

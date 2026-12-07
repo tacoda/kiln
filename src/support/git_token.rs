@@ -21,6 +21,22 @@ fn hash_of(token: &str) -> String {
     hex::encode(Sha256::digest(token.as_bytes()))
 }
 
+/// The hash a token is stored under, shared by the API's authentication.
+pub fn hash(token: &str) -> String {
+    hash_of(token)
+}
+
+/// Authenticates a token the API received, as `Bearer <token>`.
+pub async fn authenticate_bearer(header: &str) -> laravel::Result<Option<User>> {
+    let Some(token) = header.strip_prefix("Bearer ") else {
+        return Ok(None);
+    };
+
+    let hash = hash_of(token.trim());
+
+    User::first_where(User::git_token_hash.eq(hash)).await
+}
+
 /// Authenticates an HTTP basic authorization header. Git clients prompt for a
 /// username and password, so the token may arrive in either field.
 pub async fn authenticate(header: &str) -> laravel::Result<Option<User>> {

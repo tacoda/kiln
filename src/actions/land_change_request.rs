@@ -82,7 +82,7 @@ pub async fn land_change_request(pr: &ChangeRequest) -> laravel::Result<String> 
 
     if !fast_forwardable {
         return Err(refused(format!(
-            "the trunk moved since {} was cut: open a fresh change request on the newer trunk",
+            "the trunk moved since {} was cut: rebase it onto the trunk from the change request",
             pr.head_branch
         ))
         .into());

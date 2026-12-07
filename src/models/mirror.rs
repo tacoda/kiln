@@ -47,23 +47,22 @@ impl Mirror {
         self.remote.split('/').nth(1).unwrap_or_default()
     }
 
-    /// The URL `git push` authenticates against, per forge.
-    pub fn push_url(&self) -> String {
+    /// The URL `git push` runs against, with no credentials in it: the
+    /// token reaches git through a credential helper's environment, so it
+    /// never shows in the machine's process list.
+    pub fn clean_url(&self) -> String {
+        format!("https://{}.git", self.remote)
+    }
+
+    /// The username the credential helper hands git, per forge.
+    pub fn credential_user(&self) -> String {
         match self.forge {
-            Forge::Github => {
-                format!("https://x-access-token:{}@{}.git", *self.token, self.remote)
-            }
-            Forge::Gitlab => {
-                format!("https://oauth2:{}@{}.git", *self.token, self.remote)
-            }
-            Forge::Bitbucket => {
-                format!("https://x-token-auth:{}@{}.git", *self.token, self.remote)
-            }
-            // Gitea authenticates basic auth with the account's own username,
-            // which is typically the repository owner.
-            Forge::Gitea => {
-                format!("https://{}:{}@{}.git", self.owner(), *self.token, self.remote)
-            }
+            Forge::Github => "x-access-token".to_owned(),
+            Forge::Gitlab => "oauth2".to_owned(),
+            Forge::Bitbucket => "x-token-auth".to_owned(),
+            // Gitea authenticates basic auth with the account's own
+            // username, which is typically the repository owner.
+            Forge::Gitea => self.owner().to_owned(),
         }
     }
 

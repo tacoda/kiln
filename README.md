@@ -99,11 +99,12 @@ This is a working change system, not a GitHub replacement:
 
 - Pushes require a git access token (Settings page); read access stays
   open, so put a reverse proxy in front if that matters to you.
-- Mirror sync stores the forge token in the clone URL for `git push`, which
-  shows up in the machine's process list. A credential helper is the next step.
-- There is no diff view or merge conflict resolution UI. A landing refuses
-  with its reason when the trunk moved, the passing firing is stale, or the
-  declared review hasn't reported.
+- Mirror sync keeps the forge token off the command line through a
+  credential helper, but it is stored reversibly (encrypted) so the sync
+  can push. Treat the database as part of your secret surface.
+- There is no merge conflict resolution UI. A rebase that conflicts aborts
+  with the branch untouched, and a landing refuses with its reason when the
+  trunk moved, the passing firing is stale, or the review isn't satisfied.
 - Notification email delivery is still to come; notifications are in-app.
 
 ## License

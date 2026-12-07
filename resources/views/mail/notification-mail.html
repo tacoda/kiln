@@ -1,0 +1,13 @@
+<div style="font-family: sans-serif; max-width: 40rem;">
+    <h1>{{ repository }}</h1>
+
+    <p>{{ summary }}</p>
+
+    {% if change_request_id %}
+        <p><a href="/change-requests/{{ change_request_id }}">Open the change request in kiln</a></p>
+    {% elif build_id %}
+        <p><a href="/builds/{{ build_id }}">Open the firing in kiln</a></p>
+    {% else %}
+        <p><a href="/">Open kiln</a></p>
+    {% endif %}
+</div>

@@ -7,7 +7,7 @@ use app::models::{Forge, Mirror, Repository, User};
 use app::workflows::SyncMirror;
 
 #[laravel::test]
-async fn syncing_pushes_the_mirror_with_its_token(app: Application) -> laravel::Result<()> {
+async fn syncing_pushes_without_the_token_on_the_command_line(app: Application) -> laravel::Result<()> {
     let user = create!(User {
         name: "Taylor",
         email: "taylor@example.com",
@@ -32,7 +32,7 @@ async fn syncing_pushes_the_mirror_with_its_token(app: Application) -> laravel::
     })
     .await?;
 
-    let processes = process::fake().with("git push --mirror *", "");
+    let processes = process::fake().with("git push *", "");
 
     let run = app.workflow(SyncMirror { mirror_id: mirror.id }).await;
 
@@ -42,9 +42,14 @@ async fn syncing_pushes_the_mirror_with_its_token(app: Application) -> laravel::
 
     assert!(mirror.last_synced_at.is_some());
 
+    // The token rides the process's environment through a credential
+    // helper, never the command line, where `ps` would show it.
     processes.assert_ran_where(|push| {
-        push.command()
-            .contains("x-access-token:secret-token@github.com/tacoda/kiln-demo")
+        push.command().contains("https://github.com/tacoda/kiln-demo.git")
+            && !push.command().contains("secret-token")
+            && push.command().contains("KILN_MIRROR_TOKEN")
+            && push.env("KILN_MIRROR_TOKEN") == Some(std::ffi::OsStr::new("secret-token"))
+            && push.env("KILN_MIRROR_USER") == Some(std::ffi::OsStr::new("x-access-token"))
     });
 
     Ok(())
@@ -157,26 +162,30 @@ async fn push_urls_follow_the_forge_conventions(_app: Application) -> laravel::R
     .await?;
 
     // One mirror per repository, so each forge gets its own repo row.
-    for (forge, remote, expected) in [
+    for (forge, remote, expected_url, expected_user) in [
         (
             Forge::Github,
             "github.com/tacoda/kiln-demo",
-            "https://x-access-token:t@github.com/tacoda/kiln-demo.git",
+            "https://github.com/tacoda/kiln-demo.git",
+            "x-access-token",
         ),
         (
             Forge::Gitlab,
             "gitlab.com/tacoda/kiln-demo",
-            "https://oauth2:t@gitlab.com/tacoda/kiln-demo.git",
+            "https://gitlab.com/tacoda/kiln-demo.git",
+            "oauth2",
         ),
         (
             Forge::Bitbucket,
             "bitbucket.org/tacoda/kiln-demo",
-            "https://x-token-auth:t@bitbucket.org/tacoda/kiln-demo.git",
+            "https://bitbucket.org/tacoda/kiln-demo.git",
+            "x-token-auth",
         ),
         (
             Forge::Gitea,
             "gitea.example.com/tacoda/kiln-demo",
-            "https://tacoda:t@gitea.example.com/tacoda/kiln-demo.git",
+            "https://gitea.example.com/tacoda/kiln-demo.git",
+            "tacoda",
         ),
     ] {
         let repository = create!(Repository {
@@ -196,7 +205,8 @@ async fn push_urls_follow_the_forge_conventions(_app: Application) -> laravel::R
         })
         .await?;
 
-        assert_eq!(mirror.push_url(), expected);
+        assert_eq!(mirror.clean_url(), expected_url);
+        assert_eq!(mirror.credential_user(), expected_user);
     }
 
     Ok(())

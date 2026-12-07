@@ -32,14 +32,22 @@ impl SyncMirror {
     async fn push(&self) -> laravel::Result<()> {
         let mirror = Mirror::find_or_fail(self.mirror_id).await?;
 
-        // The token can appear in this machine's process list; swap in a
-        // credential helper before sharing a server with untrusted users.
+        // The token rides this process's environment, which `ps` doesn't
+        // show, through a credential helper: the command line carries only
+        // the variable names. The empty helper first clears any the
+        // machine's git config would otherwise fall back to.
         Process::new([
             "git",
+            "-c",
+            "credential.helper=",
+            "-c",
+            "credential.helper=!f() { echo \"username=$KILN_MIRROR_USER\"; echo \"password=$KILN_MIRROR_TOKEN\"; }; f",
             "push",
-            &mirror.push_url(),
+            &mirror.clean_url(),
             &format!("refs/heads/{}:refs/heads/{}", mirror.branch, mirror.branch),
         ])
+        .env("KILN_MIRROR_USER", mirror.credential_user())
+        .env("KILN_MIRROR_TOKEN", &*mirror.token)
         .timeout(30.minutes())
         .run()
         .await?

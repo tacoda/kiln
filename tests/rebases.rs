@@ -1,0 +1,165 @@
+use laravel::model::create;
+use laravel::process::Process;
+use laravel::testing::prelude::*;
+
+use app::models::{Build, ChangeRequest};
+use app::support;
+
+mod common;
+
+/// Moves the trunk by one commit, so a change request cut before it is no
+/// longer fast-forwardable.
+async fn push_commit_onto_trunk(repository: &app::models::Repository) -> laravel::Result<()> {
+    let work = format!("{}-trunk", common::work_dir(repository.id));
+
+    tokio::fs::remove_dir_all(&work).await.ok();
+    tokio::fs::create_dir_all(&work).await?;
+
+    Process::new(["git", "clone", &support::repository_dir(repository.id), "."])
+        .path(&work)
+        .run()
+        .await?
+        .ensure_successful()?;
+
+    // The trunk commit rewrites README.md, so a change that also rewrites
+    // it conflicts.
+    tokio::fs::write(format!("{work}/README.md"), "moved\n").await?;
+
+    Process::new(["git", "add", "-A"])
+        .path(&work)
+        .run()
+        .await?
+        .ensure_successful()?;
+
+    Process::new([
+        "git",
+        "-c",
+        "user.email=taylor@kiln.test",
+        "-c",
+        "user.name=Taylor",
+        "commit",
+        "-m",
+        "trunk moves",
+    ])
+    .path(&work)
+    .run()
+    .await?
+    .ensure_successful()?;
+
+    Process::new(["git", "push", "origin", "main"])
+        .path(&work)
+        .run()
+        .await?
+        .ensure_successful()?;
+
+    tokio::fs::remove_dir_all(&work).await.ok();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_moved_trunk_rebases_in_the_worktree(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let author = create!(app::models::User {
+        name: "Abigail".to_owned(),
+        email: "abigail@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    create!(app::models::Membership {
+        repository_id: repository.id,
+        user_id: author.id,
+        role: app::models::Role::Write,
+    })
+    .await?;
+
+    app.post(format!("/repositories/{}/change-requests", repository.id))
+        .acting_as(&author)
+        .form([("title", "Rebased onto the moved trunk")])
+        .await
+        .assert_redirect();
+
+    let change_request = ChangeRequest::first_where(ChangeRequest::repository_id.eq(repository.id))
+        .await?
+        .unwrap();
+
+    // The author commits a non-conflicting change in the worktree.
+    support::write_worktree_file(&change_request, "docs/notes.md", "fresh\n").await?;
+    support::commit_worktree(&change_request, "the change").await?;
+
+    push_commit_onto_trunk(&repository).await?;
+
+    // Landing refuses while the trunk has moved.
+    app.post(format!("/change-requests/{}/lands", change_request.id))
+        .acting_as(&author)
+        .await
+        .assert_status(409);
+
+    // The rebase puts the branch back on the trunk, and checks fire on the
+    // rewritten tip.
+    app.post(format!("/change-requests/{}/rebases", change_request.id))
+        .acting_as(&author)
+        .await
+        .assert_redirect();
+
+    let fast_forwardable = support::is_ancestor(repository.id, "main", &change_request.head_branch).await?;
+    assert!(fast_forwardable, "the branch should sit on the moved trunk");
+
+    let firings = Build::query()
+        .filter(Build::repository_id.eq(repository.id) & Build::branch.eq(&change_request.head_branch))
+        .count()
+        .await?;
+    assert!(firings >= 1, "the rebase fires checks");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_conflicting_rebase_refuses_and_keeps_the_branch(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let author = create!(app::models::User {
+        name: "Abigail".to_owned(),
+        email: "abigail@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    create!(app::models::Membership {
+        repository_id: repository.id,
+        user_id: author.id,
+        role: app::models::Role::Write,
+    })
+    .await?;
+
+    app.post(format!("/repositories/{}/change-requests", repository.id))
+        .acting_as(&author)
+        .form([("title", "Conflicts with the trunk")])
+        .await
+        .assert_redirect();
+
+    let change_request = ChangeRequest::first_where(ChangeRequest::repository_id.eq(repository.id))
+        .await?
+        .unwrap();
+
+    // Both sides rewrite the same file: the rebase cannot apply cleanly.
+    support::write_worktree_file(&change_request, "README.md", "changed by the change\n").await?;
+    let before = support::commit_worktree(&change_request, "rewrites the readme").await?;
+
+    push_commit_onto_trunk(&repository).await?;
+
+    app.post(format!("/change-requests/{}/rebases", change_request.id))
+        .acting_as(&author)
+        .await
+        .assert_status(409);
+
+    // The branch keeps its tip: the rebase was aborted, nothing was lost.
+    let after = support::head_sha(repository.id, &change_request.head_branch)
+        .await?
+        .unwrap();
+    assert_eq!(before, after);
+
+    Ok(())
+}

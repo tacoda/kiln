@@ -1,5 +1,7 @@
+use laravel::mail;
 use laravel::model::{create, update};
 
+use crate::mail::NotificationMail;
 use crate::models::{AgentRun, Build, ChangeRequest, JourneyEvent, Notification, Repository, User};
 
 /// Appends one entry to a repository's journey log and writes
@@ -63,6 +65,17 @@ async fn notify_participants(
             journey_event: event,
         })
         .await?;
+
+        // The same record emails the participant; the mailer's driver
+        // decides whether that means the postbox or the log.
+        mail::to(&user.email)
+            .send(NotificationMail {
+                repository: repository.name.clone(),
+                summary: event.summary.clone(),
+                change_request_id: event.change_request_id,
+                build_id: event.build_id,
+            })
+            .await?;
     }
 
     Ok(())

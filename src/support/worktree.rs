@@ -149,6 +149,33 @@ pub async fn diff(change_request: &ChangeRequest) -> laravel::Result<Vec<DiffFil
     Ok(files)
 }
 
+/// Rebases the change branch onto the trunk. A conflict aborts the rebase
+/// and refuses with the branch untouched: nothing is lost, and the files
+/// tab (or an agent) settles the conflict instead.
+pub async fn rebase(change_request: &ChangeRequest) -> laravel::Result<()> {
+    let worktree = worktree_dir(change_request.id);
+
+    let result = Process::new(["git", "rebase", &change_request.base_branch])
+        .path(&worktree)
+        .run()
+        .await?;
+
+    if !result.successful() {
+        Process::new(["git", "rebase", "--abort"])
+            .path(&worktree)
+            .run()
+            .await
+            .ok();
+
+        return Err(refused(
+            "the rebase conflicts with the trunk — settle it in the worktree's files, commit, and land",
+        )
+        .into());
+    }
+
+    Ok(())
+}
+
 /// Reads one text file from the worktree.
 pub async fn read(change_request: &ChangeRequest, path: &str) -> laravel::Result<String> {
     let full = jail(&worktree_dir(change_request.id), path)?;

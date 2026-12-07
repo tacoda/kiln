@@ -1,9 +1,44 @@
+use laravel::mail;
 use laravel::model::create;
 use laravel::testing::prelude::*;
 
 use app::models::Notification;
 
 mod common;
+
+#[laravel::test]
+async fn a_notification_also_emails_its_participant(_app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let member = create!(app::models::User {
+        name: "Abigail".to_owned(),
+        email: "abigail@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    create!(app::models::Membership {
+        repository_id: repository.id,
+        user_id: member.id,
+        role: app::models::Role::Write,
+    })
+    .await?;
+
+    let mails = mail::fake();
+
+    app::actions::record_journey(&repository, "firing.passed", "firing #1 passed", None, None, None, None).await?;
+
+    // Both participants hear about it by email; nobody mails themselves.
+    mails.assert_sent_where::<app::mail::NotificationMail>(|message| {
+        message.has_to("taylor@example.com") && message.mailable().summary == "firing #1 passed"
+    });
+    mails.assert_sent_where::<app::mail::NotificationMail>(|message| {
+        message.has_to("abigail@example.com") && message.mailable().summary == "firing #1 passed"
+    });
+    mails.assert_sent_times::<app::mail::NotificationMail>(2);
+
+    Ok(())
+}
 
 #[laravel::test]
 async fn a_system_event_notifies_every_participant(_app: Application) -> laravel::Result<()> {
