@@ -52,7 +52,13 @@ export default function Show({
     has_ci,
     clone_url,
 }: Props) {
-    const [tab, setTab] = useState<(typeof TABS)[number]>('change requests');
+    const initialTab = new URLSearchParams(window.location.search).get('tab');
+
+    const [tab, setTab] = useState<(typeof TABS)[number]>(
+        TABS.includes((initialTab ?? '') as (typeof TABS)[number])
+            ? (initialTab as (typeof TABS)[number])
+            : 'change requests',
+    );
 
     return (
         <div className="mx-auto max-w-3xl">

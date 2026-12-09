@@ -2,7 +2,7 @@ use laravel::model::create;
 use laravel::process;
 use laravel::testing::prelude::*;
 
-use app::models::{Repository, User};
+use app::models::{Build, BuildStatus, Repository, User};
 use app::support;
 
 mod common;
@@ -219,6 +219,31 @@ async fn a_failed_import_leaves_nothing_behind(app: Application) -> laravel::Res
 
     // The row and the directory went with it.
     assert!(Repository::first_where(Repository::name.eq("doomed")).await?.is_none());
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_palette_reaches_the_runs(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let build = create!(Build {
+        repository: &repository,
+        branch: "main".to_owned(),
+        sha: "abc123def456".to_owned(),
+        status: BuildStatus::Failed,
+        trigger: "manual".to_owned(),
+        inputs: None,
+    })
+    .await?;
+
+    app.get(format!("/repositories/{}", repository.id))
+        .acting_as(&repository.user().first_or_fail().await?)
+        .await
+        .assert_ok()
+        .assert_see(r#""runs":[{"id":"#)
+        .assert_see(&format!(r#""id":{}"#, build.id))
+        .assert_see(r#""trigger":"manual""#);
 
     Ok(())
 }

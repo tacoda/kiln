@@ -1,7 +1,7 @@
 use laravel::inertia::{self, Props, props};
 use laravel::prelude::*;
 
-use crate::models::{ChangeRequest, ChangeRequestState, Membership, Repository, User};
+use crate::models::{Build, ChangeRequest, ChangeRequestState, Membership, Repository, User};
 
 pub struct HandleInertiaRequests;
 
@@ -35,7 +35,7 @@ impl inertia::Middleware for HandleInertiaRequests {
 /// anywhere without a page visit first.
 async fn palette(user: Option<&User>) -> laravel::Result<serde_json::Value> {
     let Some(user) = user else {
-        return Ok(serde_json::json!({ "repositories": [], "change_requests": [] }));
+        return Ok(serde_json::json!({ "repositories": [], "change_requests": [], "runs": [] }));
     };
 
     let member_ids: Vec<u64> = Membership::query()
@@ -60,10 +60,36 @@ async fn palette(user: Option<&User>) -> laravel::Result<serde_json::Value> {
         .get()
         .await?;
 
+    // The latest runs across those repositories: the palette reaches a
+    // firing the way it reaches a change.
+    let repository_ids: Vec<u64> = repositories.iter().map(|repository| repository.id).collect();
+
+    let runs: Vec<Build> = if repository_ids.is_empty() {
+        Vec::new()
+    } else {
+        Build::query()
+            .filter(Build::repository_id.is_in(repository_ids.clone()))
+            .order_by(Build::id.desc())
+            .limit(10)
+            .with(Build::repository)
+            .get()
+            .await?
+    };
+
     Ok(serde_json::json!({
         "repositories": repositories
             .iter()
             .map(|repository| serde_json::json!({ "id": repository.id, "name": repository.name }))
+            .collect::<Vec<_>>(),
+        "runs": runs
+            .iter()
+            .map(|run| serde_json::json!({
+                "id": run.id,
+                "branch": run.branch,
+                "status": run.status,
+                "trigger": run.trigger,
+                "repository": { "id": run.repository_id, "name": run.repository.name },
+            }))
             .collect::<Vec<_>>(),
         "change_requests": change_requests
             .iter()

@@ -3,10 +3,21 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 type PaletteRepository = { id: number; name: string };
 type PaletteChangeRequest = { id: number; number: number; title: string; repository: { name: string } };
+type PaletteRun = {
+    id: number;
+    branch: string;
+    status: string;
+    trigger: string;
+    repository: { id: number; name: string };
+};
 
 type PaletteProps = {
     auth: { user: { name: string } | null };
-    palette: { repositories: PaletteRepository[]; change_requests: PaletteChangeRequest[] };
+    palette: {
+        repositories: PaletteRepository[];
+        change_requests: PaletteChangeRequest[];
+        runs: PaletteRun[];
+    };
 };
 
 type Destination = { label: string; hint: string; href: string };
@@ -49,18 +60,44 @@ export function CommandPalette() {
 
         return [
             { label: 'home', hint: 'the dashboard', href: '/' },
+            { label: 'search the logs', hint: 'sessions, firing logs, the console', href: '/search' },
+            { label: 'sessions', hint: "every agent session's transcript", href: '/sessions' },
             { label: 'notifications', hint: 'what the kiln is telling you', href: '/notifications' },
             { label: 'settings', hint: 'providers, agents, git token', href: '/settings' },
-            { label: 'create a repository', hint: 'new repository', href: '/#new-repository' },
-            ...palette.repositories.map((repository) => ({
-                label: repository.name,
-                hint: 'repository',
-                href: `/repositories/${repository.id}`,
-            })),
-            ...palette.change_requests.map((change_request) => ({
-                label: `#${change_request.number} ${change_request.title}`,
-                hint: `${change_request.repository.name} · open change`,
-                href: `/change-requests/${change_request.id}`,
+            { label: 'create a repository', hint: 'new or imported', href: '/#new-repository' },
+            ...palette.repositories.flatMap((repository) => [
+                {
+                    label: repository.name,
+                    hint: 'repository — what is live where',
+                    href: `/repositories/${repository.id}?tab=runs`,
+                },
+                {
+                    label: `${repository.name} · run a workflow`,
+                    hint: 'the declared workflows, by hand or on a schedule',
+                    href: `/repositories/${repository.id}?tab=workflows`,
+                },
+            ]),
+            ...palette.change_requests.flatMap((change_request) => [
+                {
+                    label: `#${change_request.number} ${change_request.title}`,
+                    hint: `${change_request.repository.name} · open change — rebase, land, dispatch`,
+                    href: `/change-requests/${change_request.id}`,
+                },
+                {
+                    label: `#${change_request.number} · the diff`,
+                    hint: `${change_request.repository.name} · comment on its lines`,
+                    href: `/change-requests/${change_request.id}/diff`,
+                },
+                {
+                    label: `#${change_request.number} · the worktree`,
+                    hint: `${change_request.repository.name} · edit, commit, the console`,
+                    href: `/change-requests/${change_request.id}/files`,
+                },
+            ]),
+            ...palette.runs.map((run) => ({
+                label: `run #${run.id}`,
+                hint: `${run.repository.name} · ${run.branch} · ${run.status}${run.trigger !== 'push' ? ` · ${run.trigger}` : ''} — re-run, agents`,
+                href: `/builds/${run.id}`,
             })),
         ];
     }, [auth.user, palette]);
@@ -116,7 +153,7 @@ export function CommandPalette() {
                             go(filtered[selected]);
                         }
                     }}
-                    placeholder="where to? — repositories, changes, settings"
+                    placeholder="where to? — places, repositories, changes, runs"
                     className="w-full border-b border-kiln-border bg-transparent px-4 py-3 font-mono text-sm text-kiln-text outline-none placeholder:text-kiln-muted"
                 />
                 <ul className="max-h-80 overflow-y-auto py-1">
