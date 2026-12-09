@@ -41,7 +41,8 @@ branch of any repository to GitHub, GitLab, Bitbucket, or Gitea later.
   declares, a manual one gets a Run form built from its declared inputs,
   and every run names its trigger. A finished firing can run it again —
   the same commit, trigger, and inputs, a new firing, the old one on the
-  record.
+  record. ⌘K reaches all of it: places, repositories, changes, runs, and
+  the actions each carries.
 - **The log house**: every agent session is archived at `/sessions` with
   what it spent, searchable at `/search` beside the firing logs and the
   console's output. Retention is stated: the last 100 runs per repository
@@ -79,6 +80,14 @@ branch of any repository to GitHub, GitLab, Bitbucket, or Gitea later.
   with everything else.
 - **Import**: point kiln at a public GitHub, GitLab, Bitbucket, or Gitea
   URL; the history arrives and the change cycle starts in the browser.
+- **The deploy story**: deploy jobs declare environments whose variables
+  live in kiln, encrypted, reaching the deploy's steps as `ENV_*`. A
+  passing deploy writes what is live where — the environment, the exact
+  commit, the firing, the person who approved.
+- **Duty agents**: a workflow's agent step can file its work — kiln cuts a
+  change request from the trunk, the agent works in its worktree, and
+  what it leaves behind commits and fires checks like any change. A
+  scheduled sweep that finds something leaves a change request behind.
 - **A small JSON API** for tools: the git access token doubles as a bearer
   token, and the endpoints list repositories and show a firing with its
   steps.
