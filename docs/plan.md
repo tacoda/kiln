@@ -236,3 +236,125 @@ request's author without any manual subscription.
 R10 first — the pivot makes everything after it natural. R11 and R12
 follow (they share the dashboard), then R13 as cleanup. The interface pass
 (R8) continues alongside: it now designs for the editor and the dashboard.
+
+---
+
+# The workflow phase — written December 9, 2026
+
+From the brainstorm on what kiln is: a place for your code to live, and to
+run your agents and your CI checks in a workflow-like way — a script and
+agent workflow space that also holds your code, with the whole change cycle
+in the browser. Not a GitHub replacement: GitHub houses the social graph;
+kiln houses work — and the logs of the work.
+
+## Decisions locked in
+
+1. **Everything is a workflow.** A script, an agent run, and a human
+   checkpoint are the same object: steps in a TOML workflow. They share
+   jobs, `needs`, environments, gates, logs, and the run record. "Agents as
+   coworkers" is the language people read — dispatch buttons, session
+   transcripts, handoffs — never a separate subsystem. There is no Scripts
+   surface: a script is a workflow whose steps are `run`, and every
+   workflow can be run on demand.
+2. **The run is the unit of history.** One page per run stitches, in order:
+   the step logs, the agent sessions the run spawned, the human decisions,
+   and later the artifacts it kept. A change request's case file reads the
+   same record, not a parallel one.
+3. **The log house.** Every session and every run is archived and
+   searchable on its own — agent transcripts and step logs alike — each
+   linked to the work it served. A duty agent's session may belong to no
+   change request; the archive, not the request, is the primary surface.
+4. **Human checkpoints sit where the decision belongs to a person**: where
+   the judgment is important, accountable, or decided — a deploy gate, a
+   plan approval before an agent spends hours, a landing. The step is
+   general (`uses = "kiln/person"`); the placement is the workflow
+   author's call, and the first slice carries it.
+5. **The lifecycle gaps close in the browser**: line-anchored discussion on
+   the diff, one-off commands in the worktree — captured as logs, like
+   everything else — and import from another forge.
+6. **Dogfood, keep both.** Kiln's own CI moves into kiln workflows; the
+   GitHub Actions file stays for the mirror. Both run the same commands;
+   kiln is the source of truth for what they are.
+
+## R16. The workflow language grows (TOML stays the language)
+
+The schema keeps its strictness — unknown keys fail the parse loudly with
+the file named — and grows three shapes:
+
+- **Schedule**: `on` gains `"schedule"` with a cron table —
+  `[on.schedule] cron = "0 3 * * *"` — fired by the scheduler kiln already
+  runs. A scheduled run works the trunk.
+- **Manual with inputs**: `"manual"` gains typed inputs declared in the
+  file — `[inputs.<name>]` with `type` (string, number, boolean, choice),
+  `default`, `required`, and `description`. The Run button renders the
+  form; the steps read the values.
+- **The person step**: `uses = "kiln/person"` with `with.message` (the
+  question put to the person) and `with.role` (the minimum membership role
+  that may decide; default write). The run waits. A member with the role
+  approves or rejects with a note; a reject fails the run, and the note
+  rides the timeline and the history. One decision per person per step,
+  recorded.
+
+Done when: a scheduled workflow fires itself on its cron; a manual run
+takes inputs through a form and the steps see them; a person step blocks
+the run until someone with the role decides, and the decision is on the
+record.
+
+## R17. Runs: one surface, one record
+
+- The repository page gains **Workflows** and **Runs**: every workflow the
+  repository declares, a Run button with the input form for manual ones,
+  and the run list naming its trigger — push, change request, schedule,
+  manual, webhook later.
+- The run page is the timeline: steps in order with their logs, agent
+  sessions nested where they ran, person decisions inline, deploy
+  approvals, and the landing it led to. A failed job re-runs from the page.
+- The firing keeps being the record; it gains a trigger kind and the
+  manual inputs it ran with.
+- Done when: a stranger opens a run and reads everything that happened, in
+  order, without leaving the page.
+
+## R18. The log house
+
+- **Sessions**: every agent session as its own page and a list — filtered
+  by repository, run, change request, and status; tokens spent; the work it
+  served, linked both ways.
+- **Search**: full-text over agent transcripts and step logs (Postgres
+  full-text search — the database is already there). "Which agent touched
+  src/models?" and "which firing failed with this error?" both answer from
+  one box.
+- **Retention with intent**: per repository, keep the last N runs in full
+  and compact older step logs to their result; sessions and history events
+  stay. The default is stated, not silent.
+- Done when: a session with no change request is findable, readable, and
+  searchable; a year of logs has a stated fate.
+
+## R19. The lifecycle gaps
+
+- **Line comments**: discussion anchored to diff lines on the diff page,
+  carried into the case file like the request's comments are.
+- **The worktree console**: run one command in a worktree from the
+  browser, output streaming on the page, captured as a log attached to the
+  request — the machinery agents already use, handed to people.
+- **Import**: point kiln at a GitHub, GitLab, Bitbucket, or Gitea URL; it
+  clones, hosts, and the change cycle starts in the browser.
+- Done when: a reviewer comments on a diff line, someone installs a
+  dependency from the browser, and a repository arrives from GitHub with no
+  terminal anywhere.
+
+## R20. Dogfood
+
+- `.kiln/workflows/ci.toml` carries this repository's checks: the serial
+  cargo suite, the clippy pass, the frontend typecheck and build.
+- The GitHub Actions file stays: it builds the mirror. Both run the same
+  commands; kiln's workflow is the source of truth for what they are.
+- Done when: kiln's own change requests fire their checks in a running
+  kiln, and the mirror's GitHub CI agrees.
+
+## Order (workflow phase)
+
+R16 first — the engine the rest records. R17 surfaces it, R18 houses what
+it produced, R19 closes the gaps, R20 makes kiln eat its own cooking. The
+search in R18 rides on the records R16 and R17 produce; the console in R19
+reuses the streaming the run page carries. Human checkpoints ride R16, as
+decided.
