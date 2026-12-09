@@ -319,10 +319,10 @@ record.
 - **Sessions**: every agent session as its own page and a list — filtered
   by repository, run, change request, and status; tokens spent; the work it
   served, linked both ways.
-- **Search**: full-text over agent transcripts and step logs (Postgres
-  full-text search — the database is already there). "Which agent touched
-  src/models?" and "which firing failed with this error?" both answer from
-  one box.
+- **Search**: one box over agent transcripts and step logs. Code
+  identifiers don't stem — "src/models" must match the line that holds it
+  — so the index is trigrams (Postgres pg_trgm), a substring question,
+  rather than word-token full-text.
 - **Retention with intent**: per repository, keep the last N runs in full
   and compact older step logs to their result; sessions and history events
   stay. The default is stated, not silent.
