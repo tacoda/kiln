@@ -358,3 +358,61 @@ it produced, R19 closes the gaps, R20 makes kiln eat its own cooking. The
 search in R18 rides on the records R16 and R17 produce; the console in R19
 reuses the streaming the run page carries. Human checkpoints ride R16, as
 decided.
+
+---
+
+# The deployment phase — written December 9, 2026
+
+The workflow phase shipped; what's left of the thesis is what happens after
+the checks pass, and the kiln running for real.
+
+## R21. The deploy story: environments with targets and a what's-live record
+
+A deploy job today waits for a person and runs shell commands — but the
+environment is only a name. The story:
+
+- **Environments carry targets**: a repository declares an environment's
+  variables (stored encrypted, the way mirror tokens are), and the deploy
+  job's steps receive them as `ENV_*` variables — the deploy commands talk
+  to their target without the secrets ever entering the workflow file.
+- **The what's-live record**: every deploy that passes writes a
+  deployment — the environment, the exact commit, the firing, the person
+  who approved. The repository page answers "what is live where, since
+  when" at a glance.
+- Done when: a deploy job's steps see their environment's variables, a
+  passing deploy records the deployment, and the repository page shows
+  what's live where.
+
+## R22. Duty agents: scheduled work that files change requests
+
+Agents already run as workflow steps on a schedule. What they can't do is
+leave their work behind: a nightly sweep that finds something has nowhere
+to put it.
+
+- A workflow can mark an agent step as filing its work: the agent works in
+  a worktree cut from the trunk, and when its session finishes with
+  changes there, kiln opens a change request from that worktree — branch,
+  commits, and a discussion the session's findings land in — and the run's
+  timeline links to it.
+- Done when: a scheduled workflow's agent that changes files leaves a
+  change request behind, linked from the run that produced it.
+
+## R23. The kiln, running: serve it locally and fire the dogfood
+
+The dogfood workflow is a file until a kiln hosts this repository.
+
+- The project serves locally: database, web server, queue worker,
+  scheduler, and WebSocket server, the way the README's development setup
+  describes. A person and a repository exist, reachable at
+  http://localhost:8000.
+- This repository is pushed into the local kiln through its git endpoint,
+  the dogfood `ci.toml` fires on the push, and the checks run — the kiln
+  checking itself with itself.
+- Done when: http://localhost:8000 shows a real repository whose dogfood
+  firing ran the fmt, clippy, test, and frontend jobs.
+
+## Order (deployment phase)
+
+R23 first — the kiln, running, is the test bench the other two prove
+themselves on. R21 gives the deploy story its target and its record. R22
+gives the agents their autonomy. Each slice commits green.
