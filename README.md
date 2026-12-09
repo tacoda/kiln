@@ -21,9 +21,10 @@ branch of any repository to GitHub, GitLab, Bitbucket, or Gitea later.
   on the new tip — there is no push step to forget. Landing fast-forwards the
   trunk onto the exact commit that passed, then deletes the branch.
 - **Evidence before the decision**: a change request lands only when its
-  latest firing passed — and when its workflow declares an agent review, only
-  after that review reported. The request page reads as a case file: check
-  results, agent transcripts, and the discussion together.
+  latest firing passed — and when its workflow declares a review, only after
+  an agent review reported or a person with write access approved. The
+  request page reads as a case file: check results, agent transcripts, the
+  diff, and the discussion together.
 - **Workflows in TOML** at `.kiln/workflows/*.toml`: jobs, steps, `needs`,
   and `environment` for deploy jobs that wait for a person's approval. The
   parser is strict — unknown keys fail the firing loudly with the file named,
@@ -33,7 +34,9 @@ branch of any repository to GitHub, GitLab, Bitbucket, or Gitea later.
   step (`uses = "kiln/agent"`). Agents work in the request's worktree,
   report into its discussion, and their sessions replay on the page. Each
   user connects an LLM provider on the Settings page and can give agents
-  skills, plugins, and MCP tool servers.
+  skills, plugins, and MCP tool servers. A failed firing offers its remedy:
+  an agent gets the failing steps' logs, fixes the worktree, and re-fires
+  the checks.
 - **The floor plan**: every change request renders its affected code as an
   interactive plan — modules and routes generated from the worktree, with
   the walkable path a request takes to reach each changed file.
@@ -47,7 +50,15 @@ branch of any repository to GitHub, GitLab, Bitbucket, or Gitea later.
   stored encrypted, retries that catch up after an outage, and the firing's
   status posted on the mirrored commit.
 - **Notifications**: a comment, a failed firing, a waiting deploy approval,
-  or a landing writes to the people involved — no manual subscription.
+  or a landing writes to the people involved — no manual subscription, and
+  each notification emails its recipient too.
+- **The moving trunk**: a change request stranded by a landed change
+  rebases onto the trunk from its page. A conflict doesn't strand anyone:
+  the rebase waits mid-flight while the conflicted files are settled in the
+  worktree's editor, then continues and fires checks.
+- **A small JSON API** for tools: the git access token doubles as a bearer
+  token, and the endpoints list repositories and show a firing with its
+  steps.
 
 ## Run it in Docker
 
@@ -97,15 +108,16 @@ cargo test -- --test-threads=1
 
 This is a working change system, not a GitHub replacement:
 
-- Pushes require a git access token (Settings page); read access stays
-  open, so put a reverse proxy in front if that matters to you.
+- The git endpoints (clone, fetch, push) require a git access token from
+  the Settings page; fetching needs access to the repository and pushing
+  needs write.
 - Mirror sync keeps the forge token off the command line through a
   credential helper, but it is stored reversibly (encrypted) so the sync
   can push. Treat the database as part of your secret surface.
-- There is no merge conflict resolution UI. A rebase that conflicts aborts
-  with the branch untouched, and a landing refuses with its reason when the
-  trunk moved, the passing firing is stale, or the review isn't satisfied.
-- Notification email delivery is still to come; notifications are in-app.
+- Conflict resolution is editing the file: the editor shows git's markers
+  and you keep the parts you want. There is no three-way merge view, and a
+  landing refuses with its reason when the passing firing is stale or the
+  review isn't satisfied.
 
 ## License
 
