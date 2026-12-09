@@ -61,6 +61,7 @@ pub fn routes(route: &mut Router) {
         route.post("/builds/{build}/deploy-approvals", build_deploy_approvals::store);
         route.post("/builds/{build}/agent-runs", agent_runs::store);
         route.post("/builds/{build}/agent-fix", build_agent_fixes::store);
+        route.get("/sessions", agent_runs::index);
         route.get("/agent-runs/{agent_run}", agent_runs::show);
 
         route.get("/change-requests/{change_request}/files", change_request_files::show);

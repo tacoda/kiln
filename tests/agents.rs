@@ -16,6 +16,7 @@ fn anthropic_response(blocks: serde_json::Value) -> serde_json::Value {
         "role": "assistant",
         "stop_reason": if wants_tool { "tool_use" } else { "end_turn" },
         "content": blocks["content"],
+        "usage": { "input_tokens": 10, "output_tokens": 5 },
     })
 }
 
@@ -104,6 +105,8 @@ async fn an_agent_reads_the_source_and_files_an_issue(app: Application) -> larav
         model: "claude-sonnet-4-5".to_owned(),
         prompt: "Look at the README and file an issue about it.".to_owned(),
         status: AgentStatus::Running,
+        input_tokens: 0,
+        output_tokens: 0,
     })
     .await?;
 
@@ -155,7 +158,87 @@ async fn an_agent_reads_the_source_and_files_an_issue(app: Application) -> larav
         5
     );
 
+    // Every exchange's tokens land on the run: three responses, 10 in and 5
+    // out each.
+    assert_eq!(agent_run.input_tokens, 30);
+    assert_eq!(agent_run.output_tokens, 15);
+
     let _ = http;
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_sessions_page_lists_the_sessions_the_viewer_can_read(app: Application) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let repository = create!(Repository {
+        user: &user,
+        name: "kiln-demo",
+        commands: (laravel::db::Json(Vec::new())),
+    })
+    .await?;
+
+    let owner = user;
+
+    let _session = create!(AgentRun {
+        user: &owner,
+        repository: &repository,
+        provider: "anthropic".to_owned(),
+        model: "claude-sonnet-4-5".to_owned(),
+        prompt: "review the diff".to_owned(),
+        status: AgentStatus::Succeeded,
+        input_tokens: 30,
+        output_tokens: 15,
+    })
+    .await?;
+
+    // A stranger's session in their own repository stays invisible.
+    let stranger = create!(User {
+        name: "Mallory",
+        email: "mallory@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let strangers_repository = create!(Repository {
+        user: &stranger,
+        name: "quiet-repo",
+        commands: (laravel::db::Json(Vec::new())),
+    })
+    .await?;
+
+    let _hidden = create!(AgentRun {
+        user: &stranger,
+        repository: &strangers_repository,
+        provider: "anthropic".to_owned(),
+        model: "claude-sonnet-4-5".to_owned(),
+        prompt: "nobody should read this".to_owned(),
+        status: AgentStatus::Running,
+        input_tokens: 0,
+        output_tokens: 0,
+    })
+    .await?;
+
+    app.get("/sessions")
+        .acting_as(&owner)
+        .await
+        .assert_ok()
+        .assert_see("review the diff")
+        .assert_see(r#""input_tokens":30"#)
+        .assert_dont_see("nobody should read this");
+
+    // The status filter narrows the list.
+    app.get("/sessions?status=running")
+        .acting_as(&owner)
+        .await
+        .assert_ok()
+        .assert_dont_see("review the diff");
+
     Ok(())
 }
 
@@ -214,6 +297,8 @@ async fn enabled_skills_are_injected_into_the_agent_context(app: Application) ->
         model: "claude-sonnet-4-5".to_owned(),
         prompt: "look around".to_owned(),
         status: AgentStatus::Running,
+        input_tokens: 0,
+        output_tokens: 0,
     })
     .await?;
 
@@ -292,6 +377,8 @@ async fn an_agent_plugin_shapes_the_agents_context_and_tools(app: Application) -
         model: "claude-sonnet-4-5".to_owned(),
         prompt: "ship it".to_owned(),
         status: AgentStatus::Running,
+        input_tokens: 0,
+        output_tokens: 0,
     })
     .await?;
 

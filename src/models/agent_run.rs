@@ -23,6 +23,9 @@ pub struct AgentRun {
     pub model: String,
     pub prompt: String,
     pub status: AgentStatus,
+    /// The tokens the session spent, summed over every exchange.
+    pub input_tokens: i64,
+    pub output_tokens: i64,
     pub result: Option<String>,
     pub started_at: Option<Timestamp>,
     pub finished_at: Option<Timestamp>,
@@ -53,6 +56,8 @@ impl AgentRunFactory {
             model: "claude-sonnet-4-5".to_owned(),
             prompt: fake.sentence(),
             status: AgentStatus::Running,
+            input_tokens: 0,
+            output_tokens: 0,
         })
     }
 }

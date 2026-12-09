@@ -3,7 +3,7 @@ use laravel::model::create;
 use laravel::prelude::*;
 
 use crate::events::BuildUpdated;
-use crate::models::{Build, BuildPolicy, BuildStatus, DeployApproval, JourneyEvent, RepositoryPolicy, User};
+use crate::models::{AgentRun, Build, BuildPolicy, BuildStatus, DeployApproval, JourneyEvent, RepositoryPolicy, User};
 
 pub async fn show(user: Authenticated<User>, build: Build) -> laravel::Result<Page> {
     user.authorize(BuildPolicy::view, &build).await?;
@@ -25,6 +25,14 @@ pub async fn show(user: Authenticated<User>, build: Build) -> laravel::Result<Pa
     } else {
         None
     };
+
+    // The sessions this run spawned: the run page reads as the timeline of
+    // everything that happened, agents included.
+    let sessions = AgentRun::query()
+        .filter(AgentRun::build_id.eq(build.id))
+        .order_by(AgentRun::id.asc())
+        .get()
+        .await?;
 
     let pending_deploy_jobs: Vec<String> = DeployApproval::query()
         .filter(DeployApproval::build_id.eq(build.id) & DeployApproval::decision.eq("pending"))
@@ -48,6 +56,7 @@ pub async fn show(user: Authenticated<User>, build: Build) -> laravel::Result<Pa
         props! {
             build => inertia::lazy(async move || load_build(build_id).await)
                 .live(inertia::on(&BuildUpdated { build_id })?),
+            sessions,
             pending_deploy_jobs,
             fixable_change_request_id,
             can_write,

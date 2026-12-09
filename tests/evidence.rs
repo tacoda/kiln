@@ -98,6 +98,8 @@ async fn a_declared_review_blocks_landing_until_it_reports(app: Application) -> 
         prompt: "review the diff",
         status: AgentStatus::Succeeded,
         result: Some("the diff reads well".to_owned()),
+        input_tokens: 0,
+        output_tokens: 0,
     })
     .await?;
 

@@ -8,7 +8,66 @@ use crate::events::AgentSessionAppended;
 use crate::models::RepositoryPolicy;
 
 use crate::config::llm::Llm;
-use crate::models::{AgentRun, Build, User};
+use crate::models::{AgentRun, AgentStatus, Build, Membership, User};
+
+#[laravel::query]
+pub struct SessionsQuery {
+    repository_id: Option<u64>,
+    status: Option<String>,
+}
+
+/// The log house's sessions: every agent session in the repositories the
+/// viewer can read, newest first.
+pub async fn index(user: Authenticated<User>, query: Query<SessionsQuery>) -> laravel::Result<Page> {
+    let member_ids: Vec<u64> = Membership::query()
+        .filter(Membership::user_id.eq(user.id))
+        .pluck(Membership::repository_id)
+        .await?;
+
+    let owned_ids: Vec<u64> = crate::models::Repository::query()
+        .filter(crate::models::Repository::user_id.eq(user.id))
+        .pluck(crate::models::Repository::id)
+        .await?;
+
+    let mut repository_ids = owned_ids;
+
+    repository_ids.extend(member_ids);
+
+    let mut sessions = AgentRun::query()
+        .filter(AgentRun::repository_id.is_in(repository_ids))
+        .order_by(AgentRun::id.desc())
+        .limit(50)
+        .with(AgentRun::repository)
+        .with(AgentRun::user)
+        .with(AgentRun::build)
+        .with(AgentRun::change_request);
+
+    if let Some(repository_id) = query.repository_id {
+        sessions = sessions.filter(AgentRun::repository_id.eq(repository_id));
+    }
+
+    if let Some(status) = &query.status {
+        let status = match status.as_str() {
+            "running" => AgentStatus::Running,
+            "succeeded" => AgentStatus::Succeeded,
+            "failed" => AgentStatus::Failed,
+            other => laravel::abort!(400, "unknown session status {other:?}"),
+        };
+
+        sessions = sessions.filter(AgentRun::status.eq(status));
+    }
+
+    let sessions = sessions.get().await?;
+
+    Ok(inertia::render(
+        "AgentRuns/Index",
+        props! {
+            sessions,
+            repository_id => query.repository_id,
+            status => query.status.clone(),
+        },
+    ))
+}
 
 /// Dispatches an agent onto a build's working directory.
 pub async fn store(

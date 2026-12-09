@@ -33,6 +33,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                         notifications
                     </Link>
                     <Link
+                        href="/sessions"
+                        className="block rounded-md px-3 py-2 text-zinc-300 hover:bg-zinc-800 hover:text-amber-300"
+                    >
+                        sessions
+                    </Link>
+                    <Link
                         href="/settings"
                         className="block rounded-md px-3 py-2 text-zinc-300 hover:bg-zinc-800 hover:text-amber-300"
                     >

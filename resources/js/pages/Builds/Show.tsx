@@ -1,9 +1,10 @@
 import { useEcho } from '@laravel/echo-react';
-import { Form } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
 import { Cone, ConeState } from '../../components/cone';
 import { HeatDial } from '../../components/heat_dial';
+import { StatusBadge } from '../../components/status_badge';
 
 type Step = {
     id: number;
@@ -47,8 +48,17 @@ type JourneyEvent = {
     actor?: { name: string } | null;
 };
 
+type Session = {
+    id: number;
+    prompt: string;
+    status: string;
+    input_tokens: number;
+    output_tokens: number;
+};
+
 type Props = {
     build: Build;
+    sessions: Session[];
     pending_deploy_jobs: string[];
     fixable_change_request_id: number | null;
     can_write: boolean;
@@ -61,7 +71,14 @@ function duration(step: Step): string {
     return `${seconds}s`;
 }
 
-export default function Show({ build, pending_deploy_jobs, fixable_change_request_id, can_write, journey }: Props) {
+export default function Show({
+    build,
+    sessions,
+    pending_deploy_jobs,
+    fixable_change_request_id,
+    can_write,
+    journey,
+}: Props) {
     const [tail, setTail] = useState<Record<string, string>>({});
 
     // The build prop refreshes through the live prop on every step change, and
@@ -135,6 +152,29 @@ export default function Show({ build, pending_deploy_jobs, fixable_change_reques
                         </pre>
                     </section>
                 ))}
+
+                {sessions.length > 0 && (
+                    <section className="mt-8 rounded-lg border border-zinc-800 p-5">
+                        <h2 className="mb-3 text-sm font-medium text-zinc-300">the sessions this run spawned</h2>
+                        <ul className="space-y-2">
+                            {sessions.map((session) => (
+                                <li key={session.id} className="flex items-center gap-3 text-sm">
+                                    <Link
+                                        href={`/agent-runs/${session.id}`}
+                                        className="font-mono text-amber-300 hover:underline"
+                                    >
+                                        session #{session.id}
+                                    </Link>
+                                    <span className="truncate font-mono text-xs text-zinc-500">{session.prompt}</span>
+                                    <span className="font-mono text-xs text-zinc-600">
+                                        {session.input_tokens + session.output_tokens} tokens
+                                    </span>
+                                    <StatusBadge status={session.status} />
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
 
                 {can_write && (build.status === 'failed' || build.status === 'succeeded') && (
                     <section className="rounded-lg border border-zinc-800 p-5">

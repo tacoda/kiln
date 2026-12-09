@@ -416,6 +416,8 @@ impl BuildPipeline {
             model: credentials.model,
             prompt: prompt.to_owned(),
             status: AgentStatus::Running,
+            input_tokens: 0,
+            output_tokens: 0,
         })
         .await?;
 

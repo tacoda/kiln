@@ -124,8 +124,19 @@ impl AgentSession {
 
         let mut seq: i64 = 0;
 
+        let mut tokens = services::llm::Usage::default();
+
         for _ in 0..MAX_EXCHANGES {
-            let (blocks, stop) = llm::messages(&credentials, &system, &messages, &tools).await?;
+            let (blocks, stop, usage) = llm::messages(&credentials, &system, &messages, &tools).await?;
+
+            tokens.input += usage.input;
+            tokens.output += usage.output;
+
+            update!(agent_run {
+                input_tokens: tokens.input,
+                output_tokens: tokens.output,
+            })
+            .await?;
 
             messages.push(json!({ "role": "assistant", "content": blocks }));
 

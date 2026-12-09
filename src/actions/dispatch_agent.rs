@@ -32,6 +32,8 @@ pub async fn dispatch_agent(
         model: credentials.model,
         prompt: prompt.to_owned(),
         status: AgentStatus::Running,
+        input_tokens: 0,
+        output_tokens: 0,
     })
     .await?;
 

@@ -501,6 +501,8 @@ async fn an_agent_handed_a_change_request_works_in_its_worktree(app: Application
         model: "claude-sonnet-4-5".to_owned(),
         prompt: "Read the README in your working directory.".to_owned(),
         status: app::models::AgentStatus::Running,
+        input_tokens: 0,
+        output_tokens: 0,
     })
     .await?;
 
@@ -603,6 +605,8 @@ async fn an_agent_uses_only_its_configured_tools_and_reports_into_the_change_req
         model: "claude-sonnet-4-5".to_owned(),
         prompt: "Search the docs for kiln.".to_owned(),
         status: app::models::AgentStatus::Running,
+        input_tokens: 0,
+        output_tokens: 0,
     })
     .await?;
 

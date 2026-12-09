@@ -27,14 +27,21 @@ pub fn resolve(user: &User, llm: Section<Llm>) -> Option<Credentials> {
     })
 }
 
+/// The tokens one Anthropic response spent.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Usage {
+    pub input: i64,
+    pub output: i64,
+}
+
 /// Sends one Anthropic messages request and returns the response's content
-/// blocks plus its stop reason.
+/// blocks plus its stop reason and the tokens it spent.
 pub async fn messages(
     credentials: &Credentials,
     system: &str,
     messages: &[Value],
     tools: &Value,
-) -> laravel::Result<(Vec<Value>, String)> {
+) -> laravel::Result<(Vec<Value>, String, Usage)> {
     let response = client::post("https://api.anthropic.com/v1/messages")
         .header("x-api-key", &credentials.api_key)
         .header("anthropic-version", "2023-06-01")
@@ -54,7 +61,12 @@ pub async fn messages(
 
     let stop = body["stop_reason"].as_str().unwrap_or("error").to_owned();
 
-    Ok((blocks, stop))
+    let usage = Usage {
+        input: body["usage"]["input_tokens"].as_i64().unwrap_or(0),
+        output: body["usage"]["output_tokens"].as_i64().unwrap_or(0),
+    };
+
+    Ok((blocks, stop, usage))
 }
 
 /// Pulls the JSON out of a `tool_use` block's input.
