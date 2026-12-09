@@ -12,7 +12,10 @@ use crate::workflows::SyncMirror;
 fn schedule(schedule: &mut Schedule) {
     schedule.command("workflow:recover").every_five_minutes();
     schedule.command("workflow:prune").daily();
-    schedule.call(prune_old_builds).daily().name("prune-old-builds");
+    schedule
+        .call(crate::jobs::prune_old_builds)
+        .daily()
+        .name("prune-old-builds");
     schedule
         .call(sync_due_mirrors)
         .every_fifteen_minutes()
@@ -21,27 +24,6 @@ fn schedule(schedule: &mut Schedule) {
         .call(crate::jobs::fire_due_workflows)
         .every_minute()
         .name("fire-due-workflows");
-}
-
-/// Removes builds older than 30 days and their working directories.
-pub async fn prune_old_builds() -> laravel::Result<()> {
-    let cutoff = laravel::now().minus(30.days());
-
-    let ids: Vec<u64> = crate::models::Build::query()
-        .filter(crate::models::Build::created_at.lt(&cutoff))
-        .pluck(crate::models::Build::id)
-        .await?;
-
-    for id in ids {
-        tokio::fs::remove_dir_all(crate::support::build_dir(id)).await.ok();
-    }
-
-    crate::models::Build::query()
-        .filter(crate::models::Build::created_at.lt(&cutoff))
-        .delete()
-        .await?;
-
-    Ok(())
 }
 
 /// Re-syncs every enabled mirror whose last sync is more than 15 minutes old,
