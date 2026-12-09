@@ -179,6 +179,20 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
 
     let clone_url = format!("{}/git/{}", laravel::config::config().app.url, repository.id);
 
+    // The deploy story: the repository's targets, and what is live where.
+    let environments = crate::models::Environment::query()
+        .filter(crate::models::Environment::repository_id.eq(repository.id))
+        .get()
+        .await?;
+
+    let deployments = crate::models::Deployment::query()
+        .filter(crate::models::Deployment::repository_id.eq(repository.id))
+        .order_by(crate::models::Deployment::id.desc())
+        .limit(10)
+        .with(crate::models::Deployment::approver)
+        .get()
+        .await?;
+
     Ok(inertia::render(
         "Repositories/Show",
         props! {
@@ -187,6 +201,8 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
             builds,
             issues,
             change_requests,
+            environments,
+            deployments,
             can_write,
             has_ci,
             clone_url,

@@ -1165,3 +1165,103 @@ async fn the_dogfood_workflow_survives_the_strict_parser(app: Application) -> la
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_deploy_against_its_environment_records_what_is_live(app: Application) -> laravel::Result<()> {
+    use laravel::process;
+
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let owner = repository.user().first_or_fail().await?;
+
+    // The target: a production environment whose variables the deploy's
+    // steps receive, stored encrypted.
+    app.post(format!("/repositories/{}/environments", repository.id))
+        .acting_as(&owner)
+        .form([
+            ("name", "production"),
+            ("variables", "DEPLOY_HOST=target.example\nDEPLOY_TOKEN=secret"),
+        ])
+        .await
+        .assert_redirect();
+
+    common::seed_branch_with_files(
+        &repository,
+        "main",
+        &[(
+            ".kiln/workflows/deploy.toml",
+            r#"name = "deploy"
+on = "push"
+
+[jobs.build]
+steps = [{ run = "echo building" }]
+
+[jobs.deploy]
+environment = "production"
+steps = [{ run = "echo deploying to $ENV_DEPLOY_HOST with $ENV_DEPLOY_TOKEN" }]
+"#,
+        )],
+    )
+    .await?;
+
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+    })
+    .await;
+
+    let build = Build::query()
+        .filter(Build::repository_id.eq(repository.id))
+        .first_or_fail()
+        .await?;
+
+    // The run waits at the production gate.
+    let build = Build::find_or_fail(build.id).await?;
+    assert_eq!(build.status, BuildStatus::Running);
+
+    // The owner approves; the deploy runs with its environment's variables,
+    // and what went live goes on the record.
+    app.post(format!("/builds/{}/deploy-approvals", build.id))
+        .acting_as(&owner)
+        .form([("job", "deploy"), ("decision", "approved")])
+        .await
+        .assert_redirect();
+
+    let build = Build::find_or_fail(build.id).await?;
+    assert_eq!(build.status, BuildStatus::Succeeded);
+
+    let deployment = app::models::Deployment::query()
+        .filter(app::models::Deployment::repository_id.eq(repository.id))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(deployment.environment, "production");
+    assert_eq!(deployment.sha, build.sha);
+    assert_eq!(deployment.user_id, Some(owner.id));
+
+    let step = BuildStep::query()
+        .filter(
+            BuildStep::build_id.eq(build.id)
+                & BuildStep::name.eq("deploy / echo deploying to $ENV_DEPLOY_HOST with $ENV_DEPLOY_TOKEN"),
+        )
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(step.status, StepStatus::Succeeded);
+    assert_eq!(
+        step.output.as_deref(),
+        Some("deploying to target.example with secret\n")
+    );
+
+    // The repository page answers what is live where: the deployment with
+    // its environment and the approver, and never the variables' values.
+    app.get(format!("/repositories/{}", repository.id))
+        .acting_as(&owner)
+        .await
+        .assert_ok()
+        .assert_see(r#""deployments":[{"id":"#)
+        .assert_see(r#""environment":"production""#)
+        .assert_see(&format!(r#""user_id":{}"#, owner.id))
+        .assert_dont_see("secret");
+
+    Ok(())
+}

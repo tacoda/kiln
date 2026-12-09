@@ -15,6 +15,7 @@ pub mod change_request_plans;
 pub mod change_request_rebases;
 pub mod change_requests;
 pub mod dashboard;
+pub mod environments;
 pub mod git;
 pub mod issue_change_requests;
 pub mod issue_comments;

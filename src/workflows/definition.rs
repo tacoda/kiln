@@ -329,6 +329,9 @@ pub struct JobPlan {
     /// Deploy jobs (a job with an `environment:`) run only on the trunk,
     /// after every CI job passed.
     pub deploy: bool,
+    /// The environment's name: the target whose variables the deploy's
+    /// steps receive.
+    pub environment: Option<String>,
     pub steps: Vec<StepPlan>,
 }
 
@@ -390,6 +393,7 @@ impl WorkflowFile {
                 name,
                 needs,
                 deploy,
+                environment: job.environment.clone(),
                 steps,
             });
         }

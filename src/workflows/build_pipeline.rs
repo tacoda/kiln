@@ -81,6 +81,11 @@ impl BuildPipeline {
                 }
 
                 run.step(format!("job {}", job.name), self.run_job(job, &llm)).await?;
+
+                // The deploy passed: what is live where goes on the record,
+                // the repository page's answer to "what is deployed".
+                run.step(format!("record {}", job.name), self.record_deployment(job))
+                    .await?;
             }
         } else {
             // `task::map` returns the first step's error and cancels the other
@@ -268,7 +273,9 @@ impl BuildPipeline {
         for segment in segments(job) {
             match segment {
                 Segment::Steps { name, steps } => {
-                    run.step(name, self.run_steps(&steps, llm)).await?;
+                    let envs = self.job_envs(job).await?;
+
+                    run.step(name, self.run_steps(&steps, llm, &envs)).await?;
                 }
                 Segment::Gate { step, message, role } => {
                     run.step(step.name.clone(), self.open_person_gate(&step.name, &message, &role))
@@ -334,6 +341,34 @@ impl BuildPipeline {
         Ok(())
     }
 
+    /// Writes the deployment: the environment, the exact commit, the
+    /// firing, and the person whose approval put it there.
+    async fn record_deployment(&self, job: &JobPlan) -> laravel::Result<()> {
+        let build = Build::find_or_fail(self.build_id).await?;
+
+        let repository = build.repository().first_or_fail().await?;
+
+        let approver = crate::models::DeployApproval::query()
+            .filter(
+                crate::models::DeployApproval::build_id.eq(build.id)
+                    & crate::models::DeployApproval::job.eq(&job.name)
+                    & crate::models::DeployApproval::decision.eq("approved"),
+            )
+            .first()
+            .await?;
+
+        laravel::model::create!(crate::models::Deployment {
+            repository: &repository,
+            build: &build,
+            user_id: approver.and_then(|gate| gate.user_id),
+            environment: job.environment.clone().unwrap_or_else(|| job.name.clone()),
+            sha: build.sha.clone(),
+        })
+        .await?;
+
+        Ok(())
+    }
+
     /// Opens the approval gate for a deploy job: a pending row the approving
     /// person's decision is recorded on.
     async fn gate_approval(&self, job: &JobPlan) -> laravel::Result<()> {
@@ -350,24 +385,60 @@ impl BuildPipeline {
     }
 
     async fn run_job(&self, job: &JobPlan, llm: &Section<Llm>) -> laravel::Result<()> {
-        self.run_steps(&job.steps, llm).await
+        let envs = self.job_envs(job).await?;
+
+        self.run_steps(&job.steps, llm, &envs).await
+    }
+
+    /// The process environment a job's `run` steps carry: the manual run's
+    /// inputs as `INPUT_*`, and — for a deploy job — its named
+    /// environment's variables as `ENV_*`, decrypted for the deploy.
+    async fn job_envs(&self, job: &JobPlan) -> laravel::Result<Vec<(String, String)>> {
+        let mut envs = self.input_env();
+
+        if let Some(environment) = &job.environment {
+            let build = Build::find_or_fail(self.build_id).await?;
+
+            if let Some(target) = crate::models::Environment::query()
+                .filter(
+                    crate::models::Environment::repository_id.eq(build.repository_id)
+                        & crate::models::Environment::name.eq(environment),
+                )
+                .first()
+                .await?
+            {
+                for (name, value) in target.plain() {
+                    let key = format!("ENV_{}", name.to_ascii_uppercase().replace(['-', '.'], "_"));
+
+                    envs.push((key, value));
+                }
+            }
+        }
+
+        Ok(envs)
     }
 
     async fn run_steps(
         &self,
         steps: &[crate::workflows::definition::StepPlan],
         llm: &Section<Llm>,
+        envs: &[(String, String)],
     ) -> laravel::Result<()> {
         for step in steps {
-            self.run_step(step, llm).await?;
+            self.run_step(step, llm, envs).await?;
         }
 
         Ok(())
     }
 
-    async fn run_step(&self, step: &crate::workflows::definition::StepPlan, llm: &Section<Llm>) -> laravel::Result<()> {
+    async fn run_step(
+        &self,
+        step: &crate::workflows::definition::StepPlan,
+        llm: &Section<Llm>,
+        envs: &[(String, String)],
+    ) -> laravel::Result<()> {
         match &step.kind {
-            StepKind::Run(command) => self.run_named_command(&step.name, command.clone()).await,
+            StepKind::Run(command) => self.run_named_command(&step.name, command.clone(), envs).await,
             StepKind::Agent { prompt, required } => self.run_agent_step(&step.name, prompt, *required, llm).await,
             // Person steps never reach here: they gate the job's segments
             // in `run_gated_job`, where the run can suspend between steps.
@@ -451,7 +522,7 @@ impl BuildPipeline {
         Ok(())
     }
 
-    async fn run_named_command(&self, name: &str, command: String) -> laravel::Result<()> {
+    async fn run_named_command(&self, name: &str, command: String, envs: &[(String, String)]) -> laravel::Result<()> {
         let mut step = step_row(self.build_id, name).await?;
 
         update!(step {
@@ -465,7 +536,7 @@ impl BuildPipeline {
         let mut process = Process::new(["sh", "-c", &command])
             .path(build_dir(self.build_id))
             .idle_timeout(15.minutes())
-            .envs(self.input_env())
+            .envs(envs.iter().cloned())
             .start()?;
 
         self.stream(name, &mut process).await?;

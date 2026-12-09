@@ -29,9 +29,22 @@ type Workflow = {
     error: string | null;
 };
 
+type Environment = { id: number; name: string };
+
+type Deployment = {
+    id: number;
+    environment: string;
+    sha: string;
+    build_id: number;
+    approver?: { name: string } | null;
+    created_at: string;
+};
+
 type Props = {
     repository: { id: number; name: string; description: string | null };
     workflows: Workflow[];
+    environments: Environment[];
+    deployments: Deployment[];
     builds: Build[];
     issues: Issue[];
     change_requests: ChangeRequest[];
@@ -40,11 +53,13 @@ type Props = {
     clone_url: string;
 };
 
-const TABS = ['runs', 'workflows', 'issues', 'change requests', 'mirror'] as const;
+const TABS = ['runs', 'workflows', 'deploy', 'issues', 'change requests', 'mirror'] as const;
 
 export default function Show({
     repository,
     workflows,
+    environments,
+    deployments,
     builds,
     issues,
     change_requests,
@@ -251,6 +266,127 @@ export default function Show({
                                     </li>
                                 ))}
                             </ul>
+                        )}
+                    </>
+                )}
+
+                {tab === 'deploy' && (
+                    <>
+                        <section className="mb-6">
+                            <h3 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">
+                                what is live where
+                            </h3>
+                            {deployments.length === 0 ? (
+                                <p className="mt-2 font-mono text-xs text-kiln-muted">
+                                    nothing deployed yet — a passing deploy job writes the record here.
+                                </p>
+                            ) : (
+                                <ul className="mt-2 space-y-1">
+                                    {deployments.map((deployment) => (
+                                        <li key={deployment.id} className="flex items-center gap-3 text-sm">
+                                            <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-amber-300">
+                                                {deployment.environment}
+                                            </span>
+                                            <Link
+                                                href={`/builds/${deployment.build_id}`}
+                                                className="font-mono text-xs text-amber-300 hover:underline"
+                                            >
+                                                run #{deployment.build_id}
+                                            </Link>
+                                            <span className="font-mono text-xs text-zinc-600">
+                                                {deployment.sha.slice(0, 7)}
+                                            </span>
+                                            {deployment.approver?.name && (
+                                                <span className="font-mono text-xs text-zinc-500">
+                                                    by {deployment.approver.name}
+                                                </span>
+                                            )}
+                                            <span className="font-mono text-xs text-zinc-600">
+                                                {new Date(deployment.created_at).toLocaleString()}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </section>
+
+                        {can_write && (
+                            <section>
+                                <h3 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">
+                                    deploy targets
+                                </h3>
+                                {environments.map((environment) => (
+                                    <div key={environment.id} className="mt-3 rounded-lg border border-zinc-800 p-3">
+                                        <div className="flex items-center justify-between">
+                                            <span className="font-mono text-sm text-zinc-200">{environment.name}</span>
+                                            <Form
+                                                action={`/repositories/${repository.id}/environments`}
+                                                method="delete"
+                                                className="flex items-center gap-2"
+                                            >
+                                                {({ processing }) => (
+                                                    <>
+                                                        <input type="hidden" name="name" value={environment.name} />
+                                                        <button
+                                                            type="submit"
+                                                            disabled={processing}
+                                                            className="font-mono text-xs text-zinc-500 hover:text-red-400 disabled:opacity-40"
+                                                        >
+                                                            retire
+                                                        </button>
+                                                    </>
+                                                )}
+                                            </Form>
+                                        </div>
+                                        <Form
+                                            action={`/repositories/${repository.id}/environments`}
+                                            method="post"
+                                            className="mt-2 space-y-2"
+                                        >
+                                            {({ processing }) => (
+                                                <>
+                                                    <input type="hidden" name="name" value={environment.name} />
+                                                    <textarea
+                                                        name="variables"
+                                                        rows={3}
+                                                        placeholder={'KEY=value — one per line, stored encrypted'}
+                                                        className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-xs"
+                                                    />
+                                                    <button
+                                                        type="submit"
+                                                        disabled={processing}
+                                                        className="rounded-md bg-amber-500 px-3 py-1.5 font-mono text-xs font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-50"
+                                                    >
+                                                        save target
+                                                    </button>
+                                                </>
+                                            )}
+                                        </Form>
+                                    </div>
+                                ))}
+                                <Form
+                                    action={`/repositories/${repository.id}/environments`}
+                                    method="post"
+                                    className="mt-4 flex gap-2"
+                                >
+                                    {({ processing }) => (
+                                        <>
+                                            <input
+                                                name="name"
+                                                placeholder="environment — e.g. production"
+                                                className="rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-sm"
+                                            />
+                                            <button
+                                                type="submit"
+                                                disabled={processing}
+                                                className="rounded-md border border-zinc-700 px-3 py-2 font-mono text-xs text-zinc-300 hover:border-zinc-500 disabled:opacity-50"
+                                            >
+                                                add target
+                                            </button>
+                                        </>
+                                    )}
+                                </Form>
+                            </section>
                         )}
                     </>
                 )}
