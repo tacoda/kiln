@@ -19,6 +19,8 @@ type Build = {
     branch: string;
     sha: string;
     status: string;
+    trigger: string;
+    inputs: Record<string, unknown> | null;
     repository: { name: string };
     steps: Step[];
 };
@@ -81,11 +83,24 @@ export default function Show({ build, pending_deploy_jobs, fixable_change_reques
             <div className="flex items-start justify-between gap-4">
                 <div>
                     <h1 className="font-mono text-xl text-amber-400">
-                        {build.repository.name} · firing #{build.id}
+                        {build.repository.name} · run #{build.id}
                     </h1>
                     <p className="mt-1 font-mono text-xs text-zinc-500">
                         {build.branch} @ {build.sha.slice(0, 7)}
+                        {build.trigger !== 'push' && <span className="ml-2 text-zinc-400">{build.trigger}</span>}
                     </p>
+                    {build.inputs && Object.keys(build.inputs).length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                            {Object.entries(build.inputs).map(([name, value]) => (
+                                <span
+                                    key={name}
+                                    className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-zinc-400"
+                                >
+                                    {name}: {String(value)}
+                                </span>
+                            ))}
+                        </div>
+                    )}
                 </div>
                 <div className="flex items-start gap-3">
                     <HeatDial
@@ -120,6 +135,28 @@ export default function Show({ build, pending_deploy_jobs, fixable_change_reques
                         </pre>
                     </section>
                 ))}
+
+                {can_write && (build.status === 'failed' || build.status === 'succeeded') && (
+                    <section className="rounded-lg border border-zinc-800 p-5">
+                        <h2 className="mb-3 text-sm font-medium text-zinc-300">run it again</h2>
+                        <p className="mb-3 text-xs text-zinc-400">
+                            The same commit, the same trigger
+                            {build.inputs && Object.keys(build.inputs).length > 0 && ', the same inputs'} — a new
+                            firing, the old one stays on the record.
+                        </p>
+                        <Form action={`/builds/${build.id}/re-runs`} method="post">
+                            {({ processing }) => (
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="rounded-md border border-zinc-700 px-4 py-1.5 font-mono text-xs text-zinc-300 hover:border-zinc-500 disabled:opacity-50"
+                                >
+                                    re-run
+                                </button>
+                            )}
+                        </Form>
+                    </section>
+                )}
 
                 {fixable_change_request_id && (
                     <section className="rounded-lg border border-amber-800 bg-amber-950/40 p-5">

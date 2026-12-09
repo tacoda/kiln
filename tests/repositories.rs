@@ -104,3 +104,47 @@ async fn repository_names_must_be_simple_slugs(app: Application) -> laravel::Res
 
     Ok(())
 }
+
+#[laravel::test]
+async fn the_repository_page_names_its_workflows(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    common::seed_branch_with_files(
+        &repository,
+        "main",
+        &[
+            (
+                ".kiln/workflows/nightly.toml",
+                r#"name = "nightly"
+on = { schedule = { cron = "0 3 * * *" }, manual = {} }
+
+[inputs.environment]
+type = "string"
+required = true
+
+[jobs.sweep]
+steps = [{ run = "echo sweeping" }]
+"#,
+            ),
+            (
+                ".kiln/workflows/broken.toml",
+                "on = \"push\"\n\n[jobs.build]\nsteps = \"nope\"",
+            ),
+        ],
+    )
+    .await?;
+
+    let owner = repository.user().first_or_fail().await?;
+
+    app.get(format!("/repositories/{}", repository.id))
+        .acting_as(&owner)
+        .await
+        .assert_ok()
+        .assert_see("nightly.toml")
+        .assert_see(r#""manual":true"#)
+        .assert_see(r#""triggers":["manual","schedule"]"#)
+        // The broken file shows its error instead of pretending to exist.
+        .assert_see("TOML parse error");
+
+    Ok(())
+}

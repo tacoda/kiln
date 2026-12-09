@@ -1,4 +1,5 @@
 use laravel::inertia::{self, Page, props};
+use laravel::model::create;
 use laravel::prelude::*;
 
 use crate::events::BuildUpdated;
@@ -61,4 +62,28 @@ async fn load_build(build_id: u64) -> laravel::Result<Build> {
         .with(Build::repository)
         .find_or_fail(build_id)
         .await
+}
+
+/// Re-runs a firing: a new firing for the same branch, commit, trigger, and
+/// inputs — the same question asked again of the same commit.
+pub async fn re_run(user: Authenticated<User>, build: Build) -> laravel::Result<Redirect> {
+    let repository = build.repository().first_or_fail().await?;
+
+    user.authorize(RepositoryPolicy::write, &repository).await?;
+
+    let rerun = create!(Build {
+        repository: &repository,
+        branch: build.branch.clone(),
+        sha: build.sha.clone(),
+        status: BuildStatus::Queued,
+        trigger: build.trigger.clone(),
+        inputs: build.inputs.clone(),
+    })
+    .await?;
+
+    let inputs = build.inputs.clone().map(|laravel::db::Json(inputs)| inputs);
+
+    crate::jobs::start_pipeline(&rerun, &build.trigger, inputs).await?;
+
+    Ok(redirect!(crate::http::handlers::builds::show, &rerun.id))
 }

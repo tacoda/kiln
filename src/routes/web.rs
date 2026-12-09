@@ -57,6 +57,7 @@ pub fn routes(route: &mut Router) {
         route.post("/repositories/{repository}/workflow-runs", workflow_runs::store);
 
         route.get("/builds/{build}", builds::show);
+        route.post("/builds/{build}/re-runs", builds::re_run);
         route.post("/builds/{build}/deploy-approvals", build_deploy_approvals::store);
         route.post("/builds/{build}/agent-runs", agent_runs::store);
         route.post("/builds/{build}/agent-fix", build_agent_fixes::store);

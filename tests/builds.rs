@@ -134,3 +134,52 @@ async fn a_failed_pipeline_mails_the_owner(app: Application) -> laravel::Result<
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_run_reruns_itself_as_a_new_firing(app: Application) -> laravel::Result<()> {
+    use laravel::db::Json;
+    use serde_json::json;
+
+    let (repository, sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let build = create!(Build {
+        repository: &repository,
+        branch: "main".to_owned(),
+        sha: sha.clone(),
+        status: BuildStatus::Failed,
+        trigger: "manual".to_owned(),
+        inputs: Some(Json(json!({ "environment": "staging" }))),
+    })
+    .await?;
+
+    app.post(format!("/builds/{}/re-runs", build.id))
+        .acting_as(&repository.user().first_or_fail().await?)
+        .await
+        .assert_redirect();
+
+    let rerun = Build::query()
+        .filter(Build::repository_id.eq(repository.id) & Build::id.ne(build.id))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(rerun.branch, "main");
+    assert_eq!(rerun.sha, sha);
+    assert_eq!(rerun.trigger, "manual");
+    assert_eq!(rerun.inputs, Some(Json(json!({ "environment": "staging" }))));
+    assert_ne!(rerun.status, BuildStatus::Queued, "the re-run fires again");
+
+    // A member without write access can't re-run someone's firing.
+    let stranger = create!(app::models::User {
+        name: "Mallory".to_owned(),
+        email: "mallory@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    app.post(format!("/builds/{}/re-runs", build.id))
+        .acting_as(&stranger)
+        .await
+        .assert_client_error();
+
+    Ok(())
+}

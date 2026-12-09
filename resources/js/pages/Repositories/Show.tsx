@@ -7,12 +7,31 @@ import { Chamber } from '../../components/chamber';
 import { CoalBed } from '../../components/coal_bed';
 import { StatusBadge } from '../../components/status_badge';
 
-type Build = { id: number; branch: string; sha: string; status: string };
+type Build = { id: number; branch: string; sha: string; status: string; trigger: string };
 type Issue = { id: number; number: number; title: string; state: string };
 type ChangeRequest = { id: number; number: number; title: string; state: string; head_branch: string };
 
+type WorkflowInput = {
+    name: string;
+    type: string;
+    required: boolean;
+    default: unknown;
+    choices: string[] | null;
+    description: string | null;
+};
+
+type Workflow = {
+    path: string;
+    name: string | null;
+    triggers: string[];
+    manual: boolean;
+    inputs: WorkflowInput[];
+    error: string | null;
+};
+
 type Props = {
     repository: { id: number; name: string; description: string | null };
+    workflows: Workflow[];
     builds: Build[];
     issues: Issue[];
     change_requests: ChangeRequest[];
@@ -21,9 +40,18 @@ type Props = {
     clone_url: string;
 };
 
-const TABS = ['builds', 'issues', 'change requests', 'mirror'] as const;
+const TABS = ['runs', 'workflows', 'issues', 'change requests', 'mirror'] as const;
 
-export default function Show({ repository, builds, issues, change_requests, can_write, has_ci, clone_url }: Props) {
+export default function Show({
+    repository,
+    workflows,
+    builds,
+    issues,
+    change_requests,
+    can_write,
+    has_ci,
+    clone_url,
+}: Props) {
     const [tab, setTab] = useState<(typeof TABS)[number]>('change requests');
 
     return (
@@ -64,9 +92,9 @@ export default function Show({ repository, builds, issues, change_requests, can_
             </nav>
 
             <section className="py-5">
-                {tab === 'builds' &&
+                {tab === 'runs' &&
                     (builds.length === 0 ? (
-                        <EmptyState hint="No firings yet — push to the trunk to fire one." />
+                        <EmptyState hint="No runs yet — push to the trunk, or run a workflow by hand." />
                     ) : (
                         <ul className="space-y-1">
                             {builds.map((build) => (
@@ -75,11 +103,50 @@ export default function Show({ repository, builds, issues, change_requests, can_
                                         href={`/builds/${build.id}`}
                                         className="font-mono text-amber-300 hover:underline"
                                     >
-                                        firing #{build.id}
+                                        run #{build.id}
                                     </Link>
+                                    {build.trigger !== 'push' && (
+                                        <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-zinc-400">
+                                            {build.trigger}
+                                        </span>
+                                    )}
                                     <span className="font-mono text-xs text-zinc-500">{build.branch}</span>
                                     <span className="font-mono text-xs text-zinc-600">{build.sha.slice(0, 7)}</span>
                                     <StatusBadge status={build.status} />
+                                </li>
+                            ))}
+                        </ul>
+                    ))}
+
+                {tab === 'workflows' &&
+                    (workflows.length === 0 ? (
+                        <EmptyState hint="No workflows — laravel kiln:init writes a starter, or add .kiln/workflows/*.toml." />
+                    ) : (
+                        <ul className="space-y-3">
+                            {workflows.map((workflow) => (
+                                <li key={workflow.path} className="rounded-lg border border-zinc-800 p-3">
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-sm text-zinc-200">{workflow.name ?? workflow.path}</span>
+                                        <span className="font-mono text-xs text-zinc-600">{workflow.path}</span>
+                                    </div>
+                                    <div className="mt-1 flex gap-1">
+                                        {workflow.triggers.map((trigger) => (
+                                            <span
+                                                key={trigger}
+                                                className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-zinc-400"
+                                            >
+                                                {trigger}
+                                            </span>
+                                        ))}
+                                    </div>
+                                    {workflow.error && (
+                                        <p className="mt-2 font-mono text-xs text-red-400">{workflow.error}</p>
+                                    )}
+                                    {workflow.manual && can_write && !workflow.error && (
+                                        <div className="mt-3">
+                                            <RunForm repositoryId={repository.id} workflow={workflow} />
+                                        </div>
+                                    )}
                                 </li>
                             ))}
                         </ul>
@@ -194,5 +261,92 @@ export default function Show({ repository, builds, issues, change_requests, can_
                 )}
             </section>
         </div>
+    );
+}
+
+function RunForm({ repositoryId, workflow }: { repositoryId: number; workflow: Workflow }) {
+    const [values, setValues] = useState<Record<string, string>>(() => {
+        const initial: Record<string, string> = {};
+
+        for (const input of workflow.inputs) {
+            initial[input.name] = input.default == null ? '' : String(input.default);
+        }
+
+        return initial;
+    });
+
+    const payload = JSON.stringify(
+        Object.fromEntries(
+            workflow.inputs
+                .filter((input) => values[input.name] !== '')
+                .map((input) => [
+                    input.name,
+                    input.type === 'number'
+                        ? Number(values[input.name])
+                        : input.type === 'boolean'
+                          ? values[input.name] === 'true'
+                          : values[input.name],
+                ]),
+        ),
+    );
+
+    const field =
+        'rounded border border-zinc-700 bg-zinc-900 px-2 py-1 font-mono text-xs text-zinc-200';
+
+    return (
+        <Form action={`/repositories/${repositoryId}/workflow-runs`} method="post" className="space-y-2">
+            {({ processing }) => (
+                <>
+                    {workflow.inputs.map((input) => (
+                        <label key={input.name} className="flex items-center gap-2" title={input.description ?? undefined}>
+                            <span className="font-mono text-xs text-zinc-500">{input.name}</span>
+                            {input.type === 'choice' ? (
+                                <select
+                                    className={field}
+                                    value={values[input.name]}
+                                    onChange={(event) =>
+                                        setValues({ ...values, [input.name]: event.target.value })
+                                    }
+                                >
+                                    {(input.choices ?? []).map((choice) => (
+                                        <option key={choice}>{choice}</option>
+                                    ))}
+                                </select>
+                            ) : input.type === 'boolean' ? (
+                                <select
+                                    className={field}
+                                    value={values[input.name] || 'false'}
+                                    onChange={(event) =>
+                                        setValues({ ...values, [input.name]: event.target.value })
+                                    }
+                                >
+                                    <option>true</option>
+                                    <option>false</option>
+                                </select>
+                            ) : (
+                                <input
+                                    type={input.type === 'number' ? 'number' : 'text'}
+                                    className={field}
+                                    required={input.required}
+                                    value={values[input.name]}
+                                    onChange={(event) =>
+                                        setValues({ ...values, [input.name]: event.target.value })
+                                    }
+                                />
+                            )}
+                        </label>
+                    ))}
+                    <input type="hidden" name="workflow" value={workflow.path} />
+                    <input type="hidden" name="inputs" value={payload} />
+                    <button
+                        type="submit"
+                        disabled={processing}
+                        className="rounded-md bg-ember px-4 py-1.5 font-mono text-xs font-medium text-white hover:bg-ember-bright disabled:opacity-40"
+                    >
+                        Run
+                    </button>
+                </>
+            )}
+        </Form>
     );
 }

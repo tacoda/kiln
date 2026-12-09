@@ -3,9 +3,11 @@ use laravel::db::Json;
 use laravel::inertia::{self, Page, props};
 use laravel::model::create;
 use laravel::prelude::*;
+use serde_json::json;
 
 use crate::models::{Build, ChangeRequest, Forge, Issue, Mirror, Repository, RepositoryPolicy, User};
 use crate::support;
+use crate::workflows::definition;
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -82,6 +84,43 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
     let has_ci =
         !repository.commands.0.is_empty() || !crate::support::workflow_files(repository.id, "main").await?.is_empty();
 
+    // The workflows the trunk declares, with their triggers and the inputs
+    // a manual run must carry. A file that doesn't parse shows its error —
+    // the same loud failure the firing would raise.
+    let mut workflows = Vec::new();
+
+    for (path, text) in support::workflow_files(repository.id, "main").await? {
+        match definition::parse(&path, &text) {
+            Ok(workflow) => workflows.push(json!({
+                "path": path,
+                "name": workflow.name,
+                "triggers": workflow
+                    .trigger
+                    .named()
+                    .iter()
+                    .map(|(trigger, _)| trigger.clone())
+                    .collect::<Vec<_>>(),
+                "manual": workflow.manual(),
+                "inputs": workflow
+                    .inputs
+                    .iter()
+                    .map(|(name, input)| json!({
+                        "name": name,
+                        "type": input.r#type,
+                        "required": input.required,
+                        "default": input.default,
+                        "choices": input.choices,
+                        "description": input.description,
+                    }))
+                    .collect::<Vec<_>>(),
+            })),
+            Err(error) => workflows.push(json!({
+                "path": path,
+                "error": error.to_string(),
+            })),
+        }
+    }
+
     let builds = repository.builds().order_by(Build::id.desc()).limit(20).get().await?;
 
     let issues = repository.issues().order_by(Issue::id.desc()).limit(20).get().await?;
@@ -99,6 +138,7 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
         "Repositories/Show",
         props! {
             repository,
+            workflows,
             builds,
             issues,
             change_requests,
