@@ -13,14 +13,79 @@ pub struct WorkflowFile {
     pub name: Option<String>,
     #[serde(rename = "on")]
     pub trigger: On,
+    /// The values a manual run must supply: `[inputs.<name>]` in the file.
+    #[serde(default)]
+    pub inputs: BTreeMap<String, Input>,
     #[serde(default)]
     pub jobs: BTreeMap<String, Job>,
 }
 
 /// Parses one workflow file, naming the file in any error so a broken file
-/// fails the firing loudly.
+/// fails the firing loudly. Beyond TOML's own strictness, the trigger names
+/// and the input declarations are checked here — a typo'd trigger can never
+/// silently never fire.
 pub fn parse(path: &str, text: &str) -> laravel::Result<WorkflowFile> {
-    toml::from_str(text).map_err(|error| laravel::Error::msg(format!("{path}: {error}")))
+    let workflow: WorkflowFile =
+        toml::from_str(text).map_err(|error| laravel::Error::msg(format!("{path}: {error}")))?;
+
+    workflow
+        .validate()
+        .map_err(|error| laravel::Error::msg(format!("{path}: {error}")))?;
+
+    Ok(workflow)
+}
+
+impl WorkflowFile {
+    /// Checks what TOML's deserializer can't: that trigger names are known,
+    /// a schedule carries a real cron, and each input's declaration agrees
+    /// with itself.
+    fn validate(&self) -> Result<(), String> {
+        for (trigger, options) in self.trigger.named() {
+            match trigger.as_str() {
+                "push" | "change_request" | "pull_request" | "manual" => {}
+                "schedule" => {
+                    let cron = options
+                        .and_then(|options| options.cron.as_deref())
+                        .ok_or("the schedule trigger needs a cron — set `[on.schedule] cron = \"...\"`")?;
+
+                    // A bare cron fires in UTC; a trailing timezone in the
+                    // expression wins.
+                    let mut options = cronexpr::ParseOptions::default();
+
+                    options.fallback_timezone_option = cronexpr::FallbackTimezoneOption::UTC;
+
+                    cronexpr::parse_crontab_with(cron, options)
+                        .map_err(|error| format!("the schedule's cron {cron:?} doesn't parse: {error}"))?;
+                }
+                unknown => {
+                    return Err(format!(
+                        "unknown trigger {unknown:?} — expected push, change_request, manual, or schedule"
+                    ));
+                }
+            }
+        }
+
+        for (name, input) in &self.inputs {
+            input.validate().map_err(|error| format!("input {name:?}: {error}"))?;
+        }
+
+        Ok(())
+    }
+
+    /// The crons of the file's schedule triggers, for the scheduler.
+    pub fn schedules(&self) -> Vec<String> {
+        self.trigger
+            .named()
+            .into_iter()
+            .filter(|(trigger, _)| trigger == "schedule")
+            .filter_map(|(_, options)| options.and_then(|options| options.cron.clone()))
+            .collect()
+    }
+
+    /// Whether this file fires when a person runs it by hand.
+    pub fn manual(&self) -> bool {
+        self.trigger.named().iter().any(|(trigger, _)| trigger == "manual")
+    }
 }
 
 /// The `on:` trigger: a single event, a list, or a map with options.
@@ -33,13 +98,16 @@ pub enum On {
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct OnOptions {
     pub branches: Option<Vec<String>>,
+    /// The cron a schedule trigger fires on.
+    pub cron: Option<String>,
 }
 
 impl On {
-    /// Whether a push to `branch` fires this trigger. `manual` never fires
-    /// on a push.
+    /// Whether a push to `branch` fires this trigger. `manual` and
+    /// `schedule` never fire on a push.
     pub fn fires_on(&self, branch: &str) -> bool {
         match self {
             On::Single(trigger) => trigger_fires(trigger, branch, None),
@@ -48,6 +116,65 @@ impl On {
                 .iter()
                 .any(|(trigger, options)| trigger_fires(trigger, branch, Some(options))),
         }
+    }
+
+    /// The trigger names with their options, however they were written: a
+    /// bare name, a list, or a map. Validation reads this, not the syntax.
+    pub fn named(&self) -> Vec<(String, Option<&OnOptions>)> {
+        match self {
+            On::Single(trigger) => vec![(trigger.clone(), None)],
+            On::List(triggers) => triggers.iter().map(|trigger| (trigger.clone(), None)).collect(),
+            On::Map(map) => map
+                .iter()
+                .map(|(trigger, options)| (trigger.clone(), Some(options)))
+                .collect(),
+        }
+    }
+}
+
+/// One manual input: `[inputs.<name>]` with a type, an optional default,
+/// and — for a choice — the choices a person picks from.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Input {
+    pub r#type: String,
+    #[serde(default)]
+    pub required: bool,
+    pub default: Option<Value>,
+    pub description: Option<String>,
+    pub choices: Option<Vec<String>>,
+}
+
+impl Input {
+    fn validate(&self) -> Result<(), String> {
+        match self.r#type.as_str() {
+            "string" | "number" | "boolean" => {}
+            "choice" => {
+                if self.choices.as_ref().is_none_or(|choices| choices.is_empty()) {
+                    return Err("a choice input needs a non-empty `choices` list".to_owned());
+                }
+            }
+            unknown => {
+                return Err(format!(
+                    "unknown type {unknown:?} — expected string, number, boolean, or choice"
+                ));
+            }
+        }
+
+        match (self.r#type.as_str(), &self.default) {
+            (_, None) => {}
+            ("string", Some(Value::String(_)))
+            | ("number", Some(Value::Number(_)))
+            | ("boolean", Some(Value::Bool(_))) => {}
+            ("choice", Some(Value::String(default))) => {
+                if !self.choices.as_ref().is_some_and(|choices| choices.contains(default)) {
+                    return Err(format!("the default {default:?} isn't one of the choices"));
+                }
+            }
+            (_, Some(_)) => return Err("the default doesn't match the input's type".to_owned()),
+        }
+
+        Ok(())
     }
 }
 
@@ -140,7 +267,16 @@ pub struct StepPlan {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub enum StepKind {
     Run(String),
-    Agent { prompt: String, required: bool },
+    Agent {
+        prompt: String,
+        required: bool,
+    },
+    /// A person's decision mid-run: the pipeline waits until someone with
+    /// the named role approves, or fails on a rejection.
+    Person {
+        message: String,
+        role: String,
+    },
 }
 
 impl WorkflowFile {
@@ -214,6 +350,29 @@ fn step_plan(job: &str, index: usize, step: Step) -> laravel::Result<StepPlan> {
             StepKind::Agent {
                 prompt,
                 required: step.required,
+            }
+        }
+        (None, Some(uses)) if uses == "kiln/person" => {
+            let message = step
+                .with
+                .get("message")
+                .and_then(Value::as_str)
+                .ok_or_else(|| laravel::Error::msg(format!("{name}: the kiln/person step needs a `with: message`")))?
+                .to_owned();
+
+            let role = match step.with.get("role").and_then(Value::as_str) {
+                None => "write",
+                Some(role @ ("read" | "write" | "admin")) => role,
+                Some(other) => {
+                    return Err(laravel::Error::msg(format!(
+                        "{name}: the kiln/person step's role must be read, write, or admin, not {other:?}"
+                    )));
+                }
+            };
+
+            StepKind::Person {
+                message,
+                role: role.to_owned(),
             }
         }
         (None, Some(uses)) => {

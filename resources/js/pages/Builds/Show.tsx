@@ -167,7 +167,7 @@ export default function Show({ build, pending_deploy_jobs, fixable_change_reques
             </div>
             {can_write && pending_deploy_jobs.length > 0 && (
                 <section className="mt-8 rounded-lg border border-amber-800 bg-amber-950/40 p-4">
-                    <p className="font-mono text-xs text-amber-300">production deploy awaiting approval</p>
+                    <p className="font-mono text-xs text-amber-300">awaiting a person&apos;s decision</p>
                     {pending_deploy_jobs.map((job) => (
                         <div key={job} className="mt-3 flex items-center gap-2">
                             <span className="font-mono text-sm text-zinc-200">{job}</span>

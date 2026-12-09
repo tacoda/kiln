@@ -92,6 +92,186 @@ async fn workflow_parsing_is_strict_and_names_the_file(app: Application) -> lara
 }
 
 #[laravel::test]
+async fn the_workflow_language_grows_strictly(app: Application) -> laravel::Result<()> {
+    let _ = app;
+
+    // A schedule carries its cron, and the cron must parse.
+    let nightly = definition::parse(
+        ".kiln/workflows/nightly.toml",
+        r#"name = "nightly"
+on = { schedule = { cron = "0 3 * * *" }, manual = {} }
+
+[jobs.sweep]
+steps = [{ run = "echo sweeping" }]
+"#,
+    )
+    .unwrap();
+
+    assert_eq!(nightly.schedules(), vec!["0 3 * * *".to_owned()]);
+    assert!(nightly.manual());
+    assert!(!nightly.trigger.fires_on("main"), "a schedule never fires on a push");
+
+    let no_cron = definition::parse(
+        ".kiln/workflows/nightly.toml",
+        r#"on = "schedule"
+
+[jobs.sweep]
+steps = [{ run = "echo sweeping" }]
+"#,
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(no_cron.contains("cron"), "the error names the fix: {no_cron}");
+
+    let bad_cron = definition::parse(
+        ".kiln/workflows/nightly.toml",
+        r#"on = { schedule = { cron = "not a cron" } }
+
+[jobs.sweep]
+steps = [{ run = "echo sweeping" }]
+"#,
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(bad_cron.contains("doesn't parse"), "{bad_cron}");
+
+    let unknown_trigger = definition::parse(
+        ".kiln/workflows/nightly.toml",
+        r#"on = ["push", "pus"]
+
+[jobs.build]
+steps = [{ run = "echo hi" }]
+"#,
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(unknown_trigger.contains("unknown trigger"), "{unknown_trigger}");
+
+    // Manual inputs: declared, typed, and self-consistent.
+    let inputs = definition::parse(
+        ".kiln/workflows/deploy.toml",
+        r#"name = "deploy"
+on = "manual"
+
+[inputs.environment]
+type = "choice"
+default = "staging"
+choices = ["staging", "production"]
+
+[inputs.count]
+type = "number"
+default = 3
+
+[jobs.build]
+steps = [{ run = "echo deploying" }]
+"#,
+    )
+    .unwrap();
+
+    assert_eq!(inputs.inputs.len(), 2);
+    assert!(inputs.manual());
+
+    let bad_type = definition::parse(
+        ".kiln/workflows/deploy.toml",
+        r#"on = "manual"
+
+[inputs.environment]
+type = "planet"
+choices = ["earth"]
+
+[jobs.build]
+steps = [{ run = "echo deploying" }]
+"#,
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(bad_type.contains("unknown type"), "{bad_type}");
+
+    let choiceless = definition::parse(
+        ".kiln/workflows/deploy.toml",
+        r#"on = "manual"
+
+[inputs.environment]
+type = "choice"
+
+[jobs.build]
+steps = [{ run = "echo deploying" }]
+"#,
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(choiceless.contains("non-empty `choices`"), "{choiceless}");
+
+    let mismatched_default = definition::parse(
+        ".kiln/workflows/deploy.toml",
+        r#"on = "manual"
+
+[inputs.count]
+type = "number"
+default = "three"
+
+[jobs.build]
+steps = [{ run = "echo deploying" }]
+"#,
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(mismatched_default.contains("doesn't match"), "{mismatched_default}");
+
+    // The person step: a message is required, the role is checked, and the
+    // role defaults to write.
+    let person = definition::parse(
+        ".kiln/workflows/ci.toml",
+        r#"on = "push"
+
+[jobs.build]
+steps = [
+    { run = "echo first" },
+    { uses = "kiln/person", with = { message = "is this right?" } },
+    { run = "echo second" },
+]
+"#,
+    )
+    .unwrap();
+
+    let plans = person.clone().into_job_plans(true).unwrap();
+
+    assert!(matches!(&plans[0].steps[1].kind, definition::StepKind::Person { role, .. } if role == "write"));
+
+    // The step's shape is checked when the plan is built, the way the
+    // agent's prompt is.
+    let no_message = definition::parse(
+        ".kiln/workflows/ci.toml",
+        r#"on = "push"
+
+[jobs.build]
+steps = [{ uses = "kiln/person" }]
+"#,
+    )
+    .unwrap()
+    .into_job_plans(true)
+    .unwrap_err()
+    .to_string();
+    assert!(no_message.contains("`with: message`"), "{no_message}");
+
+    let bad_role = definition::parse(
+        ".kiln/workflows/ci.toml",
+        r#"on = "push"
+
+[jobs.build]
+steps = [{ uses = "kiln/person", with = { message = "hm", role = "owner" } }]
+"#,
+    )
+    .unwrap()
+    .into_job_plans(true)
+    .unwrap_err()
+    .to_string();
+    assert!(bad_role.contains("read, write, or admin"), "{bad_role}");
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn a_push_to_a_change_branch_fires_its_workflow(app: Application) -> laravel::Result<()> {
     let (repository, _author, change_request) = seed_with_change_request(&app).await?;
 
@@ -484,6 +664,217 @@ async fn workflow_files_count_as_ci(app: Application) -> laravel::Result<()> {
         .await
         .assert_ok()
         .assert_see(r#""has_ci":true"#);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_person_step_blocks_the_run_until_someone_decides(app: Application) -> laravel::Result<()> {
+    let (repository, author, _change_request) = seed_with_change_request(&app).await?;
+
+    common::seed_branch_with_files(
+        &repository,
+        &_change_request.head_branch,
+        &[(
+            ".kiln/workflows/ci.toml",
+            r#"name = "CI"
+on = "change_request"
+
+[jobs.build]
+steps = [
+    { run = "echo first" },
+    { uses = "kiln/person", with = { message = "is this change right?" } },
+    { run = "echo second" },
+]
+"#,
+        )],
+    )
+    .await?;
+
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+    })
+    .await;
+
+    let build = Build::query()
+        .filter(Build::repository_id.eq(repository.id) & Build::branch.eq(&_change_request.head_branch))
+        .first_or_fail()
+        .await?;
+
+    // The run waits at the gate: the first step ran, the gate is open, and
+    // the second step hasn't.
+    let first = step_of(build.id, "build / echo first").await?;
+    assert_eq!(first.status, StepStatus::Succeeded);
+
+    let gate = step_of(build.id, "build / kiln/person").await?;
+    assert_eq!(gate.status, StepStatus::Running);
+
+    let second = step_of(build.id, "build / echo second").await?;
+    assert_eq!(second.status, StepStatus::Pending);
+
+    let build = Build::find_or_fail(build.id).await?;
+    assert_eq!(build.status, BuildStatus::Running);
+
+    // A member with write access decides; the gate carries the default.
+    app.post(format!("/builds/{}/deploy-approvals", build.id))
+        .acting_as(&author)
+        .form([("job", "build / kiln/person"), ("decision", "approved")])
+        .await
+        .assert_redirect();
+
+    // The run finishes: the gate passed and the second step ran.
+    let build = Build::find_or_fail(build.id).await?;
+
+    let all = BuildStep::query()
+        .filter(BuildStep::build_id.eq(build.id))
+        .get()
+        .await?;
+
+    for s in &all {
+        eprintln!("STEP {} {:?} {:?}", s.name, s.status, s.output);
+    }
+
+    eprintln!("BUILD {:?}", build.status);
+    let _ = &all;
+
+    assert_eq!(build.status, BuildStatus::Succeeded);
+
+    let gate = step_of(build.id, "build / kiln/person").await?;
+    assert_eq!(gate.status, StepStatus::Succeeded);
+
+    let second = step_of(build.id, "build / echo second").await?;
+    assert_eq!(second.status, StepStatus::Succeeded);
+
+    Ok(())
+}
+
+/// One build step by name.
+async fn step_of(build_id: u64, name: &str) -> laravel::Result<BuildStep> {
+    BuildStep::query()
+        .filter(BuildStep::build_id.eq(build_id) & BuildStep::name.eq(name))
+        .first_or_fail()
+        .await
+}
+
+#[laravel::test]
+async fn a_rejected_person_step_fails_the_run_with_its_reason(app: Application) -> laravel::Result<()> {
+    let (repository, author, _change_request) = seed_with_change_request(&app).await?;
+
+    common::seed_branch_with_files(
+        &repository,
+        &_change_request.head_branch,
+        &[(
+            ".kiln/workflows/ci.toml",
+            r#"name = "CI"
+on = "change_request"
+
+[jobs.build]
+steps = [
+    { run = "echo first" },
+    { uses = "kiln/person", with = { message = "is this change right?" } },
+    { run = "echo second" },
+]
+"#,
+        )],
+    )
+    .await?;
+
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+    })
+    .await;
+
+    let build = Build::query()
+        .filter(Build::repository_id.eq(repository.id) & Build::branch.eq(&_change_request.head_branch))
+        .first_or_fail()
+        .await?;
+
+    app.post(format!("/builds/{}/deploy-approvals", build.id))
+        .acting_as(&author)
+        .form([
+            ("job", "build / kiln/person"),
+            ("decision", "rejected"),
+            ("reason", "the output is wrong"),
+        ])
+        .await
+        .assert_redirect();
+
+    let build = Build::find_or_fail(build.id).await?;
+    assert_eq!(build.status, BuildStatus::Failed);
+
+    let gate = BuildStep::query()
+        .filter(BuildStep::build_id.eq(build.id) & BuildStep::name.eq("build / kiln/person"))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(gate.status, StepStatus::Failed);
+    assert_eq!(gate.output.as_deref(), Some("rejected:the output is wrong"));
+
+    // The second step never ran.
+    let second = BuildStep::query()
+        .filter(BuildStep::build_id.eq(build.id) & BuildStep::name.eq("build / echo second"))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(second.status, StepStatus::Pending);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_person_gate_asks_the_role_it_names(app: Application) -> laravel::Result<()> {
+    let (repository, author, _change_request) = seed_with_change_request(&app).await?;
+
+    let reader = create!(app::models::User {
+        name: "Riley".to_owned(),
+        email: "riley@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    create!(app::models::Membership {
+        repository_id: repository.id,
+        user_id: reader.id,
+        role: app::models::Role::Read,
+    })
+    .await?;
+
+    common::seed_branch_with_files(
+        &repository,
+        &_change_request.head_branch,
+        &[(
+            ".kiln/workflows/ci.toml",
+            r#"name = "CI"
+on = "change_request"
+
+[jobs.build]
+steps = [{ uses = "kiln/person", with = { message = "read this", role = "read" } }]
+"#,
+        )],
+    )
+    .await?;
+
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+    })
+    .await;
+
+    let build = Build::query()
+        .filter(Build::repository_id.eq(repository.id) & Build::branch.eq(&_change_request.head_branch))
+        .first_or_fail()
+        .await?;
+
+    // A read-role member decides a read-role gate.
+    app.post(format!("/builds/{}/deploy-approvals", build.id))
+        .acting_as(&reader)
+        .form([("job", "build / kiln/person"), ("decision", "approved")])
+        .await
+        .assert_redirect();
+
+    let build = Build::find_or_fail(build.id).await?;
+    assert_eq!(build.status, BuildStatus::Succeeded);
+
+    let _ = author;
 
     Ok(())
 }

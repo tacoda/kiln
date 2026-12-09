@@ -10,6 +10,9 @@ pub struct DeployApproval {
     pub id: u64,
     pub build_id: u64,
     pub job: String,
+    /// The membership role the gate expects from its decider; null means
+    /// the deploy gate's write rule.
+    pub role: Option<String>,
     pub user_id: Option<u64>,
     pub decision: String,
     pub decided_at: Option<Timestamp>,
@@ -30,6 +33,7 @@ impl DeployApprovalFactory {
         create!(DeployApproval {
             build_id: 1,
             job: "deploy".to_owned(),
+            role: None,
             decision: "pending".to_owned(),
         })
     }

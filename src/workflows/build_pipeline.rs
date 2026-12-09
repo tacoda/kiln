@@ -17,7 +17,7 @@ use crate::models::{AgentRun, AgentStatus, Build, BuildStatus, BuildStep, StepSt
 use crate::services;
 use crate::support::{build_dir, repository_dir};
 use crate::workflows::AgentSession;
-use crate::workflows::definition::{JobPlan, StepKind};
+use crate::workflows::definition::{JobPlan, StepKind, StepPlan};
 
 /// Runs one build: fetches the repository, runs its commands or workflow
 /// jobs, and reports the result back to any mirror. Workflow jobs win when
@@ -52,7 +52,13 @@ impl BuildPipeline {
             .await?;
 
         if !self.jobs.is_empty() {
-            let deploy = self.run_ci_jobs(run, &llm).await?;
+            let (deploy, gated) = self.run_ci_jobs(run, &llm).await?;
+
+            // Jobs with a person step run as segments: the steps before the
+            // gate, the gate the run suspends on, the steps after it.
+            for job in &gated {
+                self.run_gated_job(run, job, &llm).await?;
+            }
 
             // Deploy jobs sit behind a production approval gate: the run
             // suspends at the top level until a person decides.
@@ -214,10 +220,17 @@ impl BuildPipeline {
     }
 
     /// Runs the workflow's CI jobs in waves — jobs whose `needs` are all done
-    /// run in parallel; a failed job fails the build — and returns the deploy
-    /// jobs, which the caller gates on approval.
-    async fn run_ci_jobs(&self, run: &Run, llm: &Section<Llm>) -> laravel::Result<Vec<JobPlan>> {
-        let (deploy, ci): (Vec<JobPlan>, Vec<JobPlan>) = self.jobs.iter().cloned().partition(|job| job.deploy);
+    /// run in parallel; a failed job fails the build — and returns the jobs
+    /// that wait for a person: the deploy jobs behind their gate, and the
+    /// jobs carrying a `kiln/person` step.
+    async fn run_ci_jobs(&self, run: &Run, llm: &Section<Llm>) -> laravel::Result<(Vec<JobPlan>, Vec<JobPlan>)> {
+        let (deploy, rest): (Vec<JobPlan>, Vec<JobPlan>) = self.jobs.iter().cloned().partition(|job| job.deploy);
+
+        let (gated, ci): (Vec<JobPlan>, Vec<JobPlan>) = rest.into_iter().partition(|job| {
+            job.steps
+                .iter()
+                .any(|step| matches!(step.kind, StepKind::Person { .. }))
+        });
 
         let mut pending = ci;
         let mut done: Vec<String> = Vec::new();
@@ -241,7 +254,80 @@ impl BuildPipeline {
             done.extend(ready.iter().map(|job| job.name.clone()));
         }
 
-        Ok(deploy)
+        Ok((deploy, gated))
+    }
+
+    /// Runs a job that carries a person step: its steps split at every gate
+    /// into segments — the steps run, the gate suspends the run until
+    /// someone with the gate's role decides, then the next segment runs.
+    async fn run_gated_job(&self, run: &Run, job: &JobPlan, llm: &Section<Llm>) -> laravel::Result<()> {
+        for segment in segments(job) {
+            match segment {
+                Segment::Steps { name, steps } => {
+                    run.step(name, self.run_steps(&steps, llm)).await?;
+                }
+                Segment::Gate { step, message, role } => {
+                    run.step(step.name.clone(), self.open_person_gate(&step.name, &message, &role))
+                        .await?;
+
+                    let token = format!("builds.{}.person.{}", self.build_id, step.name);
+
+                    let decision = run.wait_for::<String>(token).await?;
+
+                    // The decision lands as its own recorded step: after a
+                    // wait, every await belongs inside a step. A rejection
+                    // fails the run from the top, the way the deploy gate
+                    // does.
+                    let rejected = run
+                        .step(
+                            format!("{} decision", step.name),
+                            self.record_person_decision(&step.name, &decision),
+                        )
+                        .await?;
+
+                    if rejected {
+                        return Err(laravel::Error::msg(format!(
+                            "the gate {} was rejected: {decision}",
+                            step.name
+                        )));
+                    }
+                }
+            }
+        }
+
+        Ok(())
+    }
+
+    /// Applies a decided gate: the step's row carries the decision, and the
+    /// step records whether the run should fail on it.
+    async fn record_person_decision(&self, name: &str, decision: &str) -> laravel::Result<bool> {
+        if decision == "approved" {
+            self.mark_step(name, StepStatus::Succeeded, "approved").await?;
+
+            return Ok(false);
+        }
+
+        self.mark_step(name, StepStatus::Failed, decision).await?;
+
+        Ok(true)
+    }
+
+    /// Opens a person gate: a pending decision row with the role it expects,
+    /// and the step marked running while the run waits.
+    async fn open_person_gate(&self, name: &str, message: &str, role: &str) -> laravel::Result<()> {
+        let build = Build::find_or_fail(self.build_id).await?;
+
+        create!(crate::models::DeployApproval {
+            build: &build,
+            job: name.to_owned(),
+            role: Some(role.to_owned()),
+            decision: "pending",
+        })
+        .await?;
+
+        self.mark_step(name, StepStatus::Running, message).await?;
+
+        Ok(())
     }
 
     /// Opens the approval gate for a deploy job: a pending row the approving
@@ -260,7 +346,15 @@ impl BuildPipeline {
     }
 
     async fn run_job(&self, job: &JobPlan, llm: &Section<Llm>) -> laravel::Result<()> {
-        for step in &job.steps {
+        self.run_steps(&job.steps, llm).await
+    }
+
+    async fn run_steps(
+        &self,
+        steps: &[crate::workflows::definition::StepPlan],
+        llm: &Section<Llm>,
+    ) -> laravel::Result<()> {
+        for step in steps {
             self.run_step(step, llm).await?;
         }
 
@@ -271,6 +365,15 @@ impl BuildPipeline {
         match &step.kind {
             StepKind::Run(command) => self.run_named_command(&step.name, command.clone()).await,
             StepKind::Agent { prompt, required } => self.run_agent_step(&step.name, prompt, *required, llm).await,
+            // Person steps never reach here: they gate the job's segments
+            // in `run_gated_job`, where the run can suspend between steps.
+            StepKind::Person { .. } => {
+                let _ = llm;
+                Err(laravel::Error::msg(format!(
+                    "{}: a person step ran outside its gate",
+                    step.name
+                )))
+            }
         }
     }
 
@@ -494,6 +597,54 @@ async fn step_row(build_id: u64, name: &str) -> laravel::Result<BuildStep> {
 
 fn command_step_name(index: usize) -> String {
     format!("command {index}")
+}
+
+/// One piece of a gated job: a run of steps, or a person's gate.
+enum Segment {
+    Steps {
+        name: String,
+        steps: Vec<StepPlan>,
+    },
+    Gate {
+        step: StepPlan,
+        message: String,
+        role: String,
+    },
+}
+
+/// Splits a job at its person steps: the steps between gates run as
+/// segments; each person step becomes a gate the run waits on. A job
+/// without person steps is one segment.
+fn segments(job: &JobPlan) -> Vec<Segment> {
+    let mut segments = Vec::new();
+
+    let mut pending: Vec<StepPlan> = Vec::new();
+
+    for step in job.steps.clone() {
+        match step.kind.clone() {
+            StepKind::Person { message, role } => {
+                if !pending.is_empty() {
+                    let name = pending[0].name.clone();
+
+                    segments.push(Segment::Steps {
+                        name,
+                        steps: std::mem::take(&mut pending),
+                    });
+                }
+
+                segments.push(Segment::Gate { step, message, role });
+            }
+            _ => pending.push(step),
+        }
+    }
+
+    if !pending.is_empty() {
+        let name = pending[0].name.clone();
+
+        segments.push(Segment::Steps { name, steps: pending });
+    }
+
+    segments
 }
 
 fn truncate_tail(output: &mut String, max_chars: usize) {

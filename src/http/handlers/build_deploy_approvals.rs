@@ -26,7 +26,8 @@ pub async fn store(
 ) -> laravel::Result<Redirect> {
     let repository = build.repository().first_or_fail().await?;
 
-    user.authorize(RepositoryPolicy::write, &repository).await?;
+    // Knowing the repository is the floor; the gate's role decides the rest.
+    user.authorize(RepositoryPolicy::view, &repository).await?;
 
     let mut approval = DeployApproval::query()
         .filter(
@@ -36,6 +37,14 @@ pub async fn store(
         )
         .first_or_fail()
         .await?;
+
+    // The gate names the role it expects: a deploy gate and a person step
+    // defaulting to write, a person step may ask for read or admin.
+    match approval.role.as_deref() {
+        Some("read") => {}
+        Some("admin") => user.authorize(RepositoryPolicy::admin, &repository).await?,
+        _ => user.authorize(RepositoryPolicy::write, &repository).await?,
+    }
 
     let value = if input.decision == "approved" {
         "approved".to_owned()
@@ -50,10 +59,15 @@ pub async fn store(
     })
     .await?;
 
-    let token = format!("builds.{}.deploy.{}", build.id, input.job);
+    // A gate with a role is a person step; a gate without one is a deploy
+    // gate. The token follows the gate, not the route.
+    let token = match approval.role.as_deref() {
+        Some(_) => format!("builds.{}.person.{}", build.id, input.job),
+        None => format!("builds.{}.deploy.{}", build.id, input.job),
+    };
 
     if workflow::resume(token, value).await? == Resumed::NotFound {
-        return Err(crate::support::refused("that deploy gate is no longer waiting").into());
+        return Err(crate::support::refused("that gate is no longer waiting").into());
     }
 
     Ok(redirect!(builds::show, &build))

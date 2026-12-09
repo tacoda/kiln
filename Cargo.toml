@@ -22,6 +22,7 @@ tracing = "0.1"
 base64 = "0.22"
 sha2 = "0.10"
 hex = "0.4"
+cronexpr = "1.7"
 
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
 [profile.dev]
