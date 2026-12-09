@@ -1,7 +1,8 @@
-import { Form, Link } from '@inertiajs/react';
+import { Form, Link, router } from '@inertiajs/react';
 import ReactCodeMirror from '@uiw/react-codemirror';
 import { EditorView } from '@codemirror/view';
 import { useEffect, useState } from 'react';
+import { useEcho } from '@laravel/echo-react';
 
 import { KilnMark } from '../../components/kiln_mark';
 
@@ -15,6 +16,16 @@ type Props = {
     selected: string | null;
     rebasing: boolean;
     conflicts: string[];
+    console: number | null;
+    console_runs: ConsoleRun[];
+    can_write: boolean;
+};
+
+type ConsoleRun = {
+    id: number;
+    command: string;
+    output: string | null;
+    status: string;
 };
 
 // The dark ember theme for the editor: clay surfaces, warm caret.
@@ -27,7 +38,18 @@ const kilnTheme = EditorView.theme({
     '&.cm-focused': { outline: 'none' },
 });
 
-export default function Files({ change_request, repository, files, changed, selected, rebasing, conflicts }: Props) {
+export default function Files({
+    change_request,
+    repository,
+    files,
+    changed,
+    selected,
+    rebasing,
+    conflicts,
+    console: streamed,
+    console_runs,
+    can_write,
+}: Props) {
     const [path, setPath] = useState<string | null>(selected);
     const [content, setContent] = useState('');
     const [dirty, setDirty] = useState(false);
@@ -59,6 +81,20 @@ export default function Files({ change_request, repository, files, changed, sele
             .catch(() => setContent(''))
             .finally(() => setLoading(false));
     }, [path, files]);
+
+    // The console's live output: the run the page was opened for streams in
+    // over the channel; when it finishes, the stored rows replace the tail.
+    const [live, setLive] = useState<Record<number, string>>({});
+
+    useEcho(`console.${change_request.id}`, '.console.appended', (event: { run: number; text: string }) => {
+        setLive((current) => ({ ...current, [event.run]: (current[event.run] ?? '') + event.text }));
+    });
+
+    useEcho(`console.${change_request.id}`, '.console.finished', () => {
+        router.reload({ only: ['console_runs'] });
+    });
+
+    const streamingRun = streamed != null ? console_runs.find((run) => run.id === streamed) : undefined;
 
     const isChanged = (file: WorktreeFile) => changed.some((line) => line.endsWith(file.path));
     const isConflicted = (file: WorktreeFile) => conflicts.includes(file.path);
@@ -254,6 +290,67 @@ export default function Files({ change_request, repository, files, changed, sele
                         </>
                     )}
                 </Form>
+            </section>
+
+            {/* The console: one command in the worktree, output streaming,
+                the log kept with the request's other evidence. */}
+            <section className="mt-4 rounded-lg border border-kiln-border bg-kiln-surface p-4">
+                <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">the console</h2>
+                {can_write && change_request.state === 'open' && (
+                    <Form
+                        action={`/change-requests/${change_request.id}/files/console`}
+                        method="post"
+                        className="mt-3 flex gap-2"
+                    >
+                        {({ processing }) => (
+                            <>
+                                <input
+                                    name="command"
+                                    placeholder="cargo test"
+                                    className="flex-1 rounded border border-kiln-border bg-kiln-surface2 px-3 py-1.5 font-mono text-sm"
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="rounded-md bg-ember px-4 py-1.5 font-mono text-xs font-medium text-white hover:bg-ember-bright disabled:opacity-40"
+                                >
+                                    Run
+                                </button>
+                            </>
+                        )}
+                    </Form>
+                )}
+                {console_runs.length > 0 && (
+                    <ul className="mt-3 space-y-2">
+                        {console_runs.map((run) => {
+                            const output = live[run.id] ?? run.output ?? '';
+
+                            return (
+                                <li key={run.id} className="rounded border border-kiln-border bg-kiln-surface2 p-2">
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-mono text-xs text-kiln-text">$ {run.command}</span>
+                                        <span
+                                            className={`font-mono text-xs ${
+                                                run.status === 'running'
+                                                    ? 'text-amber-300'
+                                                    : run.status === 'succeeded'
+                                                      ? 'text-emerald-400'
+                                                      : 'text-red-400'
+                                            }`}
+                                        >
+                                            {run.status}
+                                        </span>
+                                    </div>
+                                    {output && (
+                                        <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap font-mono text-xs text-kiln-dim">
+                                            {output}
+                                        </pre>
+                                    )}
+                                </li>
+                            );
+                        })}
+                    </ul>
+                )}
             </section>
         </main>
     );

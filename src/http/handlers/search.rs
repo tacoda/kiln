@@ -30,6 +30,17 @@ pub struct LogHit {
     pub repository: String,
 }
 
+/// One hit in the console: the command and its output, attached to the
+/// change request it ran in.
+#[derive(Clone, Serialize, FromRow)]
+pub struct ConsoleHit {
+    pub console_run_id: u64,
+    pub change_request_id: u64,
+    pub command: String,
+    pub excerpt: String,
+    pub repository: String,
+}
+
 /// The repositories whose logs the viewer may search: owned plus
 /// memberships.
 async fn readable_repositories(user: &User) -> laravel::Result<Vec<u64>> {
@@ -66,6 +77,7 @@ pub async fn show(user: Authenticated<User>, query: Query<SearchQuery>) -> larav
                 q => query.q.clone(),
                 session_hits => Vec::<SessionHit>::new(),
                 log_hits => Vec::<LogHit>::new(),
+                console_hits => Vec::<ConsoleHit>::new(),
             },
         ));
     }
@@ -100,12 +112,28 @@ pub async fn show(user: Authenticated<User>, query: Query<SearchQuery>) -> larav
     .select_as::<LogHit>()
     .await?;
 
+    let console_hits: Vec<ConsoleHit> = laravel::db::query!(
+        r#"
+        SELECT c.id AS console_run_id, c.change_request_id, c.command, left(c.output, 240) AS excerpt, rep.name AS repository
+        FROM console_runs c
+        JOIN change_requests cr ON cr.id = c.change_request_id
+        JOIN repositories rep ON rep.id = cr.repository_id
+        WHERE cr.repository_id IN ({...repository_ids})
+          AND c.output ILIKE {needle}
+        ORDER BY c.id DESC
+        LIMIT 20
+        "#,
+    )
+    .select_as::<ConsoleHit>()
+    .await?;
+
     Ok(inertia::render(
         "Search",
         props! {
             q => query.q.clone(),
             session_hits,
             log_hits,
+            console_hits,
         },
     ))
 }

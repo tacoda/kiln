@@ -764,3 +764,85 @@ async fn the_journey_log_records_the_change_requests_whole_life(app: Application
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_console_command_runs_in_the_worktree_and_captures_its_log(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let author = create!(app::models::User {
+        name: "Abigail".to_owned(),
+        email: "abigail@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    create!(app::models::Membership {
+        repository_id: repository.id,
+        user_id: author.id,
+        role: app::models::Role::Write,
+    })
+    .await?;
+
+    app.post(format!("/repositories/{}/change-requests", repository.id))
+        .acting_as(&author)
+        .form([("title", "Console commands in the worktree")])
+        .await
+        .assert_redirect();
+
+    let change_request =
+        app::models::ChangeRequest::first_where(app::models::ChangeRequest::repository_id.eq(repository.id))
+            .await?
+            .unwrap();
+
+    app.post(format!("/change-requests/{}/files/console", change_request.id))
+        .acting_as(&author)
+        .form([("command", "echo hello from the worktree && false")])
+        .await
+        .assert_redirect();
+
+    let run = app::models::ConsoleRun::first_where(app::models::ConsoleRun::change_request_id.eq(change_request.id))
+        .await?
+        .unwrap();
+
+    // The dispatch already ran the command in the worktree and kept the log.
+    assert_eq!(run.status, "failed");
+    assert_eq!(run.output.as_deref(), Some("hello from the worktree\n"));
+
+    // The worktree received the command: a file it writes is really there.
+    app.post(format!("/change-requests/{}/files/console", change_request.id))
+        .acting_as(&author)
+        .form([("command", "echo stamped > marker.txt")])
+        .await
+        .assert_redirect();
+
+    let run = app::models::ConsoleRun::query()
+        .filter(app::models::ConsoleRun::change_request_id.eq(change_request.id))
+        .order_by(app::models::ConsoleRun::id.desc())
+        .first()
+        .await?
+        .unwrap();
+
+    assert_eq!(run.status, "succeeded");
+
+    let content = support::read_worktree_file(&change_request, "marker.txt").await?;
+
+    assert_eq!(content, "stamped\n");
+
+    // The command's log joined the search index.
+    let owner = repository.user().first_or_fail().await?;
+
+    app.get("/search?q=worktree")
+        .acting_as(&owner)
+        .await
+        .assert_ok()
+        .assert_see("echo hello from the worktree");
+
+    // The history records the command with its actor.
+    app.get(format!("/change-requests/{}", change_request.id))
+        .acting_as(&author)
+        .await
+        .assert_ok()
+        .assert_see("marker.txt");
+
+    Ok(())
+}

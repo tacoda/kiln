@@ -73,6 +73,10 @@ pub fn routes(route: &mut Router) {
             change_request_files::content,
         );
         route.post(
+            "/change-requests/{change_request}/files/console",
+            change_request_files::console,
+        );
+        route.post(
             "/change-requests/{change_request}/files/save",
             change_request_files::save,
         );

@@ -1,8 +1,9 @@
 use laravel::inertia::{self, Page, props};
+use laravel::model::create;
 use laravel::prelude::*;
 use laravel::validation::Valid;
 
-use crate::models::{Build, ChangeRequest, ChangeRequestState, RepositoryPolicy, User};
+use crate::models::{Build, ChangeRequest, ChangeRequestState, ConsoleRun, RepositoryPolicy, User};
 use crate::support;
 
 /// The Files tab: the worktree as a file tree with an editor.
@@ -35,7 +36,18 @@ pub async fn show(
         Vec::new()
     };
 
+    // The console's captured runs, newest first: every command a person
+    // ran in this worktree, its output, and how it ended.
+    let console_runs = ConsoleRun::query()
+        .filter(ConsoleRun::change_request_id.eq(change_request.id))
+        .order_by(ConsoleRun::id.desc())
+        .limit(10)
+        .get()
+        .await?;
+
     let repository = change_request.repository().first_or_fail().await?;
+
+    let can_write = user.can(RepositoryPolicy::write, &repository).await?;
 
     Ok(inertia::render(
         "ChangeRequests/Files",
@@ -47,6 +59,9 @@ pub async fn show(
             selected,
             rebasing,
             conflicts,
+            console => query.console,
+            console_runs,
+            can_write,
         },
     ))
 }
@@ -54,6 +69,8 @@ pub async fn show(
 #[laravel::query]
 pub struct FilesQuery {
     path: Option<String>,
+    /// The console run to stream: set by the console's own redirect.
+    console: Option<u64>,
 }
 
 /// The contents of one worktree file, for the editor.
@@ -97,6 +114,45 @@ pub async fn save(
         "/change-requests/{}/files?path={}",
         change_request.id,
         urlencode(&input.path)
+    )))
+}
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct ConsoleCommand {
+    #[validate(required, max_length(500))]
+    command: String,
+}
+
+/// Runs one command in the worktree from the browser: the output streams
+/// on the page and the log stays on the record. The same trust the
+/// workflow steps carry — write access to the repository.
+pub async fn console(
+    user: Authenticated<User>,
+    change_request: ChangeRequest,
+    Valid(input): Valid<ConsoleCommand>,
+) -> laravel::Result<Redirect> {
+    authorize_write(&user, &change_request).await?;
+
+    if change_request.state != ChangeRequestState::Open {
+        return Err(
+            crate::support::refused("this change request has already been decided — its worktree is gone").into(),
+        );
+    }
+
+    let run = create!(ConsoleRun {
+        change_request: &change_request,
+        user: &*user,
+        command: input.command.clone(),
+        status: "running".to_owned(),
+    })
+    .await?;
+
+    crate::jobs::ConsoleRunJob { console_run_id: run.id }.dispatch().await?;
+
+    Ok(Redirect::to(format!(
+        "/change-requests/{}/files?console={}",
+        change_request.id, run.id
     )))
 }
 
