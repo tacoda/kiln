@@ -41,6 +41,14 @@ pub fn routes(route: &mut Router) {
             "/change-requests/{change_request}/rebases",
             change_request_rebases::store,
         );
+        route.post(
+            "/change-requests/{change_request}/rebases/continue",
+            change_request_rebases::continue_rebase,
+        );
+        route.post(
+            "/change-requests/{change_request}/rebases/abort",
+            change_request_rebases::abort,
+        );
 
         route.post("/repositories/{repository}/mirrors", mirrors::store);
         route.delete("/repositories/{repository}/mirrors", mirrors::destroy);

@@ -25,6 +25,16 @@ pub async fn show(
     // the tree and the changed list.
     let changed = support::worktree_status(&change_request).await?;
 
+    // A mid-flight rebase owns the worktree: the page says so, names the
+    // conflicted files, and offers continue and abort.
+    let rebasing = support::rebase_in_progress(&change_request).await?;
+
+    let conflicts = if rebasing {
+        support::worktree_conflicts(&change_request).await?
+    } else {
+        Vec::new()
+    };
+
     let repository = change_request.repository().first_or_fail().await?;
 
     Ok(inertia::render(
@@ -35,6 +45,8 @@ pub async fn show(
             files,
             changed,
             selected,
+            rebasing,
+            conflicts,
         },
     ))
 }

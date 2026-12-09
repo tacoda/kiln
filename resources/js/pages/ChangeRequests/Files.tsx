@@ -13,6 +13,8 @@ type Props = {
     files: WorktreeFile[];
     changed: string[];
     selected: string | null;
+    rebasing: boolean;
+    conflicts: string[];
 };
 
 // The dark ember theme for the editor: clay surfaces, warm caret.
@@ -25,7 +27,7 @@ const kilnTheme = EditorView.theme({
     '&.cm-focused': { outline: 'none' },
 });
 
-export default function Files({ change_request, repository, files, changed, selected }: Props) {
+export default function Files({ change_request, repository, files, changed, selected, rebasing, conflicts }: Props) {
     const [path, setPath] = useState<string | null>(selected);
     const [content, setContent] = useState('');
     const [dirty, setDirty] = useState(false);
@@ -59,6 +61,7 @@ export default function Files({ change_request, repository, files, changed, sele
     }, [path, files]);
 
     const isChanged = (file: WorktreeFile) => changed.some((line) => line.endsWith(file.path));
+    const isConflicted = (file: WorktreeFile) => conflicts.includes(file.path);
 
     return (
         <main className="mx-auto min-h-screen max-w-6xl bg-kiln-bg px-6 py-10 text-kiln-text">
@@ -77,6 +80,44 @@ export default function Files({ change_request, repository, files, changed, sele
                     {repository.name} · {change_request.head_branch}
                 </p>
             </div>
+
+            {rebasing && (
+                <section className="mt-4 rounded-lg border border-amber-600/40 bg-kiln-surface p-4">
+                    <h2 className="font-mono text-xs uppercase tracking-wider text-amber-400">
+                        rebase in progress
+                    </h2>
+                    <p className="mt-1 text-sm text-kiln-dim">
+                        The branch is rebasing onto the trunk and waiting on {conflicts.length}{' '}
+                        conflicted {conflicts.length === 1 ? 'file' : 'files'}:{' '}
+                        <span className="font-mono text-xs text-amber-300">{conflicts.join(', ') || 'none'}</span>. Open
+                        each one, keep the parts you want, save, then continue the rebase.
+                    </p>
+                    <div className="mt-3 flex gap-2">
+                        <Form action={`/change-requests/${change_request.id}/rebases/continue`} method="post">
+                            {({ processing }) => (
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="rounded-md bg-ember px-4 py-1.5 font-mono text-xs font-medium text-white hover:bg-ember-bright disabled:opacity-40"
+                                >
+                                    Continue rebase
+                                </button>
+                            )}
+                        </Form>
+                        <Form action={`/change-requests/${change_request.id}/rebases/abort`} method="post">
+                            {({ processing }) => (
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="rounded border border-kiln-border px-3 py-1.5 font-mono text-xs text-kiln-dim hover:text-kiln-text disabled:opacity-40"
+                                >
+                                    Abort rebase
+                                </button>
+                            )}
+                        </Form>
+                    </div>
+                </section>
+            )}
 
             <div className="mt-6 grid grid-cols-[240px_1fr] gap-4">
                 {/* The file tree */}
@@ -97,7 +138,11 @@ export default function Files({ change_request, repository, files, changed, sele
                                             : 'text-kiln-dim hover:text-kiln-text'
                                     }`}
                                 >
-                                    {isChanged(file) && <span className="mr-1 text-ember">●</span>}
+                                    {isConflicted(file) ? (
+                                        <span className="mr-1 text-red-400">●</span>
+                                    ) : (
+                                        isChanged(file) && <span className="mr-1 text-ember">●</span>
+                                    )}
                                     {file.path}
                                 </button>
                             </li>
@@ -183,8 +228,9 @@ export default function Files({ change_request, repository, files, changed, sele
             <section className="mt-4 rounded-lg border border-kiln-border bg-kiln-surface p-4">
                 <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">commit &amp; fire</h2>
                 <p className="mt-1 text-sm text-kiln-dim">
-                    Commits everything in the worktree to {change_request.head_branch} and fires checks on the new tip.
-                    Changed files: {changed.length}.
+                    {rebasing
+                        ? 'A rebase is in progress — settle its conflicts and continue it before committing.'
+                        : `Commits everything in the worktree to ${change_request.head_branch} and fires checks on the new tip. Changed files: ${changed.length}.`}
                 </p>
                 <Form
                     action={`/change-requests/${change_request.id}/files/commit`}
@@ -200,7 +246,7 @@ export default function Files({ change_request, repository, files, changed, sele
                             />
                             <button
                                 type="submit"
-                                disabled={processing || changed.length === 0}
+                                disabled={processing || changed.length === 0 || rebasing}
                                 className="rounded-md bg-ember px-4 py-1.5 font-mono text-xs font-medium text-white hover:bg-ember-bright disabled:opacity-40"
                             >
                                 Commit &amp; fire checks

@@ -149,10 +149,11 @@ pub async fn diff(change_request: &ChangeRequest) -> laravel::Result<Vec<DiffFil
     Ok(files)
 }
 
-/// Rebases the change branch onto the trunk. A conflict aborts the rebase
-/// and refuses with the branch untouched: nothing is lost, and the files
-/// tab (or an agent) settles the conflict instead.
-pub async fn rebase(change_request: &ChangeRequest) -> laravel::Result<()> {
+/// Rebases the change branch onto the trunk. On a conflict the rebase
+/// stays mid-flight: the conflicted files sit in the worktree with their
+/// markers, and the Files tab settles them — continue or abort there.
+/// Returns whether the rebase is waiting for resolution.
+pub async fn rebase(change_request: &ChangeRequest) -> laravel::Result<bool> {
     let worktree = worktree_dir(change_request.id);
 
     let result = Process::new(["git", "rebase", &change_request.base_branch])
@@ -160,20 +161,172 @@ pub async fn rebase(change_request: &ChangeRequest) -> laravel::Result<()> {
         .run()
         .await?;
 
-    if !result.successful() {
+    if result.successful() {
+        return Ok(false);
+    }
+
+    if conflicts(change_request).await?.is_empty() {
+        // Not a conflict — say, a dirty worktree or a missing branch. Leave
+        // the branch as it was.
         Process::new(["git", "rebase", "--abort"])
             .path(&worktree)
             .run()
             .await
             .ok();
 
-        return Err(refused(
-            "the rebase conflicts with the trunk — settle it in the worktree's files, commit, and land",
-        )
+        return Err(refused("the rebase failed — the branch is untouched").into());
+    }
+
+    Ok(true)
+}
+
+/// Whether a rebase is mid-flight in the worktree.
+pub async fn rebasing(change_request: &ChangeRequest) -> laravel::Result<bool> {
+    let worktree = worktree_dir(change_request.id);
+
+    let output = Process::new([
+        "git",
+        "rev-parse",
+        "--git-path",
+        "rebase-merge",
+        "--git-path",
+        "rebase-apply",
+    ])
+    .path(&worktree)
+    .run()
+    .await?
+    .ensure_successful()?
+    .output()
+    .to_string();
+
+    Ok(output.lines().any(|line| git_dir_has(&worktree, line.trim())))
+}
+
+/// The conflicted paths: what git reports as unmerged.
+pub async fn conflicts(change_request: &ChangeRequest) -> laravel::Result<Vec<String>> {
+    let result = Process::new(["git", "diff", "--name-only", "--diff-filter=U"])
+        .path(worktree_dir(change_request.id))
+        .run()
+        .await?
+        .ensure_successful()?;
+
+    Ok(result
+        .output()
+        .lines()
+        .map(|line| line.trim().to_owned())
+        .filter(|line| !line.is_empty())
+        .collect())
+}
+
+/// Continues the mid-flight rebase: stages the settled files and asks git
+/// to apply them. Returns whether the rebase still runs — the next commit
+/// of a multi-commit change can conflict in turn.
+pub async fn continue_rebase(change_request: &ChangeRequest) -> laravel::Result<bool> {
+    let worktree = worktree_dir(change_request.id);
+
+    if !rebasing(change_request).await? {
+        return Err(refused("no rebase is in progress").into());
+    }
+
+    // A conflict is settled when its file no longer carries markers — the
+    // editor wrote the resolution, or the path is gone (deletion counts).
+    // The unsettled ones are named so the person knows what to open.
+    let unmerged = conflicts(change_request).await?;
+
+    let mut unsettled = Vec::new();
+
+    for path in &unmerged {
+        if carries_markers(&worktree, path).await {
+            unsettled.push(path.clone());
+        }
+    }
+
+    if !unsettled.is_empty() {
+        let named = unsettled.iter().map(|path| path.as_str()).collect::<Vec<_>>();
+
+        return Err(refused(format!(
+            "these files still carry conflicts — settle them in the files tab: {}",
+            named.join(", ")
+        ))
         .into());
     }
 
+    for path in &unmerged {
+        Process::new(["git", "add", "--", path])
+            .path(&worktree)
+            .run()
+            .await?
+            .ensure_successful()?;
+    }
+
+    // `core.editor=true` keeps the original commit message; nobody edits it
+    // here.
+    let result = Process::new(["git", "-c", "core.editor=true", "rebase", "--continue"])
+        .path(&worktree)
+        .run()
+        .await?;
+
+    if !result.successful() {
+        if rebasing(change_request).await? {
+            // The next commit conflicts in turn; the worktree shows it.
+            return Ok(true);
+        }
+
+        Process::new(["git", "rebase", "--abort"])
+            .path(&worktree)
+            .run()
+            .await
+            .ok();
+
+        return Err(refused("the rebase could not continue — the branch is untouched").into());
+    }
+
+    Ok(false)
+}
+
+/// Whether a worktree file still opens with a conflict marker. A path that
+/// no longer exists was settled by deletion.
+async fn carries_markers(worktree: &str, path: &str) -> bool {
+    let full = match jail(worktree, path) {
+        Ok(full) => full,
+        Err(_) => return false,
+    };
+
+    match tokio::fs::read_to_string(&full).await {
+        Ok(contents) => contents.lines().any(|line| line.starts_with("<<<<<<< ")),
+        Err(_) => false,
+    }
+}
+
+/// Aborts the mid-flight rebase: the branch returns to its previous tip.
+pub async fn abort_rebase(change_request: &ChangeRequest) -> laravel::Result<()> {
+    if !rebasing(change_request).await? {
+        return Err(refused("no rebase is in progress").into());
+    }
+
+    Process::new(["git", "rebase", "--abort"])
+        .path(worktree_dir(change_request.id))
+        .run()
+        .await?
+        .ensure_successful()?;
+
     Ok(())
+}
+
+/// Resolves a `--git-path` answer against the worktree and reports whether
+/// the file exists — an in-flight rebase leaves its marker files behind.
+fn git_dir_has(worktree: &str, line: &str) -> bool {
+    if line.is_empty() {
+        return false;
+    }
+
+    let path = std::path::Path::new(line);
+
+    if path.is_absolute() {
+        path.exists()
+    } else {
+        std::path::Path::new(worktree).join(path).exists()
+    }
 }
 
 /// Reads one text file from the worktree.
@@ -218,9 +371,14 @@ pub async fn status(change_request: &ChangeRequest) -> laravel::Result<Vec<Strin
 }
 
 /// Commits everything in the worktree and returns the new tip. The caller
-/// fires checks on it.
+/// fires checks on it. Refused while a rebase is mid-flight: the commit
+/// would trample the rebase's state.
 pub async fn commit(change_request: &ChangeRequest, message: &str) -> laravel::Result<String> {
     let worktree = worktree_dir(change_request.id);
+
+    if rebasing(change_request).await? {
+        return Err(refused("a rebase is in progress — settle its conflicts, then continue it").into());
+    }
 
     let changed = status(change_request).await?;
 

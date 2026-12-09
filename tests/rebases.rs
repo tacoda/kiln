@@ -117,7 +117,7 @@ async fn a_moved_trunk_rebases_in_the_worktree(app: Application) -> laravel::Res
 }
 
 #[laravel::test]
-async fn a_conflicting_rebase_refuses_and_keeps_the_branch(app: Application) -> laravel::Result<()> {
+async fn a_conflicting_rebase_waits_in_the_files_tab(app: Application) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 
     let author = create!(app::models::User {
@@ -150,12 +150,115 @@ async fn a_conflicting_rebase_refuses_and_keeps_the_branch(app: Application) -> 
 
     push_commit_onto_trunk(&repository).await?;
 
+    // The rebase keeps its state and routes to the files tab to settle it.
     app.post(format!("/change-requests/{}/rebases", change_request.id))
+        .acting_as(&author)
+        .await
+        .assert_redirect();
+
+    assert!(support::rebase_in_progress(&change_request).await?);
+
+    let conflicted = support::worktree_conflicts(&change_request).await?;
+    assert_eq!(conflicted, vec!["README.md".to_owned()]);
+
+    // The conflicted file sits in the worktree with its markers.
+    let content = support::read_worktree_file(&change_request, "README.md").await?;
+    assert!(content.contains("<<<<<<<"), "the editor shows the conflict");
+
+    // Committing while the rebase runs is refused.
+    app.post(format!("/change-requests/{}/files/commit", change_request.id))
+        .acting_as(&author)
+        .form([("message", "jumps the rebase")])
+        .await
+        .assert_status(409);
+
+    // Continuing before the conflict is settled names the file.
+    app.post(format!("/change-requests/{}/rebases/continue", change_request.id))
         .acting_as(&author)
         .await
         .assert_status(409);
 
-    // The branch keeps its tip: the rebase was aborted, nothing was lost.
+    // Settling the conflict the way the editor would, then continuing,
+    // finishes the rebase and fires checks on the rewritten tip.
+    support::write_worktree_file(&change_request, "README.md", "settled\n").await?;
+
+    app.post(format!("/change-requests/{}/rebases/continue", change_request.id))
+        .acting_as(&author)
+        .await
+        .assert_redirect();
+
+    assert!(!support::rebase_in_progress(&change_request).await?);
+
+    let fast_forwardable = support::is_ancestor(repository.id, "main", &change_request.head_branch).await?;
+    assert!(fast_forwardable, "the branch sits on the moved trunk");
+
+    let firings = Build::query()
+        .filter(Build::repository_id.eq(repository.id) & Build::branch.eq(&change_request.head_branch))
+        .count()
+        .await?;
+    assert!(firings >= 1, "the continued rebase fires checks");
+
+    // The settled resolution is what the branch carries now.
+    let after = support::head_sha(repository.id, &change_request.head_branch)
+        .await?
+        .unwrap();
+    assert_ne!(before, after);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_aborted_rebase_returns_the_branch(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let author = create!(app::models::User {
+        name: "Abigail".to_owned(),
+        email: "abigail@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    create!(app::models::Membership {
+        repository_id: repository.id,
+        user_id: author.id,
+        role: app::models::Role::Write,
+    })
+    .await?;
+
+    app.post(format!("/repositories/{}/change-requests", repository.id))
+        .acting_as(&author)
+        .form([("title", "Conflicts, then aborts")])
+        .await
+        .assert_redirect();
+
+    let change_request = ChangeRequest::first_where(ChangeRequest::repository_id.eq(repository.id))
+        .await?
+        .unwrap();
+
+    support::write_worktree_file(&change_request, "README.md", "changed by the change\n").await?;
+    support::commit_worktree(&change_request, "rewrites the readme").await?;
+
+    push_commit_onto_trunk(&repository).await?;
+
+    let before = support::head_sha(repository.id, &change_request.head_branch)
+        .await?
+        .unwrap();
+
+    app.post(format!("/change-requests/{}/rebases", change_request.id))
+        .acting_as(&author)
+        .await
+        .assert_redirect();
+
+    assert!(support::rebase_in_progress(&change_request).await?);
+
+    app.post(format!("/change-requests/{}/rebases/abort", change_request.id))
+        .acting_as(&author)
+        .await
+        .assert_redirect();
+
+    assert!(!support::rebase_in_progress(&change_request).await?);
+
+    // The branch keeps the tip it came in with: nothing was lost.
     let after = support::head_sha(repository.id, &change_request.head_branch)
         .await?
         .unwrap();
