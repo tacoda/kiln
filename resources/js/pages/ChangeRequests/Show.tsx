@@ -50,10 +50,19 @@ type JourneyEvent = {
 
 type Approval = { id: number; person: { name: string } };
 
+type DiffComment = {
+    id: number;
+    path: string;
+    line: number;
+    body: string;
+    user?: { name: string } | null;
+};
+
 type Props = {
     change_request: ChangeRequest;
     issue: Issue | null;
     discussion: Comment[];
+    diff_comments: DiffComment[];
     agent_runs: AgentRun[];
     journey: JourneyEvent[];
     checks: Check[];
@@ -82,6 +91,7 @@ export default function Show({
     change_request,
     issue,
     discussion,
+    diff_comments,
     agent_runs,
     journey,
     checks,
@@ -201,10 +211,33 @@ export default function Show({
                             <p className="mt-2 whitespace-pre-wrap text-sm text-zinc-300">{comment.body}</p>
                         </div>
                     ))}
-                    {discussion.length === 0 && (
+                    {discussion.length === 0 && diff_comments.length === 0 && (
                         <p className="text-sm text-zinc-500">
                             No discussion yet — say something, or hand off to an agent.
                         </p>
+                    )}
+                    {diff_comments.length > 0 && (
+                        <div className="rounded-lg border border-zinc-800 p-4">
+                            <p className="font-mono text-xs text-zinc-500">on the diff</p>
+                            <ul className="mt-2 space-y-2">
+                                {diff_comments.map((comment) => (
+                                    <li key={comment.id} className="text-sm">
+                                        <Link
+                                            href={`/change-requests/${change_request.id}/diff`}
+                                            className="font-mono text-xs text-amber-300 hover:underline"
+                                        >
+                                            {comment.path}:{comment.line}
+                                        </Link>
+                                        <span className="ml-2 font-mono text-xs text-zinc-500">
+                                            {comment.user?.name ?? 'unknown'}
+                                        </span>
+                                        <p className="mt-1 whitespace-pre-wrap text-xs text-zinc-300">
+                                            {comment.body}
+                                        </p>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
                     )}
                 </div>
 

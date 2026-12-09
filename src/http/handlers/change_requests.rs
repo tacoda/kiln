@@ -78,6 +78,15 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
         .get()
         .await?;
 
+    // The notes people left on the diff lines: the case file carries them
+    // with the rest of the discussion.
+    let diff_comments = crate::models::DiffComment::query()
+        .filter(crate::models::DiffComment::change_request_id.eq(change_request.id))
+        .order_by(crate::models::DiffComment::id.asc())
+        .with(crate::models::DiffComment::user)
+        .get()
+        .await?;
+
     // The journey log ties the request's parts together.
     let journey = JourneyEvent::query()
         .filter(JourneyEvent::change_request_id.eq(change_request.id))
@@ -116,6 +125,7 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
             change_request,
             issue,
             discussion,
+            diff_comments,
             agent_runs,
             journey,
             checks,

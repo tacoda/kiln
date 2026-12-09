@@ -6,6 +6,7 @@ mod change_request;
 mod change_request_approval;
 mod console_run;
 mod deploy_approval;
+mod diff_comment;
 mod issue;
 mod issue_comment;
 mod journey_event;
@@ -24,6 +25,7 @@ pub use change_request::{ChangeRequest, ChangeRequestFactory, ChangeRequestState
 pub use change_request_approval::{ChangeRequestApproval, ChangeRequestApprovalFactory};
 pub use console_run::{ConsoleRun, ConsoleRunFactory};
 pub use deploy_approval::{DeployApproval, DeployApprovalFactory};
+pub use diff_comment::{DiffComment, DiffCommentFactory};
 pub use issue::{Issue, IssueFactory, IssueState};
 pub use issue_comment::{IssueComment, IssueCommentFactory};
 pub use journey_event::{JourneyEvent, JourneyEventFactory};

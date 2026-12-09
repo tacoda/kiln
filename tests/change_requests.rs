@@ -846,3 +846,95 @@ async fn a_console_command_runs_in_the_worktree_and_captures_its_log(app: Applic
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_diff_comment_anchors_to_its_line_and_joins_the_case_file(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let author = create!(app::models::User {
+        name: "Abigail".to_owned(),
+        email: "abigail@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    create!(app::models::Membership {
+        repository_id: repository.id,
+        user_id: author.id,
+        role: app::models::Role::Write,
+    })
+    .await?;
+
+    app.post(format!("/repositories/{}/change-requests", repository.id))
+        .acting_as(&author)
+        .form([("title", "Commented on the diff")])
+        .await
+        .assert_redirect();
+
+    let change_request =
+        app::models::ChangeRequest::first_where(app::models::ChangeRequest::repository_id.eq(repository.id))
+            .await?
+            .unwrap();
+
+    support::write_worktree_file(&change_request, "docs/notes.md", "first\nsecond\nthird\n").await?;
+    support::commit_worktree(&change_request, "the change").await?;
+
+    let diff = support::worktree_diff(&change_request).await?;
+
+    // The editor's lines carry their new-side numbers: the anchor a comment
+    // attaches to.
+    let notes = diff.iter().find(|file| file.path == "docs/notes.md").unwrap();
+
+    let numbers: Vec<Option<u64>> = notes.lines.iter().map(|line| line.number).collect();
+
+    assert_eq!(numbers, vec![None, Some(1), Some(2), Some(3)]);
+
+    app.post(format!("/change-requests/{}/diff-comments", change_request.id))
+        .acting_as(&author)
+        .form([
+            ("path", "docs/notes.md"),
+            ("line", "2"),
+            ("body", "second reads oddly — say more?"),
+        ])
+        .await
+        .assert_redirect();
+
+    // The note lives on the diff page at its line.
+    app.get(format!("/change-requests/{}/diff", change_request.id))
+        .acting_as(&author)
+        .await
+        .assert_ok()
+        .assert_see("second reads oddly — say more?")
+        .assert_see(r#""line":2"#);
+
+    // And the case file carries it with the discussion.
+    app.get(format!("/change-requests/{}", change_request.id))
+        .acting_as(&author)
+        .await
+        .assert_ok()
+        .assert_see("on the diff")
+        .assert_see("second reads oddly — say more?");
+
+    // A viewer without write access can read but not comment.
+    let reader = create!(app::models::User {
+        name: "Riley".to_owned(),
+        email: "riley@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    create!(app::models::Membership {
+        repository_id: repository.id,
+        user_id: reader.id,
+        role: app::models::Role::Read,
+    })
+    .await?;
+
+    app.post(format!("/change-requests/{}/diff-comments", change_request.id))
+        .acting_as(&reader)
+        .form([("path", "docs/notes.md"), ("line", "2"), ("body", "me too")])
+        .await
+        .assert_forbidden();
+
+    Ok(())
+}

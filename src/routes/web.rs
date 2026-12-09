@@ -31,6 +31,10 @@ pub fn routes(route: &mut Router) {
             issue_comments::store_on_change_request,
         );
         route.post(
+            "/change-requests/{change_request}/diff-comments",
+            change_request_diffs::store,
+        );
+        route.post(
             "/change-requests/{change_request}/agent-runs",
             change_request_agent_runs::store,
         );

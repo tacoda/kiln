@@ -69,10 +69,13 @@ async fn is_text(path: &std::path::Path) -> bool {
 }
 
 /// One line on a diff: an added or deleted line, a hunk header, or context.
+/// `number` is the line's place on the new side — the anchor a diff
+/// comment attaches to; hunks and deletions have none.
 #[derive(Serialize)]
 pub struct DiffLine {
     pub kind: String,
     pub text: String,
+    pub number: Option<u64>,
 }
 
 /// One file's part of a diff against the trunk.
@@ -104,6 +107,9 @@ pub async fn diff(change_request: &ChangeRequest) -> laravel::Result<Vec<DiffFil
 
     let mut files = Vec::<DiffFile>::new();
 
+    // The new side's line counter, restarted by every hunk header.
+    let mut new_line: Option<u64> = None;
+
     for line in output.lines() {
         if let Some(rest) = line.strip_prefix("diff --git a/") {
             let path = rest.rsplit(" b/").next().unwrap_or(rest).to_owned();
@@ -116,6 +122,24 @@ pub async fn diff(change_request: &ChangeRequest) -> laravel::Result<Vec<DiffFil
 
         let Some(file) = files.last_mut() else { continue };
 
+        if let Some(header) = line.strip_prefix("@@") {
+            // `@@ -1,2 +3,4 @@`: the new side starts at the number after
+            // the `+`.
+            new_line = header
+                .split('+')
+                .nth(1)
+                .and_then(|rest| rest.split(',').next())
+                .and_then(|start| start.trim().parse().ok());
+
+            file.lines.push(DiffLine {
+                kind: "hunk".to_owned(),
+                text: line.to_owned(),
+                number: None,
+            });
+
+            continue;
+        }
+
         let kind = if line.starts_with("+++")
             || line.starts_with("---")
             || line.starts_with("index ")
@@ -123,8 +147,6 @@ pub async fn diff(change_request: &ChangeRequest) -> laravel::Result<Vec<DiffFil
             || line.starts_with("\\ No newline")
         {
             continue;
-        } else if line.starts_with("@@") {
-            "hunk"
         } else if line.starts_with('+') {
             "add"
         } else if line.starts_with('-') {
@@ -140,9 +162,17 @@ pub async fn diff(change_request: &ChangeRequest) -> laravel::Result<Vec<DiffFil
             _ => line,
         };
 
+        // Additions and context sit on the new side; deletions don't.
+        let number = if kind == "del" { None } else { new_line };
+
+        if kind != "del" {
+            new_line = new_line.map(|n| n + 1);
+        }
+
         file.lines.push(DiffLine {
             kind: kind.to_owned(),
             text: text.to_owned(),
+            number,
         });
     }
 
