@@ -65,7 +65,7 @@ impl WorkflowFile {
             }
         }
 
-        for (name, _) in &self.inputs {
+        for name in self.inputs.keys() {
             if !name.is_empty()
                 && name
                     .chars()

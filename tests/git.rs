@@ -1,4 +1,4 @@
-use laravel::model::{create, update};
+use laravel::model::create;
 use laravel::testing::prelude::*;
 
 use app::models::{Membership, Repository, Role, User};

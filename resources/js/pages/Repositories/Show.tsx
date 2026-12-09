@@ -64,7 +64,10 @@ export default function Show({
             </div>
 
             <div className="mt-6">
-                <Chamber loads={change_requests.filter((change_request) => change_request.state === 'open')} firings={builds} />
+                <Chamber
+                    loads={change_requests.filter((change_request) => change_request.state === 'open')}
+                    firings={builds}
+                />
             </div>
 
             <div className="mt-6">
@@ -269,7 +272,13 @@ function RunForm({ repositoryId, workflow }: { repositoryId: number; workflow: W
         const initial: Record<string, string> = {};
 
         for (const input of workflow.inputs) {
-            initial[input.name] = input.default == null ? '' : String(input.default);
+            const initialText = (value: unknown): string => {
+                if (typeof value === 'string') return value;
+                if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+                return value == null ? '' : JSON.stringify(value);
+            };
+
+            initial[input.name] = input.default == null ? '' : initialText(input.default);
         }
 
         return initial;
@@ -290,23 +299,24 @@ function RunForm({ repositoryId, workflow }: { repositoryId: number; workflow: W
         ),
     );
 
-    const field =
-        'rounded border border-zinc-700 bg-zinc-900 px-2 py-1 font-mono text-xs text-zinc-200';
+    const field = 'rounded border border-zinc-700 bg-zinc-900 px-2 py-1 font-mono text-xs text-zinc-200';
 
     return (
         <Form action={`/repositories/${repositoryId}/workflow-runs`} method="post" className="space-y-2">
             {({ processing }) => (
                 <>
                     {workflow.inputs.map((input) => (
-                        <label key={input.name} className="flex items-center gap-2" title={input.description ?? undefined}>
+                        <label
+                            key={input.name}
+                            className="flex items-center gap-2"
+                            title={input.description ?? undefined}
+                        >
                             <span className="font-mono text-xs text-zinc-500">{input.name}</span>
                             {input.type === 'choice' ? (
                                 <select
                                     className={field}
                                     value={values[input.name]}
-                                    onChange={(event) =>
-                                        setValues({ ...values, [input.name]: event.target.value })
-                                    }
+                                    onChange={(event) => setValues({ ...values, [input.name]: event.target.value })}
                                 >
                                     {(input.choices ?? []).map((choice) => (
                                         <option key={choice}>{choice}</option>
@@ -316,9 +326,7 @@ function RunForm({ repositoryId, workflow }: { repositoryId: number; workflow: W
                                 <select
                                     className={field}
                                     value={values[input.name] || 'false'}
-                                    onChange={(event) =>
-                                        setValues({ ...values, [input.name]: event.target.value })
-                                    }
+                                    onChange={(event) => setValues({ ...values, [input.name]: event.target.value })}
                                 >
                                     <option>true</option>
                                     <option>false</option>
@@ -329,9 +337,7 @@ function RunForm({ repositoryId, workflow }: { repositoryId: number; workflow: W
                                     className={field}
                                     required={input.required}
                                     value={values[input.name]}
-                                    onChange={(event) =>
-                                        setValues({ ...values, [input.name]: event.target.value })
-                                    }
+                                    onChange={(event) => setValues({ ...values, [input.name]: event.target.value })}
                                 />
                             )}
                         </label>

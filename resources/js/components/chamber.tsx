@@ -17,7 +17,9 @@ type Firing = {
 /// loads sitting on the chamber floor — one glowing when its branch is
 /// being fired — and running firings are the fire below.
 export function Chamber({ loads, firings }: { loads: Load[]; firings: Firing[] }) {
-    const runningBranches = new Set(firings.filter((firing) => firing.status === 'running').map((firing) => firing.branch));
+    const runningBranches = new Set(
+        firings.filter((firing) => firing.status === 'running').map((firing) => firing.branch),
+    );
     const firingNow = runningBranches.size > 0;
 
     return (

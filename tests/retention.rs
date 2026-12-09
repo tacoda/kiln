@@ -6,7 +6,7 @@ use app::models::{Build, BuildStatus, BuildStep, StepStatus};
 mod common;
 
 #[laravel::test]
-async fn retention_keeps_the_last_100_runs_in_full(app: Application) -> laravel::Result<()> {
+async fn retention_keeps_the_last_100_runs_in_full(_app: Application) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 
     // 102 runs: the two oldest compact; the newest 100 keep their logs.

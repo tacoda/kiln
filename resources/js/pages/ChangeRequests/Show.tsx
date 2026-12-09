@@ -112,10 +112,10 @@ export default function Show({
         ? 'no firing yet'
         : `firing #${latest.id} ${latest.status} · ${
               review_required
-                ? review_reported || approvals.length > 0
-                    ? 'review satisfied'
-                    : 'review pending'
-                : 'no review declared'
+                  ? review_reported || approvals.length > 0
+                      ? 'review satisfied'
+                      : 'review pending'
+                  : 'no review declared'
           }${approvals.length > 0 ? ` · ${approvals.length} approved` : ''}`;
 
     return (
@@ -231,9 +231,7 @@ export default function Show({
                                         <span className="ml-2 font-mono text-xs text-zinc-500">
                                             {comment.user?.name ?? 'unknown'}
                                         </span>
-                                        <p className="mt-1 whitespace-pre-wrap text-xs text-zinc-300">
-                                            {comment.body}
-                                        </p>
+                                        <p className="mt-1 whitespace-pre-wrap text-xs text-zinc-300">{comment.body}</p>
                                     </li>
                                 ))}
                             </ul>
@@ -280,11 +278,7 @@ export default function Show({
                     <p className="text-sm text-zinc-500">Nobody has approved yet.</p>
                 )}
                 {change_request.state === 'open' && can_write && approvals.length === 0 && (
-                    <Form
-                        action={`/change-requests/${change_request.id}/approvals`}
-                        method="post"
-                        className="mt-3"
-                    >
+                    <Form action={`/change-requests/${change_request.id}/approvals`} method="post" className="mt-3">
                         {({ processing }) => (
                             <button
                                 type="submit"

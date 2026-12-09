@@ -121,7 +121,9 @@ export function CommandPalette() {
                 />
                 <ul className="max-h-80 overflow-y-auto py-1">
                     {filtered.length === 0 && (
-                        <li className="px-4 py-3 font-mono text-xs text-kiln-muted">nothing in the kiln by that name</li>
+                        <li className="px-4 py-3 font-mono text-xs text-kiln-muted">
+                            nothing in the kiln by that name
+                        </li>
                     )}
                     {filtered.map((destination, index) => (
                         <li key={destination.href + destination.label}>

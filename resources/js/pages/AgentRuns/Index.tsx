@@ -101,9 +101,7 @@ export default function Index({ sessions, repository_id, status }: Props) {
                                         #{session.change_request.number} {session.change_request.title}
                                     </Link>
                                 )}
-                                <span>
-                                    {session.input_tokens + session.output_tokens} tokens
-                                </span>
+                                <span>{session.input_tokens + session.output_tokens} tokens</span>
                                 <span>{session.user.name}</span>
                             </div>
                         </li>

@@ -52,8 +52,8 @@ export default function Diff({ change_request, repository, files, comments, can_
                     the diff
                 </h1>
                 <p className="font-mono text-xs text-kiln-muted">
-                    {repository.name} · {change_request.base_branch} ← {change_request.head_branch} ·{' '}
-                    {files.length} {files.length === 1 ? 'file' : 'files'}
+                    {repository.name} · {change_request.base_branch} ← {change_request.head_branch} · {files.length}{' '}
+                    {files.length === 1 ? 'file' : 'files'}
                 </p>
             </div>
 
@@ -78,7 +78,9 @@ export default function Diff({ change_request, repository, files, comments, can_
                                                 setAnchor({ path: file.path, line: line.number })
                                             }
                                             className={`px-4 whitespace-pre ${lineClass(line.kind)} ${
-                                                can_write && line.number != null ? 'cursor-pointer hover:brightness-125' : ''
+                                                can_write && line.number != null
+                                                    ? 'cursor-pointer hover:brightness-125'
+                                                    : ''
                                             }`}
                                         >
                                             {line.number != null && (

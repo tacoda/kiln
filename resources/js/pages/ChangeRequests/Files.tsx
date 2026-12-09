@@ -46,7 +46,6 @@ export default function Files({
     selected,
     rebasing,
     conflicts,
-    console: streamed,
     console_runs,
     can_write,
 }: Props) {
@@ -94,8 +93,6 @@ export default function Files({
         router.reload({ only: ['console_runs'] });
     });
 
-    const streamingRun = streamed != null ? console_runs.find((run) => run.id === streamed) : undefined;
-
     const isChanged = (file: WorktreeFile) => changed.some((line) => line.endsWith(file.path));
     const isConflicted = (file: WorktreeFile) => conflicts.includes(file.path);
 
@@ -119,12 +116,10 @@ export default function Files({
 
             {rebasing && (
                 <section className="mt-4 rounded-lg border border-amber-600/40 bg-kiln-surface p-4">
-                    <h2 className="font-mono text-xs uppercase tracking-wider text-amber-400">
-                        rebase in progress
-                    </h2>
+                    <h2 className="font-mono text-xs uppercase tracking-wider text-amber-400">rebase in progress</h2>
                     <p className="mt-1 text-sm text-kiln-dim">
-                        The branch is rebasing onto the trunk and waiting on {conflicts.length}{' '}
-                        conflicted {conflicts.length === 1 ? 'file' : 'files'}:{' '}
+                        The branch is rebasing onto the trunk and waiting on {conflicts.length} conflicted{' '}
+                        {conflicts.length === 1 ? 'file' : 'files'}:{' '}
                         <span className="font-mono text-xs text-amber-300">{conflicts.join(', ') || 'none'}</span>. Open
                         each one, keep the parts you want, save, then continue the rebase.
                     </p>

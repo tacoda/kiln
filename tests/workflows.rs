@@ -891,7 +891,7 @@ steps = [{ uses = "kiln/person", with = { message = "read this", role = "read" }
 }
 
 #[laravel::test]
-async fn a_scheduled_workflow_fires_on_its_cron(app: Application) -> laravel::Result<()> {
+async fn a_scheduled_workflow_fires_on_its_cron(_app: Application) -> laravel::Result<()> {
     use laravel::time::ToSpan;
 
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;

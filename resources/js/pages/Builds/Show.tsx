@@ -202,8 +202,8 @@ export default function Show({
                     <section className="rounded-lg border border-amber-800 bg-amber-950/40 p-5">
                         <h2 className="mb-3 text-sm font-medium text-amber-300">let the kiln heal this</h2>
                         <p className="mb-3 text-xs text-zinc-400">
-                            An agent gets the failing logs and works in the change request's worktree — its fix
-                            commits and re-fires the checks.
+                            An agent gets the failing logs and works in the change request's worktree — its fix commits
+                            and re-fires the checks.
                         </p>
                         <Form action={`/builds/${build.id}/agent-fix`} method="post">
                             {({ processing }) => (

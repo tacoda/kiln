@@ -17,9 +17,4 @@ steps = [{ run = "cargo test -- --test-threads=1" }]
 
 [jobs.frontend]
 needs = ["fmt"]
-steps = [
-    { run = "npm ci" },
-    { run = "npm run types:check" },
-    { run = "npm run check" },
-    { run = "npm run build" },
-]
+steps = [{ run = "npm ci" }, { run = "npm run types:check" }, { run = "npm run check" }, { run = "npm run build" }]
