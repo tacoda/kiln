@@ -486,10 +486,12 @@
                 <div class="nav-group">
                     <p class="nav-label">The platform</p>
                     <a class="nav-link" href="#why">Why kiln</a>
-                    <a class="nav-link" href="#push">One push, end to end</a>
+                    <a class="nav-link" href="#push">Edit, commit, fire</a>
                     <a class="nav-link" href="#trunk">Trunk-based</a>
                     <a class="nav-link" href="#see-it">See it</a>
-                    <a class="nav-link" href="#builds">Builds</a>
+                    <a class="nav-link" href="#builds">Builds &amp; runs</a>
+                    <a class="nav-link" href="#deploy">Deploy</a>
+                    <a class="nav-link" href="#agents">Agents</a>
                     <a class="nav-link" href="#issues">Issues &amp; change requests</a>
                     <a class="nav-link" href="#mirrors">Mirrors</a>
                 </div>
@@ -854,12 +856,13 @@
 
                     <section id="push">
                         <p class="section-label">edit, commit, fire</p>
-                        <h3>All development happens on the server</h3>
+                        <h3>All development happens in the browser</h3>
                         <p>
                             Every change request gets a worktree on the server — the branch and the editing surface in
-                            one place. Commits arrive from you or from an agent, and every one fires checks. In-browser
-                            editing is the next thing landing; until then, local clones still push into the same
-                            branches.
+                            one place. Edit it through a file tree and an editor, or push to it from a local clone;
+                            commits arrive from you or from an agent, and every one fires checks on the new tip. Agents
+                            work in the same worktrees, and <b>⌘K</b> reaches everything: places, repositories,
+                            changes, runs, and the actions each carries.
                         </p>
                         <div class="term">
                             <div class="term-bar"><i></i><i></i><i></i></div>
@@ -893,9 +896,16 @@
                             kiln is trunk-based: everything bases on <code>main</code>, and change requests are
                             short-lived. Opening one cuts the branch from the trunk and attaches the worktree — no
                             pre-pushing. A change request is the whole thing: the issue it came from, the code, its
-                            checks, and one shared discussion for people and agents. When the checks pass, one press of
-                            <b>Land</b> fast-forwards the trunk onto exactly those commits — what passed is what ships —
-                            and the branch is gone.
+                            checks, and one shared discussion for people and agents. A change request lands only when
+                            its latest firing passed — and when its workflow declares a review, only after an agent
+                            review reported or a person with write access approved. Then one press of <b>Land</b>
+                            fast-forwards the trunk onto exactly those commits — what passed is what ships — and the
+                            branch is gone.
+                        </p>
+                        <p>
+                            The trunk keeps moving, and a change stranded by a landed one rebases onto it from its
+                            page. A conflict doesn't strand anyone: the rebase waits mid-flight while the conflicted
+                            files are settled in the worktree's editor, then continues and fires checks.
                         </p>
                     </section>
 
@@ -905,10 +915,12 @@
                         <p>
                             Builds come from <b>TOML</b> workflows in the repository — the Actions semantics you already
                             know, in <code>.kiln/workflows/</code>. Jobs run in parallel lanes, steps retry with
-                            backoff, and every line streams live over WebSockets. A
-                            <code>deploy</code>
-                            job runs only after CI passed on the trunk, and a production gate waits for a person to
-                            press approve — recorded, of course.
+                            backoff, and every line streams live over WebSockets. Everything is a workflow: a script,
+                            an agent run, and a human checkpoint are the same object. Workflows fire on pushes and
+                            change requests, on a schedule — a cron in the file — or by hand with typed inputs declared
+                            in the file; the values reach the steps as <code>INPUT_*</code> variables. The repository
+                            page names every workflow it declares, a manual one gets a Run form built from its declared
+                            inputs, every run names its trigger, and a finished firing can run it again.
                         </p>
                         <div class="pipeline">
                             <div class="phase" style="--phase-color: var(--accent)">
@@ -935,6 +947,20 @@
                         </div>
                     </section>
 
+                    <section id="deploy">
+                        <p class="section-label">deploy</p>
+                        <h3>What is live where</h3>
+                        <p>
+                            A <code>deploy</code> job declares environments — kiln's deploy targets. Each
+                            environment's variables live in kiln, encrypted, reaching the deploy's steps as
+                            <code>ENV_*</code> variables: the deploy talks to its target, and the secrets never enter
+                            the workflow file or the page. A production gate waits for a person to press approve —
+                            recorded, of course — and a passing deploy writes what is live where: the environment, the
+                            exact commit, the firing, the person who approved. The repository page answers it at a
+                            glance, from a deploy tab that manages the targets too.
+                        </p>
+                    </section>
+
                     <section id="issues">
                         <p class="section-label">issues &amp; change requests</p>
                         <h3>From issue to landed change, in one place</h3>
@@ -942,7 +968,10 @@
                             File an <b>issue</b> when something's off. When it's time to fix it, open the
                             <b>change request</b> from the issue with one click — kiln cuts the branch, attaches the
                             worktree, and carries the discussion over. Checks, comments, and the landing all live on the
-                            request, visible to people and agents alike.
+                            request, visible to people and agents alike. The diff takes notes too: a comment anchors to
+                            the file and line it was made on, and the case file carries it. And every request renders
+                            its affected code as an interactive plan — modules and routes generated from the worktree,
+                            with the walkable path a change takes to reach each file.
                         </p>
                     </section>
 
@@ -951,7 +980,7 @@
                         <h3>Your repositories, synced out</h3>
                         <p>
                             Every repository can mirror a branch to a second forge — the trunk by default, any branch
-                            you name. kiln pushes after each build and every fifteen minutes, and catches up
+                            you name. kiln pushes after every push to the trunk, and catches up
                             automatically when the far end was down. Each build also posts its commit status, so the
                             mirror shows what held. Access tokens are stored encrypted.
                         </p>
@@ -1001,12 +1030,19 @@
 
                     <section id="agents">
                         <p class="section-label">agents, dispatched</p>
-                        <h3>Agents on the pipeline, by invitation</h3>
+                        <h3>Agents in the worktree, on the record</h3>
                         <p>
-                            Any build can dispatch an agent with a prompt: it reads the fetched source, runs commands,
-                            files findings as issues, and its full session — every prompt, tool call, and output — is
-                            recorded in the history and replayable. Agents are optional but suggested:
-                            <code>kiln init</code> writes a starter workflow with one ready to review.
+                            Hand a change request to an agent, or run one as a workflow step
+                            (<code>uses = "kiln/agent"</code>): the agent works in the request's worktree, reports into
+                            its discussion, and its full session — every prompt, tool call, and output — is archived at
+                            <code>/sessions</code> and replayable. A failed firing offers its remedy: an agent gets the
+                            failing steps' logs, fixes the worktree, and re-fires the checks.
+                        </p>
+                        <p>
+                            Duty agents go further: an agent step can file its work — kiln cuts a change request from
+                            the trunk for it, the agent works in that worktree, and what it leaves behind commits and
+                            fires checks like any change. A scheduled sweep that finds something leaves a change
+                            request behind.
                         </p>
                         <p>
                             Outside agents are invited too: kiln speaks <b>MCP</b>, so your IDE's agent can read the
@@ -1036,13 +1072,16 @@
 
                     <section id="state">
                         <p class="section-label">where it is today</p>
-                        <h3>A working core, mid-pivot</h3>
+                        <h3>A working core</h3>
                         <p>
-                            Trunk-based change requests with landings, TOML workflows with deploy gates, agent dispatch
-                            with session replay, the MCP server, branch mirrors, and full history all work. Pushes need
-                            an access token; reads stay open. In-browser editing is in active development — the next
-                            thing landing. There's no diff view on change requests yet. The README lists every limit
-                            honestly. Free, self-hosted, open source, MIT licensed.
+                            A working core: trunk-based change requests with landings, in-browser worktree editing, the
+                            case file with its diff, TOML workflows with review and deploy gates, the runs surface, the
+                            log house, agent dispatch with session replay, duty agents, the floor plan, the console,
+                            branch mirrors, import from any forge URL, and full history all work. Pushes need an access
+                            token; reads stay open. Conflict resolution is editing the file — no three-way merge view —
+                            and a landing refuses with its reason when the passing firing is stale or the review isn't
+                            satisfied. The README lists every limit honestly. Free, self-hosted, open source, MIT
+                            licensed.
                         </p>
                     </section>
 
