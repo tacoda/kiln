@@ -1135,3 +1135,33 @@ steps = [{ run = "echo hi" }]
 
     Ok(())
 }
+
+#[laravel::test]
+async fn the_dogfood_workflow_survives_the_strict_parser(app: Application) -> laravel::Result<()> {
+    let _ = app;
+
+    let text = std::fs::read_to_string(".kiln/workflows/ci.toml").unwrap();
+
+    let workflow = definition::parse(".kiln/workflows/ci.toml", &text).unwrap();
+
+    assert!(workflow.trigger.fires_on("main"));
+    assert!(workflow.trigger.fires_on("change/1"));
+
+    let plans = workflow.into_job_plans(true).unwrap();
+
+    let mut names: Vec<&str> = plans.iter().map(|plan| plan.name.as_str()).collect();
+
+    names.sort_unstable();
+
+    assert_eq!(names, vec!["clippy", "fmt", "frontend", "test"]);
+
+    // The test job runs the suite the way the house runs it: serially.
+    let test_job = plans.iter().find(|plan| plan.name == "test").unwrap();
+
+    assert!(
+        matches!(&test_job.steps[0].kind, definition::StepKind::Run(command) if command.contains("--test-threads=1")),
+        "the suite runs serially in the dogfood workflow"
+    );
+
+    Ok(())
+}

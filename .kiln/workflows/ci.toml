@@ -1,0 +1,25 @@
+# The kiln eats its own cooking: this repository's checks run in a kiln,
+# in a browser-reachable change cycle. The GitHub Actions file stays for
+# the mirror; this file is the source of truth for what the checks are.
+name = "CI"
+on = ["push", "change_request"]
+
+[jobs.fmt]
+steps = [{ run = "cargo fmt --check" }]
+
+[jobs.clippy]
+needs = ["fmt"]
+steps = [{ run = "cargo clippy --all-targets -- -D warnings" }]
+
+[jobs.test]
+needs = ["clippy"]
+steps = [{ run = "cargo test -- --test-threads=1" }]
+
+[jobs.frontend]
+needs = ["fmt"]
+steps = [
+    { run = "npm ci" },
+    { run = "npm run types:check" },
+    { run = "npm run check" },
+    { run = "npm run build" },
+]

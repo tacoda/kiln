@@ -30,6 +30,23 @@ branch of any repository to GitHub, GitLab, Bitbucket, or Gitea later.
   parser is strict — unknown keys fail the firing loudly with the file named,
   so a typo'd gate can't silently skip one. `laravel kiln:init <repository>
   "cargo test" "npm run build"` writes a starter.
+- **Everything is a workflow**: a script, an agent run, and a human
+  checkpoint are the same object. Workflows fire on pushes, change
+  requests, schedules (a cron in the file), or by hand with typed inputs
+  declared in the file — the values reach the steps as `INPUT_*`
+  variables. The `kiln/person` step parks the run where a person's
+  judgment is accountable until someone with the gate's role decides, and
+  the decision rides the record.
+- **The runs surface**: a repository's page names every workflow it
+  declares, a manual one gets a Run form built from its declared inputs,
+  and every run names its trigger. A finished firing can run it again —
+  the same commit, trigger, and inputs, a new firing, the old one on the
+  record.
+- **The log house**: every agent session is archived at `/sessions` with
+  what it spent, searchable at `/search` beside the firing logs and the
+  console's output. Retention is stated: the last 100 runs per repository
+  keep their logs in full; older runs keep their result while sessions
+  and history never compact.
 - **Agents**: hand a change request to an agent, or run one as a workflow
   step (`uses = "kiln/agent"`). Agents work in the request's worktree,
   report into its discussion, and their sessions replay on the page. Each
@@ -41,7 +58,8 @@ branch of any repository to GitHub, GitLab, Bitbucket, or Gitea later.
   interactive plan — modules and routes generated from the worktree, with
   the walkable path a request takes to reach each changed file.
 - **Issues** with comments, and a discussion that follows an issue into the
-  change request filed from it.
+  change request filed from it. The diff takes notes too: a comment anchors
+  to the file and line it was made on, and the case file carries it.
 - **Firings (builds)**: each push or commit starts a durable workflow. Logs
   stream live into the build page over WebSockets, and failed firings email
   the repository owner.
@@ -56,6 +74,11 @@ branch of any repository to GitHub, GitLab, Bitbucket, or Gitea later.
   rebases onto the trunk from its page. A conflict doesn't strand anyone:
   the rebase waits mid-flight while the conflicted files are settled in the
   worktree's editor, then continues and fires checks.
+- **The console**: run one command in a worktree from the browser — the
+  output streams on the page and the log stays with the request, searchable
+  with everything else.
+- **Import**: point kiln at a public GitHub, GitLab, Bitbucket, or Gitea
+  URL; the history arrives and the change cycle starts in the browser.
 - **A small JSON API** for tools: the git access token doubles as a bearer
   token, and the endpoints list repositories and show a firing with its
   steps.
