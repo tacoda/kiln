@@ -76,10 +76,11 @@ async fn pushes_without_a_token_get_challenged(app: Application) -> laravel::Res
         .assert_status(401)
         .assert_header_present("www-authenticate");
 
-    // Reads stay open.
+    // Reads are token-authenticated the same way.
     app.get(format!("/git/{}/info/refs?service=git-upload-pack", repository.id))
         .await
-        .assert_ok();
+        .assert_status(401)
+        .assert_header_present("www-authenticate");
 
     Ok(())
 }

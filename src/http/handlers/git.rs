@@ -11,14 +11,28 @@ use crate::support;
 /// Answers git's smart HTTP protocol by running `git http-backend` as a CGI
 /// process and translating its output into an HTTP response.
 ///
-/// Reads stay open in this trial build; pushes authenticate through
-/// `service`.
+/// Every exchange authenticates: the git access token the Settings page
+/// minted, sent as HTTP basic by git clients. Fetching needs a token held
+/// by someone with access to the repository; pushing needs write access.
 pub async fn info_refs(
     repository: Repository,
     Params((_, path)): Params<(String, String)>,
     request: Request,
 ) -> laravel::Result<Response> {
-    bridge(repository.id, path, request, None).await
+    // The advertisement for receive-pack opens a push, so it demands the
+    // same access the push itself will.
+    let push = path.ends_with("git-receive-pack")
+        || request
+            .uri()
+            .query()
+            .is_some_and(|query| query.contains("service=git-receive-pack"));
+
+    let user = match authorize(&repository, &request, push).await? {
+        Some(user) => user,
+        None => return Ok(challenge()),
+    };
+
+    bridge(repository, path, request, Some(user)).await
 }
 
 pub async fn service(
@@ -26,31 +40,47 @@ pub async fn service(
     Params((_, path)): Params<(String, String)>,
     request: Request,
 ) -> laravel::Result<Response> {
-    // A push changes the repository's history, so it needs a token held by a
-    // user with write access; reads stay open in this trial build.
-    let push = path.ends_with("git-receive-pack");
+    // A push changes the repository's history, so it needs a token held by
+    // a user with write access.
+    let user = match authorize(&repository, &request, path.ends_with("git-receive-pack")).await? {
+        Some(user) => user,
+        None => return Ok(challenge()),
+    };
 
-    let user = match request.header("authorization") {
-        Some(header) => support::authenticate_git_token(header).await?,
-        None => None,
+    bridge(repository, path, request, Some(user)).await
+}
+
+/// Authenticates the request's git access token and checks it against the
+/// repository. A push needs `write`, anything else `view`. `None` means no
+/// token arrived or the token belongs to no one; the caller answers with
+/// git's basic-auth challenge.
+async fn authorize(
+    repository: &Repository,
+    request: &Request,
+    push: bool,
+) -> laravel::Result<Option<crate::models::User>> {
+    let Some(header) = request.header("authorization") else {
+        return Ok(None);
+    };
+
+    let Some(user) = support::authenticate_git_token(header).await? else {
+        return Ok(None);
     };
 
     if push {
-        let Some(user) = user.as_ref() else {
-            return Ok(challenge());
-        };
-
-        user.authorize(RepositoryPolicy::write, &repository).await?;
+        user.authorize(RepositoryPolicy::write, repository).await?;
+    } else {
+        user.authorize(RepositoryPolicy::view, repository).await?;
     }
 
-    bridge(repository.id, path, request, user.as_ref()).await
+    Ok(Some(user))
 }
 
 async fn bridge(
-    repository_id: u64,
+    repository: Repository,
     path: String,
     request: Request,
-    user: Option<&crate::models::User>,
+    user: Option<crate::models::User>,
 ) -> laravel::Result<Response> {
     let method = request.method().as_str().to_owned();
 
@@ -63,13 +93,13 @@ async fn bridge(
             config().app.storage_path("repos").display().to_string(),
         )
         .env("GIT_HTTP_EXPORT_ALL", "1")
-        .env("PATH_INFO", format!("/{repository_id}.git/{path}"))
+        .env("PATH_INFO", format!("/{}.git/{path}", repository.id))
         .env("REQUEST_METHOD", &method)
         .env("QUERY_STRING", &query)
         .env("GIT_PROTOCOL", request.header("git-protocol").unwrap_or_default())
         .remove_env("GIT_DIR");
 
-    if let Some(user) = user {
+    if let Some(user) = &user {
         cgi = cgi.env("REMOTE_USER", user.email.as_str());
     }
 
@@ -88,7 +118,11 @@ async fn bridge(
     let output = result.output_bytes();
 
     if method == "POST" && path.ends_with("git-receive-pack") {
-        AfterPush { repository_id }.dispatch().await?;
+        AfterPush {
+            repository_id: repository.id,
+        }
+        .dispatch()
+        .await?;
     }
 
     let (headers, body) = split_cgi_output(output);
