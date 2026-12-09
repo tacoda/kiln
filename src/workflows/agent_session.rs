@@ -28,6 +28,11 @@ impl AgentSession {
     async fn handle(self, run: &Run, llm: Section<Llm>) -> laravel::Result<()> {
         run.step("agent session", self.converse(llm)).await?;
 
+        // A filing agent's leftovers become a change: the worktree's
+        // changes commit and the checks fire, so the request can land the
+        // way any change does.
+        run.step("file the work", self.file_the_work()).await?;
+
         run.step("finish", self.finish(AgentStatus::Succeeded)).await?;
 
         Ok(())
@@ -369,6 +374,57 @@ impl AgentSession {
             Ok(summary) => summary,
             Err(error) => format!("couldn't file the issue: {error}"),
         }
+    }
+
+    /// A filing agent's leftovers land as a change: whatever the session
+    /// left in the worktree commits, checks fire on it, and the history
+    /// ties the agent's work to the request. A clean worktree means the
+    /// agent found nothing to change.
+    async fn file_the_work(&self) -> laravel::Result<()> {
+        let agent_run = AgentRun::find_or_fail(self.agent_run_id).await?;
+
+        if !agent_run.file {
+            return Ok(());
+        }
+
+        let Some(change_request_id) = agent_run.change_request_id else {
+            return Ok(());
+        };
+
+        let change_request = crate::models::ChangeRequest::find_or_fail(change_request_id).await?;
+
+        let changed = crate::support::worktree_status(&change_request).await?;
+
+        if changed.is_empty() {
+            return Ok(());
+        }
+
+        let message = format!("agent: {}", agent_run.prompt.chars().take(60).collect::<String>());
+
+        let sha = crate::support::commit_worktree(&change_request, &message).await?;
+
+        let build_id = crate::support::fire_change_checks(&change_request).await?;
+
+        let repository = change_request.repository().first_or_fail().await?;
+
+        let actor = agent_run.user().first_or_fail().await?;
+
+        crate::actions::record_journey(
+            &repository,
+            "change_request.agent_filed",
+            &format!(
+                "the agent filed its work as {} — checks firing as firing #{}",
+                &sha[..7.min(sha.len())],
+                build_id
+            ),
+            Some(&change_request),
+            Some(&crate::models::Build::find_or_fail(build_id).await?),
+            Some(&agent_run),
+            Some(&actor),
+        )
+        .await?;
+
+        Ok(())
     }
 
     async fn finish(&self, status: AgentStatus) -> laravel::Result<()> {

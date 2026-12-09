@@ -347,6 +347,10 @@ pub enum StepKind {
     Agent {
         prompt: String,
         required: bool,
+        /// Whether the agent's work files a change request: it works in a
+        /// worktree cut from the trunk, and what it leaves behind lands as
+        /// a change on the record.
+        file: bool,
     },
     /// A person's decision mid-run: the pipeline waits until someone with
     /// the named role approves, or fails on a rejection.
@@ -428,6 +432,7 @@ fn step_plan(job: &str, index: usize, step: Step) -> laravel::Result<StepPlan> {
             StepKind::Agent {
                 prompt,
                 required: step.required,
+                file: step.with.get("file").and_then(Value::as_bool).unwrap_or(false),
             }
         }
         (None, Some(uses)) if uses == "kiln/person" => {

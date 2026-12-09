@@ -439,7 +439,9 @@ impl BuildPipeline {
     ) -> laravel::Result<()> {
         match &step.kind {
             StepKind::Run(command) => self.run_named_command(&step.name, command.clone(), envs).await,
-            StepKind::Agent { prompt, required } => self.run_agent_step(&step.name, prompt, *required, llm).await,
+            StepKind::Agent { prompt, required, file } => {
+                self.run_agent_step(&step.name, prompt, *required, *file, llm).await
+            }
             // Person steps never reach here: they gate the job's segments
             // in `run_gated_job`, where the run can suspend between steps.
             StepKind::Person { .. } => {
@@ -460,6 +462,7 @@ impl BuildPipeline {
         name: &str,
         prompt: &str,
         required: bool,
+        file: bool,
         llm: &Section<Llm>,
     ) -> laravel::Result<()> {
         let build = Build::find_or_fail(self.build_id).await?;
@@ -479,14 +482,30 @@ impl BuildPipeline {
             return Ok(());
         };
 
+        // A filing agent works in a change request's worktree cut from the
+        // trunk, so what it leaves behind lands as a change on the record.
+        let change_request = if file {
+            let title = format!("duty: {}", prompt.chars().take(60).collect::<String>());
+
+            let change_request =
+                crate::actions::open_change_request(&repository, &owner, &title, &Some(prompt.to_owned()), None)
+                    .await?;
+
+            Some(change_request)
+        } else {
+            None
+        };
+
         let agent_run = create!(AgentRun {
             user: &owner,
             repository: &repository,
             build: &build,
+            change_request_id: change_request.as_ref().map(|change_request| change_request.id),
             provider: "anthropic",
             model: credentials.model,
             prompt: prompt.to_owned(),
             status: AgentStatus::Running,
+            file,
             input_tokens: 0,
             output_tokens: 0,
         })
@@ -498,12 +517,15 @@ impl BuildPipeline {
         .start()
         .await?;
 
-        self.mark_step(
-            name,
-            StepStatus::Succeeded,
-            &format!("agent run #{} dispatched", agent_run.id),
-        )
-        .await?;
+        let note = match &change_request {
+            Some(change_request) => format!(
+                "agent run #{} dispatched — its work files as change request #{}",
+                agent_run.id, change_request.number
+            ),
+            None => format!("agent run #{} dispatched", agent_run.id),
+        };
+
+        self.mark_step(name, StepStatus::Succeeded, &note).await?;
 
         Ok(())
     }

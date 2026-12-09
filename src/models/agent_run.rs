@@ -23,6 +23,8 @@ pub struct AgentRun {
     pub model: String,
     pub prompt: String,
     pub status: AgentStatus,
+    /// Whether the session's work files as a change request when it ends.
+    pub file: bool,
     /// The tokens the session spent, summed over every exchange.
     pub input_tokens: i64,
     pub output_tokens: i64,
@@ -56,6 +58,7 @@ impl AgentRunFactory {
             model: "claude-sonnet-4-5".to_owned(),
             prompt: fake.sentence(),
             status: AgentStatus::Running,
+            file: false,
             input_tokens: 0,
             output_tokens: 0,
         })

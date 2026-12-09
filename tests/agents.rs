@@ -5,7 +5,10 @@ use app::models::{
     AgentRun, AgentSessionLine, AgentStatus, Build, BuildStatus, BuildStep, Issue, Repository, StepStatus, User,
 };
 use app::support;
-use app::workflows::AgentSession;
+use app::workflows::definition;
+use app::workflows::{AgentSession, BuildPipeline};
+
+mod common;
 
 fn anthropic_response(blocks: serde_json::Value) -> serde_json::Value {
     let wants_tool = blocks["content"]
@@ -107,6 +110,7 @@ async fn an_agent_reads_the_source_and_files_an_issue(app: Application) -> larav
         model: "claude-sonnet-4-5".to_owned(),
         prompt: "Look at the README and file an issue about it.".to_owned(),
         status: AgentStatus::Running,
+        file: false,
         input_tokens: 0,
         output_tokens: 0,
     })
@@ -194,6 +198,7 @@ async fn the_sessions_page_lists_the_sessions_the_viewer_can_read(app: Applicati
         model: "claude-sonnet-4-5".to_owned(),
         prompt: "review the diff".to_owned(),
         status: AgentStatus::Succeeded,
+        file: false,
         input_tokens: 30,
         output_tokens: 15,
     })
@@ -221,6 +226,7 @@ async fn the_sessions_page_lists_the_sessions_the_viewer_can_read(app: Applicati
         model: "claude-sonnet-4-5".to_owned(),
         prompt: "nobody should read this".to_owned(),
         status: AgentStatus::Running,
+        file: false,
         input_tokens: 0,
         output_tokens: 0,
     })
@@ -299,6 +305,7 @@ async fn enabled_skills_are_injected_into_the_agent_context(app: Application) ->
         model: "claude-sonnet-4-5".to_owned(),
         prompt: "look around".to_owned(),
         status: AgentStatus::Running,
+        file: false,
         input_tokens: 0,
         output_tokens: 0,
     })
@@ -379,6 +386,7 @@ async fn an_agent_plugin_shapes_the_agents_context_and_tools(app: Application) -
         model: "claude-sonnet-4-5".to_owned(),
         prompt: "ship it".to_owned(),
         status: AgentStatus::Running,
+        file: false,
         input_tokens: 0,
         output_tokens: 0,
     })
@@ -466,6 +474,7 @@ async fn the_search_reaches_the_logs_the_viewer_can_read(app: Application) -> la
         model: "claude-sonnet-4-5".to_owned(),
         prompt: "look at the models".to_owned(),
         status: AgentStatus::Succeeded,
+        file: false,
         input_tokens: 0,
         output_tokens: 0,
     })
@@ -524,6 +533,125 @@ async fn the_search_reaches_the_logs_the_viewer_can_read(app: Application) -> la
         .await
         .assert_ok()
         .assert_dont_see("the policy refused");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_duty_agent_files_its_work_as_a_change_request(app: Application) -> laravel::Result<()> {
+    let (repository, sha) = common::seed_repository("Ada", "kiln-demo").await?;
+
+    let build = create!(Build {
+        repository: &repository,
+        branch: "main".to_owned(),
+        sha,
+        status: app::models::BuildStatus::Succeeded,
+        trigger: "manual".to_owned(),
+        inputs: None,
+    })
+    .await?;
+
+    let mut owner = repository.user().first_or_fail().await?;
+
+    update!(owner {
+        llm_api_key: "sk-test-key"
+    })
+    .await?;
+
+    // The workflow hands the sweep to an agent that files its work.
+    let workflow = definition::parse(
+        ".kiln/workflows/nightly.toml",
+        r#"name = "nightly"
+on = "manual"
+
+[jobs.sweep]
+steps = [{ uses = "kiln/agent", with = { prompt = "bump the version stamp", file = true } }]
+"#,
+    )
+    .unwrap();
+
+    let jobs = workflow.into_job_plans(true).unwrap();
+
+    // The workflow fake keeps the session's dispatch from nesting inside
+    // the pipeline's own advance; the test drives the session itself, the
+    // way a queue worker would.
+    let workflows = laravel::workflow::fake();
+
+    let run = app
+        .workflow(BuildPipeline {
+            build_id: build.id,
+            commands: Vec::new(),
+            jobs,
+            runner_limit: 4,
+            verbose_logs: true,
+            inputs: None,
+        })
+        .await;
+
+    run.assert_completed();
+
+    workflows.assert_started::<AgentSession>();
+
+    let agent_run = AgentRun::query()
+        .filter(AgentRun::repository_id.eq(repository.id))
+        .first_or_fail()
+        .await?;
+
+    assert!(agent_run.file);
+    let change_request_id = agent_run.change_request_id.expect("the run filed a change request");
+
+    let http = laravel::http::client::fake().with(
+        "api.anthropic.com/*",
+        laravel::http::client::sequence()
+            .push(anthropic_response(serde_json::json!({ "content": [tool_use(
+                    "tool_1",
+                    "run_command",
+                    serde_json::json!({ "command": "echo stamped > VERSION" }),
+                )] })))
+            .push(anthropic_response(serde_json::json!({ "content": [
+                    { "type": "text", "text": "Stamped the version." },
+                ] }))),
+    );
+
+    let session = app
+        .workflow(AgentSession {
+            agent_run_id: agent_run.id,
+        })
+        .await;
+
+    session.assert_completed();
+
+    // The run filed a change request for the agent's work.
+    let change_request = app::models::ChangeRequest::find_or_fail(change_request_id).await?;
+
+    assert!(change_request.title.starts_with("duty: "));
+    assert_eq!(change_request.state, app::models::ChangeRequestState::Open);
+
+    // The session's work committed and checks fired on the new tip.
+    let firings = Build::query()
+        .filter(Build::repository_id.eq(repository.id) & Build::branch.eq(&change_request.head_branch))
+        .count()
+        .await?;
+
+    assert!(firings >= 1, "the filed work fires its checks");
+
+    let content = support::read_worktree_file(&change_request, "VERSION").await?;
+
+    assert_eq!(content, "stamped\n");
+
+    // The history ties the agent's work to the request.
+    let journey = app::models::JourneyEvent::query()
+        .filter(app::models::JourneyEvent::change_request_id.eq(change_request.id))
+        .get()
+        .await?;
+
+    assert!(
+        journey.iter().any(|event| event.kind == "change_request.agent_filed"),
+        "the filing is on the record: {:?}",
+        journey.iter().map(|event| &event.kind).collect::<Vec<_>>()
+    );
+
+    let _ = http;
 
     Ok(())
 }
