@@ -178,6 +178,19 @@ impl Input {
     }
 }
 
+impl WorkflowFile {
+    /// Whether this file runs for the named firing kind on the branch:
+    /// a push or change request matches its `on` events, a scheduled run
+    /// matches a schedule trigger, a manual run matches `"manual"`.
+    pub fn fires(&self, trigger: &str, branch: &str) -> bool {
+        match trigger {
+            "schedule" => !self.schedules().is_empty(),
+            "manual" => self.manual(),
+            _ => self.trigger.fires_on(branch),
+        }
+    }
+}
+
 fn trigger_fires(trigger: &str, branch: &str, options: Option<&OnOptions>) -> bool {
     match trigger {
         "push" => options

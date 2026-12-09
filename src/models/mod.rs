@@ -13,6 +13,7 @@ mod mirror;
 mod notification;
 mod repository;
 mod user;
+mod workflow_schedule;
 
 pub use agent_run::{AgentRun, AgentRunFactory, AgentStatus};
 pub use agent_session_line::{AgentSessionLine, AgentSessionLineFactory};
@@ -29,3 +30,4 @@ pub use mirror::{Forge, Mirror, MirrorFactory};
 pub use notification::Notification;
 pub use repository::{Repository, RepositoryFactory, RepositoryPolicy};
 pub use user::User;
+pub use workflow_schedule::{WorkflowSchedule, WorkflowScheduleFactory};

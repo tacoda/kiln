@@ -17,6 +17,10 @@ fn schedule(schedule: &mut Schedule) {
         .call(sync_due_mirrors)
         .every_fifteen_minutes()
         .name("sync-due-mirrors");
+    schedule
+        .call(crate::jobs::fire_due_workflows)
+        .every_minute()
+        .name("fire-due-workflows");
 }
 
 /// Removes builds older than 30 days and their working directories.

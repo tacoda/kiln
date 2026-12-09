@@ -438,7 +438,7 @@ pub async fn fire_checks(change_request: &ChangeRequest) -> laravel::Result<u64>
     })
     .await?;
 
-    crate::jobs::start_pipeline(&build).await?;
+    crate::jobs::start_pipeline(&build, "change_request").await?;
 
     Ok(build.id)
 }

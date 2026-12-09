@@ -878,3 +878,82 @@ steps = [{ uses = "kiln/person", with = { message = "read this", role = "read" }
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_scheduled_workflow_fires_on_its_cron(app: Application) -> laravel::Result<()> {
+    use laravel::time::ToSpan;
+
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    // The schedule lives on the trunk: scheduled work runs the trunk.
+    common::seed_branch_with_files(
+        &repository,
+        "main",
+        &[(
+            ".kiln/workflows/nightly.toml",
+            r#"name = "nightly"
+on = { schedule = { cron = "* * * * *" } }
+
+[jobs.sweep]
+steps = [{ run = "echo sweeping" }]
+"#,
+        )],
+    )
+    .await?;
+
+    // First sighting: the counting starts now, and nothing fires yet.
+    app::jobs::fire_due_workflows().await?;
+
+    let builds = Build::query()
+        .filter(Build::repository_id.eq(repository.id))
+        .count()
+        .await?;
+
+    assert_eq!(builds, 0, "the first sighting only starts the count");
+
+    // The tick passed: an every-minute cron noticed two minutes ago is due.
+    let mut schedule = app::models::WorkflowSchedule::query()
+        .filter(app::models::WorkflowSchedule::repository_id.eq(repository.id))
+        .first_or_fail()
+        .await?;
+
+    laravel::model::update!(schedule {
+        last_fired_at: laravel::now().minus(2.minutes()).timestamp(),
+    })
+    .await?;
+
+    app::jobs::fire_due_workflows().await?;
+
+    let build = Build::query()
+        .filter(Build::repository_id.eq(repository.id))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(build.branch, "main");
+    assert_eq!(build.status, BuildStatus::Succeeded);
+
+    let steps = BuildStep::query()
+        .filter(BuildStep::build_id.eq(build.id))
+        .order_by(BuildStep::id.asc())
+        .get()
+        .await?;
+
+    let names: Vec<&str> = steps.iter().map(|step| step.name.as_str()).collect();
+
+    assert!(
+        names.contains(&"sweep / echo sweeping"),
+        "the scheduled workflow's steps ran: {names:?}"
+    );
+
+    // The memory advanced: an immediate second tick doesn't repeat.
+    app::jobs::fire_due_workflows().await?;
+
+    let builds = Build::query()
+        .filter(Build::repository_id.eq(repository.id))
+        .count()
+        .await?;
+
+    assert_eq!(builds, 1, "one firing per due tick");
+
+    Ok(())
+}

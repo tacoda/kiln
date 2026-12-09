@@ -30,7 +30,7 @@ impl AfterPush {
             })
             .await?;
 
-            start_pipeline(&build).await?;
+            start_pipeline(&build, "push").await?;
         }
 
         // Open change requests fire on their own branches: a push to a
@@ -58,7 +58,7 @@ impl AfterPush {
                 })
                 .await?;
 
-                start_pipeline(&build).await?;
+                start_pipeline(&build, "change_request").await?;
             }
         }
 
@@ -87,7 +87,10 @@ impl AfterPush {
 }
 
 /// Starts the build pipeline with the repository owner's runner settings.
-pub async fn start_pipeline(build: &Build) -> laravel::Result<()> {
+/// `trigger` names why the firing started — a push, a change request, a
+/// schedule, or a person's hand on a manual run — and selects the
+/// workflows that answer it.
+pub async fn start_pipeline(build: &Build, trigger: &str) -> laravel::Result<()> {
     let repository = build.repository().first_or_fail().await?;
 
     let owner = repository.user().first_or_fail().await?;
@@ -132,7 +135,7 @@ pub async fn start_pipeline(build: &Build) -> laravel::Result<()> {
             }
         };
 
-        if workflow.trigger.fires_on(&build.branch) {
+        if workflow.fires(trigger, &build.branch) {
             let is_trunk = build.branch == support::default_branch(build.repository_id).await?;
 
             jobs.extend(workflow.into_job_plans(is_trunk)?);
