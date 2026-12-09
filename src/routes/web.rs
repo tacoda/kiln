@@ -5,8 +5,8 @@ use crate::http::handlers::{
     agent_plugins, agent_runs, agent_skills, auth, build_agent_fixes, build_deploy_approvals, builds,
     change_request_agent_runs, change_request_approvals, change_request_diffs, change_request_files,
     change_request_lands, change_request_plans, change_request_rebases, change_requests, dashboard,
-    issue_change_requests, issue_comments, issues, mirror_syncs, mirrors, notifications, repositories, settings,
-    workflow_runs,
+    issue_change_requests, issue_comments, issues, mirror_syncs, mirrors, notifications, repositories, search,
+    settings, workflow_runs,
 };
 
 pub fn routes(route: &mut Router) {
@@ -62,6 +62,7 @@ pub fn routes(route: &mut Router) {
         route.post("/builds/{build}/agent-runs", agent_runs::store);
         route.post("/builds/{build}/agent-fix", build_agent_fixes::store);
         route.get("/sessions", agent_runs::index);
+        route.get("/search", search::show);
         route.get("/agent-runs/{agent_run}", agent_runs::show);
 
         route.get("/change-requests/{change_request}/files", change_request_files::show);

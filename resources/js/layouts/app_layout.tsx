@@ -39,6 +39,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                         sessions
                     </Link>
                     <Link
+                        href="/search"
+                        className="block rounded-md px-3 py-2 text-zinc-300 hover:bg-zinc-800 hover:text-amber-300"
+                    >
+                        search
+                    </Link>
+                    <Link
                         href="/settings"
                         className="block rounded-md px-3 py-2 text-zinc-300 hover:bg-zinc-800 hover:text-amber-300"
                     >

@@ -1,7 +1,9 @@
 use laravel::model::{create, update};
 use laravel::testing::prelude::*;
 
-use app::models::{AgentRun, AgentSessionLine, AgentStatus, Build, Issue, Repository, User};
+use app::models::{
+    AgentRun, AgentSessionLine, AgentStatus, Build, BuildStatus, BuildStep, Issue, Repository, StepStatus, User,
+};
 use app::support;
 use app::workflows::AgentSession;
 
@@ -436,5 +438,92 @@ async fn an_agent_plugin_shapes_the_agents_context_and_tools(app: Application) -
     });
 
     let _ = http;
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_search_reaches_the_logs_the_viewer_can_read(app: Application) -> laravel::Result<()> {
+    use app::models::AgentStatus;
+
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let repository = create!(Repository {
+        user: &user,
+        name: "kiln-demo",
+        commands: (laravel::db::Json(Vec::new())),
+    })
+    .await?;
+
+    let agent_run = create!(AgentRun {
+        user: &user,
+        repository: &repository,
+        provider: "anthropic".to_owned(),
+        model: "claude-sonnet-4-5".to_owned(),
+        prompt: "look at the models".to_owned(),
+        status: AgentStatus::Succeeded,
+        input_tokens: 0,
+        output_tokens: 0,
+    })
+    .await?;
+
+    create!(AgentSessionLine {
+        agent_run: &agent_run,
+        sequence: 1,
+        role: "assistant".to_owned(),
+        content: "the change touches src/models/repository.rs and its policy".to_owned(),
+    })
+    .await?;
+
+    let build = create!(Build {
+        repository: &repository,
+        branch: "main".to_owned(),
+        sha: "abc123def456".to_owned(),
+        status: BuildStatus::Failed,
+        trigger: "push".to_owned(),
+        inputs: None,
+    })
+    .await?;
+
+    create!(BuildStep {
+        build: &build,
+        name: "cargo test".to_owned(),
+        status: StepStatus::Failed,
+        output: Some("panicked at models::build::assert_status: the policy refused".to_owned()),
+    })
+    .await?;
+
+    app.get("/search?q=src/models")
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_see("repository.rs and its policy")
+        .assert_dont_see("panicked at models::build");
+
+    app.get("/search?q=panicked")
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_see("the policy refused")
+        .assert_dont_see("repository.rs and its policy");
+
+    // A stranger's eyes reach neither log.
+    let stranger = create!(User {
+        name: "Mallory",
+        email: "mallory@example.com",
+        password: "password",
+    })
+    .await?;
+
+    app.get("/search?q=panicked")
+        .acting_as(&stranger)
+        .await
+        .assert_ok()
+        .assert_dont_see("the policy refused");
+
     Ok(())
 }
