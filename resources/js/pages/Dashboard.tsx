@@ -158,6 +158,11 @@ export default function Dashboard({ repositories, change_requests, notifications
                                 placeholder={'One build command per line, e.g.\nmake build\nmake test'}
                                 className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-sm"
                             />
+                            <input
+                                name="import_url"
+                                placeholder="Import from a URL (optional) — https://github.com/owner/repo"
+                                className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-sm"
+                            />
                             <fieldset className="rounded-md border border-zinc-800 p-3">
                                 <legend className="px-1 font-mono text-xs text-zinc-500">Mirror (optional)</legend>
                                 <div className="flex gap-3">

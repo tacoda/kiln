@@ -3,6 +3,8 @@ use laravel::db::Json;
 use laravel::inertia::{self, Page, props};
 use laravel::model::create;
 use laravel::prelude::*;
+use laravel::process::Process;
+use laravel::time::ToSpan;
 use serde_json::json;
 
 use crate::models::{Build, ChangeRequest, Forge, Issue, Mirror, Repository, RepositoryPolicy, User};
@@ -17,6 +19,10 @@ pub struct NewRepository {
     description: Option<String>,
     #[validate(required)]
     commands: String,
+    /// An existing repository to import: its history is cloned into kiln
+    /// and the change cycle starts in the browser.
+    #[validate(regex(r"\Ahttps?://\S+\z"))]
+    import_url: Option<String>,
     /// Mirror settings; leave the forge empty for a repo that stays local.
     #[validate(one_of("github", "gitlab", "bitbucket", "gitea"))]
     mirror_forge: Option<String>,
@@ -71,6 +77,45 @@ pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>
     .await?;
 
     support::create_repository(repository.id).await?;
+
+    // An import: the remote's history becomes this repository's, cloned
+    // into the bare repository kiln hosts. A failed clone leaves nothing
+    // behind — the row and the directory go, the reason stays.
+    if let Some(url) = input.import_url.as_deref().map(str::trim).filter(|url| !url.is_empty()) {
+        let clone = Process::new(["git", "clone", "--bare", url, &support::repository_dir(repository.id)])
+            .timeout(10.minutes())
+            .run()
+            .await;
+
+        let cloned = match clone {
+            Ok(process) => process.ensure_successful().map_err(laravel::Error::from),
+            Err(error) => Err(error),
+        };
+
+        if let Err(error) = cloned {
+            tokio::fs::remove_dir_all(support::repository_dir(repository.id))
+                .await
+                .ok();
+
+            repository.delete().await?;
+
+            return Err(support::refused(format!(
+                "the import from {url} failed — is the URL reachable and public? ({error})"
+            ))
+            .into());
+        }
+
+        crate::actions::record_journey(
+            &repository,
+            "repository.imported",
+            &format!("imported from {url} — the change cycle starts here"),
+            None,
+            None,
+            None,
+            Some(&*user),
+        )
+        .await?;
+    }
 
     Ok(redirect!(crate::http::handlers::repositories::show, &repository))
 }

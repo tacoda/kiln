@@ -1,4 +1,5 @@
 use laravel::model::create;
+use laravel::process;
 use laravel::testing::prelude::*;
 
 use app::models::{Repository, User};
@@ -145,6 +146,79 @@ steps = [{ run = "echo sweeping" }]
         .assert_see(r#""triggers":["manual","schedule"]"#)
         // The broken file shows its error instead of pretending to exist.
         .assert_see("TOML parse error");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_repository_imports_from_a_url(app: Application) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let _processes = process::fake().with("git clone --bare *", "");
+
+    app.post("/repositories")
+        .acting_as(&user)
+        .form([
+            ("name", "imported"),
+            ("commands", "echo building"),
+            ("import_url", "https://github.com/tacoda/kiln-demo"),
+        ])
+        .await
+        .assert_redirect();
+
+    let repository = Repository::first_where(Repository::name.eq("imported")).await?.unwrap();
+
+    // The history records the import with its actor.
+    let events = app::models::JourneyEvent::query()
+        .filter(app::models::JourneyEvent::repository_id.eq(repository.id))
+        .get()
+        .await?;
+
+    assert!(
+        events.iter().any(|event| event.kind == "repository.imported"
+            && event
+                .summary
+                .contains("imported from https://github.com/tacoda/kiln-demo")),
+        "the import is on the record: {:?}",
+        events
+            .iter()
+            .map(|event| (&event.kind, &event.summary))
+            .collect::<Vec<_>>()
+    );
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_failed_import_leaves_nothing_behind(app: Application) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let _processes = process::fake().with("git clone --bare *", |_invocation: &process::Invocation| {
+        process::result().exit_code(128)
+    });
+
+    app.post("/repositories")
+        .acting_as(&user)
+        .form([
+            ("name", "doomed"),
+            ("commands", "echo building"),
+            ("import_url", "https://example.com/secret.git"),
+        ])
+        .await
+        .assert_status(409);
+
+    // The row and the directory went with it.
+    assert!(Repository::first_where(Repository::name.eq("doomed")).await?.is_none());
 
     Ok(())
 }
