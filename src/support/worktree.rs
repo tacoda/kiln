@@ -435,10 +435,12 @@ pub async fn fire_checks(change_request: &ChangeRequest) -> laravel::Result<u64>
         branch: change_request.head_branch.clone(),
         sha: tip,
         status: crate::models::BuildStatus::Queued,
+        trigger: "change_request".to_owned(),
+        inputs: None,
     })
     .await?;
 
-    crate::jobs::start_pipeline(&build, "change_request").await?;
+    crate::jobs::start_pipeline(&build, "change_request", None).await?;
 
     Ok(build.id)
 }

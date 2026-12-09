@@ -6,6 +6,7 @@ use crate::http::handlers::{
     change_request_agent_runs, change_request_approvals, change_request_diffs, change_request_files,
     change_request_lands, change_request_plans, change_request_rebases, change_requests, dashboard,
     issue_change_requests, issue_comments, issues, mirror_syncs, mirrors, notifications, repositories, settings,
+    workflow_runs,
 };
 
 pub fn routes(route: &mut Router) {
@@ -53,6 +54,7 @@ pub fn routes(route: &mut Router) {
         route.post("/repositories/{repository}/mirrors", mirrors::store);
         route.delete("/repositories/{repository}/mirrors", mirrors::destroy);
         route.post("/repositories/{repository}/mirror-syncs", mirror_syncs::store);
+        route.post("/repositories/{repository}/workflow-runs", workflow_runs::store);
 
         route.get("/builds/{build}", builds::show);
         route.post("/builds/{build}/deploy-approvals", build_deploy_approvals::store);

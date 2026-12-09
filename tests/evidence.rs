@@ -167,6 +167,8 @@ async fn a_workflow_without_a_review_needs_only_a_passing_firing(app: Applicatio
         branch: change_request.head_branch.clone(),
         sha: tip.clone(),
         status: BuildStatus::Succeeded,
+        trigger: "push".to_owned(),
+        inputs: None,
     })
     .await?;
 

@@ -367,6 +367,8 @@ async fn workflow_jobs_run_in_needs_waves(app: Application) -> laravel::Result<(
         branch: "main".to_owned(),
         sha,
         status: BuildStatus::Queued,
+        trigger: "push".to_owned(),
+        inputs: None,
     })
     .await?;
 
@@ -387,6 +389,7 @@ async fn workflow_jobs_run_in_needs_waves(app: Application) -> laravel::Result<(
             jobs,
             runner_limit: 4,
             verbose_logs: true,
+            inputs: None,
         })
         .await;
 
@@ -466,6 +469,8 @@ async fn a_deploy_job_waits_for_a_persons_approval(app: Application) -> laravel:
         branch: "main".to_owned(),
         sha,
         status: BuildStatus::Queued,
+        trigger: "push".to_owned(),
+        inputs: None,
     })
     .await?;
 
@@ -486,6 +491,7 @@ async fn a_deploy_job_waits_for_a_persons_approval(app: Application) -> laravel:
             jobs,
             runner_limit: 4,
             verbose_logs: true,
+            inputs: None,
         })
         .await;
 
@@ -534,6 +540,8 @@ async fn a_rejected_deploy_fails_the_build(app: Application) -> laravel::Result<
         branch: "main".to_owned(),
         sha,
         status: BuildStatus::Queued,
+        trigger: "push".to_owned(),
+        inputs: None,
     })
     .await?;
 
@@ -554,6 +562,7 @@ async fn a_rejected_deploy_fails_the_build(app: Application) -> laravel::Result<
             jobs,
             runner_limit: 4,
             verbose_logs: true,
+            inputs: None,
         })
         .await;
 
@@ -590,6 +599,8 @@ async fn the_approval_route_records_who_decided_and_when(app: Application) -> la
         branch: "main".to_owned(),
         sha,
         status: BuildStatus::Running,
+        trigger: "push".to_owned(),
+        inputs: None,
     })
     .await?;
 
@@ -954,6 +965,173 @@ steps = [{ run = "echo sweeping" }]
         .await?;
 
     assert_eq!(builds, 1, "one firing per due tick");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_manual_run_takes_its_inputs_to_the_steps(app: Application) -> laravel::Result<()> {
+    let (repository, author, _change_request) = seed_with_change_request(&app).await?;
+
+    common::seed_branch_with_files(
+        &repository,
+        "main",
+        &[(
+            ".kiln/workflows/deploy.toml",
+            r#"name = "deploy"
+on = "manual"
+
+[inputs.environment]
+type = "string"
+required = true
+
+[inputs.count]
+type = "number"
+default = 2
+
+[inputs.mode]
+type = "choice"
+choices = ["fast", "slow"]
+
+[jobs.build]
+steps = [{ run = "echo hello $INPUT_ENVIRONMENT from $INPUT_COUNT in $INPUT_MODE" }]
+"#,
+        )],
+    )
+    .await?;
+
+    // A run by hand: the required input given, the default filled in.
+    app.post(format!("/repositories/{}/workflow-runs", repository.id))
+        .acting_as(&author)
+        .form([
+            ("workflow", ".kiln/workflows/deploy.toml"),
+            ("inputs", r#"{ "environment": "staging", "mode": "fast" }"#),
+        ])
+        .await
+        .assert_redirect();
+
+    let build = Build::query()
+        .filter(Build::repository_id.eq(repository.id))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(build.trigger, "manual");
+    assert_eq!(build.status, BuildStatus::Succeeded);
+
+    let step = BuildStep::query()
+        .filter(
+            BuildStep::build_id.eq(build.id)
+                & BuildStep::name.eq("build / echo hello $INPUT_ENVIRONMENT from $INPUT_COUNT in $INPUT_MODE"),
+        )
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(step.status, StepStatus::Succeeded);
+    assert_eq!(step.output.as_deref(), Some("hello staging from 2 in fast\n"));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_manual_run_refuses_an_input_mistake_with_its_reason(app: Application) -> laravel::Result<()> {
+    let (repository, author, _change_request) = seed_with_change_request(&app).await?;
+
+    common::seed_branch_with_files(
+        &repository,
+        "main",
+        &[(
+            ".kiln/workflows/deploy.toml",
+            r#"name = "deploy"
+on = "manual"
+
+[inputs.environment]
+type = "string"
+required = true
+
+[inputs.mode]
+type = "choice"
+choices = ["fast", "slow"]
+
+[jobs.build]
+steps = [{ run = "echo hi" }]
+"#,
+        )],
+    )
+    .await?;
+
+    let route = format!("/repositories/{}/workflow-runs", repository.id);
+
+    // The required input is missing.
+    app.post(&route)
+        .acting_as(&author)
+        .form([("workflow", ".kiln/workflows/deploy.toml"), ("inputs", "{}")])
+        .await
+        .assert_status(409);
+
+    // An input the file doesn't declare.
+    app.post(&route)
+        .acting_as(&author)
+        .form([
+            ("workflow", ".kiln/workflows/deploy.toml"),
+            ("inputs", r#"{ "environment": "staging", "surprise": true }"#),
+        ])
+        .await
+        .assert_status(409);
+
+    // A choice outside its choices.
+    app.post(&route)
+        .acting_as(&author)
+        .form([
+            ("workflow", ".kiln/workflows/deploy.toml"),
+            ("inputs", r#"{ "environment": "staging", "mode": "medium" }"#),
+        ])
+        .await
+        .assert_status(409);
+
+    // A number where a string belongs.
+    app.post(&route)
+        .acting_as(&author)
+        .form([
+            ("workflow", ".kiln/workflows/deploy.toml"),
+            ("inputs", r#"{ "environment": 7 }"#),
+        ])
+        .await
+        .assert_status(409);
+
+    // A workflow that doesn't run by hand.
+    common::seed_branch_with_files(
+        &repository,
+        "main",
+        &[(
+            ".kiln/workflows/ci.toml",
+            r#"on = "push"
+
+[jobs.build]
+steps = [{ run = "echo hi" }]
+"#,
+        )],
+    )
+    .await?;
+
+    app.post(&route)
+        .acting_as(&author)
+        .form([("workflow", ".kiln/workflows/ci.toml"), ("inputs", "{}")])
+        .await
+        .assert_status(409);
+
+    // A workflow that doesn't exist.
+    app.post(&route)
+        .acting_as(&author)
+        .form([("workflow", ".kiln/workflows/ghost.toml"), ("inputs", "{}")])
+        .await
+        .assert_status(409);
+
+    let builds = Build::query()
+        .filter(Build::repository_id.eq(repository.id))
+        .count()
+        .await?;
+
+    assert_eq!(builds, 0, "a refused run never fires");
 
     Ok(())
 }

@@ -34,6 +34,10 @@ pub struct BuildPipeline {
     pub runner_limit: usize,
     /// Verbose builds keep every log line; sampled builds keep the tail only.
     pub verbose_logs: bool,
+    /// The values a manual run carried, as `INPUT_*` environment variables
+    /// for the steps.
+    #[serde(default)]
+    pub inputs: Option<serde_json::Value>,
 }
 
 #[workflow(name = "builds.pipeline")]
@@ -459,6 +463,7 @@ impl BuildPipeline {
         let mut process = Process::new(["sh", "-c", &command])
             .path(build_dir(self.build_id))
             .idle_timeout(15.minutes())
+            .envs(self.input_env())
             .start()?;
 
         self.stream(name, &mut process).await?;
@@ -488,6 +493,7 @@ impl BuildPipeline {
         let mut process = Process::new(["sh", "-c", &command])
             .path(build_dir(self.build_id))
             .idle_timeout(15.minutes())
+            .envs(self.input_env())
             .start()?;
 
         self.stream(&name, &mut process).await?;
@@ -610,6 +616,34 @@ enum Segment {
         message: String,
         role: String,
     },
+}
+
+impl BuildPipeline {
+    /// The manual run's inputs as `INPUT_*` environment variables: the
+    /// input's name uppercased, its value stringified.
+    fn input_env(&self) -> Vec<(String, String)> {
+        let Some(serde_json::Value::Object(values)) = &self.inputs else {
+            return Vec::new();
+        };
+
+        values
+            .iter()
+            .map(|(name, value)| {
+                let env = format!("INPUT_{}", name.to_ascii_uppercase().replace(['-', '.'], "_"));
+
+                (env, value_to_string(value))
+            })
+            .collect()
+    }
+}
+
+fn value_to_string(value: &serde_json::Value) -> String {
+    match value {
+        serde_json::Value::String(text) => text.clone(),
+        serde_json::Value::Bool(flag) => flag.to_string(),
+        serde_json::Value::Number(number) => number.to_string(),
+        other => other.to_string(),
+    }
 }
 
 /// Splits a job at its person steps: the steps between gates run as

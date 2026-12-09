@@ -87,6 +87,8 @@ async fn the_api_shows_a_firing_and_its_steps(app: Application) -> laravel::Resu
         branch: "main".to_owned(),
         sha: "abc123def456".to_owned(),
         status: app::models::BuildStatus::Succeeded,
+        trigger: "push".to_owned(),
+        inputs: None,
     })
     .await?;
 

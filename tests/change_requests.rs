@@ -91,6 +91,8 @@ async fn a_passing_firing_lets_a_change_request_land(app: Application) -> larave
         branch: change_request.head_branch.clone(),
         sha: tip.clone(),
         status: BuildStatus::Succeeded,
+        trigger: "push".to_owned(),
+        inputs: None,
     })
     .await?;
 
@@ -162,6 +164,8 @@ async fn a_landing_is_refused_when_the_trunk_moved(app: Application) -> laravel:
         branch: change_request.head_branch.clone(),
         sha: tip.clone(),
         status: BuildStatus::Succeeded,
+        trigger: "push".to_owned(),
+        inputs: None,
     })
     .await?;
 

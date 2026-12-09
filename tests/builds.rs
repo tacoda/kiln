@@ -17,6 +17,8 @@ async fn a_pipeline_runs_every_command(app: Application) -> laravel::Result<()> 
         branch: "main".to_owned(),
         sha,
         status: BuildStatus::Queued,
+        trigger: "push".to_owned(),
+        inputs: None,
     })
     .await?;
 
@@ -46,6 +48,7 @@ async fn a_pipeline_runs_every_command(app: Application) -> laravel::Result<()> 
             jobs: Vec::new(),
             runner_limit: 4,
             verbose_logs: true,
+            inputs: None,
         })
         .await;
 
@@ -77,6 +80,8 @@ async fn a_failed_pipeline_mails_the_owner(app: Application) -> laravel::Result<
         branch: "main".to_owned(),
         sha,
         status: BuildStatus::Queued,
+        trigger: "push".to_owned(),
+        inputs: None,
     })
     .await?;
 
@@ -107,6 +112,7 @@ async fn a_failed_pipeline_mails_the_owner(app: Application) -> laravel::Result<
             jobs: Vec::new(),
             runner_limit: 4,
             verbose_logs: true,
+            inputs: None,
         })
         .await;
 

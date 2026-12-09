@@ -44,6 +44,8 @@ async fn dispatching_requires_a_connected_provider(app: Application) -> laravel:
         branch: "main".to_owned(),
         sha: "abc123def456".to_owned(),
         status: app::models::BuildStatus::Succeeded,
+        trigger: "push".to_owned(),
+        inputs: None,
     })
     .await?;
 
@@ -79,6 +81,8 @@ async fn an_agent_reads_the_source_and_files_an_issue(app: Application) -> larav
         branch: "main".to_owned(),
         sha: "abc123def456".to_owned(),
         status: app::models::BuildStatus::Succeeded,
+        trigger: "push".to_owned(),
+        inputs: None,
     })
     .await?;
 

@@ -24,3 +24,4 @@ pub mod mirrors;
 pub mod notifications;
 pub mod repositories;
 pub mod settings;
+pub mod workflow_runs;

@@ -62,10 +62,12 @@ pub async fn fire_due_workflows() -> laravel::Result<()> {
                 branch: branch.clone(),
                 sha: sha.clone(),
                 status: BuildStatus::Queued,
+                trigger: "schedule".to_owned(),
+                inputs: None,
             })
             .await?;
 
-            crate::jobs::start_pipeline(&build, "schedule").await?;
+            crate::jobs::start_pipeline(&build, "schedule", None).await?;
 
             laravel::model::update!(schedule {
                 last_fired_at: now.timestamp(),

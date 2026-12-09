@@ -47,6 +47,8 @@ async fn seed_failed_firing(
         branch: change_request.head_branch.clone(),
         sha: "deadbeefdeadbeef".to_owned(),
         status: app::models::BuildStatus::Failed,
+        trigger: "push".to_owned(),
+        inputs: None,
     })
     .await?;
 
@@ -123,6 +125,8 @@ async fn a_trunk_firing_has_no_change_request_to_heal(app: Application) -> larav
         branch: "main".to_owned(),
         sha: "deadbeefdeadbeef".to_owned(),
         status: app::models::BuildStatus::Failed,
+        trigger: "push".to_owned(),
+        inputs: None,
     })
     .await?;
 

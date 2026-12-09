@@ -233,6 +233,8 @@ async fn build_statuses_reach_each_forges_api(_app: Application) -> laravel::Res
         branch: "main".to_owned(),
         sha: "abc123def456".to_owned(),
         status: app::models::BuildStatus::Succeeded,
+        trigger: "push".to_owned(),
+        inputs: None,
     })
     .await?;
 

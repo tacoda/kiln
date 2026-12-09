@@ -27,10 +27,12 @@ impl AfterPush {
                 branch,
                 sha,
                 status: BuildStatus::Queued,
+                trigger: "push".to_owned(),
+                inputs: None,
             })
             .await?;
 
-            start_pipeline(&build, "push").await?;
+            start_pipeline(&build, "push", None).await?;
         }
 
         // Open change requests fire on their own branches: a push to a
@@ -55,10 +57,12 @@ impl AfterPush {
                     branch: change_request.head_branch.clone(),
                     sha: tip,
                     status: BuildStatus::Queued,
+                    trigger: "change_request".to_owned(),
+                    inputs: None,
                 })
                 .await?;
 
-                start_pipeline(&build, "change_request").await?;
+                start_pipeline(&build, "change_request", None).await?;
             }
         }
 
@@ -90,7 +94,7 @@ impl AfterPush {
 /// `trigger` names why the firing started — a push, a change request, a
 /// schedule, or a person's hand on a manual run — and selects the
 /// workflows that answer it.
-pub async fn start_pipeline(build: &Build, trigger: &str) -> laravel::Result<()> {
+pub async fn start_pipeline(build: &Build, trigger: &str, inputs: Option<serde_json::Value>) -> laravel::Result<()> {
     let repository = build.repository().first_or_fail().await?;
 
     let owner = repository.user().first_or_fail().await?;
@@ -154,6 +158,7 @@ pub async fn start_pipeline(build: &Build, trigger: &str) -> laravel::Result<()>
         jobs,
         runner_limit,
         verbose_logs,
+        inputs,
     }
     .start()
     .unique(format!("builds.{}", build.id))

@@ -66,7 +66,53 @@ impl WorkflowFile {
         }
 
         for (name, input) in &self.inputs {
+            if !name.is_empty()
+                && name
+                    .chars()
+                    .next()
+                    .is_some_and(|first| first.is_ascii_alphabetic() || first == '_')
+                && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+            {
+                continue;
+            }
+
+            return Err(format!(
+                "input name {name:?} must start with a letter or underscore and hold letters, digits, dashes, or underscores — it becomes an INPUT_* environment variable"
+            ));
+        }
+
+        for (name, input) in &self.inputs {
             input.validate().map_err(|error| format!("input {name:?}: {error}"))?;
+        }
+
+        Ok(())
+    }
+
+    /// Checks a manual run's inputs against the file's declarations: the
+    /// names must be declared, the required ones present, and every value
+    /// its declared type.
+    pub fn validate_inputs(&self, provided: &serde_json::Map<String, Value>) -> Result<(), String> {
+        for (name, value) in provided {
+            let Some(input) = self.inputs.get(name) else {
+                let declared = self
+                    .inputs
+                    .keys()
+                    .map(|name| name.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", ");
+
+                let declared = if declared.is_empty() { "none" } else { &declared };
+
+                return Err(format!("unknown input {name:?} — the workflow declares: {declared}"));
+            };
+
+            input.check(value)?;
+        }
+
+        for (name, input) in &self.inputs {
+            if input.required && !provided.contains_key(name) {
+                return Err(format!("the input {name:?} is required"));
+            }
         }
 
         Ok(())
@@ -146,6 +192,21 @@ pub struct Input {
 }
 
 impl Input {
+    /// Whether one provided value fits this input's declaration.
+    fn check(&self, value: &Value) -> Result<(), String> {
+        match (self.r#type.as_str(), value) {
+            ("string", Value::String(_)) | ("number", Value::Number(_)) | ("boolean", Value::Bool(_)) => Ok(()),
+            ("choice", Value::String(choice)) => {
+                if self.choices.as_ref().is_some_and(|choices| choices.contains(choice)) {
+                    Ok(())
+                } else {
+                    Err(format!("{choice:?} isn't one of the choices"))
+                }
+            }
+            _ => Err(format!("expected a {}", self.r#type)),
+        }
+    }
+
     fn validate(&self) -> Result<(), String> {
         match self.r#type.as_str() {
             "string" | "number" | "boolean" => {}
