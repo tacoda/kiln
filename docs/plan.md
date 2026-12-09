@@ -411,8 +411,30 @@ The dogfood workflow is a file until a kiln hosts this repository.
 - Done when: http://localhost:8000 shows a real repository whose dogfood
   firing ran the fmt, clippy, test, and frontend jobs.
 
+## R24. The palette carries the concepts: ⌘K as the front door
+
+The command palette lists repositories and change requests. The important
+concepts and workflows deserve first-class, one-keystroke reach:
+
+- **Places**: runs, workflows, sessions, search, notifications, settings,
+  new repository — every first-class page reachable without the mouse.
+- **Per-repository actions**: run a workflow by hand, open the worktree's
+  console, watch what's live.
+- **Per-change-request actions**: read the diff, comment, rebase onto the
+  trunk, land, dispatch an agent.
+- **Per-run actions**: re-run, dispatch an agent, follow the sessions it
+  spawned.
+
+The palette stays one flat list with a filter; every entry states what it
+does and lands on the page that does it.
+
+- Done when: a power user drives a whole change cycle — open a request,
+  edit, commit, console, comment on the diff, rebase, land, dispatch an
+  agent, re-run — without leaving the palette for navigation.
+
 ## Order (deployment phase)
 
 R23 first — the kiln, running, is the test bench the other two prove
 themselves on. R21 gives the deploy story its target and its record. R22
-gives the agents their autonomy. Each slice commits green.
+gives the agents their autonomy. R24 wires the palette as the front door
+over all of it. Each slice commits green.
