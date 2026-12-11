@@ -29,8 +29,17 @@ pub async fn prune_old_builds() -> laravel::Result<()> {
             .statement()
             .await?;
 
+        laravel::db::query!("DELETE FROM build_outputs WHERE build_id IN ({...stale_ids})")
+            .statement()
+            .await?;
+
+        laravel::db::query!("DELETE FROM build_artifacts WHERE build_id IN ({...stale_ids})")
+            .statement()
+            .await?;
+
         for id in stale_ids {
             tokio::fs::remove_dir_all(crate::support::build_dir(id)).await.ok();
+            crate::support::artifact_store::prune(id).await;
         }
     }
 

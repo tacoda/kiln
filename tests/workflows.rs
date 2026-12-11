@@ -1524,3 +1524,90 @@ steps = [{ run = "echo after" }]
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_job_passes_outputs_and_keeps_artifacts(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    common::seed_branch_with_files(
+        &repository,
+        "main",
+        &[(
+            ".kiln/workflows/ci.toml",
+            r#"name = "CI"
+on = "push"
+
+[jobs.build]
+outputs = { version = "VERSION" }
+artifacts = ["VERSION", "dist"]
+steps = [
+    { run = "printf '1.2.3\n' > VERSION" },
+    { run = "mkdir -p dist && echo app > dist/app.txt" },
+]
+
+[jobs.publish]
+needs = ["build"]
+steps = [{ run = "echo version=$NEEDS_BUILD_VERSION" }]
+"#,
+        )],
+    )
+    .await?;
+
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+    })
+    .await;
+
+    let build = Build::query()
+        .filter(Build::repository_id.eq(repository.id))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(build.status, BuildStatus::Succeeded);
+
+    let output = app::models::BuildOutput::query()
+        .filter(
+            app::models::BuildOutput::build_id.eq(build.id)
+                & app::models::BuildOutput::job.eq("build")
+                & app::models::BuildOutput::name.eq("version"),
+        )
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(output.value, "1.2.3");
+
+    let publish = BuildStep::query()
+        .filter(BuildStep::build_id.eq(build.id) & BuildStep::name.eq("publish / echo version=$NEEDS_BUILD_VERSION"))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(publish.status, StepStatus::Succeeded);
+    assert_eq!(publish.output.as_deref(), Some("version=1.2.3\n"));
+
+    let artifacts = app::models::BuildArtifact::query()
+        .filter(app::models::BuildArtifact::build_id.eq(build.id))
+        .get()
+        .await?;
+
+    let paths: Vec<&str> = artifacts.iter().map(|artifact| artifact.path.as_str()).collect();
+    assert!(paths.contains(&"VERSION"));
+    assert!(paths.contains(&"dist/app.txt"));
+
+    let owner = repository.user().first_or_fail().await?;
+
+    app.get(format!("/builds/{}", build.id))
+        .acting_as(&owner)
+        .await
+        .assert_ok()
+        .assert_see("VERSION")
+        .assert_see("version=1.2.3");
+
+    let version = artifacts.iter().find(|artifact| artifact.path == "VERSION").unwrap();
+
+    app.get(format!("/builds/{}/artifacts/{}", build.id, version.id))
+        .acting_as(&owner)
+        .await
+        .assert_ok();
+
+    Ok(())
+}

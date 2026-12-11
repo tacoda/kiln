@@ -13,7 +13,7 @@ use crate::actions::{build_status, report};
 use crate::config::llm::Llm;
 use crate::events::BuildUpdated;
 use crate::mail::BuildFailed;
-use crate::models::{AgentRun, AgentStatus, Build, BuildStatus, BuildStep, StepStatus};
+use crate::models::{AgentRun, AgentStatus, Build, BuildArtifact, BuildOutput, BuildStatus, BuildStep, StepStatus};
 use crate::services;
 use crate::support::{build_dir, repository_dir};
 use crate::workflows::AgentSession;
@@ -311,7 +311,8 @@ impl BuildPipeline {
             }
         }
 
-        Ok(())
+        run.step(format!("results {}", job.name), self.collect_job_results(job))
+            .await
     }
 
     /// Applies a decided gate: the step's row carries the decision, and the
@@ -392,7 +393,9 @@ impl BuildPipeline {
     async fn run_job(&self, job: &JobPlan, llm: &Section<Llm>) -> laravel::Result<()> {
         let envs = self.job_envs(job).await?;
 
-        self.run_steps(&job.steps, llm, &envs).await
+        self.run_steps(&job.steps, llm, &envs).await?;
+
+        self.collect_job_results(job).await
     }
 
     /// The process environment a job's `run` steps carry: the manual run's
@@ -420,7 +423,71 @@ impl BuildPipeline {
             }
         }
 
+        for (name, value) in self.needs_envs(job).await? {
+            envs.push((name, value));
+        }
+
         Ok(envs)
+    }
+
+    async fn needs_envs(&self, job: &JobPlan) -> laravel::Result<Vec<(String, String)>> {
+        if job.needs.is_empty() {
+            return Ok(Vec::new());
+        }
+
+        let outputs = BuildOutput::query()
+            .filter(BuildOutput::build_id.eq(self.build_id))
+            .get()
+            .await?;
+
+        Ok(outputs
+            .into_iter()
+            .filter(|output| job.needs.contains(&output.job))
+            .map(|output| {
+                (
+                    format!("NEEDS_{}_{}", env_part(&output.job), env_part(&output.name)),
+                    output.value,
+                )
+            })
+            .collect())
+    }
+
+    async fn collect_job_results(&self, job: &JobPlan) -> laravel::Result<()> {
+        let build = Build::find_or_fail(self.build_id).await?;
+
+        for (name, path) in &job.outputs {
+            let value = crate::support::artifact_store::read_text(self.build_id, path).await?;
+
+            create!(BuildOutput {
+                build: &build,
+                job: job.name.clone(),
+                name: name.clone(),
+                value,
+            })
+            .await?;
+        }
+
+        if !job.artifacts.is_empty() {
+            let uploaded = crate::support::artifact_store::upload(
+                self.build_id,
+                &job.name,
+                &build_dir(self.build_id),
+                &job.artifacts,
+            )
+            .await?;
+
+            for (path, size) in uploaded {
+                create!(BuildArtifact {
+                    build: &build,
+                    job: job.name.clone(),
+                    path,
+                    size,
+                })
+                .await?;
+            }
+        }
+
+        Ok(())
     }
 
     async fn run_steps(
@@ -859,6 +926,19 @@ fn secret_values(envs: &[(String, String)]) -> Vec<String> {
         .filter(|(name, _)| is_secret_name(name))
         .map(|(_, value)| value.clone())
         .filter(|value| !value.is_empty())
+        .collect()
+}
+
+fn env_part(value: &str) -> String {
+    value
+        .chars()
+        .map(|character| {
+            if character.is_ascii_alphanumeric() {
+                character.to_ascii_uppercase()
+            } else {
+                '_'
+            }
+        })
         .collect()
 }
 

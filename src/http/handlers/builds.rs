@@ -3,7 +3,10 @@ use laravel::model::create;
 use laravel::prelude::*;
 
 use crate::events::BuildUpdated;
-use crate::models::{AgentRun, Build, BuildPolicy, BuildStatus, DeployApproval, JourneyEvent, RepositoryPolicy, User};
+use crate::models::{
+    AgentRun, Build, BuildArtifact, BuildOutput, BuildPolicy, BuildStatus, DeployApproval, JourneyEvent,
+    RepositoryPolicy, User,
+};
 
 pub async fn show(user: Authenticated<User>, build: Build) -> laravel::Result<Page> {
     user.authorize(BuildPolicy::view, &build).await?;
@@ -51,11 +54,16 @@ pub async fn show(user: Authenticated<User>, build: Build) -> laravel::Result<Pa
         .get()
         .await?;
 
+    let outputs = load_outputs(build_id).await?;
+    let artifacts = load_artifacts(build_id).await?;
+
     Ok(inertia::render(
         "Builds/Show",
         props! {
             build => inertia::lazy(async move || load_build(build_id).await)
                 .live(inertia::on(&BuildUpdated { build_id })?),
+            outputs,
+            artifacts,
             sessions,
             pending_deploy_jobs,
             fixable_change_request_id,
@@ -63,6 +71,52 @@ pub async fn show(user: Authenticated<User>, build: Build) -> laravel::Result<Pa
             journey,
         },
     ))
+}
+
+async fn load_outputs(build_id: u64) -> laravel::Result<Vec<BuildOutput>> {
+    BuildOutput::query()
+        .filter(BuildOutput::build_id.eq(build_id))
+        .order_by(BuildOutput::id.asc())
+        .get()
+        .await
+}
+
+async fn load_artifacts(build_id: u64) -> laravel::Result<Vec<BuildArtifact>> {
+    BuildArtifact::query()
+        .filter(BuildArtifact::build_id.eq(build_id))
+        .order_by(BuildArtifact::id.asc())
+        .get()
+        .await
+}
+
+/// Downloads one artifact kept by a run.
+pub async fn artifact(
+    user: Authenticated<User>,
+    build: Build,
+    build_artifact: BuildArtifact,
+) -> laravel::Result<laravel::http::Response> {
+    user.authorize(BuildPolicy::view, &build).await?;
+
+    if build_artifact.build_id != build.id {
+        laravel::abort!(404);
+    }
+
+    let path = crate::support::artifact_store::file_path(build.id, &build_artifact.job, &build_artifact.path);
+
+    let bytes = tokio::fs::read(&path)
+        .await
+        .map_err(|error| laravel::Error::msg(format!("couldn't read artifact {}: {error}", build_artifact.path)))?;
+
+    let name = build_artifact
+        .path
+        .rsplit('/')
+        .next()
+        .unwrap_or(&build_artifact.path)
+        .to_owned();
+
+    Ok(laravel::http::Response::new(bytes)
+        .with_header("content-type", "application/octet-stream")
+        .with_header("content-disposition", format!("attachment; filename=\"{name}\"")))
 }
 
 async fn load_build(build_id: u64) -> laravel::Result<Build> {

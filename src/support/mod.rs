@@ -1,4 +1,5 @@
 mod agent_config;
+pub mod artifacts;
 mod code_plan;
 mod git;
 mod git_token;
@@ -7,6 +8,7 @@ mod shell;
 mod worktree;
 
 pub use agent_config::{AgentConfig, AgentPlugin, AgentSkill, INTERNAL_TOOLS, McpServer, PluginManifest};
+pub use artifacts as artifact_store;
 pub use refusal::{Refusal, refused};
 pub use shell::shell;
 

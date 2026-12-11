@@ -17,6 +17,8 @@ type Job = {
     name: string;
     needs: string;
     environment: string;
+    outputs: string;
+    artifacts: string;
     steps: Step[];
 };
 
@@ -71,6 +73,29 @@ const workflowToml = (name: string, triggers: Trigger[], cron: string, jobs: Job
             lines.push(`environment = ${quote(job.environment.trim())}`);
         }
 
+        const outputs = job.outputs
+            .split('\n')
+            .map((line) => line.trim())
+            .filter(Boolean)
+            .map((line) => {
+                const [name, ...rest] = line.split('=');
+                return [name.trim(), rest.join('=').trim()] as const;
+            })
+            .filter(([name, path]) => name && path);
+
+        if (outputs.length > 0) {
+            lines.push(`outputs = { ${outputs.map(([name, path]) => `${quote(name)} = ${quote(path)}`).join(', ')} }`);
+        }
+
+        const artifacts = job.artifacts
+            .split('\n')
+            .map((line) => line.trim())
+            .filter(Boolean);
+
+        if (artifacts.length > 0) {
+            lines.push(`artifacts = [${artifacts.map(quote).join(', ')}]`);
+        }
+
         const steps = job.steps.filter((step) => step.value.trim().length > 0);
 
         if (steps.length > 0) {
@@ -91,6 +116,8 @@ const newJob = (index: number): Job => ({
     name: index === 0 ? 'build' : `job-${index + 1}`,
     needs: '',
     environment: '',
+    outputs: '',
+    artifacts: '',
     steps: [newStep()],
 });
 
@@ -246,6 +273,34 @@ export default function New({ repository }: { repository: { id: number; name: st
                                                     updateJob(jobIndex, { environment: event.target.value })
                                                 }
                                                 placeholder="production"
+                                                className={`mt-1 w-full ${field}`}
+                                            />
+                                        </label>
+                                        <label>
+                                            <span className="font-mono text-[10px] text-kiln-muted">
+                                                outputs (name=path per line)
+                                            </span>
+                                            <textarea
+                                                value={job.outputs}
+                                                onChange={(event) =>
+                                                    updateJob(jobIndex, { outputs: event.target.value })
+                                                }
+                                                rows={2}
+                                                placeholder={'version=VERSION'}
+                                                className={`mt-1 w-full ${field}`}
+                                            />
+                                        </label>
+                                        <label>
+                                            <span className="font-mono text-[10px] text-kiln-muted">
+                                                artifacts (one path per line)
+                                            </span>
+                                            <textarea
+                                                value={job.artifacts}
+                                                onChange={(event) =>
+                                                    updateJob(jobIndex, { artifacts: event.target.value })
+                                                }
+                                                rows={2}
+                                                placeholder={'dist\napp.tar.gz'}
                                                 className={`mt-1 w-full ${field}`}
                                             />
                                         </label>

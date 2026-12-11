@@ -58,9 +58,31 @@ type Session = {
     output_tokens: number;
 };
 
+type BuildOutput = {
+    id: number;
+    job: string;
+    name: string;
+    value: string;
+};
+
+type BuildArtifact = {
+    id: number;
+    job: string;
+    path: string;
+    size: number;
+};
+
+function fileSize(bytes: number): string {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 type Props = {
     build?: Build | null;
     sessions: Session[];
+    outputs?: BuildOutput[] | null;
+    artifacts?: BuildArtifact[] | null;
     pending_deploy_jobs: string[];
     fixable_change_request_id: number | null;
     can_write: boolean;
@@ -76,6 +98,8 @@ function duration(step: Step): string {
 export default function Show({
     build,
     sessions,
+    outputs,
+    artifacts,
     pending_deploy_jobs,
     fixable_change_request_id,
     can_write,
@@ -166,6 +190,42 @@ export default function Show({
                         </pre>
                     </section>
                 ))}
+
+                {(outputs?.length ?? 0) > 0 && (
+                    <section className="mt-8 rounded-lg border border-zinc-800 p-5">
+                        <h2 className="mb-3 text-sm font-medium text-zinc-300">job outputs</h2>
+                        <ul className="space-y-1">
+                            {outputs?.map((output) => (
+                                <li key={output.id} className="flex items-baseline gap-2 text-sm">
+                                    <span className="font-mono text-xs text-zinc-500">
+                                        {output.job} / {output.name}
+                                    </span>
+                                    <span className="font-mono text-xs text-zinc-200">{output.value}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
+
+                {(artifacts?.length ?? 0) > 0 && (
+                    <section className="mt-8 rounded-lg border border-zinc-800 p-5">
+                        <h2 className="mb-3 text-sm font-medium text-zinc-300">artifacts</h2>
+                        <ul className="space-y-1">
+                            {artifacts?.map((artifact) => (
+                                <li key={artifact.id} className="flex items-baseline gap-3 text-sm">
+                                    <a
+                                        href={`/builds/${build.id}/artifacts/${artifact.id}`}
+                                        className="font-mono text-xs text-amber-300 hover:underline"
+                                    >
+                                        {artifact.path}
+                                    </a>
+                                    <span className="font-mono text-xs text-zinc-500">{artifact.job}</span>
+                                    <span className="font-mono text-xs text-zinc-600">{fileSize(artifact.size)}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
 
                 {sessions.length > 0 && (
                     <section className="mt-8 rounded-lg border border-zinc-800 p-5">

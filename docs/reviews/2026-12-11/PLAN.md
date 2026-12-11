@@ -89,6 +89,11 @@ Done and tested:
   environment names look like credentials (`TOKEN`, `SECRET`, `PASSWORD`,
   `KEY`, `CREDENTIAL`, `AUTH`) are replaced with `[redacted]` in the live
   stream and the stored step log. A later slice adds an explicit secret flag.
+- **Job outputs and artifacts.** A job can declare `outputs = { version = "VERSION" }`
+  and `artifacts = ["dist"]`. Dependent jobs receive `NEEDS_<JOB>_<NAME>`;
+  artifacts are copied into the run's store, listed on the run page, and
+  downloadable. The workflow builder has fields for both; retention prunes
+  them with the run.
 - **The UI names the workflow** on the run page and in the repository's run
   list.
 
@@ -96,17 +101,16 @@ Tests added: two workflows on one push produce two runs; a manual run fires
 only the selected workflow; a broken workflow fails its own run and leaves the
 others; a re-run stays with its workflow; a failed agent step fails its build
 after the job's retries; a job that needs a person-gated job waits for the
-decision. The full suite is 108 tests and green; the browser E2E still passes.
+decision; a job passes an output and its artifacts are kept and downloadable.
+The full suite is 109 tests and green; the browser E2E still passes.
 
 Next in Phase 1:
 
-1. **F-09/F-10 outputs and artifacts**: named job outputs and a small artifact
-   store, linked from the run.
-2. **F-11 cancel, per-job timeout, concurrency groups**.
-3. **F-13 run timeline**: workflow → jobs → steps → agents → gates → artifacts.
-4. **F-16/F-17 job secrets and masking**: scoped secrets, `ENV_*` for any job,
+1. **F-11 cancel, per-job timeout, concurrency groups**.
+2. **F-13 run timeline**: workflow → jobs → steps → agents → gates → artifacts.
+3. **F-16/F-17 job secrets and masking**: scoped secrets, `ENV_*` for any job,
    redaction in logs, transcripts, search, and errors.
-5. **F-20 provider auth**: honor `base_url`, repo-level provider, per-workflow
+4. **F-20 provider auth**: honor `base_url`, repo-level provider, per-workflow
    model.
 
 ## Guiding constraints

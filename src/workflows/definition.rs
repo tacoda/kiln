@@ -270,6 +270,13 @@ pub struct Job {
     pub needs: Vec<String>,
     #[serde(default, deserialize_with = "string_or_name")]
     pub environment: Option<String>,
+    /// Named values read from files after the job's steps, available to jobs
+    /// that need this one as `NEEDS_<JOB>_<NAME>`.
+    #[serde(default)]
+    pub outputs: BTreeMap<String, String>,
+    /// Files or directories kept from the build directory after the job.
+    #[serde(default)]
+    pub artifacts: Vec<String>,
     #[serde(default)]
     pub steps: Vec<Step>,
 }
@@ -332,6 +339,8 @@ pub struct JobPlan {
     /// The environment's name: the target whose variables the deploy's
     /// steps receive.
     pub environment: Option<String>,
+    pub outputs: BTreeMap<String, String>,
+    pub artifacts: Vec<String>,
     pub steps: Vec<StepPlan>,
 }
 
@@ -387,6 +396,18 @@ impl WorkflowFile {
                 job.needs
             };
 
+            for (output, path) in &job.outputs {
+                validate_output_name(&name, output)?;
+                validate_declared_path(&name, path)?;
+            }
+
+            for path in &job.artifacts {
+                validate_declared_path(&name, path)?;
+            }
+
+            let outputs = job.outputs;
+            let artifacts = job.artifacts;
+
             let mut steps = Vec::new();
 
             for (index, step) in job.steps.into_iter().enumerate() {
@@ -398,12 +419,41 @@ impl WorkflowFile {
                 needs,
                 deploy,
                 environment: job.environment.clone(),
+                outputs,
+                artifacts,
                 steps,
             });
         }
 
         Ok(plans)
     }
+}
+
+fn validate_output_name(job: &str, name: &str) -> laravel::Result<()> {
+    let valid = !name.is_empty()
+        && name
+            .chars()
+            .next()
+            .is_some_and(|first| first.is_ascii_alphabetic() || first == '_')
+        && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-');
+
+    if valid {
+        Ok(())
+    } else {
+        Err(laravel::Error::msg(format!(
+            "job {job}: output {name:?} must start with a letter or underscore and hold letters, digits, dashes, or underscores"
+        )))
+    }
+}
+
+fn validate_declared_path(job: &str, path: &str) -> laravel::Result<()> {
+    if path.is_empty() || path.starts_with('/') || path.contains("..") {
+        return Err(laravel::Error::msg(format!(
+            "job {job}: path {path:?} must be relative to the build directory and stay inside it"
+        )));
+    }
+
+    Ok(())
 }
 
 fn step_plan(job: &str, index: usize, step: Step) -> laravel::Result<StepPlan> {
