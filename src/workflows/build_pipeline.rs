@@ -187,7 +187,7 @@ impl BuildPipeline {
         .timeout(10.minutes())
         .start()?;
 
-        self.stream("fetch source", &mut process).await?;
+        self.stream("fetch source", &mut process, &[]).await?;
 
         let result = process.wait().await?;
 
@@ -429,8 +429,11 @@ impl BuildPipeline {
         llm: &Section<Llm>,
         envs: &[(String, String)],
     ) -> laravel::Result<()> {
+        let mut secrets = secret_values(envs);
+        secrets.sort_by(|left, right| right.len().cmp(&left.len()));
+
         for step in steps {
-            self.run_step(step, llm, envs).await?;
+            self.run_step(step, llm, envs, &secrets).await?;
         }
 
         Ok(())
@@ -441,9 +444,10 @@ impl BuildPipeline {
         step: &crate::workflows::definition::StepPlan,
         llm: &Section<Llm>,
         envs: &[(String, String)],
+        secrets: &[String],
     ) -> laravel::Result<()> {
         match &step.kind {
-            StepKind::Run(command) => self.run_named_command(&step.name, command.clone(), envs).await,
+            StepKind::Run(command) => self.run_named_command(&step.name, command.clone(), envs, secrets).await,
             StepKind::Agent { prompt, required, file } => {
                 self.run_agent_step(&step.name, prompt, *required, *file, llm).await
             }
@@ -568,7 +572,13 @@ impl BuildPipeline {
         Ok(())
     }
 
-    async fn run_named_command(&self, name: &str, command: String, envs: &[(String, String)]) -> laravel::Result<()> {
+    async fn run_named_command(
+        &self,
+        name: &str,
+        command: String,
+        envs: &[(String, String)],
+        secrets: &[String],
+    ) -> laravel::Result<()> {
         let mut step = step_row(self.build_id, name).await?;
 
         update!(step {
@@ -587,7 +597,7 @@ impl BuildPipeline {
             .envs(envs.iter().cloned())
             .start()?;
 
-        self.stream(name, &mut process).await?;
+        self.stream(name, &mut process, secrets).await?;
 
         let result = match process.wait().await {
             Ok(result) => result,
@@ -626,7 +636,7 @@ impl BuildPipeline {
             .envs(self.input_env())
             .start()?;
 
-        self.stream(&name, &mut process).await?;
+        self.stream(&name, &mut process, &[]).await?;
 
         let result = match process.wait().await {
             Ok(result) => result,
@@ -676,11 +686,11 @@ impl BuildPipeline {
         Ok(())
     }
 
-    async fn stream(&self, step_name: &str, process: &mut RunningProcess) -> laravel::Result<()> {
+    async fn stream(&self, step_name: &str, process: &mut RunningProcess, secrets: &[String]) -> laravel::Result<()> {
         let mut chunks = process.chunks();
 
         while let Some(chunk) = chunks.next().await {
-            let text = chunk.text().into_owned();
+            let text = mask_secrets(&chunk.text(), secrets);
 
             // Log streaming is best effort: a Reverb outage slows the
             // dashboard down, but the build itself must keep going.
@@ -839,6 +849,37 @@ fn segments(job: &JobPlan) -> Vec<Segment> {
     }
 
     segments
+}
+
+/// Values the log must never show: environment values whose names look like
+/// credentials. A later schema can mark secrets explicitly; this covers the
+/// common deploy variables today.
+fn secret_values(envs: &[(String, String)]) -> Vec<String> {
+    envs.iter()
+        .filter(|(name, _)| is_secret_name(name))
+        .map(|(_, value)| value.clone())
+        .filter(|value| !value.is_empty())
+        .collect()
+}
+
+fn is_secret_name(name: &str) -> bool {
+    let name = name.to_ascii_uppercase();
+
+    ["TOKEN", "SECRET", "PASSWORD", "PASS", "KEY", "CREDENTIAL", "AUTH"]
+        .iter()
+        .any(|needle| name.contains(needle))
+}
+
+fn mask_secrets(text: &str, secrets: &[String]) -> String {
+    let mut masked = text.to_owned();
+
+    for secret in secrets {
+        if !secret.is_empty() {
+            masked = masked.replace(secret, "[redacted]");
+        }
+    }
+
+    masked
 }
 
 fn truncate_tail(output: &mut String, max_chars: usize) {

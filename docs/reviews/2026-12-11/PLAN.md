@@ -85,6 +85,10 @@ Done and tested:
 - **Gated and deploy jobs stay in the `needs` graph.** A job that needs a
   person-gated job waits for the decision; plain jobs still run in parallel
   waves, and gated jobs run by themselves so the run can suspend safely.
+- **Environment secrets are masked in logs (first slice).** Values whose
+  environment names look like credentials (`TOKEN`, `SECRET`, `PASSWORD`,
+  `KEY`, `CREDENTIAL`, `AUTH`) are replaced with `[redacted]` in the live
+  stream and the stored step log. A later slice adds an explicit secret flag.
 - **The UI names the workflow** on the run page and in the repository's run
   list.
 

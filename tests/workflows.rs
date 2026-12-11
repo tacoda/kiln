@@ -1252,7 +1252,11 @@ steps = [{ run = "echo deploying to $ENV_DEPLOY_HOST with $ENV_DEPLOY_TOKEN" }]
     assert_eq!(step.status, StepStatus::Succeeded);
     assert_eq!(
         step.output.as_deref(),
-        Some("deploying to target.example with secret\n")
+        Some("deploying to target.example with [redacted]\n")
+    );
+    assert!(
+        !step.output.unwrap_or_default().contains("secret"),
+        "the environment token is masked in the log"
     );
 
     // The repository page answers what is live where: the deployment with
