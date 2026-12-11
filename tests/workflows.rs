@@ -1611,3 +1611,22 @@ steps = [{ run = "echo version=$NEEDS_BUILD_VERSION" }]
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_job_can_declare_a_timeout(_app: Application) -> laravel::Result<()> {
+    let workflow = definition::parse(
+        ".kiln/workflows/ci.toml",
+        r#"name = "CI"
+on = "push"
+
+[jobs.build]
+timeout_minutes = 5
+steps = [{ run = "echo hi" }]
+"#,
+    )?;
+
+    let plan = workflow.into_job_plans(true)?;
+    assert_eq!(plan[0].timeout_minutes, Some(5));
+
+    Ok(())
+}

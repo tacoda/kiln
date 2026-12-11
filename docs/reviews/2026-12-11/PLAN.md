@@ -94,6 +94,11 @@ Done and tested:
   artifacts are copied into the run's store, listed on the run page, and
   downloadable. The workflow builder has fields for both; retention prunes
   them with the run.
+- **Cancel and per-job timeout (first slice).** A queued or running run can be
+  cancelled from its page; the workflow is stopped and pending/running steps
+  are marked cancelled. A job can set `timeout_minutes`; plain job steps fail
+  when they exceed it. Gated jobs keep waiting for their decision, and
+  concurrency groups are still open.
 - **The UI names the workflow** on the run page and in the repository's run
   list.
 
@@ -101,12 +106,13 @@ Tests added: two workflows on one push produce two runs; a manual run fires
 only the selected workflow; a broken workflow fails its own run and leaves the
 others; a re-run stays with its workflow; a failed agent step fails its build
 after the job's retries; a job that needs a person-gated job waits for the
-decision; a job passes an output and its artifacts are kept and downloadable.
-The full suite is 109 tests and green; the browser E2E still passes.
+decision; a job passes an output and its artifacts are kept and downloadable;
+a queued run cancels; a job parses its timeout. The full suite is 111 tests and
+green; the browser E2E still passes.
 
 Next in Phase 1:
 
-1. **F-11 cancel, per-job timeout, concurrency groups**.
+1. **F-11 concurrency groups** (cancel and per-job timeout are in).
 2. **F-13 run timeline**: workflow → jobs → steps → agents → gates → artifacts.
 3. **F-16/F-17 job secrets and masking**: scoped secrets, `ENV_*` for any job,
    redaction in logs, transcripts, search, and errors.

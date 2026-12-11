@@ -250,6 +250,31 @@ export default function Show({
                     </section>
                 )}
 
+                {can_write && (build.status === 'queued' || build.status === 'running') && (
+                    <section className="rounded-lg border border-zinc-800 p-5">
+                        <h2 className="mb-3 text-sm font-medium text-zinc-300">cancel this run</h2>
+                        <p className="mb-3 text-xs text-zinc-400">
+                            Stops the workflow and marks pending and running steps cancelled.
+                        </p>
+                        <Form action={`/builds/${build.id}/cancels`} method="post">
+                            {({ processing }) => (
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    onClick={(event) => {
+                                        if (!confirm('Cancel this firing?')) {
+                                            event.preventDefault();
+                                        }
+                                    }}
+                                    className="rounded-md border border-red-900 px-4 py-1.5 font-mono text-xs text-red-300 hover:border-red-700 disabled:opacity-50"
+                                >
+                                    cancel run
+                                </button>
+                            )}
+                        </Form>
+                    </section>
+                )}
+
                 {can_write && (build.status === 'failed' || build.status === 'succeeded') && (
                     <section className="rounded-lg border border-zinc-800 p-5">
                         <h2 className="mb-3 text-sm font-medium text-zinc-300">run it again</h2>

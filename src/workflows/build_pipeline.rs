@@ -48,7 +48,11 @@ impl BuildPipeline {
             .backoff([2.seconds(), 10.seconds()])
             .await?;
 
-        run.step("prepare", self.prepare(run)).await?;
+        let cancelled = run.step("prepare", self.prepare(run)).await?;
+
+        if cancelled {
+            return Ok(());
+        }
 
         run.step("fetch source", self.fetch_source())
             .tries(3)
@@ -121,8 +125,12 @@ impl BuildPipeline {
         build_status::report(&build, state, description).await
     }
 
-    async fn prepare(&self, run: &Run) -> laravel::Result<()> {
+    async fn prepare(&self, run: &Run) -> laravel::Result<bool> {
         let mut build = Build::find_or_fail(self.build_id).await?;
+
+        if build.status == BuildStatus::Cancelled {
+            return Ok(true);
+        }
 
         update!(build {
             status: BuildStatus::Running,
@@ -167,7 +175,7 @@ impl BuildPipeline {
             tracing::warn!(build_id = build.id, %error, "couldn't broadcast the build update");
         }
 
-        Ok(())
+        Ok(false)
     }
 
     async fn fetch_source(&self) -> laravel::Result<()> {
@@ -225,7 +233,12 @@ impl BuildPipeline {
 
             if !plain.is_empty() {
                 task::map(plain.iter(), self.runner_limit, async |job| {
-                    run.step(format!("job {}", job.name), self.run_job(job, llm)).await
+                    let step = run.step(format!("job {}", job.name), self.run_job(job, llm));
+
+                    match job.timeout_minutes {
+                        Some(minutes) => step.timeout((minutes as i64).minutes()).await,
+                        None => step.await,
+                    }
                 })
                 .await?;
 
@@ -723,6 +736,10 @@ impl BuildPipeline {
 
     async fn finish(&self, status: BuildStatus) -> laravel::Result<()> {
         let mut build = Build::find_or_fail(self.build_id).await?;
+
+        if build.status == BuildStatus::Cancelled {
+            return Ok(());
+        }
 
         update!(build {
             status: status,

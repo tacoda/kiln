@@ -11,6 +11,7 @@ pub enum StepStatus {
     Running,
     Succeeded,
     Failed,
+    Cancelled,
 }
 
 #[model]

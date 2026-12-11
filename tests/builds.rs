@@ -183,3 +183,30 @@ async fn a_run_reruns_itself_as_a_new_firing(app: Application) -> laravel::Resul
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_queued_firing_can_be_cancelled(app: Application) -> laravel::Result<()> {
+    let (repository, sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let build = create!(Build {
+        repository: &repository,
+        branch: "main".to_owned(),
+        sha,
+        status: BuildStatus::Queued,
+        trigger: "manual".to_owned(),
+        inputs: None,
+    })
+    .await?;
+
+    let owner = repository.user().first_or_fail().await?;
+
+    app.post(format!("/builds/{}/cancels", build.id))
+        .acting_as(&owner)
+        .await
+        .assert_redirect();
+
+    let build = Build::find_or_fail(build.id).await?;
+    assert_eq!(build.status, BuildStatus::Cancelled);
+
+    Ok(())
+}

@@ -277,6 +277,8 @@ pub struct Job {
     /// Files or directories kept from the build directory after the job.
     #[serde(default)]
     pub artifacts: Vec<String>,
+    /// How long the job's plain steps may run before the run fails.
+    pub timeout_minutes: Option<u64>,
     #[serde(default)]
     pub steps: Vec<Step>,
 }
@@ -341,6 +343,7 @@ pub struct JobPlan {
     pub environment: Option<String>,
     pub outputs: BTreeMap<String, String>,
     pub artifacts: Vec<String>,
+    pub timeout_minutes: Option<u64>,
     pub steps: Vec<StepPlan>,
 }
 
@@ -405,8 +408,15 @@ impl WorkflowFile {
                 validate_declared_path(&name, path)?;
             }
 
+            if job.timeout_minutes == Some(0) {
+                return Err(laravel::Error::msg(format!(
+                    "job {name}: timeout_minutes must be greater than zero"
+                )));
+            }
+
             let outputs = job.outputs;
             let artifacts = job.artifacts;
+            let timeout_minutes = job.timeout_minutes;
 
             let mut steps = Vec::new();
 
@@ -421,6 +431,7 @@ impl WorkflowFile {
                 environment: job.environment.clone(),
                 outputs,
                 artifacts,
+                timeout_minutes,
                 steps,
             });
         }

@@ -10,6 +10,7 @@ const COLORS: Record<string, string> = {
     open: 'border-amber-800 bg-amber-950/50 text-amber-300',
     closed: 'border-zinc-700 bg-zinc-900 text-zinc-400',
     merged: 'border-emerald-800 bg-emerald-950/50 text-emerald-400',
+    cancelled: 'border-zinc-700 bg-zinc-900 text-zinc-400',
 };
 
 export function StatusBadge({ status }: { status: string }) {

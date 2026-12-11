@@ -19,6 +19,7 @@ type Job = {
     environment: string;
     outputs: string;
     artifacts: string;
+    timeoutMinutes: string;
     steps: Step[];
 };
 
@@ -96,6 +97,10 @@ const workflowToml = (name: string, triggers: Trigger[], cron: string, jobs: Job
             lines.push(`artifacts = [${artifacts.map(quote).join(', ')}]`);
         }
 
+        if (/^[0-9]+$/.test(job.timeoutMinutes.trim()) && Number(job.timeoutMinutes) > 0) {
+            lines.push(`timeout_minutes = ${Number(job.timeoutMinutes)}`);
+        }
+
         const steps = job.steps.filter((step) => step.value.trim().length > 0);
 
         if (steps.length > 0) {
@@ -118,6 +123,7 @@ const newJob = (index: number): Job => ({
     environment: '',
     outputs: '',
     artifacts: '',
+    timeoutMinutes: '',
     steps: [newStep()],
 });
 
@@ -301,6 +307,19 @@ export default function New({ repository }: { repository: { id: number; name: st
                                                 }
                                                 rows={2}
                                                 placeholder={'dist\napp.tar.gz'}
+                                                className={`mt-1 w-full ${field}`}
+                                            />
+                                        </label>
+                                        <label>
+                                            <span className="font-mono text-[10px] text-kiln-muted">
+                                                timeout (minutes, optional)
+                                            </span>
+                                            <input
+                                                value={job.timeoutMinutes}
+                                                onChange={(event) =>
+                                                    updateJob(jobIndex, { timeoutMinutes: event.target.value })
+                                                }
+                                                placeholder="30"
                                                 className={`mt-1 w-full ${field}`}
                                             />
                                         </label>

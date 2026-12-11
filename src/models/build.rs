@@ -13,6 +13,7 @@ pub enum BuildStatus {
     Running,
     Succeeded,
     Failed,
+    Cancelled,
 }
 
 #[model]
