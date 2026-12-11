@@ -91,8 +91,8 @@ Done and tested:
 Tests added: two workflows on one push produce two runs; a manual run fires
 only the selected workflow; a broken workflow fails its own run and leaves the
 others; a re-run stays with its workflow; a failed agent step fails its build
-after the job's retries. The full suite is 107 tests and green; the browser E2E
-still passes.
+after the job's retries; a job that needs a person-gated job waits for the
+decision. The full suite is 108 tests and green; the browser E2E still passes.
 
 Next in Phase 1:
 
