@@ -29,7 +29,11 @@ pub async fn index(user: Authenticated<User>, repository: Repository) -> laravel
 }
 
 pub async fn show(user: Authenticated<User>, issue: Issue) -> laravel::Result<Page> {
-    authorize(user, &issue).await?;
+    authorize(&user, &issue).await?;
+
+    let repository = issue.repository().first_or_fail().await?;
+
+    let can_write = user.can(RepositoryPolicy::write, &repository).await?;
 
     let issue = Issue::query()
         .with(Issue::comments.with(IssueComment::author))
@@ -38,7 +42,7 @@ pub async fn show(user: Authenticated<User>, issue: Issue) -> laravel::Result<Pa
         .find_or_fail(issue.id)
         .await?;
 
-    Ok(inertia::render("Issues/Show", props! { issue }))
+    Ok(inertia::render("Issues/Show", props! { issue, can_write }))
 }
 
 pub async fn store(
@@ -73,7 +77,9 @@ pub async fn update(
     issue: Issue,
     Valid(input): Valid<UpdatedIssue>,
 ) -> laravel::Result<Redirect> {
-    authorize(user, &issue).await?;
+    let repository = issue.repository().first_or_fail().await?;
+
+    user.authorize(RepositoryPolicy::write, &repository).await?;
 
     let state = match input.state.as_str() {
         "closed" => IssueState::Closed,
@@ -87,7 +93,7 @@ pub async fn update(
     Ok(redirect!(crate::http::handlers::issues::show, &issue))
 }
 
-async fn authorize(user: Authenticated<User>, issue: &Issue) -> laravel::Result<()> {
+async fn authorize(user: &Authenticated<User>, issue: &Issue) -> laravel::Result<()> {
     let repository = issue.repository().first_or_fail().await?;
 
     user.authorize(RepositoryPolicy::view, &repository).await

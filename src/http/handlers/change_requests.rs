@@ -6,6 +6,7 @@ use crate::models::{
     AgentRun, AgentStatus, Build, BuildStatus, ChangeRequest, Issue, IssueComment, JourneyEvent, Repository,
     RepositoryPolicy, User,
 };
+use crate::support;
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -35,9 +36,11 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
 
     let repository = change_request.repository().first_or_fail().await?;
 
+    let trunk = support::default_branch(repository.id).await?;
+
     // CI is either the legacy build commands or workflow files on the trunk.
     let has_ci =
-        !repository.commands.0.is_empty() || !crate::support::workflow_files(repository.id, "main").await?.is_empty();
+        !repository.commands.0.is_empty() || !crate::support::workflow_files(repository.id, &trunk).await?.is_empty();
 
     // The checks for this request: the firings of its change branch, newest
     // first, with their steps.
@@ -110,7 +113,9 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
     let review_required =
         crate::workflows::declared_review::declared(repository.id, &change_request.head_branch).await?;
 
-    let review_reported = match checks.first().filter(|firing| firing.status == BuildStatus::Succeeded) {
+    let passing = checks.first().filter(|firing| firing.status == BuildStatus::Succeeded);
+
+    let review_reported = match passing {
         Some(firing) => AgentRun::query()
             .filter(AgentRun::build_id.eq(firing.id) & AgentRun::status.eq(AgentStatus::Succeeded))
             .first()
@@ -118,6 +123,22 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
             .is_some(),
         None => false,
     };
+
+    let current_tip = passing.map(|firing| firing.sha.clone());
+
+    let approval_current = current_tip.as_deref().is_some_and(|tip| {
+        approvals
+            .iter()
+            .any(|approval| approval.sha.as_deref() == Some(tip) && approval.user_id != change_request.user_id)
+    });
+
+    let can_approve = can_write
+        && user.id != change_request.user_id
+        && current_tip.as_deref().is_some_and(|tip| {
+            !approvals
+                .iter()
+                .any(|approval| approval.user_id == user.id && approval.sha.as_deref() == Some(tip))
+        });
 
     Ok(inertia::render(
         "ChangeRequests/Show",
@@ -132,6 +153,8 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
             has_ci,
             approvals,
             can_write,
+            can_approve,
+            approval_current,
             review_required,
             review_reported,
         },

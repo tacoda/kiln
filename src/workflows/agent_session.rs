@@ -1,7 +1,6 @@
 use laravel::broadcast;
 use laravel::config::Section;
 use laravel::model::{create, update};
-use laravel::process::Process;
 use laravel::queue::Queueable;
 use laravel::time::ToSpan;
 use laravel::workflow::{Run, workflow};
@@ -330,8 +329,9 @@ impl AgentSession {
     }
 
     async fn tool_run_command(&self, dir: &str, command: &str) -> String {
-        let result = Process::new(["sh", "-c", command])
+        let result = crate::support::shell(command)
             .path(dir)
+            .timeout(5.minutes())
             .idle_timeout(2.minutes())
             .run()
             .await;

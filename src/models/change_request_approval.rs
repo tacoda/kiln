@@ -11,6 +11,8 @@ pub struct ChangeRequestApproval {
     pub id: u64,
     pub change_request_id: u64,
     pub user_id: u64,
+    /// The exact commit the approver read; a new tip makes it stale.
+    pub sha: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
@@ -28,6 +30,7 @@ impl ChangeRequestApprovalFactory {
         create!(ChangeRequestApproval {
             change_request_id: 1,
             user_id: 1,
+            sha: None,
         })
     }
 }

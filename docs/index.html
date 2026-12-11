@@ -861,8 +861,8 @@
                             Every change request gets a worktree on the server — the branch and the editing surface in
                             one place. Edit it through a file tree and an editor, or push to it from a local clone;
                             commits arrive from you or from an agent, and every one fires checks on the new tip. Agents
-                            work in the same worktrees, and <b>⌘K</b> reaches everything: places, repositories,
-                            changes, runs, and the actions each carries.
+                            work in the same worktrees, and <b>⌘K</b> reaches everything: places, repositories, changes,
+                            runs, and the actions each carries.
                         </p>
                         <div class="term">
                             <div class="term-bar"><i></i><i></i><i></i></div>
@@ -903,9 +903,9 @@
                             branch is gone.
                         </p>
                         <p>
-                            The trunk keeps moving, and a change stranded by a landed one rebases onto it from its
-                            page. A conflict doesn't strand anyone: the rebase waits mid-flight while the conflicted
-                            files are settled in the worktree's editor, then continues and fires checks.
+                            The trunk keeps moving, and a change stranded by a landed one rebases onto it from its page.
+                            A conflict doesn't strand anyone: the rebase waits mid-flight while the conflicted files are
+                            settled in the worktree's editor, then continues and fires checks.
                         </p>
                     </section>
 
@@ -915,11 +915,11 @@
                         <p>
                             Builds come from <b>TOML</b> workflows in the repository — the Actions semantics you already
                             know, in <code>.kiln/workflows/</code>. Jobs run in parallel lanes, steps retry with
-                            backoff, and every line streams live over WebSockets. Everything is a workflow: a script,
-                            an agent run, and a human checkpoint are the same object. Workflows fire on pushes and
-                            change requests, on a schedule — a cron in the file — or by hand with typed inputs declared
-                            in the file; the values reach the steps as <code>INPUT_*</code> variables. The repository
-                            page names every workflow it declares, a manual one gets a Run form built from its declared
+                            backoff, and every line streams live over WebSockets. Everything is a workflow: a script, an
+                            agent run, and a human checkpoint are the same object. Workflows fire on pushes and change
+                            requests, on a schedule — a cron in the file — or by hand with typed inputs declared in the
+                            file; the values reach the steps as <code>INPUT_*</code> variables. The repository page
+                            names every workflow it declares, a manual one gets a Run form built from its declared
                             inputs, every run names its trigger, and a finished firing can run it again.
                         </p>
                         <div class="pipeline">
@@ -951,8 +951,8 @@
                         <p class="section-label">deploy</p>
                         <h3>What is live where</h3>
                         <p>
-                            A <code>deploy</code> job declares environments — kiln's deploy targets. Each
-                            environment's variables live in kiln, encrypted, reaching the deploy's steps as
+                            A <code>deploy</code> job declares environments — kiln's deploy targets. Each environment's
+                            variables live in kiln, encrypted, reaching the deploy's steps as
                             <code>ENV_*</code> variables: the deploy talks to its target, and the secrets never enter
                             the workflow file or the page. A production gate waits for a person to press approve —
                             recorded, of course — and a passing deploy writes what is live where: the environment, the
@@ -980,9 +980,9 @@
                         <h3>Your repositories, synced out</h3>
                         <p>
                             Every repository can mirror a branch to a second forge — the trunk by default, any branch
-                            you name. kiln pushes after every push to the trunk, and catches up
-                            automatically when the far end was down. Each build also posts its commit status, so the
-                            mirror shows what held. Access tokens are stored encrypted.
+                            you name. kiln pushes after every push to the trunk, and catches up automatically when the
+                            far end was down. Each build also posts its commit status, so the mirror shows what held.
+                            Access tokens are stored encrypted.
                         </p>
                         <div class="forge-grid">
                             <div class="forge" style="--c: var(--accent)"><i></i><b>GitHub</b> commit status API</div>
@@ -1032,17 +1032,18 @@
                         <p class="section-label">agents, dispatched</p>
                         <h3>Agents in the worktree, on the record</h3>
                         <p>
-                            Hand a change request to an agent, or run one as a workflow step
-                            (<code>uses = "kiln/agent"</code>): the agent works in the request's worktree, reports into
-                            its discussion, and its full session — every prompt, tool call, and output — is archived at
-                            <code>/sessions</code> and replayable. A failed firing offers its remedy: an agent gets the
-                            failing steps' logs, fixes the worktree, and re-fires the checks.
+                            Hand a change request to an agent, or run one as a workflow step (<code
+                                >uses = "kiln/agent"</code
+                            >): the agent works in the request's worktree, reports into its discussion, and its full
+                            session — every prompt, tool call, and output — is archived at <code>/sessions</code> and
+                            replayable. A failed firing offers its remedy: an agent gets the failing steps' logs, fixes
+                            the worktree, and re-fires the checks.
                         </p>
                         <p>
                             Duty agents go further: an agent step can file its work — kiln cuts a change request from
                             the trunk for it, the agent works in that worktree, and what it leaves behind commits and
-                            fires checks like any change. A scheduled sweep that finds something leaves a change
-                            request behind.
+                            fires checks like any change. A scheduled sweep that finds something leaves a change request
+                            behind.
                         </p>
                         <p>
                             Outside agents are invited too: kiln speaks <b>MCP</b>, so your IDE's agent can read the

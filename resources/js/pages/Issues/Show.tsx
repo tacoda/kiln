@@ -13,9 +13,10 @@ type Props = {
         change_requests: { id: number; number: number; title: string; state: string }[];
         author?: { name: string } | null;
     };
+    can_write: boolean;
 };
 
-export default function Show({ issue }: Props) {
+export default function Show({ issue, can_write }: Props) {
     return (
         <div className="mx-auto max-w-3xl">
             <h1 className="mt-2 text-xl text-zinc-100">
@@ -41,7 +42,7 @@ export default function Show({ issue }: Props) {
                             </li>
                         ))}
                     </ul>
-                ) : (
+                ) : can_write ? (
                     <Form action={`/issues/${issue.id}/change-requests`} method="post">
                         {({ processing }) => (
                             <button
@@ -53,7 +54,7 @@ export default function Show({ issue }: Props) {
                             </button>
                         )}
                     </Form>
-                )}
+                ) : null}
             </div>
 
             <section className="mt-8 space-y-4">
@@ -65,37 +66,44 @@ export default function Show({ issue }: Props) {
                 ))}
             </section>
 
-            <Form action={`/issues/${issue.id}/comments`} method="post" className="mt-6 space-y-2">
-                {({ processing }) => (
-                    <>
-                        <textarea
-                            name="body"
-                            rows={3}
-                            placeholder="Add a comment"
-                            className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
-                        />
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="rounded-md bg-amber-500 px-4 py-1.5 text-xs font-medium text-zinc-950 hover:bg-amber-400"
-                        >
-                            Comment
-                        </button>
-                    </>
-                )}
-            </Form>
+            {can_write && (
+                <>
+                    <Form action={`/issues/${issue.id}/comments`} method="post" className="mt-6 space-y-2">
+                        {({ processing }) => (
+                            <>
+                                <textarea
+                                    name="body"
+                                    rows={3}
+                                    placeholder="Add a comment"
+                                    className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="rounded-md bg-amber-500 px-4 py-1.5 text-xs font-medium text-zinc-950 hover:bg-amber-400"
+                                >
+                                    Comment
+                                </button>
+                            </>
+                        )}
+                    </Form>
 
-            <Form action={`/issues/${issue.id}`} method="put" className="mt-6">
-                {({ processing }) => (
-                    <button
-                        type="submit"
-                        disabled={processing}
-                        className="font-mono text-xs text-zinc-500 hover:text-zinc-300"
-                    >
-                        {issue.state === 'open' ? 'Close issue' : 'Reopen issue'}
-                    </button>
-                )}
-            </Form>
+                    <Form action={`/issues/${issue.id}`} method="put" className="mt-6">
+                        {({ processing }) => (
+                            <>
+                                <input type="hidden" name="state" value={issue.state === 'open' ? 'closed' : 'open'} />
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="font-mono text-xs text-zinc-500 hover:text-zinc-300"
+                                >
+                                    {issue.state === 'open' ? 'Close issue' : 'Reopen issue'}
+                                </button>
+                            </>
+                        )}
+                    </Form>
+                </>
+            )}
         </div>
     );
 }

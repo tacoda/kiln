@@ -43,18 +43,29 @@ pub async fn land_change_request(pr: &ChangeRequest) -> laravel::Result<String> 
                     .await?
                     .is_some();
 
-                let approved = crate::models::ChangeRequestApproval::query()
+                let approvals = crate::models::ChangeRequestApproval::query()
                     .filter(crate::models::ChangeRequestApproval::change_request_id.eq(pr.id))
-                    .first()
-                    .await?
-                    .is_some();
+                    .get()
+                    .await?;
+
+                let approved = approvals
+                    .iter()
+                    .any(|approval| approval.sha.as_deref() == Some(tip.as_str()) && approval.user_id != pr.user_id);
 
                 if !reviewed && !approved {
-                    return Err(refused(format!(
-                        "the declared review hasn't reported on firing #{} yet, and no person has approved",
-                        firing.id
-                    ))
-                    .into());
+                    let message = if approvals.is_empty() {
+                        format!(
+                            "the declared review hasn't reported on firing #{} yet, and no person has approved",
+                            firing.id
+                        )
+                    } else {
+                        format!(
+                            "the approval is for an older commit — approve {} to satisfy the declared review",
+                            &tip[..7.min(tip.len())]
+                        )
+                    };
+
+                    return Err(refused(message).into());
                 }
             }
         }

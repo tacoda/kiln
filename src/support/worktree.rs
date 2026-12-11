@@ -4,7 +4,7 @@ use serde::Serialize;
 use super::refused;
 
 use crate::models::ChangeRequest;
-use crate::support::{repository_dir, worktree_dir};
+use crate::support::{head_sha, repository_dir, worktree_dir};
 
 /// Everything the browser editor needs, jailed to a change request's
 /// worktree: paths never escape it, and writes stay inside it.
@@ -25,8 +25,16 @@ pub fn jail(worktree: &str, path: &str) -> laravel::Result<String> {
     Ok(canonical.display().to_string())
 }
 
-/// The worktree's files, as `(path, size, is_text)`, skipping `.git`.
-pub async fn files(change_request: &ChangeRequest) -> laravel::Result<Vec<(String, u64, bool)>> {
+/// One file in a worktree, as the browser's file tree needs it.
+#[derive(Clone, serde::Serialize)]
+pub struct WorktreeFile {
+    pub path: String,
+    pub size: u64,
+    pub is_text: bool,
+}
+
+/// The worktree's files, skipping `.git`.
+pub async fn files(change_request: &ChangeRequest) -> laravel::Result<Vec<WorktreeFile>> {
     let worktree = worktree_dir(change_request.id);
 
     let mut files = Vec::new();
@@ -52,11 +60,15 @@ pub async fn files(change_request: &ChangeRequest) -> laravel::Result<Vec<(Strin
 
             let size = entry.metadata().await.map(|meta| meta.len()).unwrap_or(0);
 
-            files.push((relative, size, is_text(&entry.path()).await));
+            files.push(WorktreeFile {
+                path: relative,
+                size,
+                is_text: is_text(&entry.path()).await,
+            });
         }
     }
 
-    files.sort();
+    files.sort_by(|left, right| left.path.cmp(&right.path));
 
     Ok(files)
 }
@@ -449,6 +461,41 @@ pub async fn commit(change_request: &ChangeRequest, message: &str) -> laravel::R
     Ok(tip)
 }
 
+/// Records a configuration change's check: the workflow file parses. This is
+/// the evidence a workflow-creation change request lands on, even when the new
+/// workflow does not itself trigger on `change_request`.
+pub async fn fire_config_check(change_request: &ChangeRequest, path: &str) -> laravel::Result<u64> {
+    let repository = change_request.repository().first_or_fail().await?;
+
+    let Some(tip) = head_sha(repository.id, &change_request.head_branch).await? else {
+        return Err(refused("the change branch is gone; close this change request").into());
+    };
+
+    let build = laravel::model::create!(crate::models::Build {
+        repository: &repository,
+        branch: change_request.head_branch.clone(),
+        sha: tip,
+        status: crate::models::BuildStatus::Succeeded,
+        trigger: "change_request".to_owned(),
+        inputs: None,
+        started_at: Some(laravel::now()),
+        finished_at: Some(laravel::now()),
+    })
+    .await?;
+
+    laravel::model::create!(crate::models::BuildStep {
+        build: &build,
+        name: format!("validate {path}"),
+        status: crate::models::StepStatus::Succeeded,
+        output: Some("the workflow file parses".to_owned()),
+        started_at: Some(laravel::now()),
+        finished_at: Some(laravel::now()),
+    })
+    .await?;
+
+    Ok(build.id)
+}
+
 /// Fires checks on the change branch at its current tip.
 pub async fn fire_checks(change_request: &ChangeRequest) -> laravel::Result<u64> {
     let tip = Process::new(["git", "rev-parse", &change_request.head_branch])
@@ -473,6 +520,13 @@ pub async fn fire_checks(change_request: &ChangeRequest) -> laravel::Result<u64>
     crate::jobs::start_pipeline(&build, "change_request", None).await?;
 
     Ok(build.id)
+}
+
+/// Whether the change request's worktree is present on disk.
+pub async fn exists(change_request: &ChangeRequest) -> bool {
+    tokio::fs::metadata(worktree_dir(change_request.id))
+        .await
+        .is_ok_and(|metadata| metadata.is_dir())
 }
 
 /// The worktree's directory for a change request — re-exported for the

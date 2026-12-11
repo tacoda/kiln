@@ -31,6 +31,15 @@ type Workflow = {
 
 type Environment = { id: number; name: string };
 
+type Member = {
+    id: number;
+    user_id: number;
+    role: string;
+    user: { name: string; email: string };
+};
+
+type Owner = { name: string; email: string };
+
 type Deployment = {
     id: number;
     environment: string;
@@ -45,6 +54,9 @@ type Props = {
     workflows: Workflow[];
     environments: Environment[];
     deployments: Deployment[];
+    members: Member[];
+    owner: Owner;
+    can_admin: boolean;
     builds: Build[];
     issues: Issue[];
     change_requests: ChangeRequest[];
@@ -53,13 +65,16 @@ type Props = {
     clone_url: string;
 };
 
-const TABS = ['runs', 'workflows', 'deploy', 'issues', 'change requests', 'mirror'] as const;
+const TABS = ['runs', 'workflows', 'deploy', 'issues', 'change requests', 'members', 'mirror'] as const;
 
 export default function Show({
     repository,
     workflows,
     environments,
     deployments,
+    members,
+    owner,
+    can_admin,
     builds,
     issues,
     change_requests,
@@ -142,9 +157,20 @@ export default function Show({
                         </ul>
                     ))}
 
+                {tab === 'workflows' && can_write && (
+                    <div className="mb-4 flex justify-end">
+                        <Link
+                            href={`/repositories/${repository.id}/workflows/new`}
+                            className="rounded-md bg-amber-500 px-3 py-1.5 font-mono text-xs font-medium text-zinc-950 hover:bg-amber-400"
+                        >
+                            new workflow
+                        </Link>
+                    </div>
+                )}
+
                 {tab === 'workflows' &&
                     (workflows.length === 0 ? (
-                        <EmptyState hint="No workflows — laravel kiln:init writes a starter, or add .kiln/workflows/*.toml." />
+                        <EmptyState hint="No workflows — create one above, or add .kiln/workflows/*.toml." />
                     ) : (
                         <ul className="space-y-3">
                             {workflows.map((workflow) => (
@@ -387,6 +413,107 @@ export default function Show({
                                     )}
                                 </Form>
                             </section>
+                        )}
+                    </>
+                )}
+
+                {tab === 'members' && (
+                    <>
+                        <h3 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">members</h3>
+                        <ul className="mt-3 space-y-2">
+                            <li className="flex items-center justify-between rounded-md border border-kiln-border px-3 py-2">
+                                <div>
+                                    <p className="font-mono text-sm text-kiln-text">{owner.name}</p>
+                                    <p className="font-mono text-xs text-kiln-muted">{owner.email}</p>
+                                </div>
+                                <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-amber-300">
+                                    owner
+                                </span>
+                            </li>
+                            {members.map((member) => (
+                                <li
+                                    key={member.id}
+                                    className="flex items-center justify-between rounded-md border border-kiln-border px-3 py-2"
+                                >
+                                    <div>
+                                        <p className="font-mono text-sm text-kiln-text">{member.user.name}</p>
+                                        <p className="font-mono text-xs text-kiln-muted">{member.user.email}</p>
+                                    </div>
+                                    <div className="flex items-center gap-3">
+                                        <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-zinc-300">
+                                            {member.role}
+                                        </span>
+                                        {can_admin && (
+                                            <Form
+                                                action={`/repositories/${repository.id}/members/delete`}
+                                                method="post"
+                                            >
+                                                {({ processing }) => (
+                                                    <>
+                                                        <input type="hidden" name="user_id" value={member.user_id} />
+                                                        <button
+                                                            type="submit"
+                                                            disabled={processing}
+                                                            className="font-mono text-xs text-zinc-500 hover:text-red-400 disabled:opacity-40"
+                                                        >
+                                                            remove
+                                                        </button>
+                                                    </>
+                                                )}
+                                            </Form>
+                                        )}
+                                    </div>
+                                </li>
+                            ))}
+                            {members.length === 0 && (
+                                <li className="font-mono text-xs text-kiln-muted">
+                                    No teammates yet — add one by email.
+                                </li>
+                            )}
+                        </ul>
+
+                        {can_admin && (
+                            <Form
+                                action={`/repositories/${repository.id}/members`}
+                                method="post"
+                                className="mt-4 flex flex-wrap items-end gap-2"
+                            >
+                                {({ processing, errors }) => (
+                                    <>
+                                        <label className="flex-1">
+                                            <span className="font-mono text-[10px] text-kiln-muted">
+                                                existing account email
+                                            </span>
+                                            <input
+                                                name="email"
+                                                type="email"
+                                                placeholder="teammate@example.com"
+                                                className="mt-1 w-full rounded border border-kiln-border bg-kiln-surface2 px-2 py-1 font-mono text-xs"
+                                            />
+                                        </label>
+                                        <label>
+                                            <span className="font-mono text-[10px] text-kiln-muted">role</span>
+                                            <select
+                                                name="role"
+                                                defaultValue="write"
+                                                className="mt-1 rounded border border-kiln-border bg-kiln-surface2 px-2 py-1 font-mono text-xs"
+                                            >
+                                                <option value="read">read</option>
+                                                <option value="write">write</option>
+                                                <option value="admin">admin</option>
+                                            </select>
+                                        </label>
+                                        <button
+                                            type="submit"
+                                            disabled={processing}
+                                            className="rounded-md bg-amber-500 px-3 py-1.5 font-mono text-xs font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-40"
+                                        >
+                                            add member
+                                        </button>
+                                        {errors.email && <p className="w-full text-xs text-red-400">{errors.email}</p>}
+                                    </>
+                                )}
+                            </Form>
                         )}
                     </>
                 )}

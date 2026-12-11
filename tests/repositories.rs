@@ -82,6 +82,11 @@ async fn users_create_repositories(app: Application) -> laravel::Result<()> {
             .is_ok()
     );
 
+    // A new repository starts with a trunk commit and a starter workflow, so
+    // the first change request can be cut without a terminal.
+    assert!(support::head_sha(repository.id, "main").await?.is_some());
+    assert!(!support::workflow_files(repository.id, "main").await?.is_empty());
+
     app.get("/").acting_as(&user).await.assert_ok().assert_see("kiln-demo");
 
     Ok(())

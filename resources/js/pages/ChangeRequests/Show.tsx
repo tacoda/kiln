@@ -16,6 +16,7 @@ type Check = {
 type ChangeRequest = {
     id: number;
     number: number;
+    user_id: number;
     title: string;
     body: string | null;
     head_branch: string;
@@ -48,7 +49,7 @@ type JourneyEvent = {
     actor?: { name: string } | null;
 };
 
-type Approval = { id: number; person: { name: string } };
+type Approval = { id: number; user_id: number; sha: string | null; person: { name: string } };
 
 type DiffComment = {
     id: number;
@@ -69,6 +70,8 @@ type Props = {
     has_ci: boolean;
     approvals: Approval[];
     can_write: boolean;
+    can_approve: boolean;
+    approval_current: boolean;
     review_required: boolean;
     review_reported: boolean;
 };
@@ -98,6 +101,8 @@ export default function Show({
     has_ci,
     approvals,
     can_write,
+    can_approve,
+    approval_current,
     review_required,
     review_reported,
 }: Props) {
@@ -106,13 +111,13 @@ export default function Show({
     // The decision reads its evidence: a passing firing, and — when the
     // workflow declares a review — a review that reported.
     const firingPassed = latest?.status === 'succeeded';
-    const reviewClear = !review_required || review_reported || approvals.length > 0;
+    const reviewClear = !review_required || review_reported || approval_current;
     const landable = has_ci && firingPassed && reviewClear;
     const evidence = !latest
         ? 'no firing yet'
         : `firing #${latest.id} ${latest.status} · ${
               review_required
-                  ? review_reported || approvals.length > 0
+                  ? review_reported || approval_current
                       ? 'review satisfied'
                       : 'review pending'
                   : 'no review declared'
@@ -239,29 +244,31 @@ export default function Show({
                     )}
                 </div>
 
-                <Form
-                    action={`/change-requests/${change_request.id}/comments`}
-                    method="post"
-                    className="mt-6 space-y-2"
-                >
-                    {({ processing }) => (
-                        <>
-                            <textarea
-                                name="body"
-                                rows={3}
-                                placeholder="Add a comment"
-                                className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
-                            />
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="rounded-md bg-amber-500 px-4 py-1.5 text-xs font-medium text-zinc-950 hover:bg-amber-400"
-                            >
-                                Comment
-                            </button>
-                        </>
-                    )}
-                </Form>
+                {can_write && (
+                    <Form
+                        action={`/change-requests/${change_request.id}/comments`}
+                        method="post"
+                        className="mt-6 space-y-2"
+                    >
+                        {({ processing }) => (
+                            <>
+                                <textarea
+                                    name="body"
+                                    rows={3}
+                                    placeholder="Add a comment"
+                                    className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="rounded-md bg-amber-500 px-4 py-1.5 text-xs font-medium text-zinc-950 hover:bg-amber-400"
+                                >
+                                    Comment
+                                </button>
+                            </>
+                        )}
+                    </Form>
+                )}
             </section>
 
             <section className="mt-8">
@@ -271,13 +278,17 @@ export default function Show({
                         {approvals.map((approval) => (
                             <li key={approval.id} className="text-sm text-zinc-300">
                                 ✓ {approval.person.name} approved
+                                {approval.sha ? ` at ${approval.sha.slice(0, 7)}` : ''}
+                                {latest && approval.sha !== latest.sha ? (
+                                    <span className="ml-2 font-mono text-xs text-amber-400">stale</span>
+                                ) : null}
                             </li>
                         ))}
                     </ul>
                 ) : (
                     <p className="text-sm text-zinc-500">Nobody has approved yet.</p>
                 )}
-                {change_request.state === 'open' && can_write && approvals.length === 0 && (
+                {change_request.state === 'open' && can_approve && (
                     <Form action={`/change-requests/${change_request.id}/approvals`} method="post" className="mt-3">
                         {({ processing }) => (
                             <button
@@ -328,7 +339,7 @@ export default function Show({
                     {agent_runs.length === 0 && <p className="text-sm text-zinc-500">No agent runs yet.</p>}
                 </div>
 
-                {change_request.state === 'open' && (
+                {change_request.state === 'open' && can_write && (
                     <Form
                         action={`/change-requests/${change_request.id}/agent-runs`}
                         method="post"
@@ -383,7 +394,26 @@ export default function Show({
                 </Form>
             )}
 
-            {change_request.state === 'open' && (
+            {change_request.state === 'open' && can_write && (
+                <Form action={`/change-requests/${change_request.id}/closes`} method="post" className="mt-8">
+                    {({ processing }) => (
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            onClick={(event) => {
+                                if (!confirm('Close this change request and remove its worktree and branch?')) {
+                                    event.preventDefault();
+                                }
+                            }}
+                            className="rounded-md border border-red-900 px-4 py-1.5 font-mono text-xs text-red-300 hover:border-red-700 disabled:opacity-50"
+                        >
+                            close without landing
+                        </button>
+                    )}
+                </Form>
+            )}
+
+            {change_request.state === 'open' && can_write && (
                 <Form action={`/change-requests/${change_request.id}/lands`} method="post" className="mt-8">
                     {({ processing }) => (
                         <>

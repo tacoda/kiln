@@ -1,7 +1,7 @@
 import { Form, Link, router } from '@inertiajs/react';
 import ReactCodeMirror from '@uiw/react-codemirror';
 import { EditorView } from '@codemirror/view';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useEcho } from '@laravel/echo-react';
 
 import { KilnMark } from '../../components/kiln_mark';
@@ -19,6 +19,7 @@ type Props = {
     console: number | null;
     console_runs: ConsoleRun[];
     can_write: boolean;
+    worktree_missing: boolean;
 };
 
 type ConsoleRun = {
@@ -48,14 +49,29 @@ export default function Files({
     conflicts,
     console_runs,
     can_write,
+    worktree_missing,
 }: Props) {
     const [path, setPath] = useState<string | null>(selected);
     const [content, setContent] = useState('');
     const [dirty, setDirty] = useState(false);
     const [binary, setBinary] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [loadError, setLoadError] = useState<string | null>(null);
 
     const selectedFile = files.find((file) => file.path === path);
+
+    const groups = useMemo(() => {
+        const grouped = new Map<string, WorktreeFile[]>();
+
+        for (const file of files) {
+            const slash = file.path.lastIndexOf('/');
+            const directory = slash < 0 ? '' : file.path.slice(0, slash);
+
+            grouped.set(directory, [...(grouped.get(directory) ?? []), file]);
+        }
+
+        return [...grouped.entries()].sort(([left], [right]) => left.localeCompare(right));
+    }, [files]);
 
     // Load the selected file's contents from the content endpoint.
     useEffect(() => {
@@ -72,12 +88,22 @@ export default function Files({
         }
 
         setBinary(false);
+        setLoadError(null);
         setLoading(true);
 
         fetch(`/change-requests/${change_request.id}/files/content?path=${encodeURIComponent(path)}`)
-            .then((response) => response.json())
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error(`could not load ${path} (${response.status})`);
+                }
+
+                return response.json();
+            })
             .then((data: { content: string }) => setContent(data.content))
-            .catch(() => setContent(''))
+            .catch((error: Error) => {
+                setContent('');
+                setLoadError(error.message);
+            })
             .finally(() => setLoading(false));
     }, [path, files]);
 
@@ -92,6 +118,20 @@ export default function Files({
     useEcho(`console.${change_request.id}`, '.console.finished', () => {
         router.reload({ only: ['console_runs'] });
     });
+
+    useEffect(() => {
+        if (!dirty) {
+            return;
+        }
+
+        const warn = (event: BeforeUnloadEvent) => {
+            event.preventDefault();
+        };
+
+        window.addEventListener('beforeunload', warn);
+
+        return () => window.removeEventListener('beforeunload', warn);
+    }, [dirty]);
 
     const isChanged = (file: WorktreeFile) => changed.some((line) => line.endsWith(file.path));
     const isConflicted = (file: WorktreeFile) => conflicts.includes(file.path);
@@ -113,6 +153,27 @@ export default function Files({
                     {repository.name} · {change_request.head_branch}
                 </p>
             </div>
+
+            {worktree_missing && (
+                <section className="mt-4 rounded-lg border border-amber-600/40 bg-kiln-surface p-4">
+                    <h2 className="font-mono text-xs uppercase tracking-wider text-amber-400">the worktree is gone</h2>
+                    <p className="mt-1 text-sm text-kiln-dim">
+                        The branch and the record are still here. Recreate the worktree to keep editing, or close the
+                        change request.
+                    </p>
+                    <Form action={`/change-requests/${change_request.id}/worktrees`} method="post" className="mt-3">
+                        {({ processing }) => (
+                            <button
+                                type="submit"
+                                disabled={processing}
+                                className="rounded-md bg-amber-500 px-4 py-1.5 font-mono text-xs font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-40"
+                            >
+                                recreate worktree
+                            </button>
+                        )}
+                    </Form>
+                </section>
+            )}
 
             {rebasing && (
                 <section className="mt-4 rounded-lg border border-amber-600/40 bg-kiln-surface p-4">
@@ -154,28 +215,42 @@ export default function Files({
                 {/* The file tree */}
                 <aside className="rounded-lg border border-kiln-border bg-kiln-surface p-3">
                     <h2 className="mb-2 font-mono text-xs uppercase tracking-wider text-kiln-muted">files</h2>
-                    <ul className="max-h-[420px] space-y-0.5 overflow-auto">
-                        {files.map((file) => (
-                            <li key={file.path}>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setPath(file.path);
-                                        setDirty(false);
-                                    }}
-                                    className={`w-full truncate rounded px-2 py-1 text-left font-mono text-xs ${
-                                        path === file.path
-                                            ? 'bg-kiln-surface2 text-amber-300'
-                                            : 'text-kiln-dim hover:text-kiln-text'
-                                    }`}
-                                >
-                                    {isConflicted(file) ? (
-                                        <span className="mr-1 text-red-400">●</span>
-                                    ) : (
-                                        isChanged(file) && <span className="mr-1 text-ember">●</span>
-                                    )}
-                                    {file.path}
-                                </button>
+                    <ul className="max-h-[420px] space-y-1 overflow-auto">
+                        {groups.map(([directory, directoryFiles]) => (
+                            <li key={directory || '.'}>
+                                <p className="px-2 pt-1 font-mono text-[10px] uppercase tracking-wider text-kiln-muted">
+                                    {directory || '.'}
+                                </p>
+                                <ul className="space-y-0.5">
+                                    {directoryFiles.map((file) => {
+                                        const name = file.path.split('/').pop() ?? file.path;
+
+                                        return (
+                                            <li key={file.path}>
+                                                <button
+                                                    type="button"
+                                                    title={file.path}
+                                                    onClick={() => {
+                                                        setPath(file.path);
+                                                        setDirty(false);
+                                                    }}
+                                                    className={`w-full truncate rounded px-2 py-1 text-left font-mono text-xs ${
+                                                        path === file.path
+                                                            ? 'bg-kiln-surface2 text-amber-300'
+                                                            : 'text-kiln-dim hover:text-kiln-text'
+                                                    }`}
+                                                >
+                                                    {isConflicted(file) ? (
+                                                        <span className="mr-1 text-red-400">●</span>
+                                                    ) : (
+                                                        isChanged(file) && <span className="mr-1 text-ember">●</span>
+                                                    )}
+                                                    {name}
+                                                </button>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
                             </li>
                         ))}
                     </ul>
@@ -214,6 +289,8 @@ export default function Files({
                     {path && !binary ? (
                         loading ? (
                             <div className="p-6 font-mono text-xs text-kiln-muted">loading…</div>
+                        ) : loadError ? (
+                            <div className="p-6 font-mono text-xs text-red-400">{loadError}</div>
                         ) : (
                             <ReactCodeMirror
                                 value={content}
@@ -221,7 +298,10 @@ export default function Files({
                                 theme={kilnTheme}
                                 extensions={[EditorView.lineWrapping]}
                                 basicSetup={{ foldGutter: false }}
-                                onChange={setContent}
+                                onChange={(value) => {
+                                    setContent(value);
+                                    setDirty(true);
+                                }}
                             />
                         )
                     ) : binary ? (
@@ -277,7 +357,7 @@ export default function Files({
                             />
                             <button
                                 type="submit"
-                                disabled={processing || changed.length === 0 || rebasing}
+                                disabled={processing || changed.length === 0 || rebasing || worktree_missing}
                                 className="rounded-md bg-ember px-4 py-1.5 font-mono text-xs font-medium text-white hover:bg-ember-bright disabled:opacity-40"
                             >
                                 Commit &amp; fire checks
@@ -291,7 +371,7 @@ export default function Files({
                 the log kept with the request's other evidence. */}
             <section className="mt-4 rounded-lg border border-kiln-border bg-kiln-surface p-4">
                 <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">the console</h2>
-                {can_write && change_request.state === 'open' && (
+                {can_write && change_request.state === 'open' && !worktree_missing && (
                     <Form
                         action={`/change-requests/${change_request.id}/files/console`}
                         method="post"

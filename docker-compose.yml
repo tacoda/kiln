@@ -51,6 +51,7 @@ services:
 
     app:
         build: .
+        restart: unless-stopped
         ports:
             - '8000:8000'
         environment:
@@ -62,9 +63,12 @@ services:
         depends_on:
             postgres:
                 condition: service_healthy
+            migrate:
+                condition: service_completed_successfully
 
     worker:
         build: .
+        restart: unless-stopped
         command: ['queue:work']
         environment: *kiln-env
         volumes:
@@ -72,9 +76,12 @@ services:
         depends_on:
             postgres:
                 condition: service_healthy
+            migrate:
+                condition: service_completed_successfully
 
     scheduler:
         build: .
+        restart: unless-stopped
         command: ['schedule:work']
         environment: *kiln-env
         volumes:
@@ -82,9 +89,12 @@ services:
         depends_on:
             postgres:
                 condition: service_healthy
+            migrate:
+                condition: service_completed_successfully
 
     reverb:
         build: .
+        restart: unless-stopped
         command: ['reverb:start', '--host=0.0.0.0', '--port=8080']
         ports:
             - '8080:8080'
@@ -92,6 +102,8 @@ services:
         depends_on:
             postgres:
                 condition: service_healthy
+            migrate:
+                condition: service_completed_successfully
 
 volumes:
     postgres-data:

@@ -1,6 +1,5 @@
 use laravel::broadcast;
 use laravel::model::update;
-use laravel::process::Process;
 use laravel::queue::Queueable;
 use laravel::queue::job;
 use laravel::stream::StreamExt;
@@ -16,7 +15,7 @@ pub struct ConsoleRunJob {
     pub console_run_id: u64,
 }
 
-#[job]
+#[job(timeout = 2.hours())]
 impl ConsoleRunJob {
     async fn handle(self) -> laravel::Result<()> {
         let run = ConsoleRun::find_or_fail(self.console_run_id).await?;
@@ -27,8 +26,9 @@ impl ConsoleRunJob {
 
         // The command comes from someone with write access to the
         // repository, the same trust the workflow's own steps carry.
-        let mut process = Process::new(["sh", "-c", &run.command])
+        let mut process = crate::support::shell(&run.command)
             .path(crate::support::worktree_dir(change_request.id))
+            .timeout(2.hours())
             .idle_timeout(15.minutes())
             .start()?;
 
@@ -49,7 +49,22 @@ impl ConsoleRunJob {
             }
         }
 
-        let result = process.wait().await?;
+        let result = match process.wait().await {
+            Ok(result) => result,
+            Err(error) => {
+                let message = format!("{output}\n\nkiln: the command did not finish: {error}");
+
+                let mut failed = run;
+
+                update!(failed {
+                    output: message,
+                    status: "failed".to_owned(),
+                })
+                .await?;
+
+                return Err(error);
+            }
+        };
 
         let status = if result.successful() { "succeeded" } else { "failed" };
 

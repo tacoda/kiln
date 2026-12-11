@@ -69,6 +69,149 @@ pub async fn create_repository(repository_id: u64) -> laravel::Result<()> {
     Ok(())
 }
 
+/// Configures a bare repository kiln did not initialize itself, such as an
+/// imported one: the smart-HTTP settings and the branch-update behaviour.
+pub async fn configure_repository(repository_id: u64) -> laravel::Result<()> {
+    let dir = repository_dir(repository_id);
+
+    for (key, value) in [
+        ("http.receivepack", "true"),
+        ("receive.denyCurrentBranch", "updateInstead"),
+    ] {
+        Process::new(["git", "--git-dir", &dir, "config", key, value])
+            .run()
+            .await?
+            .ensure_successful()?;
+    }
+
+    Ok(())
+}
+
+/// Installs the pre-receive hook that keeps the trunk readable only through
+/// the browser's landing flow. The web create/import path installs it; the
+/// low-level repository factory does not, so tests can seed refs directly.
+pub async fn install_trunk_hook(repository_id: u64) -> laravel::Result<()> {
+    let path = std::path::Path::new(&repository_dir(repository_id)).join("hooks/pre-receive");
+
+    tokio::fs::create_dir_all(path.parent().unwrap_or(std::path::Path::new("."))).await?;
+
+    let script = r#"#!/bin/sh
+trunk=$(git symbolic-ref --short HEAD 2>/dev/null || echo main)
+while read old new ref; do
+  if [ "$ref" = "refs/heads/$trunk" ]; then
+    echo "kiln: direct pushes to $trunk are disabled — open a change request and land it with evidence." >&2
+    exit 1
+  fi
+done
+exit 0
+"#;
+
+    tokio::fs::write(&path, script).await?;
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+
+        let mut permissions = tokio::fs::metadata(&path).await?.permissions();
+        permissions.set_mode(0o755);
+        tokio::fs::set_permissions(&path, permissions).await?;
+    }
+
+    Ok(())
+}
+
+/// Seeds a new repository with a first commit: a README and a starter
+/// workflow generated from the create form's commands. A browser-only user
+/// then has a trunk and a workflow to cut the first change request from.
+pub async fn seed_repository(
+    repository_id: u64,
+    name: &str,
+    description: &str,
+    commands: &[String],
+) -> laravel::Result<()> {
+    let work = config()
+        .app
+        .storage_path(format!("init/{repository_id}"))
+        .display()
+        .to_string();
+
+    tokio::fs::remove_dir_all(&work).await.ok();
+
+    let result = async {
+        Process::new(["git", "clone", &repository_dir(repository_id), &work])
+            .run()
+            .await?
+            .ensure_successful()?;
+
+        let readme = if description.is_empty() {
+            format!("# {name}\n")
+        } else {
+            format!("# {name}\n\n{description}\n")
+        };
+
+        tokio::fs::write(std::path::Path::new(&work).join("README.md"), readme).await?;
+
+        let steps = if commands.is_empty() {
+            vec!["echo \"no checks configured yet\"".to_owned()]
+        } else {
+            commands.to_vec()
+        };
+
+        let steps = steps
+            .iter()
+            .map(|command| {
+                let quoted = serde_json::to_string(command).unwrap_or_else(|_| "\"\"".to_owned());
+
+                format!("    {{ run = {quoted} }},")
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+
+        let workflow =
+            format!("name = \"CI\"\non = [\"push\", \"change_request\"]\n\n[jobs.build]\nsteps = [\n{steps}\n]\n");
+
+        let workflows = std::path::Path::new(&work).join(".kiln/workflows");
+        tokio::fs::create_dir_all(&workflows).await?;
+        tokio::fs::write(workflows.join("ci.toml"), workflow).await?;
+
+        Process::new(["git", "add", "-A"])
+            .path(&work)
+            .run()
+            .await?
+            .ensure_successful()?;
+
+        Process::new([
+            "git",
+            "-c",
+            "user.name=kiln",
+            "-c",
+            "user.email=kiln@localhost",
+            "commit",
+            "-m",
+            &format!("Initialize {name}"),
+        ])
+        .path(&work)
+        .run()
+        .await?
+        .ensure_successful()?;
+
+        let branch = default_branch(repository_id).await?;
+
+        Process::new(["git", "push", "origin", &format!("HEAD:{branch}")])
+            .path(&work)
+            .run()
+            .await?
+            .ensure_successful()?;
+
+        Ok::<_, laravel::Error>(())
+    }
+    .await;
+
+    tokio::fs::remove_dir_all(&work).await.ok();
+
+    result
+}
+
 pub async fn default_branch(repository_id: u64) -> laravel::Result<String> {
     let result = Process::new(["git", "symbolic-ref", "--short", "HEAD"])
         .path(repository_dir(repository_id))

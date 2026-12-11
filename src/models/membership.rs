@@ -1,5 +1,7 @@
-use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::model::{BelongsTo, Faker, IntoCreate, create, factory, model};
 use serde::{Deserialize, Serialize};
+
+use crate::models::User;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, laravel::Enum)]
 #[serde(rename_all = "snake_case")]
@@ -17,6 +19,9 @@ pub struct Membership {
     pub role: Role,
     pub created_at: laravel::time::Timestamp,
     pub updated_at: laravel::time::Timestamp,
+
+    #[belongs_to(foreign_key = "user_id")]
+    pub user: BelongsTo<User>,
 }
 
 #[factory(Membership)]

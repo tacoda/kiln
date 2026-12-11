@@ -34,16 +34,16 @@ pub async fn code_plan(change_request: &ChangeRequest) -> laravel::Result<CodePl
     let mut modules = Vec::new();
     let mut sources: Vec<(String, String)> = Vec::new();
 
-    for (path, size, is_text) in files {
-        if path.ends_with(".rs") && is_text && size < 200_000 {
-            sources.push((path.clone(), read_worktree_file(change_request, &path).await?));
+    for file in files {
+        if file.path.ends_with(".rs") && file.is_text && file.size < 200_000 {
+            sources.push((file.path.clone(), read_worktree_file(change_request, &file.path).await?));
         }
 
         modules.push(PlanModule {
-            room: room_of(&path),
-            path,
-            is_text,
-            size,
+            room: room_of(&file.path),
+            path: file.path,
+            is_text: file.is_text,
+            size: file.size,
         });
     }
 

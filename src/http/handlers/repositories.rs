@@ -7,7 +7,7 @@ use laravel::process::Process;
 use laravel::time::ToSpan;
 use serde_json::json;
 
-use crate::models::{Build, ChangeRequest, Forge, Issue, Mirror, Repository, RepositoryPolicy, User};
+use crate::models::{Build, ChangeRequest, Forge, Issue, Membership, Mirror, Repository, RepositoryPolicy, User};
 use crate::support;
 use crate::workflows::definition;
 
@@ -76,12 +76,21 @@ pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>
     })
     .await?;
 
-    support::create_repository(repository.id).await?;
+    let import_url = input
+        .import_url
+        .as_deref()
+        .map(str::trim)
+        .filter(|url| !url.is_empty())
+        .map(str::to_owned);
 
-    // An import: the remote's history becomes this repository's, cloned
-    // into the bare repository kiln hosts. A failed clone leaves nothing
-    // behind — the row and the directory go, the reason stays.
-    if let Some(url) = input.import_url.as_deref().map(str::trim).filter(|url| !url.is_empty()) {
+    // An import clones the remote's history into a fresh directory. A new
+    // repository is seeded with a first commit and a starter workflow, so a
+    // browser-only user can cut the first change request from a real trunk.
+    if let Some(url) = &import_url {
+        tokio::fs::remove_dir_all(support::repository_dir(repository.id))
+            .await
+            .ok();
+
         let clone = Process::new(["git", "clone", "--bare", url, &support::repository_dir(repository.id)])
             .timeout(10.minutes())
             .run()
@@ -105,6 +114,8 @@ pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>
             .into());
         }
 
+        support::configure_repository(repository.id).await?;
+
         crate::actions::record_journey(
             &repository,
             "repository.imported",
@@ -115,7 +126,31 @@ pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>
             Some(&*user),
         )
         .await?;
+    } else {
+        support::create_repository(repository.id).await?;
+
+        if let Err(error) = support::seed_repository(
+            repository.id,
+            &repository.name,
+            repository.description.as_deref().unwrap_or(""),
+            &repository.commands.0,
+        )
+        .await
+        {
+            tokio::fs::remove_dir_all(support::repository_dir(repository.id))
+                .await
+                .ok();
+
+            repository.delete().await?;
+
+            return Err(support::refused(format!(
+                "the repository was created but its first commit failed: {error}"
+            ))
+            .into());
+        }
     }
+
+    support::install_trunk_hook(repository.id).await?;
 
     Ok(redirect!(crate::http::handlers::repositories::show, &repository))
 }
@@ -125,16 +160,42 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
 
     let can_write = user.can(RepositoryPolicy::write, &repository).await?;
 
+    let can_admin = user.can(RepositoryPolicy::admin, &repository).await?;
+
+    let owner = repository.user().first_or_fail().await?;
+
+    let memberships = Membership::query()
+        .filter(Membership::repository_id.eq(repository.id))
+        .get()
+        .await?;
+
+    let mut members = Vec::new();
+
+    for membership in memberships {
+        let person = User::find_or_fail(membership.user_id).await?;
+
+        members.push(json!({
+            "id": membership.id,
+            "user_id": membership.user_id,
+            "role": membership.role,
+            "user": { "name": person.name, "email": person.email },
+        }));
+    }
+
+    let owner = json!({ "name": owner.name, "email": owner.email });
+
+    let trunk = support::default_branch(repository.id).await?;
+
     // CI is either the legacy build commands or workflow files on the trunk.
     let has_ci =
-        !repository.commands.0.is_empty() || !crate::support::workflow_files(repository.id, "main").await?.is_empty();
+        !repository.commands.0.is_empty() || !crate::support::workflow_files(repository.id, &trunk).await?.is_empty();
 
     // The workflows the trunk declares, with their triggers and the inputs
     // a manual run must carry. A file that doesn't parse shows its error —
     // the same loud failure the firing would raise.
     let mut workflows = Vec::new();
 
-    for (path, text) in support::workflow_files(repository.id, "main").await? {
+    for (path, text) in support::workflow_files(repository.id, &trunk).await? {
         match definition::parse(&path, &text) {
             Ok(workflow) => workflows.push(json!({
                 "path": path,
@@ -203,7 +264,10 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
             change_requests,
             environments,
             deployments,
+            members,
+            owner,
             can_write,
+            can_admin,
             has_ci,
             clone_url,
         },

@@ -940,3 +940,26 @@ async fn a_diff_comment_anchors_to_its_line_and_joins_the_case_file(app: Applica
 
     Ok(())
 }
+
+#[laravel::test]
+async fn the_files_page_serializes_worktree_files_as_objects(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    app.post(format!("/repositories/{}/change-requests", repository.id))
+        .acting_as(&repository.user().first_or_fail().await?)
+        .form([("title", "Files contract")])
+        .await
+        .assert_redirect();
+
+    let change_request =
+        app::models::ChangeRequest::first_where(app::models::ChangeRequest::repository_id.eq(repository.id))
+            .await?
+            .unwrap();
+
+    app.get(format!("/change-requests/{}/files", change_request.id))
+        .acting_as(&repository.user().first_or_fail().await?)
+        .await
+        .assert_ok()
+        .assert_see(r#""files":[{"path":"#);
+    Ok(())
+}

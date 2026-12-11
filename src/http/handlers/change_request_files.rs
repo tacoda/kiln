@@ -14,27 +14,35 @@ pub async fn show(
 ) -> laravel::Result<Page> {
     authorize(&user, &change_request).await?;
 
-    let files = support::worktree_files(&change_request).await?;
+    let worktree_missing = !support::worktree_exists(&change_request).await;
+
+    let (files, changed, rebasing, conflicts) = if worktree_missing {
+        (Vec::new(), Vec::new(), false, Vec::new())
+    } else {
+        let files = support::worktree_files(&change_request).await?;
+
+        // Reading the selected file happens through the content endpoint so
+        // the editor can reload any file without a page visit; the page only
+        // needs the tree and the changed list.
+        let changed = support::worktree_status(&change_request).await?;
+
+        // A mid-flight rebase owns the worktree: the page says so, names the
+        // conflicted files, and offers continue and abort.
+        let rebasing = support::rebase_in_progress(&change_request).await?;
+
+        let conflicts = if rebasing {
+            support::worktree_conflicts(&change_request).await?
+        } else {
+            Vec::new()
+        };
+
+        (files, changed, rebasing, conflicts)
+    };
 
     let selected = query
         .path
         .clone()
-        .or_else(|| files.first().map(|(path, _, _)| path.clone()));
-
-    // Reading the selected file happens through the content endpoint so the
-    // editor can reload any file without a page visit; the page only needs
-    // the tree and the changed list.
-    let changed = support::worktree_status(&change_request).await?;
-
-    // A mid-flight rebase owns the worktree: the page says so, names the
-    // conflicted files, and offers continue and abort.
-    let rebasing = support::rebase_in_progress(&change_request).await?;
-
-    let conflicts = if rebasing {
-        support::worktree_conflicts(&change_request).await?
-    } else {
-        Vec::new()
-    };
+        .or_else(|| files.first().map(|file| file.path.clone()));
 
     // The console's captured runs, newest first: every command a person
     // ran in this worktree, its output, and how it ended.
@@ -62,8 +70,43 @@ pub async fn show(
             console => query.console,
             console_runs,
             can_write,
+            worktree_missing,
         },
     ))
+}
+
+/// Re-attaches the worktree from the change branch when the directory is
+/// missing (for example after a storage restore or a partial failure).
+pub async fn recreate(user: Authenticated<User>, change_request: ChangeRequest) -> laravel::Result<Redirect> {
+    let repository = change_request.repository().first_or_fail().await?;
+
+    user.authorize(RepositoryPolicy::write, &repository).await?;
+
+    if change_request.state != ChangeRequestState::Open {
+        return Err(support::refused("this change request has already been decided").into());
+    }
+
+    if support::head_sha(repository.id, &change_request.head_branch)
+        .await?
+        .is_none()
+    {
+        return Err(support::refused("the change branch is gone; close this change request").into());
+    }
+
+    support::attach_worktree(repository.id, change_request.id, &change_request.head_branch).await?;
+
+    crate::actions::record_journey(
+        &repository,
+        "change_request.worktree_recreated",
+        &format!("recreated the worktree for change request #{}", change_request.number),
+        Some(&change_request),
+        None,
+        None,
+        Some(&user),
+    )
+    .await?;
+
+    Ok(Redirect::to(format!("/change-requests/{}/files", change_request.id)))
 }
 
 #[laravel::query]
@@ -80,6 +123,8 @@ pub async fn content(
     query: Query<FilesQuery>,
 ) -> laravel::Result<laravel::http::Json<serde_json::Value>> {
     authorize(&user, &change_request).await?;
+
+    ensure_worktree(&change_request).await?;
 
     let path = query.path.clone().or_abort(400)?;
 
@@ -108,6 +153,8 @@ pub async fn save(
 ) -> laravel::Result<Redirect> {
     authorize_write(&user, &change_request).await?;
 
+    ensure_worktree(&change_request).await?;
+
     support::write_worktree_file(&change_request, &input.path, &input.content).await?;
 
     Ok(Redirect::to(format!(
@@ -133,6 +180,8 @@ pub async fn console(
     Valid(input): Valid<ConsoleCommand>,
 ) -> laravel::Result<Redirect> {
     authorize_write(&user, &change_request).await?;
+
+    ensure_worktree(&change_request).await?;
 
     if change_request.state != ChangeRequestState::Open {
         return Err(
@@ -171,6 +220,8 @@ pub async fn store(
 ) -> laravel::Result<Redirect> {
     authorize_write(&user, &change_request).await?;
 
+    ensure_worktree(&change_request).await?;
+
     support::write_worktree_file(&change_request, &input.path, "").await?;
 
     Ok(Redirect::to(format!(
@@ -194,6 +245,8 @@ pub async fn commit(
     Valid(input): Valid<Committed>,
 ) -> laravel::Result<Redirect> {
     authorize_write(&user, &change_request).await?;
+
+    ensure_worktree(&change_request).await?;
 
     if change_request.state != ChangeRequestState::Open {
         return Err(crate::support::refused("this change request has already been decided").into());
@@ -224,6 +277,17 @@ pub async fn commit(
     .await?;
 
     Ok(redirect!(builds::show, &build_id))
+}
+
+async fn ensure_worktree(change_request: &ChangeRequest) -> laravel::Result<()> {
+    if support::worktree_exists(change_request).await {
+        return Ok(());
+    }
+
+    Err(
+        support::refused("this change's worktree is gone — recreate it from the files tab, or close the request")
+            .into(),
+    )
 }
 
 async fn authorize_write(user: &User, change_request: &ChangeRequest) -> laravel::Result<()> {

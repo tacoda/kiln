@@ -39,8 +39,25 @@ pub async fn open_change_request(
     })
     .await?;
 
-    support::create_change_branch(repository.id, &change_request.head_branch).await?;
-    support::attach_worktree(repository.id, change_request.id, &change_request.head_branch).await?;
+    if let Err(error) = support::create_change_branch(repository.id, &change_request.head_branch).await {
+        // The row was committed before the branch existed; leave no zombie.
+        if let Ok(doomed) = ChangeRequest::find_or_fail(change_request.id).await {
+            let _ = doomed.delete().await;
+        }
+
+        return Err(error);
+    }
+
+    if let Err(error) = support::attach_worktree(repository.id, change_request.id, &change_request.head_branch).await {
+        let _ = support::delete_branch(repository.id, &change_request.head_branch).await;
+        let _ = support::remove_worktree(repository.id, change_request.id).await;
+
+        if let Ok(doomed) = ChangeRequest::find_or_fail(change_request.id).await {
+            let _ = doomed.delete().await;
+        }
+
+        return Err(error);
+    }
 
     crate::actions::record_journey(
         repository,

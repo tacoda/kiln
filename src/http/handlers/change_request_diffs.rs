@@ -12,6 +12,13 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
     let repository = change_request.repository().first_or_fail().await?;
     user.authorize(RepositoryPolicy::view, &repository).await?;
 
+    if !support::worktree_exists(&change_request).await {
+        return Err(support::refused(
+            "this change's worktree is gone — recreate it from the files tab, or close the request",
+        )
+        .into());
+    }
+
     let files = support::worktree_diff(&change_request).await?;
 
     let comments = DiffComment::query()

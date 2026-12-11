@@ -40,14 +40,63 @@ pub async fn service(
     Params((_, path)): Params<(String, String)>,
     request: Request,
 ) -> laravel::Result<Response> {
+    let push = path.ends_with("git-receive-pack");
+
     // A push changes the repository's history, so it needs a token held by
     // a user with write access.
-    let user = match authorize(&repository, &request, path.ends_with("git-receive-pack")).await? {
+    let user = match authorize(&repository, &request, push).await? {
         Some(user) => user,
         None => return Ok(challenge()),
     };
 
+    // The browser's landing updates the trunk ref directly; a git client may
+    // not push it. This is defense in depth beside the pre-receive hook.
+    if push && let Some(body) = request.content() {
+        let trunk = support::default_branch(repository.id).await?;
+
+        if updates_ref(body, &format!("refs/heads/{trunk}")) {
+            return Ok(laravel::http::Response::new(format!(
+                "kiln: direct pushes to {trunk} are disabled — open a change request and land it with evidence.\n"
+            ))
+            .with_status(403));
+        }
+    }
+
     bridge(repository, path, request, Some(user)).await
+}
+
+/// Whether a git receive-pack request updates the named ref. Smart HTTP
+/// sends pkt-line command records before the pack; we only need the ref name.
+fn updates_ref(body: &[u8], refname: &str) -> bool {
+    let needle = refname.as_bytes();
+    let mut offset = 0;
+
+    while offset + 4 <= body.len() {
+        let Some(length) = std::str::from_utf8(&body[offset..offset + 4])
+            .ok()
+            .and_then(|text| usize::from_str_radix(text, 16).ok())
+        else {
+            break;
+        };
+
+        if length == 0 {
+            break;
+        }
+
+        if length < 4 || offset + length > body.len() {
+            break;
+        }
+
+        let line = &body[offset + 4..offset + length];
+
+        if line.windows(needle.len()).any(|window| window == needle) {
+            return true;
+        }
+
+        offset += length;
+    }
+
+    false
 }
 
 /// Authenticates the request's git access token and checks it against the
@@ -184,4 +233,22 @@ fn challenge() -> laravel::http::Response {
 
 fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
     haystack.windows(needle.len()).position(|window| window == needle)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::updates_ref;
+
+    #[test]
+    fn finds_a_trunk_update_in_a_pkt_line() {
+        let line = format!(
+            "{} {} refs/heads/main\0 report-status\n",
+            "a".repeat(40),
+            "b".repeat(40)
+        );
+        let body = format!("{:04x}{line}0000", line.len() + 4);
+
+        assert!(updates_ref(body.as_bytes(), "refs/heads/main"));
+        assert!(!updates_ref(body.as_bytes(), "refs/heads/change/1"));
+    }
 }

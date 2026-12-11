@@ -30,11 +30,16 @@ RUN touch src/lib.rs && cargo build --release && strip target/release/kiln
 FROM debian:bookworm-slim
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --uid 10001 kiln \
+    && mkdir -p /app/storage \
+    && chown -R kiln:kiln /app
 WORKDIR /app
-COPY --from=build /app/target/release/kiln /app/kiln
-COPY --from=assets /app/public/build /app/public/build
-ENV APP_BASE_PATH=/app
+COPY --chown=kiln:kiln --from=build /app/target/release/kiln /app/kiln
+COPY --chown=kiln:kiln --from=assets /app/public/build /app/public/build
+ENV APP_BASE_PATH=/app \
+    HOME=/home/kiln
+USER kiln
 EXPOSE 8000
 ENTRYPOINT ["/app/kiln"]
 CMD []

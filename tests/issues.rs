@@ -92,3 +92,57 @@ async fn numbers_count_up_per_repository(app: Application) -> laravel::Result<()
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_read_member_cannot_change_issue_state(app: Application) -> laravel::Result<()> {
+    use app::models::{Membership, Role};
+
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let repository = create!(Repository {
+        user: &user,
+        name: "kiln-demo",
+        commands: (laravel::db::Json(Vec::new())),
+    })
+    .await?;
+
+    app.post(format!("/repositories/{}/issues", repository.id))
+        .acting_as(&user)
+        .form([("title", "Read only")])
+        .await
+        .assert_redirect();
+
+    let issue = Issue::first_where(Issue::repository_id.eq(repository.id))
+        .await?
+        .unwrap();
+
+    let reader = create!(User {
+        name: "Reader",
+        email: "reader@example.com",
+        password: "password",
+    })
+    .await?;
+
+    create!(Membership {
+        repository_id: repository.id,
+        user_id: reader.id,
+        role: Role::Read,
+    })
+    .await?;
+
+    app.put(format!("/issues/{}", issue.id))
+        .acting_as(&reader)
+        .form([("state", "closed")])
+        .await
+        .assert_status(403);
+
+    let issue = Issue::find_or_fail(issue.id).await?;
+    assert_eq!(issue.state, IssueState::Open);
+
+    Ok(())
+}

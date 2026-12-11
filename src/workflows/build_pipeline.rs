@@ -554,16 +554,25 @@ impl BuildPipeline {
         .await?;
 
         // The command comes from the repository's owner, so `sh -c` is trusted
-        // here; pass user input as separate arguments instead.
-        let mut process = Process::new(["sh", "-c", &command])
+        // here; pass user input as separate arguments instead. The shell does
+        // not inherit the application's environment.
+        let mut process = crate::support::shell(&command)
             .path(build_dir(self.build_id))
+            .timeout(30.minutes())
             .idle_timeout(15.minutes())
             .envs(envs.iter().cloned())
             .start()?;
 
         self.stream(name, &mut process).await?;
 
-        let result = process.wait().await?;
+        let result = match process.wait().await {
+            Ok(result) => result,
+            Err(error) => {
+                self.fail_step(name, &error).await?;
+
+                return Err(error);
+            }
+        };
 
         self.finish_step(name, &result).await?;
 
@@ -584,16 +593,25 @@ impl BuildPipeline {
         .await?;
 
         // The command comes from the repository's owner, so `sh -c` is trusted
-        // here; pass user input as separate arguments instead.
-        let mut process = Process::new(["sh", "-c", &command])
+        // here; pass user input as separate arguments instead. The shell does
+        // not inherit the application's environment.
+        let mut process = crate::support::shell(&command)
             .path(build_dir(self.build_id))
+            .timeout(30.minutes())
             .idle_timeout(15.minutes())
             .envs(self.input_env())
             .start()?;
 
         self.stream(&name, &mut process).await?;
 
-        let result = process.wait().await?;
+        let result = match process.wait().await {
+            Ok(result) => result,
+            Err(error) => {
+                self.fail_step(&name, &error).await?;
+
+                return Err(error);
+            }
+        };
 
         self.finish_step(&name, &result).await?;
 
@@ -666,6 +684,19 @@ impl BuildPipeline {
         }
 
         update!(step { output: output }).await?;
+
+        Ok(())
+    }
+
+    async fn fail_step(&self, step_name: &str, error: &laravel::Error) -> laravel::Result<()> {
+        let mut step = step_row(self.build_id, step_name).await?;
+
+        update!(step {
+            status: StepStatus::Failed,
+            output: Some(format!("kiln: the command did not finish: {error}")),
+            finished_at: Some(laravel::now()),
+        })
+        .await?;
 
         Ok(())
     }

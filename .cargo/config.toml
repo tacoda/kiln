@@ -2,3 +2,8 @@ include = [{ path = "config.local.toml", optional = true }]
 
 [build]
 build-dir = "{cargo-cache-home}/build/laravel-rust"
+
+[env]
+# The debug test binaries use deep serde stacks; the default 2 MiB thread
+# stack overflows in the workflow tests.
+RUST_MIN_STACK = "4194304"
