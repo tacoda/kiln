@@ -56,37 +56,7 @@ impl BuildPipeline {
             .await?;
 
         if !self.jobs.is_empty() {
-            let (deploy, gated) = self.run_ci_jobs(run, &llm).await?;
-
-            // Jobs with a person step run as segments: the steps before the
-            // gate, the gate the run suspends on, the steps after it.
-            for job in &gated {
-                self.run_gated_job(run, job, &llm).await?;
-            }
-
-            // Deploy jobs sit behind a production approval gate: the run
-            // suspends at the top level until a person decides.
-            for job in &deploy {
-                run.step(format!("gate {}", job.name), self.gate_approval(job)).await?;
-
-                let token = format!("builds.{}.deploy.{}", self.build_id, job.name);
-
-                let decision = run.wait_for::<String>(token).await?;
-
-                if decision != "approved" {
-                    return Err(laravel::Error::msg(format!(
-                        "the deploy job {} was rejected: {decision}",
-                        job.name
-                    )));
-                }
-
-                run.step(format!("job {}", job.name), self.run_job(job, &llm)).await?;
-
-                // The deploy passed: what is live where goes on the record,
-                // the repository page's answer to "what is deployed".
-                run.step(format!("record {}", job.name), self.record_deployment(job))
-                    .await?;
-            }
+            self.run_jobs(run, &llm).await?;
         } else {
             // `task::map` returns the first step's error and cancels the other
             // in-flight commands, which fails the run and calls `failed` below.
@@ -232,16 +202,12 @@ impl BuildPipeline {
     /// run in parallel; a failed job fails the build — and returns the jobs
     /// that wait for a person: the deploy jobs behind their gate, and the
     /// jobs carrying a `kiln/person` step.
-    async fn run_ci_jobs(&self, run: &Run, llm: &Section<Llm>) -> laravel::Result<(Vec<JobPlan>, Vec<JobPlan>)> {
-        let (deploy, rest): (Vec<JobPlan>, Vec<JobPlan>) = self.jobs.iter().cloned().partition(|job| job.deploy);
-
-        let (gated, ci): (Vec<JobPlan>, Vec<JobPlan>) = rest.into_iter().partition(|job| {
-            job.steps
-                .iter()
-                .any(|step| matches!(step.kind, StepKind::Person { .. }))
-        });
-
-        let mut pending = ci;
+    /// Runs every job in `needs` waves. Plain jobs in a wave run in parallel;
+    /// a gated or deploy job that is the only kind ready runs by itself, so the
+    /// run can suspend at its gate without cancelling sibling jobs. Gated and
+    /// deploy jobs stay in the graph: a job that needs one waits for it.
+    async fn run_jobs(&self, run: &Run, llm: &Section<Llm>) -> laravel::Result<()> {
+        let mut pending = self.jobs.clone();
         let mut done: Vec<String> = Vec::new();
 
         while !pending.is_empty() {
@@ -255,15 +221,54 @@ impl BuildPipeline {
                 ));
             }
 
-            task::map(ready.iter(), self.runner_limit, async |job| {
-                run.step(format!("job {}", job.name), self.run_job(job, llm)).await
-            })
-            .await?;
+            let (plain, gated): (Vec<JobPlan>, Vec<JobPlan>) = ready.into_iter().partition(|job| !is_gated(job));
 
-            done.extend(ready.iter().map(|job| job.name.clone()));
+            if !plain.is_empty() {
+                task::map(plain.iter(), self.runner_limit, async |job| {
+                    run.step(format!("job {}", job.name), self.run_job(job, llm)).await
+                })
+                .await?;
+
+                done.extend(plain.iter().map(|job| job.name.clone()));
+                pending.extend(gated);
+            } else {
+                let job = gated.into_iter().next().expect("a ready gated job");
+
+                if job.deploy {
+                    self.run_deploy_job(run, &job, llm).await?;
+                } else {
+                    self.run_gated_job(run, &job, llm).await?;
+                }
+
+                done.push(job.name.clone());
+            }
         }
 
-        Ok((deploy, gated))
+        Ok(())
+    }
+
+    /// Runs a deploy job: its approval gate, then the job, then the record of
+    /// what is live where.
+    async fn run_deploy_job(&self, run: &Run, job: &JobPlan, llm: &Section<Llm>) -> laravel::Result<()> {
+        run.step(format!("gate {}", job.name), self.gate_approval(job)).await?;
+
+        let token = format!("builds.{}.deploy.{}", self.build_id, job.name);
+
+        let decision = run.wait_for::<String>(token).await?;
+
+        if decision != "approved" {
+            return Err(laravel::Error::msg(format!(
+                "the deploy job {} was rejected: {decision}",
+                job.name
+            )));
+        }
+
+        run.step(format!("job {}", job.name), self.run_job(job, llm)).await?;
+
+        run.step(format!("record {}", job.name), self.record_deployment(job))
+            .await?;
+
+        Ok(())
     }
 
     /// Runs a job that carries a person step: its steps split at every gate
@@ -789,6 +794,16 @@ fn value_to_string(value: &serde_json::Value) -> String {
         serde_json::Value::Number(number) => number.to_string(),
         other => other.to_string(),
     }
+}
+
+/// Whether a job suspends for a person: a deploy gate or a `kiln/person`
+/// step.
+fn is_gated(job: &JobPlan) -> bool {
+    job.deploy
+        || job
+            .steps
+            .iter()
+            .any(|step| matches!(step.kind, StepKind::Person { .. }))
 }
 
 /// Splits a job at its person steps: the steps between gates run as

@@ -82,6 +82,9 @@ Done and tested:
 - **Agent steps now block.** A `kiln/agent` step runs the session inline, keeps
   the build step running until the session ends, and fails the build when the
   agent fails. The step records the agent's result or failure reason.
+- **Gated and deploy jobs stay in the `needs` graph.** A job that needs a
+  person-gated job waits for the decision; plain jobs still run in parallel
+  waves, and gated jobs run by themselves so the run can suspend safely.
 - **The UI names the workflow** on the run page and in the repository's run
   list.
 
@@ -93,15 +96,13 @@ still passes.
 
 Next in Phase 1:
 
-1. **F-06 dependency graph**: keep gated and deploy jobs inside `needs`; a
-   dependent job waits for the decision instead of the graph rejecting it.
-2. **F-09/F-10 outputs and artifacts**: named job outputs and a small artifact
+1. **F-09/F-10 outputs and artifacts**: named job outputs and a small artifact
    store, linked from the run.
-3. **F-11 cancel, per-job timeout, concurrency groups**.
-4. **F-13 run timeline**: workflow → jobs → steps → agents → gates → artifacts.
-5. **F-16/F-17 job secrets and masking**: scoped secrets, `ENV_*` for any job,
+2. **F-11 cancel, per-job timeout, concurrency groups**.
+3. **F-13 run timeline**: workflow → jobs → steps → agents → gates → artifacts.
+4. **F-16/F-17 job secrets and masking**: scoped secrets, `ENV_*` for any job,
    redaction in logs, transcripts, search, and errors.
-6. **F-20 provider auth**: honor `base_url`, repo-level provider, per-workflow
+5. **F-20 provider auth**: honor `base_url`, repo-level provider, per-workflow
    model.
 
 ## Guiding constraints

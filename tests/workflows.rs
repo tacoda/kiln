@@ -1464,3 +1464,59 @@ async fn a_rerun_stays_with_its_workflow(app: Application) -> laravel::Result<()
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_job_can_need_a_person_gated_job(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    common::seed_branch_with_files(
+        &repository,
+        "main",
+        &[(
+            ".kiln/workflows/ci.toml",
+            r#"name = "CI"
+on = "push"
+
+[jobs.gate]
+steps = [{ uses = "kiln/person", with = { message = "ready?" } }]
+
+[jobs.after]
+needs = ["gate"]
+steps = [{ run = "echo after" }]
+"#,
+        )],
+    )
+    .await?;
+
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+    })
+    .await;
+
+    let build = Build::query()
+        .filter(Build::repository_id.eq(repository.id))
+        .first_or_fail()
+        .await?;
+
+    let gate = step_of(build.id, "gate / kiln/person").await?;
+    assert_eq!(gate.status, StepStatus::Running);
+
+    let after = step_of(build.id, "after / echo after").await?;
+    assert_eq!(after.status, StepStatus::Pending, "the dependent job waits");
+
+    let owner = repository.user().first_or_fail().await?;
+
+    app.post(format!("/builds/{}/deploy-approvals", build.id))
+        .acting_as(&owner)
+        .form([("job", "gate / kiln/person"), ("decision", "approved")])
+        .await
+        .assert_redirect();
+
+    let build = Build::find_or_fail(build.id).await?;
+    assert_eq!(build.status, BuildStatus::Succeeded);
+
+    let after = step_of(build.id, "after / echo after").await?;
+    assert_eq!(after.status, StepStatus::Succeeded);
+
+    Ok(())
+}
