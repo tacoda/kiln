@@ -1,6 +1,5 @@
 use laravel::model::update;
 use laravel::prelude::*;
-use laravel::queue::Queueable;
 
 use crate::events::BuildUpdated;
 use crate::models::{Build, BuildStatus, BuildStep, RepositoryPolicy, StepStatus, User};
