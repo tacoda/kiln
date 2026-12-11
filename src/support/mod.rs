@@ -22,8 +22,9 @@ pub use git_token::{
 };
 pub use worktree::{
     DiffFile, DiffLine, abort_rebase as abort_rebase_worktree, commit as commit_worktree,
-    conflicts as worktree_conflicts, continue_rebase as continue_rebase_worktree, diff as worktree_diff,
-    dir as worktree_dir_of, exists as worktree_exists, files as worktree_files, fire_checks as fire_change_checks,
-    fire_config_check, jail as jail_to_worktree, read as read_worktree_file, rebase as rebase_worktree,
-    rebasing as rebase_in_progress, status as worktree_status, write as write_worktree_file,
+    conflicts as worktree_conflicts, continue_rebase as continue_rebase_worktree, delete as delete_worktree_file,
+    diff as worktree_diff, dir as worktree_dir_of, exists as worktree_exists, files as worktree_files,
+    fire_checks as fire_change_checks, fire_config_check, jail as jail_to_worktree, read as read_worktree_file,
+    rebase as rebase_worktree, rebasing as rebase_in_progress, rename as rename_worktree_file,
+    status as worktree_status, write as write_worktree_file,
 };

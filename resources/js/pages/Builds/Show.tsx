@@ -57,7 +57,7 @@ type Session = {
 };
 
 type Props = {
-    build: Build;
+    build?: Build | null;
     sessions: Session[];
     pending_deploy_jobs: string[];
     fixable_change_request_id: number | null;
@@ -80,6 +80,7 @@ export default function Show({
     journey,
 }: Props) {
     const [tail, setTail] = useState<Record<string, string>>({});
+    const buildId = build?.id ?? 0;
 
     // The build prop refreshes through the live prop on every step change, and
     // the server has already stored every log line, so the streamed tail only
@@ -88,12 +89,20 @@ export default function Show({
         setTail({});
     }, [build]);
 
-    useEcho<LogAppended>(`builds.${build.id}`, '.log.appended', (event) => {
+    useEcho<LogAppended>(`builds.${buildId}`, '.log.appended', (event) => {
         setTail((current) => ({
             ...current,
             [event.step]: (current[event.step] ?? '') + event.text,
         }));
     });
+
+    if (!build) {
+        return (
+            <div className="mx-auto max-w-4xl">
+                <p className="font-mono text-xs text-kiln-muted">loading the firing…</p>
+            </div>
+        );
+    }
 
     return (
         <div className="mx-auto max-w-4xl">

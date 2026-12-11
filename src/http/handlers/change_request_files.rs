@@ -279,6 +279,64 @@ pub async fn commit(
     Ok(redirect!(builds::show, &build_id))
 }
 
+#[laravel::input]
+#[validate(authenticated)]
+pub struct RemovedFile {
+    #[validate(required, max_length(500))]
+    path: String,
+}
+
+/// Deletes one file from the worktree.
+pub async fn destroy(
+    user: Authenticated<User>,
+    change_request: ChangeRequest,
+    Valid(input): Valid<RemovedFile>,
+) -> laravel::Result<Redirect> {
+    authorize_write(&user, &change_request).await?;
+
+    ensure_worktree(&change_request).await?;
+
+    if change_request.state != ChangeRequestState::Open {
+        return Err(crate::support::refused("this change request has already been decided").into());
+    }
+
+    support::delete_worktree_file(&change_request, &input.path).await?;
+
+    Ok(Redirect::to(format!("/change-requests/{}/files", change_request.id)))
+}
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct RenamedFile {
+    #[validate(required, max_length(500))]
+    path: String,
+    #[validate(required, max_length(500))]
+    new_path: String,
+}
+
+/// Renames one file in the worktree.
+pub async fn rename(
+    user: Authenticated<User>,
+    change_request: ChangeRequest,
+    Valid(input): Valid<RenamedFile>,
+) -> laravel::Result<Redirect> {
+    authorize_write(&user, &change_request).await?;
+
+    ensure_worktree(&change_request).await?;
+
+    if change_request.state != ChangeRequestState::Open {
+        return Err(crate::support::refused("this change request has already been decided").into());
+    }
+
+    support::rename_worktree_file(&change_request, &input.path, &input.new_path).await?;
+
+    Ok(Redirect::to(format!(
+        "/change-requests/{}/files?path={}",
+        change_request.id,
+        urlencode(&input.new_path)
+    )))
+}
+
 async fn ensure_worktree(change_request: &ChangeRequest) -> laravel::Result<()> {
     if support::worktree_exists(change_request).await {
         return Ok(());

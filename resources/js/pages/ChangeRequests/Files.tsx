@@ -255,6 +255,56 @@ export default function Files({
                         ))}
                     </ul>
 
+                    {path && can_write && change_request.state === 'open' && !worktree_missing && (
+                        <div className="mt-3 space-y-2 border-t border-kiln-border pt-3">
+                            <Form
+                                key={`rename-${path}`}
+                                action={`/change-requests/${change_request.id}/files/rename`}
+                                method="post"
+                                className="space-y-1"
+                            >
+                                {({ processing, errors }) => (
+                                    <>
+                                        <input type="hidden" name="path" value={path} />
+                                        <input
+                                            name="new_path"
+                                            defaultValue={path}
+                                            className="w-full rounded border border-kiln-border bg-kiln-surface2 px-2 py-1 font-mono text-xs"
+                                        />
+                                        {errors.new_path && <p className="text-xs text-red-400">{errors.new_path}</p>}
+                                        <button
+                                            type="submit"
+                                            disabled={processing}
+                                            className="rounded border border-kiln-border px-2 py-1 font-mono text-xs text-kiln-dim hover:text-kiln-text disabled:opacity-40"
+                                        >
+                                            rename
+                                        </button>
+                                    </>
+                                )}
+                            </Form>
+
+                            <Form action={`/change-requests/${change_request.id}/files/delete`} method="post">
+                                {({ processing }) => (
+                                    <>
+                                        <input type="hidden" name="path" value={path} />
+                                        <button
+                                            type="submit"
+                                            disabled={processing}
+                                            onClick={(event) => {
+                                                if (!confirm(`Delete ${path} from the worktree?`)) {
+                                                    event.preventDefault();
+                                                }
+                                            }}
+                                            className="font-mono text-xs text-zinc-500 hover:text-red-400 disabled:opacity-40"
+                                        >
+                                            delete file
+                                        </button>
+                                    </>
+                                )}
+                            </Form>
+                        </div>
+                    )}
+
                     <Form
                         action={`/change-requests/${change_request.id}/files/new`}
                         method="post"

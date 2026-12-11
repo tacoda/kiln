@@ -22,3 +22,6 @@
 # Application data (git repos, builds, logs)
 /storage
 review-screenshots/
+
+# E2E failure artifacts
+tests/e2e/failure.png

@@ -100,6 +100,14 @@ pub fn routes(route: &mut Router) {
             change_request_files::store,
         );
         route.post(
+            "/change-requests/{change_request}/files/delete",
+            change_request_files::destroy,
+        );
+        route.post(
+            "/change-requests/{change_request}/files/rename",
+            change_request_files::rename,
+        );
+        route.post(
             "/change-requests/{change_request}/files/commit",
             change_request_files::commit,
         );

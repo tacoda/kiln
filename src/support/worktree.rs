@@ -394,6 +394,53 @@ pub async fn write(change_request: &ChangeRequest, path: &str, content: &str) ->
     Ok(())
 }
 
+/// Deletes one file from the worktree. Directories are refused: the browser
+/// tree lists files, and a recursive delete is too easy to misdirect.
+pub async fn delete(change_request: &ChangeRequest, path: &str) -> laravel::Result<()> {
+    let full = jail(&worktree_dir(change_request.id), path)?;
+
+    let metadata = tokio::fs::metadata(&full)
+        .await
+        .map_err(|error| laravel::Error::msg(format!("couldn't find {path}: {error}")))?;
+
+    if metadata.is_dir() {
+        return Err(refused(format!("{path} is a directory — delete its files one by one")).into());
+    }
+
+    tokio::fs::remove_file(&full).await?;
+
+    Ok(())
+}
+
+/// Renames one file in the worktree. The target must not exist, and the
+/// source must be a file.
+pub async fn rename(change_request: &ChangeRequest, path: &str, new_path: &str) -> laravel::Result<()> {
+    let worktree = worktree_dir(change_request.id);
+
+    let from = jail(&worktree, path)?;
+    let to = jail(&worktree, new_path)?;
+
+    let metadata = tokio::fs::metadata(&from)
+        .await
+        .map_err(|error| laravel::Error::msg(format!("couldn't find {path}: {error}")))?;
+
+    if metadata.is_dir() {
+        return Err(refused(format!("{path} is a directory — rename its files one by one")).into());
+    }
+
+    if tokio::fs::metadata(&to).await.is_ok() {
+        return Err(refused(format!("{new_path} already exists")).into());
+    }
+
+    if let Some(parent) = std::path::Path::new(&to).parent() {
+        tokio::fs::create_dir_all(parent).await?;
+    }
+
+    tokio::fs::rename(&from, &to).await?;
+
+    Ok(())
+}
+
 /// The worktree's git status, one `XY path` line per changed file.
 /// Untracked files expand individually rather than collapsing to their
 /// directory, so consumers match real paths.

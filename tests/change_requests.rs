@@ -963,3 +963,48 @@ async fn the_files_page_serializes_worktree_files_as_objects(app: Application) -
         .assert_see(r#""files":[{"path":"#);
     Ok(())
 }
+
+#[laravel::test]
+async fn a_file_can_be_renamed_and_deleted_in_the_worktree(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let owner = repository.user().first_or_fail().await?;
+
+    app.post(format!("/repositories/{}/change-requests", repository.id))
+        .acting_as(&owner)
+        .form([("title", "File actions")])
+        .await
+        .assert_redirect();
+
+    let change_request =
+        app::models::ChangeRequest::first_where(app::models::ChangeRequest::repository_id.eq(repository.id))
+            .await?
+            .unwrap();
+
+    app.post(format!("/change-requests/{}/files/new", change_request.id))
+        .acting_as(&owner)
+        .form([("path", "notes.txt")])
+        .await
+        .assert_redirect();
+
+    app.post(format!("/change-requests/{}/files/rename", change_request.id))
+        .acting_as(&owner)
+        .form([("path", "notes.txt"), ("new_path", "docs/notes.txt")])
+        .await
+        .assert_redirect();
+
+    let files = app::support::worktree_files(&change_request).await?;
+    assert!(files.iter().any(|file| file.path == "docs/notes.txt"));
+    assert!(!files.iter().any(|file| file.path == "notes.txt"));
+
+    app.post(format!("/change-requests/{}/files/delete", change_request.id))
+        .acting_as(&owner)
+        .form([("path", "docs/notes.txt")])
+        .await
+        .assert_redirect();
+
+    let files = app::support::worktree_files(&change_request).await?;
+    assert!(!files.iter().any(|file| file.path == "docs/notes.txt"));
+
+    Ok(())
+}

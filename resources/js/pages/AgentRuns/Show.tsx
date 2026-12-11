@@ -19,14 +19,15 @@ type AgentRun = {
     session_lines: SessionLine[];
 };
 
-export default function Show({ agent_run }: { agent_run: AgentRun }) {
-    const [lines, setLines] = useState<SessionLine[]>(agent_run.session_lines);
+export default function Show({ agent_run }: { agent_run?: AgentRun | null }) {
+    const runId = agent_run?.id ?? 0;
+    const [lines, setLines] = useState<SessionLine[]>(agent_run?.session_lines ?? []);
 
     useEffect(() => {
-        setLines(agent_run.session_lines);
+        setLines(agent_run?.session_lines ?? []);
     }, [agent_run]);
 
-    useEcho<{ role: string; content: string }>(`agent-runs.${agent_run.id}`, '.session.appended', (event) => {
+    useEcho<{ role: string; content: string }>(`agent-runs.${runId}`, '.session.appended', (event) => {
         setLines((current) => {
             const line = {
                 id: Date.now(),
@@ -38,6 +39,14 @@ export default function Show({ agent_run }: { agent_run: AgentRun }) {
             return [...current, line];
         });
     });
+
+    if (!agent_run) {
+        return (
+            <div className="mx-auto max-w-3xl">
+                <p className="font-mono text-xs text-kiln-muted">loading the session…</p>
+            </div>
+        );
+    }
 
     return (
         <div className="mx-auto max-w-3xl">

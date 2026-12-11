@@ -45,16 +45,22 @@ Done and tested:
 - Members: invite an existing account by email, list/remove, roles; admin-only.
 - Workflow builder: a browser form creates a workflow through a change
   request, writes the exact TOML, validates it, and records a config check.
+- File delete/rename in the worktree, with confirmation on delete.
+- Browser E2E (`npm run test:e2e`): register, create a repo, open a CR, edit
+  README, save, commit, wait for the firing, and land. It found and fixed a
+  client-side lazy-prop crash: the build and agent pages now render a loading
+  state, and the cone falls back to `pending` for an unknown status.
 - Container: runs as a non-root user; compose has restart policies and a
   migrate gate. The runtime image still lacks language toolchains (O-06).
 - Tests added: approvals (3), files contract, seed repo, missing worktree,
   environment leak, read-only issue state, members (2), workflow builder (2),
-  trunk parser. The full suite is 101 tests and green; `cargo clippy -D
-  warnings`, `tsc --noEmit`, `vp check`, and `npm run build` pass.
+  trunk parser, file rename/delete, and the browser E2E. The full suite is 102
+  tests and green; `cargo clippy -D warnings`, `tsc --noEmit`, `vp check`, and
+  `npm run build` pass.
 
-Remaining in Phase 0: delete/rename files in the editor; a full browser E2E
-test; the workflow builder's edit-existing/raw-TOML mode; a real import test
-against a reachable source.
+Remaining in Phase 0: the workflow builder's edit-existing/raw-TOML mode
+(F-27) and a real import test against a reachable source. Phase 0's defined
+exit is green; Phase 1 starts with workflow identity and one run per workflow.
 
 ## Guiding constraints
 
