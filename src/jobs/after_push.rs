@@ -154,14 +154,15 @@ pub async fn start_runs(
         }
     }
 
-    if runs.is_empty() && !repository.commands.0.is_empty() {
-        if force || !exists_run(repository_id, branch, sha, None).await? {
-            let build = create_run(&repository, branch, sha, trigger, inputs.clone(), None, None).await?;
+    if runs.is_empty()
+        && !repository.commands.0.is_empty()
+        && (force || !exists_run(repository_id, branch, sha, None).await?)
+    {
+        let build = create_run(&repository, branch, sha, trigger, inputs.clone(), None, None).await?;
 
-            start_legacy_run(&build, repository.commands.0.clone(), inputs).await?;
+        start_legacy_run(&build, repository.commands.0.clone(), inputs).await?;
 
-            runs.push(build.id);
-        }
+        runs.push(build.id);
     }
 
     Ok(runs)

@@ -79,13 +79,30 @@ Done and tested:
   the repository has `commands`.
 - **Re-runs stay with their workflow.** Re-running a run parses and runs the
   same workflow path.
+- **Agent steps now block.** A `kiln/agent` step runs the session inline, keeps
+  the build step running until the session ends, and fails the build when the
+  agent fails. The step records the agent's result or failure reason.
 - **The UI names the workflow** on the run page and in the repository's run
   list.
 
 Tests added: two workflows on one push produce two runs; a manual run fires
 only the selected workflow; a broken workflow fails its own run and leaves the
-others; a re-run stays with its workflow. The full suite is 106 tests and
-green; the browser E2E still passes.
+others; a re-run stays with its workflow; a failed agent step fails its build
+after the job's retries. The full suite is 107 tests and green; the browser E2E
+still passes.
+
+Next in Phase 1:
+
+1. **F-06 dependency graph**: keep gated and deploy jobs inside `needs`; a
+   dependent job waits for the decision instead of the graph rejecting it.
+2. **F-09/F-10 outputs and artifacts**: named job outputs and a small artifact
+   store, linked from the run.
+3. **F-11 cancel, per-job timeout, concurrency groups**.
+4. **F-13 run timeline**: workflow → jobs → steps → agents → gates → artifacts.
+5. **F-16/F-17 job secrets and masking**: scoped secrets, `ENV_*` for any job,
+   redaction in logs, transcripts, search, and errors.
+6. **F-20 provider auth**: honor `base_url`, repo-level provider, per-workflow
+   model.
 
 ## Guiding constraints
 

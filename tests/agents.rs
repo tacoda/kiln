@@ -572,10 +572,20 @@ steps = [{ uses = "kiln/agent", with = { prompt = "bump the version stamp", file
 
     let jobs = workflow.into_job_plans(true).unwrap();
 
-    // The workflow fake keeps the session's dispatch from nesting inside
-    // the pipeline's own advance; the test drives the session itself, the
-    // way a queue worker would.
-    let workflows = laravel::workflow::fake();
+    // The agent step runs inline, so the LLM responses are ready before the
+    // pipeline starts.
+    let http = laravel::http::client::fake().with(
+        "api.anthropic.com/*",
+        laravel::http::client::sequence()
+            .push(anthropic_response(serde_json::json!({ "content": [tool_use(
+                    "tool_1",
+                    "run_command",
+                    serde_json::json!({ "command": "echo stamped > VERSION" }),
+                )] })))
+            .push(anthropic_response(serde_json::json!({ "content": [
+                    { "type": "text", "text": "Stamped the version." },
+                ] }))),
+    );
 
     let run = app
         .workflow(BuildPipeline {
@@ -590,8 +600,6 @@ steps = [{ uses = "kiln/agent", with = { prompt = "bump the version stamp", file
 
     run.assert_completed();
 
-    workflows.assert_started::<AgentSession>();
-
     let agent_run = AgentRun::query()
         .filter(AgentRun::repository_id.eq(repository.id))
         .first_or_fail()
@@ -599,27 +607,6 @@ steps = [{ uses = "kiln/agent", with = { prompt = "bump the version stamp", file
 
     assert!(agent_run.file);
     let change_request_id = agent_run.change_request_id.expect("the run filed a change request");
-
-    let http = laravel::http::client::fake().with(
-        "api.anthropic.com/*",
-        laravel::http::client::sequence()
-            .push(anthropic_response(serde_json::json!({ "content": [tool_use(
-                    "tool_1",
-                    "run_command",
-                    serde_json::json!({ "command": "echo stamped > VERSION" }),
-                )] })))
-            .push(anthropic_response(serde_json::json!({ "content": [
-                    { "type": "text", "text": "Stamped the version." },
-                ] }))),
-    );
-
-    let session = app
-        .workflow(AgentSession {
-            agent_run_id: agent_run.id,
-        })
-        .await;
-
-    session.assert_completed();
 
     // The run filed a change request for the agent's work.
     let change_request = app::models::ChangeRequest::find_or_fail(change_request_id).await?;
@@ -652,6 +639,87 @@ steps = [{ uses = "kiln/agent", with = { prompt = "bump the version stamp", file
     );
 
     let _ = http;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_failed_agent_step_fails_its_build(app: Application) -> laravel::Result<()> {
+    let (repository, sha) = common::seed_repository("Ada", "kiln-demo").await?;
+
+    let build = create!(Build {
+        repository: &repository,
+        branch: "main".to_owned(),
+        sha,
+        status: app::models::BuildStatus::Succeeded,
+        trigger: "manual".to_owned(),
+        inputs: None,
+    })
+    .await?;
+
+    let mut owner = repository.user().first_or_fail().await?;
+
+    update!(owner {
+        llm_api_key: "sk-test-key"
+    })
+    .await?;
+
+    let workflow = definition::parse(
+        ".kiln/workflows/sweep.toml",
+        r#"name = "sweep"
+on = "manual"
+
+[jobs.sweep]
+steps = [{ uses = "kiln/agent", with = { prompt = "look around" }, required = true }]
+"#,
+    )
+    .unwrap();
+
+    let jobs = workflow.into_job_plans(true).unwrap();
+
+    // The agent never answers: every turn asks for another tool call, so it
+    // hits the exchange limit.
+    let mut sequence = laravel::http::client::sequence();
+
+    for turn in 0..39 {
+        sequence = sequence.push(anthropic_response(serde_json::json!({
+            "content": [tool_use(&format!("tool_{turn}"), "list_files", serde_json::json!({}))],
+        })));
+    }
+
+    let _http = laravel::http::client::fake().with("api.anthropic.com/*", sequence);
+
+    let run = app
+        .workflow(BuildPipeline {
+            build_id: build.id,
+            commands: Vec::new(),
+            jobs,
+            runner_limit: 4,
+            verbose_logs: true,
+            inputs: None,
+        })
+        .await;
+
+    // The job step retries twice with backoff before the run fails for good.
+    app.travel(2.minutes());
+    run.advance().await;
+    app.travel(2.minutes());
+    run.advance().await;
+    run.assert_failed();
+
+    let build = Build::find_or_fail(build.id).await?;
+    assert_eq!(build.status, BuildStatus::Failed);
+
+    let step = BuildStep::query()
+        .filter(BuildStep::build_id.eq(build.id) & BuildStep::name.eq("sweep / kiln/agent"))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(step.status, StepStatus::Failed);
+    assert!(
+        step.output.unwrap_or_default().contains("exchange limit"),
+        "the failure reason reaches the step"
+    );
 
     Ok(())
 }

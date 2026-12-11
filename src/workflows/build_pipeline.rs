@@ -511,21 +511,40 @@ impl BuildPipeline {
         })
         .await?;
 
-        AgentSession {
-            agent_run_id: agent_run.id,
-        }
-        .start()
-        .await?;
-
         let note = match &change_request {
             Some(change_request) => format!(
-                "agent run #{} dispatched — its work files as change request #{}",
+                "agent run #{} started — its work files as change request #{}",
                 agent_run.id, change_request.number
             ),
-            None => format!("agent run #{} dispatched", agent_run.id),
+            None => format!("agent run #{} started", agent_run.id),
         };
 
-        self.mark_step(name, StepStatus::Succeeded, &note).await?;
+        self.mark_step(name, StepStatus::Running, &note).await?;
+
+        let session = AgentSession {
+            agent_run_id: agent_run.id,
+        };
+
+        if let Err(error) = session.execute(llm.clone()).await {
+            self.mark_step(
+                name,
+                StepStatus::Failed,
+                &format!("agent run #{} failed: {error}", agent_run.id),
+            )
+            .await?;
+
+            return Err(error);
+        }
+
+        let finished = AgentRun::find_or_fail(agent_run.id).await?;
+
+        let summary = finished
+            .result
+            .clone()
+            .filter(|result| !result.trim().is_empty())
+            .unwrap_or_else(|| format!("agent run #{} finished", agent_run.id));
+
+        self.mark_step(name, StepStatus::Succeeded, &summary).await?;
 
         Ok(())
     }

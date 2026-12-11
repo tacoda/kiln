@@ -58,6 +58,27 @@ impl AgentSession {
 }
 
 impl AgentSession {
+    /// Runs a session inline, for a workflow's agent step. The build waits for
+    /// the terminal status instead of marking the step succeeded at dispatch.
+    pub async fn execute(&self, llm: Section<Llm>) -> laravel::Result<()> {
+        let result = async {
+            self.converse(llm).await?;
+            self.file_the_work().await?;
+            self.finish(AgentStatus::Succeeded).await
+        }
+        .await;
+
+        if let Err(error) = &result {
+            let _ = AgentSession {
+                agent_run_id: self.agent_run_id,
+            }
+            .failed(error)
+            .await;
+        }
+
+        result
+    }
+
     async fn converse(&self, llm: Section<Llm>) -> laravel::Result<()> {
         let mut agent_run = AgentRun::find_or_fail(self.agent_run_id).await?;
 
