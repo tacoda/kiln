@@ -11,6 +11,9 @@ use serde_json::Value;
 #[serde(deny_unknown_fields)]
 pub struct WorkflowFile {
     pub name: Option<String>,
+    /// Runs of this workflow sharing a group in one repository run one at a
+    /// time.
+    pub concurrency: Option<String>,
     #[serde(rename = "on")]
     pub trigger: On,
     /// The values a manual run must supply: `[inputs.<name>]` in the file.
@@ -65,6 +68,12 @@ impl WorkflowFile {
             }
         }
 
+        if let Some(group) = &self.concurrency
+            && (group.trim().is_empty() || group.len() > 100)
+        {
+            return Err("concurrency must be a non-empty name of at most 100 characters".to_owned());
+        }
+
         for name in self.inputs.keys() {
             if !name.is_empty()
                 && name
@@ -116,6 +125,11 @@ impl WorkflowFile {
         }
 
         Ok(())
+    }
+
+    /// The workflow's concurrency group, when it declares one.
+    pub fn concurrency(&self) -> Option<String> {
+        self.concurrency.clone()
     }
 
     /// The crons of the file's schedule triggers, for the scheduler.

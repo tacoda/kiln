@@ -94,6 +94,8 @@ impl BuildPipeline {
         })
         .await?;
 
+        crate::actions::concurrency::release_and_start_next(&build).await?;
+
         if let Err(error) = (BuildUpdated { build_id: build.id }).dispatch().await {
             tracing::warn!(build_id = build.id, %error, "couldn't broadcast the build update");
         }
@@ -766,6 +768,8 @@ impl BuildPipeline {
         if let Err(error) = (BuildUpdated { build_id: build.id }).dispatch().await {
             tracing::warn!(build_id = build.id, %error, "couldn't broadcast the build update");
         }
+
+        crate::actions::concurrency::release_and_start_next(&build).await?;
 
         Ok(())
     }

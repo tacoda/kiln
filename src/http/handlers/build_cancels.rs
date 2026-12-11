@@ -32,6 +32,8 @@ pub async fn store(user: Authenticated<User>, build: Build) -> laravel::Result<R
     })
     .await?;
 
+    crate::actions::concurrency::release_and_start_next(&build).await?;
+
     let steps = BuildStep::query()
         .filter(BuildStep::build_id.eq(build.id))
         .get()

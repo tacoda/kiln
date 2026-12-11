@@ -1,4 +1,5 @@
 pub mod build_status;
+pub mod concurrency;
 pub mod create_workflow;
 pub mod dispatch_agent;
 pub mod install_agent_plugin;

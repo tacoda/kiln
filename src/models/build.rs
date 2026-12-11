@@ -30,6 +30,8 @@ pub struct Build {
     /// and configuration checks.
     pub workflow_path: Option<String>,
     pub workflow_name: Option<String>,
+    /// Runs sharing a non-empty group in one repository run one at a time.
+    pub concurrency_group: Option<String>,
     /// The values a manual run carried, for the run's record.
     pub inputs: Option<laravel::db::Json<serde_json::Value>>,
     pub run_id: Option<RunId>,
@@ -70,6 +72,7 @@ impl BuildFactory {
             trigger: "push".to_owned(),
             workflow_path: None,
             workflow_name: None,
+            concurrency_group: None,
             inputs: None,
         })
     }

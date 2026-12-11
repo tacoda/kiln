@@ -103,6 +103,10 @@ Done and tested:
   vertical rail, each job shows its step count and status, and the workflow
   path sits under the run header. Sessions, outputs, artifacts, gates, and
   actions stay on the same page.
+- **Concurrency groups.** A workflow can set `concurrency = "name"`. One run
+  in a repository's group runs at a time; later runs stay queued and the next
+  one starts when the active run finishes or is cancelled. A lock older than
+  two hours is treated as stale.
 - **The UI names the workflow** on the run page and in the repository's run
   list.
 
@@ -111,16 +115,15 @@ only the selected workflow; a broken workflow fails its own run and leaves the
 others; a re-run stays with its workflow; a failed agent step fails its build
 after the job's retries; a job that needs a person-gated job waits for the
 decision; a job passes an output and its artifacts are kept and downloadable;
-a queued run cancels; a job parses its timeout. The full suite is 111 tests and
-green; the browser E2E still passes.
+a queued run cancels; a job parses its timeout; a concurrency group holds one
+lock at a time. The full suite is 113 tests and green; the browser E2E still
+passes.
 
 Next in Phase 1:
 
-1. **F-11 concurrency groups** (cancel, per-job timeout, and the grouped run
-   timeline are in).
-2. **F-16/F-17 job secrets and masking**: scoped secrets, `ENV_*` for any job,
-   redaction in logs, transcripts, search, and errors.
-3. **F-20 provider auth**: honor `base_url`, repo-level provider, per-workflow
+1. **F-16/F-17 job secrets and masking**: an explicit secret flag, `ENV_*`
+   for any job, redaction in logs, transcripts, search, and errors.
+2. **F-20 provider auth**: honor `base_url`, repo-level provider, per-workflow
    model.
 
 ## Guiding constraints

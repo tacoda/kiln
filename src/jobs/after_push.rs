@@ -94,6 +94,8 @@ pub async fn start_runs(
             return Ok(runs);
         }
 
+        let group = workflow.concurrency();
+
         let build = create_run(
             &repository,
             branch,
@@ -102,10 +104,11 @@ pub async fn start_runs(
             inputs.clone(),
             Some(path),
             workflow.name.clone(),
+            group,
         )
         .await?;
 
-        start_run(&build, workflow, inputs).await?;
+        crate::actions::concurrency::start_if_free(&build).await?;
 
         runs.push(build.id);
 
@@ -123,6 +126,8 @@ pub async fn start_runs(
                     continue;
                 }
 
+                let group = workflow.concurrency();
+
                 let build = create_run(
                     &repository,
                     branch,
@@ -131,10 +136,11 @@ pub async fn start_runs(
                     inputs.clone(),
                     Some(path),
                     workflow.name.clone(),
+                    group,
                 )
                 .await?;
 
-                start_run(&build, workflow, inputs.clone()).await?;
+                crate::actions::concurrency::start_if_free(&build).await?;
 
                 runs.push(build.id);
             }
@@ -145,7 +151,17 @@ pub async fn start_runs(
                     continue;
                 }
 
-                let build = create_run(&repository, branch, sha, trigger, inputs.clone(), Some(path), None).await?;
+                let build = create_run(
+                    &repository,
+                    branch,
+                    sha,
+                    trigger,
+                    inputs.clone(),
+                    Some(path),
+                    None,
+                    None,
+                )
+                .await?;
 
                 fail_build(&build, format!("{path}: {error}")).await?;
 
@@ -158,9 +174,9 @@ pub async fn start_runs(
         && !repository.commands.0.is_empty()
         && (force || !exists_run(repository_id, branch, sha, None).await?)
     {
-        let build = create_run(&repository, branch, sha, trigger, inputs.clone(), None, None).await?;
+        let build = create_run(&repository, branch, sha, trigger, inputs.clone(), None, None, None).await?;
 
-        start_legacy_run(&build, repository.commands.0.clone(), inputs).await?;
+        crate::actions::concurrency::start_if_free(&build).await?;
 
         runs.push(build.id);
     }
@@ -176,6 +192,7 @@ async fn create_run(
     inputs: Option<serde_json::Value>,
     workflow_path: Option<&str>,
     workflow_name: Option<String>,
+    concurrency_group: Option<String>,
 ) -> laravel::Result<Build> {
     create!(Build {
         repository: repository,
@@ -185,9 +202,41 @@ async fn create_run(
         trigger: trigger.to_owned(),
         workflow_path: workflow_path.map(str::to_owned),
         workflow_name,
+        concurrency_group,
         inputs: inputs.map(laravel::db::Json),
     })
     .await
+}
+
+/// Launches an existing build from its recorded workflow path, or from the
+/// legacy commands when it has none. Used when a concurrency group frees up.
+pub async fn launch_build(build: &Build) -> laravel::Result<()> {
+    let repository = build.repository().first_or_fail().await?;
+
+    let inputs = build.inputs.clone().map(|laravel::db::Json(value)| value);
+
+    if let Some(path) = &build.workflow_path {
+        let files = support::workflow_files(repository.id, &build.branch).await?;
+
+        let Some((_, text)) = files.iter().find(|(candidate, _)| candidate == path) else {
+            fail_build(build, format!("no workflow named {path} on {}", build.branch)).await?;
+
+            return Ok(());
+        };
+
+        let workflow = match definition::parse(path, text) {
+            Ok(workflow) => workflow,
+            Err(error) => {
+                fail_build(build, format!("{path}: {error}")).await?;
+
+                return Ok(());
+            }
+        };
+
+        start_run(build, workflow, inputs).await
+    } else {
+        start_legacy_run(build, repository.commands.0.clone(), inputs).await
+    }
 }
 
 /// Starts one parsed workflow's run. A workflow with no jobs fails its own
@@ -279,6 +328,8 @@ async fn fail_build(build: &Build, message: String) -> laravel::Result<()> {
         finished_at: Some(laravel::now()),
     })
     .await?;
+
+    crate::actions::concurrency::release_and_start_next(&build).await?;
 
     Ok(())
 }

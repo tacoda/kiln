@@ -1630,3 +1630,21 @@ steps = [{ run = "echo hi" }]
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_workflow_can_name_a_concurrency_group(_app: Application) -> laravel::Result<()> {
+    let workflow = definition::parse(
+        ".kiln/workflows/ci.toml",
+        r#"name = "CI"
+concurrency = "deploy-production"
+on = "push"
+
+[jobs.build]
+steps = [{ run = "echo hi" }]
+"#,
+    )?;
+
+    assert_eq!(workflow.concurrency().as_deref(), Some("deploy-production"));
+
+    Ok(())
+}

@@ -45,8 +45,12 @@ const stepLine = (step: Step) => {
     return `        { uses = "kiln/person", with = { message = ${quote(step.value)}, role = ${quote(step.role)} } },`;
 };
 
-const workflowToml = (name: string, triggers: Trigger[], cron: string, jobs: Job[]) => {
+const workflowToml = (name: string, concurrency: string, triggers: Trigger[], cron: string, jobs: Job[]) => {
     const lines: string[] = [`name = ${quote(name)}`, ''];
+
+    if (concurrency.trim()) {
+        lines.push(`concurrency = ${quote(concurrency.trim())}`);
+    }
 
     if (triggers.includes('schedule')) {
         const entries = triggers
@@ -129,11 +133,15 @@ const newJob = (index: number): Job => ({
 
 export default function New({ repository }: { repository: { id: number; name: string } }) {
     const [name, setName] = useState('CI');
+    const [concurrency, setConcurrency] = useState('');
     const [triggers, setTriggers] = useState<Trigger[]>(['push', 'change_request']);
     const [cron, setCron] = useState('0 3 * * *');
     const [jobs, setJobs] = useState<Job[]>([newJob(0)]);
 
-    const toml = useMemo(() => workflowToml(name, triggers, cron, jobs), [name, triggers, cron, jobs]);
+    const toml = useMemo(
+        () => workflowToml(name, concurrency, triggers, cron, jobs),
+        [name, concurrency, triggers, cron, jobs],
+    );
     const path = `.kiln/workflows/${slug(name)}.toml`;
     const ready = jobs.every(
         (job) => job.name.trim().length > 0 && job.steps.some((step) => step.value.trim().length > 0),
@@ -199,6 +207,20 @@ export default function New({ repository }: { repository: { id: number; name: st
                                     className={`mt-2 w-full ${field}`}
                                 />
                                 <p className="mt-1 font-mono text-[10px] text-kiln-muted">{path}</p>
+                                <label className="mt-3 block">
+                                    <span className="font-mono text-xs text-kiln-muted">
+                                        concurrency group (optional)
+                                    </span>
+                                    <input
+                                        value={concurrency}
+                                        onChange={(event) => setConcurrency(event.target.value)}
+                                        placeholder="deploy-production"
+                                        className={`mt-1 w-full ${field}`}
+                                    />
+                                    <span className="font-mono text-[10px] text-kiln-muted">
+                                        one run in this group runs at a time; the rest wait queued
+                                    </span>
+                                </label>
                             </section>
 
                             <section className="rounded-lg border border-kiln-border bg-kiln-surface p-4">
