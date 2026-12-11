@@ -7,7 +7,14 @@ import { Chamber } from '../../components/chamber';
 import { CoalBed } from '../../components/coal_bed';
 import { StatusBadge } from '../../components/status_badge';
 
-type Build = { id: number; branch: string; sha: string; status: string; trigger: string };
+type Build = {
+    id: number;
+    branch: string;
+    sha: string;
+    status: string;
+    trigger: string;
+    workflow_name: string | null;
+};
 type Issue = { id: number; number: number; title: string; state: string };
 type ChangeRequest = { id: number; number: number; title: string; state: string; head_branch: string };
 
@@ -148,6 +155,9 @@ export default function Show({
                                         <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-zinc-400">
                                             {build.trigger}
                                         </span>
+                                    )}
+                                    {build.workflow_name && (
+                                        <span className="font-mono text-xs text-zinc-400">{build.workflow_name}</span>
                                     )}
                                     <span className="font-mono text-xs text-zinc-500">{build.branch}</span>
                                     <span className="font-mono text-xs text-zinc-600">{build.sha.slice(0, 7)}</span>

@@ -340,15 +340,20 @@ async fn a_workflow_with_broken_toml_fails_the_firing_loudly(app: Application) -
     })
     .await;
 
-    let build = Build::query()
+    let builds = Build::query()
         .filter(Build::repository_id.eq(repository.id) & Build::branch.eq(&change_request.head_branch))
-        .first_or_fail()
+        .get()
         .await?;
+
+    let build = builds
+        .iter()
+        .find(|build| build.workflow_path.as_deref() == Some(".kiln/workflows/bad.toml"))
+        .unwrap();
 
     assert_eq!(build.status, BuildStatus::Failed);
 
     let step = BuildStep::query()
-        .filter(BuildStep::build_id.eq(build.id) & BuildStep::name.eq("load workflows"))
+        .filter(BuildStep::build_id.eq(build.id) & BuildStep::name.eq("load workflow"))
         .first_or_fail()
         .await?;
 
@@ -1260,6 +1265,202 @@ steps = [{ run = "echo deploying to $ENV_DEPLOY_HOST with $ENV_DEPLOY_TOKEN" }]
         .assert_see(r#""environment":"production""#)
         .assert_see(&format!(r#""user_id":{}"#, owner.id))
         .assert_dont_see("secret");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_push_starts_one_run_per_workflow(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    common::seed_branch_with_files(
+        &repository,
+        "main",
+        &[
+            (
+                ".kiln/workflows/a.toml",
+                "name = \"A\"\non = [\"push\"]\n\n[jobs.build]\nsteps = [{ run = \"echo a\" }]\n",
+            ),
+            (
+                ".kiln/workflows/b.toml",
+                "name = \"B\"\non = [\"push\"]\n\n[jobs.build]\nsteps = [{ run = \"echo b\" }]\n",
+            ),
+        ],
+    )
+    .await?;
+
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+    })
+    .await;
+
+    let builds = Build::query()
+        .filter(Build::repository_id.eq(repository.id))
+        .order_by(Build::id.asc())
+        .get()
+        .await?;
+
+    assert_eq!(builds.len(), 2, "one run per workflow");
+
+    let paths: Vec<&str> = builds
+        .iter()
+        .filter_map(|build| build.workflow_path.as_deref())
+        .collect();
+
+    assert!(paths.contains(&".kiln/workflows/a.toml"));
+    assert!(paths.contains(&".kiln/workflows/b.toml"));
+
+    for build in &builds {
+        assert_eq!(build.status, BuildStatus::Succeeded);
+
+        let step = BuildStep::query()
+            .filter(BuildStep::build_id.eq(build.id))
+            .order_by(BuildStep::id.asc())
+            .get()
+            .await?;
+
+        assert!(
+            step.iter()
+                .any(|step| step.name.contains("echo a") || step.name.contains("echo b")),
+            "the run's own workflow ran"
+        );
+    }
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_manual_run_fires_only_the_selected_workflow(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    common::seed_branch_with_files(
+        &repository,
+        "main",
+        &[
+            (
+                ".kiln/workflows/a.toml",
+                "name = \"A\"\non = [\"manual\"]\n\n[jobs.build]\nsteps = [{ run = \"echo a\" }]\n",
+            ),
+            (
+                ".kiln/workflows/b.toml",
+                "name = \"B\"\non = [\"manual\"]\n\n[jobs.build]\nsteps = [{ run = \"echo b\" }]\n",
+            ),
+        ],
+    )
+    .await?;
+
+    let owner = repository.user().first_or_fail().await?;
+
+    app.post(format!("/repositories/{}/workflow-runs", repository.id))
+        .acting_as(&owner)
+        .form([("workflow", ".kiln/workflows/a.toml"), ("inputs", "{}")])
+        .await
+        .assert_redirect();
+
+    let builds = Build::query()
+        .filter(Build::repository_id.eq(repository.id))
+        .get()
+        .await?;
+
+    assert_eq!(builds.len(), 1, "the selected workflow is the only run");
+    assert_eq!(builds[0].workflow_path.as_deref(), Some(".kiln/workflows/a.toml"));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_broken_workflow_fails_its_own_run_and_leaves_the_others(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    common::seed_branch_with_files(
+        &repository,
+        "main",
+        &[
+            (
+                ".kiln/workflows/good.toml",
+                "name = \"Good\"\non = [\"push\"]\n\n[jobs.build]\nsteps = [{ run = \"echo good\" }]\n",
+            ),
+            (".kiln/workflows/bad.toml", "this is not toml = ["),
+        ],
+    )
+    .await?;
+
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+    })
+    .await;
+
+    let builds = Build::query()
+        .filter(Build::repository_id.eq(repository.id))
+        .get()
+        .await?;
+
+    assert_eq!(builds.len(), 2);
+
+    let good = builds
+        .iter()
+        .find(|build| build.workflow_path.as_deref() == Some(".kiln/workflows/good.toml"))
+        .unwrap();
+    let bad = builds
+        .iter()
+        .find(|build| build.workflow_path.as_deref() == Some(".kiln/workflows/bad.toml"))
+        .unwrap();
+
+    assert_eq!(good.status, BuildStatus::Succeeded);
+    assert_eq!(bad.status, BuildStatus::Failed);
+
+    let step = BuildStep::query()
+        .filter(BuildStep::build_id.eq(bad.id))
+        .first_or_fail()
+        .await?;
+    assert_eq!(step.status, StepStatus::Failed);
+    assert!(step.output.unwrap_or_default().contains("bad.toml"));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_rerun_stays_with_its_workflow(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    common::seed_branch_with_files(
+        &repository,
+        "main",
+        &[(
+            ".kiln/workflows/ci.toml",
+            "name = \"CI\"\non = [\"push\"]\n\n[jobs.build]\nsteps = [{ run = \"echo ci\" }]\n",
+        )],
+    )
+    .await?;
+
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+    })
+    .await;
+
+    let first = Build::query()
+        .filter(Build::repository_id.eq(repository.id))
+        .first_or_fail()
+        .await?;
+
+    let owner = repository.user().first_or_fail().await?;
+
+    app.post(format!("/builds/{}/re-runs", first.id))
+        .acting_as(&owner)
+        .await
+        .assert_redirect();
+
+    let builds = Build::query()
+        .filter(Build::repository_id.eq(repository.id))
+        .get()
+        .await?;
+
+    assert_eq!(builds.len(), 2);
+    assert!(
+        builds
+            .iter()
+            .all(|build| build.workflow_path.as_deref() == Some(".kiln/workflows/ci.toml"))
+    );
 
     Ok(())
 }

@@ -25,6 +25,10 @@ pub struct Build {
     /// Why the firing started: a push, a change request, a schedule, or a
     /// person's hand on a manual run.
     pub trigger: String,
+    /// The workflow file this run belongs to; empty for legacy command runs
+    /// and configuration checks.
+    pub workflow_path: Option<String>,
+    pub workflow_name: Option<String>,
     /// The values a manual run carried, for the run's record.
     pub inputs: Option<laravel::db::Json<serde_json::Value>>,
     pub run_id: Option<RunId>,
@@ -63,6 +67,8 @@ impl BuildFactory {
             sha: fake.word(),
             status: BuildStatus::Queued,
             trigger: "push".to_owned(),
+            workflow_path: None,
+            workflow_name: None,
             inputs: None,
         })
     }

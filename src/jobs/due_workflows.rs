@@ -1,7 +1,8 @@
-use crate::models::{Build, BuildStatus, Repository, WorkflowSchedule};
+use laravel::model::create;
+
+use crate::models::{Repository, WorkflowSchedule};
 use crate::support;
 use crate::workflows::definition;
-use laravel::model::create;
 
 /// The scheduler's minute tick: walk the repositories, read each trunk's
 /// workflow files, and fire the schedules whose next occurrence after
@@ -57,17 +58,7 @@ pub async fn fire_due_workflows() -> laravel::Result<()> {
                 continue;
             }
 
-            let build = create!(Build {
-                repository: &repository,
-                branch: branch.clone(),
-                sha: sha.clone(),
-                status: BuildStatus::Queued,
-                trigger: "schedule".to_owned(),
-                inputs: None,
-            })
-            .await?;
-
-            crate::jobs::start_pipeline(&build, "schedule", None).await?;
+            crate::jobs::start_runs(repository.id, &branch, &sha, "schedule", None, Some(&path), true).await?;
 
             laravel::model::update!(schedule {
                 last_fired_at: now.timestamp(),

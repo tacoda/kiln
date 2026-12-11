@@ -4,11 +4,12 @@ use laravel::queue::Queueable;
 use laravel::queue::job;
 
 use crate::features;
-use crate::models::{Build, BuildStatus, Mirror};
+use crate::models::{Build, BuildStatus, Mirror, Repository};
 use crate::support;
-use crate::workflows::{BuildPipeline, SyncMirror};
+use crate::workflows::{BuildPipeline, SyncMirror, definition};
 
-/// Starts a build for the repository's default branch after a push lands.
+/// Starts runs for the repository's default branch and its open change
+/// branches after a push lands. Each matching workflow file gets its own run.
 #[derive(Queueable)]
 pub struct AfterPush {
     pub repository_id: u64,
@@ -19,25 +20,13 @@ impl AfterPush {
     async fn handle(self) -> laravel::Result<()> {
         let branch = support::default_branch(self.repository_id).await?;
 
-        if let Some(sha) = support::head_sha(self.repository_id, &branch).await?
-            && self.needs_firing(&branch, &sha).await?
-        {
-            let build = create!(Build {
-                repository_id: self.repository_id,
-                branch,
-                sha,
-                status: BuildStatus::Queued,
-                trigger: "push".to_owned(),
-                inputs: None,
-            })
-            .await?;
-
-            start_pipeline(&build, "push", None).await?;
+        if let Some(sha) = support::head_sha(self.repository_id, &branch).await? {
+            start_runs(self.repository_id, &branch, &sha, "push", None, None, false).await?;
         }
 
         // Open change requests fire on their own branches: a push to a
-        // change branch starts that request's firing, whose passing makes
-        // it landable.
+        // change branch starts that request's runs, whose passing makes it
+        // landable.
         let open = crate::models::ChangeRequest::query()
             .filter(
                 crate::models::ChangeRequest::repository_id.eq(self.repository_id)
@@ -51,19 +40,16 @@ impl AfterPush {
                 continue;
             };
 
-            if self.needs_firing(&change_request.head_branch, &tip).await? {
-                let build = create!(Build {
-                    repository_id: self.repository_id,
-                    branch: change_request.head_branch.clone(),
-                    sha: tip,
-                    status: BuildStatus::Queued,
-                    trigger: "change_request".to_owned(),
-                    inputs: None,
-                })
-                .await?;
-
-                start_pipeline(&build, "change_request", None).await?;
-            }
+            start_runs(
+                self.repository_id,
+                &change_request.head_branch,
+                &tip,
+                "change_request",
+                None,
+                None,
+                false,
+            )
+            .await?;
         }
 
         // Every push is also a chance to catch the mirror up.
@@ -77,24 +63,176 @@ impl AfterPush {
 
         Ok(())
     }
-
-    /// Whether the branch's latest firing isn't already at this sha.
-    async fn needs_firing(&self, branch: &str, sha: &str) -> laravel::Result<bool> {
-        let latest = Build::query()
-            .filter(Build::repository_id.eq(self.repository_id) & Build::branch.eq(branch))
-            .order_by(Build::id.desc())
-            .first()
-            .await?;
-
-        Ok(latest.is_none_or(|build| build.sha != sha))
-    }
 }
 
-/// Starts the build pipeline with the repository owner's runner settings.
-/// `trigger` names why the firing started — a push, a change request, a
-/// schedule, or a person's hand on a manual run — and selects the
-/// workflows that answer it.
-pub async fn start_pipeline(build: &Build, trigger: &str, inputs: Option<serde_json::Value>) -> laravel::Result<()> {
+/// Starts one run per matching workflow file (or exactly `only_path` when
+/// named). `force` skips the "a run already exists at this tip" guard, for a
+/// schedule, a manual run, or a re-run.
+pub async fn start_runs(
+    repository_id: u64,
+    branch: &str,
+    sha: &str,
+    trigger: &str,
+    inputs: Option<serde_json::Value>,
+    only_path: Option<&str>,
+    force: bool,
+) -> laravel::Result<Vec<u64>> {
+    let repository = Repository::find_or_fail(repository_id).await?;
+
+    let files = support::workflow_files(repository_id, branch).await?;
+
+    let mut runs = Vec::new();
+
+    if let Some(path) = only_path {
+        let Some((path, text)) = files.iter().find(|(candidate, _)| candidate == path) else {
+            return Err(support::refused(format!("no workflow named {path} on {branch}")).into());
+        };
+
+        let workflow = definition::parse(path, text).map_err(|error| support::refused(error.to_string()))?;
+
+        if !force && exists_run(repository_id, branch, sha, Some(path)).await? {
+            return Ok(runs);
+        }
+
+        let build = create_run(
+            &repository,
+            branch,
+            sha,
+            trigger,
+            inputs.clone(),
+            Some(path),
+            workflow.name.clone(),
+        )
+        .await?;
+
+        start_run(&build, workflow, inputs).await?;
+
+        runs.push(build.id);
+
+        return Ok(runs);
+    }
+
+    for (path, text) in &files {
+        match definition::parse(path, text) {
+            Ok(workflow) => {
+                if !workflow.fires(trigger, branch) {
+                    continue;
+                }
+
+                if !force && exists_run(repository_id, branch, sha, Some(path)).await? {
+                    continue;
+                }
+
+                let build = create_run(
+                    &repository,
+                    branch,
+                    sha,
+                    trigger,
+                    inputs.clone(),
+                    Some(path),
+                    workflow.name.clone(),
+                )
+                .await?;
+
+                start_run(&build, workflow, inputs.clone()).await?;
+
+                runs.push(build.id);
+            }
+            Err(error) => {
+                // A broken workflow file fails its own run loudly, with the
+                // file named; the other files still run.
+                if !force && exists_run(repository_id, branch, sha, Some(path)).await? {
+                    continue;
+                }
+
+                let build = create_run(&repository, branch, sha, trigger, inputs.clone(), Some(path), None).await?;
+
+                fail_build(&build, format!("{path}: {error}")).await?;
+
+                runs.push(build.id);
+            }
+        }
+    }
+
+    if runs.is_empty() && !repository.commands.0.is_empty() {
+        if force || !exists_run(repository_id, branch, sha, None).await? {
+            let build = create_run(&repository, branch, sha, trigger, inputs.clone(), None, None).await?;
+
+            start_legacy_run(&build, repository.commands.0.clone(), inputs).await?;
+
+            runs.push(build.id);
+        }
+    }
+
+    Ok(runs)
+}
+
+async fn create_run(
+    repository: &Repository,
+    branch: &str,
+    sha: &str,
+    trigger: &str,
+    inputs: Option<serde_json::Value>,
+    workflow_path: Option<&str>,
+    workflow_name: Option<String>,
+) -> laravel::Result<Build> {
+    create!(Build {
+        repository: repository,
+        branch: branch.to_owned(),
+        sha: sha.to_owned(),
+        status: BuildStatus::Queued,
+        trigger: trigger.to_owned(),
+        workflow_path: workflow_path.map(str::to_owned),
+        workflow_name,
+        inputs: inputs.map(laravel::db::Json),
+    })
+    .await
+}
+
+/// Starts one parsed workflow's run. A workflow with no jobs fails its own
+/// run instead of leaving a queued build behind.
+pub async fn start_run(
+    build: &Build,
+    workflow: definition::WorkflowFile,
+    inputs: Option<serde_json::Value>,
+) -> laravel::Result<()> {
+    let repository = build.repository().first_or_fail().await?;
+
+    let is_trunk = build.branch == support::default_branch(repository.id).await?;
+
+    let jobs = workflow.into_job_plans(is_trunk)?;
+
+    if jobs.is_empty() {
+        fail_build(build, "the workflow declares no jobs".to_owned()).await?;
+
+        return Ok(());
+    }
+
+    start_build(build, Vec::new(), jobs, inputs).await
+}
+
+/// Starts a legacy command run: the repository's `commands` JSON, used only
+/// when no workflow file matches the trigger.
+pub async fn start_legacy_run(
+    build: &Build,
+    commands: Vec<String>,
+    inputs: Option<serde_json::Value>,
+) -> laravel::Result<()> {
+    if commands.is_empty() {
+        fail_build(build, "no checks are declared for this repository".to_owned()).await?;
+
+        return Ok(());
+    }
+
+    start_build(build, commands, Vec::new(), inputs).await
+}
+
+async fn start_build(
+    build: &Build,
+    commands: Vec<String>,
+    jobs: Vec<definition::JobPlan>,
+    inputs: Option<serde_json::Value>,
+) -> laravel::Result<()> {
     let repository = build.repository().first_or_fail().await?;
 
     let owner = repository.user().first_or_fail().await?;
@@ -106,51 +244,6 @@ pub async fn start_pipeline(build: &Build, trigger: &str, inputs: Option<serde_j
     };
 
     let verbose_logs = owner.features().active(features::verbose_logs).await?;
-
-    // Workflows in the repository win; the commands JSON is the legacy
-    // fallback.
-    let files = support::workflow_files(build.repository_id, &build.branch).await?;
-
-    let mut jobs = Vec::new();
-
-    for (path, text) in &files {
-        let workflow = match crate::workflows::definition::parse(path, text) {
-            Ok(workflow) => workflow,
-            Err(error) => {
-                // A broken workflow file fails the firing loudly, with the
-                // file and line named in the error.
-                let mut build = build.clone();
-
-                update!(build {
-                    status: BuildStatus::Failed,
-                    finished_at: Some(laravel::now()),
-                })
-                .await?;
-
-                create!(crate::models::BuildStep {
-                    build: &build,
-                    name: "load workflows",
-                    status: crate::models::StepStatus::Failed,
-                    output: Some(error.to_string()),
-                })
-                .await?;
-
-                return Ok(());
-            }
-        };
-
-        if workflow.fires(trigger, &build.branch) {
-            let is_trunk = build.branch == support::default_branch(build.repository_id).await?;
-
-            jobs.extend(workflow.into_job_plans(is_trunk)?);
-        }
-    }
-
-    let commands: Vec<String> = repository.commands.0.clone();
-
-    if jobs.is_empty() && commands.is_empty() {
-        return Ok(());
-    }
 
     BuildPipeline {
         build_id: build.id,
@@ -165,4 +258,37 @@ pub async fn start_pipeline(build: &Build, trigger: &str, inputs: Option<serde_j
     .await?;
 
     Ok(())
+}
+
+async fn fail_build(build: &Build, message: String) -> laravel::Result<()> {
+    let mut build = build.clone();
+
+    update!(build {
+        status: BuildStatus::Failed,
+        finished_at: Some(laravel::now()),
+    })
+    .await?;
+
+    create!(crate::models::BuildStep {
+        build: &build,
+        name: "load workflow",
+        status: crate::models::StepStatus::Failed,
+        output: Some(message),
+        started_at: Some(laravel::now()),
+        finished_at: Some(laravel::now()),
+    })
+    .await?;
+
+    Ok(())
+}
+
+async fn exists_run(repository_id: u64, branch: &str, sha: &str, workflow_path: Option<&str>) -> laravel::Result<bool> {
+    let builds = Build::query()
+        .filter(Build::repository_id.eq(repository_id) & Build::branch.eq(branch) & Build::sha.eq(sha))
+        .get()
+        .await?;
+
+    Ok(builds
+        .iter()
+        .any(|build| build.workflow_path.as_deref() == workflow_path))
 }

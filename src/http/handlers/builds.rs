@@ -80,19 +80,40 @@ pub async fn re_run(user: Authenticated<User>, build: Build) -> laravel::Result<
 
     user.authorize(RepositoryPolicy::write, &repository).await?;
 
+    let inputs = build.inputs.clone().map(|laravel::db::Json(inputs)| inputs);
+
+    if let Some(path) = &build.workflow_path {
+        let runs = crate::jobs::start_runs(
+            repository.id,
+            &build.branch,
+            &build.sha,
+            &build.trigger,
+            inputs,
+            Some(path),
+            true,
+        )
+        .await?;
+
+        let Some(build_id) = runs.first() else {
+            return Err(crate::support::refused("the workflow did not start a run").into());
+        };
+
+        return Ok(redirect!(crate::http::handlers::builds::show, build_id));
+    }
+
     let rerun = create!(Build {
         repository: &repository,
         branch: build.branch.clone(),
         sha: build.sha.clone(),
         status: BuildStatus::Queued,
         trigger: build.trigger.clone(),
+        workflow_path: None,
+        workflow_name: None,
         inputs: build.inputs.clone(),
     })
     .await?;
 
-    let inputs = build.inputs.clone().map(|laravel::db::Json(inputs)| inputs);
-
-    crate::jobs::start_pipeline(&rerun, &build.trigger, inputs).await?;
+    crate::jobs::start_legacy_run(&rerun, repository.commands.0.clone(), inputs).await?;
 
     Ok(redirect!(crate::http::handlers::builds::show, &rerun.id))
 }

@@ -62,6 +62,31 @@ Remaining in Phase 0: the workflow builder's edit-existing/raw-TOML mode
 (F-27) and a real import test against a reachable source. Phase 0's defined
 exit is green; Phase 1 starts with workflow identity and one run per workflow.
 
+
+## Progress — Phase 1 (started)
+
+Done and tested:
+
+- **One run per workflow.** `builds` now carries `workflow_path` and
+  `workflow_name`; a push, change request, manual run, schedule, or re-run
+  starts one run per matching workflow file instead of merging every file into
+  one firing.
+- **Manual and scheduled runs are isolated.** A manual run fires exactly the
+  selected workflow; a scheduled workflow creates its own run.
+- **Broken workflows are isolated.** A file that does not parse fails its own
+  run with the file named; the other workflows still run.
+- **Legacy command runs remain** as the fallback when no workflow matches and
+  the repository has `commands`.
+- **Re-runs stay with their workflow.** Re-running a run parses and runs the
+  same workflow path.
+- **The UI names the workflow** on the run page and in the repository's run
+  list.
+
+Tests added: two workflows on one push produce two runs; a manual run fires
+only the selected workflow; a broken workflow fails its own run and leaves the
+others; a re-run stays with its workflow. The full suite is 106 tests and
+green; the browser E2E still passes.
+
 ## Guiding constraints
 
 1. **One workflow = one factory run.** A `Build` (rename later to `Run`) carries

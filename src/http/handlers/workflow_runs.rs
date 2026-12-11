@@ -1,8 +1,7 @@
-use laravel::model::create;
 use laravel::prelude::*;
 use laravel::validation::Valid;
 
-use crate::models::{Build, BuildStatus, Repository, RepositoryPolicy, User};
+use crate::models::{Repository, RepositoryPolicy, User};
 use crate::support;
 use crate::workflows::definition;
 
@@ -71,17 +70,20 @@ pub async fn store(
         }
     }
 
-    let build = create!(Build {
-        repository: &repository,
-        branch,
-        sha,
-        status: BuildStatus::Queued,
-        trigger: "manual".to_owned(),
-        inputs: Some(laravel::db::Json(serde_json::Value::Object(values.clone()))),
-    })
+    let runs = crate::jobs::start_runs(
+        repository.id,
+        &branch,
+        &sha,
+        "manual",
+        Some(serde_json::Value::Object(values)),
+        Some(&input.workflow),
+        true,
+    )
     .await?;
 
-    crate::jobs::start_pipeline(&build, "manual", Some(serde_json::Value::Object(values))).await?;
+    let Some(build_id) = runs.first() else {
+        return Err(support::refused("the workflow did not start a run").into());
+    };
 
-    Ok(redirect!(crate::http::handlers::builds::show, &build.id))
+    Ok(redirect!(crate::http::handlers::builds::show, build_id))
 }

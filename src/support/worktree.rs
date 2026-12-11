@@ -524,6 +524,8 @@ pub async fn fire_config_check(change_request: &ChangeRequest, path: &str) -> la
         sha: tip,
         status: crate::models::BuildStatus::Succeeded,
         trigger: "change_request".to_owned(),
+        workflow_path: None,
+        workflow_name: None,
         inputs: None,
         started_at: Some(laravel::now()),
         finished_at: Some(laravel::now()),
@@ -543,8 +545,11 @@ pub async fn fire_config_check(change_request: &ChangeRequest, path: &str) -> la
     Ok(build.id)
 }
 
-/// Fires checks on the change branch at its current tip.
+/// Fires one run per matching workflow on the change branch at its current
+/// tip. Returns the first run so the browser has somewhere to land.
 pub async fn fire_checks(change_request: &ChangeRequest) -> laravel::Result<u64> {
+    let repository = change_request.repository().first_or_fail().await?;
+
     let tip = Process::new(["git", "rev-parse", &change_request.head_branch])
         .path(repository_dir(change_request.repository_id))
         .run()
@@ -554,19 +559,20 @@ pub async fn fire_checks(change_request: &ChangeRequest) -> laravel::Result<u64>
         .trim()
         .to_owned();
 
-    let build = laravel::model::create!(crate::models::Build {
-        repository: &change_request.repository().first_or_fail().await?,
-        branch: change_request.head_branch.clone(),
-        sha: tip,
-        status: crate::models::BuildStatus::Queued,
-        trigger: "change_request".to_owned(),
-        inputs: None,
-    })
+    let runs = crate::jobs::start_runs(
+        repository.id,
+        &change_request.head_branch,
+        &tip,
+        "change_request",
+        None,
+        None,
+        false,
+    )
     .await?;
 
-    crate::jobs::start_pipeline(&build, "change_request", None).await?;
-
-    Ok(build.id)
+    runs.into_iter()
+        .next()
+        .ok_or_else(|| refused("this change declares no checks — add a workflow or build commands").into())
 }
 
 /// Whether the change request's worktree is present on disk.

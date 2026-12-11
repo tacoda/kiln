@@ -21,6 +21,8 @@ type Build = {
     sha: string;
     status: string;
     trigger: string;
+    workflow_path: string | null;
+    workflow_name: string | null;
     inputs: Record<string, unknown> | null;
     repository: { name: string };
     steps: Step[];
@@ -110,6 +112,9 @@ export default function Show({
                 <div>
                     <h1 className="font-mono text-xl text-amber-400">
                         {build.repository.name} · run #{build.id}
+                        {build.workflow_name && (
+                            <span className="ml-2 text-sm text-zinc-400">{build.workflow_name}</span>
+                        )}
                     </h1>
                     <p className="mt-1 font-mono text-xs text-zinc-500">
                         {build.branch} @ {build.sha.slice(0, 7)}
