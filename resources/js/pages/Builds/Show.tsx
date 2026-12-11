@@ -89,6 +89,45 @@ type Props = {
     journey: JourneyEvent[];
 };
 
+type JobGroup = {
+    name: string;
+    steps: Step[];
+};
+
+function stepPlacement(name: string): { job: string; label: string } {
+    const slash = name.indexOf(' / ');
+
+    if (slash >= 0) {
+        return { job: name.slice(0, slash), label: name.slice(slash + 3) };
+    }
+
+    for (const prefix of ['gate ', 'job ', 'record ']) {
+        if (name.startsWith(prefix)) {
+            return { job: name.slice(prefix.length), label: prefix.trim() };
+        }
+    }
+
+    return { job: 'setup', label: name };
+}
+
+function groupSteps(steps: Step[]): JobGroup[] {
+    const groups = new Map<string, Step[]>();
+
+    for (const step of steps) {
+        const { job } = stepPlacement(step.name);
+        groups.set(job, [...(groups.get(job) ?? []), step]);
+    }
+
+    return [...groups.entries()].map(([name, grouped]) => ({ name, steps: grouped }));
+}
+
+function groupStatus(steps: Step[]): string {
+    if (steps.some((step) => step.status === 'failed')) return 'failed';
+    if (steps.some((step) => step.status === 'running')) return 'running';
+    if (steps.every((step) => step.status === 'succeeded')) return 'succeeded';
+    return 'pending';
+}
+
 function duration(step: Step): string {
     if (!step.started_at || !step.finished_at) return '';
     const seconds = Math.round((new Date(step.finished_at).getTime() - new Date(step.started_at).getTime()) / 1000);
@@ -172,24 +211,66 @@ export default function Show({
                 </div>
             </div>
 
-            <div className="mt-8 space-y-4">
-                {build.steps.map((step) => (
-                    <section key={step.id} className="overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/60">
-                        <header className="flex items-center justify-between border-b border-zinc-800 px-4 py-2">
-                            <span className="flex items-center gap-2 font-mono text-xs text-zinc-300">
-                                <Cone state={step.status as ConeState} label={`step ${step.name}: ${step.status}`} />
-                                {step.name}
-                            </span>
-                            <span className="flex items-center gap-2 font-mono text-xs">
-                                {duration(step) && <span className="text-zinc-600">{duration(step)}</span>}
-                                <span className={statusColor(step.status)}>{step.status}</span>
-                            </span>
-                        </header>
-                        <pre className="max-h-96 overflow-auto px-4 py-3 font-mono text-xs whitespace-pre-wrap text-zinc-300">
-                            {(step.output ?? '') + (tail[step.name] ?? '') || 'no output yet'}
-                        </pre>
-                    </section>
-                ))}
+            {build.workflow_path && <p className="mt-3 font-mono text-xs text-zinc-600">{build.workflow_path}</p>}
+
+            <div className="mt-8 space-y-6">
+                {groupSteps(build.steps).map((group) => {
+                    const status = groupStatus(group.steps);
+
+                    return (
+                        <section key={group.name} className="relative border-l border-zinc-800 pl-6">
+                            <span
+                                className={`absolute -left-[5px] top-2 h-2.5 w-2.5 rounded-full ${
+                                    status === 'failed'
+                                        ? 'bg-red-500'
+                                        : status === 'running'
+                                          ? 'bg-amber-400'
+                                          : status === 'succeeded'
+                                            ? 'bg-emerald-500'
+                                            : 'bg-zinc-700'
+                                }`}
+                            />
+                            <header className="flex items-center justify-between gap-3">
+                                <h2 className="font-mono text-sm text-amber-300">{group.name}</h2>
+                                <span className="flex items-center gap-2 font-mono text-xs">
+                                    <span className="text-zinc-600">
+                                        {group.steps.filter((step) => step.status === 'succeeded').length}/
+                                        {group.steps.length} steps
+                                    </span>
+                                    <span className={statusColor(status)}>{status}</span>
+                                </span>
+                            </header>
+
+                            <div className="mt-3 space-y-2">
+                                {group.steps.map((step) => (
+                                    <section
+                                        key={step.id}
+                                        className="overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/60"
+                                    >
+                                        <header className="flex items-center justify-between border-b border-zinc-800 px-4 py-2">
+                                            <span className="flex items-center gap-2 font-mono text-xs text-zinc-300">
+                                                <Cone
+                                                    state={step.status as ConeState}
+                                                    label={`step ${step.name}: ${step.status}`}
+                                                />
+                                                {stepPlacement(step.name).label}
+                                            </span>
+                                            <span className="flex items-center gap-2 font-mono text-xs">
+                                                {duration(step) && (
+                                                    <span className="text-zinc-600">{duration(step)}</span>
+                                                )}
+                                                <span className={statusColor(step.status)}>{step.status}</span>
+                                            </span>
+                                        </header>
+                                        <pre className="max-h-96 overflow-auto px-4 py-3 font-mono text-xs whitespace-pre-wrap text-zinc-300">
+                                            {(step.output ?? '') + (tail[step.name] ?? '') || 'no output yet'}
+                                        </pre>
+                                    </section>
+                                ))}
+                            </div>
+                        </section>
+                    );
+                })}
 
                 {(outputs?.length ?? 0) > 0 && (
                     <section className="mt-8 rounded-lg border border-zinc-800 p-5">

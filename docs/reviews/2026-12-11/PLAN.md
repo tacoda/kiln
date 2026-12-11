@@ -99,6 +99,10 @@ Done and tested:
   are marked cancelled. A job can set `timeout_minutes`; plain job steps fail
   when they exceed it. Gated jobs keep waiting for their decision, and
   concurrency groups are still open.
+- **The run page reads as a factory timeline.** Steps are grouped by job on a
+  vertical rail, each job shows its step count and status, and the workflow
+  path sits under the run header. Sessions, outputs, artifacts, gates, and
+  actions stay on the same page.
 - **The UI names the workflow** on the run page and in the repository's run
   list.
 
@@ -112,11 +116,11 @@ green; the browser E2E still passes.
 
 Next in Phase 1:
 
-1. **F-11 concurrency groups** (cancel and per-job timeout are in).
-2. **F-13 run timeline**: workflow → jobs → steps → agents → gates → artifacts.
-3. **F-16/F-17 job secrets and masking**: scoped secrets, `ENV_*` for any job,
+1. **F-11 concurrency groups** (cancel, per-job timeout, and the grouped run
+   timeline are in).
+2. **F-16/F-17 job secrets and masking**: scoped secrets, `ENV_*` for any job,
    redaction in logs, transcripts, search, and errors.
-4. **F-20 provider auth**: honor `base_url`, repo-level provider, per-workflow
+3. **F-20 provider auth**: honor `base_url`, repo-level provider, per-workflow
    model.
 
 ## Guiding constraints
