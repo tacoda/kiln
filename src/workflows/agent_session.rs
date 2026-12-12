@@ -25,7 +25,7 @@ pub struct AgentSession {
 #[workflow(name = "agents.session")]
 impl AgentSession {
     async fn handle(self, run: &Run, llm: Section<Llm>) -> laravel::Result<()> {
-        run.step("agent session", self.converse(llm)).await?;
+        run.step("agent session", self.converse(llm, None)).await?;
 
         // A filing agent's leftovers become a change: the worktree's
         // changes commit and the checks fire, so the request can land the
@@ -60,9 +60,9 @@ impl AgentSession {
 impl AgentSession {
     /// Runs a session inline, for a workflow's agent step. The build waits for
     /// the terminal status instead of marking the step succeeded at dispatch.
-    pub async fn execute(&self, llm: Section<Llm>) -> laravel::Result<()> {
+    pub async fn execute(&self, llm: Section<Llm>, model: Option<&str>) -> laravel::Result<()> {
         let result = async {
-            self.converse(llm).await?;
+            self.converse(llm, model).await?;
             self.file_the_work().await?;
             self.finish(AgentStatus::Succeeded).await
         }
@@ -79,7 +79,7 @@ impl AgentSession {
         result
     }
 
-    async fn converse(&self, llm: Section<Llm>) -> laravel::Result<()> {
+    async fn converse(&self, llm: Section<Llm>, model: Option<&str>) -> laravel::Result<()> {
         let mut agent_run = AgentRun::find_or_fail(self.agent_run_id).await?;
 
         let owner = agent_run.user().first_or_fail().await?;
@@ -97,10 +97,14 @@ impl AgentSession {
             .into());
         };
 
-        update!(agent_run {
-            model: credentials.model.clone()
-        })
-        .await?;
+        let model = model.map(str::to_owned).unwrap_or_else(|| credentials.model.clone());
+
+        let credentials = services::llm::Credentials {
+            model: model.clone(),
+            ..credentials
+        };
+
+        update!(agent_run { model: model.clone() }).await?;
 
         let mut system = String::from(
             "You are a kiln agent: you inspect a build of a git repository \

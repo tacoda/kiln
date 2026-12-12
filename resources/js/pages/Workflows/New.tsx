@@ -10,6 +10,7 @@ type Step = {
     kind: StepKind;
     value: string;
     required: boolean;
+    model: string;
     role: 'read' | 'write' | 'admin';
 };
 
@@ -40,7 +41,8 @@ const stepLine = (step: Step) => {
 
     if (step.kind === 'agent') {
         const required = step.required ? ', required = true' : '';
-        return `        { uses = "kiln/agent", with = { prompt = ${quote(step.value)} }${required} },`;
+        const model = step.model.trim() ? `, model = ${quote(step.model.trim())}` : '';
+        return `        { uses = "kiln/agent", with = { prompt = ${quote(step.value)}${model} }${required} },`;
     }
 
     return `        { uses = "kiln/person", with = { message = ${quote(step.value)}, role = ${quote(step.role)} } },`;
@@ -124,7 +126,7 @@ const workflowToml = (name: string, concurrency: string, triggers: Trigger[], cr
     return lines.join('\n') + '\n';
 };
 
-const newStep = (): Step => ({ kind: 'run', value: '', required: false, role: 'write' });
+const newStep = (): Step => ({ kind: 'run', value: '', required: false, model: '', role: 'write' });
 
 const newJob = (index: number): Job => ({
     name: index === 0 ? 'build' : `job-${index + 1}`,
@@ -387,19 +389,31 @@ export default function New({ repository }: { repository: { id: number; name: st
                                                         <option value="person">person</option>
                                                     </select>
                                                     {step.kind === 'agent' && (
-                                                        <label className="flex items-center gap-1 font-mono text-xs text-kiln-muted">
+                                                        <>
+                                                            <label className="flex items-center gap-1 font-mono text-xs text-kiln-muted">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    checked={step.required}
+                                                                    onChange={(event) =>
+                                                                        updateStep(jobIndex, stepIndex, {
+                                                                            required: event.target.checked,
+                                                                        })
+                                                                    }
+                                                                    className="accent-amber-500"
+                                                                />
+                                                                required
+                                                            </label>
                                                             <input
-                                                                type="checkbox"
-                                                                checked={step.required}
+                                                                value={step.model}
                                                                 onChange={(event) =>
                                                                     updateStep(jobIndex, stepIndex, {
-                                                                        required: event.target.checked,
+                                                                        model: event.target.value,
                                                                     })
                                                                 }
-                                                                className="accent-amber-500"
+                                                                placeholder="model (optional)"
+                                                                className={field}
                                                             />
-                                                            required
-                                                        </label>
+                                                        </>
                                                     )}
                                                     {step.kind === 'person' && (
                                                         <select

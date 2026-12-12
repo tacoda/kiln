@@ -23,6 +23,8 @@ export default function Settings({
     email,
     has_git_token,
     git_token,
+    llm_base_url,
+    llm_model,
     llm_api_key_set,
     agent_tools,
     available_tools,
@@ -73,7 +75,8 @@ export default function Settings({
             <section className="rounded-lg border border-zinc-800 p-5">
                 <h2 className="mb-3 text-sm font-medium text-zinc-300">LLM provider</h2>
                 <p className="mb-4 text-sm text-zinc-400">
-                    Agent dispatches talk to this provider. The key is stored encrypted and is never shown again.
+                    Agent dispatches talk to an Anthropic-compatible endpoint. The key is stored encrypted and is never
+                    shown again. Set a base URL to use a self-hosted gateway or proxy.
                 </p>
 
                 {llm_api_key_set && <p className="mb-3 font-mono text-xs text-emerald-400">A key is stored.</p>}
@@ -83,15 +86,16 @@ export default function Settings({
                         <>
                             <select
                                 name="provider"
+                                defaultValue="anthropic"
                                 className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-sm"
                             >
-                                <option value="anthropic">Anthropic</option>
-                                <option value="openai">OpenAI-compatible</option>
+                                <option value="anthropic">Anthropic-compatible</option>
                             </select>
                             {errors.provider && <p className="text-xs text-red-400">{errors.provider}</p>}
                             <input
                                 name="base_url"
-                                placeholder="Base URL (optional, for self-hosted endpoints)"
+                                defaultValue={llm_base_url ?? ''}
+                                placeholder="Base URL (optional, e.g. https://gateway.example)"
                                 className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-sm"
                             />
                             <input
@@ -103,7 +107,8 @@ export default function Settings({
                             {errors.api_key && <p className="text-xs text-red-400">{errors.api_key}</p>}
                             <input
                                 name="model"
-                                placeholder="Model (optional)"
+                                defaultValue={llm_model ?? ''}
+                                placeholder="Model (optional, e.g. claude-sonnet-4-5)"
                                 className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-sm"
                             />
                             <button

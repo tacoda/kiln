@@ -112,6 +112,12 @@ Done and tested:
   that look like credentials are still masked automatically. A normal job can
   name `environment_vars = "staging"` to receive the environment without
   becoming a deploy gate.
+- **Provider auth (first slice).** The Anthropic-compatible base URL is
+  honored from the user or `ANTHROPIC_BASE_URL`; settings show the stored
+  provider, base URL, and model; the OpenAI choice is removed until an OpenAI
+  message path exists. An agent step can override the model with
+  `with = { prompt = "...", model = "..." }`. Repo-level provider credentials
+  remain open.
 - **The UI names the workflow** on the run page and in the repository's run
   list.
 
@@ -121,13 +127,14 @@ others; a re-run stays with its workflow; a failed agent step fails its build
 after the job's retries; a job that needs a person-gated job waits for the
 decision; a job passes an output and its artifacts are kept and downloadable;
 a queued run cancels; a job parses its timeout; a concurrency group holds one
-lock at a time; a normal job uses an environment and masks an explicit secret.
-The full suite is 114 tests and green; the browser E2E still passes.
+lock at a time; a normal job uses an environment and masks an explicit secret;
+an agent step names its model. The full suite is 115 tests and green; the
+browser E2E still passes.
 
 Next in Phase 1:
 
-1. **F-20 provider auth**: honor `base_url`, repo-level provider, per-workflow
-   model.
+1. **F-20 repo-level provider**: a repository-owned credential that agent
+   steps prefer, falling back to the dispatcher's connection.
 2. **F-17/18 transcript and search redaction**: carry the secret mask into
    agent transcripts, search excerpts, and error messages.
 

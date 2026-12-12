@@ -1708,3 +1708,25 @@ steps = [{ run = "echo custom=$ENV_CUSTOM visible=$ENV_VISIBLE" }]
 
     Ok(())
 }
+
+#[laravel::test]
+async fn an_agent_step_can_name_its_model(_app: Application) -> laravel::Result<()> {
+    let workflow = definition::parse(
+        ".kiln/workflows/ci.toml",
+        r#"name = "CI"
+on = "push"
+
+[jobs.review]
+steps = [{ uses = "kiln/agent", with = { prompt = "look", model = "claude-test" } }]
+"#,
+    )?;
+
+    let plans = workflow.into_job_plans(true)?;
+
+    match &plans[0].steps[0].kind {
+        StepKind::Agent { model, .. } => assert_eq!(model.as_deref(), Some("claude-test")),
+        other => panic!("expected an agent step, got {other:?}"),
+    }
+
+    Ok(())
+}

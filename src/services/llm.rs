@@ -6,24 +6,37 @@ use crate::config::llm::Llm;
 use crate::models::User;
 
 /// The credential set an agent dispatch resolves to.
+#[derive(Clone)]
 pub struct Credentials {
     pub api_key: String,
     pub model: String,
+    pub base_url: String,
 }
 
 /// Resolves the credential in order: the dispatching user's connection, then
 /// the environment. Returns `None` when nothing is connected.
 pub fn resolve(user: &User, llm: Section<Llm>) -> Option<Credentials> {
+    let base_url = user
+        .llm_base_url
+        .as_deref()
+        .map(str::trim)
+        .filter(|url| !url.is_empty())
+        .unwrap_or(&llm.base_url)
+        .trim_end_matches('/')
+        .to_owned();
+
     if let Some(key) = &user.llm_api_key {
         return Some(Credentials {
             api_key: key.to_string(),
             model: user.llm_model.clone().unwrap_or_else(|| llm.anthropic_model.clone()),
+            base_url,
         });
     }
 
     llm.anthropic_key.clone().map(|api_key| Credentials {
         api_key,
         model: llm.anthropic_model.clone(),
+        base_url,
     })
 }
 
@@ -42,7 +55,7 @@ pub async fn messages(
     messages: &[Value],
     tools: &Value,
 ) -> laravel::Result<(Vec<Value>, String, Usage)> {
-    let response = client::post("https://api.anthropic.com/v1/messages")
+    let response = client::post(format!("{}/v1/messages", credentials.base_url))
         .header("x-api-key", &credentials.api_key)
         .header("anthropic-version", "2023-06-01")
         .json(json!({

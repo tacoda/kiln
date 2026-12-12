@@ -542,8 +542,14 @@ impl BuildPipeline {
     ) -> laravel::Result<()> {
         match &step.kind {
             StepKind::Run(command) => self.run_named_command(&step.name, command.clone(), envs, secrets).await,
-            StepKind::Agent { prompt, required, file } => {
-                self.run_agent_step(&step.name, prompt, *required, *file, llm).await
+            StepKind::Agent {
+                prompt,
+                required,
+                model,
+                file,
+            } => {
+                self.run_agent_step(&step.name, prompt, *required, model.as_deref(), *file, llm)
+                    .await
             }
             // Person steps never reach here: they gate the job's segments
             // in `run_gated_job`, where the run can suspend between steps.
@@ -565,6 +571,7 @@ impl BuildPipeline {
         name: &str,
         prompt: &str,
         required: bool,
+        model: Option<&str>,
         file: bool,
         llm: &Section<Llm>,
     ) -> laravel::Result<()> {
@@ -628,7 +635,7 @@ impl BuildPipeline {
             agent_run_id: agent_run.id,
         };
 
-        if let Err(error) = session.execute(llm.clone()).await {
+        if let Err(error) = session.execute(llm.clone(), model).await {
             self.mark_step(
                 name,
                 StepStatus::Failed,

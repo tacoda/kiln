@@ -51,7 +51,7 @@ pub async fn store(user: Authenticated<User>, request: Request) -> laravel::Resu
 #[laravel::input]
 #[validate(authenticated)]
 pub struct NewLlmConnection {
-    #[validate(required, one_of("anthropic", "openai"))]
+    #[validate(required, one_of("anthropic"))]
     provider: String,
     base_url: Option<String>,
     api_key: Option<String>,

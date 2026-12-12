@@ -377,6 +377,8 @@ pub enum StepKind {
     Agent {
         prompt: String,
         required: bool,
+        /// A model override for this step; the connection's model otherwise.
+        model: Option<String>,
         /// Whether the agent's work files a change request: it works in a
         /// worktree cut from the trunk, and what it leaves behind lands as
         /// a change on the record.
@@ -512,6 +514,7 @@ fn step_plan(job: &str, index: usize, step: Step) -> laravel::Result<StepPlan> {
             StepKind::Agent {
                 prompt,
                 required: step.required,
+                model: step.with.get("model").and_then(Value::as_str).map(str::to_owned),
                 file: step.with.get("file").and_then(Value::as_bool).unwrap_or(false),
             }
         }
