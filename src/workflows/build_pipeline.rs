@@ -512,7 +512,7 @@ impl BuildPipeline {
         envs: &[(String, String)],
     ) -> laravel::Result<()> {
         let mut secrets = secret_values(envs);
-        secrets.sort_by(|left, right| right.len().cmp(&left.len()));
+        secrets.sort_by_key(|secret| std::cmp::Reverse(secret.len()));
 
         for step in steps {
             self.run_step(step, llm, envs, &secrets).await?;

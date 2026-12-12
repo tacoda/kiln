@@ -102,9 +102,11 @@ pub async fn start_runs(
             sha,
             trigger,
             inputs.clone(),
-            Some(path),
-            workflow.name.clone(),
-            group,
+            WorkflowRun {
+                path: Some(path.as_str()),
+                name: workflow.name.clone(),
+                concurrency_group: group,
+            },
         )
         .await?;
 
@@ -134,9 +136,11 @@ pub async fn start_runs(
                     sha,
                     trigger,
                     inputs.clone(),
-                    Some(path),
-                    workflow.name.clone(),
-                    group,
+                    WorkflowRun {
+                        path: Some(path.as_str()),
+                        name: workflow.name.clone(),
+                        concurrency_group: group,
+                    },
                 )
                 .await?;
 
@@ -157,9 +161,11 @@ pub async fn start_runs(
                     sha,
                     trigger,
                     inputs.clone(),
-                    Some(path),
-                    None,
-                    None,
+                    WorkflowRun {
+                        path: Some(path.as_str()),
+                        name: None,
+                        concurrency_group: None,
+                    },
                 )
                 .await?;
 
@@ -174,7 +180,19 @@ pub async fn start_runs(
         && !repository.commands.0.is_empty()
         && (force || !exists_run(repository_id, branch, sha, None).await?)
     {
-        let build = create_run(&repository, branch, sha, trigger, inputs.clone(), None, None, None).await?;
+        let build = create_run(
+            &repository,
+            branch,
+            sha,
+            trigger,
+            inputs.clone(),
+            WorkflowRun {
+                path: None,
+                name: None,
+                concurrency_group: None,
+            },
+        )
+        .await?;
 
         crate::actions::concurrency::start_if_free(&build).await?;
 
@@ -184,15 +202,19 @@ pub async fn start_runs(
     Ok(runs)
 }
 
+struct WorkflowRun<'a> {
+    path: Option<&'a str>,
+    name: Option<String>,
+    concurrency_group: Option<String>,
+}
+
 async fn create_run(
     repository: &Repository,
     branch: &str,
     sha: &str,
     trigger: &str,
     inputs: Option<serde_json::Value>,
-    workflow_path: Option<&str>,
-    workflow_name: Option<String>,
-    concurrency_group: Option<String>,
+    workflow: WorkflowRun<'_>,
 ) -> laravel::Result<Build> {
     create!(Build {
         repository: repository,
@@ -200,9 +222,9 @@ async fn create_run(
         sha: sha.to_owned(),
         status: BuildStatus::Queued,
         trigger: trigger.to_owned(),
-        workflow_path: workflow_path.map(str::to_owned),
-        workflow_name,
-        concurrency_group,
+        workflow_path: workflow.path.map(str::to_owned),
+        workflow_name: workflow.name,
+        concurrency_group: workflow.concurrency_group,
         inputs: inputs.map(laravel::db::Json),
     })
     .await
