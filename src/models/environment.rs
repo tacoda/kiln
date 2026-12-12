@@ -23,16 +23,55 @@ pub struct Environment {
 }
 
 impl Environment {
-    /// The variables as plain `(name, value)` pairs, decrypted for the
-    /// deploy's own process environment.
-    pub fn plain(&self) -> Vec<(String, String)> {
+    /// The variables with their explicit secret flag. Older rows stored a
+    /// plain string, so their names decide whether they look secret.
+    pub fn entries(&self) -> Vec<(String, String, bool)> {
         let Ok(map) = serde_json::from_str::<serde_json::Map<String, serde_json::Value>>(&self.variables) else {
             return Vec::new();
         };
 
         map.into_iter()
-            .filter_map(|(name, value)| value.as_str().map(|value| (name, value.to_owned())))
+            .filter_map(|(name, value)| match value {
+                serde_json::Value::String(value) => Some((name.clone(), value, Self::looks_secret(&name))),
+                serde_json::Value::Object(object) => {
+                    let value = object.get("value")?.as_str()?.to_owned();
+                    let secret = object
+                        .get("secret")
+                        .and_then(serde_json::Value::as_bool)
+                        .unwrap_or_else(|| Self::looks_secret(&name));
+
+                    Some((name, value, secret))
+                }
+                _ => None,
+            })
             .collect()
+    }
+
+    /// The variables as plain `(name, value)` pairs, decrypted for a job's
+    /// own process environment.
+    pub fn plain(&self) -> Vec<(String, String)> {
+        self.entries()
+            .into_iter()
+            .map(|(name, value, _)| (name, value))
+            .collect()
+    }
+
+    /// The values to mask in logs.
+    pub fn secrets(&self) -> Vec<String> {
+        self.entries()
+            .into_iter()
+            .filter(|(_, _, secret)| *secret)
+            .map(|(_, value, _)| value)
+            .collect()
+    }
+
+    /// The fallback for older rows and names added without a flag.
+    pub fn looks_secret(name: &str) -> bool {
+        let name = name.to_ascii_uppercase();
+
+        ["TOKEN", "SECRET", "PASSWORD", "PASS", "KEY", "CREDENTIAL", "AUTH"]
+            .iter()
+            .any(|needle| name.contains(needle))
     }
 }
 

@@ -293,9 +293,9 @@ impl BuildPipeline {
         for segment in segments(job) {
             match segment {
                 Segment::Steps { name, steps } => {
-                    let envs = self.job_envs(job).await?;
+                    let (envs, secrets) = self.job_envs(job).await?;
 
-                    run.step(name, self.run_steps(&steps, llm, &envs)).await?;
+                    run.step(name, self.run_steps(&steps, llm, &envs, &secrets)).await?;
                 }
                 Segment::Gate { step, message, role } => {
                     run.step(step.name.clone(), self.open_person_gate(&step.name, &message, &role))
@@ -406,20 +406,24 @@ impl BuildPipeline {
     }
 
     async fn run_job(&self, job: &JobPlan, llm: &Section<Llm>) -> laravel::Result<()> {
-        let envs = self.job_envs(job).await?;
+        let (envs, secrets) = self.job_envs(job).await?;
 
-        self.run_steps(&job.steps, llm, &envs).await?;
+        self.run_steps(&job.steps, llm, &envs, &secrets).await?;
 
         self.collect_job_results(job).await
     }
 
     /// The process environment a job's `run` steps carry: the manual run's
-    /// inputs as `INPUT_*`, and — for a deploy job — its named
-    /// environment's variables as `ENV_*`, decrypted for the deploy.
-    async fn job_envs(&self, job: &JobPlan) -> laravel::Result<Vec<(String, String)>> {
+    /// inputs as `INPUT_*`, the named environment's variables as `ENV_*`
+    /// (for a deploy job or a job that names `environment_vars`), and the
+    /// outputs of the jobs it needs. Returns the values to mask as well.
+    async fn job_envs(&self, job: &JobPlan) -> laravel::Result<(Vec<(String, String)>, Vec<String>)> {
         let mut envs = self.input_env();
+        let mut secrets = Vec::new();
 
-        if let Some(environment) = &job.environment {
+        let environment = job.environment.as_ref().or(job.environment_vars.as_ref());
+
+        if let Some(environment) = environment {
             let build = Build::find_or_fail(self.build_id).await?;
 
             if let Some(target) = crate::models::Environment::query()
@@ -430,8 +434,12 @@ impl BuildPipeline {
                 .first()
                 .await?
             {
-                for (name, value) in target.plain() {
+                for (name, value, secret) in target.entries() {
                     let key = format!("ENV_{}", name.to_ascii_uppercase().replace(['-', '.'], "_"));
+
+                    if secret {
+                        secrets.push(value.clone());
+                    }
 
                     envs.push((key, value));
                 }
@@ -439,10 +447,16 @@ impl BuildPipeline {
         }
 
         for (name, value) in self.needs_envs(job).await? {
+            if crate::models::Environment::looks_secret(&name) {
+                secrets.push(value.clone());
+            }
+
             envs.push((name, value));
         }
 
-        Ok(envs)
+        secrets.sort_by_key(|secret| std::cmp::Reverse(secret.len()));
+
+        Ok((envs, secrets))
     }
 
     async fn needs_envs(&self, job: &JobPlan) -> laravel::Result<Vec<(String, String)>> {
@@ -510,12 +524,10 @@ impl BuildPipeline {
         steps: &[crate::workflows::definition::StepPlan],
         llm: &Section<Llm>,
         envs: &[(String, String)],
+        secrets: &[String],
     ) -> laravel::Result<()> {
-        let mut secrets = secret_values(envs);
-        secrets.sort_by_key(|secret| std::cmp::Reverse(secret.len()));
-
         for step in steps {
-            self.run_step(step, llm, envs, &secrets).await?;
+            self.run_step(step, llm, envs, secrets).await?;
         }
 
         Ok(())
@@ -939,17 +951,6 @@ fn segments(job: &JobPlan) -> Vec<Segment> {
     segments
 }
 
-/// Values the log must never show: environment values whose names look like
-/// credentials. A later schema can mark secrets explicitly; this covers the
-/// common deploy variables today.
-fn secret_values(envs: &[(String, String)]) -> Vec<String> {
-    envs.iter()
-        .filter(|(name, _)| is_secret_name(name))
-        .map(|(_, value)| value.clone())
-        .filter(|value| !value.is_empty())
-        .collect()
-}
-
 fn env_part(value: &str) -> String {
     value
         .chars()
@@ -961,14 +962,6 @@ fn env_part(value: &str) -> String {
             }
         })
         .collect()
-}
-
-fn is_secret_name(name: &str) -> bool {
-    let name = name.to_ascii_uppercase();
-
-    ["TOKEN", "SECRET", "PASSWORD", "PASS", "KEY", "CREDENTIAL", "AUTH"]
-        .iter()
-        .any(|needle| name.contains(needle))
 }
 
 fn mask_secrets(text: &str, secrets: &[String]) -> String {

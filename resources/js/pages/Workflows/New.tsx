@@ -17,6 +17,7 @@ type Job = {
     name: string;
     needs: string;
     environment: string;
+    environmentVars: string;
     outputs: string;
     artifacts: string;
     timeoutMinutes: string;
@@ -78,6 +79,10 @@ const workflowToml = (name: string, concurrency: string, triggers: Trigger[], cr
             lines.push(`environment = ${quote(job.environment.trim())}`);
         }
 
+        if (job.environmentVars.trim()) {
+            lines.push(`environment_vars = ${quote(job.environmentVars.trim())}`);
+        }
+
         const outputs = job.outputs
             .split('\n')
             .map((line) => line.trim())
@@ -125,6 +130,7 @@ const newJob = (index: number): Job => ({
     name: index === 0 ? 'build' : `job-${index + 1}`,
     needs: '',
     environment: '',
+    environmentVars: '',
     outputs: '',
     artifacts: '',
     timeoutMinutes: '',
@@ -293,7 +299,7 @@ export default function New({ repository }: { repository: { id: number; name: st
                                         </label>
                                         <label>
                                             <span className="font-mono text-[10px] text-kiln-muted">
-                                                environment (optional)
+                                                environment (deploy gate, optional)
                                             </span>
                                             <input
                                                 value={job.environment}
@@ -301,6 +307,19 @@ export default function New({ repository }: { repository: { id: number; name: st
                                                     updateJob(jobIndex, { environment: event.target.value })
                                                 }
                                                 placeholder="production"
+                                                className={`mt-1 w-full ${field}`}
+                                            />
+                                        </label>
+                                        <label>
+                                            <span className="font-mono text-[10px] text-kiln-muted">
+                                                environment variables (no gate, optional)
+                                            </span>
+                                            <input
+                                                value={job.environmentVars}
+                                                onChange={(event) =>
+                                                    updateJob(jobIndex, { environmentVars: event.target.value })
+                                                }
+                                                placeholder="staging"
                                                 className={`mt-1 w-full ${field}`}
                                             />
                                         </label>

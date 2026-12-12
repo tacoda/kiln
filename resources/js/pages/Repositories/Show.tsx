@@ -388,6 +388,11 @@ export default function Show({
                                                         placeholder={'KEY=value — one per line, stored encrypted'}
                                                         className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-xs"
                                                     />
+                                                    <p className="font-mono text-[10px] text-zinc-500">
+                                                        Prefix a line with <code>secret:</code> to mask its value in
+                                                        logs. Credential-like names such as TOKEN or PASSWORD are masked
+                                                        automatically.
+                                                    </p>
                                                     <button
                                                         type="submit"
                                                         disabled={processing}

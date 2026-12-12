@@ -1648,3 +1648,63 @@ steps = [{ run = "echo hi" }]
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_plain_job_can_use_an_environment_and_mark_a_secret(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let owner = repository.user().first_or_fail().await?;
+
+    app.post(format!("/repositories/{}/environments", repository.id))
+        .acting_as(&owner)
+        .form([
+            ("name", "staging"),
+            ("variables", "secret:CUSTOM=hidden\nVISIBLE=shown"),
+        ])
+        .await
+        .assert_redirect();
+
+    common::seed_branch_with_files(
+        &repository,
+        "main",
+        &[(
+            ".kiln/workflows/ci.toml",
+            r#"name = "CI"
+on = "push"
+
+[jobs.build]
+environment_vars = "staging"
+steps = [{ run = "echo custom=$ENV_CUSTOM visible=$ENV_VISIBLE" }]
+"#,
+        )],
+    )
+    .await?;
+
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+    })
+    .await;
+
+    let build = Build::query()
+        .filter(Build::repository_id.eq(repository.id))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(build.status, BuildStatus::Succeeded);
+
+    let step = BuildStep::query()
+        .filter(
+            BuildStep::build_id.eq(build.id)
+                & BuildStep::name.eq("build / echo custom=$ENV_CUSTOM visible=$ENV_VISIBLE"),
+        )
+        .first_or_fail()
+        .await?;
+
+    let output = step.output.unwrap_or_default();
+
+    assert!(output.contains("custom=[redacted]"), "output: {output}");
+    assert!(output.contains("visible=shown"), "output: {output}");
+    assert!(!output.contains("hidden"), "output: {output}");
+
+    Ok(())
+}

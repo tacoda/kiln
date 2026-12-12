@@ -23,15 +23,26 @@ fn parse_variables(text: Option<&str>) -> Result<String, crate::support::Refusal
             continue;
         }
 
+        let (forced_secret, line) = line
+            .strip_prefix("secret:")
+            .map(|rest| (true, rest.trim()))
+            .unwrap_or((false, line));
+
         let Some((name, value)) = line.split_once('=') else {
             return Err(crate::support::refused(format!(
-                "the variables are one KEY=value per line — {line:?} has no '='"
+                "the variables are one KEY=value per line (prefix a line with `secret:`) — {line:?} has no '='"
             )));
         };
 
+        let name = name.trim();
+        let secret = forced_secret || Environment::looks_secret(name);
+
         map.insert(
-            name.trim().to_owned(),
-            serde_json::Value::String(value.trim().to_owned()),
+            name.to_owned(),
+            serde_json::json!({
+                "value": value.trim(),
+                "secret": secret,
+            }),
         );
     }
 

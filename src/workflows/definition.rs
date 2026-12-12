@@ -284,6 +284,9 @@ pub struct Job {
     pub needs: Vec<String>,
     #[serde(default, deserialize_with = "string_or_name")]
     pub environment: Option<String>,
+    /// An environment whose variables a normal job receives without turning
+    /// the job into a deploy gate.
+    pub environment_vars: Option<String>,
     /// Named values read from files after the job's steps, available to jobs
     /// that need this one as `NEEDS_<JOB>_<NAME>`.
     #[serde(default)]
@@ -355,6 +358,7 @@ pub struct JobPlan {
     /// The environment's name: the target whose variables the deploy's
     /// steps receive.
     pub environment: Option<String>,
+    pub environment_vars: Option<String>,
     pub outputs: BTreeMap<String, String>,
     pub artifacts: Vec<String>,
     pub timeout_minutes: Option<u64>,
@@ -443,6 +447,7 @@ impl WorkflowFile {
                 needs,
                 deploy,
                 environment: job.environment.clone(),
+                environment_vars: job.environment_vars.clone(),
                 outputs,
                 artifacts,
                 timeout_minutes,

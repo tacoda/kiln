@@ -107,6 +107,11 @@ Done and tested:
   in a repository's group runs at a time; later runs stay queued and the next
   one starts when the active run finishes or is cancelled. A lock older than
   two hours is treated as stale.
+- **Explicit secrets and environment variables for any job.** An environment
+  variable line can be `secret:KEY=value`; the value is masked in logs. Names
+  that look like credentials are still masked automatically. A normal job can
+  name `environment_vars = "staging"` to receive the environment without
+  becoming a deploy gate.
 - **The UI names the workflow** on the run page and in the repository's run
   list.
 
@@ -116,15 +121,15 @@ others; a re-run stays with its workflow; a failed agent step fails its build
 after the job's retries; a job that needs a person-gated job waits for the
 decision; a job passes an output and its artifacts are kept and downloadable;
 a queued run cancels; a job parses its timeout; a concurrency group holds one
-lock at a time. The full suite is 113 tests and green; the browser E2E still
-passes.
+lock at a time; a normal job uses an environment and masks an explicit secret.
+The full suite is 114 tests and green; the browser E2E still passes.
 
 Next in Phase 1:
 
-1. **F-16/F-17 job secrets and masking**: an explicit secret flag, `ENV_*`
-   for any job, redaction in logs, transcripts, search, and errors.
-2. **F-20 provider auth**: honor `base_url`, repo-level provider, per-workflow
+1. **F-20 provider auth**: honor `base_url`, repo-level provider, per-workflow
    model.
+2. **F-17/18 transcript and search redaction**: carry the secret mask into
+   agent transcripts, search excerpts, and error messages.
 
 ## Guiding constraints
 
