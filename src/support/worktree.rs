@@ -198,10 +198,18 @@ pub async fn diff(change_request: &ChangeRequest) -> laravel::Result<Vec<DiffFil
 pub async fn rebase(change_request: &ChangeRequest) -> laravel::Result<bool> {
     let worktree = worktree_dir(change_request.id);
 
-    let result = Process::new(["git", "rebase", &change_request.base_branch])
-        .path(&worktree)
-        .run()
-        .await?;
+    let result = Process::new([
+        "git",
+        "-c",
+        "user.name=kiln",
+        "-c",
+        "user.email=kiln@localhost",
+        "rebase",
+        &change_request.base_branch,
+    ])
+    .path(&worktree)
+    .run()
+    .await?;
 
     if result.successful() {
         return Ok(false);
@@ -303,10 +311,20 @@ pub async fn continue_rebase(change_request: &ChangeRequest) -> laravel::Result<
 
     // `core.editor=true` keeps the original commit message; nobody edits it
     // here.
-    let result = Process::new(["git", "-c", "core.editor=true", "rebase", "--continue"])
-        .path(&worktree)
-        .run()
-        .await?;
+    let result = Process::new([
+        "git",
+        "-c",
+        "user.name=kiln",
+        "-c",
+        "user.email=kiln@localhost",
+        "-c",
+        "core.editor=true",
+        "rebase",
+        "--continue",
+    ])
+    .path(&worktree)
+    .run()
+    .await?;
 
     if !result.successful() {
         if rebasing(change_request).await? {
