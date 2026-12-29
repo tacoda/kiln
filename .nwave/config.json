@@ -1,5 +1,15 @@
 {
     "enabled": true,
     "schema-version": 1,
-    "jev": "authorized"
+    "jev": "authorized",
+    "lanes": {
+        "trunk": "main",
+        "disposable": [
+            "target",
+            "node_modules",
+            "public/build",
+            ".vite",
+            "bootstrap/ssr"
+        ]
+    }
 }
