@@ -104,9 +104,7 @@ async fn the_branches_tab_lists_every_branch_with_progress_runs_and_cr_links(app
 }
 
 #[laravel::test]
-async fn branch_detail_shows_commits_files_diff_runs_and_change_requests(
-    app: Application,
-) -> laravel::Result<()> {
+async fn branch_detail_shows_commits_files_diff_runs_and_change_requests(app: Application) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 
     common::seed_branch_with_files(&repository, "feature/two", &[("src/new.txt", "hello\n")]).await?;
@@ -227,10 +225,7 @@ async fn write_members_create_branches_and_invalid_names_are_refused(app: Applic
         .await
         .assert_redirect();
 
-    assert_eq!(
-        support::head_sha(repository.id, "feature/new").await?,
-        Some(trunk_sha)
-    );
+    assert_eq!(support::head_sha(repository.id, "feature/new").await?, Some(trunk_sha));
 
     let event = JourneyEvent::query()
         .filter(JourneyEvent::repository_id.eq(repository.id) & JourneyEvent::kind.eq("branch.created"))

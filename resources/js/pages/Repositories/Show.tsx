@@ -168,9 +168,7 @@ export default function Show({
                                 {({ processing, errors }) => (
                                     <>
                                         <label className="flex-1">
-                                            <span className="font-mono text-[10px] text-kiln-muted">
-                                                branch name
-                                            </span>
+                                            <span className="font-mono text-[10px] text-kiln-muted">branch name</span>
                                             <input
                                                 name="name"
                                                 placeholder="feature/my-thing"

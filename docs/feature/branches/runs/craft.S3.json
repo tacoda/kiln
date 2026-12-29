@@ -1,1 +1,12 @@
-{"files": [{"path": "src/http/handlers/branches.rs", "change": "Modified"}, {"path": "src/actions/open_change_request.rs", "change": "Modified"}, {"path": "tests/branches.rs", "change": "Modified"}], "commands": [{"command": "cargo test --test branches -- --test-threads=1", "exit": 0}], "outcome": "accepted", "diagnostic": "Slice S3 crafted; branches tests pass (12/12)", "blocked_by": null, "slice": "S3"}
+{
+    "files": [
+        { "path": "src/http/handlers/branches.rs", "change": "Modified" },
+        { "path": "src/actions/open_change_request.rs", "change": "Modified" },
+        { "path": "tests/branches.rs", "change": "Modified" }
+    ],
+    "commands": [{ "command": "cargo test --test branches -- --test-threads=1", "exit": 0 }],
+    "outcome": "accepted",
+    "diagnostic": "Slice S3 crafted; branches tests pass (12/12)",
+    "blocked_by": null,
+    "slice": "S3"
+}

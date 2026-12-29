@@ -73,7 +73,8 @@ export default function Show({
 
             {head_commit && (
                 <p className="mt-1 font-mono text-xs text-zinc-500">
-                    {head_commit.sha.slice(0, 7)} {head_commit.subject} — {head_commit.author} · {new Date(head_commit.date).toLocaleString()}
+                    {head_commit.sha.slice(0, 7)} {head_commit.subject} — {head_commit.author} ·{' '}
+                    {new Date(head_commit.date).toLocaleString()}
                 </p>
             )}
 
