@@ -1,5 +1,14 @@
 {
     "enabled": true,
     "schema-version": 1,
-    "jev": "authorized"
+    "jev": "authorized",
+    "examine": {
+        "public": [
+            "README.md",
+            "docs/plan.md",
+            "docs/review.md",
+            "docs/feature/branches/brief.md",
+            "docs/feature/branches/acceptance.md"
+        ]
+    }
 }
