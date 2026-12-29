@@ -454,4 +454,58 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+Public brief and acceptance documents read in the examine workspace: the brief carries request, promises P1-P4 and slices S1-S5; the acceptance brief carries Tested rows per slice.
+```
+
+```text
+Probe: kiln route:list --path=branches shows GET /repositories/{repository}/branches/{*branch}, POST /repositories/{repository}/branches, DELETE .../branches/{*branch}; --path=branch-change-requests shows the open-CR POST. The declared command runs in the scratch workspace.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Public brief and acceptance documents read in the examine workspace: the brief carries request, promises P1-P4 and slices S1-S5; the acceptance brief carries Tested rows per slice.
+```
+
+```text
+Probe: kiln route:list --path=branches shows GET /repositories/{repository}/branches/{*branch}, POST /repositories/{repository}/branches, DELETE .../branches/{*branch}; --path=branch-change-requests shows the open-CR POST. The declared command runs in the scratch workspace.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+Public brief and acceptance documents read in the examine workspace: the brief carries request, promises P1-P4 and slices S1-S5; the acceptance brief carries Tested rows per slice.
+```
+
+```text
+Probe: kiln route:list --path=branches shows GET /repositories/{repository}/branches/{*branch}, POST /repositories/{repository}/branches, DELETE .../branches/{*branch}; --path=branch-change-requests shows the open-CR POST. The declared command runs in the scratch workspace.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+Public brief and acceptance documents read in the examine workspace: the brief carries request, promises P1-P4 and slices S1-S5; the acceptance brief carries Tested rows per slice.
+```
+
+```text
+Probe: kiln route:list --path=branches shows GET /repositories/{repository}/branches/{*branch}, POST /repositories/{repository}/branches, DELETE .../branches/{*branch}; --path=branch-change-requests shows the open-CR POST. The declared command runs in the scratch workspace.
+```
