@@ -156,9 +156,405 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open the repository page&#x27;s Branches tab on a repository with a default branch and one feature branch
+</code></pre>
+
+<pre><code>Every branch is listed, default first, with head commit, author, date, ahead/behind counts, latest run, and change-request links
+</code></pre>
+
+<pre><code>A person sees all branches and their progress at a glance
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/branches.rs</p>
+
+<p>the_branches_tab_lists_every_branch_with_progress_runs_and_cr_links</p>
+
 <p>None.</p>
 
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open the Branches tab as a read-only member
+</code></pre>
+
+<pre><code>The list renders and mutation attempts are refused with 403
+</code></pre>
+
+<pre><code>A read-only person still sees the work
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/branches.rs</p>
+
+<p>read_members_see_branches_but_cannot_mutate</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Open a branch&#x27;s detail page for a branch with commits ahead of the default
+</code></pre>
+
+<pre><code>The page shows commits not in the default branch, files at the head, the diff against the default, runs, change requests, and checkout commands
+</code></pre>
+
+<pre><code>A person can inspect one branch end to end
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/branches.rs</p>
+
+<p>branch_detail_shows_commits_files_diff_runs_and_change_requests</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Open a branch&#x27;s detail page by a link with a slash-containing, URL-encoded name
+</code></pre>
+
+<pre><code>The page opens for that exact branch
+</code></pre>
+
+<pre><code>Slash-named branches are reachable
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/branches.rs</p>
+
+<p>slash_named_branches_round_trip_through_urls</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Submit the create-branch form with a valid name and start point, then invalid names and a duplicate
+</code></pre>
+
+<pre><code>The branch is created at the start point; invalid names and duplicates are refused with clear messages; the creation is in the history
+</code></pre>
+
+<pre><code>A person can start a new branch from the UI safely
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/branches.rs</p>
+
+<p>write_members_create_branches_and_invalid_names_are_refused</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Try branch names git itself would refuse
+</code></pre>
+
+<pre><code>Each is refused with a message naming the rule
+</code></pre>
+
+<pre><code>Invalid names never reach git
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/branches.rs</p>
+
+<p>branch_name_validation_matches_git_check_ref_format</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Submit the delete action on the default branch, on a branch with an open change request, and on an unmerged branch with and without the confirming count
+</code></pre>
+
+<pre><code>The protected branches are refused; unmerged deletion needs the count; the ref is deleted with a lease; history records it
+</code></pre>
+
+<pre><code>A person cannot delete protected branches or lose work silently
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/branches.rs</p>
+
+<p>delete_branch_guards_default_open_cr_and_unmerged_commits</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Delete a branch that has an attached worktree, and race a stale lease
+</code></pre>
+
+<pre><code>The worktree is removed with the branch; a stale lease refuses and the branch survives
+</code></pre>
+
+<pre><code>A concurrent push is never silently dropped
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/branches.rs</p>
+
+<p>deleting_a_branch_removes_its_attached_worktree</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h3>S5</h3>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Open the Branches tab and a branch page as a read-only member, and attempt create and delete
+</code></pre>
+
+<pre><code>The data renders with no mutation actions; attempts get 403
+</code></pre>
+
+<pre><code>Read access is genuinely read-only
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/branches.rs</p>
+
+<p>read_members_see_branches_but_cannot_mutate</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Open the Branches tab on an empty repository, and open a branch that was just deleted
+</code></pre>
+
+<pre><code>The empty repository lists no branches honestly; the missing branch is a clean refusal, not an error page
+</code></pre>
+
+<pre><code>The surface stays honest at the edges
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/branches.rs</p>
+
+<p>a_branch_deleted_between_list_and_click_is_a_clean_refusal</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Open the Branches surface end to end over HTTP on a real repository
+</code></pre>
+
+<pre><code>List, detail, create, delete, and permissions behave together against real git state
+</code></pre>
+
+<pre><code>The whole surface works as one
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/branches.rs</p>
+
+<p>the_branches_tab_lists_every_branch_with_progress_runs_and_cr_links</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Call the branches routes as the browser would
+</code></pre>
+
+<pre><code>Auth, policy, and refusal statuses match the page contract
+</code></pre>
+
+<pre><code>The HTTP contract holds
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/branches.rs</p>
+
+<p>read_members_see_branches_but_cannot_mutate</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
+
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A person browsing a repository sees a Branches tab listing every branch, the default one first, each with its latest commit, its author and date, how far ahead or behind the default branch it is, its latest check result, and links to its change requests
+</code></pre>
+
+<pre><code>the oracle exercises the data through the page props; the pixel rendering of the tab is not probed
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>A person can open any branch&#x27;s own page from its link, including names with slashes, and sees the commits the default branch lacks, the files at its tip, the diff against the default branch, its runs, its change requests, copyable checkout commands, and an action to open a change request from that branch
+</code></pre>
+
+<pre><code>the oracle checks page props and redirects, not rendered pixels
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>A person with write access can create a branch from any start point, with invalid or duplicate names refused with a clear reason, and can delete a branch safely: the default branch and branches with an open change request cannot be deleted, deleting unmerged work asks for the commit count first, and both actions appear in the repository&#x27;s history
+</code></pre>
+
+<pre><code>concurrent-push races are exercised at the git layer, not under real network concurrency
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>A person with read access sees the branch list and detail pages but no create, delete, or open-change-request actions; an empty repository says it has no branches; a branch deleted in the meantime is refused cleanly instead of erroring
+</code></pre>
+
+<pre><code>the empty state is asserted as an empty list, not as wording
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
 
 <p>None.</p>
 

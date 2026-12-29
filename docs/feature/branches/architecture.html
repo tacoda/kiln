@@ -156,15 +156,1359 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Paradigm</h2>
 
-<p>None.</p>
+<p>object_oriented</p>
 
 <h2>Shared records</h2>
 
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Routes: GET /repositories/{repository}/branches/{*branch} for detail (wildcard param captures slash-containing names, percent-decoded), POST /repositories/{repository}/branches for create, DELETE /repositories/{repository}/branches/{*branch} for delete; the Branches list lives as a tab on Repositories/Show (?tab=branches) reading from repositories::show
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4, S5</p>
+
+<h4>D2</h4>
+
+<pre><code>All git access stays in src/support/git.rs using Process::new arg arrays (never shell strings); new helpers: list_branches (for-each-ref), ahead/behind (rev-list --left-right --count), commits not in base (rev-list base..branch with author/date/subject), files at ref (ls-tree), diff vs base (merge-base..branch parsed by the existing diff parser generalized to a ref range), merge-base returning Option
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4, S5</p>
+
+<h4>D3</h4>
+
+<pre><code>Branch-name validation implements git check-ref-format rules in Rust: reject empty, &#x27;@&#x27;, control chars, space, &#x27;~&#x27;, &#x27;^&#x27;, &#x27;:&#x27;, &#x27;?&#x27;, &#x27;*&#x27;, &#x27;[&#x27;, backslash, &#x27;..&#x27;, &#x27;@{&#x27;, leading/trailing &#x27;/&#x27;, trailing &#x27;.lock&#x27;, leading &#x27;-&#x27;, any component starting with &#x27;.&#x27;
+</code></pre>
+<p>Governed slices: S3</p>
+
+<h4>D4</h4>
+
+<pre><code>Delete guards: refuse default branch; refuse when an open ChangeRequest has head_branch = branch (409 telling the user to close/land first); count commits not merged into default and require confirm naming the count; remove an attached worktree on the branch; delete with lease via git update-ref -d refs/heads/&lt;branch&gt; &lt;sha&gt;; record journey events branch.created / branch.deleted
+</code></pre>
+<p>Governed slices: S4</p>
+
+<h4>D5</h4>
+
+<pre><code>Permissions: RepositoryPolicy::view gates list/detail; RepositoryPolicy::write gates create/delete and the open-CR action; can_write prop flows to the branches UI; read members get data but no action forms
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4, S5</p>
+
+<h4>D6</h4>
+
+<pre><code>Edge cases: branch deleted between list and click gets a clean 409 refusal; empty repository shows an honest empty state; diff against default with missing merge base diffs against the empty tree
+</code></pre>
+<p>Governed slices: S2, S5</p>
+
+<h3>Constraints</h3>
+
 <p>None.</p>
+
+<h3>Reuse</h3>
+
+<p>None.</p>
+
+<h3>Impact</h3>
+
+<p>route table</p>
+
+<p>src/routes/web.rs</p>
+
+<p>Changed</p>
+
+<pre><code>Three new routes under /repositories/{repository}/branches
+</code></pre>
+
+<p>repository page props</p>
+
+<p>src/http/handlers/repositories.rs + resources/js/pages/Repositories/Show.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Branches tab needs the branch list passed from show; Show.tsx gains a branches section
+</code></pre>
+
+<p>diff parser</p>
+
+<p>src/support/worktree.rs</p>
+
+<p>Changed</p>
+
+<pre><code>Generalize the git-diff text parser to parse an arbitrary diff (branch range), not only the worktree diff
+</code></pre>
+
+<h3>Agreement</h3>
+
+<p>branches prop JSON shape (name, default, sha, subject, author, date, ahead, behind, latest run, CR links) consumed by Repositories/Show and Branches/Show</p>
+
+<p>src/http/handlers/repositories.rs, src/http/handlers/branches.rs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Handlers produce the props the Inertia pages consume; shape fixed once, both sides
+</code></pre>
+
+<h3>Not applicable</h3>
+
+<p>None.</p>
+
+<h3>Boundaries</h3>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<p>None.</p>
+
+<h3>Equality</h3>
+
+<p>None.</p>
+
+<h3>Constructors</h3>
+
+<p>None.</p>
+
+<h3>Laws</h3>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<p>None.</p>
+
+<h3>States</h3>
+
+<p>None.</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<p>None.</p>
+
+<h3>Architectural tests</h3>
+
+<h4>T1</h4>
+
+<pre><code>Branch list/detail/create/delete/permissions behave end to end over HTTP against a real git repo
+</code></pre>
+
+<p>tests/branches.rs</p>
+
+<pre><code>cargo test --test branches
+</code></pre>
+
+<h3>Contract tests</h3>
+
+<h4>T2</h4>
+
+<pre><code>HTTP contract of the branches routes: auth required, view/write policy enforced, 409 refusals carry messages
+</code></pre>
+
+<p>web routes -&gt; handlers -&gt; JSON/Inertia props</p>
+
+<p>src/http/handlers/branches.rs</p>
+
+<p>resources/js pages</p>
+
+<pre><code>S1
+</code></pre>
+
+<p>tests/branches.rs</p>
+
+<pre><code>cargo test --test branches
+</code></pre>
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>src/http/handlers/branches.rs</p>
+
+<p>Create</p>
+
 <p>None.</p>
+
+<p>src/support/git.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>src/routes/web.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>src/http/handlers/repositories.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>resources/js/pages/Repositories/Show.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>tests/branches.rs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>tests/branches.rs</p>
+
+<h4>Verification</h4>
+
+<pre><code>cargo test --test branches
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>GET the repository page with tab=branches
+</code></pre>
+
+<pre><code>branches list
+</code></pre>
+
+<pre><code>missing branch
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>Process::new</p>
+
+<p>src/support/git.rs:45</p>
+
+<p>Extend</p>
+
+<pre><code>Branch helpers extend the existing Process arg-array git helpers
+</code></pre>
+
+<p>route.get</p>
+
+<p>src/routes/web.rs:14</p>
+
+<p>Reuse</p>
+
+<pre><code>Branches routes register the same way
+</code></pre>
+
+<p>inertia::render</p>
+
+<p>src/http/handlers/repositories.rs:261</p>
+
+<p>Extend</p>
+
+<pre><code>repositories::show gains the branches prop in the same render call
+</code></pre>
+
+<p>const TABS</p>
+
+<p>resources/js/pages/Repositories/Show.tsx:90</p>
+
+<p>Extend</p>
+
+<pre><code>Add a branches tab to the existing tab list
+</code></pre>
+
+<p>pub async fn show</p>
+
+<p>src/http/handlers/branches.rs:88</p>
+
+<p>CreateNew</p>
+
+<pre><code>New handler file follows the resource-handler pattern
+</code></pre>
+
+<p>async fn</p>
+
+<p>tests/branches.rs:46</p>
+
+<p>Extend</p>
+
+<pre><code>branches tests follow the HTTP feature-test pattern (tests/change_requests.rs)
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>code target</p>
+
+<p>src/http/handlers/branches.rs</p>
+
+<p>Changed</p>
+
+<pre><code>Slice S1 creates or extends this file
+</code></pre>
+
+<p>code target</p>
+
+<p>src/support/git.rs</p>
+
+<p>Changed</p>
+
+<pre><code>Slice S1 creates or extends this file
+</code></pre>
+
+<p>code target</p>
+
+<p>src/routes/web.rs</p>
+
+<p>Changed</p>
+
+<pre><code>Slice S1 creates or extends this file
+</code></pre>
+
+<p>code target</p>
+
+<p>src/http/handlers/repositories.rs</p>
+
+<p>Changed</p>
+
+<pre><code>Slice S1 creates or extends this file
+</code></pre>
+
+<p>code target</p>
+
+<p>resources/js/pages/Repositories/Show.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Slice S1 creates or extends this file
+</code></pre>
+
+<p>code target</p>
+
+<p>tests/branches.rs</p>
+
+<p>Changed</p>
+
+<pre><code>Slice S1 creates or extends this file
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>branches data/props contract between handlers and Inertia pages</p>
+
+<p>src/http/handlers/branches.rs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Handler props shape fixed for the pages in this slice
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>No existing code moves before this slice; S2 owns the single parse_diff extraction
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T3</h6>
+
+<pre><code>Slice S1 behavior holds end to end over HTTP against a real git repository
+</code></pre>
+
+<p>tests/branches.rs</p>
+
+<pre><code>cargo test --test branches
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<h6>T4</h6>
+
+<pre><code>HTTP contract of the branches routes in slice S1: auth, policy, refusals
+</code></pre>
+
+<p>web routes -&gt; handlers -&gt; props</p>
+
+<p>src/http/handlers/branches.rs</p>
+
+<p>resources/js pages</p>
+
+<pre><code>S1
+</code></pre>
+
+<p>tests/branches.rs</p>
+
+<pre><code>cargo test --test branches
+</code></pre>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>resources/js/pages/Branches/Show.tsx</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>src/http/handlers/branches.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>src/support/worktree.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>tests/branches.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>tests/branches.rs</p>
+
+<h4>Verification</h4>
+
+<pre><code>cargo test --test branches
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>GET /repositories/{id}/branches/{url-encoded name} for a branch ahead of the default
+</code></pre>
+
+<pre><code>commits not in default, files at head, diff vs default, runs, CRs, checkout instructions, open-CR prefill
+</code></pre>
+
+<pre><code>a 500 on a valid branch, or a wrong diff range
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Extract the git-diff text parser out of worktree::diff into a parse_diff(text) function; worktree::diff calls it
+</code></pre>
+
+<pre><code>worktree::diff output unchanged for existing change-request diffs (existing diff tests stay green)
+</code></pre>
+
+<p>tests/diffs.rs</p>
+
+<h5>Verification</h5>
+
+<pre><code>cargo test --test diffs
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>pub fn parse_diff</p>
+
+<p>src/support/worktree.rs:125</p>
+
+<p>Extend</p>
+
+<pre><code>Branch diff reuses the extracted parser
+</code></pre>
+
+<p>pub async fn show</p>
+
+<p>src/http/handlers/branches.rs:88</p>
+
+<p>Extend</p>
+
+<pre><code>Detail action extends the handler created by S1
+</code></pre>
+
+<p>export default function Show</p>
+
+<p>resources/js/pages/Branches/Show.tsx:40</p>
+
+<p>CreateNew</p>
+
+<pre><code>New page follows the Inertia page pattern
+</code></pre>
+
+<p>async fn</p>
+
+<p>tests/branches.rs:46</p>
+
+<p>Extend</p>
+
+<pre><code>branches tests follow the HTTP feature-test pattern (tests/change_requests.rs)
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>code target</p>
+
+<p>resources/js/pages/Branches/Show.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Slice S2 creates or extends this file
+</code></pre>
+
+<p>code target</p>
+
+<p>src/http/handlers/branches.rs</p>
+
+<p>Changed</p>
+
+<pre><code>Slice S2 creates or extends this file
+</code></pre>
+
+<p>code target</p>
+
+<p>src/support/worktree.rs</p>
+
+<p>Changed</p>
+
+<pre><code>Slice S2 creates or extends this file
+</code></pre>
+
+<p>code target</p>
+
+<p>tests/branches.rs</p>
+
+<p>Changed</p>
+
+<pre><code>Slice S2 creates or extends this file
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>branches data/props contract between handlers and Inertia pages</p>
+
+<p>src/http/handlers/branches.rs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Handler props shape fixed for the pages in this slice
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T5</h6>
+
+<pre><code>Slice S2 behavior holds end to end over HTTP against a real git repository
+</code></pre>
+
+<p>tests/branches.rs</p>
+
+<pre><code>cargo test --test branches
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<h6>T6</h6>
+
+<pre><code>HTTP contract of the branches routes in slice S2: auth, policy, refusals
+</code></pre>
+
+<p>web routes -&gt; handlers -&gt; props</p>
+
+<p>src/http/handlers/branches.rs</p>
+
+<p>resources/js pages</p>
+
+<pre><code>S2
+</code></pre>
+
+<p>tests/branches.rs</p>
+
+<pre><code>cargo test --test branches
+</code></pre>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>src/http/handlers/branches.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>tests/branches.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>tests/branches.rs</p>
+
+<h4>Verification</h4>
+
+<pre><code>cargo test --test branches
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>POST /repositories/{id}/branches as a write member
+</code></pre>
+
+<pre><code>ref created at the start point; invalid/duplicate refused 409; history event
+</code></pre>
+
+<pre><code>an invalid name accepted, or a duplicate created
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>Valid</p>
+
+<p>src/http/handlers/branches.rs:26</p>
+
+<p>Reuse</p>
+
+<pre><code>Typed input validation follows the NewChangeRequest pattern
+</code></pre>
+
+<p>async fn</p>
+
+<p>tests/branches.rs:46</p>
+
+<p>Extend</p>
+
+<pre><code>branches tests follow the HTTP feature-test pattern (tests/change_requests.rs)
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>code target</p>
+
+<p>src/http/handlers/branches.rs</p>
+
+<p>Changed</p>
+
+<pre><code>Slice S3 creates or extends this file
+</code></pre>
+
+<p>code target</p>
+
+<p>tests/branches.rs</p>
+
+<p>Changed</p>
+
+<pre><code>Slice S3 creates or extends this file
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>branches data/props contract between handlers and Inertia pages</p>
+
+<p>src/http/handlers/branches.rs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Handler props shape fixed for the pages in this slice
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>No existing code moves before this slice; S2 owns the single parse_diff extraction
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T7</h6>
+
+<pre><code>Slice S3 behavior holds end to end over HTTP against a real git repository
+</code></pre>
+
+<p>tests/branches.rs</p>
+
+<pre><code>cargo test --test branches
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<h6>T8</h6>
+
+<pre><code>HTTP contract of the branches routes in slice S3: auth, policy, refusals
+</code></pre>
+
+<p>web routes -&gt; handlers -&gt; props</p>
+
+<p>src/http/handlers/branches.rs</p>
+
+<p>resources/js pages</p>
+
+<pre><code>S3
+</code></pre>
+
+<p>tests/branches.rs</p>
+
+<pre><code>cargo test --test branches
+</code></pre>
+
+<h3>S4</h3>
+
+<h4>Targets</h4>
+
+<p>src/http/handlers/branches.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>tests/branches.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>tests/branches.rs</p>
+
+<h4>Verification</h4>
+
+<pre><code>cargo test --test branches
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>DELETE /repositories/{id}/branches/{branch} as a write member under each guard
+</code></pre>
+
+<pre><code>default and open-CR refused; unmerged needs the count; lease delete; worktree removed; history
+</code></pre>
+
+<pre><code>default branch deleted, open-CR branch deleted, or a concurrent push dropped
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>pub fn refused</p>
+
+<p>src/support/refusal.rs:13</p>
+
+<p>Reuse</p>
+
+<pre><code>Delete guards use the existing 409 Refusal
+</code></pre>
+
+<p>pub async fn destroy</p>
+
+<p>src/http/handlers/branches.rs:171</p>
+
+<p>Extend</p>
+
+<pre><code>Delete action extends the branches handler
+</code></pre>
+
+<p>async fn</p>
+
+<p>tests/branches.rs:46</p>
+
+<p>Extend</p>
+
+<pre><code>branches tests follow the HTTP feature-test pattern (tests/change_requests.rs)
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>code target</p>
+
+<p>src/http/handlers/branches.rs</p>
+
+<p>Changed</p>
+
+<pre><code>Slice S4 creates or extends this file
+</code></pre>
+
+<p>code target</p>
+
+<p>tests/branches.rs</p>
+
+<p>Changed</p>
+
+<pre><code>Slice S4 creates or extends this file
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>branches data/props contract between handlers and Inertia pages</p>
+
+<p>src/http/handlers/branches.rs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Handler props shape fixed for the pages in this slice
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>No existing code moves before this slice; S2 owns the single parse_diff extraction
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T9</h6>
+
+<pre><code>Slice S4 behavior holds end to end over HTTP against a real git repository
+</code></pre>
+
+<p>tests/branches.rs</p>
+
+<pre><code>cargo test --test branches
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<h6>T10</h6>
+
+<pre><code>HTTP contract of the branches routes in slice S4: auth, policy, refusals
+</code></pre>
+
+<p>web routes -&gt; handlers -&gt; props</p>
+
+<p>src/http/handlers/branches.rs</p>
+
+<p>resources/js pages</p>
+
+<pre><code>S4
+</code></pre>
+
+<p>tests/branches.rs</p>
+
+<pre><code>cargo test --test branches
+</code></pre>
+
+<h3>S5</h3>
+
+<h4>Targets</h4>
+
+<p>tests/branches.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>resources/js/pages/Branches/Show.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>resources/js/pages/Repositories/Show.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>tests/branches.rs</p>
+
+<h4>Verification</h4>
+
+<pre><code>cargo test --test branches &amp;&amp; npm run types:check
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>read member, empty repo, slash-named branch, branch deleted between list and click
+</code></pre>
+
+<pre><code>read member sees data with can_write=false and gets 403 on mutations; empty list; slash names round-trip; missing branch is a 409
+</code></pre>
+
+<pre><code>a read member mutating, or a 500 on a missing branch
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>pub struct RepositoryPolicy</p>
+
+<p>src/models/repository.rs:30</p>
+
+<p>Reuse</p>
+
+<pre><code>view/write policy already encodes membership roles
+</code></pre>
+
+<p>const TABS</p>
+
+<p>resources/js/pages/Repositories/Show.tsx:90</p>
+
+<p>Reuse</p>
+
+<pre><code>Read members see the tab; actions stay behind can_write
+</code></pre>
+
+<p>export default function Show</p>
+
+<p>resources/js/pages/Branches/Show.tsx:40</p>
+
+<p>Extend</p>
+
+<pre><code>Detail page gates forms on can_write
+</code></pre>
+
+<p>async fn</p>
+
+<p>tests/branches.rs:46</p>
+
+<p>Extend</p>
+
+<pre><code>branches tests follow the HTTP feature-test pattern (tests/change_requests.rs)
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>code target</p>
+
+<p>tests/branches.rs</p>
+
+<p>Changed</p>
+
+<pre><code>Slice S5 creates or extends this file
+</code></pre>
+
+<p>code target</p>
+
+<p>resources/js/pages/Branches/Show.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Slice S5 creates or extends this file
+</code></pre>
+
+<p>code target</p>
+
+<p>resources/js/pages/Repositories/Show.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Slice S5 creates or extends this file
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>branches data/props contract between handlers and Inertia pages</p>
+
+<p>src/http/handlers/branches.rs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Handler props shape fixed for the pages in this slice
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>No existing code moves before this slice; S2 owns the single parse_diff extraction
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T11</h6>
+
+<pre><code>Slice S5 behavior holds end to end over HTTP against a real git repository
+</code></pre>
+
+<p>tests/branches.rs</p>
+
+<pre><code>cargo test --test branches
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<h6>T12</h6>
+
+<pre><code>HTTP contract of the branches routes in slice S5: auth, policy, refusals
+</code></pre>
+
+<p>web routes -&gt; handlers -&gt; props</p>
+
+<p>src/http/handlers/branches.rs</p>
+
+<p>resources/js pages</p>
+
+<pre><code>S5
+</code></pre>
+
+<p>tests/branches.rs</p>
+
+<pre><code>cargo test --test branches
+</code></pre>
 
 <h2>ADRs</h2>
 
