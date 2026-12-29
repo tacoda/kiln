@@ -1,0 +1,117 @@
+{
+    "counters": {
+        "F": 17,
+        "P": 5,
+        "S": 5
+    },
+    "facts": {
+        "F1": "Interface system: one kiln palette, accessible components, no broken visuals (GitHub issue tacoda/kiln#2). ## Outcome\n\nEvery screen uses one warm kiln visual language with readable contrast, shared components, and a sound accessibility baseline. The app reads as one product, not a warm editor bolted onto a cold zinc shell.\n\n## Why now\n\n`resources/css/app.css` defines kiln tokens, but the shell, Dashboard, Repository, ChangeRequest, Build, Issues, Settings and Auth pages use cold `zinc-*` surfaces. `zinc-600` metadata text is about 2.57:1 contrast. `CoalBed` references an undefined `status` variable. Inputs rely on placeholders, some actions are mouse-only, several pages render a second `<main>`, and motion ignores reduced-motion settings. This is the foundation every later UI issue builds on.\n\n## Requirements\n\n- Make the `app.css` tokens the only theme. Define the full scale in `:root` / `@theme`: background, surface, surface2, border, border-bright, text, dim, muted, ember, ember-bright, plus explicit success/warning/danger tokens. Body text and metadata must meet 4.5:1 against their surface; adjust token values as needed rather than keeping unreadable grays.\n- Migrate all of `resources/js` off `zinc-*` classes to the kiln tokens. On/off, success/failure and disabled states stay distinguishable without relying on colour alone.\n- Fix `components/coal_bed.tsx`: the undefined `status` reference, a visible legend/tooltips with status labels, keyboard-focusable embers, and readable labels (not hover-only).\n- Add shared primitives in `resources/js/components/` and use them on every core page: Button (primary/secondary/danger/ghost, with processing/disabled state), FormField (persistent label, hint and error wired with `aria-describedby` / `aria-invalid`, type-appropriate input/textarea/select), Card/Panel, Tabs (link/URL backed), StatusBadge, EmptyState, Alert, ConfirmDialog (focus trap, Escape, focus return). Keep the existing metaphor components as part of the system.\n- Accessibility baseline: every input has a persistent label (placeholder is an example, not a label); visible focus ring everywhere; keyboard operability for links, tabs, dialogs, diff line selection and palette; icon-only controls have accessible names; `@media (prefers-reduced-motion: reduce)` stops pulse/transition motion; one `<main>` landmark per page (the shell owns it); decorative art is hidden from assistive tech with meaningful alternatives.\n- Build page cleanup from the UX review: do not show a cone and dial as duplicate status, show the heat dial only while a run is running, show approver name/role/reason clearly, and show repository/change-request links.\n\n## Acceptance criteria\n\n- [ ] No `zinc-*` colour classes remain in `resources/js` (document any justified exception).\n- [ ] Core pages render on kiln tokens and use the shared primitives; contrast checked and noted in the PR.\n- [ ] CoalBed bug fixed with legends/tooltips and keyboard access.\n- [ ] Focus, labels, landmarks and reduced-motion checklist passes on Dashboard, Repository, ChangeRequest, Files, Diff, Build, Issue, Sessions, Search, Notifications, Settings, Auth, Error.\n- [ ] `npm run types:check`, `npm run check`, `npm run build`, and `npm run test:e2e` pass.\n\n## Out of scope\n\nPage layout/navigation changes, mobile shell layout, new features, visual redesign of the metaphor components' core idea.\n\n## Notes\n\nThis touches many files; merge it before parallel UI work. Later UI issues assume these primitives exist.",
+        "F10": "Shared primitives in resources/js/components: Button, FormField, Card/Panel, Tabs, StatusBadge, EmptyState, Alert, ConfirmDialog, with kiln tokens and a11y wiring",
+        "F11": "One shared component system reused by every core page",
+        "F12": "All resources/js pages migrated off zinc-* classes onto kiln tokens; states distinguishable without colour alone",
+        "F13": "Every screen renders on the one kiln palette",
+        "F14": "CoalBed undefined status fixed with legend, tooltips, keyboard-focusable embers, readable labels; a11y baseline (labels, focus, one main, reduced-motion, icon names) across core pages",
+        "F15": "Accessible, unbroken visuals on every core page",
+        "F16": "Build page: heat dial only while running, no duplicate cone+dial status, approver name/role/reason shown, repository/change-request links shown",
+        "F17": "Build page reads as one clear case file",
+        "F2": "Every screen uses one warm kiln visual language with readable contrast, shared accessible components, and a sound accessibility baseline, so the app reads as one product.",
+        "F3": "One kiln theme: no zinc-* colour classes remain in resources/js; the app.css kiln tokens are the only theme and body/metadata text meets 4.5:1 contrast against its surface.",
+        "F4": "Shared primitives (Button, FormField, Card/Panel, Tabs, StatusBadge, EmptyState, Alert, ConfirmDialog) exist in resources/js/components/ and are used on every core page.",
+        "F5": "CoalBed renders without the undefined status reference, with a visible legend and tooltips, keyboard-focusable embers and readable non-hover-only labels.",
+        "F6": "Accessibility baseline passes on all core pages: persistent labels, visible focus rings, one main landmark per page, keyboard operability, named icon-only controls, prefers-reduced-motion honored.",
+        "F7": "Build page shows no duplicate cone+dial status, the heat dial only while a run is running, approver name/role/reason clearly, and repository/change-request links.",
+        "F8": "Kiln token scale defined in app.css (:root/@theme) with 4.5:1+ contrast for text/dim/muted on surfaces, plus success/warning/danger tokens, focus ring and reduced-motion rules",
+        "F9": "One readable warm theme foundation"
+    },
+    "product": {
+        "promises": [
+            {
+                "id": "P1",
+                "kind": "Outcome",
+                "text": "F3"
+            },
+            {
+                "id": "P2",
+                "kind": "Outcome",
+                "text": "F4"
+            },
+            {
+                "id": "P3",
+                "kind": "Outcome",
+                "text": "F5"
+            },
+            {
+                "id": "P4",
+                "kind": "Outcome",
+                "text": "F6"
+            },
+            {
+                "id": "P5",
+                "kind": "Outcome",
+                "text": "F7"
+            }
+        ],
+        "slices": [
+            {
+                "id": "S1",
+                "observation": "F8",
+                "promises": ["P1"],
+                "work": {
+                    "size": "M",
+                    "value": "F9"
+                }
+            },
+            {
+                "depends_on": ["S1"],
+                "id": "S2",
+                "observation": "F10",
+                "promises": ["P2"],
+                "work": {
+                    "size": "L",
+                    "value": "F11"
+                }
+            },
+            {
+                "depends_on": ["S1", "S2"],
+                "id": "S3",
+                "observation": "F12",
+                "promises": ["P1"],
+                "work": {
+                    "size": "L",
+                    "value": "F13"
+                }
+            },
+            {
+                "depends_on": ["S2", "S3"],
+                "id": "S4",
+                "observation": "F14",
+                "promises": ["P3", "P4"],
+                "work": {
+                    "size": "L",
+                    "value": "F15"
+                }
+            },
+            {
+                "depends_on": ["S3"],
+                "id": "S5",
+                "observation": "F16",
+                "promises": ["P5"],
+                "work": {
+                    "size": "M",
+                    "value": "F17"
+                }
+            }
+        ]
+    },
+    "request": "F1",
+    "schema": "nwdes.handoff",
+    "scope": {
+        "id": "interface-system",
+        "kind": "Feature"
+    },
+    "version": 4,
+    "work": {
+        "size": "L",
+        "value": "F2"
+    }
+}
