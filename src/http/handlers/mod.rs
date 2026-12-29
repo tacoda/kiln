@@ -7,6 +7,7 @@ pub mod build_agent_fixes;
 pub mod build_cancels;
 pub mod build_deploy_approvals;
 pub mod builds;
+pub mod branches;
 pub mod change_request_agent_runs;
 pub mod change_request_approvals;
 pub mod change_request_closes;

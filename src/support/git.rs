@@ -1,5 +1,6 @@
 use laravel::config;
 use laravel::process::Process;
+use serde::Serialize;
 use tokio::sync::Mutex;
 
 /// Filesystem paths for the git data kiln manages on disk. These are absolute
@@ -363,4 +364,385 @@ pub async fn ensure_repository_dir(repository_id: u64) -> laravel::Result<()> {
     }
 
     create_repository(repository_id).await
+}
+
+/// One branch as the Branches surface lists it: the ref's head plus its
+/// progress against the default branch.
+#[derive(Clone, Serialize)]
+pub struct BranchInfo {
+    pub name: String,
+    pub sha: String,
+    pub subject: String,
+    pub author: String,
+    pub email: String,
+    /// Commit date as unix seconds.
+    pub date: i64,
+    /// Commits the default branch has that this branch lacks.
+    pub behind: u64,
+    /// Commits this branch has that the default branch lacks.
+    pub ahead: u64,
+}
+
+/// One commit as the branch detail lists it.
+#[derive(Clone, Serialize)]
+pub struct CommitInfo {
+    pub sha: String,
+    pub subject: String,
+    pub author: String,
+    pub email: String,
+    /// Commit date as an ISO 8601 string.
+    pub date: String,
+}
+
+/// One file at a ref, as `git ls-tree` reports it.
+#[derive(Clone, Serialize)]
+pub struct RefFile {
+    pub path: String,
+    pub size: Option<u64>,
+}
+
+/// Every branch (`refs/heads/*`) with its head and its ahead/behind counts
+/// against the default branch. The default branch's ref may not exist yet in
+/// an empty repository; the list is then simply empty.
+pub async fn list_branches(repository_id: u64) -> laravel::Result<Vec<BranchInfo>> {
+    let default = default_branch(repository_id).await?;
+
+    let result = Process::new([
+        "git",
+        "for-each-ref",
+        "refs/heads",
+        "--format=%(refname:short)%00%(objectname)%00%(subject)%00%(authorname)%00%(authoremail)%00%(authordate:unix)",
+    ])
+    .path(repository_dir(repository_id))
+    .run()
+    .await?;
+
+    if !result.successful() {
+        return Ok(Vec::new());
+    }
+
+    let mut branches = Vec::new();
+
+    for line in result.output().lines() {
+        let fields: Vec<&str> = line.split('\0').collect();
+
+        if fields.len() < 6 {
+            continue;
+        }
+
+        let name = fields[0].to_owned();
+        let (behind, ahead) = ahead_behind(repository_id, &default, &name).await?;
+
+        branches.push(BranchInfo {
+            sha: fields[1].to_owned(),
+            subject: fields[2].to_owned(),
+            author: fields[3].to_owned(),
+            email: fields[4].to_owned(),
+            date: fields[5].trim().parse().unwrap_or(0),
+            behind,
+            ahead,
+            name,
+        });
+    }
+
+    // Default branch first, then most recent commit activity.
+    branches.sort_by(|left, right| {
+        (right.name == default, right.date).cmp(&(left.name == default, left.date))
+    });
+
+    Ok(branches)
+}
+
+/// `(behind, ahead)` between the default branch and `branch`, from
+/// `git rev-list --left-right --count`: left counts commits only in the
+/// default, right counts commits only in the branch.
+pub async fn ahead_behind(repository_id: u64, default: &str, branch: &str) -> laravel::Result<(u64, u64)> {
+    if head_sha(repository_id, default).await?.is_none() {
+        let count = count_commits(repository_id, "", branch).await?;
+
+        return Ok((0, count));
+    }
+
+    let result = Process::new(["git", "rev-list", "--left-right", "--count", &format!("{default}...{branch}")])
+        .path(repository_dir(repository_id))
+        .run()
+        .await?;
+
+    if !result.successful() {
+        return Ok((0, 0));
+    }
+
+    let output = result.output().to_string();
+
+    let mut parts = output.split_whitespace();
+
+    let behind = parts.next().and_then(|part| part.parse().ok()).unwrap_or(0);
+    let ahead = parts.next().and_then(|part| part.parse().ok()).unwrap_or(0);
+
+    Ok((behind, ahead))
+}
+
+/// Commits on `branch` that `base` does not have, newest first. An empty
+/// `base` lists the branch's whole history.
+pub async fn branch_commits(repository_id: u64, base: &str, branch: &str) -> laravel::Result<Vec<CommitInfo>> {
+    let range = if base.is_empty() {
+        branch.to_owned()
+    } else {
+        format!("{base}..{branch}")
+    };
+
+    let result = Process::new(["git", "log", "--format=%H%x00%an%x00%ae%x00%aI%x00%s", &range])
+        .path(repository_dir(repository_id))
+        .run()
+        .await?;
+
+    if !result.successful() {
+        return Ok(Vec::new());
+    }
+
+    let mut commits = Vec::new();
+
+    for line in result.output().lines() {
+        let fields: Vec<&str> = line.split('\0').collect();
+
+        if fields.len() < 5 {
+            continue;
+        }
+
+        commits.push(CommitInfo {
+            sha: fields[0].to_owned(),
+            author: fields[1].to_owned(),
+            email: fields[2].to_owned(),
+            date: fields[3].to_owned(),
+            subject: fields[4].to_owned(),
+        });
+    }
+
+    Ok(commits)
+}
+
+async fn count_commits(repository_id: u64, base: &str, branch: &str) -> laravel::Result<u64> {
+    let range = if base.is_empty() {
+        branch.to_owned()
+    } else {
+        format!("{base}..{branch}")
+    };
+
+    let result = Process::new(["git", "rev-list", "--count", &range])
+        .path(repository_dir(repository_id))
+        .run()
+        .await?;
+
+    if !result.successful() {
+        return Ok(0);
+    }
+
+    Ok(result.output().trim().parse().unwrap_or(0))
+}
+
+/// The head commit of a ref, as the branch detail header needs it.
+pub async fn head_commit(repository_id: u64, branch: &str) -> laravel::Result<Option<CommitInfo>> {
+    let result = Process::new(["git", "log", "-1", "--format=%H%x00%an%x00%ae%x00%aI%x00%s", branch])
+        .path(repository_dir(repository_id))
+        .run()
+        .await?;
+
+    if !result.successful() {
+        return Ok(None);
+    }
+
+    let output = result.output().to_string();
+
+    let line = output.trim();
+
+    if line.is_empty() {
+        return Ok(None);
+    }
+
+    let fields: Vec<&str> = line.split('\0').collect();
+
+    if fields.len() < 5 {
+        return Ok(None);
+    }
+
+    Ok(Some(CommitInfo {
+        sha: fields[0].to_owned(),
+        author: fields[1].to_owned(),
+        email: fields[2].to_owned(),
+        date: fields[3].to_owned(),
+        subject: fields[4].to_owned(),
+    }))
+}
+
+/// The files at a ref, recursively, with blob sizes.
+pub async fn files_at_ref(repository_id: u64, branch: &str) -> laravel::Result<Vec<RefFile>> {
+    let result = Process::new(["git", "ls-tree", "-r", "-l", branch])
+        .path(repository_dir(repository_id))
+        .run()
+        .await?;
+
+    if !result.successful() {
+        return Ok(Vec::new());
+    }
+
+    let mut files = Vec::new();
+
+    for line in result.output().lines() {
+        let Some((meta, path)) = line.split_once('\t') else { continue };
+
+        let size = meta
+            .split_whitespace()
+            .nth(2)
+            .and_then(|size| size.parse::<u64>().ok());
+
+        files.push(RefFile {
+            path: path.to_owned(),
+            size,
+        });
+    }
+
+    Ok(files)
+}
+
+/// The merge base of two refs, when the histories share one.
+pub async fn merge_base(repository_id: u64, left: &str, right: &str) -> laravel::Result<Option<String>> {
+    match Process::new(["git", "merge-base", left, right])
+        .path(repository_dir(repository_id))
+        .run()
+        .await
+    {
+        Ok(result) if result.successful() => Ok(Some(result.output().trim().to_owned())),
+        _ => Ok(None),
+    }
+}
+
+/// The diff of `branch` against `base`, parsed like a worktree diff. With no
+/// merge base the whole tree shows as new, diffed against the empty tree.
+pub async fn branch_diff(
+    repository_id: u64,
+    base: &str,
+    branch: &str,
+) -> laravel::Result<Vec<super::worktree::DiffFile>> {
+    let from = match merge_base(repository_id, base, branch).await? {
+        Some(merge_base) => merge_base,
+        None => empty_tree(repository_id).await?,
+    };
+
+    let output = Process::new(["git", "diff", &format!("{from}..{branch}")])
+        .path(repository_dir(repository_id))
+        .run()
+        .await?
+        .ensure_successful()?
+        .output()
+        .to_string();
+
+    Ok(super::worktree::parse_diff(&output))
+}
+
+/// The empty tree's SHA, computed rather than hardcoded.
+async fn empty_tree(repository_id: u64) -> laravel::Result<String> {
+    let result = Process::new(["git", "hash-object", "-t", "tree", "/dev/null"])
+        .path(repository_dir(repository_id))
+        .run()
+        .await?
+        .ensure_successful()?;
+
+    Ok(result.output().trim().to_owned())
+}
+
+/// Whether `refs/heads/{branch}` exists.
+pub async fn branch_exists(repository_id: u64, branch: &str) -> laravel::Result<bool> {
+    match Process::new(["git", "show-ref", "--verify", "--quiet", &format!("refs/heads/{branch}")])
+        .path(repository_dir(repository_id))
+        .run()
+        .await
+    {
+        Ok(result) => Ok(result.successful()),
+        Err(_) => Ok(false),
+    }
+}
+
+/// git's `check-ref-format` rules, so the UI can refuse a name git would
+/// refuse anyway — with a message a person can act on.
+pub fn validate_branch_name(name: &str) -> Result<(), super::Refusal> {
+    if name.is_empty() {
+        return Err(super::refused("the branch name is empty"));
+    }
+
+    if name == "@" || name == "HEAD" {
+        return Err(super::refused(format!("'{name}' is reserved and cannot be a branch name")));
+    }
+
+    if name.starts_with('-') {
+        return Err(super::refused("the branch name cannot start with a dash"));
+    }
+
+    if name.starts_with('/') || name.ends_with('/') || name.ends_with('.') || name.ends_with(".lock") {
+        return Err(super::refused("the branch name cannot end with '/', '.', or '.lock'"));
+    }
+
+    if name.contains("..") || name.contains("@{") {
+        return Err(super::refused("the branch name cannot contain '..' or '@{'"));
+    }
+
+    if name
+        .chars()
+        .any(|c| c.is_control() || matches!(c, ' ' | '~' | '^' | ':' | '?' | '*' | '[' | '\\'))
+    {
+        return Err(super::refused(
+            "the branch name contains a character git forbids (space, ~, ^, :, ?, *, [, backslash, or a control character)",
+        ));
+    }
+
+    if name.split('/').any(|component| component.starts_with('.')) {
+        return Err(super::refused("no part of the branch name may start with a dot"));
+    }
+
+    Ok(())
+}
+
+/// Creates `refs/heads/{name}` at `start` (a branch or commit). Refuses a
+/// duplicate with a clear message instead of git's raw error.
+pub async fn create_branch(repository_id: u64, name: &str, start: &str) -> laravel::Result<()> {
+    validate_branch_name(name)?;
+
+    if branch_exists(repository_id, name).await? {
+        return Err(super::refused(format!("a branch named '{name}' already exists")).into());
+    }
+
+    // The start point must resolve to a commit.
+    match Process::new(["git", "rev-parse", "--verify", "--quiet", &format!("{start}^{{commit}}")])
+        .path(repository_dir(repository_id))
+        .run()
+        .await
+    {
+        Ok(result) if result.successful() => {}
+        _ => return Err(super::refused(format!("'{start}' is not a branch or commit in this repository")).into()),
+    }
+
+    Process::new(["git", "branch", name, start])
+        .path(repository_dir(repository_id))
+        .run()
+        .await?
+        .ensure_successful()?;
+
+    Ok(())
+}
+
+/// Deletes `refs/heads/{branch}` only while it still points at `expected_sha`
+/// — git's compare-and-swap, so a concurrent push is refused, not dropped.
+pub async fn delete_branch_lease(repository_id: u64, branch: &str, expected_sha: &str) -> laravel::Result<()> {
+    let result = Process::new(["git", "update-ref", "-d", &format!("refs/heads/{branch}"), expected_sha])
+        .path(repository_dir(repository_id))
+        .run()
+        .await?;
+
+    if !result.successful() {
+        return Err(super::refused(format!(
+            "the branch '{branch}' changed while you were deleting it — it was not deleted"
+        ))
+        .into());
+    }
+
+    Ok(())
 }
