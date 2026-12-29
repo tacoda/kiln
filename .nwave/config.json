@@ -10,5 +10,8 @@
             "docs/feature/branches/brief.md",
             "docs/feature/branches/acceptance.md"
         ]
+    },
+    "lanes": {
+        "trunk": "main"
     }
 }
