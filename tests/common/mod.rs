@@ -5,6 +5,20 @@ use laravel::testing::prelude::*;
 use app::models::Repository;
 use app::support;
 
+/// Registers a user through the public registration page and returns the
+/// response, so a test can chain cookie and assertion calls on it.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn register_user(
+    app: &laravel::Application,
+    name: &str,
+    email: &str,
+    password: &str,
+) -> laravel::testing::TestResponse {
+    app.post("/register")
+        .form([("name", name), ("email", email), ("password", password)])
+        .await
+}
+
 /// Creates a repository row plus its bare git directory with a `main` branch
 /// holding one commit. Returns the repository and the commit's SHA.
 pub async fn seed_repository(user_name: &str, name: &str) -> laravel::Result<(Repository, String)> {
