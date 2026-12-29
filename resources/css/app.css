@@ -13,19 +13,26 @@
     --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
 }
 
-/* The kiln design language: warm darks, ember accents, thin clay hairlines. */
+/* The kiln design language: warm darks, ember accents, thin clay hairlines.
+   The full scale lives here and only here — no page may introduce another
+   palette. Text, dim and muted are tuned to at least 4.5:1 against every
+   surface (bg #120e0b, surface #191411, surface2 #201914); the worst case is
+   muted on surface2 at 5.20:1 (text 13.78:1, dim 7.52:1). */
 @theme {
     --color-kiln-bg: #120e0b;
     --color-kiln-surface: #191411;
     --color-kiln-surface2: #201914;
     --color-kiln-border: #322619;
-    --color-kiln-border-bright: #3e2f21;
+    --color-kiln-border-bright: #4a3a28;
     --color-kiln-text: #ece4da;
     --color-kiln-dim: #b8a89a;
-    --color-kiln-muted: #8a7a6b;
+    --color-kiln-muted: #9a8a7a;
     --color-ember: #f97316;
     --color-ember-bright: #fbbf24;
     --color-ember-deep: #9a3412;
+    --color-kiln-success: #4ade80;
+    --color-kiln-warning: #fcd34d;
+    --color-kiln-danger: #f87171;
 }
 
 body {
@@ -47,4 +54,24 @@ body::after {
     pointer-events: none;
     z-index: 0;
     background: radial-gradient(80% 100% at 50% 100%, rgba(249, 115, 22, 0.07), transparent 70%);
+}
+
+/* One visible focus ring everywhere: keyboard users always know where they
+   are. */
+:focus-visible {
+    outline: 2px solid var(--color-ember-bright);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+/* Respect reduced-motion: stop pulse and transition motion entirely. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

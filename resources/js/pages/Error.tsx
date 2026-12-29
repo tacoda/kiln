@@ -23,23 +23,23 @@ const HINTS: Record<number, string> = {
 
 export default function Error({ error }: Props) {
     return (
-        <div className="flex min-h-screen items-center justify-center bg-zinc-950 px-6 text-zinc-200">
-            <main className="max-w-md rounded-lg border border-zinc-800 bg-zinc-900/60 p-8 text-center">
-                <KilnMark className="mx-auto h-10 w-10 text-amber-500" />
-                <p className="mt-4 font-mono text-4xl text-amber-400">{error.status}</p>
-                <p className="mt-2 font-mono text-xs uppercase tracking-wider text-zinc-500">{error.message}</p>
-                {HINTS[error.status] && <p className="mt-4 text-sm text-zinc-400">{HINTS[error.status]}</p>}
+        <div className="flex min-h-screen items-center justify-center bg-kiln-bg px-6 text-kiln-text">
+            <main className="max-w-md rounded-lg border border-kiln-border bg-kiln-surface/60 p-8 text-center">
+                <KilnMark className="mx-auto h-10 w-10 text-ember" aria-hidden="true" />
+                <p className="mt-4 font-mono text-4xl text-ember-bright">{error.status}</p>
+                <p className="mt-2 font-mono text-xs uppercase tracking-wider text-kiln-muted">{error.message}</p>
+                {HINTS[error.status] && <p className="mt-4 text-sm text-kiln-dim">{HINTS[error.status]}</p>}
                 <div className="mt-6 flex justify-center gap-3">
                     <Link
                         href="/"
-                        className="rounded-md bg-amber-500 px-4 py-2 text-xs font-medium text-zinc-950 hover:bg-amber-400"
+                        className="rounded-md bg-ember px-4 py-2 text-xs font-medium text-kiln-bg hover:bg-ember-bright"
                     >
                         back to the dashboard
                     </Link>
                     {error.status === 409 && (
                         <Link
                             href="/settings"
-                            className="rounded-md border border-zinc-700 px-4 py-2 font-mono text-xs text-zinc-300 hover:border-zinc-500"
+                            className="rounded-md border border-kiln-border-bright px-4 py-2 font-mono text-xs text-kiln-dim hover:border-ember"
                         >
                             settings
                         </Link>

@@ -42,6 +42,15 @@ pub async fn show(user: Authenticated<User>, build: Build) -> laravel::Result<Pa
         .pluck(DeployApproval::job)
         .await?;
 
+    // Every gate on this firing with its decider, so the page can show who
+    // approved what, in which role, and why.
+    let deploy_approvals = DeployApproval::query()
+        .filter(DeployApproval::build_id.eq(build.id))
+        .with(DeployApproval::approver)
+        .order_by(DeployApproval::id.asc())
+        .get()
+        .await?;
+
     let repository = build.repository().first_or_fail().await?;
 
     let can_write = user.can(RepositoryPolicy::write, &repository).await?;
@@ -66,6 +75,7 @@ pub async fn show(user: Authenticated<User>, build: Build) -> laravel::Result<Pa
             artifacts,
             sessions,
             pending_deploy_jobs,
+            deploy_approvals,
             fixable_change_request_id,
             can_write,
             journey,

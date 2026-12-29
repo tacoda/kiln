@@ -1,54 +1,56 @@
 import { Form, Link } from '@inertiajs/react';
 
+import { Button } from '../../components/button';
+import { FormField } from '../../components/form_field';
 import { KilnMark } from '../../components/kiln_mark';
 
 export default function Register() {
     return (
-        <main className="flex min-h-screen items-center justify-center bg-zinc-950 text-zinc-200">
+        <main className="flex min-h-screen items-center justify-center bg-kiln-bg text-kiln-text">
             <div className="w-80 space-y-6">
                 <div className="flex items-center justify-center gap-2">
-                    <KilnMark className="h-9 w-9 text-amber-500" />
-                    <h1 className="font-mono text-2xl tracking-tight text-amber-400">kiln</h1>
+                    <KilnMark className="h-9 w-9 text-ember" />
+                    <h1 className="font-mono text-2xl tracking-tight text-ember-bright">kiln</h1>
                 </div>
-                <p className="text-center text-sm text-zinc-400">Create your account.</p>
+                <p className="text-center text-sm text-kiln-dim">Create your account.</p>
 
                 <Form action="/register" method="post" className="space-y-3">
                     {({ errors, processing }) => (
                         <>
-                            <input
+                            <FormField
                                 name="name"
+                                label="Name"
                                 placeholder="Name"
-                                className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
+                                autoComplete="name"
+                                error={errors.name}
                             />
-                            {errors.name && <p className="text-xs text-red-400">{errors.name}</p>}
-                            <input
+                            <FormField
                                 name="email"
                                 type="email"
-                                placeholder="Email"
-                                className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
+                                label="Email"
+                                placeholder="you@example.com"
+                                autoComplete="email"
+                                error={errors.email}
                             />
-                            {errors.email && <p className="text-xs text-red-400">{errors.email}</p>}
-                            <input
+                            <FormField
                                 name="password"
                                 type="password"
+                                label="Password"
+                                hint="8+ characters"
                                 placeholder="Password (8+ characters)"
-                                className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
+                                autoComplete="new-password"
+                                error={errors.password}
                             />
-                            {errors.password && <p className="text-xs text-red-400">{errors.password}</p>}
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="w-full rounded-md bg-amber-500 px-4 py-2 text-sm font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-50"
-                            >
+                            <Button type="submit" processing={processing} className="w-full">
                                 Create account
-                            </button>
+                            </Button>
                         </>
                     )}
                 </Form>
 
-                <p className="text-center text-xs text-zinc-500">
+                <p className="text-center text-xs text-kiln-muted">
                     Already have an account?{' '}
-                    <Link href="/login" className="text-amber-400 hover:underline">
+                    <Link href="/login" className="text-ember-bright hover:underline">
                         Sign in
                     </Link>
                 </p>

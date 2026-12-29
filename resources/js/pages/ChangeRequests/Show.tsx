@@ -1,6 +1,8 @@
 import { Form, Link } from '@inertiajs/react';
 
 import { Cone, ConeState } from '../../components/cone';
+import { Button } from '../../components/button';
+import { FormField } from '../../components/form_field';
 import { StatusBadge } from '../../components/status_badge';
 
 type CheckStep = { id: number; name: string; status: string };
@@ -88,7 +90,7 @@ const toConeState = (status: string): ConeState =>
             : 'pending';
 
 const statusColor = (status: string) =>
-    status === 'succeeded' ? 'text-emerald-400' : status === 'failed' ? 'text-red-400' : 'text-amber-300';
+    status === 'succeeded' ? 'text-kiln-success' : status === 'failed' ? 'text-kiln-danger' : 'text-ember-bright';
 
 export default function Show({
     change_request,
@@ -125,36 +127,36 @@ export default function Show({
 
     return (
         <div className="mx-auto max-w-3xl">
-            <h1 className="text-xl text-zinc-100">
+            <h1 className="text-xl text-kiln-text">
                 #{change_request.number} {change_request.title}
                 <span className="ml-3 align-middle">
                     <StatusBadge status={change_request.state} />
                 </span>
             </h1>
-            <p className="mt-2 font-mono text-xs text-zinc-500">
+            <p className="mt-2 font-mono text-xs text-kiln-muted">
                 {change_request.head_branch} → {change_request.base_branch}
             </p>
             {change_request.body && (
-                <p className="mt-3 whitespace-pre-wrap text-sm text-zinc-400">{change_request.body}</p>
+                <p className="mt-3 whitespace-pre-wrap text-sm text-kiln-dim">{change_request.body}</p>
             )}
             {issue && (
-                <p className="mt-3 font-mono text-xs text-zinc-500">
+                <p className="mt-3 font-mono text-xs text-kiln-muted">
                     from issue{' '}
-                    <Link href={`/issues/${issue.id}`} className="text-amber-300 hover:text-amber-200">
+                    <Link href={`/issues/${issue.id}`} className="text-ember-bright hover:text-ember-bright">
                         #{issue.number} {issue.title}
                     </Link>
                 </p>
             )}
             {change_request.merge_commit_sha && (
-                <p className="mt-3 font-mono text-xs text-emerald-400">
+                <p className="mt-3 font-mono text-xs text-kiln-success">
                     landed as {change_request.merge_commit_sha.slice(0, 7)}
                 </p>
             )}
 
             {!has_ci && change_request.state === 'open' && (
-                <div className="mt-6 rounded-lg border border-amber-800 bg-amber-950/40 p-4">
-                    <p className="font-mono text-xs text-amber-300">risk: no CI/CD setup</p>
-                    <p className="mt-1 text-sm text-zinc-300">
+                <div className="mt-6 rounded-lg border border-ember/50 bg-ember/10 p-4">
+                    <p className="font-mono text-xs text-ember-bright">risk: no CI/CD setup</p>
+                    <p className="mt-1 text-sm text-kiln-dim">
                         This repository declares no build commands, so nothing fires on{' '}
                         <span className="font-mono">{change_request.head_branch}</span> and this change request cannot
                         land. Add build commands to the repository first.
@@ -162,17 +164,17 @@ export default function Show({
                 </div>
             )}
 
-            <section className="mt-8 rounded-lg border border-zinc-800">
-                <header className="border-b border-zinc-800 px-4 py-2">
-                    <h2 className="font-mono text-xs uppercase tracking-wider text-zinc-500">checks</h2>
+            <section className="mt-8 rounded-lg border border-kiln-border">
+                <header className="border-b border-kiln-border px-4 py-2">
+                    <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">checks</h2>
                 </header>
-                <div className="divide-y divide-zinc-800">
+                <div className="divide-y divide-kiln-border">
                     {checks.map((check) => (
                         <div key={check.id} className="px-4 py-3">
                             <div className="flex items-center justify-between">
                                 <Link
                                     href={`/builds/${check.id}`}
-                                    className="font-mono text-xs text-zinc-300 hover:text-amber-300"
+                                    className="font-mono text-xs text-kiln-dim hover:text-ember-bright"
                                 >
                                     firing #{check.id} @ {check.sha.slice(0, 7)}
                                 </Link>
@@ -193,14 +195,14 @@ export default function Show({
                                                 className="h-4 w-4"
                                             />
                                         </span>
-                                        <span className="text-zinc-400">{step.name}</span>
+                                        <span className="text-kiln-dim">{step.name}</span>
                                     </li>
                                 ))}
                             </ul>
                         </div>
                     ))}
                     {checks.length === 0 && (
-                        <p className="px-4 py-3 text-sm text-zinc-500">
+                        <p className="px-4 py-3 text-sm text-kiln-muted">
                             No firings yet — push to {change_request.head_branch}.
                         </p>
                     )}
@@ -208,35 +210,35 @@ export default function Show({
             </section>
 
             <section className="mt-8">
-                <h2 className="font-mono text-xs uppercase tracking-wider text-zinc-500">discussion</h2>
+                <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">discussion</h2>
                 <div className="mt-3 space-y-4">
                     {discussion.map((comment) => (
-                        <div key={comment.id} className="rounded-lg border border-zinc-800 p-4">
-                            <p className="font-mono text-xs text-zinc-500">{comment.author?.name ?? 'unknown'}</p>
-                            <p className="mt-2 whitespace-pre-wrap text-sm text-zinc-300">{comment.body}</p>
+                        <div key={comment.id} className="rounded-lg border border-kiln-border p-4">
+                            <p className="font-mono text-xs text-kiln-muted">{comment.author?.name ?? 'unknown'}</p>
+                            <p className="mt-2 whitespace-pre-wrap text-sm text-kiln-dim">{comment.body}</p>
                         </div>
                     ))}
                     {discussion.length === 0 && diff_comments.length === 0 && (
-                        <p className="text-sm text-zinc-500">
+                        <p className="text-sm text-kiln-muted">
                             No discussion yet — say something, or hand off to an agent.
                         </p>
                     )}
                     {diff_comments.length > 0 && (
-                        <div className="rounded-lg border border-zinc-800 p-4">
-                            <p className="font-mono text-xs text-zinc-500">on the diff</p>
+                        <div className="rounded-lg border border-kiln-border p-4">
+                            <p className="font-mono text-xs text-kiln-muted">on the diff</p>
                             <ul className="mt-2 space-y-2">
                                 {diff_comments.map((comment) => (
                                     <li key={comment.id} className="text-sm">
                                         <Link
                                             href={`/change-requests/${change_request.id}/diff`}
-                                            className="font-mono text-xs text-amber-300 hover:underline"
+                                            className="font-mono text-xs text-ember-bright hover:underline"
                                         >
                                             {comment.path}:{comment.line}
                                         </Link>
-                                        <span className="ml-2 font-mono text-xs text-zinc-500">
+                                        <span className="ml-2 font-mono text-xs text-kiln-muted">
                                             {comment.user?.name ?? 'unknown'}
                                         </span>
-                                        <p className="mt-1 whitespace-pre-wrap text-xs text-zinc-300">{comment.body}</p>
+                                        <p className="mt-1 whitespace-pre-wrap text-xs text-kiln-dim">{comment.body}</p>
                                     </li>
                                 ))}
                             </ul>
@@ -252,19 +254,16 @@ export default function Show({
                     >
                         {({ processing }) => (
                             <>
-                                <textarea
+                                <FormField
+                                    as="textarea"
                                     name="body"
+                                    label="Add a comment"
                                     rows={3}
                                     placeholder="Add a comment"
-                                    className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
                                 />
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="rounded-md bg-amber-500 px-4 py-1.5 text-xs font-medium text-zinc-950 hover:bg-amber-400"
-                                >
+                                <Button type="submit" processing={processing} className="px-4 py-1.5 text-xs">
                                     Comment
-                                </button>
+                                </Button>
                             </>
                         )}
                     </Form>
@@ -272,21 +271,21 @@ export default function Show({
             </section>
 
             <section className="mt-8">
-                <h2 className="font-mono text-xs uppercase tracking-wider text-zinc-500">approvals</h2>
+                <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">approvals</h2>
                 {approvals.length > 0 ? (
                     <ul className="space-y-1">
                         {approvals.map((approval) => (
-                            <li key={approval.id} className="text-sm text-zinc-300">
+                            <li key={approval.id} className="text-sm text-kiln-dim">
                                 ✓ {approval.person.name} approved
                                 {approval.sha ? ` at ${approval.sha.slice(0, 7)}` : ''}
                                 {latest && approval.sha !== latest.sha ? (
-                                    <span className="ml-2 font-mono text-xs text-amber-400">stale</span>
+                                    <span className="ml-2 font-mono text-xs text-ember-bright">stale</span>
                                 ) : null}
                             </li>
                         ))}
                     </ul>
                 ) : (
-                    <p className="text-sm text-zinc-500">Nobody has approved yet.</p>
+                    <p className="text-sm text-kiln-muted">Nobody has approved yet.</p>
                 )}
                 {change_request.state === 'open' && can_approve && (
                     <Form action={`/change-requests/${change_request.id}/approvals`} method="post" className="mt-3">
@@ -294,7 +293,7 @@ export default function Show({
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="rounded-md border border-emerald-800 px-4 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-950/50 disabled:opacity-50"
+                                className="rounded-md border border-kiln-success/40 px-4 py-1.5 text-xs font-medium text-kiln-success hover:bg-kiln-success/10 disabled:opacity-50"
                             >
                                 I read the case file — approve
                             </button>
@@ -304,17 +303,17 @@ export default function Show({
             </section>
 
             <section className="mt-8">
-                <h2 className="font-mono text-xs uppercase tracking-wider text-zinc-500">agents</h2>
+                <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">agents</h2>
                 <p className="mb-2">
                     <Link
                         href={`/change-requests/${change_request.id}/files`}
-                        className="font-mono text-xs text-amber-300 hover:underline"
+                        className="font-mono text-xs text-ember-bright hover:underline"
                     >
                         open the worktree →
                     </Link>{' '}
                     <Link
                         href={`/change-requests/${change_request.id}/diff`}
-                        className="font-mono text-xs text-amber-300 hover:underline"
+                        className="font-mono text-xs text-ember-bright hover:underline"
                     >
                         the diff →
                     </Link>
@@ -323,11 +322,11 @@ export default function Show({
                     {agent_runs.map((run) => (
                         <div
                             key={run.id}
-                            className="flex items-center justify-between rounded-lg border border-zinc-800 px-4 py-2"
+                            className="flex items-center justify-between rounded-lg border border-kiln-border px-4 py-2"
                         >
                             <Link
                                 href={`/agent-runs/${run.id}`}
-                                className="text-sm text-amber-300 hover:text-amber-200"
+                                className="text-sm text-ember-bright hover:text-ember-bright"
                             >
                                 agent run #{run.id} · {run.user?.name ?? 'unknown'}
                             </Link>
@@ -336,7 +335,7 @@ export default function Show({
                             </span>
                         </div>
                     ))}
-                    {agent_runs.length === 0 && <p className="text-sm text-zinc-500">No agent runs yet.</p>}
+                    {agent_runs.length === 0 && <p className="text-sm text-kiln-muted">No agent runs yet.</p>}
                 </div>
 
                 {change_request.state === 'open' && can_write && (
@@ -347,19 +346,16 @@ export default function Show({
                     >
                         {({ processing }) => (
                             <>
-                                <textarea
+                                <FormField
+                                    as="textarea"
                                     name="prompt"
+                                    label="Hand off to an agent"
                                     rows={3}
                                     placeholder="Hand off to an agent — it works in this request's worktree"
-                                    className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
                                 />
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="rounded-md bg-amber-500 px-4 py-1.5 text-xs font-medium text-zinc-950 hover:bg-amber-400"
-                                >
+                                <Button type="submit" processing={processing} className="px-4 py-1.5 text-xs">
                                     Hand off to an agent
-                                </button>
+                                </Button>
                             </>
                         )}
                     </Form>
@@ -367,12 +363,12 @@ export default function Show({
             </section>
 
             <section className="mt-8">
-                <h2 className="font-mono text-xs uppercase tracking-wider text-zinc-500">journey</h2>
-                <ol className="mt-3 space-y-1 border-l border-zinc-800 pl-5">
+                <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">journey</h2>
+                <ol className="mt-3 space-y-1 border-l border-kiln-border pl-5">
                     {journey.map((event) => (
                         <li key={event.id} className="relative py-1">
-                            <span className="absolute -left-[23px] top-3 h-1.5 w-1.5 rounded-full bg-amber-500" />
-                            <p className="font-mono text-xs text-zinc-400">
+                            <span className="absolute -left-[23px] top-3 h-1.5 w-1.5 rounded-full bg-ember" />
+                            <p className="font-mono text-xs text-kiln-dim">
                                 {event.kind} — {event.summary}
                             </p>
                         </li>
@@ -386,7 +382,7 @@ export default function Show({
                         <button
                             type="submit"
                             disabled={processing}
-                            className="rounded-md border border-zinc-700 px-4 py-1.5 font-mono text-xs text-zinc-300 hover:border-zinc-500 disabled:opacity-50"
+                            className="rounded-md border border-kiln-border-bright px-4 py-1.5 font-mono text-xs text-kiln-dim hover:border-ember disabled:opacity-50"
                         >
                             the trunk moved? rebase onto it
                         </button>
@@ -405,7 +401,7 @@ export default function Show({
                                     event.preventDefault();
                                 }
                             }}
-                            className="rounded-md border border-red-900 px-4 py-1.5 font-mono text-xs text-red-300 hover:border-red-700 disabled:opacity-50"
+                            className="rounded-md border border-kiln-danger/50 px-4 py-1.5 font-mono text-xs text-kiln-danger hover:border-kiln-danger/70 disabled:opacity-50"
                         >
                             close without landing
                         </button>
@@ -417,7 +413,7 @@ export default function Show({
                 <Form action={`/change-requests/${change_request.id}/lands`} method="post" className="mt-8">
                     {({ processing }) => (
                         <>
-                            <p className="mb-3 font-mono text-xs text-zinc-500">evidence: {evidence}</p>
+                            <p className="mb-3 font-mono text-xs text-kiln-muted">evidence: {evidence}</p>
                             <button
                                 type="submit"
                                 disabled={processing || !landable}
@@ -428,7 +424,7 @@ export default function Show({
                                           ? 'Landable once the declared review reported'
                                           : 'Landable once the latest firing passed'
                                 }
-                                className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-zinc-50 hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
+                                className="rounded-md bg-kiln-success px-4 py-2 text-sm font-medium text-kiln-bg hover:bg-kiln-success disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 Land on the trunk
                             </button>

@@ -2,8 +2,12 @@ import { useEcho } from '@laravel/echo-react';
 import { Form, Link } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
+import { Button } from '../../components/button';
 import { Cone, ConeState } from '../../components/cone';
+import { ConfirmDialog } from '../../components/confirm_dialog';
+import { FormField } from '../../components/form_field';
 import { HeatDial } from '../../components/heat_dial';
+import { KIND_LABELS } from '../../components/kind_labels';
 import { StatusBadge } from '../../components/status_badge';
 
 type Step = {
@@ -24,7 +28,7 @@ type Build = {
     workflow_path: string | null;
     workflow_name: string | null;
     inputs: Record<string, unknown> | null;
-    repository: { name: string };
+    repository: { id: number; name: string };
     steps: Step[];
 };
 
@@ -35,12 +39,12 @@ type LogAppended = {
 
 const statusColor = (status: string) =>
     status === 'succeeded'
-        ? 'text-emerald-400'
+        ? 'text-kiln-success'
         : status === 'failed'
-          ? 'text-red-400'
+          ? 'text-kiln-danger'
           : status === 'running'
-            ? 'text-amber-300'
-            : 'text-zinc-500';
+            ? 'text-ember-bright'
+            : 'text-kiln-muted';
 
 type JourneyEvent = {
     id: number;
@@ -72,6 +76,15 @@ type BuildArtifact = {
     size: number;
 };
 
+type DeployApprovalItem = {
+    id: number;
+    job: string;
+    role: string | null;
+    decision: string;
+    decided_at: string | null;
+    approver: { name: string } | null;
+};
+
 function fileSize(bytes: number): string {
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -84,6 +97,7 @@ type Props = {
     outputs?: BuildOutput[] | null;
     artifacts?: BuildArtifact[] | null;
     pending_deploy_jobs: string[];
+    deploy_approvals: DeployApprovalItem[];
     fixable_change_request_id: number | null;
     can_write: boolean;
     journey: JourneyEvent[];
@@ -140,11 +154,13 @@ export default function Show({
     outputs,
     artifacts,
     pending_deploy_jobs,
+    deploy_approvals,
     fixable_change_request_id,
     can_write,
     journey,
 }: Props) {
     const [tail, setTail] = useState<Record<string, string>>({});
+    const [confirmCancel, setConfirmCancel] = useState(false);
     const buildId = build?.id ?? 0;
 
     // The build prop refreshes through the live prop on every step change, and
@@ -173,22 +189,36 @@ export default function Show({
         <div className="mx-auto max-w-4xl">
             <div className="flex items-start justify-between gap-4">
                 <div>
-                    <h1 className="font-mono text-xl text-amber-400">
-                        {build.repository.name} · run #{build.id}
+                    <h1 className="font-mono text-xl text-ember-bright">
+                        <Link href={`/repositories/${build.repository.id}`} className="hover:underline">
+                            {build.repository.name}
+                        </Link>{' '}
+                        · run #{build.id}
                         {build.workflow_name && (
-                            <span className="ml-2 text-sm text-zinc-400">{build.workflow_name}</span>
+                            <span className="ml-2 text-sm text-kiln-dim">{build.workflow_name}</span>
                         )}
                     </h1>
-                    <p className="mt-1 font-mono text-xs text-zinc-500">
+                    {fixable_change_request_id && (
+                        <p className="mt-1 font-mono text-xs">
+                            <Link
+                                href={`/change-requests/${fixable_change_request_id}`}
+                                className="text-ember-bright hover:underline"
+                            >
+                                change request #{fixable_change_request_id}
+                            </Link>{' '}
+                            <span className="text-kiln-muted">asked this firing to run on its branch</span>
+                        </p>
+                    )}
+                    <p className="mt-1 font-mono text-xs text-kiln-muted">
                         {build.branch} @ {build.sha.slice(0, 7)}
-                        {build.trigger !== 'push' && <span className="ml-2 text-zinc-400">{build.trigger}</span>}
+                        {build.trigger !== 'push' && <span className="ml-2 text-kiln-dim">{build.trigger}</span>}
                     </p>
                     {build.inputs && Object.keys(build.inputs).length > 0 && (
                         <div className="mt-2 flex flex-wrap gap-2">
                             {Object.entries(build.inputs).map(([name, value]) => (
                                 <span
                                     key={name}
-                                    className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-zinc-400"
+                                    className="rounded bg-kiln-surface2 px-1.5 py-0.5 font-mono text-xs text-kiln-dim"
                                 >
                                     {name}: {String(value)}
                                 </span>
@@ -197,43 +227,49 @@ export default function Show({
                     )}
                 </div>
                 <div className="flex items-start gap-3">
-                    <HeatDial
-                        passed={build.steps.filter((step) => step.status === 'succeeded').length}
-                        total={build.steps.length}
-                        status={build.status as 'running' | 'succeeded' | 'failed' | 'pending'}
-                        label={`firing #${build.id}: ${build.status}`}
-                    />
-                    <Cone
-                        state={build.status as ConeState}
-                        label={`firing #${build.id}: ${build.status}`}
-                        className="h-10 w-10"
-                    />
+                    {/* one status instrument, not two: the dial while the firing
+                        runs, the cone once it has settled */}
+                    {build.status === 'running' || build.status === 'queued' ? (
+                        <HeatDial
+                            passed={build.steps.filter((step) => step.status === 'succeeded').length}
+                            total={build.steps.length}
+                            status={build.status === 'queued' ? 'pending' : 'running'}
+                            label={`firing #${build.id}: ${build.status}`}
+                        />
+                    ) : (
+                        <Cone
+                            state={build.status as ConeState}
+                            label={`firing #${build.id}: ${build.status}`}
+                            className="h-10 w-10"
+                        />
+                    )}
+                    <StatusBadge status={build.status} />
                 </div>
             </div>
 
-            {build.workflow_path && <p className="mt-3 font-mono text-xs text-zinc-600">{build.workflow_path}</p>}
+            {build.workflow_path && <p className="mt-3 font-mono text-xs text-kiln-muted">{build.workflow_path}</p>}
 
             <div className="mt-8 space-y-6">
                 {groupSteps(build.steps).map((group) => {
                     const status = groupStatus(group.steps);
 
                     return (
-                        <section key={group.name} className="relative border-l border-zinc-800 pl-6">
+                        <section key={group.name} className="relative border-l border-kiln-border pl-6">
                             <span
                                 className={`absolute -left-[5px] top-2 h-2.5 w-2.5 rounded-full ${
                                     status === 'failed'
-                                        ? 'bg-red-500'
+                                        ? 'bg-kiln-danger'
                                         : status === 'running'
-                                          ? 'bg-amber-400'
+                                          ? 'bg-ember-bright'
                                           : status === 'succeeded'
-                                            ? 'bg-emerald-500'
-                                            : 'bg-zinc-700'
+                                            ? 'bg-kiln-success'
+                                            : 'bg-kiln-border-bright'
                                 }`}
                             />
                             <header className="flex items-center justify-between gap-3">
-                                <h2 className="font-mono text-sm text-amber-300">{group.name}</h2>
+                                <h2 className="font-mono text-sm text-ember-bright">{group.name}</h2>
                                 <span className="flex items-center gap-2 font-mono text-xs">
-                                    <span className="text-zinc-600">
+                                    <span className="text-kiln-muted">
                                         {group.steps.filter((step) => step.status === 'succeeded').length}/
                                         {group.steps.length} steps
                                     </span>
@@ -245,10 +281,10 @@ export default function Show({
                                 {group.steps.map((step) => (
                                     <section
                                         key={step.id}
-                                        className="overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/60"
+                                        className="overflow-hidden rounded-lg border border-kiln-border bg-kiln-surface/60"
                                     >
-                                        <header className="flex items-center justify-between border-b border-zinc-800 px-4 py-2">
-                                            <span className="flex items-center gap-2 font-mono text-xs text-zinc-300">
+                                        <header className="flex items-center justify-between border-b border-kiln-border px-4 py-2">
+                                            <span className="flex items-center gap-2 font-mono text-xs text-kiln-dim">
                                                 <Cone
                                                     state={step.status as ConeState}
                                                     label={`step ${step.name}: ${step.status}`}
@@ -257,12 +293,12 @@ export default function Show({
                                             </span>
                                             <span className="flex items-center gap-2 font-mono text-xs">
                                                 {duration(step) && (
-                                                    <span className="text-zinc-600">{duration(step)}</span>
+                                                    <span className="text-kiln-muted">{duration(step)}</span>
                                                 )}
                                                 <span className={statusColor(step.status)}>{step.status}</span>
                                             </span>
                                         </header>
-                                        <pre className="max-h-96 overflow-auto px-4 py-3 font-mono text-xs whitespace-pre-wrap text-zinc-300">
+                                        <pre className="max-h-96 overflow-auto px-4 py-3 font-mono text-xs whitespace-pre-wrap text-kiln-dim">
                                             {(step.output ?? '') + (tail[step.name] ?? '') || 'no output yet'}
                                         </pre>
                                     </section>
@@ -273,15 +309,15 @@ export default function Show({
                 })}
 
                 {(outputs?.length ?? 0) > 0 && (
-                    <section className="mt-8 rounded-lg border border-zinc-800 p-5">
-                        <h2 className="mb-3 text-sm font-medium text-zinc-300">job outputs</h2>
+                    <section className="mt-8 rounded-lg border border-kiln-border p-5">
+                        <h2 className="mb-3 text-sm font-medium text-kiln-dim">job outputs</h2>
                         <ul className="space-y-1">
                             {outputs?.map((output) => (
                                 <li key={output.id} className="flex items-baseline gap-2 text-sm">
-                                    <span className="font-mono text-xs text-zinc-500">
+                                    <span className="font-mono text-xs text-kiln-muted">
                                         {output.job} / {output.name}
                                     </span>
-                                    <span className="font-mono text-xs text-zinc-200">{output.value}</span>
+                                    <span className="font-mono text-xs text-kiln-text">{output.value}</span>
                                 </li>
                             ))}
                         </ul>
@@ -289,19 +325,19 @@ export default function Show({
                 )}
 
                 {(artifacts?.length ?? 0) > 0 && (
-                    <section className="mt-8 rounded-lg border border-zinc-800 p-5">
-                        <h2 className="mb-3 text-sm font-medium text-zinc-300">artifacts</h2>
+                    <section className="mt-8 rounded-lg border border-kiln-border p-5">
+                        <h2 className="mb-3 text-sm font-medium text-kiln-dim">artifacts</h2>
                         <ul className="space-y-1">
                             {artifacts?.map((artifact) => (
                                 <li key={artifact.id} className="flex items-baseline gap-3 text-sm">
                                     <a
                                         href={`/builds/${build.id}/artifacts/${artifact.id}`}
-                                        className="font-mono text-xs text-amber-300 hover:underline"
+                                        className="font-mono text-xs text-ember-bright hover:underline"
                                     >
                                         {artifact.path}
                                     </a>
-                                    <span className="font-mono text-xs text-zinc-500">{artifact.job}</span>
-                                    <span className="font-mono text-xs text-zinc-600">{fileSize(artifact.size)}</span>
+                                    <span className="font-mono text-xs text-kiln-muted">{artifact.job}</span>
+                                    <span className="font-mono text-xs text-kiln-muted">{fileSize(artifact.size)}</span>
                                 </li>
                             ))}
                         </ul>
@@ -309,19 +345,19 @@ export default function Show({
                 )}
 
                 {sessions.length > 0 && (
-                    <section className="mt-8 rounded-lg border border-zinc-800 p-5">
-                        <h2 className="mb-3 text-sm font-medium text-zinc-300">the sessions this run spawned</h2>
+                    <section className="mt-8 rounded-lg border border-kiln-border p-5">
+                        <h2 className="mb-3 text-sm font-medium text-kiln-dim">the sessions this run spawned</h2>
                         <ul className="space-y-2">
                             {sessions.map((session) => (
                                 <li key={session.id} className="flex items-center gap-3 text-sm">
                                     <Link
                                         href={`/agent-runs/${session.id}`}
-                                        className="font-mono text-amber-300 hover:underline"
+                                        className="font-mono text-ember-bright hover:underline"
                                     >
                                         session #{session.id}
                                     </Link>
-                                    <span className="truncate font-mono text-xs text-zinc-500">{session.prompt}</span>
-                                    <span className="font-mono text-xs text-zinc-600">
+                                    <span className="truncate font-mono text-xs text-kiln-muted">{session.prompt}</span>
+                                    <span className="font-mono text-xs text-kiln-muted">
                                         {session.input_tokens + session.output_tokens} tokens
                                     </span>
                                     <StatusBadge status={session.status} />
@@ -332,143 +368,185 @@ export default function Show({
                 )}
 
                 {can_write && (build.status === 'queued' || build.status === 'running') && (
-                    <section className="rounded-lg border border-zinc-800 p-5">
-                        <h2 className="mb-3 text-sm font-medium text-zinc-300">cancel this run</h2>
-                        <p className="mb-3 text-xs text-zinc-400">
+                    <section className="rounded-lg border border-kiln-border p-5">
+                        <h2 className="mb-3 text-sm font-medium text-kiln-dim">cancel this run</h2>
+                        <p className="mb-3 text-xs text-kiln-dim">
                             Stops the workflow and marks pending and running steps cancelled.
                         </p>
                         <Form action={`/builds/${build.id}/cancels`} method="post">
                             {({ processing }) => (
-                                <button
-                                    type="submit"
+                                <Button
+                                    type="button"
+                                    variant="danger"
                                     disabled={processing}
-                                    onClick={(event) => {
-                                        if (!confirm('Cancel this firing?')) {
-                                            event.preventDefault();
-                                        }
-                                    }}
-                                    className="rounded-md border border-red-900 px-4 py-1.5 font-mono text-xs text-red-300 hover:border-red-700 disabled:opacity-50"
+                                    onClick={() => setConfirmCancel(true)}
                                 >
                                     cancel run
-                                </button>
+                                </Button>
                             )}
                         </Form>
+                        <ConfirmDialog
+                            open={confirmCancel}
+                            title="Cancel this firing?"
+                            body="Stops the workflow and marks pending and running steps cancelled. The firing stays on the record."
+                            confirmLabel="cancel run"
+                            cancelLabel="keep it running"
+                            danger
+                            onConfirm={() => {
+                                setConfirmCancel(false);
+                                document
+                                    .querySelector<HTMLFormElement>(`form[action="/builds/${build.id}/cancels"]`)
+                                    ?.requestSubmit();
+                            }}
+                            onCancel={() => setConfirmCancel(false)}
+                        />
                     </section>
                 )}
 
                 {can_write && (build.status === 'failed' || build.status === 'succeeded') && (
-                    <section className="rounded-lg border border-zinc-800 p-5">
-                        <h2 className="mb-3 text-sm font-medium text-zinc-300">run it again</h2>
-                        <p className="mb-3 text-xs text-zinc-400">
+                    <section className="rounded-lg border border-kiln-border p-5">
+                        <h2 className="mb-3 text-sm font-medium text-kiln-dim">run it again</h2>
+                        <p className="mb-3 text-xs text-kiln-dim">
                             The same commit, the same trigger
                             {build.inputs && Object.keys(build.inputs).length > 0 && ', the same inputs'} — a new
                             firing, the old one stays on the record.
                         </p>
                         <Form action={`/builds/${build.id}/re-runs`} method="post">
                             {({ processing }) => (
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="rounded-md border border-zinc-700 px-4 py-1.5 font-mono text-xs text-zinc-300 hover:border-zinc-500 disabled:opacity-50"
-                                >
+                                <Button type="submit" variant="secondary" processing={processing}>
                                     re-run
-                                </button>
+                                </Button>
                             )}
                         </Form>
                     </section>
                 )}
 
                 {fixable_change_request_id && (
-                    <section className="rounded-lg border border-amber-800 bg-amber-950/40 p-5">
-                        <h2 className="mb-3 text-sm font-medium text-amber-300">let the kiln heal this</h2>
-                        <p className="mb-3 text-xs text-zinc-400">
+                    <section className="rounded-lg border border-ember/50 bg-ember/10 p-5">
+                        <h2 className="mb-3 text-sm font-medium text-ember-bright">let the kiln heal this</h2>
+                        <p className="mb-3 text-xs text-kiln-dim">
                             An agent gets the failing logs and works in the change request's worktree — its fix commits
                             and re-fires the checks.
                         </p>
                         <Form action={`/builds/${build.id}/agent-fix`} method="post">
                             {({ processing }) => (
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="rounded-md bg-amber-500 px-4 py-1.5 text-xs font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-50"
-                                >
+                                <Button type="submit" processing={processing}>
                                     send the logs to an agent
-                                </button>
+                                </Button>
                             )}
                         </Form>
                     </section>
                 )}
 
-                <section className="mt-8 rounded-lg border border-zinc-800 p-5">
-                    <h2 className="mb-3 text-sm font-medium text-zinc-300">Dispatch an agent</h2>
+                <section className="mt-8 rounded-lg border border-kiln-border p-5">
+                    <h2 className="mb-3 text-sm font-medium text-kiln-dim">Dispatch an agent</h2>
                     <Form action={`/builds/${build.id}/agent-runs`} method="post" className="space-y-2">
                         {({ processing }) => (
                             <>
-                                <textarea
+                                <FormField
+                                    as="textarea"
                                     name="prompt"
+                                    label="Prompt"
                                     rows={2}
                                     placeholder="What should the agent look at?"
-                                    className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-sm"
                                 />
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="rounded-md bg-amber-500 px-4 py-1.5 text-xs font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-50"
-                                >
+                                <Button type="submit" processing={processing}>
                                     Dispatch
-                                </button>
+                                </Button>
                             </>
                         )}
                     </Form>
                 </section>
             </div>
-            {can_write && pending_deploy_jobs.length > 0 && (
-                <section className="mt-8 rounded-lg border border-amber-800 bg-amber-950/40 p-4">
-                    <p className="font-mono text-xs text-amber-300">awaiting a person&apos;s decision</p>
-                    {pending_deploy_jobs.map((job) => (
-                        <div key={job} className="mt-3 flex items-center gap-2">
-                            <span className="font-mono text-sm text-zinc-200">{job}</span>
-                            <Form
-                                action={`/builds/${build.id}/deploy-approvals`}
-                                method="post"
-                                className="flex items-center gap-2"
-                            >
-                                <input type="hidden" name="job" value={job} />
-                                <input type="hidden" name="decision" value="approved" />
-                                <button
-                                    type="submit"
-                                    className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-zinc-50 hover:bg-emerald-500"
-                                >
-                                    Approve
-                                </button>
-                            </Form>
-                            <Form
-                                action={`/builds/${build.id}/deploy-approvals`}
-                                method="post"
-                                className="flex items-center gap-2"
-                            >
-                                <input type="hidden" name="job" value={job} />
-                                <input type="hidden" name="decision" value="rejected" />
-                                <button
-                                    type="submit"
-                                    className="rounded-md border border-red-800 px-3 py-1.5 text-xs font-medium text-red-300 hover:bg-red-950"
-                                >
-                                    Reject
-                                </button>
-                            </Form>
-                        </div>
-                    ))}
+            {pending_deploy_jobs.length > 0 && (
+                <section className="mt-8 rounded-lg border border-ember/50 bg-ember/10 p-4">
+                    <p className="font-mono text-xs text-ember-bright">awaiting a person&apos;s decision</p>
+                    {pending_deploy_jobs.map((job) => {
+                        const gate = deploy_approvals.find(
+                            (approval) => approval.job === job && approval.decision === 'pending',
+                        );
+
+                        return (
+                            <div key={job} className="mt-3">
+                                <p className="font-mono text-sm text-kiln-text">
+                                    {job}
+                                    {gate?.role && (
+                                        <span className="ml-2 font-mono text-xs text-kiln-muted">
+                                            gate asks for role {gate.role}
+                                        </span>
+                                    )}
+                                </p>
+                                {can_write && (
+                                    <div className="mt-2 flex flex-wrap items-end gap-2">
+                                        <Form
+                                            action={`/builds/${build.id}/deploy-approvals`}
+                                            method="post"
+                                            className="flex items-end gap-2"
+                                        >
+                                            <input type="hidden" name="job" value={job} />
+                                            <input type="hidden" name="decision" value="approved" />
+                                            <Button
+                                                type="submit"
+                                                className="bg-kiln-success px-3 py-1.5 text-xs hover:bg-kiln-success/80"
+                                            >
+                                                Approve
+                                            </Button>
+                                        </Form>
+                                        <Form
+                                            action={`/builds/${build.id}/deploy-approvals`}
+                                            method="post"
+                                            className="flex items-end gap-2"
+                                        >
+                                            <input type="hidden" name="job" value={job} />
+                                            <input type="hidden" name="decision" value="rejected" />
+                                            <FormField
+                                                name="reason"
+                                                label="Reason"
+                                                placeholder="why (recorded on the firing)"
+                                                className="w-64 [&>label]:sr-only"
+                                            />
+                                            <Button type="submit" variant="danger" className="px-3 py-1.5 text-xs">
+                                                Reject
+                                            </Button>
+                                        </Form>
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })}
+                </section>
+            )}
+
+            {deploy_approvals.some((approval) => approval.decision !== 'pending') && (
+                <section className="mt-8 rounded-lg border border-kiln-border p-5">
+                    <h2 className="mb-3 text-sm font-medium text-kiln-dim">deploy gate decisions</h2>
+                    <ul className="space-y-2">
+                        {deploy_approvals
+                            .filter((approval) => approval.decision !== 'pending')
+                            .map((approval) => (
+                                <li key={approval.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
+                                    <span className="font-mono text-xs text-kiln-text">{approval.job}</span>
+                                    <StatusBadge status={approval.decision === 'approved' ? 'succeeded' : 'failed'} />
+                                    <span className="font-mono text-xs text-kiln-muted">
+                                        by {approval.approver?.name ?? 'unknown'}
+                                        {approval.role ? ` (role ${approval.role})` : ' (deploy gate)'}
+                                        {approval.decided_at && ` · ${new Date(approval.decided_at).toLocaleString()}`}
+                                    </span>
+                                </li>
+                            ))}
+                    </ul>
                 </section>
             )}
 
             <section className="mt-8">
-                <h2 className="mb-3 font-mono text-xs uppercase tracking-wider text-zinc-500">journey</h2>
-                <ol className="space-y-1 border-l border-zinc-800 pl-5">
+                <h2 className="mb-3 font-mono text-xs uppercase tracking-wider text-kiln-muted">journey</h2>
+                <ol className="space-y-1 border-l border-kiln-border pl-5">
                     {journey.map((event) => (
                         <li key={event.id} className="relative py-1">
-                            <span className="absolute -left-[23px] top-3 h-1.5 w-1.5 rounded-full bg-amber-500" />
-                            <p className="font-mono text-xs text-zinc-400">
-                                {event.kind} — {event.summary}
+                            <span className="absolute -left-[23px] top-3 h-1.5 w-1.5 rounded-full bg-ember" />
+                            <p className="font-mono text-xs text-kiln-dim">
+                                {KIND_LABELS[event.kind] ?? event.kind} — {event.summary}
+                                {event.actor?.name ? ` · ${event.actor.name}` : ''}
                             </p>
                         </li>
                     ))}

@@ -4,8 +4,11 @@ import { useState } from 'react';
 import { CopyBox } from '../../components/copy_box';
 import { EmptyState } from '../../components/empty_state';
 import { Chamber } from '../../components/chamber';
+import { Button } from '../../components/button';
 import { CoalBed } from '../../components/coal_bed';
+import { FormField } from '../../components/form_field';
 import { StatusBadge } from '../../components/status_badge';
+import { Tabs } from '../../components/tabs';
 
 type Build = {
     id: number;
@@ -106,20 +109,18 @@ export default function Show({
     trunk,
     branches,
 }: Props) {
+    // The tab lives in the URL, so it is linkable and the back button works.
     const initialTab = new URLSearchParams(window.location.search).get('tab');
-
-    const [tab, setTab] = useState<(typeof TABS)[number]>(
-        TABS.includes((initialTab ?? '') as (typeof TABS)[number])
-            ? (initialTab as (typeof TABS)[number])
-            : 'change requests',
-    );
+    const tab = TABS.includes((initialTab ?? '') as (typeof TABS)[number])
+        ? (initialTab as (typeof TABS)[number])
+        : 'change requests';
 
     const [branchFilter, setBranchFilter] = useState('');
 
     return (
         <div className="mx-auto max-w-3xl">
-            <h1 className="font-mono text-2xl text-amber-400">{repository.name}</h1>
-            {repository.description && <p className="mt-1 text-sm text-zinc-400">{repository.description}</p>}
+            <h1 className="font-mono text-2xl text-ember-bright">{repository.name}</h1>
+            {repository.description && <p className="mt-1 text-sm text-kiln-dim">{repository.description}</p>}
 
             <div className="mt-6">
                 <CopyBox label="Clone" value={`git clone ${clone_url}`} />
@@ -139,22 +140,14 @@ export default function Show({
                 />
             </div>
 
-            <nav className="mt-8 flex gap-1 border-b border-zinc-800 font-mono text-sm">
-                {TABS.map((name) => (
-                    <button
-                        key={name}
-                        type="button"
-                        onClick={() => setTab(name)}
-                        className={`-mb-px border-b-2 px-3 py-2 capitalize ${
-                            tab === name
-                                ? 'border-amber-500 text-amber-300'
-                                : 'border-transparent text-zinc-500 hover:text-zinc-300'
-                        }`}
-                    >
-                        {name}
-                    </button>
-                ))}
-            </nav>
+            <Tabs
+                className="mt-8"
+                tabs={TABS.map((name) => ({
+                    label: name,
+                    href: `?tab=${encodeURIComponent(name)}`,
+                    active: tab === name,
+                }))}
+            />
 
             <section className="py-5">
                 {tab === 'branches' && (
@@ -286,20 +279,20 @@ export default function Show({
                                 <li key={build.id} className="flex items-center gap-3 text-sm">
                                     <Link
                                         href={`/builds/${build.id}`}
-                                        className="font-mono text-amber-300 hover:underline"
+                                        className="font-mono text-ember-bright hover:underline"
                                     >
                                         run #{build.id}
                                     </Link>
                                     {build.trigger !== 'push' && (
-                                        <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-zinc-400">
+                                        <span className="rounded bg-kiln-surface2 px-1.5 py-0.5 font-mono text-xs text-kiln-dim">
                                             {build.trigger}
                                         </span>
                                     )}
                                     {build.workflow_name && (
-                                        <span className="font-mono text-xs text-zinc-400">{build.workflow_name}</span>
+                                        <span className="font-mono text-xs text-kiln-dim">{build.workflow_name}</span>
                                     )}
-                                    <span className="font-mono text-xs text-zinc-500">{build.branch}</span>
-                                    <span className="font-mono text-xs text-zinc-600">{build.sha.slice(0, 7)}</span>
+                                    <span className="font-mono text-xs text-kiln-muted">{build.branch}</span>
+                                    <span className="font-mono text-xs text-kiln-muted">{build.sha.slice(0, 7)}</span>
                                     <StatusBadge status={build.status} />
                                 </li>
                             ))}
@@ -310,7 +303,7 @@ export default function Show({
                     <div className="mb-4 flex justify-end">
                         <Link
                             href={`/repositories/${repository.id}/workflows/new`}
-                            className="rounded-md bg-amber-500 px-3 py-1.5 font-mono text-xs font-medium text-zinc-950 hover:bg-amber-400"
+                            className="rounded-md bg-ember px-3 py-1.5 font-mono text-xs font-medium text-kiln-bg hover:bg-ember-bright"
                         >
                             new workflow
                         </Link>
@@ -323,23 +316,23 @@ export default function Show({
                     ) : (
                         <ul className="space-y-3">
                             {workflows.map((workflow) => (
-                                <li key={workflow.path} className="rounded-lg border border-zinc-800 p-3">
+                                <li key={workflow.path} className="rounded-lg border border-kiln-border p-3">
                                     <div className="flex items-center gap-2">
-                                        <span className="text-sm text-zinc-200">{workflow.name ?? workflow.path}</span>
-                                        <span className="font-mono text-xs text-zinc-600">{workflow.path}</span>
+                                        <span className="text-sm text-kiln-text">{workflow.name ?? workflow.path}</span>
+                                        <span className="font-mono text-xs text-kiln-muted">{workflow.path}</span>
                                     </div>
                                     <div className="mt-1 flex gap-1">
                                         {workflow.triggers.map((trigger) => (
                                             <span
                                                 key={trigger}
-                                                className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-zinc-400"
+                                                className="rounded bg-kiln-surface2 px-1.5 py-0.5 font-mono text-xs text-kiln-dim"
                                             >
                                                 {trigger}
                                             </span>
                                         ))}
                                     </div>
                                     {workflow.error && (
-                                        <p className="mt-2 font-mono text-xs text-red-400">{workflow.error}</p>
+                                        <p className="mt-2 font-mono text-xs text-kiln-danger">{workflow.error}</p>
                                     )}
                                     {workflow.manual && can_write && !workflow.error && (
                                         <div className="mt-3">
@@ -361,18 +354,15 @@ export default function Show({
                             >
                                 {({ processing }) => (
                                     <>
-                                        <input
+                                        <FormField
                                             name="title"
+                                            label="Issue title"
                                             placeholder="Issue title"
-                                            className="flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm"
+                                            className="flex-1 [&>label]:sr-only"
                                         />
-                                        <button
-                                            type="submit"
-                                            disabled={processing}
-                                            className="rounded-md bg-amber-500 px-3 py-1.5 text-xs font-medium text-zinc-950 hover:bg-amber-400"
-                                        >
+                                        <Button type="submit" processing={processing} className="px-3 py-1.5 text-xs">
                                             File
-                                        </button>
+                                        </Button>
                                     </>
                                 )}
                             </Form>
@@ -383,7 +373,7 @@ export default function Show({
                             <ul className="space-y-1">
                                 {issues.map((issue) => (
                                     <li key={issue.id} className="flex items-center gap-2 text-sm">
-                                        <Link href={`/issues/${issue.id}`} className="text-zinc-300 hover:underline">
+                                        <Link href={`/issues/${issue.id}`} className="text-kiln-dim hover:underline">
                                             #{issue.number} {issue.title}
                                         </Link>
                                         <StatusBadge status={issue.state} />
@@ -404,24 +394,21 @@ export default function Show({
                             >
                                 {({ processing }) => (
                                     <>
-                                        <input
+                                        <FormField
                                             name="title"
+                                            label="Change request title"
                                             placeholder="Change request title — kiln cuts the branch from the trunk"
-                                            className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm"
+                                            className="[&>label]:sr-only"
                                         />
-                                        <button
-                                            type="submit"
-                                            disabled={processing}
-                                            className="rounded-md bg-amber-500 px-3 py-1.5 text-xs font-medium text-zinc-950 hover:bg-amber-400"
-                                        >
+                                        <Button type="submit" processing={processing} className="px-3 py-1.5 text-xs">
                                             Open change request
-                                        </button>
+                                        </Button>
                                     </>
                                 )}
                             </Form>
                         )}
                         {!has_ci && (
-                            <p className="mb-3 font-mono text-xs text-amber-400">
+                            <p className="mb-3 font-mono text-xs text-ember-bright">
                                 risk: no CI/CD setup — change requests here cannot land.
                             </p>
                         )}
@@ -433,7 +420,7 @@ export default function Show({
                                     <li key={change_request.id} className="flex items-center gap-2 text-sm">
                                         <Link
                                             href={`/change-requests/${change_request.id}`}
-                                            className="text-zinc-300 hover:underline"
+                                            className="text-kiln-dim hover:underline"
                                         >
                                             #{change_request.number} {change_request.title}
                                         </Link>
@@ -459,24 +446,24 @@ export default function Show({
                                 <ul className="mt-2 space-y-1">
                                     {deployments.map((deployment) => (
                                         <li key={deployment.id} className="flex items-center gap-3 text-sm">
-                                            <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-amber-300">
+                                            <span className="rounded bg-kiln-surface2 px-1.5 py-0.5 font-mono text-xs text-ember-bright">
                                                 {deployment.environment}
                                             </span>
                                             <Link
                                                 href={`/builds/${deployment.build_id}`}
-                                                className="font-mono text-xs text-amber-300 hover:underline"
+                                                className="font-mono text-xs text-ember-bright hover:underline"
                                             >
                                                 run #{deployment.build_id}
                                             </Link>
-                                            <span className="font-mono text-xs text-zinc-600">
+                                            <span className="font-mono text-xs text-kiln-muted">
                                                 {deployment.sha.slice(0, 7)}
                                             </span>
                                             {deployment.approver?.name && (
-                                                <span className="font-mono text-xs text-zinc-500">
+                                                <span className="font-mono text-xs text-kiln-muted">
                                                     by {deployment.approver.name}
                                                 </span>
                                             )}
-                                            <span className="font-mono text-xs text-zinc-600">
+                                            <span className="font-mono text-xs text-kiln-muted">
                                                 {new Date(deployment.created_at).toLocaleString()}
                                             </span>
                                         </li>
@@ -491,9 +478,9 @@ export default function Show({
                                     deploy targets
                                 </h3>
                                 {environments.map((environment) => (
-                                    <div key={environment.id} className="mt-3 rounded-lg border border-zinc-800 p-3">
+                                    <div key={environment.id} className="mt-3 rounded-lg border border-kiln-border p-3">
                                         <div className="flex items-center justify-between">
-                                            <span className="font-mono text-sm text-zinc-200">{environment.name}</span>
+                                            <span className="font-mono text-sm text-kiln-text">{environment.name}</span>
                                             <Form
                                                 action={`/repositories/${repository.id}/environments`}
                                                 method="delete"
@@ -505,7 +492,7 @@ export default function Show({
                                                         <button
                                                             type="submit"
                                                             disabled={processing}
-                                                            className="font-mono text-xs text-zinc-500 hover:text-red-400 disabled:opacity-40"
+                                                            className="font-mono text-xs text-kiln-muted hover:text-kiln-danger disabled:opacity-40"
                                                         >
                                                             retire
                                                         </button>
@@ -521,24 +508,26 @@ export default function Show({
                                             {({ processing }) => (
                                                 <>
                                                     <input type="hidden" name="name" value={environment.name} />
-                                                    <textarea
+                                                    <FormField
+                                                        as="textarea"
                                                         name="variables"
+                                                        label="Variables"
                                                         rows={3}
                                                         placeholder={'KEY=value — one per line, stored encrypted'}
-                                                        className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-xs"
+                                                        className="[&>label]:sr-only [&_textarea]:font-mono [&_textarea]:text-xs"
                                                     />
-                                                    <p className="font-mono text-[10px] text-zinc-500">
+                                                    <p className="font-mono text-[10px] text-kiln-muted">
                                                         Prefix a line with <code>secret:</code> to mask its value in
                                                         logs. Credential-like names such as TOKEN or PASSWORD are masked
                                                         automatically.
                                                     </p>
-                                                    <button
+                                                    <Button
                                                         type="submit"
-                                                        disabled={processing}
-                                                        className="rounded-md bg-amber-500 px-3 py-1.5 font-mono text-xs font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-50"
+                                                        processing={processing}
+                                                        className="px-3 py-1.5 text-xs"
                                                     >
                                                         save target
-                                                    </button>
+                                                    </Button>
                                                 </>
                                             )}
                                         </Form>
@@ -551,18 +540,20 @@ export default function Show({
                                 >
                                     {({ processing }) => (
                                         <>
-                                            <input
+                                            <FormField
                                                 name="name"
+                                                label="Environment name"
                                                 placeholder="environment — e.g. production"
-                                                className="rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-sm"
+                                                className="[&>label]:sr-only [&_input]:font-mono"
                                             />
-                                            <button
+                                            <Button
                                                 type="submit"
-                                                disabled={processing}
-                                                className="rounded-md border border-zinc-700 px-3 py-2 font-mono text-xs text-zinc-300 hover:border-zinc-500 disabled:opacity-50"
+                                                variant="secondary"
+                                                processing={processing}
+                                                className="px-3 py-2 text-xs"
                                             >
                                                 add target
-                                            </button>
+                                            </Button>
                                         </>
                                     )}
                                 </Form>
@@ -580,7 +571,7 @@ export default function Show({
                                     <p className="font-mono text-sm text-kiln-text">{owner.name}</p>
                                     <p className="font-mono text-xs text-kiln-muted">{owner.email}</p>
                                 </div>
-                                <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-amber-300">
+                                <span className="rounded bg-kiln-surface2 px-1.5 py-0.5 font-mono text-xs text-ember-bright">
                                     owner
                                 </span>
                             </li>
@@ -594,7 +585,7 @@ export default function Show({
                                         <p className="font-mono text-xs text-kiln-muted">{member.user.email}</p>
                                     </div>
                                     <div className="flex items-center gap-3">
-                                        <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-zinc-300">
+                                        <span className="rounded bg-kiln-surface2 px-1.5 py-0.5 font-mono text-xs text-kiln-dim">
                                             {member.role}
                                         </span>
                                         {can_admin && (
@@ -608,7 +599,7 @@ export default function Show({
                                                         <button
                                                             type="submit"
                                                             disabled={processing}
-                                                            className="font-mono text-xs text-zinc-500 hover:text-red-400 disabled:opacity-40"
+                                                            className="font-mono text-xs text-kiln-muted hover:text-kiln-danger disabled:opacity-40"
                                                         >
                                                             remove
                                                         </button>
@@ -657,14 +648,12 @@ export default function Show({
                                                 <option value="admin">admin</option>
                                             </select>
                                         </label>
-                                        <button
-                                            type="submit"
-                                            disabled={processing}
-                                            className="rounded-md bg-amber-500 px-3 py-1.5 font-mono text-xs font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-40"
-                                        >
+                                        <Button type="submit" processing={processing} className="px-3 py-1.5 text-xs">
                                             add member
-                                        </button>
-                                        {errors.email && <p className="w-full text-xs text-red-400">{errors.email}</p>}
+                                        </Button>
+                                        {errors.email && (
+                                            <p className="w-full text-xs text-kiln-danger">{errors.email}</p>
+                                        )}
                                     </>
                                 )}
                             </Form>
@@ -678,7 +667,7 @@ export default function Show({
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="rounded-md border border-zinc-700 px-3 py-1.5 font-mono text-xs text-zinc-300 hover:border-zinc-500"
+                                className="rounded-md border border-kiln-border-bright px-3 py-1.5 font-mono text-xs text-kiln-dim hover:border-ember"
                             >
                                 Sync mirror now
                             </button>
@@ -722,7 +711,7 @@ function RunForm({ repositoryId, workflow }: { repositoryId: number; workflow: W
         ),
     );
 
-    const field = 'rounded border border-zinc-700 bg-zinc-900 px-2 py-1 font-mono text-xs text-zinc-200';
+    const field = 'rounded border border-kiln-border-bright bg-kiln-surface px-2 py-1 font-mono text-xs text-kiln-text';
 
     return (
         <Form action={`/repositories/${repositoryId}/workflow-runs`} method="post" className="space-y-2">
@@ -734,7 +723,7 @@ function RunForm({ repositoryId, workflow }: { repositoryId: number; workflow: W
                             className="flex items-center gap-2"
                             title={input.description ?? undefined}
                         >
-                            <span className="font-mono text-xs text-zinc-500">{input.name}</span>
+                            <span className="font-mono text-xs text-kiln-muted">{input.name}</span>
                             {input.type === 'choice' ? (
                                 <select
                                     className={field}
@@ -767,13 +756,9 @@ function RunForm({ repositoryId, workflow }: { repositoryId: number; workflow: W
                     ))}
                     <input type="hidden" name="workflow" value={workflow.path} />
                     <input type="hidden" name="inputs" value={payload} />
-                    <button
-                        type="submit"
-                        disabled={processing}
-                        className="rounded-md bg-ember px-4 py-1.5 font-mono text-xs font-medium text-white hover:bg-ember-bright disabled:opacity-40"
-                    >
+                    <Button type="submit" processing={processing} className="px-4 py-1.5 text-xs">
                         Run
-                    </button>
+                    </Button>
                 </>
             )}
         </Form>

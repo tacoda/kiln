@@ -1,5 +1,7 @@
 import { Form } from '@inertiajs/react';
 
+import { Button } from '../components/button';
+import { FormField } from '../components/form_field';
 import { KilnMark } from '../components/kiln_mark';
 
 type Props = {
@@ -35,96 +37,94 @@ export default function Settings({
     return (
         <div className="mx-auto max-w-2xl">
             <header className="mb-8 flex items-center gap-2">
-                <KilnMark className="h-6 w-6 text-amber-500" />
-                <h1 className="font-mono text-xl text-amber-400">settings</h1>
+                <KilnMark className="h-6 w-6 text-ember" />
+                <h1 className="font-mono text-xl text-ember-bright">settings</h1>
             </header>
 
-            <section className="mb-8 rounded-lg border border-zinc-800 p-5">
-                <h2 className="mb-3 text-sm font-medium text-zinc-300">Account</h2>
-                <p className="font-mono text-sm text-zinc-400">
+            <section className="mb-8 rounded-lg border border-kiln-border p-5">
+                <h2 className="mb-3 text-sm font-medium text-kiln-dim">Account</h2>
+                <p className="font-mono text-sm text-kiln-dim">
                     {name} · {email}
                 </p>
             </section>
 
-            <section className="rounded-lg border border-zinc-800 p-5">
-                <h2 className="mb-3 text-sm font-medium text-zinc-300">Git access token</h2>
-                <p className="mb-4 text-sm text-zinc-400">
+            <section className="rounded-lg border border-kiln-border p-5">
+                <h2 className="mb-3 text-sm font-medium text-kiln-dim">Git access token</h2>
+                <p className="mb-4 text-sm text-kiln-dim">
                     Authenticates pushes over git's smart HTTP protocol. kiln stores only a SHA-256 of the token, so a
                     minted one is shown exactly once.
                 </p>
 
                 {git_token && (
-                    <div className="mb-4 rounded-md border border-amber-800 bg-amber-950/40 p-3">
-                        <p className="mb-1 font-mono text-xs text-amber-300">Copy it now; it won't be shown again.</p>
-                        <code className="font-mono text-sm text-zinc-100">{git_token}</code>
+                    <div className="mb-4 rounded-md border border-ember/50 bg-ember/10 p-3">
+                        <p className="mb-1 font-mono text-xs text-ember-bright">
+                            Copy it now; it won't be shown again.
+                        </p>
+                        <code className="font-mono text-sm text-kiln-text">{git_token}</code>
                     </div>
                 )}
 
                 <Form action="/settings/tokens" method="post">
                     {({ processing }) => (
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="rounded-md bg-amber-500 px-4 py-2 text-sm font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-50"
-                        >
+                        <Button type="submit" processing={processing}>
                             {has_git_token ? 'Replace token' : 'Create token'}
-                        </button>
+                        </Button>
                     )}
                 </Form>
             </section>
-            <section className="rounded-lg border border-zinc-800 p-5">
-                <h2 className="mb-3 text-sm font-medium text-zinc-300">LLM provider</h2>
-                <p className="mb-4 text-sm text-zinc-400">
+            <section className="rounded-lg border border-kiln-border p-5">
+                <h2 className="mb-3 text-sm font-medium text-kiln-dim">LLM provider</h2>
+                <p className="mb-4 text-sm text-kiln-dim">
                     Agent dispatches talk to an Anthropic-compatible endpoint. The key is stored encrypted and is never
                     shown again. Set a base URL to use a self-hosted gateway or proxy.
                 </p>
 
-                {llm_api_key_set && <p className="mb-3 font-mono text-xs text-emerald-400">A key is stored.</p>}
+                {llm_api_key_set && <p className="mb-3 font-mono text-xs text-kiln-success">A key is stored.</p>}
 
                 <Form action="/settings/llm" method="post" className="space-y-3">
                     {({ errors, processing }) => (
                         <>
-                            <select
+                            <FormField
+                                as="select"
                                 name="provider"
+                                label="Provider"
                                 defaultValue="anthropic"
-                                className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-sm"
+                                error={errors.provider}
                             >
                                 <option value="anthropic">Anthropic-compatible</option>
-                            </select>
-                            {errors.provider && <p className="text-xs text-red-400">{errors.provider}</p>}
-                            <input
+                            </FormField>
+                            <FormField
                                 name="base_url"
+                                label="Base URL (optional)"
                                 defaultValue={llm_base_url ?? ''}
-                                placeholder="Base URL (optional, e.g. https://gateway.example)"
-                                className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-sm"
+                                placeholder="https://gateway.example"
+                                error={errors.base_url}
                             />
-                            <input
+                            <FormField
                                 name="api_key"
                                 type="password"
+                                label="API key"
+                                hint={llm_api_key_set ? 'Leave empty to keep the stored key' : undefined}
                                 placeholder={llm_api_key_set ? 'API key (leave empty to keep)' : 'API key'}
-                                className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-sm"
+                                error={errors.api_key}
                             />
-                            {errors.api_key && <p className="text-xs text-red-400">{errors.api_key}</p>}
-                            <input
+                            <FormField
                                 name="model"
+                                label="Model (optional)"
                                 defaultValue={llm_model ?? ''}
-                                placeholder="Model (optional, e.g. claude-sonnet-4-5)"
-                                className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-sm"
+                                placeholder="claude-sonnet-4-5"
+                                error={errors.model}
                             />
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="rounded-md bg-amber-500 px-4 py-2 text-sm font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-50"
-                            >
+                            <Button type="submit" processing={processing}>
                                 Connect provider
-                            </button>
+                            </Button>
                         </>
                     )}
                 </Form>
             </section>
-            <section className="mt-8 rounded-lg border border-zinc-800 p-5">
-                <h2 className="mb-3 text-sm font-medium text-zinc-300">What agents can do</h2>
-                <p className="mb-4 text-sm text-zinc-400">
+            <section className="mt-8 rounded-lg border border-kiln-border p-5">
+                <h2 className="mb-3 text-sm font-medium text-kiln-dim">What agents can do</h2>
+                <p className="mb-4 text-sm text-kiln-dim">
                     Agents dispatched on your change requests get exactly these tools. External MCP servers add their
                     tools on top — one per line as <code className="font-mono">name url</code>.
                 </p>
@@ -136,42 +136,39 @@ export default function Settings({
                                 {available_tools.map((tool) => (
                                     <label
                                         key={tool}
-                                        className="flex items-center gap-2 font-mono text-sm text-zinc-300"
+                                        className="flex items-center gap-2 font-mono text-sm text-kiln-dim"
                                     >
                                         <input
                                             type="checkbox"
                                             name="tools[]"
                                             value={tool}
                                             defaultChecked={agent_tools.includes(tool)}
-                                            className="accent-amber-500"
+                                            className="accent-ember"
                                         />
                                         {tool}
                                     </label>
                                 ))}
                             </fieldset>
-                            {errors.tools && <p className="text-xs text-red-400">{errors.tools}</p>}
-                            <textarea
+                            {errors.tools && <p className="text-xs text-kiln-danger">{errors.tools}</p>}
+                            <FormField
+                                as="textarea"
                                 name="mcp_servers"
+                                label="MCP servers, one per line"
                                 rows={3}
                                 defaultValue={mcp_servers_text}
                                 placeholder={'# name url\nfilesystem https://mcp.example.com/mcp'}
-                                className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-sm"
+                                error={errors.mcp_servers}
                             />
-                            {errors.mcp_servers && <p className="text-xs text-red-400">{errors.mcp_servers}</p>}
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="rounded-md bg-amber-500 px-4 py-2 text-sm font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-50"
-                            >
+                            <Button type="submit" processing={processing}>
                                 Save agent capabilities
-                            </button>
+                            </Button>
                         </>
                     )}
                 </Form>
             </section>
-            <section className="mt-8 rounded-lg border border-zinc-800 p-5">
-                <h2 className="mb-3 text-sm font-medium text-zinc-300">Agent skills</h2>
-                <p className="mb-4 text-sm text-zinc-400">
+            <section className="mt-8 rounded-lg border border-kiln-border p-5">
+                <h2 className="mb-3 text-sm font-medium text-kiln-dim">Agent skills</h2>
+                <p className="mb-4 text-sm text-kiln-dim">
                     Installed skills are injected into every agent you dispatch. Install from a git URL or a local
                     directory containing a <code className="font-mono">SKILL.md</code>.
                 </p>
@@ -180,52 +177,46 @@ export default function Settings({
                     {agent_skills.map((skill) => (
                         <li
                             key={skill.name}
-                            className="flex items-center justify-between rounded-md border border-zinc-800 px-3 py-2"
+                            className="flex items-center justify-between rounded-md border border-kiln-border px-3 py-2"
                         >
                             <div>
-                                <p className="font-mono text-sm text-zinc-200">{skill.name}</p>
-                                <p className="font-mono text-xs text-zinc-500">{skill.source}</p>
+                                <p className="font-mono text-sm text-kiln-text">{skill.name}</p>
+                                <p className="font-mono text-xs text-kiln-muted">{skill.source}</p>
                             </div>
                             <Form action="/settings/agent-skills/delete" method="post">
                                 <input type="hidden" name="name" value={skill.name} />
-                                <button type="submit" className="font-mono text-xs text-zinc-500 hover:text-red-400">
+                                <button
+                                    type="submit"
+                                    className="font-mono text-xs text-kiln-muted hover:text-kiln-danger"
+                                >
                                     remove
                                 </button>
                             </Form>
                         </li>
                     ))}
-                    {agent_skills.length === 0 && <li className="text-sm text-zinc-500">No skills installed.</li>}
+                    {agent_skills.length === 0 && <li className="text-sm text-kiln-muted">No skills installed.</li>}
                 </ul>
 
                 <Form action="/settings/agent-skills" method="post" className="space-y-3">
                     {({ errors, processing }) => (
                         <>
-                            <input
-                                name="name"
-                                placeholder="skill name"
-                                className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-sm"
-                            />
-                            {errors.name && <p className="text-xs text-red-400">{errors.name}</p>}
-                            <input
+                            <FormField name="name" label="Skill name" placeholder="skill name" error={errors.name} />
+                            <FormField
                                 name="source"
+                                label="Source"
                                 placeholder="git URL or local directory"
-                                className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-sm"
+                                error={errors.source}
                             />
-                            {errors.source && <p className="text-xs text-red-400">{errors.source}</p>}
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="rounded-md bg-amber-500 px-4 py-2 text-sm font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-50"
-                            >
+                            <Button type="submit" processing={processing}>
                                 Install skill
-                            </button>
+                            </Button>
                         </>
                     )}
                 </Form>
             </section>
-            <section className="mt-8 rounded-lg border border-zinc-800 p-5">
-                <h2 className="mb-3 text-sm font-medium text-zinc-300">Agent plugins</h2>
-                <p className="mb-4 text-sm text-zinc-400">
+            <section className="mt-8 rounded-lg border border-kiln-border p-5">
+                <h2 className="mb-3 text-sm font-medium text-kiln-dim">Agent plugins</h2>
+                <p className="mb-4 text-sm text-kiln-dim">
                     Agent plugins are packages that shape what your agents can do — instructions they follow and MCP
                     servers whose tools they gain. Install from a git URL or a local directory containing a{' '}
                     <code className="font-mono">kiln.agent-plugin.json</code>.
@@ -235,43 +226,42 @@ export default function Settings({
                     {agent_plugins.map((plugin) => (
                         <li
                             key={plugin.name}
-                            className="flex items-center justify-between rounded-md border border-zinc-800 px-3 py-2"
+                            className="flex items-center justify-between rounded-md border border-kiln-border px-3 py-2"
                         >
                             <div>
-                                <p className="font-mono text-sm text-zinc-200">
-                                    {plugin.name} <span className="text-zinc-500">v{plugin.version}</span>
+                                <p className="font-mono text-sm text-kiln-text">
+                                    {plugin.name} <span className="text-kiln-muted">v{plugin.version}</span>
                                 </p>
-                                <p className="font-mono text-xs text-zinc-500">{plugin.source}</p>
+                                <p className="font-mono text-xs text-kiln-muted">{plugin.source}</p>
                             </div>
                             <Form action="/settings/agent-plugins/delete" method="post">
                                 <input type="hidden" name="name" value={plugin.name} />
-                                <button type="submit" className="font-mono text-xs text-zinc-500 hover:text-red-400">
+                                <button
+                                    type="submit"
+                                    className="font-mono text-xs text-kiln-muted hover:text-kiln-danger"
+                                >
                                     remove
                                 </button>
                             </Form>
                         </li>
                     ))}
                     {agent_plugins.length === 0 && (
-                        <li className="text-sm text-zinc-500">No agent plugins installed.</li>
+                        <li className="text-sm text-kiln-muted">No agent plugins installed.</li>
                     )}
                 </ul>
 
                 <Form action="/settings/agent-plugins" method="post" className="space-y-3">
                     {({ errors, processing }) => (
                         <>
-                            <input
+                            <FormField
                                 name="source"
+                                label="Plugin package source"
                                 placeholder="git URL or local directory of the plugin package"
-                                className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-sm"
+                                error={errors.source}
                             />
-                            {errors.source && <p className="text-xs text-red-400">{errors.source}</p>}
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="rounded-md bg-amber-500 px-4 py-2 text-sm font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-50"
-                            >
+                            <Button type="submit" processing={processing}>
                                 Install agent plugin
-                            </button>
+                            </Button>
                         </>
                     )}
                 </Form>
