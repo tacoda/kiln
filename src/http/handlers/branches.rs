@@ -141,7 +141,7 @@ pub async fn show(
             is_default => branch == default,
             default,
             can_write,
-            head,
+            head_commit => head,
             ahead,
             behind,
             commits,

@@ -463,7 +463,7 @@ async fn the_lease_refuses_a_concurrent_push_instead_of_dropping_it(_app: Applic
 
     common::seed_branch(&repository, "feature/lease").await?;
 
-    let stale = "0".repeat(40);
+    let stale = "1".repeat(40);
 
     let result = support::delete_branch_lease(repository.id, "feature/lease", &stale).await;
 

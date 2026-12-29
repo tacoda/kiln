@@ -17,7 +17,7 @@ type Props = {
     is_default: boolean;
     default: string;
     can_write: boolean;
-    head: Commit | null;
+    head_commit: Commit | null;
     ahead: number;
     behind: number;
     commits: Commit[];
@@ -43,7 +43,7 @@ export default function Show({
     is_default,
     default: defaultBranch,
     can_write,
-    head,
+    head_commit,
     ahead,
     behind,
     commits,
@@ -71,9 +71,9 @@ export default function Show({
                 )}
             </div>
 
-            {head && (
+            {head_commit && (
                 <p className="mt-1 font-mono text-xs text-zinc-500">
-                    {head.sha.slice(0, 7)} {head.subject} — {head.author} · {new Date(head.date).toLocaleString()}
+                    {head_commit.sha.slice(0, 7)} {head_commit.subject} — {head_commit.author} · {new Date(head_commit.date).toLocaleString()}
                 </p>
             )}
 
