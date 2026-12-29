@@ -2,8 +2,8 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    agent_plugins, agent_runs, agent_skills, auth, branches, build_agent_fixes, build_cancels, build_deploy_approvals, builds,
-    change_request_agent_runs, change_request_approvals, change_request_closes, change_request_diffs,
+    agent_plugins, agent_runs, agent_skills, auth, branches, build_agent_fixes, build_cancels, build_deploy_approvals,
+    builds, change_request_agent_runs, change_request_approvals, change_request_closes, change_request_diffs,
     change_request_files, change_request_lands, change_request_plans, change_request_rebases, change_requests,
     dashboard, environments, issue_change_requests, issue_comments, issues, members, mirror_syncs, mirrors,
     notifications, repositories, search, settings, workflow_builder, workflow_runs,

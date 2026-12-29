@@ -57,9 +57,7 @@ pub async fn summaries(repository: &Repository) -> laravel::Result<Vec<serde_jso
             .await?;
 
         let change_requests = ChangeRequest::query()
-            .filter(
-                ChangeRequest::repository_id.eq(repository.id) & ChangeRequest::head_branch.eq(&branch.name),
-            )
+            .filter(ChangeRequest::repository_id.eq(repository.id) & ChangeRequest::head_branch.eq(&branch.name))
             .order_by(ChangeRequest::id.desc())
             .get()
             .await?;
@@ -206,10 +204,7 @@ pub async fn destroy(
     let default = support::default_branch(repository.id).await?;
 
     if branch == default {
-        return Err(support::refused(format!(
-            "'{branch}' is the default branch — kiln does not delete it"
-        ))
-        .into());
+        return Err(support::refused(format!("'{branch}' is the default branch — kiln does not delete it")).into());
     }
 
     let open_request = ChangeRequest::query()
@@ -255,9 +250,7 @@ pub async fn destroy(
         let _ = support::remove_worktree(repository.id, change_request.id).await;
     }
 
-    let sha = support::head_sha(repository.id, &branch)
-        .await?
-        .unwrap_or_default();
+    let sha = support::head_sha(repository.id, &branch).await?.unwrap_or_default();
 
     support::delete_branch_lease(repository.id, &branch, &sha).await?;
 
@@ -293,17 +286,8 @@ pub async fn store_change_request(
         .into());
     }
 
-    let change_request = actions::open_change_request_on_branch(
-        &repository,
-        &user,
-        &branch,
-        &input.title,
-        &input.body,
-    )
-    .await?;
+    let change_request =
+        actions::open_change_request_on_branch(&repository, &user, &branch, &input.title, &input.body).await?;
 
-    Ok(redirect!(
-        crate::http::handlers::change_requests::show,
-        &change_request
-    ))
+    Ok(redirect!(crate::http::handlers::change_requests::show, &change_request))
 }

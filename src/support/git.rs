@@ -446,9 +446,7 @@ pub async fn list_branches(repository_id: u64) -> laravel::Result<Vec<BranchInfo
     }
 
     // Default branch first, then most recent commit activity.
-    branches.sort_by(|left, right| {
-        (right.name == default, right.date).cmp(&(left.name == default, left.date))
-    });
+    branches.sort_by_key(|branch| std::cmp::Reverse((branch.name == default, branch.date)));
 
     Ok(branches)
 }
@@ -463,10 +461,16 @@ pub async fn ahead_behind(repository_id: u64, default: &str, branch: &str) -> la
         return Ok((0, count));
     }
 
-    let result = Process::new(["git", "rev-list", "--left-right", "--count", &format!("{default}...{branch}")])
-        .path(repository_dir(repository_id))
-        .run()
-        .await?;
+    let result = Process::new([
+        "git",
+        "rev-list",
+        "--left-right",
+        "--count",
+        &format!("{default}...{branch}"),
+    ])
+    .path(repository_dir(repository_id))
+    .run()
+    .await?;
 
     if !result.successful() {
         return Ok((0, 0));
@@ -588,12 +592,11 @@ pub async fn files_at_ref(repository_id: u64, branch: &str) -> laravel::Result<V
     let mut files = Vec::new();
 
     for line in result.output().lines() {
-        let Some((meta, path)) = line.split_once('\t') else { continue };
+        let Some((meta, path)) = line.split_once('\t') else {
+            continue;
+        };
 
-        let size = meta
-            .split_whitespace()
-            .nth(2)
-            .and_then(|size| size.parse::<u64>().ok());
+        let size = meta.split_whitespace().nth(2).and_then(|size| size.parse::<u64>().ok());
 
         files.push(RefFile {
             path: path.to_owned(),
@@ -652,10 +655,16 @@ async fn empty_tree(repository_id: u64) -> laravel::Result<String> {
 
 /// Whether `refs/heads/{branch}` exists.
 pub async fn branch_exists(repository_id: u64, branch: &str) -> laravel::Result<bool> {
-    match Process::new(["git", "show-ref", "--verify", "--quiet", &format!("refs/heads/{branch}")])
-        .path(repository_dir(repository_id))
-        .run()
-        .await
+    match Process::new([
+        "git",
+        "show-ref",
+        "--verify",
+        "--quiet",
+        &format!("refs/heads/{branch}"),
+    ])
+    .path(repository_dir(repository_id))
+    .run()
+    .await
     {
         Ok(result) => Ok(result.successful()),
         Err(_) => Ok(false),
@@ -670,7 +679,9 @@ pub fn validate_branch_name(name: &str) -> Result<(), super::Refusal> {
     }
 
     if name == "@" || name == "HEAD" {
-        return Err(super::refused(format!("'{name}' is reserved and cannot be a branch name")));
+        return Err(super::refused(format!(
+            "'{name}' is reserved and cannot be a branch name"
+        )));
     }
 
     if name.starts_with('-') {
@@ -711,10 +722,16 @@ pub async fn create_branch(repository_id: u64, name: &str, start: &str) -> larav
     }
 
     // The start point must resolve to a commit.
-    match Process::new(["git", "rev-parse", "--verify", "--quiet", &format!("{start}^{{commit}}")])
-        .path(repository_dir(repository_id))
-        .run()
-        .await
+    match Process::new([
+        "git",
+        "rev-parse",
+        "--verify",
+        "--quiet",
+        &format!("{start}^{{commit}}"),
+    ])
+    .path(repository_dir(repository_id))
+    .run()
+    .await
     {
         Ok(result) if result.successful() => {}
         _ => return Err(super::refused(format!("'{start}' is not a branch or commit in this repository")).into()),
