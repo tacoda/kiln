@@ -25,3 +25,6 @@ review-screenshots/
 
 # E2E failure artifacts
 tests/e2e/failure.png
+# Hugo build output
+/dist-site/
+.hugo_build.lock

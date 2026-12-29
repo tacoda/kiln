@@ -1,0 +1,652 @@
+---
+title: "kiln"
+seo_title: "kiln — a change platform you own"
+description: "kiln is a free, self-hosted change platform where people and agents build together: version control, workflows, agents, and session history around one shared record of every change to your codebase."
+no_canonical: true
+favicon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='e' x1='12' y1='16' x2='12' y2='20' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23fbbf24' /%3E%3Cstop offset='1' stop-color='%23f97316' /%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M4 21v-8c0-4.4 3.6-8 8-8s8 3.6 8 8v8' stroke='%23e2e8f0' stroke-width='2' stroke-linecap='round' /%3E%3Cpath d='M2.5 21h19' stroke='%23e2e8f0' stroke-width='2' stroke-linecap='round' /%3E%3Cpath d='M8 21v-4.2a4 4 0 0 1 8 0V21z' fill='%234b2e15' /%3E%3Cpath d='M8 21v-4.2a4 4 0 0 1 8 0V21' stroke='%23e2e8f0' stroke-width='2' stroke-linecap='round' /%3E%3Cellipse cx='12' cy='18.4' rx='1.9' ry='2.5' fill='%230a0a0a' /%3E%3Cpath d='M12 19.95c-.75 0-1.35-.6-1.35-1.35 0-.83.83-1.43 1.35-2.25.52.82 1.35 1.42 1.35 2.25 0 .75-.6 1.35-1.35 1.35z' fill='url(%23kiln-ember)' /%3E%3C/svg%3E"
+favicon_type: "image/svg+xml"
+font_url: "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;600&display=swap"
+styles:
+  - "plexus/kiln.css"
+---
+        <div class="app">
+            <nav class="sidebar">
+                <div class="brand-row">
+                    <h1>
+                        <svg class="mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path
+                                d="M4 21v-8c0-4.4 3.6-8 8-8s8 3.6 8 8v8"
+                                stroke="currentColor"
+                                stroke-width="1.6"
+                                stroke-linecap="round"
+                            />
+                            <path d="M2.5 21h19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                            <path d="M8 21v-4.2a4 4 0 0 1 8 0V21z" fill="#4b2e15" />
+                            <path
+                                d="M8 21v-4.2a4 4 0 0 1 8 0V21"
+                                stroke="currentColor"
+                                stroke-width="1.6"
+                                stroke-linecap="round"
+                            />
+                            <ellipse cx="12" cy="18.4" rx="1.9" ry="2.5" fill="#0a0a0a" />
+                            <path
+                                d="M12 19.95c-.75 0-1.35-.6-1.35-1.35 0-.83.83-1.43 1.35-2.25.52.82 1.35 1.42 1.35 2.25 0 .75-.6 1.35-1.35 1.35z"
+                                fill="#fb923c"
+                            /></svg
+                        >KILN
+                    </h1>
+                    <p>free · self-hosted · MIT</p>
+                </div>
+                <div class="nav-group">
+                    <p class="nav-label">The platform</p>
+                    <a class="nav-link" href="#why">Why kiln</a>
+                    <a class="nav-link" href="#push">Edit, commit, fire</a>
+                    <a class="nav-link" href="#trunk">Trunk-based</a>
+                    <a class="nav-link" href="#see-it">See it</a>
+                    <a class="nav-link" href="#builds">Builds &amp; runs</a>
+                    <a class="nav-link" href="#deploy">Deploy</a>
+                    <a class="nav-link" href="#agents">Agents</a>
+                    <a class="nav-link" href="#issues">Issues &amp; change requests</a>
+                    <a class="nav-link" href="#mirrors">Mirrors</a>
+                </div>
+                <div class="nav-group">
+                    <p class="nav-label">Run it</p>
+                    <a class="nav-link" href="#run">Docker Compose</a>
+                </div>
+                <div class="nav-group">
+                    <p class="nav-label">More</p>
+                    <a class="nav-link" href="#state">Where it is today</a>
+                </div>
+                <div class="sidebar-foot">a change platform you own</div>
+            </nav>
+
+            <main class="content">
+                <div class="column">
+                    <p class="eyebrow">free · self-hosted · open source</p>
+                    <h2 class="hero">
+                        A change platform<br /><span class="grad">where people and agents build together.</span>
+                    </h2>
+
+                    <div class="cycle" aria-hidden="true">
+                        <svg viewBox="0 0 660 170" fill="none">
+                            <defs>
+                                <linearGradient
+                                    id="cyc-flame"
+                                    x1="280"
+                                    y1="90"
+                                    x2="280"
+                                    y2="108"
+                                    gradientUnits="userSpaceOnUse"
+                                >
+                                    <stop offset="0" stop-color="#fbbf24" />
+                                    <stop offset="1" stop-color="#f97316" />
+                                </linearGradient>
+                                <radialGradient id="cyc-bed" cx="0.5" cy="0.5" r="0.5">
+                                    <stop offset="0" stop-color="#f97316" stop-opacity="0.4" />
+                                    <stop offset="1" stop-color="#f97316" stop-opacity="0" />
+                                </radialGradient>
+                            </defs>
+
+                            <!-- the rail, in two segments: it stops at the kiln and resumes past it -->
+                            <path d="M 30 110 H 240" stroke="var(--border-bright)" stroke-width="1.5" />
+                            <path d="M 320 110 H 560" stroke="var(--border-bright)" stroke-width="1.5" />
+                            <text
+                                x="30"
+                                y="132"
+                                fill="var(--muted)"
+                                font-family="IBM Plex Mono, monospace"
+                                font-size="10"
+                            >
+                                a change
+                            </text>
+                            <text
+                                x="192"
+                                y="126"
+                                fill="var(--muted)"
+                                font-family="IBM Plex Mono, monospace"
+                                font-size="10"
+                            >
+                                the kiln
+                            </text>
+                            <text
+                                x="504"
+                                y="132"
+                                fill="var(--muted)"
+                                font-family="IBM Plex Mono, monospace"
+                                font-size="10"
+                            >
+                                the coal bed
+                            </text>
+
+                            <!-- the kiln: chamber on top, fire underneath. the crown has an opening
+                                 the change is loaded through -->
+                            <path
+                                d="M240 110V52c0-14.4 11.6-26 26-26h6"
+                                stroke="var(--border-bright)"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                            />
+                            <path
+                                d="M320 110V52c0-14.4-11.6-26-26-26h-6"
+                                stroke="var(--border-bright)"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                            />
+                            <path d="M252 84 H 308" stroke="var(--border-bright)" stroke-width="1.5" />
+                            <path
+                                d="M266 110 V 102 a 14 14 0 0 1 28 0 v 8"
+                                stroke="var(--border-bright)"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                            />
+
+                            <!-- the fire, underneath the chamber -->
+                            <path
+                                d="M280 108c-3.7 0-6.7-3-6.7-6.7 0-4.2 4.2-7.2 6.7-11.2 2.5 4 6.7 7 6.7 11.2 0 3.7-3 6.7-6.7 6.7z"
+                                fill="url(#cyc-flame)"
+                            >
+                                <animate
+                                    attributeName="opacity"
+                                    values="0.7;0.7;1;1;0.7;0.7;1;1;0.7;0.7"
+                                    keyTimes="0;0.16;0.20;0.30;0.34;0.68;0.72;0.82;0.86;1"
+                                    dur="20s"
+                                    repeatCount="indefinite"
+                                />
+                            </path>
+
+                            <!-- the heat gauge, bolted to the chamber wall. the needle sweeps low
+                                 to high: inside the amber band is a pass, past it into red is a failure -->
+                            <path
+                                d="M 247.6 50.5 A 8.5 8.5 0 1 1 264.4 50.5"
+                                stroke="var(--border)"
+                                stroke-width="2.5"
+                            />
+                            <path
+                                d="M 258.6 43.9 A 8.5 8.5 0 0 1 262.3 46.3"
+                                stroke="#fbbf24"
+                                stroke-width="2.5"
+                                opacity="0.85"
+                            />
+                            <path
+                                d="M 263.0 47.2 A 8.5 8.5 0 0 1 264.4 50.5"
+                                stroke="#f87171"
+                                stroke-width="2.5"
+                                opacity="0.7"
+                            />
+                            <circle cx="256" cy="52" r="10" stroke="var(--border-bright)" stroke-width="1.5" />
+                            <line
+                                x1="256"
+                                y1="52"
+                                x2="256"
+                                y2="44"
+                                stroke="#e7e5e4"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                            >
+                                <animateTransform
+                                    attributeName="transform"
+                                    type="rotate"
+                                    values="-75 256 52; -75 256 52; 35 256 52; 35 256 52; -75 256 52; -75 256 52; -75 256 52; 72 256 52; 72 256 52; -75 256 52; -75 256 52"
+                                    keyTimes="0;0.18;0.22;0.28;0.32;0.52;0.74;0.78;0.82;0.86;1"
+                                    dur="20s"
+                                    repeatCount="indefinite"
+                                />
+                            </line>
+                            <circle cx="256" cy="52" r="2.2" fill="#e7e5e4" />
+
+                            <!-- the witness cone, firing 1: stands on the chamber floor beside the
+                                 ware, bends when the gauge holds the band, then drops out of the bottom -->
+                            <g opacity="0">
+                                <animate
+                                    attributeName="opacity"
+                                    values="0;0;1;1;0;0"
+                                    keyTimes="0;0.16;0.19;0.28;0.33;1"
+                                    dur="20s"
+                                    repeatCount="indefinite"
+                                />
+                                <animateTransform
+                                    attributeName="transform"
+                                    type="translate"
+                                    values="0 0;0 0;0 95;0 95"
+                                    keyTimes="0;0.28;0.33;1"
+                                    dur="20s"
+                                    repeatCount="indefinite"
+                                />
+                                <path d="M292 84 L296 72 Q298 68 300 72 L304 84 Z" fill="#b45309">
+                                    <animate
+                                        attributeName="d"
+                                        values="M292 84 L296 72 Q298 68 300 72 L304 84 Z; M292 84 L296 72 Q298 68 300 72 L304 84 Z; M292 84 L296 72 Q302 67 308 81 L304 84 Z; M292 84 L296 72 Q302 67 308 81 L304 84 Z"
+                                        keyTimes="0;0.22;0.26;1"
+                                        dur="20s"
+                                        repeatCount="indefinite"
+                                    />
+                                </path>
+                            </g>
+
+                            <!-- the witness cone, firing 2: a three-edge crack opens when the gauge
+                                 overshoots, then the cracked cone drops with the change -->
+                            <g opacity="0">
+                                <animate
+                                    attributeName="opacity"
+                                    values="0;0;1;1;0;0"
+                                    keyTimes="0;0.70;0.73;0.80;0.86;1"
+                                    dur="20s"
+                                    repeatCount="indefinite"
+                                />
+                                <animateTransform
+                                    attributeName="transform"
+                                    type="translate"
+                                    values="0 0;0 0;0 95;0 95"
+                                    keyTimes="0;0.80;0.86;1"
+                                    dur="20s"
+                                    repeatCount="indefinite"
+                                />
+                                <g>
+                                    <animateTransform
+                                        attributeName="transform"
+                                        type="translate"
+                                        values="0 0;0 0;-3 1;-3 1"
+                                        keyTimes="0;0.76;0.79;1"
+                                        dur="20s"
+                                        repeatCount="indefinite"
+                                    />
+                                    <path d="M298 68 L292 84 L298 84 L301 78 L295 73 Z" fill="#b45309" />
+                                </g>
+                                <g>
+                                    <animateTransform
+                                        attributeName="transform"
+                                        type="translate"
+                                        values="0 0;0 0;3 -1;3 -1"
+                                        keyTimes="0;0.76;0.79;1"
+                                        dur="20s"
+                                        repeatCount="indefinite"
+                                    />
+                                    <path d="M298 68 L295 73 L301 78 L298 84 L304 84 Z" fill="#b45309" />
+                                </g>
+                            </g>
+
+                            <!-- the coal bed: the newest lands hottest on the left, coals shift right
+                                 and cool in order, the coolest is distributed off the right edge -->
+                            <ellipse cx="560" cy="112" rx="60" ry="9" fill="url(#cyc-bed)" />
+                            <g>
+                                <animateTransform
+                                    attributeName="transform"
+                                    type="translate"
+                                    values="0 0;0 0;26 0;26 0"
+                                    keyTimes="0;0.50;0.54;1"
+                                    dur="20s"
+                                    repeatCount="indefinite"
+                                />
+                                <circle cx="536" cy="111" r="4.5" fill="#fbbf24">
+                                    <animate
+                                        attributeName="fill"
+                                        values="#fbbf24;#fbbf24;#ea580c"
+                                        keyTimes="0;0.5;1"
+                                        dur="20s"
+                                        repeatCount="indefinite"
+                                    />
+                                </circle>
+                                <circle cx="562" cy="111" r="4" fill="#ea580c">
+                                    <animate
+                                        attributeName="fill"
+                                        values="#ea580c;#ea580c;#c2410c"
+                                        keyTimes="0;0.5;1"
+                                        dur="20s"
+                                        repeatCount="indefinite"
+                                    />
+                                </circle>
+                                <circle cx="588" cy="111" r="4" fill="#c2410c">
+                                    <animate
+                                        attributeName="fill"
+                                        values="#c2410c;#c2410c;#9a3412"
+                                        keyTimes="0;0.5;1"
+                                        dur="20s"
+                                        repeatCount="indefinite"
+                                    />
+                                </circle>
+                                <g>
+                                    <animateTransform
+                                        attributeName="transform"
+                                        type="translate"
+                                        values="0 0;0 0;70 0;70 0"
+                                        keyTimes="0;0.50;0.56;1"
+                                        dur="20s"
+                                        repeatCount="indefinite"
+                                    />
+                                    <animate
+                                        attributeName="opacity"
+                                        values="1;1;0;0"
+                                        keyTimes="0;0.50;0.56;1"
+                                        dur="20s"
+                                        repeatCount="indefinite"
+                                    />
+                                    <circle cx="614" cy="111" r="4" fill="#9a3412" />
+                                </g>
+                            </g>
+                            <circle cx="536" cy="111" r="5" fill="#fbbf24" opacity="0">
+                                <animate
+                                    attributeName="opacity"
+                                    values="0;0;1;1;0.85;0.85"
+                                    keyTimes="0;0.49;0.52;0.58;0.92;1"
+                                    dur="20s"
+                                    repeatCount="indefinite"
+                                />
+                            </circle>
+
+                            <!-- firing 1: the white change rolls in, climbs the kiln wall, follows
+                                 the shoulder curve over the crown and in through the opening, sits
+                                 on the chamber floor above the fire, warms to gold inside the band,
+                                 then traces the curve back out and rides on to the coal bed -->
+                            <circle cx="0" cy="0" r="5" fill="#f4f1ea">
+                                <animateMotion
+                                    dur="20s"
+                                    repeatCount="indefinite"
+                                    path="M 30 110 L 240 110 L 240 52 C 240 37.6 251.6 26 266 26 L 280 26 L 280 79 L 280 26 L 294 26 C 308.4 26 320 37.6 320 52 L 320 110 L 536 110"
+                                    keyPoints="0;0.278;0.354;0.407;0.426;0.496;0.496;0.714;1;1"
+                                    keyTimes="0;0.10;0.128;0.147;0.153;0.179;0.319;0.397;0.5;1"
+                                    calcMode="linear"
+                                />
+                                <animate
+                                    attributeName="fill"
+                                    values="#f4f1ea;#f4f1ea;#fbbf24;#fbbf24"
+                                    keyTimes="0;0.18;0.26;1"
+                                    dur="20s"
+                                    repeatCount="indefinite"
+                                />
+                                <animate
+                                    attributeName="opacity"
+                                    values="1;1;1;0;0"
+                                    keyTimes="0;0.5;0.52;0.56;1"
+                                    dur="20s"
+                                    repeatCount="indefinite"
+                                />
+                            </circle>
+
+                            <!-- firing 2: loaded the same way, the gauge overshoots into red, the
+                                 change turns red and drops through the firebox out of the bottom -->
+                            <circle cx="0" cy="0" r="5" fill="#f4f1ea" opacity="0">
+                                <animateMotion
+                                    dur="20s"
+                                    repeatCount="indefinite"
+                                    path="M 30 110 L 240 110 L 240 52 C 240 37.6 251.6 26 266 26 L 280 26 L 280 79 L 280 168"
+                                    keyPoints="0;0;0.453;0.578;0.664;0.694;0.808;0.808;1;1"
+                                    keyTimes="0;0.56;0.66;0.688;0.707;0.713;0.739;0.81;0.852;1"
+                                    calcMode="linear"
+                                />
+                                <animate
+                                    attributeName="fill"
+                                    values="#f4f1ea;#f4f1ea;#ef4444;#ef4444"
+                                    keyTimes="0;0.74;0.78;1"
+                                    dur="20s"
+                                    repeatCount="indefinite"
+                                />
+                                <animate
+                                    attributeName="opacity"
+                                    values="0;0;1;1;0;0"
+                                    keyTimes="0;0.559;0.56;0.84;0.88;1"
+                                    dur="20s"
+                                    repeatCount="indefinite"
+                                />
+                            </circle>
+                        </svg>
+                    </div>
+                    <script>
+                        if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                            document
+                                .querySelectorAll('.cycle animate, .cycle animateMotion, .cycle animateTransform')
+                                .forEach((animation) => animation.remove());
+                        }
+                    </script>
+
+                    <section id="why">
+                        <p class="section-label">the kiln</p>
+                        <h3>History as it happens</h3>
+                        <p>
+                            Every change travels the kiln once, and its history travels with it: every push, build,
+                            step, agent session, review, approval, and mirror sync recorded as it happens — nothing off
+                            the record. The history lives on hardware you control.
+                        </p>
+                    </section>
+
+                    <section id="push">
+                        <p class="section-label">edit, commit, fire</p>
+                        <h3>All development happens in the browser</h3>
+                        <p>
+                            Every change request gets a worktree on the server — the branch and the editing surface in
+                            one place. Edit it through a file tree and an editor, or push to it from a local clone;
+                            commits arrive from you or from an agent, and every one fires checks on the new tip. Agents
+                            work in the same worktrees, and <b>⌘K</b> reaches everything: places, repositories, changes,
+                            runs, and the actions each carries.
+                        </p>
+                        <div class="term">
+                            <div class="term-bar"><i></i><i></i><i></i></div>
+                            <div class="term-body">
+                                <span class="ln">$ git clone http://kiln.internal:8000/git/1</span>
+                                <span class="ln">$ cd my-repo && git push origin main</span>
+                                <span class="ln"><span class="dim">→ build #42 started</span></span>
+                                <span class="ln"
+                                    ><span class="dim">&nbsp;&nbsp;fetch source</span>
+                                    <span class="ok">✓ 1.2s</span></span
+                                >
+                                <span class="ln"
+                                    ><span class="dim">&nbsp;&nbsp;make build</span>
+                                    <span class="ok">✓ 8.4s</span></span
+                                >
+                                <span class="ln"
+                                    ><span class="dim">&nbsp;&nbsp;make test</span>
+                                    <span class="ok">✓ 11.9s</span></span
+                                >
+                                <span class="ln"
+                                    ><span class="ok">build #42 passed</span> <span class="cursor"></span
+                                ></span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="trunk">
+                        <p class="section-label">how work lands</p>
+                        <h3>Trunk-based, by default</h3>
+                        <p>
+                            kiln is trunk-based: everything bases on <code>main</code>, and change requests are
+                            short-lived. Opening one cuts the branch from the trunk and attaches the worktree — no
+                            pre-pushing. A change request is the whole thing: the issue it came from, the code, its
+                            checks, and one shared discussion for people and agents. A change request lands only when
+                            its latest firing passed — and when its workflow declares a review, only after an agent
+                            review reported or a person with write access approved. Then one press of <b>Land</b>
+                            fast-forwards the trunk onto exactly those commits — what passed is what ships — and the
+                            branch is gone.
+                        </p>
+                        <p>
+                            The trunk keeps moving, and a change stranded by a landed one rebases onto it from its page.
+                            A conflict doesn't strand anyone: the rebase waits mid-flight while the conflicted files are
+                            settled in the worktree's editor, then continues and fires checks.
+                        </p>
+                    </section>
+
+                    <section id="builds">
+                        <p class="section-label">ci &amp; cd</p>
+                        <h3>Workflows, not scripts</h3>
+                        <p>
+                            Builds come from <b>TOML</b> workflows in the repository — the Actions semantics you already
+                            know, in <code>.kiln/workflows/</code>. Jobs run in parallel lanes, steps retry with
+                            backoff, and every line streams live over WebSockets. Everything is a workflow: a script, an
+                            agent run, and a human checkpoint are the same object. Workflows fire on pushes and change
+                            requests, on a schedule — a cron in the file — or by hand with typed inputs declared in the
+                            file; the values reach the steps as <code>INPUT_*</code> variables. The repository page
+                            names every workflow it declares, a manual one gets a Run form built from its declared
+                            inputs, every run names its trigger, and a finished firing can run it again.
+                        </p>
+                        <div class="pipeline">
+                            <div class="phase" style="--phase-color: var(--accent)">
+                                <div class="phase-num">1</div>
+                                <div>
+                                    <p class="phase-name">load</p>
+                                    <p class="phase-desc">fetch the pushed branch into the kiln</p>
+                                </div>
+                            </div>
+                            <div class="phase" style="--phase-color: var(--accent2)">
+                                <div class="phase-num">2</div>
+                                <div>
+                                    <p class="phase-name">fire</p>
+                                    <p class="phase-desc">your commands, in parallel, streamed live</p>
+                                </div>
+                            </div>
+                            <div class="phase" style="--phase-color: var(--accent3)">
+                                <div class="phase-num">3</div>
+                                <div>
+                                    <p class="phase-name">open</p>
+                                    <p class="phase-desc">post the commit status to the mirror, mail on failure</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="deploy">
+                        <p class="section-label">deploy</p>
+                        <h3>What is live where</h3>
+                        <p>
+                            A <code>deploy</code> job declares environments — kiln's deploy targets. Each environment's
+                            variables live in kiln, encrypted, reaching the deploy's steps as
+                            <code>ENV_*</code> variables: the deploy talks to its target, and the secrets never enter
+                            the workflow file or the page. A production gate waits for a person to press approve —
+                            recorded, of course — and a passing deploy writes what is live where: the environment, the
+                            exact commit, the firing, the person who approved. The repository page answers it at a
+                            glance, from a deploy tab that manages the targets too.
+                        </p>
+                    </section>
+
+                    <section id="issues">
+                        <p class="section-label">issues &amp; change requests</p>
+                        <h3>From issue to landed change, in one place</h3>
+                        <p>
+                            File an <b>issue</b> when something's off. When it's time to fix it, open the
+                            <b>change request</b> from the issue with one click — kiln cuts the branch, attaches the
+                            worktree, and carries the discussion over. Checks, comments, and the landing all live on the
+                            request, visible to people and agents alike. The diff takes notes too: a comment anchors to
+                            the file and line it was made on, and the case file carries it. And every request renders
+                            its affected code as an interactive plan — modules and routes generated from the worktree,
+                            with the walkable path a change takes to reach each file.
+                        </p>
+                    </section>
+
+                    <section id="mirrors">
+                        <p class="section-label">mirrors</p>
+                        <h3>Your repositories, synced out</h3>
+                        <p>
+                            Every repository can mirror a branch to a second forge — the trunk by default, any branch
+                            you name. kiln pushes after every push to the trunk, and catches up automatically when the
+                            far end was down. Each build also posts its commit status, so the mirror shows what held.
+                            Access tokens are stored encrypted.
+                        </p>
+                        <div class="forge-grid">
+                            <div class="forge" style="--c: var(--accent)"><i></i><b>GitHub</b> commit status API</div>
+                            <div class="forge" style="--c: var(--accent2)"><i></i><b>GitLab</b> commit status API</div>
+                            <div class="forge" style="--c: var(--accent3)"><i></i><b>Bitbucket</b> sync + status</div>
+                            <div class="forge" style="--c: var(--accent4)"><i></i><b>Gitea</b> sync + status</div>
+                        </div>
+                    </section>
+
+                    <section id="see-it">
+                        <p class="section-label">see it</p>
+                        <h3>Warm darks, live instruments</h3>
+                        <div class="shot-grid">
+                            <div class="shot">
+                                <div class="shot-bar"><i></i><i></i><i></i></div>
+                                <img
+                                    src="images/build-dial.png"
+                                    alt="A firing page with the heat dial climbing and pyrometric cones per step"
+                                    loading="lazy"
+                                />
+                                <div class="shot-cap">firing #6 — the heat dial climbs as steps pass</div>
+                            </div>
+                            <div class="shot">
+                                <div class="shot-bar"><i></i><i></i><i></i></div>
+                                <img
+                                    src="images/change-request.png"
+                                    alt="A change request with cones for checks, its origin issue, and the discussion"
+                                    loading="lazy"
+                                />
+                                <div class="shot-cap">
+                                    a change request — issue, code, checks, and discussion in one place
+                                </div>
+                            </div>
+                            <div class="shot wide">
+                                <div class="shot-bar"><i></i><i></i><i></i></div>
+                                <img
+                                    src="images/coal-bed.png"
+                                    alt="A repository page with the coal bed of recent firings"
+                                    loading="lazy"
+                                />
+                                <div class="shot-cap">the coal bed — recent firings as embers, cooling with age</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="agents">
+                        <p class="section-label">agents, dispatched</p>
+                        <h3>Agents in the worktree, on the record</h3>
+                        <p>
+                            Hand a change request to an agent, or run one as a workflow step (<code
+                                >uses = "kiln/agent"</code
+                            >): the agent works in the request's worktree, reports into its discussion, and its full
+                            session — every prompt, tool call, and output — is archived at <code>/sessions</code> and
+                            replayable. A failed firing offers its remedy: an agent gets the failing steps' logs, fixes
+                            the worktree, and re-fires the checks.
+                        </p>
+                        <p>
+                            Duty agents go further: an agent step can file its work — kiln cuts a change request from
+                            the trunk for it, the agent works in that worktree, and what it leaves behind commits and
+                            fires checks like any change. A scheduled sweep that finds something leaves a change request
+                            behind.
+                        </p>
+                        <p>
+                            Outside agents are invited too: kiln speaks <b>MCP</b>, so your IDE's agent can read the
+                            history, open change requests, and dispatch kiln agents — authenticated with the same access
+                            tokens, attributed on the same log.
+                        </p>
+                    </section>
+
+                    <section id="run">
+                        <p class="section-label">run it</p>
+                        <h3>Docker Compose</h3>
+                        <p>
+                            Postgres, the server, a queue worker, the scheduler, and the WebSocket server, with every
+                            byte of state in named volumes.
+                        </p>
+                        <div class="term">
+                            <div class="term-bar"><i></i><i></i><i></i></div>
+                            <div class="term-body">
+                                <span class="ln"
+                                    >$ export APP_KEY=$(docker compose run --rm migrate key:generate --show)</span
+                                >
+                                <span class="ln">$ docker compose up -d --build</span>
+                                <span class="ln"><span class="ok">kiln is up at http://localhost:8000</span></span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="state">
+                        <p class="section-label">where it is today</p>
+                        <h3>A working core</h3>
+                        <p>
+                            A working core: trunk-based change requests with landings, in-browser worktree editing, the
+                            case file with its diff, TOML workflows with review and deploy gates, the runs surface, the
+                            log house, agent dispatch with session replay, duty agents, the floor plan, the console,
+                            branch mirrors, import from any forge URL, and full history all work. Pushes need an access
+                            token; reads stay open. Conflict resolution is editing the file — no three-way merge view —
+                            and a landing refuses with its reason when the passing firing is stale or the review isn't
+                            satisfied. The README lists every limit honestly. Free, self-hosted, open source, MIT
+                            licensed.
+                        </p>
+                    </section>
+
+                    <footer>
+                        <p>
+                            free · self-hosted · MIT ·
+                            <a href="https://laravel.com/rust/docs">built on Laravel for Rust</a>
+                        </p>
+                    </footer>
+                </div>
+            </main>
+        </div>
+    
