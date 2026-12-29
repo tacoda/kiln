@@ -12,6 +12,13 @@
         ]
     },
     "lanes": {
-        "trunk": "main"
+        "trunk": "main",
+        "disposable": [
+            "target",
+            "node_modules",
+            "public/build",
+            ".vite",
+            "bootstrap/ssr"
+        ]
     }
 }
