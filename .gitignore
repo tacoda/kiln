@@ -18,6 +18,7 @@
 # nWave config (keep .nwave/config.json trackable)
 .nwave/*
 !.nwave/config.json
+!.nwave/examine.json
 
 # Application data (git repos, builds, logs)
 /storage

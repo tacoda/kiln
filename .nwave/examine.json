@@ -1,0 +1,9 @@
+{
+    "commands": [
+        {
+            "name": "kiln",
+            "path": "target/debug/kiln"
+        }
+    ],
+    "build": "cargo build"
+}
