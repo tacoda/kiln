@@ -70,6 +70,23 @@ void createInertiaApp({
     router.on('navigate', (event) => mirror(event.detail.page));
 });
 
+// After every Inertia navigation, land keyboard and screen-reader focus on
+// the shell-owned main landmark — unless focus is already inside it or inside
+// an open overlay, or nothing is focused at all (the browser then keeps its
+// own tab order, which starts at the skip link at the top of the document).
+router.on('finish', () => {
+    if (typeof document === 'undefined') {
+        return;
+    }
+
+    const main = document.getElementById('main-content');
+    const active = document.activeElement;
+
+    if (main && active && active !== document.body && !main.contains(active) && !active.closest('[role="dialog"]')) {
+        main.focus();
+    }
+});
+
 if (import.meta.env.DEV && typeof document !== 'undefined') {
     document.addEventListener('laravel:restarted', (event) => {
         event.preventDefault();
