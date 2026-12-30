@@ -562,7 +562,7 @@ async fn a_merge_keeps_a_legacy_plain_row_readable(app: Application) -> laravel:
 
     app.post(format!("/repositories/{}/environments", repository.id))
         .acting_as(&owner)
-        .form([("name", "legacy"), ("variables", "NEW_KEY=new-value")])
+        .form([("name", "legacy"), ("variables", "NEW_FIELD=new-value")])
         .await
         .assert_redirect();
 
@@ -578,7 +578,7 @@ async fn a_merge_keeps_a_legacy_plain_row_readable(app: Application) -> laravel:
         Some(&("legacy-host".to_owned(), false)),
         "the legacy plain entry survives the merge untouched: {entries:?}"
     );
-    assert_eq!(entries.get("NEW_KEY"), Some(&("new-value".to_owned(), false)));
+    assert_eq!(entries.get("NEW_FIELD"), Some(&("new-value".to_owned(), false)));
     assert_eq!(entries.len(), 3, "the merge adds only the posted key to the legacy row: {entries:?}");
 
     let blob = blob_json(&environment)?;
@@ -601,11 +601,11 @@ async fn concurrent_merges_lose_no_key(app: Application) -> laravel::Result<()> 
     let one = app
         .post(format!("/repositories/{}/environments", repository.id))
         .acting_as(&owner)
-        .form([("name", "production"), ("variables", "KEY_A=a-value")]);
+        .form([("name", "production"), ("variables", "ALPHA=a-value")]);
     let two = app
         .post(format!("/repositories/{}/environments", repository.id))
         .acting_as(&owner)
-        .form([("name", "production"), ("variables", "KEY_B=b-value")]);
+        .form([("name", "production"), ("variables", "BETA=b-value")]);
 
     let (response_one, response_two) = tokio::join!(async { one.await }, async { two.await });
     response_one.assert_redirect();
@@ -613,12 +613,12 @@ async fn concurrent_merges_lose_no_key(app: Application) -> laravel::Result<()> 
 
     let entries = entry_map(&environment_named(&repository, "production").await?);
     assert_eq!(
-        entries.get("KEY_A"),
+        entries.get("ALPHA"),
         Some(&("a-value".to_owned(), false)),
         "the first concurrent post is not lost: {entries:?}"
     );
     assert_eq!(
-        entries.get("KEY_B"),
+        entries.get("BETA"),
         Some(&("b-value".to_owned(), false)),
         "the second concurrent post is not lost: {entries:?}"
     );

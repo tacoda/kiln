@@ -174,40 +174,6 @@
 },
 {
 "covers": [
-"P2"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"L3"
-],
-"still_passes_if": "F316",
-"test": "a_merge_keeps_a_legacy_plain_row_readable",
-"test_path": "tests/secrets.rs"
-},
-"expected": "F314",
-"stimulus": "F313",
-"user_result": "F315"
-},
-{
-"covers": [
-"P2"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"L1"
-],
-"still_passes_if": "F320",
-"test": "concurrent_merges_lose_no_key",
-"test_path": "tests/secrets.rs"
-},
-"expected": "F318",
-"stimulus": "F317",
-"user_result": "F319"
-},
-{
-"covers": [
 "P1"
 ],
 "disposition": {
@@ -290,6 +256,40 @@
 "expected": "F246",
 "stimulus": "F336",
 "user_result": "F337"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"still_passes_if": "F316",
+"test": "a_merge_keeps_a_legacy_plain_row_readable",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F339",
+"stimulus": "F338",
+"user_result": "F340"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F320",
+"test": "concurrent_merges_lose_no_key",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F342",
+"stimulus": "F341",
+"user_result": "F343"
 }
 ]
 },
@@ -298,7 +298,7 @@
 "C": 3,
 "D": 9,
 "E": 5,
-"F": 337,
+"F": 343,
 "K": 8,
 "L": 4,
 "P": 5,
@@ -1865,13 +1865,7 @@
 "F310": "Only the named key is removed; the other key keeps its exact value and secret flag",
 "F311": "RED observed on the declared merge-filtered run of the secrets suite: exit 101, the per-key delete endpoint does not exist yet so the response was a not-found instead of the success redirect",
 "F312": "A delete that removed the sibling too would still pass the redirect assertion; it is ruled out by the surviving sibling entry assertion in the same test",
-"F313": "An admin merges one key into an environment whose row was stored in the older plain-string form",
-"F314": "The legacy entries still decode exactly (names still decide their secret flag), the posted key is added, and the stored blob stays one encrypted JSON object",
-"F315": "RED observed on the declared merge-filtered run of the secrets suite: exit 101, the merge replaced the blob so both legacy entries were gone",
 "F316": "A merge that kept the legacy names but rewrote their values would still pass the object-form assertion; it is ruled out by the full entry comparison in the same test",
-"F317": "Two key posts for different keys race concurrently against the same environment holding two keys",
-"F318": "Both posts land: all four keys are present afterwards and the two pre-existing keys are untouched, so no update is lost",
-"F319": "RED observed on the declared merge-filtered run of the secrets suite: exit 101, the last writer won and one concurrent key was missing afterwards",
 "F32": "Postgres tables (environments, build_steps, console_runs, agent_session_lines, agent_runs, journey_events, notifications)",
 "F320": "A serialization that dropped a pre-existing key instead of a concurrent one would still pass the concurrent-key assertions; it is ruled out by the pre-existing key assertions in the same test",
 "F321": "A write-role (non-admin) member adds a key to an existing environment through the per-key add action",
@@ -1892,7 +1886,13 @@
 "F335": "A consumer that decoded only the new object form would still pass the mask assertion; it is ruled out by the sibling deploy test in the same run that reads the environment through the gate",
 "F336": "An admin posts one key to an existing environment holding two other keys, then an empty value, an invalid name and a duplicate name (slice public oracle)",
 "F337": "RED observed across the declared runs: the merge-filtered secrets run failed 9 of 10 with assertion failures showing sibling keys wiped, the empty submit wiping the blob, invalid names accepted, and the per-key endpoints missing; the serialization-filtered run failed the summary-projection test; the workflows environment run stayed green; no setup or collection failures",
+"F338": "An admin merges one key named outside the credential-name heuristic into an environment whose row was stored in the older plain-string form",
+"F339": "The legacy entries still decode exactly (names still decide their secret flag), the posted plain-named key is added with flag false, and the stored blob stays one encrypted JSON object",
 "F34": "Mailer (NotificationMail)",
+"F340": "RED observed on the re-run merge-filtered secrets run after the review fix: exit 101, the merge replaced the blob so both legacy entries were missing (left None, expected the legacy entries); the posted key's plain-flag expectation is now consistent with the approved marking rules",
+"F341": "Two key posts for different plain-named keys race concurrently against the same environment holding two keys",
+"F342": "Both posts land: all four keys are present afterwards with the plain-named posts stored with flag false, and the two pre-existing keys are untouched, so no update is lost",
+"F343": "RED observed on the re-run merge-filtered secrets run after the review fix: exit 101, the last writer won and one concurrent key was missing (left None, expected its value with flag false); no flag mismatch remains",
 "F35": "handlers/jobs/workflows depend inward on actions (record_journey) and the support::redaction Redactor plus models; models never depend on handlers; adapters (db, broadcast, mail) are only reached from handlers/actions/jobs",
 "F36": "A non-admin (write-role) member posts to any /repositories/{id}/environments mutation",
 "F37": "403 response, no row created or changed, no journey event written",

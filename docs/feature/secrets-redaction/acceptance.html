@@ -431,60 +431,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Covers</h5>
 
-<p>P2</p>
-
-<pre><code>An admin merges one key into an environment whose row was stored in the older plain-string form
-</code></pre>
-
-<pre><code>The legacy entries still decode exactly (names still decide their secret flag), the posted key is added, and the stored blob stays one encrypted JSON object
-</code></pre>
-
-<pre><code>RED observed on the declared merge-filtered run of the secrets suite: exit 101, the merge replaced the blob so both legacy entries were gone
-</code></pre>
-
-<h5>Disposition</h5>
-
-<p>Tested</p>
-
-<p>tests/secrets.rs</p>
-
-<p>a_merge_keeps_a_legacy_plain_row_readable</p>
-
-<pre><code>A merge that kept the legacy names but rewrote their values would still pass the object-form assertion; it is ruled out by the full entry comparison in the same test
-</code></pre>
-
-<h6>Obligations</h6>
-
-
-<h5>Covers</h5>
-
-<p>P2</p>
-
-<pre><code>Two key posts for different keys race concurrently against the same environment holding two keys
-</code></pre>
-
-<pre><code>Both posts land: all four keys are present afterwards and the two pre-existing keys are untouched, so no update is lost
-</code></pre>
-
-<pre><code>RED observed on the declared merge-filtered run of the secrets suite: exit 101, the last writer won and one concurrent key was missing afterwards
-</code></pre>
-
-<h5>Disposition</h5>
-
-<p>Tested</p>
-
-<p>tests/secrets.rs</p>
-
-<p>concurrent_merges_lose_no_key</p>
-
-<pre><code>A serialization that dropped a pre-existing key instead of a concurrent one would still pass the concurrent-key assertions; it is ruled out by the pre-existing key assertions in the same test
-</code></pre>
-
-<h6>Obligations</h6>
-
-
-<h5>Covers</h5>
-
 <p>P1</p>
 
 <pre><code>A write-role (non-admin) member adds a key to an existing environment through the per-key add action
@@ -620,6 +566,60 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin merges one key named outside the credential-name heuristic into an environment whose row was stored in the older plain-string form
+</code></pre>
+
+<pre><code>The legacy entries still decode exactly (names still decide their secret flag), the posted plain-named key is added with flag false, and the stored blob stays one encrypted JSON object
+</code></pre>
+
+<pre><code>RED observed on the re-run merge-filtered secrets run after the review fix: exit 101, the merge replaced the blob so both legacy entries were missing (left None, expected the legacy entries); the posted key&#x27;s plain-flag expectation is now consistent with the approved marking rules
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>a_merge_keeps_a_legacy_plain_row_readable</p>
+
+<pre><code>A merge that kept the legacy names but rewrote their values would still pass the object-form assertion; it is ruled out by the full entry comparison in the same test
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Two key posts for different plain-named keys race concurrently against the same environment holding two keys
+</code></pre>
+
+<pre><code>Both posts land: all four keys are present afterwards with the plain-named posts stored with flag false, and the two pre-existing keys are untouched, so no update is lost
+</code></pre>
+
+<pre><code>RED observed on the re-run merge-filtered secrets run after the review fix: exit 101, the last writer won and one concurrent key was missing (left None, expected its value with flag false); no flag mismatch remains
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>concurrent_merges_lose_no_key</p>
+
+<pre><code>A serialization that dropped a pre-existing key instead of a concurrent one would still pass the concurrent-key assertions; it is ruled out by the pre-existing key assertions in the same test
+</code></pre>
+
+<h6>Obligations</h6>
 
 
 <h2>Expectations</h2>

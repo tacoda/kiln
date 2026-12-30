@@ -316,68 +316,6 @@ A delete that removed the sibling too would still pass the redirect assertion; i
 
 ##### Covers
 
-P2
-
-```text
-An admin merges one key into an environment whose row was stored in the older plain-string form
-```
-
-```text
-The legacy entries still decode exactly (names still decide their secret flag), the posted key is added, and the stored blob stays one encrypted JSON object
-```
-
-```text
-RED observed on the declared merge-filtered run of the secrets suite: exit 101, the merge replaced the blob so both legacy entries were gone
-```
-
-##### Disposition
-
-Tested
-
-tests\/secrets\.rs
-
-a\_merge\_keeps\_a\_legacy\_plain\_row\_readable
-
-```text
-A merge that kept the legacy names but rewrote their values would still pass the object-form assertion; it is ruled out by the full entry comparison in the same test
-```
-
-###### Obligations
-
-
-##### Covers
-
-P2
-
-```text
-Two key posts for different keys race concurrently against the same environment holding two keys
-```
-
-```text
-Both posts land: all four keys are present afterwards and the two pre-existing keys are untouched, so no update is lost
-```
-
-```text
-RED observed on the declared merge-filtered run of the secrets suite: exit 101, the last writer won and one concurrent key was missing afterwards
-```
-
-##### Disposition
-
-Tested
-
-tests\/secrets\.rs
-
-concurrent\_merges\_lose\_no\_key
-
-```text
-A serialization that dropped a pre-existing key instead of a concurrent one would still pass the concurrent-key assertions; it is ruled out by the pre-existing key assertions in the same test
-```
-
-###### Obligations
-
-
-##### Covers
-
 P1
 
 ```text
@@ -531,6 +469,68 @@ None.
 
 
 
+
+
+##### Covers
+
+P2
+
+```text
+An admin merges one key named outside the credential-name heuristic into an environment whose row was stored in the older plain-string form
+```
+
+```text
+The legacy entries still decode exactly (names still decide their secret flag), the posted plain-named key is added with flag false, and the stored blob stays one encrypted JSON object
+```
+
+```text
+RED observed on the re-run merge-filtered secrets run after the review fix: exit 101, the merge replaced the blob so both legacy entries were missing (left None, expected the legacy entries); the posted key's plain-flag expectation is now consistent with the approved marking rules
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+a\_merge\_keeps\_a\_legacy\_plain\_row\_readable
+
+```text
+A merge that kept the legacy names but rewrote their values would still pass the object-form assertion; it is ruled out by the full entry comparison in the same test
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Two key posts for different plain-named keys race concurrently against the same environment holding two keys
+```
+
+```text
+Both posts land: all four keys are present afterwards with the plain-named posts stored with flag false, and the two pre-existing keys are untouched, so no update is lost
+```
+
+```text
+RED observed on the re-run merge-filtered secrets run after the review fix: exit 101, the last writer won and one concurrent key was missing (left None, expected its value with flag false); no flag mismatch remains
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+concurrent\_merges\_lose\_no\_key
+
+```text
+A serialization that dropped a pre-existing key instead of a concurrent one would still pass the concurrent-key assertions; it is ruled out by the pre-existing key assertions in the same test
+```
+
+###### Obligations
 
 
 ## Expectations
