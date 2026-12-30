@@ -14,6 +14,11 @@ use crate::support::Redactor;
 #[derive(Queueable)]
 pub struct ConsoleRunJob {
     pub console_run_id: u64,
+    /// The original, unmasked command. Transient: it lives only in the job
+    /// payload until the worker consumes and deletes the job, so the shell
+    /// runs the command exactly as submitted — console_runs stores only the
+    /// masked form, masked again here as defense in depth.
+    pub raw_command: String,
 }
 
 #[job(timeout = 2.hours())]
@@ -28,14 +33,17 @@ impl ConsoleRunJob {
         let repository = change_request.repository().first_or_fail().await?;
 
         // Every text the run stores or streams goes through the repository's
-        // redactor first: the command on the row, each output chunk before
+        // redactor first: the command on the row (already masked at insert;
+        // re-masked here as defense in depth), each output chunk before
         // broadcast and accumulation, and the failure message.
         let redactor = Redactor::for_repository(&repository).await?;
         let command = redactor.mask(&run.command);
 
         // The command comes from someone with write access to the
-        // repository, the same trust the workflow's own steps carry.
-        let mut process = crate::support::shell(&run.command)
+        // repository, the same trust the workflow's own steps carry. The row
+        // holds only the masked command; the raw one rides the job payload,
+        // so the shell runs the command exactly as it was submitted.
+        let mut process = crate::support::shell(&self.raw_command)
             .path(crate::support::worktree_dir(change_request.id))
             .timeout(2.hours())
             .idle_timeout(15.minutes())

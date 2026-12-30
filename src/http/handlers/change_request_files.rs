@@ -354,15 +354,30 @@ pub async fn console(
         );
     }
 
+    let repository = change_request.repository().first_or_fail().await?;
+
+    // The row stores the command already masked: the raw value must never
+    // sit at rest in console_runs, not even while the job is still queued.
+    // The job carries the raw command as a transient payload field so the
+    // shell still runs the original command.
+    let redactor = support::Redactor::for_repository(&repository).await?;
+    let raw_command = input.command.clone();
+    let masked_command = redactor.mask(&raw_command);
+
     let run = create!(ConsoleRun {
         change_request: &change_request,
         user: &*user,
-        command: input.command.clone(),
+        command: masked_command,
         status: "running".to_owned(),
     })
     .await?;
 
-    crate::jobs::ConsoleRunJob { console_run_id: run.id }.dispatch().await?;
+    crate::jobs::ConsoleRunJob {
+        console_run_id: run.id,
+        raw_command,
+    }
+    .dispatch()
+    .await?;
 
     Ok(Redirect::to(format!(
         "/change-requests/{}/files?console={}",
