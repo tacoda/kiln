@@ -1,6 +1,7 @@
 {
     "counters": {
-        "F": 30,
+        "E": 12,
+        "F": 54,
         "P": 8,
         "S": 4
     },
@@ -141,6 +142,106 @@
             }
         }
     },
+    "expectations": {
+        "rows": [
+            {
+                "blocking": "yes",
+                "id": "E1",
+                "isolated": "yes",
+                "lacuna": "F32",
+                "promises": ["P1", "P6"],
+                "text": "F31"
+            },
+            {
+                "blocking": "yes",
+                "id": "E2",
+                "isolated": "yes",
+                "lacuna": "F34",
+                "promises": ["P1", "P6"],
+                "text": "F33"
+            },
+            {
+                "blocking": "yes",
+                "id": "E3",
+                "isolated": "no",
+                "lacuna": "F36",
+                "promises": ["P1", "P6"],
+                "text": "F35"
+            },
+            {
+                "blocking": "yes",
+                "id": "E4",
+                "isolated": "yes",
+                "lacuna": "F38",
+                "promises": ["P2", "P7"],
+                "text": "F37"
+            },
+            {
+                "blocking": "yes",
+                "id": "E5",
+                "isolated": "no",
+                "lacuna": "F40",
+                "promises": ["P2", "P7"],
+                "text": "F39"
+            },
+            {
+                "blocking": "yes",
+                "id": "E6",
+                "isolated": "yes",
+                "lacuna": "F42",
+                "promises": ["P2", "P7"],
+                "text": "F41"
+            },
+            {
+                "blocking": "yes",
+                "id": "E7",
+                "isolated": "yes",
+                "lacuna": "F44",
+                "promises": ["P3", "P5"],
+                "text": "F43"
+            },
+            {
+                "blocking": "yes",
+                "id": "E8",
+                "isolated": "yes",
+                "lacuna": "F46",
+                "promises": ["P3", "P5"],
+                "text": "F45"
+            },
+            {
+                "blocking": "yes",
+                "id": "E9",
+                "isolated": "yes",
+                "lacuna": "F48",
+                "promises": ["P3", "P5"],
+                "text": "F47"
+            },
+            {
+                "blocking": "yes",
+                "id": "E10",
+                "isolated": "no",
+                "lacuna": "F50",
+                "promises": ["P4", "P8"],
+                "text": "F49"
+            },
+            {
+                "blocking": "yes",
+                "id": "E11",
+                "isolated": "no",
+                "lacuna": "F52",
+                "promises": ["P4", "P8"],
+                "text": "F51"
+            },
+            {
+                "blocking": "yes",
+                "id": "E12",
+                "isolated": "yes",
+                "lacuna": "F54",
+                "promises": ["P4", "P8"],
+                "text": "F53"
+            }
+        ]
+    },
     "facts": {
         "F1": "GitHub issue tacoda/kiln#15 — Review requests and review decisions on exact evidence. A change request can be sent to named reviewers; each reviewer can approve or request changes with a note at the current tip; landing reads explicit, current review evidence and explains any missing requirement. Nobody can merge work with stale or self-approval. Requirements: (1) explicit [review] table in workflow TOML (approvals = N >= 1 non-author human approvals at current tip, agent = true|false) — strict parser, documented; absent table preserves current behaviour (kiln/agent step anywhere implies declared review satisfied by agent report or one human approval); present table is authoritative; landing enforces latest passing firing at tip + required current approvals + no unresolved request-changes at tip + agent policy. (2) request review on an open CR from write members to one or more write-capable members (not the author); reviewers recorded, notified with a link, displayed with state (requested/approved/changes requested/stale); re-request after new commits; withdraw/cancel. (3) decisions from the CR page: approve (counted, one per reviewer per tip, new tip makes stale), request-changes (requires note, recorded with sha, blocks landing at that tip, resolved by reviewer or new tip); author cannot self-approve; read role cannot decide; server enforces. (4) Land action shows exact missing requirements as text with links/next actions; landing refusal inline on the CR page. (5) case file shows requested reviewers, approvals, changes-requested notes, staleness, review requirement. Tests: notifications to named reviewers only, approve counts, changes-requested blocks, new commit stales decisions, self-review blocked, required count 2 needs two distinct non-author approvals, explicit policy vs legacy fallback, landing refusal messages, read/write permissions.",
         "F11": "P3",
@@ -165,8 +266,32 @@
         "F29": "The evidence area lists the reviewers with states, the stale approval is marked, and the Land button names each missing requirement",
         "F3": "A change request can be sent to named write-capable reviewers (never the author); they are notified with a link and shown with state: requested, approved, changes requested, stale; requests can be re-sent after a new tip and withdrawn",
         "F30": "The page hides the requested reviewers or shows Land as available while a blocker is missing",
+        "F31": "A change request can be sent for review only to named members with write capability, and never to the author of the change request.",
+        "F32": "The oracle does not see the exact refusal wording when the author or a non-write-capable member is named; it sees only that the request is refused.",
+        "F33": "Each named reviewer is notified with a link to the change request, and the change request shows each reviewer with a state: requested, approved, changes requested, or stale.",
+        "F34": "The oracle does not see the notification channel or delivery timing beyond the link being sent, nor how each state is visually marked.",
+        "F35": "A review request can be re-sent after a new tip arrives, and an outstanding request can be withdrawn.",
+        "F36": "The oracle does not see what happens to decisions already recorded at an older tip when a request is re-sent or withdrawn.",
+        "F37": "A reviewer can approve on the current tip; the approval counts once per reviewer per tip and is bound to that exact tip.",
+        "F38": "The oracle does not see how a repeated approval at the same tip is presented to the reviewer beyond not counting a second time.",
+        "F39": "Requesting changes requires a note; it blocks landing at that tip until the reviewer resolves it or a new tip arrives.",
         "F4": "Reviewers decide on the current tip: approve counts once per reviewer per tip and is sha-bound, request-changes requires a note and blocks landing at that tip until the reviewer resolves it or a new tip arrives; the author can never self-approve and read roles cannot decide",
+        "F40": "The oracle does not see the exact wording of the landing block beyond that the unresolved changes-requested is named.",
+        "F41": "The author can never approve their own change request, and members with only read access can never record a review decision.",
+        "F42": "The oracle does not see the exact refusal responses for a self-approval attempt or a read-only attempt beyond that both are refused.",
+        "F43": "A workflow TOML file can declare an explicit [review] policy: approvals = N with N at least 1, meaning that many distinct non-author human approvals at the current tip, and agent = true or false for whether an agent report on the passing firing may satisfy one approval.",
+        "F44": "The oracle does not see what an agent report must contain to satisfy a slot, nor how multiple workflow files declaring [review] are combined.",
+        "F45": "The [review] policy parser rejects unknown keys and invalid values instead of silently ignoring them.",
+        "F46": "The oracle does not see the exact parse error text beyond that an invalid declaration is rejected.",
+        "F47": "When no workflow file declares a [review] policy, the legacy kiln/agent declared-review behaviour is preserved unchanged.",
+        "F48": "The oracle does not see the internals of the legacy behaviour; it sees only that outcomes are unchanged when no [review] table is declared.",
+        "F49": "Landing enforces the review policy authoritatively: a latest passing firing at the tip, the required approvals current at that tip, no unresolved changes-requested at that tip, and the agent policy.",
         "F5": "Workflow TOML can declare an explicit [review] policy — approvals = N (>=1) distinct non-author human approvals at the current tip and agent = true|false for whether an agent report on the passing firing may satisfy one approval; the strict parser rejects unknown keys and bad values, and when no file declares it the legacy kiln/agent declared-review behaviour is preserved unchanged",
+        "F50": "The oracle does not see enforcement of non-review landing requirements beyond the passing firing, only the review requirements named in the promise.",
+        "F51": "The Land action and the inline refusal on the change request page name the exact missing requirements and the next actions to satisfy them.",
+        "F52": "The oracle does not see the exact message layout or link targets beyond each missing requirement and next action being named.",
+        "F53": "The change request case file shows the requested reviewers, their decisions, the notes, and staleness.",
+        "F54": "The oracle does not see decisions recorded at superseded tips beyond their staleness being shown.",
         "F6": "Landing enforces the policy authoritatively — latest passing firing at tip, required approvals current at tip, no unresolved changes-requested at tip, agent policy — and the Land action plus inline refusal name the exact missing requirements with next actions; the case file shows reviewers, decisions, notes and staleness"
     },
     "product": {
