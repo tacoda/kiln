@@ -118,4 +118,78 @@ None.
 
 ## Examination
 
+### E1
+
+met
+
+#### Observations
+
+```text
+E1 theme: grep over resources/js finds zero 'zinc-' occurrences and zero non-kiln palette colour classes (slate/gray/red/blue/etc.) applied; applied colour classes are exclusively kiln-*/ember tokens (e.g. 152x text-kiln-muted, 95x border-kiln-border, 82x text-ember-bright); the compiled JS bundle (public/build/assets/*.js) contains no zinc class references
+```
+
+```text
+E1 contrast: resources/css/app.css @theme defines the kiln scale (bg #120e0b, surface #191411, surface2 #201914, text #ece4da, dim #b8a89a, muted #9a8a7a, ember/success/warning/danger). Computed WCAG ratios of text/dim/muted on every surface: text 13.78-15.25:1, dim 7.52-8.33:1, muted 5.20-5.75:1; worst case muted-on-surface2 = 5.20:1, all >= 4.5:1
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+E2 primitives: resources/js/components contains button.tsx (primary/secondary/danger/ghost variants, processing -> disabled + aria-busy + aria-disabled), form_field.tsx (persistent <label htmlFor>, hint/error wired via aria-describedby, aria-invalid, input/textarea/select), card.tsx, tabs.tsx (URL-backed links, role=tablist/tab, Arrow/Home/End roving focus), status_badge.tsx, empty_state.tsx, alert.tsx, confirm_dialog.tsx (focus trap, Escape, focus return); pages with forms/actions import them (Dashboard, Repositories/Show, Builds/Show, ChangeRequests Show/Files/Diff, Settings, Auth Login/Register, Search, Workflows/New, Notifications); list-only pages (ChangeRequests/Index, Issues/Index) are kiln-token link lists
+```
+
+```text
+E3/E2 user-level: the project's declared e2e suite (npm run test:e2e via nwdes examine suite e2e, CHROME_PATH=/usr/bin/google-chrome BASE_URL=http://127.0.0.1:8000) exited 0: register -> create repository -> open change request -> worktree edit -> save -> commit & fire checks -> firing reached 'succeeded' -> land on trunk, with zero browser page errors; kept output in workspace scratch/suite-output (e2e.status = 'exit 0'). Repository page with CoalBed rendered in this loop with no pageerror
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+E3 CoalBed: components/coal_bed.tsx references ember.status (no undefined status variable), renders a visible legend (ul aria-label='ember legend' with passed/failed/other swatches), each ember is an <a href=/builds/id> with title and aria-label ('firing #id, status: title') plus an always-visible '#id' text label, and embers are keyboard-focusable anchors; empty state renders 'a cold kiln'
+```
+
+```text
+E3/E2 user-level: the project's declared e2e suite (npm run test:e2e via nwdes examine suite e2e, CHROME_PATH=/usr/bin/google-chrome BASE_URL=http://127.0.0.1:8000) exited 0: register -> create repository -> open change request -> worktree edit -> save -> commit & fire checks -> firing reached 'succeeded' -> land on trunk, with zero browser page errors; kept output in workspace scratch/suite-output (e2e.status = 'exit 0'). Repository page with CoalBed rendered in this loop with no pageerror
+```
+
+### E4
+
+unmet
+
+#### Observations
+
+```text
+E4 gap (visible labels): 13 FormField inputs render their label visually hidden via className '[&>label]:sr-only' so a sighted user sees only the placeholder: Dashboard.tsx mirror forge/remote/token/branch (lines ~181-206), Repositories/Show.tsx issue title (~222), change-request title (~262), env KEY=value textarea (~378), environment (~408), Builds/Show.tsx reject reason (~501), ChangeRequests/Diff.tsx comment anchor textarea (~139), ChangeRequests/Files.tsx new_path/commit/path inputs (~277,326,417,448). E4 requires a persistent VISIBLE label and says a placeholder is only an example, not a label
+```
+
+```text
+E4 baseline passes: app.css has a global :focus-visible 2px ember-bright outline and a @media (prefers-reduced-motion: reduce) block zeroing animation/transition; app_layout.tsx owns exactly one <main> and app.tsx wraps every non-Auth/non-Error page in it (Auth/Login, Auth/Register, Error each render their own single <main>); tabs.tsx ArrowLeft/Right/Home/End roving focus; confirm_dialog.tsx traps Tab/Shift+Tab, Escape cancels, focus returns to opener; command_palette.tsx opens on Cmd/Ctrl+K with ArrowUp/Down/Enter; Diff.tsx diff lines are tabIndex=0 role=button with Enter/Space and aria-label; 16 aria-label sites across components/pages and no icon-only button lacks a name (sampled submit buttons all carry text)
+```
+
+product_violation
+
+#### Waiver
+
 None.
+
+### E5
+
+met
+
+#### Observations
+
+```text
+E5 build page: Builds/Show.tsx renders one status instrument via a ternary - HeatDial only when build.status is running/queued, otherwise Cone - plus a single StatusBadge (no duplicate cone+dial); header links to the repository and, when present, the change request; the deploy-gate-decisions card lists each decided gate with a StatusBadge, approver name, role and decided_at; rejection reasons ride the build-linked journey entries rendered on the same page; the approve form collects no reason (reason field exists only on the reject form)
+```
+
+```text
+E3/E2 user-level: the project's declared e2e suite (npm run test:e2e via nwdes examine suite e2e, CHROME_PATH=/usr/bin/google-chrome BASE_URL=http://127.0.0.1:8000) exited 0: register -> create repository -> open change request -> worktree edit -> save -> commit & fire checks -> firing reached 'succeeded' -> land on trunk, with zero browser page errors; kept output in workspace scratch/suite-output (e2e.status = 'exit 0'). Repository page with CoalBed rendered in this loop with no pageerror
+```
