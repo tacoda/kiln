@@ -584,6 +584,7 @@ async fn an_agent_uses_only_its_configured_tools_and_reports_into_the_change_req
                 name: "docs".to_owned(),
                 url: "https://mcp.example.com/mcp".to_owned(),
                 enabled: true,
+                auth: None,
             }],
             skills: Vec::new(),
             plugins: Vec::new(),

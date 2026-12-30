@@ -873,3 +873,476 @@ async fn a_default_branch_change_keeps_push_protection_over_the_hook_and_http(ap
 
     Ok(())
 }
+
+#[laravel::test]
+async fn admins_connect_a_repository_provider_and_the_page_never_shows_the_key(
+    app: Application,
+) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let owner = repository.user().first_or_fail().await?;
+
+    app.post(format!("/repositories/{}/settings/llm", repository.id))
+        .acting_as(&owner)
+        .form([
+            ("provider", "anthropic"),
+            ("base_url", "https://repo-gateway.example.test"),
+            ("api_key", "sk-repo-secret-key"),
+            ("model", "repo-model"),
+        ])
+        .await
+        .assert_redirect();
+
+    let repository = Repository::find_or_fail(repository.id).await?;
+
+    assert_eq!(repository.llm_provider.as_deref(), Some("anthropic"));
+    assert_eq!(
+        repository.llm_base_url.as_deref(),
+        Some("https://repo-gateway.example.test")
+    );
+    assert_eq!(repository.llm_model.as_deref(), Some("repo-model"));
+    assert_eq!(
+        repository.llm_api_key.as_ref().map(|key| key.to_string()),
+        Some("sk-repo-secret-key".to_owned())
+    );
+
+    // The stored column holds ciphertext, not the plaintext key.
+    let repository_id = repository.id;
+    let row = laravel::db::query!("SELECT llm_api_key FROM repositories WHERE id = {repository_id}")
+        .select_one()
+        .await?
+        .expect("the repository row");
+    let stored: Option<String> = row.try_get("llm_api_key")?;
+    let stored = stored.expect("the key is stored");
+    assert_ne!(stored, "sk-repo-secret-key");
+    assert_eq!(laravel::crypt::decrypt_string(&stored).unwrap(), "sk-repo-secret-key");
+
+    // The page shows the stored settings but never the key value.
+    let page = app
+        .get(format!("/repositories/{}", repository.id))
+        .acting_as(&owner)
+        .await;
+
+    page.assert_ok().assert_dont_see("sk-repo-secret-key");
+    page.assert_inertia()
+        .component("Repositories/Show")
+        .equals("llm_provider", "anthropic")
+        .equals("llm_base_url", "https://repo-gateway.example.test")
+        .equals("llm_model", "repo-model")
+        .equals("llm_api_key_set", true)
+        .missing("llm_api_key")
+        .missing("repository.llm_api_key");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn replacing_the_repo_key_keeps_the_other_fields_and_clearing_keeps_them_too(
+    app: Application,
+) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let owner = repository.user().first_or_fail().await?;
+
+    let post_llm = |api_key: Option<&str>| {
+        let mut fields = vec![
+            ("provider".to_owned(), "anthropic".to_owned()),
+            ("base_url".to_owned(), "https://repo-gateway.example.test".to_owned()),
+            ("model".to_owned(), "repo-model".to_owned()),
+        ];
+
+        if let Some(api_key) = api_key {
+            fields.push(("api_key".to_owned(), api_key.to_owned()));
+        }
+
+        fields
+    };
+
+    app.post(format!("/repositories/{}/settings/llm", repository.id))
+        .acting_as(&owner)
+        .form(post_llm(Some("sk-first-key")))
+        .await
+        .assert_redirect();
+
+    // Leaving the key out keeps the stored one; changing the other fields
+    // does not wipe it.
+    app.post(format!("/repositories/{}/settings/llm", repository.id))
+        .acting_as(&owner)
+        .form([
+            ("provider", "anthropic"),
+            ("base_url", "https://other-gateway.example.test"),
+            ("model", "other-model"),
+        ])
+        .await
+        .assert_redirect();
+
+    let repository = Repository::find_or_fail(repository.id).await?;
+    assert_eq!(
+        repository.llm_api_key.as_ref().map(|key| key.to_string()),
+        Some("sk-first-key".to_owned())
+    );
+    assert_eq!(
+        repository.llm_base_url.as_deref(),
+        Some("https://other-gateway.example.test")
+    );
+    assert_eq!(repository.llm_model.as_deref(), Some("other-model"));
+
+    // Replacing the key swaps only the key.
+    app.post(format!("/repositories/{}/settings/llm", repository.id))
+        .acting_as(&owner)
+        .form(post_llm(Some("sk-second-key")))
+        .await
+        .assert_redirect();
+
+    let repository = Repository::find_or_fail(repository.id).await?;
+    assert_eq!(
+        repository.llm_api_key.as_ref().map(|key| key.to_string()),
+        Some("sk-second-key".to_owned())
+    );
+    assert_eq!(
+        repository.llm_base_url.as_deref(),
+        Some("https://repo-gateway.example.test")
+    );
+
+    // Clearing removes only the key.
+    app.post(format!("/repositories/{}/settings/llm/clear", repository.id))
+        .acting_as(&owner)
+        .await
+        .assert_redirect();
+
+    let repository = Repository::find_or_fail(repository.id).await?;
+    assert!(repository.llm_api_key.is_none());
+    assert_eq!(
+        repository.llm_base_url.as_deref(),
+        Some("https://repo-gateway.example.test")
+    );
+    assert_eq!(repository.llm_model.as_deref(), Some("repo-model"));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn only_admins_can_change_the_repository_provider(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let owner = repository.user().first_or_fail().await?;
+
+    let writer = member(&repository, "wanda", Role::Write).await?;
+    let reader = member(&repository, "rick", Role::Read).await?;
+
+    for user in [&writer, &reader] {
+        app.post(format!("/repositories/{}/settings/llm", repository.id))
+            .acting_as(user)
+            .form([("provider", "anthropic"), ("api_key", "sk-nope")])
+            .await
+            .assert_status(403);
+
+        app.post(format!("/repositories/{}/settings/llm/clear", repository.id))
+            .acting_as(user)
+            .await
+            .assert_status(403);
+
+        app.post(format!("/repositories/{}/settings/llm/test", repository.id))
+            .acting_as(user)
+            .await
+            .assert_status(403);
+    }
+
+    let repository = Repository::find_or_fail(repository.id).await?;
+    assert!(repository.llm_api_key.is_none());
+
+    // The owner (an admin by ownership) can.
+    app.post(format!("/repositories/{}/settings/llm", repository.id))
+        .acting_as(&owner)
+        .form([("provider", "anthropic"), ("api_key", "sk-owner-key")])
+        .await
+        .assert_redirect();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_dispatched_agent_prefers_the_repository_provider_over_the_dispatchers_own(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::models::{AgentRun, AgentStatus};
+    use app::workflows::AgentSession;
+
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let dispatcher = member(&repository, "dana", Role::Write).await?;
+
+    let mut dispatcher = dispatcher;
+    update!(dispatcher {
+        llm_api_key: "sk-user-key",
+        llm_base_url: Some("https://user-gateway.example.test".to_owned()),
+        llm_model: Some("user-model".to_owned()),
+    })
+    .await?;
+
+    let mut repository = repository;
+    update!(repository {
+        llm_provider: Some("anthropic".to_owned()),
+        llm_base_url: Some("https://repo-gateway.example.test".to_owned()),
+        llm_api_key: "sk-repo-key",
+        llm_model: Some("repo-model".to_owned()),
+    })
+    .await?;
+
+    let agent_run = create!(AgentRun {
+        user: &dispatcher,
+        repository: &repository,
+        provider: "anthropic".to_owned(),
+        model: "repo-model".to_owned(),
+        prompt: "look around".to_owned(),
+        status: AgentStatus::Running,
+        file: false,
+        input_tokens: 0,
+        output_tokens: 0,
+    })
+    .await?;
+
+    let http = laravel::http::client::fake().with(
+        "repo-gateway.example.test/*",
+        laravel::http::client::sequence().push(serde_json::json!({
+            "content": [{ "type": "text", "text": "Done." }],
+            "stop_reason": "end_turn",
+            "usage": { "input_tokens": 1, "output_tokens": 1 },
+        })),
+    );
+
+    let run = app
+        .workflow(AgentSession {
+            agent_run_id: agent_run.id,
+        })
+        .await;
+
+    run.assert_completed();
+
+    // The run went to the repository's gateway with its key and model, not
+    // to the dispatcher's own provider.
+    http.assert_sent(|request| {
+        request.url().contains("repo-gateway.example.test")
+            && request.has_header("x-api-key", "sk-repo-key")
+            && request.data()["model"] == "repo-model"
+    });
+    http.assert_not_sent(|request| request.url().contains("user-gateway.example.test"));
+
+    let _ = http;
+    Ok(())
+}
+
+#[laravel::test]
+async fn without_a_repository_provider_a_dispatch_falls_back_to_the_dispatcher(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::models::{AgentRun, AgentStatus};
+    use app::workflows::AgentSession;
+
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let dispatcher = member(&repository, "dana", Role::Write).await?;
+
+    let mut dispatcher = dispatcher;
+    update!(dispatcher {
+        llm_api_key: "sk-user-key",
+        llm_base_url: Some("https://user-gateway.example.test".to_owned()),
+        llm_model: Some("user-model".to_owned()),
+    })
+    .await?;
+
+    let agent_run = create!(AgentRun {
+        user: &dispatcher,
+        repository: &repository,
+        provider: "anthropic".to_owned(),
+        model: "user-model".to_owned(),
+        prompt: "look around".to_owned(),
+        status: AgentStatus::Running,
+        file: false,
+        input_tokens: 0,
+        output_tokens: 0,
+    })
+    .await?;
+
+    let http = laravel::http::client::fake().with(
+        "user-gateway.example.test/*",
+        laravel::http::client::sequence().push(serde_json::json!({
+            "content": [{ "type": "text", "text": "Done." }],
+            "stop_reason": "end_turn",
+            "usage": { "input_tokens": 1, "output_tokens": 1 },
+        })),
+    );
+
+    let run = app
+        .workflow(AgentSession {
+            agent_run_id: agent_run.id,
+        })
+        .await;
+
+    run.assert_completed();
+
+    http.assert_sent(|request| {
+        request.url().contains("user-gateway.example.test")
+            && request.has_header("x-api-key", "sk-user-key")
+            && request.data()["model"] == "user-model"
+    });
+
+    let _ = http;
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_workflow_agent_step_uses_the_repository_provider_and_with_model_overrides_only_the_model(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::models::{AgentRun, Build, BuildStatus};
+    use app::workflows::{BuildPipeline, definition};
+
+    let (repository, sha) = common::seed_repository("Ada", "kiln-demo").await?;
+
+    let mut repository = repository;
+    update!(repository {
+        llm_base_url: Some("https://repo-gateway.example.test".to_owned()),
+        llm_api_key: "sk-repo-key",
+        llm_model: Some("repo-model".to_owned()),
+    })
+    .await?;
+
+    let build = create!(Build {
+        repository: &repository,
+        branch: "main".to_owned(),
+        sha,
+        status: BuildStatus::Succeeded,
+        trigger: "manual".to_owned(),
+        inputs: None,
+    })
+    .await?;
+
+    let workflow = definition::parse(
+        ".kiln/workflows/review.toml",
+        r#"name = "review"
+on = "manual"
+
+[jobs.review]
+steps = [{ uses = "kiln/agent", with = { prompt = "review the diff", model = "claude-override" } }]
+"#,
+    )
+    .unwrap();
+
+    let jobs = workflow.into_job_plans(true).unwrap();
+
+    let http = laravel::http::client::fake().with(
+        "repo-gateway.example.test/*",
+        laravel::http::client::sequence().push(serde_json::json!({
+            "content": [{ "type": "text", "text": "Looks fine." }],
+            "stop_reason": "end_turn",
+            "usage": { "input_tokens": 1, "output_tokens": 1 },
+        })),
+    );
+
+    let run = app
+        .workflow(BuildPipeline {
+            build_id: build.id,
+            commands: Vec::new(),
+            jobs,
+            runner_limit: 4,
+            verbose_logs: true,
+            inputs: None,
+        })
+        .await;
+
+    run.assert_completed();
+
+    // The step used the repository's key and base URL; with.model replaced
+    // only the model.
+    http.assert_sent(|request| {
+        request.url().contains("repo-gateway.example.test")
+            && request.has_header("x-api-key", "sk-repo-key")
+            && request.data()["model"] == "claude-override"
+    });
+
+    let agent_run = AgentRun::query()
+        .filter(AgentRun::repository_id.eq(repository.id))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(agent_run.model, "claude-override");
+
+    let _ = http;
+    Ok(())
+}
+
+#[laravel::test]
+async fn admins_test_the_repository_provider_connection_inline(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let owner = repository.user().first_or_fail().await?;
+
+    app.post(format!("/repositories/{}/settings/llm", repository.id))
+        .acting_as(&owner)
+        .form([
+            ("provider", "anthropic"),
+            ("base_url", "https://repo-gateway.example.test"),
+            ("api_key", "sk-repo-secret-key"),
+            ("model", "repo-model"),
+        ])
+        .await
+        .assert_redirect();
+
+    // A failing provider reports the failure inline, without the key.
+    let _failing_http = laravel::http::client::fake().with("repo-gateway.example.test/*", 401);
+
+    let tested = app
+        .post(format!("/repositories/{}/settings/llm/test", repository.id))
+        .acting_as(&owner)
+        .await;
+    tested.assert_redirect();
+
+    let page = app
+        .get(format!("/repositories/{}", repository.id))
+        .with_cookies_from(&tested)
+        .acting_as(&owner)
+        .await;
+
+    page.assert_ok().assert_dont_see("sk-repo-secret-key");
+    page.assert_inertia()
+        .component("Repositories/Show")
+        .equals("llm_test_ok", false)
+        .equals("llm_test_error", "the provider answered HTTP 401 Unauthorized")
+        .equals("llm_api_key_set", true)
+        .missing("llm_api_key");
+
+    // A healthy provider reports success, still storing nothing.
+    let http = laravel::http::client::fake().with(
+        "repo-gateway.example.test/*",
+        laravel::http::client::sequence().push(serde_json::json!({
+            "content": [{ "type": "text", "text": "ok" }],
+            "stop_reason": "end_turn",
+            "usage": { "input_tokens": 1, "output_tokens": 1 },
+        })),
+    );
+
+    let tested = app
+        .post(format!("/repositories/{}/settings/llm/test", repository.id))
+        .acting_as(&owner)
+        .await;
+    tested.assert_redirect();
+
+    http.assert_sent(|request| {
+        request.url().contains("repo-gateway.example.test/v1/messages")
+            && request.has_header("x-api-key", "sk-repo-secret-key")
+            && request.data()["model"] == "repo-model"
+            && request.data()["max_tokens"] == 1
+    });
+
+    let page = app
+        .get(format!("/repositories/{}", repository.id))
+        .with_cookies_from(&tested)
+        .acting_as(&owner)
+        .await;
+
+    page.assert_ok();
+    page.assert_inertia()
+        .component("Repositories/Show")
+        .equals("llm_test_ok", true)
+        .equals("llm_test_error", "");
+
+    let _ = http;
+    Ok(())
+}

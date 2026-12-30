@@ -1,10 +1,13 @@
+use laravel::config::Section;
 use laravel::db;
 use laravel::model::{create, update};
 use laravel::prelude::*;
 
 use crate::actions;
+use crate::config::llm::Llm;
 use crate::http::handlers::repositories;
 use crate::models::{Build, BuildStatus, ChangeRequest, Membership, Mirror, Repository, RepositoryPolicy, Role, User};
+use crate::services;
 use crate::support;
 
 #[laravel::input]
@@ -126,6 +129,108 @@ pub async fn update(
                 Some(&user),
             )
             .await?;
+        }
+    }
+
+    Ok(redirect!(repositories::show, &repository))
+}
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct RepositoryLlmConnection {
+    #[validate(required, one_of("anthropic"))]
+    provider: String,
+    base_url: Option<String>,
+    api_key: Option<String>,
+    #[validate(max_length(255))]
+    model: Option<String>,
+}
+
+/// Connects the repository's own LLM provider for agent runs on it, admin-only.
+/// The key is stored encrypted and never serialized; leaving it out keeps the
+/// stored one, so replacing other fields never wipes the key.
+pub async fn store_llm(
+    user: Authenticated<User>,
+    repository: Repository,
+    Valid(input): Valid<RepositoryLlmConnection>,
+) -> laravel::Result<Redirect> {
+    user.authorize(RepositoryPolicy::admin, &repository).await?;
+
+    let mut repository = repository;
+
+    if input.api_key.is_none() && repository.llm_api_key.is_none() {
+        laravel::validation::invalid!(api_key => "An API key is required the first time you connect a provider.");
+    }
+
+    update!(repository {
+        llm_provider: Some(input.provider),
+        llm_base_url: input.base_url,
+        llm_model: input.model,
+    })
+    .await?;
+
+    if let Some(api_key) = input.api_key {
+        update!(repository { llm_api_key: api_key }).await?;
+    }
+
+    actions::record_journey(
+        &repository,
+        "repository.llm_connected",
+        &format!("{} connected the repository's agent provider", user.name),
+        None,
+        None,
+        None,
+        Some(&user),
+    )
+    .await?;
+
+    Ok(redirect!(repositories::show, &repository))
+}
+
+/// Clears only the stored API key, leaving provider, base URL and model intact.
+pub async fn clear_llm(user: Authenticated<User>, repository: Repository) -> laravel::Result<Redirect> {
+    user.authorize(RepositoryPolicy::admin, &repository).await?;
+
+    let mut repository = repository;
+
+    update!(repository {
+        llm_api_key: None::<String>
+    })
+    .await?;
+
+    Ok(redirect!(repositories::show, &repository))
+}
+
+/// Verifies the repository provider with one small safe request and flashes
+/// the outcome; nothing is stored.
+pub async fn test_llm(
+    user: Authenticated<User>,
+    repository: Repository,
+    llm: Section<Llm>,
+    request: Request,
+) -> laravel::Result<Redirect> {
+    user.authorize(RepositoryPolicy::admin, &repository).await?;
+
+    let owner = repository.user().first_or_fail().await?;
+
+    let Some(credentials) = services::llm::resolve_for_repository(&repository, &owner, llm) else {
+        request.session()?.flash("llm_test_ok", false);
+        request.session()?.flash(
+            "llm_test_error",
+            "no provider connected yet — connect one first".to_owned(),
+        );
+
+        return Ok(redirect!(repositories::show, &repository));
+    };
+
+    match services::llm::test_connection(&credentials).await {
+        Ok(()) => {
+            request.session()?.flash("llm_test_ok", true);
+            request.session()?.flash("llm_test_error", "".to_owned());
+        }
+        Err(error) => {
+            request.session()?.flash("llm_test_ok", false);
+            request.session()?.flash("llm_test_error", error.to_string());
         }
     }
 

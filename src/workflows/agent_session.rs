@@ -83,6 +83,7 @@ impl AgentSession {
         let mut agent_run = AgentRun::find_or_fail(self.agent_run_id).await?;
 
         let owner = agent_run.user().first_or_fail().await?;
+        let repository = agent_run.repository().first_or_fail().await?;
 
         update!(agent_run {
             status: AgentStatus::Running,
@@ -90,9 +91,11 @@ impl AgentSession {
         })
         .await?;
 
-        let Some(credentials) = services::llm::resolve(&owner, llm) else {
+        // The repository's own provider wins when one is connected; otherwise
+        // the dispatching user's credential (then the environment) applies.
+        let Some(credentials) = services::llm::resolve_for_repository(&repository, &owner, llm) else {
             return Err(crate::support::refused(
-                "no LLM provider connected: add one on the settings page or set ANTHROPIC_API_KEY",
+                "no LLM provider connected: add one on the settings page, in the repository settings, or set ANTHROPIC_API_KEY",
             )
             .into());
         };
@@ -156,7 +159,11 @@ impl AgentSession {
         let mut tokens = services::llm::Usage::default();
 
         for _ in 0..MAX_EXCHANGES {
-            let (blocks, stop, usage) = llm::messages(&credentials, &system, &messages, &tools).await?;
+            // The stored key must never end up in the session record, so
+            // provider errors are redacted before they are stored.
+            let (blocks, stop, usage) = llm::messages(&credentials, &system, &messages, &tools)
+                .await
+                .map_err(|error| laravel::Error::msg(llm::redact(&error.to_string(), &credentials.api_key)))?;
 
             tokens.input += usage.input;
             tokens.output += usage.output;
@@ -311,7 +318,25 @@ impl AgentSession {
 
         match services::mcp::call_tool(server, tool_name, input).await {
             Ok(output) => output,
-            Err(error) => format!("the MCP call failed: {error}"),
+            Err(error) => {
+                // A tool result is recorded on the session, so any configured
+                // auth value the server echoed back is masked out.
+                let mut message = format!("the MCP call failed: {error}");
+
+                if let Some(auth) = &server.auth {
+                    if let Ok(Some(token)) = auth.bearer_token() {
+                        message = llm::redact(&message, &token);
+                    }
+
+                    if let Ok(headers) = auth.headers() {
+                        for (_, value) in headers {
+                            message = llm::redact(&message, &value);
+                        }
+                    }
+                }
+
+                message
+            }
         }
     }
 

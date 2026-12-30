@@ -16,7 +16,9 @@ pub async fn dispatch_agent(
     change_request: Option<&ChangeRequest>,
     llm: Section<Llm>,
 ) -> laravel::Result<AgentRun> {
-    let Some(credentials) = services::llm::resolve(user, llm) else {
+    // The repository's own provider wins when one is connected; otherwise
+    // the dispatcher's credential (then the environment) is the fallback.
+    let Some(credentials) = services::llm::resolve_for_repository(repository, user, llm) else {
         return Err(crate::support::refused(
             "no LLM provider connected: add one on the settings page or set ANTHROPIC_API_KEY",
         )
