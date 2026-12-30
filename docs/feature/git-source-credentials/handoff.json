@@ -269,6 +269,290 @@
 "stimulus": "F373",
 "user_result": "F375"
 }
+],
+"S3": [
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"T5"
+],
+"still_passes_if": "F380",
+"test": "installing_a_skill_from_a_private_https_url_uses_the_host_credential_via_env_and_never_argv",
+"test_path": "tests/git_source_credentials.rs"
+},
+"expected": "F378",
+"stimulus": "F377",
+"user_result": "F379"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"T5"
+],
+"still_passes_if": "F380",
+"test": "installing_a_plugin_from_a_private_https_url_uses_the_host_credential_and_lands_under_the_plugins_base",
+"test_path": "tests/git_source_credentials.rs"
+},
+"expected": "F382",
+"stimulus": "F381",
+"user_result": "F383"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F387",
+"test": "a_skill_install_without_a_matching_https_credential_gets_no_credential_env_and_behaves_as_before",
+"test_path": "tests/git_source_credentials.rs"
+},
+"expected": "F385",
+"stimulus": "F384",
+"user_result": "F386"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F391",
+"test": "a_skill_source_with_embedded_user_credentials_is_refused_before_any_clone",
+"test_path": "tests/git_source_credentials.rs"
+},
+"expected": "F389",
+"stimulus": "F388",
+"user_result": "F390"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F391",
+"test": "a_plugin_source_with_embedded_user_credentials_is_refused_before_any_clone",
+"test_path": "tests/git_source_credentials.rs"
+},
+"expected": "F389",
+"stimulus": "F392",
+"user_result": "F390"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F396",
+"test": "a_failed_private_skill_install_returns_a_sanitized_error_and_leaves_no_directory_or_config_entry",
+"test_path": "tests/git_source_credentials.rs"
+},
+"expected": "F394",
+"stimulus": "F393",
+"user_result": "F395"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F396",
+"test": "a_failed_private_plugin_install_returns_a_sanitized_error_and_leaves_no_directory_or_config_entry",
+"test_path": "tests/git_source_credentials.rs"
+},
+"expected": "F394",
+"stimulus": "F397",
+"user_result": "F395"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F401",
+"test": "a_skill_name_with_a_dotdot_segment_is_refused_and_installs_nothing",
+"test_path": "tests/git_source_credentials.rs"
+},
+"expected": "F399",
+"stimulus": "F398",
+"user_result": "F400"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F405",
+"test": "a_skill_source_containing_a_symlink_escape_is_refused_and_copies_nothing",
+"test_path": "tests/git_source_credentials.rs"
+},
+"expected": "F403",
+"stimulus": "F402",
+"user_result": "F404"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F409",
+"test": "an_install_dir_that_is_a_symlink_to_outside_the_base_is_refused_and_the_target_stays_untouched",
+"test_path": "tests/git_source_credentials.rs"
+},
+"expected": "F407",
+"stimulus": "F406",
+"user_result": "F408"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F413",
+"test": "a_plugin_manifest_whose_name_escapes_the_base_is_refused_and_leaves_nothing_outside",
+"test_path": "tests/git_source_credentials.rs"
+},
+"expected": "F411",
+"stimulus": "F410",
+"user_result": "F412"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F417",
+"test": "another_users_install_uses_only_their_own_credentials_and_their_own_install_dir",
+"test_path": "tests/git_source_credentials.rs"
+},
+"expected": "F415",
+"stimulus": "F414",
+"user_result": "F416"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F421",
+"test": "a_skill_installed_from_a_real_local_git_remote_lands_under_the_skills_base",
+"test_path": "tests/settings.rs"
+},
+"expected": "F419",
+"stimulus": "F418",
+"user_result": "F420"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F421",
+"test": "a_plugin_installed_from_a_real_local_git_remote_lands_under_the_plugins_base",
+"test_path": "tests/settings.rs"
+},
+"expected": "F423",
+"stimulus": "F422",
+"user_result": "F424"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F428",
+"test": "a_real_git_failure_installing_a_skill_is_refused_and_leaves_no_directory_or_config_entry",
+"test_path": "tests/settings.rs"
+},
+"expected": "F426",
+"stimulus": "F425",
+"user_result": "F427"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F428",
+"test": "a_real_git_failure_installing_a_plugin_is_refused_and_leaves_no_directory_or_config_entry",
+"test_path": "tests/settings.rs"
+},
+"expected": "F426",
+"stimulus": "F429",
+"user_result": "F427"
+}
 ]
 },
 "counters": {
@@ -276,7 +560,7 @@
 "C": 4,
 "D": 8,
 "E": 4,
-"F": 376,
+"F": 429,
 "K": 11,
 "L": 5,
 "P": 4,
@@ -1927,12 +2211,65 @@
 "F374": "The page props carry git_source_hosts as [\"github.com\"] for the first user and [] for the second, host strings only, with no token anywhere in the payload",
 "F375": "The import form can hint that the typed URL host has a stored credential, and the token never reaches the page",
 "F376": "the hosts prop also carried the token value to the browser",
+"F377": "A signed-in user who stored a credential for github.com (saved in another case with a trailing dot) installs an agent skill named review from the private URL https://github.com/tacoda/kiln-skill-private",
+"F378": "The install clone runs with the per-invocation credential helper and the plain URL on its command line, the token reaches the git process only through its environment together with the normalized host, no command-line argument carries the token, the skill lands as a real directory under the configured agent-skills base, and the user's agent configuration records the skill with its credential-free source",
+"F379": "The user sees the private skill installed in their settings, and their token appears nowhere they can observe",
 "F38": "git child processes (clone/push) built through support::shell plus the per-invocation credential helper",
+"F380": "the token were also put on the git command line while still present in the environment",
+"F381": "A signed-in user with a stored credential for github.com installs an agent plugin from the private URL https://github.com/tacoda/kiln-plugin-private.git whose package manifest names it release-kit",
+"F382": "The install clone carries the per-invocation credential helper and the plain URL on its command line, the token reaches the git process only through its environment, no command-line argument carries the token, and the package lands as a real directory under the configured agent-plugins base under its manifest name with the manifest and instructions readable",
+"F383": "The user sees the private plugin installed in their settings, and their token appears nowhere they can observe",
+"F384": "A signed-in user with a credential for github.com installs skills from http://github.com/tacoda/kiln-skill and from https://gitlab.com/tacoda/kiln-skill, neither an exact https host match for the stored credential",
+"F385": "Both clones run with the plain URL and no credential helper or credential environment attached, no token appears on any command line, and both installs succeed exactly as before",
+"F386": "The user's public skill sources keep installing exactly as before, with no credential attached",
+"F387": "a credential environment were attached to a non-https or non-matching host clone",
+"F388": "A signed-in user with a credential for github.com tries to install an agent skill from https://user:pw@github.com/tacoda/kiln-skill-private, a URL with embedded user and password",
+"F389": "The install is refused with 422 before any git clone runs, the response does not echo the embedded credentials, and no install directory or agent config entry is left",
 "F39": "filesystem under storage (repos/, imports/, agent-skills/, agent-plugins/) with containment checks",
+"F390": "The user sees a refusal and learns the source URL itself must not carry credentials",
+"F391": "a clone were attempted for the URL with embedded credentials",
+"F392": "A signed-in user with a credential for github.com tries to install an agent plugin from https://user:pw@github.com/tacoda/kiln-plugin-private.git, a URL with embedded user and password",
+"F393": "A signed-in user with a credential for github.com installs a skill from https://github.com/tacoda/kiln-skill-private and the clone fails with git output quoting the token raw and percent-encoded plus private IP addresses",
+"F394": "The refusal is a 409 that names the source URL without credentials and contains no token in raw or percent-encoded form and no private IP address, and no install directory or agent config entry remains",
+"F395": "The user sees a clear failure naming the source, no secret in it, and nothing installed",
+"F396": "the raw git output with the token and private IPs were passed through unsanitized",
+"F397": "A signed-in user with a credential for github.com installs a plugin from https://github.com/tacoda/kiln-plugin-private.git and the clone fails with git output quoting the token raw and percent-encoded plus a link-local IP address",
+"F398": "A signed-in user installs an agent skill named ../escape-s3 from a valid local source directory",
+"F399": "The install is refused with 422 and nothing appears under the user's install directory or at the install base root, and no agent config entry is recorded",
 "F4": "Tokens never appear in process argv, logs, errors, Inertia props, or the database in plaintext.",
 "F40": "handlers/actions -> support::git_source (validation, credential env, sanitize, containment) -> Process/DB/FS; Inertia pages consume host-only props; the git child and the DB never depend on handlers",
+"F400": "The user sees the name refused and nothing installed",
+"F401": "a name with a dotdot segment were accepted and wrote outside the base",
+"F402": "A signed-in user installs a skill from a local source directory that contains a symlink pointing to a file outside the source",
+"F403": "The install is refused with 422, no install directory is left, no agent config entry is recorded, and the outside file's content appears nowhere under the install base",
+"F404": "The user sees the symlink source refused and nothing installed",
+"F405": "the symlink were followed and the outside content copied into the install",
+"F406": "A signed-in user installs a skill named review from a local source while the install directory already exists as a symlink to a directory outside the configured base",
+"F407": "The install is refused with 422, the symlink's target outside the base is not written into, no skill file lands at the install directory, and no agent config entry is recorded",
+"F408": "The user sees the install refused and the outside location untouched",
+"F409": "the install were written through the symlink into the outside directory",
 "F41": "clone fails (bad credentials, unreachable host, non-zero exit)",
+"F410": "A signed-in user installs a plugin from a private URL whose package manifest names the plugin ../escape-s3, so the manifest rename would move the install outside the configured base",
+"F411": "The install is refused with 422, nothing appears outside the user's directory at the install base root, and no agent config entry is recorded",
+"F412": "The user sees the install refused and nothing written outside their directory",
+"F413": "the manifest rename were allowed to move the package outside the base",
+"F414": "Two signed-in users install the same private skill URL https://github.com/tacoda/kiln-skill-private; only the first user has a stored credential for github.com",
+"F415": "The first user's clone carries the token only in its environment with the credential helper on its command line; the second user's clone carries no credential at all; each install lands in that user's own directory under the base",
+"F416": "Each user gets the install in their own storage, authenticated only with their own credential",
+"F417": "one user's stored credential were attached to another user's clone",
+"F418": "A signed-in user installs a skill from a real local git remote, a bare repository seeded on disk, cloned by the real git binary over a file URL with no process fake",
+"F419": "The install succeeds into a real directory under the configured agent-skills base holding the remote's own SKILL.md, and the agent configuration records the credential-free file URL",
 "F42": "409 refusal with sanitized message; repository row, temp dir and final dir all removed (asserted: no row, no new dirs)",
+"F420": "The user sees the skill installed from the real repository",
+"F421": "the real clone were skipped or faked and the install still reported success",
+"F422": "A signed-in user installs a plugin from a real local git remote, a bare repository seeded on disk with a package manifest, cloned by the real git binary over a file URL with no process fake",
+"F423": "The install succeeds into a real directory under the configured agent-plugins base under the manifest name, with the manifest and instructions readable there, and the agent configuration records the credential-free file URL",
+"F424": "The user sees the plugin installed from the real repository",
+"F425": "A signed-in user installs a skill from a file URL pointing at a path that is not a git repository, with the real git binary and no process fake",
+"F426": "The install is refused with a 409 naming the source, and no install directory or agent config entry remains",
+"F427": "The user sees a clear refusal and nothing left behind",
+"F428": "the failed real install returned a bare 500 or left its directory behind",
+"F429": "A signed-in user installs a plugin from a file URL pointing at a path that is not a git repository, with the real git binary and no process fake",
 "F43": "no stored credential for the URL host and the remote requires auth",
 "F44": "refusal names the host and points to Settings git source credentials; no token anywhere; cleanup as above",
 "F45": "credential helper is asked for a host that does not match the stored host (redirect)",

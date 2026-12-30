@@ -486,6 +486,522 @@ the hosts prop also carried the token value to the browser
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P1
+
+P2
+
+```text
+A signed-in user who stored a credential for github.com (saved in another case with a trailing dot) installs an agent skill named review from the private URL https://github.com/tacoda/kiln-skill-private
+```
+
+```text
+The install clone runs with the per-invocation credential helper and the plain URL on its command line, the token reaches the git process only through its environment together with the normalized host, no command-line argument carries the token, the skill lands as a real directory under the configured agent-skills base, and the user's agent configuration records the skill with its credential-free source
+```
+
+```text
+The user sees the private skill installed in their settings, and their token appears nowhere they can observe
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+installing\_a\_skill\_from\_a\_private\_https\_url\_uses\_the\_host\_credential\_via\_env\_and\_never\_argv
+
+```text
+the token were also put on the git command line while still present in the environment
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+P2
+
+```text
+A signed-in user with a stored credential for github.com installs an agent plugin from the private URL https://github.com/tacoda/kiln-plugin-private.git whose package manifest names it release-kit
+```
+
+```text
+The install clone carries the per-invocation credential helper and the plain URL on its command line, the token reaches the git process only through its environment, no command-line argument carries the token, and the package lands as a real directory under the configured agent-plugins base under its manifest name with the manifest and instructions readable
+```
+
+```text
+The user sees the private plugin installed in their settings, and their token appears nowhere they can observe
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+installing\_a\_plugin\_from\_a\_private\_https\_url\_uses\_the\_host\_credential\_and\_lands\_under\_the\_plugins\_base
+
+```text
+the token were also put on the git command line while still present in the environment
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+P2
+
+```text
+A signed-in user with a credential for github.com installs skills from http://github.com/tacoda/kiln-skill and from https://gitlab.com/tacoda/kiln-skill, neither an exact https host match for the stored credential
+```
+
+```text
+Both clones run with the plain URL and no credential helper or credential environment attached, no token appears on any command line, and both installs succeed exactly as before
+```
+
+```text
+The user's public skill sources keep installing exactly as before, with no credential attached
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+a\_skill\_install\_without\_a\_matching\_https\_credential\_gets\_no\_credential\_env\_and\_behaves\_as\_before
+
+```text
+a credential environment were attached to a non-https or non-matching host clone
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A signed-in user with a credential for github.com tries to install an agent skill from https://user:pw@github.com/tacoda/kiln-skill-private, a URL with embedded user and password
+```
+
+```text
+The install is refused with 422 before any git clone runs, the response does not echo the embedded credentials, and no install directory or agent config entry is left
+```
+
+```text
+The user sees a refusal and learns the source URL itself must not carry credentials
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+a\_skill\_source\_with\_embedded\_user\_credentials\_is\_refused\_before\_any\_clone
+
+```text
+a clone were attempted for the URL with embedded credentials
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A signed-in user with a credential for github.com tries to install an agent plugin from https://user:pw@github.com/tacoda/kiln-plugin-private.git, a URL with embedded user and password
+```
+
+```text
+The install is refused with 422 before any git clone runs, the response does not echo the embedded credentials, and no install directory or agent config entry is left
+```
+
+```text
+The user sees a refusal and learns the source URL itself must not carry credentials
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+a\_plugin\_source\_with\_embedded\_user\_credentials\_is\_refused\_before\_any\_clone
+
+```text
+a clone were attempted for the URL with embedded credentials
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+P3
+
+```text
+A signed-in user with a credential for github.com installs a skill from https://github.com/tacoda/kiln-skill-private and the clone fails with git output quoting the token raw and percent-encoded plus private IP addresses
+```
+
+```text
+The refusal is a 409 that names the source URL without credentials and contains no token in raw or percent-encoded form and no private IP address, and no install directory or agent config entry remains
+```
+
+```text
+The user sees a clear failure naming the source, no secret in it, and nothing installed
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+a\_failed\_private\_skill\_install\_returns\_a\_sanitized\_error\_and\_leaves\_no\_directory\_or\_config\_entry
+
+```text
+the raw git output with the token and private IPs were passed through unsanitized
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+P3
+
+```text
+A signed-in user with a credential for github.com installs a plugin from https://github.com/tacoda/kiln-plugin-private.git and the clone fails with git output quoting the token raw and percent-encoded plus a link-local IP address
+```
+
+```text
+The refusal is a 409 that names the source URL without credentials and contains no token in raw or percent-encoded form and no private IP address, and no install directory or agent config entry remains
+```
+
+```text
+The user sees a clear failure naming the source, no secret in it, and nothing installed
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+a\_failed\_private\_plugin\_install\_returns\_a\_sanitized\_error\_and\_leaves\_no\_directory\_or\_config\_entry
+
+```text
+the raw git output with the token and private IPs were passed through unsanitized
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A signed-in user installs an agent skill named ../escape-s3 from a valid local source directory
+```
+
+```text
+The install is refused with 422 and nothing appears under the user's install directory or at the install base root, and no agent config entry is recorded
+```
+
+```text
+The user sees the name refused and nothing installed
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+a\_skill\_name\_with\_a\_dotdot\_segment\_is\_refused\_and\_installs\_nothing
+
+```text
+a name with a dotdot segment were accepted and wrote outside the base
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A signed-in user installs a skill from a local source directory that contains a symlink pointing to a file outside the source
+```
+
+```text
+The install is refused with 422, no install directory is left, no agent config entry is recorded, and the outside file's content appears nowhere under the install base
+```
+
+```text
+The user sees the symlink source refused and nothing installed
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+a\_skill\_source\_containing\_a\_symlink\_escape\_is\_refused\_and\_copies\_nothing
+
+```text
+the symlink were followed and the outside content copied into the install
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A signed-in user installs a skill named review from a local source while the install directory already exists as a symlink to a directory outside the configured base
+```
+
+```text
+The install is refused with 422, the symlink's target outside the base is not written into, no skill file lands at the install directory, and no agent config entry is recorded
+```
+
+```text
+The user sees the install refused and the outside location untouched
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+an\_install\_dir\_that\_is\_a\_symlink\_to\_outside\_the\_base\_is\_refused\_and\_the\_target\_stays\_untouched
+
+```text
+the install were written through the symlink into the outside directory
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A signed-in user installs a plugin from a private URL whose package manifest names the plugin ../escape-s3, so the manifest rename would move the install outside the configured base
+```
+
+```text
+The install is refused with 422, nothing appears outside the user's directory at the install base root, and no agent config entry is recorded
+```
+
+```text
+The user sees the install refused and nothing written outside their directory
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+a\_plugin\_manifest\_whose\_name\_escapes\_the\_base\_is\_refused\_and\_leaves\_nothing\_outside
+
+```text
+the manifest rename were allowed to move the package outside the base
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P2
+
+```text
+Two signed-in users install the same private skill URL https://github.com/tacoda/kiln-skill-private; only the first user has a stored credential for github.com
+```
+
+```text
+The first user's clone carries the token only in its environment with the credential helper on its command line; the second user's clone carries no credential at all; each install lands in that user's own directory under the base
+```
+
+```text
+Each user gets the install in their own storage, authenticated only with their own credential
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+another\_users\_install\_uses\_only\_their\_own\_credentials\_and\_their\_own\_install\_dir
+
+```text
+one user's stored credential were attached to another user's clone
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+A signed-in user installs a skill from a real local git remote, a bare repository seeded on disk, cloned by the real git binary over a file URL with no process fake
+```
+
+```text
+The install succeeds into a real directory under the configured agent-skills base holding the remote's own SKILL.md, and the agent configuration records the credential-free file URL
+```
+
+```text
+The user sees the skill installed from the real repository
+```
+
+##### Disposition
+
+Tested
+
+tests\/settings\.rs
+
+a\_skill\_installed\_from\_a\_real\_local\_git\_remote\_lands\_under\_the\_skills\_base
+
+```text
+the real clone were skipped or faked and the install still reported success
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+A signed-in user installs a plugin from a real local git remote, a bare repository seeded on disk with a package manifest, cloned by the real git binary over a file URL with no process fake
+```
+
+```text
+The install succeeds into a real directory under the configured agent-plugins base under the manifest name, with the manifest and instructions readable there, and the agent configuration records the credential-free file URL
+```
+
+```text
+The user sees the plugin installed from the real repository
+```
+
+##### Disposition
+
+Tested
+
+tests\/settings\.rs
+
+a\_plugin\_installed\_from\_a\_real\_local\_git\_remote\_lands\_under\_the\_plugins\_base
+
+```text
+the real clone were skipped or faked and the install still reported success
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A signed-in user installs a skill from a file URL pointing at a path that is not a git repository, with the real git binary and no process fake
+```
+
+```text
+The install is refused with a 409 naming the source, and no install directory or agent config entry remains
+```
+
+```text
+The user sees a clear refusal and nothing left behind
+```
+
+##### Disposition
+
+Tested
+
+tests\/settings\.rs
+
+a\_real\_git\_failure\_installing\_a\_skill\_is\_refused\_and\_leaves\_no\_directory\_or\_config\_entry
+
+```text
+the failed real install returned a bare 500 or left its directory behind
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A signed-in user installs a plugin from a file URL pointing at a path that is not a git repository, with the real git binary and no process fake
+```
+
+```text
+The install is refused with a 409 naming the source, and no install directory or agent config entry remains
+```
+
+```text
+The user sees a clear refusal and nothing left behind
+```
+
+##### Disposition
+
+Tested
+
+tests\/settings\.rs
+
+a\_real\_git\_failure\_installing\_a\_plugin\_is\_refused\_and\_leaves\_no\_directory\_or\_config\_entry
+
+```text
+the failed real install returned a bare 500 or left its directory behind
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

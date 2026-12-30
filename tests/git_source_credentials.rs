@@ -42,6 +42,29 @@
 //! local file:// bare repo, no process::fake, and a real-git failure cleans
 //! up; T6/D6 — GET /repositories/new passes git_source_hosts (host strings
 //! only) for the import hint.
+//!
+//! Slice S3 drives the skill/plugin install ports: POST /settings/agent-skills
+//! (O11 name + O12 source form fields) and POST /settings/agent-plugins (O13
+//! source form field). The driven ports observed are the git child process
+//! invocation for the install clone (O14: argv and env captured by
+//! process::fake, as in tests/mirrors.rs), the install refusal body (O15),
+//! the agent-skills/ and agent-plugins/ directories under the configured
+//! storage base (O16), and users.agent_config (O17). Obligations and their
+//! checks: L1/T5 with K1/K2/K3/K11 — a stored credential reaches the install
+//! clone only on an exact https host match, via the per-invocation credential
+//! helper and the env-only token pair, never argv; a source URL with embedded
+//! user:pass@ is refused before any clone; non-matching hosts and non-https
+//! schemes get no credential env and behave as before; K8/L2 — a failed
+//! install refusal names the source but carries no token (raw or
+//! percent-encoded) and no private/link-local IPv4 literal; K6/K7/L5 — the
+//! installed dir is canonicalized under the configured base with no symlink
+//! component (dotdot names, symlinked install dirs, symlink escapes in the
+//! source, and a manifest rename to an escaping name are all refused with
+//! 422 leaving no directory), and a failed install leaves no directory and no
+//! agent_config entry; per-user isolation — one user's credential and
+//! install dir are never used for another user. The real-git install path
+//! (no process::fake, a local bare repo cloned over file://) and its real
+//! failure cleanup are extended in tests/settings.rs.
 
 mod common;
 
@@ -681,6 +704,824 @@ async fn a_real_git_import_failure_leaves_no_row_and_no_directory(app: Applicati
         new_imports.is_empty(),
         "a failed real import left no staging directory behind: {new_imports:?}"
     );
+
+    Ok(())
+}
+
+/// Whether any regular file under `base` contains `needle`.
+fn tree_contains(base: &str, needle: &str) -> bool {
+    let mut stack = vec![std::path::PathBuf::from(base)];
+
+    while let Some(dir) = stack.pop() {
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            continue;
+        };
+
+        for entry in entries.flatten() {
+            let path = entry.path();
+
+            if entry.file_type().map(|file_type| file_type.is_dir()).unwrap_or(false) {
+                stack.push(path);
+            } else if let Ok(contents) = std::fs::read_to_string(&path)
+                && contents.contains(needle)
+            {
+                return true;
+            }
+        }
+    }
+
+    false
+}
+
+/// S3 oracle (L1, K1/K3/K6, T5, promises P1/P2): the user stores a credential
+/// for a host written in another case with a trailing dot, then installs a
+/// skill from the private https URL for that host. The git child runs with
+/// the per-invocation host-gated credential helper on argv, the token rides
+/// only the child's env pair, and no argv element carries the token; the
+/// install lands as a real directory under the configured agent-skills base
+/// and agent_config records the credential-free source.
+#[laravel::test]
+async fn installing_a_skill_from_a_private_https_url_uses_the_host_credential_via_env_and_never_argv(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    common::store_git_source_credential(&app, &user, "  GitHub.COM.  ", TOKEN)
+        .await
+        .assert_redirect();
+
+    // The faked clone materializes a skill package at its destination.
+    let processes = process::fake().with("git *clone *", |invocation: &process::Invocation| {
+        let destination =
+            std::path::PathBuf::from(invocation.arguments().last().expect("the clone destination argument"));
+        std::fs::create_dir_all(&destination).expect("the clone destination");
+        std::fs::write(destination.join("SKILL.md"), "# Private skill\n").expect("the SKILL.md");
+        process::result()
+    });
+
+    app.post("/settings/agent-skills")
+        .acting_as(&user)
+        .form([
+            ("name", "review"),
+            ("source", "https://github.com/tacoda/kiln-skill-private"),
+        ])
+        .await
+        .assert_redirect();
+
+    // O14: the clone carried the host-gated credential helper on argv, the
+    // plain URL, and the token only in its env — argv is clean (K1, L1).
+    processes.assert_ran_where(|clone| {
+        clone.command().contains("clone")
+            && clone.command().contains("https://github.com/tacoda/kiln-skill-private")
+            && clone.command().contains("credential.helper=")
+            && clone.command().contains("host=$KILN_GIT_SOURCE_HOST")
+            && clone.env("KILN_GIT_SOURCE_HOST") == Some(std::ffi::OsStr::new("github.com"))
+            && clone.env("KILN_GIT_SOURCE_TOKEN") == Some(std::ffi::OsStr::new(TOKEN))
+            && !clone.command().contains(TOKEN)
+            && clone
+                .arguments()
+                .iter()
+                .all(|argument| !argument.to_string_lossy().contains(TOKEN))
+    });
+
+    // O16/O17: the install landed under the configured base as a real
+    // directory, and the config entry keeps the credential-free source (K6).
+    let user = User::find_or_fail(user.id).await?;
+    let config = support::AgentConfig::for_user(user.agent_config.as_ref());
+
+    assert_eq!(config.skills.len(), 1);
+    assert_eq!(config.skills[0].name, "review");
+    assert_eq!(config.skills[0].source, "https://github.com/tacoda/kiln-skill-private");
+
+    let dir = config.skills[0].dir(user.id);
+    let base = std::fs::canonicalize(common::agent_skills_base()).expect("the skills base");
+    let canonical = std::fs::canonicalize(&dir).expect("the installed skill dir");
+
+    assert!(
+        canonical.starts_with(&base),
+        "the installed dir {canonical:?} escapes the base {base:?}"
+    );
+    assert!(
+        !std::fs::symlink_metadata(&dir)
+            .map(|metadata| metadata.file_type().is_symlink())
+            .unwrap_or(false),
+        "the installed dir must not be a symlink"
+    );
+
+    let instructions = tokio::fs::read_to_string(format!("{dir}/SKILL.md")).await?;
+    assert!(instructions.contains("Private skill"));
+
+    Ok(())
+}
+
+/// S3 oracle (L1, K1/K6, T5, promises P1/P2): the same authenticated install
+/// through the plugin port — the clone carries the host-gated helper and the
+/// env-only token, and the package lands under the configured agent-plugins
+/// base under its manifest name, readable there.
+#[laravel::test]
+async fn installing_a_plugin_from_a_private_https_url_uses_the_host_credential_and_lands_under_the_plugins_base(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    common::store_git_source_credential(&app, &user, "github.com", TOKEN)
+        .await
+        .assert_redirect();
+
+    let processes = process::fake().with("git *clone *", |invocation: &process::Invocation| {
+        let destination =
+            std::path::PathBuf::from(invocation.arguments().last().expect("the clone destination argument"));
+        std::fs::create_dir_all(&destination).expect("the clone destination");
+        std::fs::write(
+            destination.join("kiln.agent-plugin.json"),
+            r#"{"name": "release-kit", "version": "1.0.0", "instructions": "INSTRUCTIONS.md"}"#,
+        )
+        .expect("the manifest");
+        std::fs::write(destination.join("INSTRUCTIONS.md"), "Cut releases with care.\n").expect("the instructions");
+        process::result()
+    });
+
+    app.post("/settings/agent-plugins")
+        .acting_as(&user)
+        .form([("source", "https://github.com/tacoda/kiln-plugin-private.git")])
+        .await
+        .assert_redirect();
+
+    processes.assert_ran_where(|clone| {
+        clone.command().contains("clone")
+            && clone
+                .command()
+                .contains("https://github.com/tacoda/kiln-plugin-private.git")
+            && clone.command().contains("credential.helper=")
+            && clone.env("KILN_GIT_SOURCE_TOKEN") == Some(std::ffi::OsStr::new(TOKEN))
+            && !clone.command().contains(TOKEN)
+            && clone
+                .arguments()
+                .iter()
+                .all(|argument| !argument.to_string_lossy().contains(TOKEN))
+    });
+
+    let user = User::find_or_fail(user.id).await?;
+    let config = support::AgentConfig::for_user(user.agent_config.as_ref());
+
+    assert_eq!(config.plugins.len(), 1);
+    assert_eq!(config.plugins[0].name, "release-kit");
+    assert_eq!(
+        config.plugins[0].source,
+        "https://github.com/tacoda/kiln-plugin-private.git"
+    );
+
+    let dir = config.plugins[0].dir(user.id);
+    let base = std::fs::canonicalize(common::agent_plugins_base()).expect("the plugins base");
+    let canonical = std::fs::canonicalize(&dir).expect("the installed plugin dir");
+
+    assert!(
+        canonical.starts_with(&base),
+        "the installed dir {canonical:?} escapes the base {base:?}"
+    );
+
+    let manifest = config.plugins[0].manifest(user.id).await?;
+    assert_eq!(manifest.version, "1.0.0");
+    assert_eq!(
+        config.plugins[0].instructions(user.id).await?.as_deref(),
+        Some("Cut releases with care.\n")
+    );
+
+    Ok(())
+}
+
+/// S3 oracle (L1, K2, K11): a skill install URL that is not an exact https
+/// match for a stored host — a plain http URL on the stored host, or an https
+/// URL on a host the user has no credential for — is cloned with no
+/// credential helper and no credential env, so public sources behave
+/// exactly as before.
+#[laravel::test]
+async fn a_skill_install_without_a_matching_https_credential_gets_no_credential_env_and_behaves_as_before(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    common::store_git_source_credential(&app, &user, "github.com", TOKEN)
+        .await
+        .assert_redirect();
+
+    let processes = process::fake().with("git *clone *", |invocation: &process::Invocation| {
+        let destination =
+            std::path::PathBuf::from(invocation.arguments().last().expect("the clone destination argument"));
+        std::fs::create_dir_all(&destination).expect("the clone destination");
+        std::fs::write(destination.join("SKILL.md"), "# Public skill\n").expect("the SKILL.md");
+        process::result()
+    });
+
+    for (name, source) in [
+        ("plain-http", "http://github.com/tacoda/kiln-skill"),
+        ("other-host", "https://gitlab.com/tacoda/kiln-skill"),
+    ] {
+        // Each request authenticates fresh from the database, as a real
+        // request does, so the second install sees the first's config.
+        let user = User::find_or_fail(user.id).await?;
+
+        app.post("/settings/agent-skills")
+            .acting_as(&user)
+            .form([("name", name), ("source", source)])
+            .await
+            .assert_redirect();
+    }
+
+    for source in [
+        "http://github.com/tacoda/kiln-skill",
+        "https://gitlab.com/tacoda/kiln-skill",
+    ] {
+        processes.assert_ran_where(|clone| {
+            clone.command().contains("clone")
+                && clone.command().contains(source)
+                && !clone.command().contains("credential.helper=")
+                && clone.env("KILN_GIT_SOURCE_TOKEN").is_none()
+                && !clone.command().contains(TOKEN)
+                && clone
+                    .arguments()
+                    .iter()
+                    .all(|argument| !argument.to_string_lossy().contains(TOKEN))
+        });
+    }
+
+    let user = User::find_or_fail(user.id).await?;
+    let config = support::AgentConfig::for_user(user.agent_config.as_ref());
+
+    assert_eq!(
+        config.skills.len(),
+        2,
+        "public installs still work with no credential attached (K11)"
+    );
+
+    Ok(())
+}
+
+/// S3 oracle (K2, B5): a skill source URL with embedded user:pass@
+/// credentials is refused before any clone runs — no git process carries the
+/// URL, the refusal does not echo the embedded credentials, and nothing is
+/// installed or recorded.
+#[laravel::test]
+async fn a_skill_source_with_embedded_user_credentials_is_refused_before_any_clone(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    common::store_git_source_credential(&app, &user, "github.com", TOKEN)
+        .await
+        .assert_redirect();
+
+    let processes = process::fake().with("git *clone *", "");
+
+    let response = app
+        .post("/settings/agent-skills")
+        .acting_as(&user)
+        .form([
+            ("name", "userinfo-skill"),
+            ("source", "https://user:pw@github.com/tacoda/kiln-skill-private"),
+        ])
+        .await;
+
+    response.assert_status(422);
+    response.assert_dont_see("user:pw@");
+
+    assert!(
+        processes
+            .ran()
+            .iter()
+            .all(|process| !process.command().contains("clone")),
+        "no clone ran for a source with embedded credentials; ran: {:?}",
+        processes
+            .ran()
+            .iter()
+            .map(|process| process.command().to_owned())
+            .collect::<Vec<_>>()
+    );
+
+    assert!(
+        common::agent_skill_dirs(user.id).await?.is_empty(),
+        "the refused install left no directory"
+    );
+
+    let user = User::find_or_fail(user.id).await?;
+    assert!(
+        support::AgentConfig::for_user(user.agent_config.as_ref())
+            .skills
+            .is_empty(),
+        "the refused install left no config entry"
+    );
+
+    Ok(())
+}
+
+/// S3 oracle (K2, B5): the same refusal on the plugin port — a plugin source
+/// URL with embedded user:pass@ is refused before any clone runs.
+#[laravel::test]
+async fn a_plugin_source_with_embedded_user_credentials_is_refused_before_any_clone(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    common::store_git_source_credential(&app, &user, "github.com", TOKEN)
+        .await
+        .assert_redirect();
+
+    let processes = process::fake().with("git *clone *", "");
+
+    let response = app
+        .post("/settings/agent-plugins")
+        .acting_as(&user)
+        .form([("source", "https://user:pw@github.com/tacoda/kiln-plugin-private.git")])
+        .await;
+
+    response.assert_status(422);
+    response.assert_dont_see("user:pw@");
+
+    assert!(
+        processes
+            .ran()
+            .iter()
+            .all(|process| !process.command().contains("clone")),
+        "no clone ran for a source with embedded credentials; ran: {:?}",
+        processes
+            .ran()
+            .iter()
+            .map(|process| process.command().to_owned())
+            .collect::<Vec<_>>()
+    );
+
+    assert!(
+        common::agent_plugin_dirs(user.id).await?.is_empty(),
+        "the refused install left no directory"
+    );
+
+    let user = User::find_or_fail(user.id).await?;
+    assert!(
+        support::AgentConfig::for_user(user.agent_config.as_ref())
+            .plugins
+            .is_empty(),
+        "the refused install left no config entry"
+    );
+
+    Ok(())
+}
+
+/// S3 oracle (K7, K8, L2 with F72-F75, promises P2/P3): the user has a
+/// credential for github.com and installs a skill from a private URL whose
+/// clone fails with git output quoting the token (raw and percent-encoded)
+/// and private IPv4 literals. The refusal names the source but carries none
+/// of them, and no install directory or config entry remains.
+#[laravel::test]
+async fn a_failed_private_skill_install_returns_a_sanitized_error_and_leaves_no_directory_or_config_entry(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    common::store_git_source_credential(&app, &user, "github.com", TOKEN)
+        .await
+        .assert_redirect();
+
+    let encoded_token = TOKEN.replace('-', "%2D");
+    let encoded_in_output = encoded_token.clone();
+    let dirs_before = common::agent_skill_dirs(user.id).await?;
+
+    let _processes = process::fake().with(
+        "git *clone *",
+        move |_invocation: &process::Invocation| {
+            let output = format!(
+                "fatal: could not read from the remote\ncredentials rejected: {TOKEN} / {encoded_in_output}\ntried 192.168.1.10 and 10.0.0.5\n"
+            );
+            process::result().exit_code(128).error_output(output)
+        },
+    );
+
+    let response = app
+        .post("/settings/agent-skills")
+        .acting_as(&user)
+        .form([
+            ("name", "doomed"),
+            ("source", "https://github.com/tacoda/kiln-skill-private"),
+        ])
+        .await;
+
+    // O15: the refusal names the source without credentials (K8) and
+    // carries no token (raw or percent-encoded) and no private IPv4 literal.
+    response.assert_status(409);
+    response.assert_see("https://github.com/tacoda/kiln-skill-private");
+    response.assert_dont_see(TOKEN);
+    response.assert_dont_see(&encoded_token);
+    response.assert_dont_see("192.168.1.10");
+    response.assert_dont_see("10.0.0.5");
+
+    // K7: no directory and no config entry remain.
+    assert_eq!(
+        common::agent_skill_dirs(user.id).await?,
+        dirs_before,
+        "a failed install left no directory behind"
+    );
+
+    let user = User::find_or_fail(user.id).await?;
+    assert!(
+        support::AgentConfig::for_user(user.agent_config.as_ref())
+            .skills
+            .is_empty(),
+        "a failed install left no config entry"
+    );
+
+    Ok(())
+}
+
+/// S3 oracle (K7, K8, L2, promises P2/P3): the same failed private install
+/// through the plugin port — sanitized refusal, no plugin directory, no config
+/// entry.
+#[laravel::test]
+async fn a_failed_private_plugin_install_returns_a_sanitized_error_and_leaves_no_directory_or_config_entry(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    common::store_git_source_credential(&app, &user, "github.com", TOKEN)
+        .await
+        .assert_redirect();
+
+    let encoded_token = TOKEN.replace('-', "%2D");
+    let encoded_in_output = encoded_token.clone();
+    let dirs_before = common::agent_plugin_dirs(user.id).await?;
+
+    let _processes = process::fake().with(
+        "git *clone *",
+        move |_invocation: &process::Invocation| {
+            let output = format!(
+                "fatal: could not read from the remote\ncredentials rejected: {TOKEN} / {encoded_in_output}\ntried 169.254.7.7\n"
+            );
+            process::result().exit_code(128).error_output(output)
+        },
+    );
+
+    let response = app
+        .post("/settings/agent-plugins")
+        .acting_as(&user)
+        .form([("source", "https://github.com/tacoda/kiln-plugin-private.git")])
+        .await;
+
+    response.assert_status(409);
+    response.assert_see("https://github.com/tacoda/kiln-plugin-private.git");
+    response.assert_dont_see(TOKEN);
+    response.assert_dont_see(&encoded_token);
+    response.assert_dont_see("169.254.7.7");
+
+    assert_eq!(
+        common::agent_plugin_dirs(user.id).await?,
+        dirs_before,
+        "a failed install left no directory behind"
+    );
+
+    let user = User::find_or_fail(user.id).await?;
+    assert!(
+        support::AgentConfig::for_user(user.agent_config.as_ref())
+            .plugins
+            .is_empty(),
+        "a failed install left no config entry"
+    );
+
+    Ok(())
+}
+
+/// S3 oracle (K6, L5 with F96): a skill name carrying a dotdot segment is
+/// refused and installs nothing — nothing appears under the user's install
+/// directory or at the base root.
+#[laravel::test]
+async fn a_skill_name_with_a_dotdot_segment_is_refused_and_installs_nothing(app: Application) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    // A local source dir with a SKILL.md, so only the name can fail.
+    let source = "storage/app/test-work/s3-dotdot-src/review";
+    tokio::fs::create_dir_all(source).await?;
+    tokio::fs::write(format!("{source}/SKILL.md"), "# Skill\n").await?;
+
+    app.post("/settings/agent-skills")
+        .acting_as(&user)
+        .form([("name", "../escape-s3"), ("source", source)])
+        .await
+        .assert_status(422);
+
+    assert!(
+        common::agent_skill_dirs(user.id).await?.is_empty(),
+        "the refused name left no install directory"
+    );
+
+    let root = common::agent_install_root_entries("agent-skills").await?;
+    assert!(
+        !root.iter().any(|entry| entry.contains("escape-s3")),
+        "nothing escaped to the base root: {root:?}"
+    );
+
+    let user = User::find_or_fail(user.id).await?;
+    assert!(
+        support::AgentConfig::for_user(user.agent_config.as_ref())
+            .skills
+            .is_empty(),
+        "the refused name left no config entry"
+    );
+
+    Ok(())
+}
+
+/// S3 oracle (K6, L5): a skill source directory containing a symlink that
+/// escapes to a file outside the source is refused with 422, leaves no
+/// install directory, records no config entry, and the escaped content
+/// appears nowhere under the install base.
+#[laravel::test]
+async fn a_skill_source_containing_a_symlink_escape_is_refused_and_copies_nothing(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let root = std::env::current_dir()?.join("storage/app/test-work/s3-symlink-src");
+    let source = root.join("review");
+    let victim = root.join("victim/secret.txt");
+
+    tokio::fs::remove_dir_all(&root).await.ok();
+    tokio::fs::create_dir_all(&source).await?;
+    tokio::fs::create_dir_all(victim.parent().unwrap()).await?;
+    tokio::fs::write(&victim, "victim-secret-content\n").await?;
+    tokio::fs::write(source.join("SKILL.md"), "# Innocent skill\n").await?;
+    std::os::unix::fs::symlink(&victim, source.join("escape"))?;
+
+    let source_arg = source.to_string_lossy().into_owned();
+
+    let response = app
+        .post("/settings/agent-skills")
+        .acting_as(&user)
+        .form([("name", "review"), ("source", source_arg.as_str())])
+        .await;
+
+    response.assert_status(422);
+
+    assert!(
+        common::agent_skill_dirs(user.id).await?.is_empty(),
+        "the symlink source left no install directory"
+    );
+    assert!(
+        !tree_contains(&common::agent_skills_base(), "victim-secret-content"),
+        "the symlinked content was copied into the install base"
+    );
+
+    let user = User::find_or_fail(user.id).await?;
+    assert!(
+        support::AgentConfig::for_user(user.agent_config.as_ref())
+            .skills
+            .is_empty(),
+        "the symlink source left no config entry"
+    );
+
+    Ok(())
+}
+
+/// S3 oracle (K6, L5 with F97): an install dir that already exists as a
+/// symlink pointing outside the configured base is refused with 422, and
+/// the symlink's target outside the base is never written into.
+#[laravel::test]
+async fn an_install_dir_that_is_a_symlink_to_outside_the_base_is_refused_and_the_target_stays_untouched(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let root = std::env::current_dir()?.join("storage/app/test-work/s3-dirlink");
+    let victim = root.join("victim");
+    let source = root.join("src/review");
+
+    tokio::fs::remove_dir_all(&root).await.ok();
+    tokio::fs::create_dir_all(&victim).await?;
+    tokio::fs::create_dir_all(&source).await?;
+    tokio::fs::write(source.join("SKILL.md"), "# Innocent skill\n").await?;
+
+    // The install dir already exists as a symlink pointing outside the base.
+    let install_dir = laravel::config()
+        .app
+        .storage_path(format!("agent-skills/{}/review", user.id));
+    tokio::fs::create_dir_all(install_dir.parent().unwrap()).await?;
+    std::os::unix::fs::symlink(&victim, &install_dir)?;
+
+    let response = app
+        .post("/settings/agent-skills")
+        .acting_as(&user)
+        .form([("name", "review"), ("source", source.to_string_lossy().as_ref())])
+        .await;
+
+    response.assert_status(422);
+
+    // The target outside the base was not written into.
+    let mut entries = std::fs::read_dir(&victim)?;
+    assert!(
+        entries.next().is_none(),
+        "the symlink target outside the base stayed empty"
+    );
+    assert!(
+        tokio::fs::metadata(install_dir.join("SKILL.md")).await.is_err(),
+        "no skill file landed at the install dir"
+    );
+
+    let user = User::find_or_fail(user.id).await?;
+    assert!(
+        support::AgentConfig::for_user(user.agent_config.as_ref())
+            .skills
+            .is_empty(),
+        "the symlinked install dir left no config entry"
+    );
+
+    // Leave no symlink behind for later runs.
+    tokio::fs::remove_file(&install_dir).await.ok();
+
+    Ok(())
+}
+
+/// S3 oracle (K6, L5): a plugin manifest whose name escapes the configured
+/// base through the manifest rename is refused with 422, leaves nothing
+/// outside the per-user directory, and records no config entry.
+#[laravel::test]
+async fn a_plugin_manifest_whose_name_escapes_the_base_is_refused_and_leaves_nothing_outside(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    common::store_git_source_credential(&app, &user, "github.com", TOKEN)
+        .await
+        .assert_redirect();
+
+    // Pre-clean any escape left by an earlier run.
+    let escape = laravel::config().app.storage_path("agent-plugins/escape-s3");
+    tokio::fs::remove_dir_all(&escape).await.ok();
+
+    let _processes = process::fake().with("git *clone *", |invocation: &process::Invocation| {
+        let destination =
+            std::path::PathBuf::from(invocation.arguments().last().expect("the clone destination argument"));
+        std::fs::create_dir_all(&destination).expect("the clone destination");
+        std::fs::write(
+            destination.join("kiln.agent-plugin.json"),
+            r#"{"name": "../escape-s3", "version": "1.0.0"}"#,
+        )
+        .expect("the manifest");
+        process::result()
+    });
+
+    let response = app
+        .post("/settings/agent-plugins")
+        .acting_as(&user)
+        .form([("source", "https://github.com/tacoda/kiln-plugin-private.git")])
+        .await;
+
+    response.assert_status(422);
+
+    assert!(
+        tokio::fs::metadata(&escape).await.is_err(),
+        "the manifest rename escaped the base to {escape:?}"
+    );
+
+    let root = common::agent_install_root_entries("agent-plugins").await?;
+    assert!(
+        !root.iter().any(|entry| entry == "escape-s3"),
+        "nothing escaped to the base root: {root:?}"
+    );
+
+    let user = User::find_or_fail(user.id).await?;
+    assert!(
+        support::AgentConfig::for_user(user.agent_config.as_ref())
+            .plugins
+            .is_empty(),
+        "the escaping manifest left no config entry"
+    );
+
+    Ok(())
+}
+
+/// S3 oracle (per-user isolation, L1/K3/K11): two users install the same
+/// private skill URL — only the user with the stored host credential gets
+/// the token in the clone's env (never argv), the other user's clone gets no
+/// credential at all, and each install lands in that user's own directory
+/// under the base.
+#[laravel::test]
+async fn another_users_install_uses_only_their_own_credentials_and_their_own_install_dir(
+    app: Application,
+) -> laravel::Result<()> {
+    let owner = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+    let other = create!(User {
+        name: "Abigail",
+        email: "abigail@example.com",
+        password: "password",
+    })
+    .await?;
+
+    common::store_git_source_credential(&app, &owner, "github.com", TOKEN)
+        .await
+        .assert_redirect();
+    // The other user has no credential for the host.
+
+    let processes = process::fake().with("git *clone *", |invocation: &process::Invocation| {
+        let destination =
+            std::path::PathBuf::from(invocation.arguments().last().expect("the clone destination argument"));
+        std::fs::create_dir_all(&destination).expect("the clone destination");
+        std::fs::write(destination.join("SKILL.md"), "# Shared skill\n").expect("the SKILL.md");
+        process::result()
+    });
+
+    for user in [&owner, &other] {
+        app.post("/settings/agent-skills")
+            .acting_as(user)
+            .form([
+                ("name", "review"),
+                ("source", "https://github.com/tacoda/kiln-skill-private"),
+            ])
+            .await
+            .assert_redirect();
+    }
+
+    // The owner's clone carried the token in env only; the other user's
+    // clone carried no credential at all.
+    processes.assert_ran_where(|clone| {
+        clone.env("KILN_GIT_SOURCE_TOKEN") == Some(std::ffi::OsStr::new(TOKEN))
+            && clone.command().contains("credential.helper=")
+            && !clone.command().contains(TOKEN)
+    });
+    processes.assert_ran_where(|clone| {
+        clone.command().contains("clone")
+            && clone.command().contains("https://github.com/tacoda/kiln-skill-private")
+            && clone.env("KILN_GIT_SOURCE_TOKEN").is_none()
+            && !clone.command().contains("credential.helper=")
+    });
+
+    // Each install landed in that user's own directory under the base.
+    for user in [&owner, &other] {
+        let dir = laravel::config()
+            .app
+            .storage_path(format!("agent-skills/{}/review", user.id));
+        let skill_md = tokio::fs::read_to_string(dir.join("SKILL.md")).await?;
+        assert!(
+            skill_md.contains("Shared skill"),
+            "the install landed in user {}'s own directory",
+            user.id
+        );
+    }
 
     Ok(())
 }

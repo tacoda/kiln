@@ -966,3 +966,112 @@ pub async fn delete_git_source_credential(
         .form([("host", host)])
         .await
 }
+
+/// Creates a local bare git repository fixture on disk with the real git
+/// binary (no process fake), holding one commit with the given files, and
+/// returns the bare repo's path and that commit's SHA. The real-git skill and
+/// plugin install tests clone from this fixture over a file:// URL.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn seed_local_bare_repo_with_files(name: &str, files: &[(&str, &str)]) -> laravel::Result<(String, String)> {
+    let base = laravel::config()
+        .app
+        .storage_path(format!("app/test-work/{name}"))
+        .to_string_lossy()
+        .into_owned();
+    let work = format!("{base}-work");
+    let bare = format!("{base}.git");
+
+    tokio::fs::remove_dir_all(&work).await.ok();
+    tokio::fs::remove_dir_all(&bare).await.ok();
+    tokio::fs::create_dir_all(&work).await?;
+
+    git(&work, ["init", "--initial-branch=main"]).await?;
+
+    for (path, contents) in files {
+        let full = format!("{work}/{path}");
+        tokio::fs::create_dir_all(std::path::Path::new(&full).parent().unwrap()).await?;
+        tokio::fs::write(full, contents).await?;
+    }
+
+    git(&work, ["add", "-A"]).await?;
+    git_configured(&work, ["commit", "-m", "fixture commit"]).await?;
+    let sha = git_output(&work, ["rev-parse", "HEAD"]).await?;
+    git(&work, ["clone", "--bare", &work, &bare]).await?;
+
+    tokio::fs::remove_dir_all(&work).await.ok();
+
+    Ok((bare, sha))
+}
+
+/// The configured base directory installed agent skills live under.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub fn agent_skills_base() -> String {
+    laravel::config()
+        .app
+        .storage_path("agent-skills")
+        .to_string_lossy()
+        .into_owned()
+}
+
+/// The configured base directory installed agent plugins live under.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub fn agent_plugins_base() -> String {
+    laravel::config()
+        .app
+        .storage_path("agent-plugins")
+        .to_string_lossy()
+        .into_owned()
+}
+
+/// The install directory names currently under one user's agent-skills base,
+/// so a test can prove a refused or failed install left nothing behind.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn agent_skill_dirs(user_id: u64) -> laravel::Result<Vec<String>> {
+    install_dir_entries("agent-skills", user_id).await
+}
+
+/// The install directory names currently under one user's agent-plugins base.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn agent_plugin_dirs(user_id: u64) -> laravel::Result<Vec<String>> {
+    install_dir_entries("agent-plugins", user_id).await
+}
+
+/// The top-level entries of one install base, so a test can prove an escaping
+/// rename left nothing outside the per-user directory.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn agent_install_root_entries(base: &str) -> laravel::Result<Vec<String>> {
+    let parent = laravel::config().app.storage_path(base).to_string_lossy().into_owned();
+
+    let mut entries = Vec::new();
+
+    if let Ok(mut read_dir) = tokio::fs::read_dir(&parent).await {
+        while let Some(entry) = read_dir.next_entry().await? {
+            entries.push(entry.file_name().to_string_lossy().into_owned());
+        }
+    }
+
+    entries.sort();
+
+    Ok(entries)
+}
+
+/// The sorted entry names directly under `{kind}/{user_id}` in storage.
+async fn install_dir_entries(kind: &str, user_id: u64) -> laravel::Result<Vec<String>> {
+    let parent = laravel::config()
+        .app
+        .storage_path(format!("{kind}/{user_id}"))
+        .to_string_lossy()
+        .into_owned();
+
+    let mut entries = Vec::new();
+
+    if let Ok(mut read_dir) = tokio::fs::read_dir(&parent).await {
+        while let Some(entry) = read_dir.next_entry().await? {
+            entries.push(entry.file_name().to_string_lossy().into_owned());
+        }
+    }
+
+    entries.sort();
+
+    Ok(entries)
+}
