@@ -1,0 +1,89 @@
+{
+    "answers": {
+        "PRD-CRAFT-6": {
+            "answer": "yes",
+            "locator": "docs/feature/search/runs/review.candidate.json:1",
+            "observed": "The whole oracle was run once, green, at review time and before acceptance, recorded as observation R31 with argv, exit and full output: DATABASE_URL=postgres://postgres:kiln@172.18.0.2:5432/kiln DB_CONNECTION=postgres INERTIA_SSR=false cargo test --ignore-rust-version --test search -- --test-threads=1 -> exit 0, 12 passed / 0 failed in 9.97s at HEAD 31aa845.\n"
+        },
+        "CODE-D1": {
+            "answer": "yes",
+            "locator": "src/http/handlers/search.rs:1",
+            "expected": "Request acceptance criterion \"types/check/build/E2E pass\" met at the reviewed HEAD: every gate exits 0 — cargo fmt --check (empty output), npm run check, npm run types:check, cargo test --test search (12/12), cargo clippy --all-targets -D warnings, npm run build — and the requested behaviour is implemented exactly, with no hunk lacking a request sentence or recorded decision.\n",
+            "observed": "At HEAD 31aa845c2cdd9522828ab09566c7225e8b7040cd all six gates exit 0 (observations R28-R33); npm run check prints \"pass: All 191 files are correctly formatted\" — the round-3 CODE-D1 blocker is cleared. The 31aa845 delta (HEAD~1..HEAD) touches only 6 nwdes-owned docs files and is formatting-only (5 JSON records jq -S identical; acceptance.html body byte-identical modulo whitespace, style differs only by inert CSS normalization); src/, resources/, tests/ are byte-identical to the accepted dd90b70, and candidate.diff is byte-identical to git diff 20a9a9b..HEAD with exactly the 19 authorized touched files. Nothing requested is missing: console hits with /change-requests links, match-centered escaped excerpt triples with <mark> and no innerHTML, readable-repo scoping on all hit types, literal LIKE via escape_like_literal, 422 type refusal, URL filters/pagination with counts — verified in the candidate bytes and by the 12/12 green oracle (R31).\n"
+        },
+        "EVID-1": { "answer": "yes", "locator": "docs/feature/search/runs/review.candidate.json:1" },
+        "EVID-3": { "answer": "yes", "locator": "docs/feature/search/runs/review.candidate.json:1" },
+        "EVID-5": { "answer": "yes", "locator": "docs/feature/search/handoff.json:1" },
+        "EVID-6": { "answer": "yes", "locator": "docs/feature/search/handoff.json:1" },
+        "EVID-7": { "answer": "yes", "locator": "docs/feature/search/acceptance.html:1" },
+        "EVID-12": { "answer": "yes", "locator": "docs/feature/search/handoff.json:1" }
+    },
+    "findings": [],
+    "notes": [
+        {
+            "what": "31aa845 is record-formatting churn, not a product finding: the delta is vp check --fix applied to 6 nwdes-owned run-record files (docs/feature/search/acceptance.html, handoff.json, runs/review.candidate.json, runs/review.oracle.S2/S3/S4.json) that the round-3 record commit had re-serialized unformatted. Verified formatting-only: the 5 JSON records are jq -S identical to HEAD~1 and whitespace-only in raw bytes; acceptance.html differs only by whitespace and inert CSS normalization (hex case, quote style, leading zeros, trailing semicolons), with the body after </style> byte-identical modulo whitespace.\n",
+            "why": "The behavior delta was already accepted (round 2 at 970f01f; round 3 at dd90b70 found the code delta clean and rejected only on this docs formatting). 31aa845 changes zero code bytes — src/, resources/, tests/ are byte-identical to dd90b70 — and turns the npm run check gate green again, so the Request acceptance criterion \"types/check/build/E2E pass\" is now met at HEAD.\n",
+            "how": "Re-ran all six gates at HEAD 31aa845 (observations R28-R33): cargo fmt --check exit 0 with empty output; npm run check exit 0; npm run types:check exit 0; cargo test --test search 12/12 exit 0 in 9.97s; cargo clippy --all-targets -D warnings exit 0; npm run build exit 0. Verified candidate.diff byte-identical to git diff 20a9a9b..HEAD (19 authorized files, no foreign paths).\n",
+            "locator": "docs/feature/search/runs/review.candidate.json:1"
+        }
+    ],
+    "observations": [
+        {
+            "id": "R27",
+            "text": "Whole-candidate review (round 4) at lane HEAD 31aa845c2cdd9522828ab09566c7225e8b7040cd (branch lane/search, tree clean). Candidate identity: /home/user/work/.nwdes-bundles/candidate.diff sha256 00add338a4ab6f2a84683608f962d3f1b63c08f5de455c04d093ff51c5e7a6fc, verified byte-identical to git diff 20a9a9b..HEAD (merge-base with main 20a9a9b56caf95ee104058f72ad2db5607d750d2): 387308 bytes, exactly the 19 authorized touched files (docs/feature/search/** 16 files, resources/js/pages/Search.tsx, src/http/handlers/search.rs, tests/search.rs), no foreign paths. Class check: the 31aa845 delta (HEAD~1..HEAD) touches only 6 nwdes-owned record files under docs/feature/search/ (acceptance.html, handoff.json, runs/review.candidate.json, runs/review.oracle.S2/S3/S4.json) — the vp check --fix remedy recorded in the round-3 note; src/, resources/, tests/ are byte-identical to the accepted dd90b70 (git diff dd90b70..HEAD -- src resources tests is empty). Formatting-only proof: the 5 JSON files are whitespace-only changed (sha256 of whitespace-stripped bytes equal; jq -S canonical forms identical); acceptance.html changes are whitespace plus inert CSS normalization (hex-case, quote style, leading zeros, trailing semicolons, self-closing slash) confined to <style>/head — the body after </style> is byte-identical modulo whitespace.\n",
+            "commit": "31aa845c2cdd9522828ab09566c7225e8b7040cd",
+            "clean": true
+        },
+        {
+            "id": "R28",
+            "text": "Run evidence 1/6 at HEAD 31aa845: argv cargo fmt --check -> exit 0 with EMPTY output (the empty check: no diff lines at all; rustfmt.toml max_width=120, edition 2024). The whole Rust tree is fmt-clean.\n",
+            "commit": "31aa845c2cdd9522828ab09566c7225e8b7040cd",
+            "clean": true
+        },
+        {
+            "id": "R29",
+            "text": "Run evidence 2/6 at HEAD 31aa845: argv npm run check (vp check) -> exit 0. Output: 'pass: All 191 files are correctly formatted (384ms, 4 threads)' and 'pass: Found no warnings, lint errors, or type errors in 62 files (1.1s, 4 threads)'. This clears the round-3 CODE-D1 blocker: at dd90b70 this gate exited 1 with 'Found formatting issues in 6 files' (acceptance.html, handoff.json, runs/review.candidate.json, runs/review.oracle.S2/S3/S4.json); 31aa845's vp check --fix formatted exactly those 6 files and the gate is green again.\n",
+            "commit": "31aa845c2cdd9522828ab09566c7225e8b7040cd",
+            "clean": true
+        },
+        {
+            "id": "R30",
+            "text": "Run evidence 3/6 at HEAD 31aa845: argv npm run types:check (tsc --noEmit) -> exit 0, no diagnostics. The Search page Props contract (q, filters, counts, pagination, repositories, session_hits/log_hits/console_hits with excerpt_before/excerpt_match/excerpt_after) typechecks.\n",
+            "commit": "31aa845c2cdd9522828ab09566c7225e8b7040cd",
+            "clean": true
+        },
+        {
+            "id": "R31",
+            "text": "Run evidence 4/6 at HEAD 31aa845 (the declared verification command, whole oracle run once, green, at review time): argv DATABASE_URL=postgres://postgres:kiln@172.18.0.2:5432/kiln DB_CONNECTION=postgres INERTIA_SSR=false cargo test --ignore-rust-version --test search -- --test-threads=1 -> exit 0, 'test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.97s'. All 12 oracle tests ok: a_console_hit_from_a_change_request_worktree_appears_with_command_repository_excerpt_and_a_link_to_the_change_request; a_type_param_outside_the_declared_values_is_refused_before_any_hit_query_runs; a_viewer_who_cannot_read_the_repository_gets_zero_hits_of_every_type_console_included; a_viewer_with_no_readable_repositories_gets_an_empty_state_even_with_a_repository_param; an_empty_after_trim_query_shows_a_helpful_state_and_runs_no_hit_queries; an_empty_query_and_a_no_match_query_render_as_distinct_states; each_hits_excerpt_is_centered_on_the_first_match_and_isolates_the_match_for_highlighting; markup_in_log_text_or_in_the_query_never_reaches_the_response_as_raw_markup; percent_and_underscore_in_the_query_match_literally_and_the_query_is_trimmed; repository_and_type_query_params_narrow_results_and_the_page_echoes_filters_and_counts; results_paginate_twenty_per_type_per_page_with_next_prev_links_carrying_query_and_filters; the_excerpt_law_l1_holds_over_generated_texts_and_needles.\n",
+            "commit": "31aa845c2cdd9522828ab09566c7225e8b7040cd",
+            "clean": true
+        },
+        {
+            "id": "R32",
+            "text": "Run evidence 5/6 at HEAD 31aa845: argv cargo clippy --ignore-rust-version --all-targets -- -D warnings -> exit 0, 'Finished dev profile [unoptimized + debuginfo] target(s)', no warnings emitted under -D warnings.\n",
+            "commit": "31aa845c2cdd9522828ab09566c7225e8b7040cd",
+            "clean": true
+        },
+        {
+            "id": "R33",
+            "text": "Run evidence 6/6 at HEAD 31aa845: argv npm run build -> exit 0, '✓ built in 871ms'; only the pre-existing >500kB chunk-size advisory that also exists on main (vite-reporter note, not an error).\n",
+            "commit": "31aa845c2cdd9522828ab09566c7225e8b7040cd",
+            "clean": true
+        },
+        {
+            "id": "R34",
+            "text": "Evidence-file and hygiene checks at HEAD 31aa845: (a) EVID-5 — all 10 JSON records under docs/feature/search (handoff.json + runs/*.json x9) parse with jq -e; brief.html, architecture.html, acceptance.html parse with python html.parser; candidate.diff is git's own diff output (byte-identical to git diff 20a9a9b..HEAD). (b) EVID-6 — touched paths are exactly the 19 authorized files; a scan of all added lines in candidate.diff for /home/, password/passwd/secret/token/api-key/private-key markers finds no secrets; the only matches are the project's own local dev-DB DSN (postgres:kiln@172.18.0.2:5432) inside command strings of prior nwdes run records and the fictional 'kiln-secret' repository name in a test stimulus — and the 31aa845 delta itself adds zero content lines (whitespace-only), so it introduces none. (c) EVID-7 — regeneration check: nwdes document --feature search prints UNCHANGED for brief.md/architecture.md/acceptance.md; handoff.json regenerates semantically identical (jq -S canonical forms equal); the three HTML bodies after </style> are byte-identical modulo whitespace to the regenerated output (style differs only by the inert CSS normalizations vp fmt applies — the same accepted state as 970f01f). Working tree restored clean after the check (git checkout -- docs).\n",
+            "commit": "31aa845c2cdd9522828ab09566c7225e8b7040cd",
+            "clean": true
+        },
+        {
+            "id": "R35",
+            "text": "Acceptance cross-check at HEAD 31aa845: every acceptance row in docs/feature/search/handoff.json names a disposition test plus test_path, and every named test exists as a function in tests/search.rs (programmatic check found zero missing); the 12 #[laravel::test] oracles all ran green (observation R31). Expectations E1-E4 carry promises P1/P5, P2/P6, P3/P7, P4/P8 with lacunae, and the examination record (docs/feature/search examine + handoff examination section) marks E1-E4 met. Items not verifiable from this port (client-rendered DOM: <mark> highlight, clear-filters control, showing-X-of-Y note, next/prev buttons) are explicitly listed as such in the acceptance dispositions and covered by npm run types:check / npm run build (both exit 0) and the e2e suite — listed accurately, not claimed as verified here.\n",
+            "commit": "31aa845c2cdd9522828ab09566c7225e8b7040cd",
+            "clean": true
+        }
+    ],
+    "commit": "31aa845c2cdd9522828ab09566c7225e8b7040cd",
+    "outcome": "accepted",
+    "diagnostic": "Whole-candidate review of feature search at lane HEAD 31aa845c2cdd9522828ab09566c7225e8b7040cd (branch lane/search, tree clean). Candidate identity: /home/user/work/.nwdes-bundles/candidate.diff sha256 00add338a4ab6f2a84683608f962d3f1b63c08f5de455c04d093ff51c5e7a6fc, byte-identical to git diff 20a9a9b..HEAD (merge-base with main 20a9a9b56caf95ee104058f72ad2db5607d750d2): 387308 bytes, exactly the 19 authorized touched files, no foreign paths. The reopened round's 8 printed rows are all answered yes: PRD-CRAFT-6, CODE-D1, EVID-1, EVID-3, EVID-5, EVID-6, EVID-7, EVID-12. Class: record-formatting churn, not a product finding — the 31aa845 delta (HEAD~1..HEAD) touches only 6 nwdes-owned docs files and is formatting-only (5 JSON records jq -S identical to HEAD~1; acceptance.html body byte-identical modulo whitespace, remaining diffs are inert CSS normalization); src/, resources/, tests/ are byte-identical to the accepted dd90b70, so the behavior delta accepted in the prior rounds is unchanged. Gate evidence at HEAD (observations R28-R33): cargo fmt --check exit 0 with EMPTY output (the empty check); npm run check exit 0, \"pass: All 191 files are correctly formatted (384ms, 4 threads)\" + \"pass: Found no warnings, lint errors, or type errors in 62 files\" — the round-3 CODE-D1 blocker is cleared by this commit; npm run types:check exit 0; DATABASE_URL=postgres://postgres:kiln@172.18.0.2:5432/kiln DB_CONNECTION=postgres INERTIA_SSR=false cargo test --ignore-rust-version --test search -- --test-threads=1 exit 0, 12 passed / 0 failed in 9.97s; cargo clippy --ignore-rust-version --all-targets -- -D warnings exit 0; npm run build exit 0 (built in 871ms, only the pre-existing >500kB chunk-size advisory). EVID-5: all 10 JSON records parse (jq -e), all 3 HTML docs parse (html.parser), candidate.diff is git's own diff output. EVID-6: touched paths are exactly the authorized 19; added-lines scan finds no secrets/home paths/private identifiers (only the project's local dev-DB DSN inside prior run-record command strings and the fictional kiln-secret stimulus name; the 31aa845 delta adds zero content lines). EVID-7: nwdes document --feature search regenerates the md files UNCHANGED and handoff.json semantically identical; HTML bodies byte-identical modulo whitespace. EVID-12: every handoff acceptance row names an existing tests/search.rs test (zero missing); not-port-verifiable DOM items are listed as such in the acceptance dispositions. Outcome derived from the answers: accepted.\n"
+}

@@ -1,0 +1,70 @@
+{
+    "answers": {
+        "TEST-1": { "answer": "yes", "locator": "tests/search.rs:671" },
+        "TEST-2": { "answer": "yes", "locator": "tests/search.rs:1018" },
+        "TEST-3": { "answer": "yes", "locator": "tests/search.rs:1" },
+        "TEST-4": { "answer": "yes", "locator": "tests/search.rs:696" },
+        "TEST-5": { "answer": "yes", "locator": "tests/search.rs:118" },
+        "TEST-9": { "answer": "yes", "locator": "tests/search.rs:555" },
+        "TEST-11": { "answer": "yes", "locator": "tests/search.rs:769" },
+        "TEST-12": { "answer": "yes", "locator": "docs/feature/search/acceptance.md:5" },
+        "TEST-13": { "answer": "yes", "locator": "docs/feature/search/runs/review.oracle.S1.json:1" },
+        "TEST-16": {
+            "answer": "not-judged",
+            "locator": "docs/feature/search/architecture.md:472",
+            "reason": "No timing receipt was supplied for the revised S1 oracle and the bundle default budgets declare no statement or measurement; the row's When-condition (a timing receipt is supplied) is absent, so class budgets cannot be judged against a receipt."
+        },
+        "TEST-20": { "answer": "yes", "locator": "tests/search.rs:638" },
+        "PRD-ORC-1": { "answer": "yes", "locator": "docs/feature/search/architecture.md:625" },
+        "PRD-ORC-2": { "answer": "yes", "locator": "docs/feature/search/acceptance.md:5" },
+        "PRD-ORC-3": { "answer": "yes", "locator": "tests/search.rs:769" },
+        "PRD-ORC-6": { "answer": "yes", "locator": "tests/search.rs:671" },
+        "PRD-ORC-8": { "answer": "yes", "locator": "docs/feature/search/acceptance.md:444" },
+        "PRD-ORC-10": { "answer": "yes", "locator": "tests/search.rs:1" },
+        "PRD-ORC-11": { "answer": "yes", "locator": "tests/search.rs:8" },
+        "PRD-ORC-13": {
+            "answer": "not-judged",
+            "locator": "docs/feature/search/brief.md:53",
+            "reason": "The brief's promises P1-P8 declare no no-retry, recovery or discovery promise for this feature, so the row's When-condition is absent and there is no declared dependency interaction to assert per invocation."
+        },
+        "PRD-ORC-14": { "answer": "yes", "locator": "tests/search.rs:769" },
+        "PRD-ORC-15": { "answer": "yes", "locator": "docs/feature/search/runs/review.oracle.S1.json:1" },
+        "OBL-ORACLE-1": { "answer": "yes", "locator": "src/routes/web.rs:106" },
+        "OBL-ORACLE-2": { "answer": "yes", "locator": "docs/feature/search/acceptance.md:444" }
+    },
+    "findings": [],
+    "notes": [],
+    "observations": [
+        {
+            "id": "R9",
+            "text": "Re-closed at lane HEAD c3f55cb0c2b0b55b8755bedabe899249cd7a57bb (the intervening commit c3f55cb changed only docs/feature/search/runs/review.candidate.json, so the oracle bytes and gates are unchanged; fresh run below). Oracle re-approval scope at HEAD c3f55cb0c2b0b55b8755bedabe899249cd7a57bb for S1: oracle bytes tests/search.rs at 1242 lines / 43502 bytes, sha256 e6bc7ac34ccefe4f53a4cae9556a14ee60ce677ca94ef113b311a03a7fc800a5. The delta vs the previous approval (S1 @ 6546b6c61d1d) is dd90b70's purely additive +30-line regression test a_viewer_with_no_readable_repositories_gets_an_empty_state_even_with_a_repository_param (hunk @@ -634,6 +634,36 @@, now at tests/search.rs:640-669); zero deletions, so every pre-existing scenario is byte-unchanged and only line numbers past old line 639 shifted by +30 (locators re-based accordingly).",
+            "commit": "c3f55cb0c2b0b55b8755bedabe899249cd7a57bb",
+            "clean": true,
+            "content": "06711cc8176a85a1284c161a3492d433d1ab7571e19c49ef51851a46116f3ac5"
+        },
+        {
+            "id": "R10",
+            "text": "Re-closed at lane HEAD c3f55cb0c2b0b55b8755bedabe899249cd7a57bb (the intervening commit c3f55cb changed only docs/feature/search/runs/review.candidate.json, so the oracle bytes and gates are unchanged; fresh run below). Run evidence at HEAD c3f55cb0c2b0b55b8755bedabe899249cd7a57bb, a new execution (not a restamp of any earlier run): argv DATABASE_URL=postgres://postgres:kiln@172.18.0.2:5432/kiln DB_CONNECTION=postgres INERTIA_SSR=false cargo test --ignore-rust-version --test search -- --test-threads=1 -> exit 0, \"test result: ok. 12 passed; 0 failed; 0 ignored\" in 9.97s, including every S1 scenario; npm run types:check (tsc --noEmit) -> exit 0. Reuse justification: the S1 scenarios themselves are byte-unchanged since the previous approval; only the appended regression test is new and it passed in this fresh run. The recorded semantic RED of b335e8c stays in this record's git history, not rerun or fabricated.",
+            "commit": "c3f55cb0c2b0b55b8755bedabe899249cd7a57bb",
+            "clean": true,
+            "content": "06711cc8176a85a1284c161a3492d433d1ab7571e19c49ef51851a46116f3ac5"
+        },
+        {
+            "id": "R11",
+            "text": "Fresh run evidence at HEAD c3f55cb0c2b0b55b8755bedabe899249cd7a57bb (new execution): argv DATABASE_URL=postgres://postgres:kiln@172.18.0.2:5432/kiln DB_CONNECTION=postgres INERTIA_SSR=false cargo test --ignore-rust-version --test search -- --test-threads=1 -> exit 0, \"test result: ok. 12 passed; 0 failed\" in 11.06s, including every S1 scenario; tests/search.rs bytes at HEAD are sha256 e6bc7ac34ccefe4f53a4cae9556a14ee60ce677ca94ef113b311a03a7fc800a5 (1242 lines / 43502 bytes), identical to 31aa845c because the intervening commit touched only the candidate review record. npm run check exit 0 after vp formatting of the run records.",
+            "commit": "c3f55cb0c2b0b55b8755bedabe899249cd7a57bb",
+            "clean": true,
+            "content": "06711cc8176a85a1284c161a3492d433d1ab7571e19c49ef51851a46116f3ac5"
+        }
+    ],
+    "commit": "c3f55cb0c2b0b55b8755bedabe899249cd7a57bb",
+    "outcome": "accepted",
+    "diagnostic": "S1 oracle re-approved at HEAD c3f55cb0c2b0b55b8755bedabe899249cd7a57bb. All 23 printed questions answered: 21 yes, 2 not-judged with reasons (TEST-16: no timing receipt supplied, When-condition absent; PRD-ORC-13: no no-retry/recovery/discovery promise declared). Oracle bytes at HEAD: tests/search.rs 1242 lines / 43502 bytes, sha256 e6bc7ac34ccefe4f53a4cae9556a14ee60ce677ca94ef113b311a03a7fc800a5 — unchanged by the intervening commit c3f55cb (docs-only: runs/review.candidate.json); changed since the prior approval (31aa845c was itself the reviewed candidate) only by dd90b70's purely additive +30-line zero-readable-repo regression test (tests/search.rs:640-669); locators past old line 639 re-based by +30. Fresh run at c3f55cb0: cargo test --ignore-rust-version --test search -- --test-threads=1 exit 0, 12/12 passed in 11.06s; npm run types:check exit 0. The semantic RED stays the recorded b335e8c run in this record's git history, not rerun. No findings; the slice obligations each map to a falsifying scenario driven through the public port GET /search (src/routes/web.rs:106).",
+    "content": "06711cc8176a85a1284c161a3492d433d1ab7571e19c49ef51851a46116f3ac5",
+    "prefix": {
+        "tests/search.rs": {
+            "length": 43502,
+            "digest": "e6bc7ac34ccefe4f53a4cae9556a14ee60ce677ca94ef113b311a03a7fc800a5"
+        }
+    }
+}
