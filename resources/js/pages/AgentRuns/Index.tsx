@@ -58,7 +58,7 @@ export default function Index({ sessions, repository_id, status }: Props) {
 
             {sessions.length === 0 ? (
                 <p className="mt-8 font-mono text-xs text-kiln-muted">
-                    No sessions yet — hand a change request or a firing to an agent.
+                    No sessions yet — hand a change request or a run to an agent.
                 </p>
             ) : (
                 <ul className="mt-5 space-y-2">

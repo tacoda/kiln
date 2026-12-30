@@ -79,7 +79,7 @@ export default function Search({ q, session_hits, log_hits }: Props) {
 
             {log_hits.length > 0 && (
                 <section className="mt-6">
-                    <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">firing logs</h2>
+                    <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">run logs</h2>
                     <ul className="mt-2 space-y-2">
                         {log_hits.map((hit, index) => (
                             <li

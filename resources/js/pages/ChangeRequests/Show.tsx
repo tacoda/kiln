@@ -1,8 +1,10 @@
-import { Form, Link } from '@inertiajs/react';
+import { Form, Link, usePage } from '@inertiajs/react';
 
+import { ChangeRequestTabs } from '../../components/change_request_tabs';
 import { Cone, ConeState } from '../../components/cone';
 import { Button } from '../../components/button';
 import { FormField } from '../../components/form_field';
+import { kindLabel } from '../../components/kind_labels';
 import { StatusBadge } from '../../components/status_badge';
 
 type CheckStep = { id: number; name: string; status: string };
@@ -26,6 +28,9 @@ type ChangeRequest = {
     state: string;
     merge_commit_sha: string | null;
 };
+
+type Repository = { id: number; name: string };
+type Author = { name: string };
 
 type Issue = {
     id: number;
@@ -63,6 +68,8 @@ type DiffComment = {
 
 type Props = {
     change_request: ChangeRequest;
+    repository: Repository;
+    author: Author;
     issue: Issue | null;
     discussion: Comment[];
     diff_comments: DiffComment[];
@@ -92,8 +99,29 @@ const toConeState = (status: string): ConeState =>
 const statusColor = (status: string) =>
     status === 'succeeded' ? 'text-kiln-success' : status === 'failed' ? 'text-kiln-danger' : 'text-ember-bright';
 
+/// One primary action in the action bar. When `reason` is set the button is
+/// disabled and the reason is visible text next to it, never a tooltip.
+function Action({ label, reason, form }: { label: string; reason: string | null; form?: React.ReactNode }) {
+    if (reason === null && form) return <>{form}</>;
+
+    return (
+        <span className="flex items-center gap-2">
+            <button
+                type="button"
+                disabled
+                className="rounded-md border border-kiln-border-bright px-3 py-1.5 font-mono text-xs text-kiln-muted opacity-50"
+            >
+                {label}
+            </button>
+            {reason && <span className="font-mono text-[10px] text-kiln-muted">{reason}</span>}
+        </span>
+    );
+}
+
 export default function Show({
     change_request,
+    repository,
+    author,
     issue,
     discussion,
     diff_comments,
@@ -108,22 +136,51 @@ export default function Show({
     review_required,
     review_reported,
 }: Props) {
-    const latest = checks[0];
+    // Overview and Runs share this page; the rest are their own routes. The
+    // tab lives in the URL, so it is linkable and survives reload/back/forward.
+    const pageUrl = usePage().url;
+    const tab = new URLSearchParams(pageUrl.split('?')[1] ?? '').get('tab') === 'runs' ? 'runs' : 'overview';
 
-    // The decision reads its evidence: a passing firing, and — when the
-    // workflow declares a review — a review that reported.
-    const firingPassed = latest?.status === 'succeeded';
+    const latest = checks[0];
+    const open = change_request.state === 'open';
+
+    // The decision reads its evidence: a passing run, and — when the workflow
+    // declares a review — a review that reported or a person who approved.
+    const runPassed = latest?.status === 'succeeded';
     const reviewClear = !review_required || review_reported || approval_current;
-    const landable = has_ci && firingPassed && reviewClear;
+    const landable = has_ci && runPassed && reviewClear;
+
     const evidence = !latest
-        ? 'no firing yet'
-        : `firing #${latest.id} ${latest.status} · ${
+        ? 'no run yet'
+        : `run #${latest.id} ${latest.status} · ${
               review_required
                   ? review_reported || approval_current
                       ? 'review satisfied'
                       : 'review pending'
                   : 'no review declared'
           }${approvals.length > 0 ? ` · ${approvals.length} approved` : ''}`;
+
+    const landReason = !open
+        ? null
+        : !has_ci
+          ? 'no CI/CD on this repository'
+          : !runPassed
+            ? latest
+                ? `run #${latest.id} ${latest.status}`
+                : 'no run yet — commit in the worktree'
+            : !reviewClear
+              ? 'review pending'
+              : null;
+
+    const approveReason = !open
+        ? null
+        : !can_write
+          ? 'read-only'
+          : can_approve
+            ? null
+            : 'author cannot approve their own change, or the run already passed and you approved';
+
+    const writeReason = !open ? null : can_write ? null : 'read-only';
 
     return (
         <div className="mx-auto max-w-3xl">
@@ -134,303 +191,373 @@ export default function Show({
                 </span>
             </h1>
             <p className="mt-2 font-mono text-xs text-kiln-muted">
-                {change_request.head_branch} → {change_request.base_branch}
+                by {author.name} ·{' '}
+                <Link href={`/repositories/${repository.id}`} className="text-ember-bright hover:underline">
+                    {repository.name}
+                </Link>{' '}
+                · {change_request.base_branch} ← {change_request.head_branch}
             </p>
-            {change_request.body && (
-                <p className="mt-3 whitespace-pre-wrap text-sm text-kiln-dim">{change_request.body}</p>
-            )}
             {issue && (
-                <p className="mt-3 font-mono text-xs text-kiln-muted">
+                <p className="mt-1 font-mono text-xs text-kiln-muted">
                     from issue{' '}
-                    <Link href={`/issues/${issue.id}`} className="text-ember-bright hover:text-ember-bright">
+                    <Link href={`/issues/${issue.id}`} className="text-ember-bright hover:underline">
                         #{issue.number} {issue.title}
                     </Link>
                 </p>
             )}
             {change_request.merge_commit_sha && (
-                <p className="mt-3 font-mono text-xs text-kiln-success">
+                <p className="mt-1 font-mono text-xs text-kiln-success">
                     landed as {change_request.merge_commit_sha.slice(0, 7)}
                 </p>
             )}
 
-            {!has_ci && change_request.state === 'open' && (
-                <div className="mt-6 rounded-lg border border-ember/50 bg-ember/10 p-4">
+            <ChangeRequestTabs changeRequestId={change_request.id} active={tab === 'runs' ? 'runs' : 'overview'} />
+
+            {open && (
+                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-kiln-border bg-kiln-surface/60 px-3 py-2">
+                    <Action
+                        label="Approve"
+                        reason={approveReason}
+                        form={
+                            open && can_approve ? (
+                                <Form action={`/change-requests/${change_request.id}/approvals`} method="post">
+                                    {({ processing }) => (
+                                        <button
+                                            type="submit"
+                                            disabled={processing}
+                                            className="rounded-md border border-kiln-success/40 px-3 py-1.5 text-xs font-medium text-kiln-success hover:bg-kiln-success/10 disabled:opacity-50"
+                                        >
+                                            Approve
+                                        </button>
+                                    )}
+                                </Form>
+                            ) : undefined
+                        }
+                    />
+                    <Action
+                        label="Land"
+                        reason={landReason}
+                        form={
+                            open && can_write ? (
+                                <Form action={`/change-requests/${change_request.id}/lands`} method="post">
+                                    {({ processing }) => (
+                                        <button
+                                            type="submit"
+                                            disabled={processing || !landable}
+                                            className="rounded-md bg-kiln-success px-3 py-1.5 text-xs font-medium text-kiln-bg hover:bg-kiln-success disabled:cursor-not-allowed disabled:opacity-40"
+                                        >
+                                            Land on the trunk
+                                        </button>
+                                    )}
+                                </Form>
+                            ) : undefined
+                        }
+                    />
+                    <Action
+                        label="Rebase"
+                        reason={writeReason ?? (open ? null : 'closed')}
+                        form={
+                            open && can_write ? (
+                                <Form action={`/change-requests/${change_request.id}/rebases`} method="post">
+                                    {({ processing }) => (
+                                        <button
+                                            type="submit"
+                                            disabled={processing}
+                                            className="rounded-md border border-kiln-border-bright px-3 py-1.5 font-mono text-xs text-kiln-dim hover:border-ember disabled:opacity-50"
+                                        >
+                                            Rebase
+                                        </button>
+                                    )}
+                                </Form>
+                            ) : undefined
+                        }
+                    />
+                    <Action
+                        label="Dispatch agent"
+                        reason={writeReason ?? (open ? null : 'closed')}
+                        form={
+                            open && can_write ? (
+                                <Link
+                                    href={`/change-requests/${change_request.id}?tab=overview#dispatch`}
+                                    className="rounded-md border border-kiln-border-bright px-3 py-1.5 font-mono text-xs text-kiln-dim hover:border-ember"
+                                >
+                                    Dispatch agent
+                                </Link>
+                            ) : undefined
+                        }
+                    />
+                    <Action
+                        label="Console"
+                        reason={null}
+                        form={
+                            <Link
+                                href={`/change-requests/${change_request.id}/files`}
+                                className="rounded-md border border-kiln-border-bright px-3 py-1.5 font-mono text-xs text-kiln-dim hover:border-ember"
+                            >
+                                Console
+                            </Link>
+                        }
+                    />
+                    <Action
+                        label="Close"
+                        reason={writeReason ?? (open ? null : 'closed')}
+                        form={
+                            open && can_write ? (
+                                <Form action={`/change-requests/${change_request.id}/closes`} method="post">
+                                    {({ processing }) => (
+                                        <button
+                                            type="submit"
+                                            disabled={processing}
+                                            onClick={(event) => {
+                                                if (
+                                                    !confirm(
+                                                        'Close this change request and remove its worktree and branch?',
+                                                    )
+                                                ) {
+                                                    event.preventDefault();
+                                                }
+                                            }}
+                                            className="rounded-md border border-kiln-danger/50 px-3 py-1.5 font-mono text-xs text-kiln-danger hover:border-kiln-danger/70 disabled:opacity-50"
+                                        >
+                                            Close
+                                        </button>
+                                    )}
+                                </Form>
+                            ) : undefined
+                        }
+                    />
+                    <span className="ml-auto font-mono text-[10px] text-kiln-muted">evidence: {evidence}</span>
+                </div>
+            )}
+
+            {!has_ci && open && (
+                <div className="mt-4 rounded-lg border border-ember/50 bg-ember/10 p-4">
                     <p className="font-mono text-xs text-ember-bright">risk: no CI/CD setup</p>
                     <p className="mt-1 text-sm text-kiln-dim">
-                        This repository declares no build commands, so nothing fires on{' '}
+                        This repository declares no build commands, so nothing runs on{' '}
                         <span className="font-mono">{change_request.head_branch}</span> and this change request cannot
                         land. Add build commands to the repository first.
                     </p>
                 </div>
             )}
 
-            <section className="mt-8 rounded-lg border border-kiln-border">
-                <header className="border-b border-kiln-border px-4 py-2">
-                    <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">checks</h2>
-                </header>
-                <div className="divide-y divide-kiln-border">
-                    {checks.map((check) => (
-                        <div key={check.id} className="px-4 py-3">
-                            <div className="flex items-center justify-between">
-                                <Link
-                                    href={`/builds/${check.id}`}
-                                    className="font-mono text-xs text-kiln-dim hover:text-ember-bright"
-                                >
-                                    firing #{check.id} @ {check.sha.slice(0, 7)}
-                                </Link>
-                                <span className="flex items-center gap-2">
-                                    <Cone state={toConeState(check.status)} label={`firing ${check.status}`} />
-                                    <span className={`font-mono text-xs ${statusColor(check.status)}`}>
-                                        {check.status}
-                                    </span>
-                                </span>
-                            </div>
+            {tab === 'overview' && (
+                <>
+                    {change_request.body && (
+                        <section className="mt-6">
+                            <p className="whitespace-pre-wrap text-sm text-kiln-dim">{change_request.body}</p>
+                        </section>
+                    )}
+
+                    <section className="mt-6">
+                        <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">evidence</h2>
+                        <p className="mt-2 font-mono text-xs text-kiln-dim">{evidence}</p>
+                        {approvals.length > 0 ? (
                             <ul className="mt-2 space-y-1">
-                                {check.steps.map((step) => (
-                                    <li key={step.id} className="flex items-center gap-2 font-mono text-xs">
-                                        <span className={statusColor(step.status)}>
-                                            <Cone
-                                                state={toConeState(step.status)}
-                                                label={`step ${step.status}`}
-                                                className="h-4 w-4"
-                                            />
-                                        </span>
-                                        <span className="text-kiln-dim">{step.name}</span>
+                                {approvals.map((approval) => (
+                                    <li key={approval.id} className="text-sm text-kiln-dim">
+                                        ✓ {approval.person.name} approved
+                                        {approval.sha ? ` at ${approval.sha.slice(0, 7)}` : ''}
+                                        {latest && approval.sha !== latest.sha ? (
+                                            <span className="ml-2 font-mono text-xs text-ember-bright">stale</span>
+                                        ) : null}
                                     </li>
                                 ))}
                             </ul>
-                        </div>
-                    ))}
-                    {checks.length === 0 && (
-                        <p className="px-4 py-3 text-sm text-kiln-muted">
-                            No firings yet — push to {change_request.head_branch}.
-                        </p>
-                    )}
-                </div>
-            </section>
-
-            <section className="mt-8">
-                <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">discussion</h2>
-                <div className="mt-3 space-y-4">
-                    {discussion.map((comment) => (
-                        <div key={comment.id} className="rounded-lg border border-kiln-border p-4">
-                            <p className="font-mono text-xs text-kiln-muted">{comment.author?.name ?? 'unknown'}</p>
-                            <p className="mt-2 whitespace-pre-wrap text-sm text-kiln-dim">{comment.body}</p>
-                        </div>
-                    ))}
-                    {discussion.length === 0 && diff_comments.length === 0 && (
-                        <p className="text-sm text-kiln-muted">
-                            No discussion yet — say something, or hand off to an agent.
-                        </p>
-                    )}
-                    {diff_comments.length > 0 && (
-                        <div className="rounded-lg border border-kiln-border p-4">
-                            <p className="font-mono text-xs text-kiln-muted">on the diff</p>
-                            <ul className="mt-2 space-y-2">
-                                {diff_comments.map((comment) => (
-                                    <li key={comment.id} className="text-sm">
-                                        <Link
-                                            href={`/change-requests/${change_request.id}/diff`}
-                                            className="font-mono text-xs text-ember-bright hover:underline"
-                                        >
-                                            {comment.path}:{comment.line}
-                                        </Link>
-                                        <span className="ml-2 font-mono text-xs text-kiln-muted">
-                                            {comment.user?.name ?? 'unknown'}
-                                        </span>
-                                        <p className="mt-1 whitespace-pre-wrap text-xs text-kiln-dim">{comment.body}</p>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    )}
-                </div>
-
-                {can_write && (
-                    <Form
-                        action={`/change-requests/${change_request.id}/comments`}
-                        method="post"
-                        className="mt-6 space-y-2"
-                    >
-                        {({ processing }) => (
-                            <>
-                                <FormField
-                                    as="textarea"
-                                    name="body"
-                                    label="Add a comment"
-                                    rows={3}
-                                    placeholder="Add a comment"
-                                />
-                                <Button type="submit" processing={processing} className="px-4 py-1.5 text-xs">
-                                    Comment
-                                </Button>
-                            </>
+                        ) : (
+                            <p className="mt-2 text-sm text-kiln-muted">Nobody has approved yet.</p>
                         )}
-                    </Form>
-                )}
-            </section>
+                    </section>
 
-            <section className="mt-8">
-                <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">approvals</h2>
-                {approvals.length > 0 ? (
-                    <ul className="space-y-1">
-                        {approvals.map((approval) => (
-                            <li key={approval.id} className="text-sm text-kiln-dim">
-                                ✓ {approval.person.name} approved
-                                {approval.sha ? ` at ${approval.sha.slice(0, 7)}` : ''}
-                                {latest && approval.sha !== latest.sha ? (
-                                    <span className="ml-2 font-mono text-xs text-ember-bright">stale</span>
-                                ) : null}
-                            </li>
-                        ))}
-                    </ul>
-                ) : (
-                    <p className="text-sm text-kiln-muted">Nobody has approved yet.</p>
-                )}
-                {change_request.state === 'open' && can_approve && (
-                    <Form action={`/change-requests/${change_request.id}/approvals`} method="post" className="mt-3">
-                        {({ processing }) => (
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="rounded-md border border-kiln-success/40 px-4 py-1.5 text-xs font-medium text-kiln-success hover:bg-kiln-success/10 disabled:opacity-50"
+                    <section className="mt-8">
+                        <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">discussion</h2>
+                        <div className="mt-3 space-y-4">
+                            {discussion.map((comment) => (
+                                <div key={comment.id} className="rounded-lg border border-kiln-border p-4">
+                                    <p className="font-mono text-xs text-kiln-muted">
+                                        {comment.author?.name ?? 'unknown'}
+                                    </p>
+                                    <p className="mt-2 whitespace-pre-wrap text-sm text-kiln-dim">{comment.body}</p>
+                                </div>
+                            ))}
+                            {discussion.length === 0 && diff_comments.length === 0 && (
+                                <p className="text-sm text-kiln-muted">
+                                    No discussion yet — say something, or hand off to an agent.
+                                </p>
+                            )}
+                            {diff_comments.length > 0 && (
+                                <div className="rounded-lg border border-kiln-border p-4">
+                                    <p className="font-mono text-xs text-kiln-muted">on the diff</p>
+                                    <ul className="mt-2 space-y-2">
+                                        {diff_comments.map((comment) => (
+                                            <li key={comment.id} className="text-sm">
+                                                <Link
+                                                    href={`/change-requests/${change_request.id}/diff`}
+                                                    className="font-mono text-xs text-ember-bright hover:underline"
+                                                >
+                                                    {comment.path}:{comment.line}
+                                                </Link>
+                                                <span className="ml-2 font-mono text-xs text-kiln-muted">
+                                                    {comment.user?.name ?? 'unknown'}
+                                                </span>
+                                                <p className="mt-1 whitespace-pre-wrap text-xs text-kiln-dim">
+                                                    {comment.body}
+                                                </p>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+                        </div>
+
+                        {can_write && (
+                            <Form
+                                action={`/change-requests/${change_request.id}/comments`}
+                                method="post"
+                                className="mt-6 space-y-2"
                             >
-                                I read the case file — approve
-                            </button>
+                                {({ processing }) => (
+                                    <>
+                                        <FormField
+                                            as="textarea"
+                                            name="body"
+                                            label="Add a comment"
+                                            rows={3}
+                                            placeholder="Add a comment"
+                                        />
+                                        <Button type="submit" processing={processing} className="px-4 py-1.5 text-xs">
+                                            Comment
+                                        </Button>
+                                    </>
+                                )}
+                            </Form>
                         )}
-                    </Form>
-                )}
-            </section>
+                    </section>
 
-            <section className="mt-8">
-                <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">agents</h2>
-                <p className="mb-2">
-                    <Link
-                        href={`/change-requests/${change_request.id}/files`}
-                        className="font-mono text-xs text-ember-bright hover:underline"
-                    >
-                        open the worktree →
-                    </Link>{' '}
-                    <Link
-                        href={`/change-requests/${change_request.id}/diff`}
-                        className="font-mono text-xs text-ember-bright hover:underline"
-                    >
-                        the diff →
-                    </Link>
-                </p>
-                <div className="mt-3 space-y-2">
-                    {agent_runs.map((run) => (
-                        <div
-                            key={run.id}
-                            className="flex items-center justify-between rounded-lg border border-kiln-border px-4 py-2"
-                        >
+                    <section className="mt-8" id="dispatch">
+                        <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">agents</h2>
+                        <p className="mb-2">
                             <Link
-                                href={`/agent-runs/${run.id}`}
-                                className="text-sm text-ember-bright hover:text-ember-bright"
+                                href={`/change-requests/${change_request.id}/files`}
+                                className="font-mono text-xs text-ember-bright hover:underline"
                             >
-                                agent run #{run.id} · {run.user?.name ?? 'unknown'}
+                                open the worktree →
+                            </Link>{' '}
+                            <Link
+                                href={`/change-requests/${change_request.id}/diff`}
+                                className="font-mono text-xs text-ember-bright hover:underline"
+                            >
+                                the diff →
                             </Link>
-                            <span className={`font-mono text-xs ${statusColor(run.status)}`}>
-                                {statusIcon(run.status)} {run.status}
-                            </span>
+                        </p>
+                        <div className="mt-3 space-y-2">
+                            {agent_runs.map((run) => (
+                                <div
+                                    key={run.id}
+                                    className="flex items-center justify-between rounded-lg border border-kiln-border px-4 py-2"
+                                >
+                                    <Link
+                                        href={`/agent-runs/${run.id}`}
+                                        className="text-sm text-ember-bright hover:text-ember-bright"
+                                    >
+                                        agent run #{run.id} · {run.user?.name ?? 'unknown'}
+                                    </Link>
+                                    <span className={`font-mono text-xs ${statusColor(run.status)}`}>
+                                        {statusIcon(run.status)} {run.status}
+                                    </span>
+                                </div>
+                            ))}
+                            {agent_runs.length === 0 && <p className="text-sm text-kiln-muted">No agent runs yet.</p>}
                         </div>
-                    ))}
-                    {agent_runs.length === 0 && <p className="text-sm text-kiln-muted">No agent runs yet.</p>}
-                </div>
 
-                {change_request.state === 'open' && can_write && (
-                    <Form
-                        action={`/change-requests/${change_request.id}/agent-runs`}
-                        method="post"
-                        className="mt-4 space-y-2"
-                    >
-                        {({ processing }) => (
-                            <>
-                                <FormField
-                                    as="textarea"
-                                    name="prompt"
-                                    label="Hand off to an agent"
-                                    rows={3}
-                                    placeholder="Hand off to an agent — it works in this request's worktree"
-                                />
-                                <Button type="submit" processing={processing} className="px-4 py-1.5 text-xs">
-                                    Hand off to an agent
-                                </Button>
-                            </>
-                        )}
-                    </Form>
-                )}
-            </section>
-
-            <section className="mt-8">
-                <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">journey</h2>
-                <ol className="mt-3 space-y-1 border-l border-kiln-border pl-5">
-                    {journey.map((event) => (
-                        <li key={event.id} className="relative py-1">
-                            <span className="absolute -left-[23px] top-3 h-1.5 w-1.5 rounded-full bg-ember" />
-                            <p className="font-mono text-xs text-kiln-dim">
-                                {event.kind} — {event.summary}
-                            </p>
-                        </li>
-                    ))}
-                </ol>
-            </section>
-
-            {change_request.state === 'open' && can_write && (
-                <Form action={`/change-requests/${change_request.id}/rebases`} method="post" className="mt-8">
-                    {({ processing }) => (
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="rounded-md border border-kiln-border-bright px-4 py-1.5 font-mono text-xs text-kiln-dim hover:border-ember disabled:opacity-50"
-                        >
-                            the trunk moved? rebase onto it
-                        </button>
-                    )}
-                </Form>
-            )}
-
-            {change_request.state === 'open' && can_write && (
-                <Form action={`/change-requests/${change_request.id}/closes`} method="post" className="mt-8">
-                    {({ processing }) => (
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            onClick={(event) => {
-                                if (!confirm('Close this change request and remove its worktree and branch?')) {
-                                    event.preventDefault();
-                                }
-                            }}
-                            className="rounded-md border border-kiln-danger/50 px-4 py-1.5 font-mono text-xs text-kiln-danger hover:border-kiln-danger/70 disabled:opacity-50"
-                        >
-                            close without landing
-                        </button>
-                    )}
-                </Form>
-            )}
-
-            {change_request.state === 'open' && can_write && (
-                <Form action={`/change-requests/${change_request.id}/lands`} method="post" className="mt-8">
-                    {({ processing }) => (
-                        <>
-                            <p className="mb-3 font-mono text-xs text-kiln-muted">evidence: {evidence}</p>
-                            <button
-                                type="submit"
-                                disabled={processing || !landable}
-                                title={
-                                    landable
-                                        ? 'Fast-forward the trunk onto the passing commits'
-                                        : review_required && !review_reported
-                                          ? 'Landable once the declared review reported'
-                                          : 'Landable once the latest firing passed'
-                                }
-                                className="rounded-md bg-kiln-success px-4 py-2 text-sm font-medium text-kiln-bg hover:bg-kiln-success disabled:cursor-not-allowed disabled:opacity-40"
+                        {open && can_write && (
+                            <Form
+                                action={`/change-requests/${change_request.id}/agent-runs`}
+                                method="post"
+                                className="mt-4 space-y-2"
                             >
-                                Land on the trunk
-                            </button>
-                        </>
-                    )}
-                </Form>
+                                {({ processing }) => (
+                                    <>
+                                        <FormField
+                                            as="textarea"
+                                            name="prompt"
+                                            label="Hand off to an agent"
+                                            rows={3}
+                                            placeholder="Hand off to an agent — it works in this request's worktree"
+                                        />
+                                        <Button type="submit" processing={processing} className="px-4 py-1.5 text-xs">
+                                            Hand off to an agent
+                                        </Button>
+                                    </>
+                                )}
+                            </Form>
+                        )}
+                    </section>
+
+                    <details className="mt-8">
+                        <summary className="cursor-pointer font-mono text-xs uppercase tracking-wider text-kiln-muted">
+                            history
+                        </summary>
+                        <ol className="mt-3 space-y-1 border-l border-kiln-border pl-5">
+                            {journey.map((event) => (
+                                <li key={event.id} className="relative py-1">
+                                    <span className="absolute -left-[23px] top-3 h-1.5 w-1.5 rounded-full bg-ember" />
+                                    <p className="font-mono text-xs text-kiln-dim">
+                                        {kindLabel(event.kind)} — {event.summary}
+                                        {event.actor?.name ? ` · ${event.actor.name}` : ''}
+                                    </p>
+                                </li>
+                            ))}
+                        </ol>
+                    </details>
+                </>
+            )}
+
+            {tab === 'runs' && (
+                <section className="mt-6 rounded-lg border border-kiln-border">
+                    <header className="border-b border-kiln-border px-4 py-2">
+                        <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">runs</h2>
+                    </header>
+                    <div className="divide-y divide-kiln-border">
+                        {checks.map((check) => (
+                            <div key={check.id} className="px-4 py-3">
+                                <div className="flex items-center justify-between">
+                                    <Link
+                                        href={`/builds/${check.id}`}
+                                        className="font-mono text-xs text-kiln-dim hover:text-ember-bright"
+                                    >
+                                        run #{check.id} @ {check.sha.slice(0, 7)}
+                                    </Link>
+                                    <span className="flex items-center gap-2">
+                                        <Cone state={toConeState(check.status)} label={`run ${check.status}`} />
+                                        <span className={`font-mono text-xs ${statusColor(check.status)}`}>
+                                            {check.status}
+                                        </span>
+                                    </span>
+                                </div>
+                                <ul className="mt-2 space-y-1">
+                                    {check.steps.map((step) => (
+                                        <li key={step.id} className="flex items-center gap-2 font-mono text-xs">
+                                            <span className={statusColor(step.status)}>
+                                                <Cone
+                                                    state={toConeState(step.status)}
+                                                    label={`step ${step.status}`}
+                                                    className="h-4 w-4"
+                                                />
+                                            </span>
+                                            <span className="text-kiln-dim">{step.name}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        ))}
+                        {checks.length === 0 && (
+                            <p className="px-4 py-3 text-sm text-kiln-muted">
+                                No runs yet — commit in the worktree to fire checks.
+                            </p>
+                        )}
+                    </div>
+                </section>
             )}
         </div>
     );

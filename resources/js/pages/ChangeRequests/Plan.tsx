@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
+import { ChangeRequestTabs } from '../../components/change_request_tabs';
 import { KilnMark } from '../../components/kiln_mark';
 
 type PlanModule = { path: string; room: string; is_text: boolean; size: number };
@@ -165,6 +166,8 @@ export default function Plan({ change_request, repository, plan }: Props) {
                     {plan.changed.length} in this change
                 </p>
             </div>
+
+            <ChangeRequestTabs changeRequestId={change_request.id} active="impact" />
 
             {plan.paths.length > 0 && (
                 <section className="mt-6 rounded-lg border border-kiln-border bg-kiln-surface p-4">

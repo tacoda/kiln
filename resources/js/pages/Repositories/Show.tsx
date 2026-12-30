@@ -1,4 +1,4 @@
-import { Form, Link } from '@inertiajs/react';
+import { Form, Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
 import { CopyBox } from '../../components/copy_box';
@@ -90,7 +90,21 @@ type Props = {
     branches: Branch[];
 };
 
-const TABS = ['branches', 'runs', 'workflows', 'deploy', 'issues', 'change requests', 'members', 'mirror'] as const;
+// Repository tabs use the shared vocabulary and live in the URL as
+// ?tab=changes, ?tab=issues, ?tab=runs, ?tab=workflows, ?tab=deploys,
+// ?tab=members (plus branches and mirror, which exist as surfaces).
+// Default is `changes` until a code browser lands (#7).
+const TABS: { key: string; label: string }[] = [
+    { key: 'changes', label: 'Changes' },
+    { key: 'issues', label: 'Issues' },
+    { key: 'runs', label: 'Runs' },
+    { key: 'workflows', label: 'Workflows' },
+    { key: 'deploys', label: 'Deploys' },
+    { key: 'members', label: 'Members' },
+    { key: 'branches', label: 'Branches' },
+    { key: 'mirror', label: 'Mirror' },
+];
+const DEFAULT_TAB = 'changes';
 
 export default function Show({
     repository,
@@ -109,11 +123,12 @@ export default function Show({
     trunk,
     branches,
 }: Props) {
-    // The tab lives in the URL, so it is linkable and the back button works.
-    const initialTab = new URLSearchParams(window.location.search).get('tab');
-    const tab = TABS.includes((initialTab ?? '') as (typeof TABS)[number])
-        ? (initialTab as (typeof TABS)[number])
-        : 'change requests';
+    // The tab lives in the URL, so it is linkable, deep links work, and
+    // reload/back/forward preserve it. Read from the Inertia page URL so the
+    // component re-renders on history navigation.
+    const pageUrl = usePage().url;
+    const param = new URLSearchParams(pageUrl.split('?')[1] ?? '').get('tab');
+    const tab = TABS.some((t) => t.key === param) ? (param as string) : DEFAULT_TAB;
 
     const [branchFilter, setBranchFilter] = useState('');
 
@@ -142,10 +157,10 @@ export default function Show({
 
             <Tabs
                 className="mt-8"
-                tabs={TABS.map((name) => ({
-                    label: name,
-                    href: `?tab=${encodeURIComponent(name)}`,
-                    active: tab === name,
+                tabs={TABS.map((t) => ({
+                    label: t.label,
+                    href: `?tab=${encodeURIComponent(t.key)}`,
+                    active: tab === t.key,
                 }))}
             />
 
@@ -270,7 +285,7 @@ export default function Show({
 
                 {tab === 'runs' &&
                     (builds.length === 0 ? (
-                        <EmptyState hint="No runs yet — push to the trunk, or run a workflow by hand." />
+                        <EmptyState hint="No runs yet — commit in a change request's worktree, or run a workflow by hand." />
                     ) : (
                         <ul className="space-y-1">
                             {builds.map((build) => (
@@ -382,7 +397,7 @@ export default function Show({
                     </>
                 )}
 
-                {tab === 'change requests' && (
+                {tab === 'changes' && (
                     <>
                         {can_write && (
                             <Form
@@ -430,7 +445,7 @@ export default function Show({
                     </>
                 )}
 
-                {tab === 'deploy' && (
+                {tab === 'deploys' && (
                     <>
                         <section className="mb-6">
                             <h3 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">

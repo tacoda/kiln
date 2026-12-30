@@ -7,7 +7,7 @@ import { KilnMark } from '../components/kiln_mark';
 
 type AuthUser = { name: string; email: string } | null;
 
-/// The app shell: a fixed sidebar with the kiln mark, the journey feed, and
+/// The app shell: a fixed sidebar with the kiln mark, the history feed, and
 /// settings, with the user and sign-out at the bottom.
 export default function AppLayout({ children }: { children: ReactNode }) {
     const { auth } = usePage<{ auth: { user: AuthUser } }>().props;

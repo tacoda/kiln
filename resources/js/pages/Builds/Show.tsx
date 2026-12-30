@@ -9,7 +9,7 @@ import { Cone, ConeState } from '../../components/cone';
 import { ConfirmDialog } from '../../components/confirm_dialog';
 import { FormField } from '../../components/form_field';
 import { HeatDial } from '../../components/heat_dial';
-import { KIND_LABELS } from '../../components/kind_labels';
+import { kindLabel } from '../../components/kind_labels';
 import { StatusBadge } from '../../components/status_badge';
 
 type Step = {
@@ -182,7 +182,7 @@ export default function Show({
     if (!build) {
         return (
             <div className="mx-auto max-w-4xl">
-                <p className="font-mono text-xs text-kiln-muted">loading the firing…</p>
+                <p className="font-mono text-xs text-kiln-muted">loading the run…</p>
             </div>
         );
     }
@@ -208,7 +208,7 @@ export default function Show({
                             >
                                 change request #{fixable_change_request_id}
                             </Link>{' '}
-                            <span className="text-kiln-muted">asked this firing to run on its branch</span>
+                            <span className="text-kiln-muted">this run was fired on its branch</span>
                         </p>
                     )}
                     <p className="mt-1 font-mono text-xs text-kiln-muted">
@@ -236,12 +236,12 @@ export default function Show({
                             passed={build.steps.filter((step) => step.status === 'succeeded').length}
                             total={build.steps.length}
                             status={build.status === 'queued' ? 'pending' : 'running'}
-                            label={`firing #${build.id}: ${build.status}`}
+                            label={`run #${build.id}: ${build.status}`}
                         />
                     ) : (
                         <Cone
                             state={build.status as ConeState}
-                            label={`firing #${build.id}: ${build.status}`}
+                            label={`run #${build.id}: ${build.status}`}
                             className="h-10 w-10"
                         />
                     )}
@@ -385,8 +385,8 @@ export default function Show({
                         </Form>
                         <ConfirmDialog
                             open={confirmCancel}
-                            title="Cancel this firing?"
-                            body="Stops the workflow and marks pending and running steps cancelled. The firing stays on the record."
+                            title="Cancel this run?"
+                            body="Stops the workflow and marks pending and running steps cancelled. The run stays on the record."
                             confirmLabel="cancel run"
                             cancelLabel="keep it running"
                             danger
@@ -405,8 +405,8 @@ export default function Show({
                     <Card title="run it again">
                         <p className="mb-3 text-xs text-kiln-dim">
                             The same commit, the same trigger
-                            {build.inputs && Object.keys(build.inputs).length > 0 && ', the same inputs'} — a new
-                            firing, the old one stays on the record.
+                            {build.inputs && Object.keys(build.inputs).length > 0 && ', the same inputs'} — a new run,
+                            the old one stays on the record.
                         </p>
                         <Form action={`/builds/${build.id}/re-runs`} method="post">
                             {({ processing }) => (
@@ -497,7 +497,7 @@ export default function Show({
                                             <FormField
                                                 name="reason"
                                                 label="Reason"
-                                                placeholder="why (recorded on the firing)"
+                                                placeholder="why (recorded on the run)"
                                                 className="w-64 "
                                             />
                                             <Button type="submit" variant="danger" className="px-3 py-1.5 text-xs">
@@ -533,13 +533,13 @@ export default function Show({
             )}
 
             <section className="mt-8">
-                <h2 className="mb-3 font-mono text-xs uppercase tracking-wider text-kiln-muted">journey</h2>
+                <h2 className="mb-3 font-mono text-xs uppercase tracking-wider text-kiln-muted">history</h2>
                 <ol className="space-y-1 border-l border-kiln-border pl-5">
                     {journey.map((event) => (
                         <li key={event.id} className="relative py-1">
                             <span className="absolute -left-[23px] top-3 h-1.5 w-1.5 rounded-full bg-ember" />
                             <p className="font-mono text-xs text-kiln-dim">
-                                {KIND_LABELS[event.kind] ?? event.kind} — {event.summary}
+                                {kindLabel(event.kind)} — {event.summary}
                                 {event.actor?.name ? ` · ${event.actor.name}` : ''}
                             </p>
                         </li>
