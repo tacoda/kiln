@@ -109,7 +109,7 @@ export default function Dashboard({ repositories, change_requests, notifications
                 {journey.length === 0 && (
                     <EmptyState hint="Nothing in the history yet — open a change request to get a run.">
                         <Link
-                            href="#new-repository"
+                            href="/repositories/new"
                             className="rounded-md bg-ember px-4 py-2 text-xs font-medium text-kiln-bg hover:bg-ember-bright"
                         >
                             Create a repository

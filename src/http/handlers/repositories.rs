@@ -14,11 +14,15 @@ use crate::workflows::definition;
 #[laravel::input]
 #[validate(authenticated)]
 pub struct NewRepository {
-    #[validate(required, max_length(255), regex(r"\A[\w.-]+\z"))]
+    #[validate(required, max_length(255), regex(r"\A[\w.-]+\z"), unique(Repository::name))]
     name: String,
     description: Option<String>,
-    #[validate(required)]
-    commands: String,
+    /// Legacy per-line build commands. The new page never sends them; they
+    /// stay accepted so existing stored commands keep working.
+    commands: Option<String>,
+    /// Seed the starter `.kiln/workflows/ci.toml` when no commands are given;
+    /// on unless the form says otherwise.
+    starter_ci: Option<bool>,
     /// An existing repository to import: its history is cloned into kiln
     /// and the change cycle starts in the browser.
     #[validate(regex(r"\Ahttps?://\S+\z"))]
@@ -33,14 +37,24 @@ pub struct NewRepository {
     mirror_branch: Option<String>,
 }
 
+/// The focused create/import page at its own address. It advertises no
+/// legacy per-line commands field.
+pub async fn new(_user: Authenticated<User>) -> laravel::Result<Page> {
+    Ok(inertia::render("Repositories/New", props! {}))
+}
+
 pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>) -> laravel::Result<Redirect> {
     let commands: Vec<String> = input
         .commands
+        .as_deref()
+        .unwrap_or_default()
         .lines()
         .map(str::trim)
         .filter(|line| !line.is_empty())
         .map(str::to_owned)
         .collect();
+
+    let starter_ci = input.starter_ci.unwrap_or(true);
 
     let forge = input.mirror_forge.as_deref().map(|forge| match forge {
         "gitlab" => Forge::Gitlab,
@@ -136,6 +150,7 @@ pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>
             &repository.name,
             repository.description.as_deref().unwrap_or(""),
             &repository.commands.0,
+            starter_ci,
         )
         .await
         {

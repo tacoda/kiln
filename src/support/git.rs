@@ -122,14 +122,31 @@ exit 0
     Ok(())
 }
 
-/// Seeds a new repository with a first commit: a README and a starter
-/// workflow generated from the create form's commands. A browser-only user
-/// then has a default branch and a workflow to cut the first change request from.
+/// The fixed starter workflow seeded when a repository is created without
+/// legacy commands and the starter-CI box is on: one clear, editable job with
+/// a harmless step.
+const STARTER_WORKFLOW: &str = r#"name = "CI"
+on = ["push", "change_request"]
+
+# Edit this file to run your real checks — every push and change request
+# fires it.
+[jobs.build]
+steps = [
+    { run = "echo \"starter CI — replace this step with your build and tests\"" },
+]
+"#;
+
+/// Seeds a new repository with a first commit: a README plus a workflow. The
+/// workflow comes from the legacy per-line commands when there are any;
+/// otherwise the fixed starter CI is seeded when `starter_ci` is on, and no
+/// workflow is written at all when it is off. A browser-only user then has a
+/// default branch — and usually a workflow — to cut the first change request from.
 pub async fn seed_repository(
     repository_id: u64,
     name: &str,
     description: &str,
     commands: &[String],
+    starter_ci: bool,
 ) -> laravel::Result<()> {
     let work = config()
         .app
@@ -153,28 +170,31 @@ pub async fn seed_repository(
 
         tokio::fs::write(std::path::Path::new(&work).join("README.md"), readme).await?;
 
-        let steps = if commands.is_empty() {
-            vec!["echo \"no checks configured yet\"".to_owned()]
+        let workflow = if !commands.is_empty() {
+            let steps = commands
+                .iter()
+                .map(|command| {
+                    let quoted = serde_json::to_string(command).unwrap_or_else(|_| "\"\"".to_owned());
+
+                    format!("    {{ run = {quoted} }},")
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
+
+            Some(format!(
+                "name = \"CI\"\non = [\"push\", \"change_request\"]\n\n[jobs.build]\nsteps = [\n{steps}\n]\n"
+            ))
+        } else if starter_ci {
+            Some(STARTER_WORKFLOW.to_owned())
         } else {
-            commands.to_vec()
+            None
         };
 
-        let steps = steps
-            .iter()
-            .map(|command| {
-                let quoted = serde_json::to_string(command).unwrap_or_else(|_| "\"\"".to_owned());
-
-                format!("    {{ run = {quoted} }},")
-            })
-            .collect::<Vec<_>>()
-            .join("\n");
-
-        let workflow =
-            format!("name = \"CI\"\non = [\"push\", \"change_request\"]\n\n[jobs.build]\nsteps = [\n{steps}\n]\n");
-
-        let workflows = std::path::Path::new(&work).join(".kiln/workflows");
-        tokio::fs::create_dir_all(&workflows).await?;
-        tokio::fs::write(workflows.join("ci.toml"), workflow).await?;
+        if let Some(workflow) = workflow {
+            let workflows = std::path::Path::new(&work).join(".kiln/workflows");
+            tokio::fs::create_dir_all(&workflows).await?;
+            tokio::fs::write(workflows.join("ci.toml"), workflow).await?;
+        }
 
         Process::new(["git", "add", "-A"])
             .path(&work)
