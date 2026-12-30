@@ -1,0 +1,35 @@
+{
+    "files": [
+        { "path": "src/actions/sample_repository.rs", "change": "Created" },
+        { "path": "src/http/handlers/sample_repository.rs", "change": "Created" },
+        { "path": "src/routes/web.rs", "change": "Modified" },
+        { "path": "src/http/handlers/mod.rs", "change": "Modified" },
+        { "path": "src/support/git.rs", "change": "Modified" },
+        { "path": "src/support/mod.rs", "change": "Modified" },
+        { "path": "src/models/repository.rs", "change": "Modified" },
+        { "path": "src/actions/mod.rs", "change": "Modified" },
+        { "path": "src/workflows/build_pipeline.rs", "change": "Modified" }
+    ],
+    "commands": [
+        {
+            "command": "docker run --rm --network kiln_default -v /home/user/work/kiln/lanes/sample-repo:/app -w /app -v kiln-cargo-home:/usr/local/cargo -v kiln-target:/app/target -e CARGO_BUILD_BUILD_DIR=/app/target -e DATABASE_URL=postgres://postgres:kiln@postgres:5432/kiln -e CARGO_TERM_COLOR=never rust:1-bookworm cargo test --test sample_repository -- --test-threads=1",
+            "exit": 0
+        },
+        {
+            "command": "docker run --rm --network kiln_default -v /home/user/work/kiln/lanes/sample-repo:/app -w /app -v kiln-cargo-home:/usr/local/cargo -v kiln-target:/app/target -e CARGO_BUILD_BUILD_DIR=/app/target -e DATABASE_URL=postgres://postgres:kiln@postgres:5432/kiln -e CARGO_TERM_COLOR=never rust:1-bookworm cargo test --test repositories --test workflows --test builds -- --test-threads=1",
+            "exit": 0
+        },
+        {
+            "command": "docker run --rm --network kiln_default -v /home/user/work/kiln/lanes/sample-repo:/app -w /app -v kiln-cargo-home:/usr/local/cargo -v kiln-target:/app/target -e CARGO_BUILD_BUILD_DIR=/app/target -e DATABASE_URL=postgres://postgres:kiln@postgres:5432/kiln -e CARGO_TERM_COLOR=never rust:1-bookworm sh -c \"rustup component add clippy rustfmt >/dev/null 2>&1; cargo fmt --check; cargo clippy --all-targets\"",
+            "exit": 0
+        },
+        {
+            "command": "docker run --rm --network kiln_default -v /home/user/work/kiln/lanes/sample-repo:/app -w /app -v kiln-cargo-home:/usr/local/cargo -v kiln-target:/app/target -e CARGO_BUILD_BUILD_DIR=/app/target -e DATABASE_URL=postgres://postgres:kiln@postgres:5432/kiln -e CARGO_TERM_COLOR=never rust:1-bookworm cargo test --no-fail-fast -- --test-threads=1",
+            "exit": 101
+        }
+    ],
+    "outcome": "accepted",
+    "diagnostic": "S1 implemented and the public oracle is GREEN: cargo test --test sample_repository -- --test-threads=1 = 10/10 passed (docker, run-tests.sh pattern). Regressions green: repositories 17/17, workflows 31/31, builds 4/4; full suite --no-fail-fast has only tests/sample_onboarding (S2 oracle) RED, as recorded at baseline — S2 is another slice. cargo clippy --all-targets exit 0 with 0 warnings; cargo fmt clean on all touched files (the only fmt --check drift is pre-existing in tests/sample_onboarding.rs at HEAD, left untouched as S2's file). Delivered: POST /sample-repository (Authenticate group) -> handlers/sample_repository.rs::store -> actions::create_sample, which reuses the user's existing sample repo (Repository::is_sample: sample|sample-<digits>) and its latest run, else picks the first free global candidate via sample_name (sample, sample-2, ...), creates the row, then under one REPOSITORY_CREATION lock (support::with_repository_creation + create_repository_locked) does create_repository_locked -> seed_sample_repository(SAMPLE_FILES) -> install_default_branch_hook, fires a manual run via jobs::start_runs(only_path=.kiln/workflows/hello.toml, force=true), and the handler 303-redirects to /builds/{id}; seeding failure removes dir+row and returns 409 refused; archived sample refuses via ensure_writable (409). Prefactoring (L1 extract, behavior-preserving, verified by tests/repositories.rs 17/17): seed_repository's clone/write/add/commit/push skeleton became commit_files_to_default_branch, reused by seed_sample_repository. hello.toml constant is parsed at seed time (format drift fails the action). Deviation disclosed: src/workflows/build_pipeline.rs — the immutable oracle (tests/sample_repository.rs:159) asserts the sample run has exactly 3 BuildStep rows (the three job steps, matching design fact F60), while the pipeline recorded an extra 'fetch source' plumbing row for every workflow run; workflow runs now record only their jobs' steps (the fetch still streams to the live log via stream_live); legacy command runs keep the fetch row; no test or e2e pinned the fetch row. typesafe: Jev unavailable (TYPESAFE_API_KEY not set in this process), so no Jev-backed judgment was made; no open choice remained — the one judgment call (the build_pipeline step-row adjustment forced by the immutable oracle) is disclosed above. node tests/e2e/sample-repo.mjs not run: needs a live server and a Chrome binary, absent in this environment (not measured). No commits made (orchestrator commits); S2 page files untouched.",
+    "blocked_by": null,
+    "slice": "S1"
+}

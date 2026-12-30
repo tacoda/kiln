@@ -854,4 +854,82 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+Feature e2e driver tests/e2e/sample-repo.mjs (run with BASE_URL/CHROME_PATH against the booted lane app) passed: fresh registered account POSTs /sample-repository, the 303 is followed to a run page /builds/3, the page shows a 'succeeded' status, and a second POST lands on the same /builds/3 URL (no duplicate).
+```
+
+```text
+Custom HTTP+browser probe of POST /sample-repository: response 303 with Location .../builds/7; in the scratch DB build 7 is status=succeeded, trigger=manual, workflow_path=.kiln/workflows/hello.toml, all 3 build_steps succeeded, wall time ~0.03s, and the user has llm_provider=null (no LLM provider, no terminal, no manual setup). A fresh page load of /builds/7 renders a visible 'succeeded' span. A second POST returns 303 to the same /builds/7; the dashboard still lists exactly 1 repository, the repository page lists exactly 1 run, and the repositories row count in the DB is unchanged.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Custom HTTP+browser probe of POST /sample-repository: response 303 with Location .../builds/7; in the scratch DB build 7 is status=succeeded, trigger=manual, workflow_path=.kiln/workflows/hello.toml, all 3 build_steps succeeded, wall time ~0.03s, and the user has llm_provider=null (no LLM provider, no terminal, no manual setup). A fresh page load of /builds/7 renders a visible 'succeeded' span. A second POST returns 303 to the same /builds/7; the dashboard still lists exactly 1 repository, the repository page lists exactly 1 run, and the repositories row count in the DB is unchanged.
+```
+
+```text
+Sample naming and seeding: two fresh users received differently named sample repositories (sample-5 and sample-6); git ls-tree of the sample repository's default branch shows exactly .kiln/workflows/hello.toml, README.md, notes/hello.txt under a single 'Seed the sample repository' commit; the manual build on hello.toml succeeded.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+Feature e2e driver tests/e2e/sample-repo.mjs (run with BASE_URL/CHROME_PATH against the booted lane app) passed: fresh registered account POSTs /sample-repository, the 303 is followed to a run page /builds/3, the page shows a 'succeeded' status, and a second POST lands on the same /builds/3 URL (no duplicate).
+```
+
+```text
+Custom HTTP+browser probe of POST /sample-repository: response 303 with Location .../builds/7; in the scratch DB build 7 is status=succeeded, trigger=manual, workflow_path=.kiln/workflows/hello.toml, all 3 build_steps succeeded, wall time ~0.03s, and the user has llm_provider=null (no LLM provider, no terminal, no manual setup). A fresh page load of /builds/7 renders a visible 'succeeded' span. A second POST returns 303 to the same /builds/7; the dashboard still lists exactly 1 repository, the repository page lists exactly 1 run, and the repositories row count in the DB is unchanged.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+Seeding-failure probe (git failure faked by occupying the next repository git path with a plain file): POST /sample-repository answers 409 and the rendered error page states inline what failed - '409 - the sample repository was created but its setup failed: the command git init --bare --initial-branch=main ./storage/repos/6000.git failed with exit code 128 ... fatal: cannot mkdir ./storage/repos/6000.git: file exists' - with links back to the dashboard; the repositories row count is unchanged, no repository directory or storage/init temp dir is left behind, and after removing the obstacle the very same click succeeds (303 to /builds/13).
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+Feature e2e driver tests/e2e/sample-onboarding.mjs passed end-to-end in a real browser: first-run dashboard empty state shows the loop explanation ('Three steps and your work lands on passing evidence:') plus a 'Try a sample repository' button; the Cmd+K command palette offers the sample action which POSTs and lands on /builds/{id}; the run page shows a dismiss button and 'open a change request' linking to /repositories/{id}/change-requests; the change-request page empty state offers 'Open change request' and the sample action; after opening a change request the run page links to /change-requests/{id}/files (edit in browser) and /change-requests/{id} (land/evidence); an ordinary repository never shows the checklist; dismissing the checklist persists across reloads and across to the dashboard (localStorage) and never blocks rendering.
+```
+
+```text
+First-run repository page probe: a fresh user's ordinary (non-sample) repository page shows a clear next action and an explanation of the change-request loop, and carries no guided-checklist dismiss button; combined with the onboarding driver, the dashboard, repository, and change-request pages each show a next action plus loop explanation on first run.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+Feature e2e driver tests/e2e/sample-onboarding.mjs passed end-to-end in a real browser: first-run dashboard empty state shows the loop explanation ('Three steps and your work lands on passing evidence:') plus a 'Try a sample repository' button; the Cmd+K command palette offers the sample action which POSTs and lands on /builds/{id}; the run page shows a dismiss button and 'open a change request' linking to /repositories/{id}/change-requests; the change-request page empty state offers 'Open change request' and the sample action; after opening a change request the run page links to /change-requests/{id}/files (edit in browser) and /change-requests/{id} (land/evidence); an ordinary repository never shows the checklist; dismissing the checklist persists across reloads and across to the dashboard (localStorage) and never blocks rendering.
+```
+
+```text
+Guided-checklist probe on a fresh sample run (/builds/10, succeeded in ~0.028s with 3/3 steps succeeded): the run page renders a dismiss button, 'open a change request' text and a link to /repositories/{id}/change-requests; after opening a change request in the browser the same run page links to /change-requests/{id}/files and /change-requests/{id}; clicking dismiss and reloading leaves zero dismiss buttons (localStorage persistence) while the page still renders; the dashboard and the repository page also show the checklist after the sample.
+```
