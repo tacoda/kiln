@@ -25,12 +25,25 @@ branch of any repository to GitHub, GitLab, Bitbucket, or Gitea later.
   latest firing passed — and when its workflow declares a review, only after
   an agent review reported or a person with write access approved. The
   request page reads as a case file: check results, agent transcripts, the
-  diff, and the discussion together.
+  diff, and the discussion together. Reviews are sent to named write members,
+  who are notified with a link and shown with state (requested, approved,
+  changes requested, stale); requests can be re-sent after a new commit or
+  withdrawn. Approve and request-changes decisions are bound to the exact
+  commit read — a new tip makes them stale, and request-changes requires a
+  note — and when landing is refused the Land button and the page name the
+  exact missing requirements as text.
 - **Workflows in TOML** at `.kiln/workflows/*.toml`: jobs, steps, `needs`,
   and `environment` for deploy jobs that wait for a person's approval. The
   parser is strict — unknown keys fail the firing loudly with the file named,
   so a typo'd gate can't silently skip one. `laravel kiln:init <repository>
-  "cargo test" "npm run build"` writes a starter.
+  "cargo test" "npm run build"` writes a starter. A `[review]` table declares
+  the landing's review policy authoritatively: `approvals = N` requires N
+  distinct non-author approvals at the current tip, and `agent = true`
+  additionally requires a succeeded agent report on the passing firing, which
+  fills one of those N slots (`agent = false` counts humans only);
+  several files declaring it merge to the strictest policy (max `approvals`,
+  `agent` if any file sets it). Without the table, a `kiln/agent` step
+  anywhere keeps the legacy declared-review behaviour.
 - **Everything is a workflow**: a script, an agent run, and a human
   checkpoint are the same object. Workflows fire on pushes, change
   requests, schedules (a cron in the file), or by hand with typed inputs

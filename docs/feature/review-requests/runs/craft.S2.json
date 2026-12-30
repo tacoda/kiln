@@ -1,0 +1,36 @@
+{
+    "files": [
+        {
+            "path": "database/migrations/2026_12_13_000000_create_change_request_review_requests_table.rs",
+            "change": "Created"
+        },
+        { "path": "src/models/change_request_review_request.rs", "change": "Created" },
+        { "path": "src/http/handlers/change_request_reviews.rs", "change": "Created" },
+        { "path": "tests/review_requests.rs", "change": "Created" },
+        { "path": "src/models/mod.rs", "change": "Modified" },
+        { "path": "src/actions/record_journey.rs", "change": "Modified" },
+        { "path": "src/actions/mod.rs", "change": "Modified" },
+        { "path": "src/http/handlers/mod.rs", "change": "Modified" },
+        { "path": "src/routes/web.rs", "change": "Modified" },
+        { "path": "src/http/handlers/change_requests.rs", "change": "Modified" },
+        { "path": "src/models/journey_event.rs", "change": "Modified" },
+        { "path": "resources/js/components/kind_labels.ts", "change": "Modified" },
+        { "path": "resources/js/pages/Notifications/Index.tsx", "change": "Modified" }
+    ],
+    "commands": [
+        { "command": "cargo check --all-targets", "exit": 0 },
+        { "command": "cargo test --test review_requests -- --test-threads=1", "exit": 101 },
+        { "command": "cargo test --test review_requests -- --test-threads=1", "exit": 0 },
+        {
+            "command": "cargo test --test review_requests --test review_policy --test approvals --test change_requests --test notifications --test history -- --test-threads=1",
+            "exit": 0
+        },
+        { "command": "cargo fmt", "exit": 0 },
+        { "command": "cargo fmt --check", "exit": 0 },
+        { "command": "cargo clippy --all-targets -- -D warnings", "exit": 0 }
+    ],
+    "outcome": "accepted",
+    "diagnostic": "S2 delivered: review requests on exact evidence. Migration 2026_12_13_000000_create_change_request_review_requests_table creates change_request_review_requests (change_request_id cascade_on_delete, reviewer_id/requested_by_id references users null_on_delete, nullable sha, unique(change_request_id, reviewer_id)), mirroring the approvals table style. Model ChangeRequestReviewRequest (belongs_to change_request/reviewer/requested_by + factory) registered in src/models/mod.rs. Handler src/http/handlers/change_request_reviews.rs: store authorizes RepositoryPolicy::write + ensure_writable + open CR + existing head tip, requires a non-empty deduped reviewer_ids list (409 \"name at least one reviewer\"), validates every named reviewer before recording anything (account exists; not the author — 409 \"author cannot review\"; write-capable owner or Admin/Write member — 409 \"not a write member\"), upserts one row per reviewer with sha=tip and requested_by=actor (re-request after new commits refreshes the row to the new tip), then calls the new actions::record_review_request, which writes the change_request.review_requested journey event (summary carries the /change-requests/{id} link) and creates a Notification + NotificationMail (change_request_id set) for the named reviewers only, actor excluded. destroy authorizes write, requires an open CR and a row belonging to the CR, allows only the requester or the named reviewer (else 409), deletes the row, and records change_request.review_withdrawn via record_journey. Routes in src/routes/web.rs: POST /change-requests/{change_request}/reviews and DELETE /change-requests/{change_request}/reviews/{change_request_review_request} — the model binding derives the param name from the type, so the first run's {review_request} param 500'd and was renamed (only in-run fix). change_requests::show adds props: review_requests (rows with reviewer/requested_by plus derived state at the head tip: \"approved\" when the reviewer has an approval at the tip, else \"requested\" when the row's sha is the tip, else \"stale\"), write_members (owner + Admin/Write members minus the author, {id, name}), can_request_review (can_write && open); existing props untouched. journey_event.rs KIND_GROUPS \"reviews\" gains change_request.review_requested/review_withdrawn; kind_labels.ts labels them \"review requested\"/\"review withdrawn\"; Notifications/Index.tsx adds journey_event.change_request_id to the item type and wraps the summary in a Link to /change-requests/{id} when present. Oracle tests/review_requests.rs created per the root design — 9 cases: named-reviewers-only notification (2 rows at tip, Notification rows + exactly 2 mails to r1/r2 and none to the non-requested write member, summary links the CR), page lists the reviewer with state \"requested\", author and read-only member rejected as reviewers (409, nothing recorded), read role cannot request (403), empty reviewer list 409, re-request after a new tip keeps one row with sha=new tip and shows \"requested\", new tip without re-request shows \"stale\", withdraw by requester succeeds / by another write member 409 with the withdrawn journey event, approval at the tip shows the reviewer \"approved\". Verification: cargo check --all-targets exit 0; cargo test --test review_requests -- --test-threads=1 exit 0, 9 passed (first run exit 101 on the withdraw route binding — fixed by renaming the param, re-run green); cargo test --test review_requests --test review_policy --test approvals --test change_requests --test notifications --test history -- --test-threads=1 exit 0, 53 passed (9+6+3+20+6+9); cargo fmt exit 0; cargo fmt --check exit 0; cargo clippy --all-targets -- -D warnings exit 0. No L1-L4 refactors were needed; no oracle/support/feature-record edits; no git commit (host commits). typesafe: jev unavailable in this environment (no jev capability on the tools); no open choice remained — FROM THE ROOT closed the design, including computing S2's state without the S3 decision column (S3 refines it to changes_requested). Not measured: npm run types:check (no node_modules in this lane; the Index.tsx edit follows the existing Link pattern and S4 owns types:check), full-suite CI run (host/CI owns it).\n",
+    "blocked_by": null,
+    "slice": "S2"
+}

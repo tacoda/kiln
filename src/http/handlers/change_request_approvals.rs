@@ -1,15 +1,15 @@
 use laravel::model::create;
 use laravel::prelude::*;
 
-use crate::models::{
-    Build, BuildStatus, ChangeRequest, ChangeRequestApproval, ChangeRequestState, RepositoryPolicy, User,
-};
+use crate::actions::review_evidence;
+use crate::models::{ChangeRequest, ChangeRequestApproval, ChangeRequestState, RepositoryPolicy, ReviewDecision, User};
 use crate::support;
 
 /// A person approves the change at its current tip: evidence they read the
 /// case file, and one of the two ways a declared review is satisfied. The
-/// approval names the commit, so a later commit makes it stale; the author
-/// cannot approve their own change.
+/// approval names the commit, so a later commit makes it stale and the
+/// reviewer can approve again at the new tip; the author cannot approve their
+/// own change.
 pub async fn store(user: Authenticated<User>, change_request: ChangeRequest) -> laravel::Result<Redirect> {
     let repository = change_request.repository().first_or_fail().await?;
 
@@ -31,35 +31,42 @@ pub async fn store(user: Authenticated<User>, change_request: ChangeRequest) -> 
         return Err(support::refused("the change branch is gone; close this change request").into());
     };
 
-    let passing = Build::query()
-        .filter(
-            Build::repository_id.eq(repository.id)
-                & Build::branch.eq(&change_request.head_branch)
-                & Build::status.eq(BuildStatus::Succeeded),
-        )
-        .order_by(Build::id.desc())
-        .first()
-        .await?;
+    let passing = review_evidence::latest_passing_firing(repository.id, &change_request.head_branch).await?;
 
     if passing.as_ref().is_none_or(|firing| firing.sha != tip) {
         return Err(support::refused("wait for the checks to pass at the current tip before approving").into());
     }
 
-    let already = ChangeRequestApproval::query()
+    // One decision per reviewer per commit: approving again at the same tip
+    // is refused, while an older approval (or an older request for changes)
+    // stays on the record as history and this approval names the new tip.
+    let existing = ChangeRequestApproval::query()
         .filter(
-            ChangeRequestApproval::change_request_id.eq(change_request.id) & ChangeRequestApproval::user_id.eq(user.id),
+            ChangeRequestApproval::change_request_id.eq(change_request.id)
+                & ChangeRequestApproval::user_id.eq(user.id)
+                & ChangeRequestApproval::sha.eq(&tip),
         )
-        .count()
+        .first()
         .await?;
 
-    if already > 0 {
-        return Err(support::refused("you already approved this change request").into());
+    match existing {
+        Some(existing) if existing.decision == ReviewDecision::Approved => {
+            return Err(support::refused("you already approved this change request at this commit").into());
+        }
+        // The reviewer requested changes at this tip before and now approves
+        // the same commit: the approval replaces that decision.
+        Some(existing) => {
+            existing.delete().await?;
+        }
+        None => {}
     }
 
     create!(ChangeRequestApproval {
         change_request: &change_request,
         person: &*user,
         sha: Some(tip.clone()),
+        decision: ReviewDecision::Approved,
+        note: None,
     })
     .await?;
 

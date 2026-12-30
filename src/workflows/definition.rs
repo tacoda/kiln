@@ -21,6 +21,21 @@ pub struct WorkflowFile {
     pub inputs: BTreeMap<String, Input>,
     #[serde(default)]
     pub jobs: BTreeMap<String, Job>,
+    /// The explicit `[review]` table: the landing's review policy for the
+    /// branch. Present means authoritative.
+    pub review: Option<ReviewTable>,
+}
+
+/// The `[review]` table: how much review evidence a landing needs. Strict
+/// like every other table — an unknown key or a wrong type fails the parse
+/// with the file named.
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReviewTable {
+    /// Distinct non-author human approvals required at the current tip.
+    pub approvals: Option<u64>,
+    /// Whether a succeeded agent report on the passing firing counts as one approval slot.
+    pub agent: Option<bool>,
 }
 
 /// Parses one workflow file, naming the file in any error so a broken file
@@ -72,6 +87,12 @@ impl WorkflowFile {
             && (group.trim().is_empty() || group.len() > 100)
         {
             return Err("concurrency must be a non-empty name of at most 100 characters".to_owned());
+        }
+
+        if let Some(review) = &self.review
+            && !matches!(review.approvals, Some(approvals) if approvals >= 1)
+        {
+            return Err("[review] approvals must be an integer >= 1".to_owned());
         }
 
         for name in self.inputs.keys() {

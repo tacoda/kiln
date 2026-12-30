@@ -1,0 +1,38 @@
+{
+    "files": [
+        { "path": "resources/js/pages/ChangeRequests/Show.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/ChangeRequests/Diff.tsx", "change": "Modified" },
+        { "path": "README.md", "change": "Modified" },
+        { "path": "tests/review_requests.rs", "change": "Modified" }
+    ],
+    "commands": [
+        { "command": "npm ci", "exit": 0 },
+        {
+            "command": "cargo test --test review_requests --test review_decisions --test review_policy -- --test-threads=1 (baseline before edits)",
+            "exit": 0
+        },
+        { "command": "npm run types:check", "exit": 0 },
+        {
+            "command": "npx vp check --fix resources/js/pages/ChangeRequests/Show.tsx resources/js/pages/ChangeRequests/Diff.tsx",
+            "exit": 0
+        },
+        { "command": "git ls-files | grep -v '^docs/' | xargs npx vp check (all tracked non-docs files)", "exit": 0 },
+        { "command": "npm run check", "exit": 1 },
+        { "command": "npm run build", "exit": 0 },
+        { "command": "cargo fmt", "exit": 0 },
+        { "command": "cargo fmt --check", "exit": 0 },
+        { "command": "cargo clippy --all-targets", "exit": 0 },
+        {
+            "command": "cargo test --test review_requests --test review_decisions --test review_policy -- --test-threads=1 (12/9/6 passed)",
+            "exit": 0
+        },
+        {
+            "command": "cargo test --test change_requests --test approvals --test history --test evidence -- --test-threads=1 (20/3/9/2 passed)",
+            "exit": 0
+        }
+    ],
+    "outcome": "accepted",
+    "diagnostic": "S4 implemented and green. CR page review UI: Show.tsx now renders the evidence section (id=review) with the declared review policy line (review policy: approvals N at the current tip, agent clause when set), the requested reviewers as name — state with per-state styling (stale in ember) plus a withdraw button (DELETE /change-requests/{id}/reviews/{row}) for the requester or named reviewer, and decisions with decision+note (✗ name requested changes at sha7: note; ✓ approved) with stale markers; landing_blockers render as a visible text-xs list under the action bar and the Land button reason = blockers.join(' · '), landable = has_ci && runPassed && landing_blockers.length === 0 (server-side truth); request-review form (POST /reviews, multi-select reviewer_ids[] of write_members) for can_request_review and request-changes form (POST /decisions, hidden decision=changes_requested + required note textarea) for can_decide; Diff.tsx header links review → to /change-requests/{id}#review. Backend show handler already supplied all props from S2/S3, so no Rust production change was needed. README evidence bullet extended (named reviewers notified with a link and states, sha-bound decisions with note, landing names exact missing requirements inline). tests/review_requests.rs extended additively with 3 page-content tests (policy prop on page, blockers as text approvals 0 of 2 / 1 of 2 + changes-requested note, form flags can_request_review/can_decide/write_members) — page assertions match the data-page props JSON because tests run with INERTIA_SSR=false. Verified: npm run types:check exit 0, npm run build exit 0, cargo fmt + fmt --check exit 0, cargo clippy --all-targets exit 0, cargo test review_requests 12/12 + review_decisions 9/9 + review_policy 6/6 exit 0, plus change_requests 20/20, approvals 3/3, history 9/9, evidence 2/2 exit 0. npm run check exits 1 ONLY on pre-existing host-generated nwdes records under docs/feature/review-requests (tracked runs/craft.S1-S3.json committed unformatted by the host + untracked .html/.md/handoff drafts) — failing at baseline before any S4 edit and untouched by this slice; scoped vp check over all tracked non-docs files exits 0. typesafe: no open choice — FROM THE ROOT settled every design decision; nw-typesafe-system-one not consulted beyond that. No refactor commits needed (no L1-L4 smell in touched files). No git commit made (host commits).",
+    "blocked_by": null,
+    "slice": "S4"
+}

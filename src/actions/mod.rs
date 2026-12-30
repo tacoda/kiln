@@ -7,6 +7,7 @@ pub mod install_agent_skill;
 pub mod land_change_request;
 pub mod open_change_request;
 pub mod record_journey;
+pub mod review_evidence;
 pub mod sample_repository;
 
 pub use build_status::report;
@@ -18,5 +19,5 @@ pub use land_change_request::land_change_request;
 pub use land_change_request::mark_landed;
 pub use open_change_request::{open_change_request, open_change_request_on_branch, open_change_request_with_branches};
 pub use record_journey::mark_read;
-pub use record_journey::{EventTargets, record_event, record_journey};
+pub use record_journey::{EventTargets, record_event, record_journey, record_review_request};
 pub use sample_repository::create_sample;

@@ -58,6 +58,12 @@ export default function Diff({ change_request, repository, files, comments, can_
                     {repository.name} · {change_request.base_branch} ← {change_request.head_branch} · {files.length}{' '}
                     {files.length === 1 ? 'file' : 'files'}
                 </p>
+                <Link
+                    href={`/change-requests/${change_request.id}#review`}
+                    className="shrink-0 font-mono text-xs text-ember-bright hover:underline"
+                >
+                    review →
+                </Link>
             </div>
 
             <ChangeRequestTabs changeRequestId={change_request.id} active="diff" />

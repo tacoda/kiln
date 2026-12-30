@@ -1,0 +1,25 @@
+{
+    "files": [
+        { "path": "tests/review_policy.rs", "change": "Created" },
+        { "path": "src/workflows/definition.rs", "change": "Modified" },
+        { "path": "src/workflows/declared_review.rs", "change": "Modified" },
+        { "path": "src/actions/land_change_request.rs", "change": "Modified" },
+        { "path": "src/http/handlers/change_requests.rs", "change": "Modified" },
+        { "path": "README.md", "change": "Modified" }
+    ],
+    "commands": [
+        { "command": "cargo fmt", "exit": 0 },
+        { "command": "cargo fmt --check", "exit": 0 },
+        { "command": "cargo test --test review_policy -- --test-threads=1", "exit": 0 },
+        {
+            "command": "cargo test --test review_policy --test approvals --test workflows -- --test-threads=1",
+            "exit": 0
+        },
+        { "command": "cargo clippy --all-targets -- -D warnings", "exit": 0 },
+        { "command": "cargo test --test evidence --test change_requests -- --test-threads=1", "exit": 0 }
+    ],
+    "outcome": "accepted",
+    "diagnostic": "S1 delivered: [review] table in workflow TOML parsed strictly (ReviewTable with deny_unknown_fields; approvals must be Some(>=1), error names the file; unknown keys/wrong types rejected) in src/workflows/definition.rs; declared_review.rs now exposes ReviewPolicy{explicit: Option<(approvals, agent)> merged as (max approvals, any agent), legacy_declared: kiln/agent step} with both callers (land_change_request.rs, change_requests.rs Show prop) on policy(); land_change_request.rs enforces explicit policy authoritatively — distinct non-author approvals at tip vs required_humans after agent slot (succeeded AgentRun on the passing firing fills one slot only when agent=true), refusal 'approvals {count} of {n} at {tip} — ...' plus 'the agent review hasn't reported on firing #N', legacy kiln/agent fallback verbatim when no [review] present; stale-firing messages untouched; README workflows bullet documents [review]. Oracle tests/review_policy.rs created per root design: strict-parse assertions, approvals=2 needs two distinct non-author approvals (409 'approvals 0 of 2'/'1 of 2' until then, then Merged), agent=true fills one slot, agent=false ignores agent report, explicit overrides legacy kiln/agent, legacy fallback unchanged. Verification: cargo fmt 0, cargo fmt --check 0, cargo test --test review_policy -- --test-threads=1 0 (6 passed), cargo test --test review_policy --test approvals --test workflows -- --test-threads=1 0 (6+3+31 passed), cargo clippy --all-targets -- -D warnings 0, cargo test --test evidence --test change_requests -- --test-threads=1 0 (2+20 passed). No L1-L4 refactors were needed; no oracle/support/feature-record edits; no git commit (host commits). typesafe: jev unavailable in this environment (no jev capability on tools); no open choice remained — the FROM THE ROOT closed design settled struct shape, messages, and merge rule. Not measured: full-suite CI run (host/CI owns it).",
+    "blocked_by": null,
+    "slice": "S1"
+}

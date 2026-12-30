@@ -1,4 +1,4 @@
-import { Form } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
 
 import { Button } from '../../components/button';
 import { EmptyState } from '../../components/empty_state';
@@ -7,7 +7,7 @@ import { kindLabel } from '../../components/kind_labels';
 type NotificationItem = {
     id: number;
     read_at: string | null;
-    journey_event: { kind: string; summary: string; created_at: string };
+    journey_event: { kind: string; summary: string; change_request_id: number | null; created_at: string };
 };
 
 type Props = { notification_items: NotificationItem[] };
@@ -58,7 +58,16 @@ export default function NotificationsIndex({ notification_items: notifications }
                         <span
                             className={`min-w-0 break-words text-sm ${notification.read_at ? 'text-kiln-dim' : 'text-kiln-text'}`}
                         >
-                            {notification.journey_event.summary}
+                            {notification.journey_event.change_request_id != null ? (
+                                <Link
+                                    href={`/change-requests/${notification.journey_event.change_request_id}`}
+                                    className="underline decoration-dotted underline-offset-2 hover:text-ember-bright"
+                                >
+                                    {notification.journey_event.summary}
+                                </Link>
+                            ) : (
+                                notification.journey_event.summary
+                            )}
                         </span>
                         <span className="ml-auto shrink-0 font-mono text-xs text-kiln-muted">
                             {new Date(notification.journey_event.created_at).toLocaleString()}

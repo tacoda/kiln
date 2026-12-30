@@ -39,7 +39,16 @@ pub const KIND_GROUPS: &[(&str, &str, &[&str])] = &[
     ("runs", "Runs", &["firing.", "console."]),
     ("issues", "Issues", &["issue."]),
     ("agents", "Agents", &["agent.", "change_request.agent_filed"]),
-    ("reviews", "Reviews", &["change_request.approved"]),
+    (
+        "reviews",
+        "Reviews",
+        &[
+            "change_request.approved",
+            "change_request.changes_requested",
+            "change_request.review_requested",
+            "change_request.review_withdrawn",
+        ],
+    ),
     ("deploys", "Deploys", &["deploy.", "deployment."]),
     (
         "admin",
