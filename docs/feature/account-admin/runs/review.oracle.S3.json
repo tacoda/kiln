@@ -1,0 +1,93 @@
+{
+    "answers": {
+        "TEST-1": { "answer": "yes", "locator": "docs/feature/account-admin/acceptance.md:260" },
+        "TEST-2": { "answer": "yes", "locator": "tests/auth.rs:173" },
+        "TEST-3": { "answer": "yes", "locator": "tests/auth.rs:34" },
+        "TEST-4": { "answer": "yes", "locator": "tests/auth.rs:178" },
+        "TEST-5": { "answer": "yes", "locator": "tests/auth.rs:246" },
+        "TEST-9": { "answer": "yes", "locator": "docs/feature/account-admin/architecture.md:2289" },
+        "TEST-11": { "answer": "yes", "locator": "tests/auth.rs:6" },
+        "TEST-12": { "answer": "yes", "locator": "tests/auth.rs:1" },
+        "TEST-13": {
+            "answer": "yes",
+            "locator": "docs/feature/account-admin/acceptance.md:260",
+            "observed": "At current HEAD ad92bea the oracle is GREEN post-craft: cargo test --test auth registration -- --test-threads=1 exit=0 (7 passed/0 failed/12 filtered, 0.66s), cargo test --test auth -- --test-threads=1 exit=0 (19 passed, 1.31s), cargo test --test admin -- --test-threads=1 exit=0 (26 passed, 2.38s). The semantic RED is the recorded pre-craft run at commit 506d564 (runs/review.oracle.S3.json): exit 101, assertions_failed on the POST /register response at the business checkpoint after successful compile/boot/migrate - not an import, fixture or startup failure; no reporter path; no RED fabricated now.",
+            "red": "DATABASE_URL=<test-dsn> CARGO_TARGET_DIR=<target> cargo test --test auth -- --test-threads=1"
+        },
+        "TEST-16": {
+            "answer": "not-judged",
+            "locator": "docs/feature/account-admin/architecture.md:121",
+            "reason": "No timing receipt (runs/median/maximum/load) is supplied for S3; K8 declares default budgets with no derogation and the bundle default budgets state 'no statement/measurement; timing evidence only at half-budget/derogation'. The three single executions at HEAD (0.66s/1.31s/2.38s) are not a multi-run receipt. Recorded as unverified, not yes."
+        },
+        "TEST-20": { "answer": "yes", "locator": "tests/auth.rs:173" },
+        "PRD-ORC-1": { "answer": "yes", "locator": "tests/auth.rs:17" },
+        "PRD-ORC-2": { "answer": "yes", "locator": "docs/feature/account-admin/acceptance.md:435" },
+        "PRD-ORC-3": { "answer": "yes", "locator": "docs/feature/account-admin/architecture.md:815" },
+        "PRD-ORC-6": { "answer": "yes", "locator": "tests/auth.rs:187" },
+        "PRD-ORC-8": { "answer": "yes", "locator": "docs/feature/account-admin/acceptance.md:435" },
+        "PRD-ORC-10": { "answer": "yes", "locator": "tests/auth.rs:34" },
+        "PRD-ORC-11": { "answer": "yes", "locator": "tests/common/mod.rs:57" },
+        "PRD-ORC-13": {
+            "answer": "not-judged",
+            "locator": "docs/feature/account-admin/architecture.md:2305",
+            "reason": "S3 declares Failures: None (architecture.md:2305-2307) and promise P4 makes no no-retry, recovery or discovery claim - every S3 flow is a bounded synchronous POST /register request/response - so there is no declared dependency interaction to assert per invocation."
+        },
+        "PRD-ORC-14": { "answer": "yes", "locator": "tests/auth.rs:173" },
+        "PRD-ORC-15": { "answer": "yes", "locator": "tests/auth.rs:1" },
+        "OBL-ORACLE-1": { "answer": "yes", "locator": "tests/auth.rs:173" },
+        "OBL-ORACLE-2": { "answer": "yes", "locator": "docs/feature/account-admin/acceptance.md:435" }
+    },
+    "findings": [],
+    "notes": [],
+    "observations": [
+        {
+            "id": "R8",
+            "text": "Re-approval at HEAD ad92bea26266f87ba7ce98ba140d7455b2297d3f (earlier approval at 506d564 stale after cargo fmt commit). Mechanical selection since slice base e7c90b8: git diff e7c90b8..ad92bea -- tests/auth.rs tests/common/mod.rs touches exactly the two declared S3 files (814 insertions, 5 deletions across S3/S4/S5/S6 oracle commits 506d564/90660a7/d7ae1f3/93cb327 plus fmt ad92bea). git diff ad92bea^..ad92bea on the two files shows only cargo fmt line-wraps/reordering, no semantic change; the S3 tests (tests/auth.rs:42,173,196,221,246) and helpers (tests/common/mod.rs:57 attempt_registration, :74 set_registration_policy) are fmt-equivalent to the approved bytes. Working tree clean except unrelated runs/*.json and .nwdes-drafts; oracle/support bytes match HEAD.",
+            "commit": "ad92bea26266f87ba7ce98ba140d7455b2297d3f",
+            "clean": true,
+            "content": "6dee3a46afbf6d0a4f781317d40a36ef782ad96350c237ef69b00f2dfd55a5b9"
+        },
+        {
+            "id": "R9",
+            "text": "Actual runs at HEAD ad92bea, all from <lane> with DATABASE_URL=<test-dsn> CARGO_TARGET_DIR=<target>. Run1 argv 'cargo test --test auth registration -- --test-threads=1' exit=0 stdout 'test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.66s' (log /tmp/s3_reapprove_run1.log; the 7 = users_register_and_land_on_the_dashboard + the 4 S3 policy tests + 2 S4 invite-registration tests matching 'registration'). Run2 argv 'cargo test --test auth -- --test-threads=1' exit=0 '19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.31s' (log /tmp/s3_reapprove_run2.log). Run3 argv 'cargo test --test admin -- --test-threads=1' exit=0 '26 passed; 0 failed; finished in 2.38s' (log /tmp/s3_reapprove_run3.log). GREEN post-craft at current HEAD; no import/fixture/startup failure anywhere.",
+            "commit": "ad92bea26266f87ba7ce98ba140d7455b2297d3f",
+            "clean": true,
+            "content": "6dee3a46afbf6d0a4f781317d40a36ef782ad96350c237ef69b00f2dfd55a5b9"
+        },
+        {
+            "id": "R10",
+            "text": "Semantic RED for S3 is recorded in the acceptance records, not fabricated now: docs/feature/account-admin/acceptance.md ### S3 rows (lines 260-441) carry 'observed RED (the registration run redirected to the dashboard instead of refusing - the register handler does not enforce the stored mode yet / the domain allowlist is not enforced yet)' for the F112/F110/F109 rows, and the prior published run docs/feature/account-admin/runs/review.oracle.S3.json at commit 506d564 records exit 101 with assertions_failed on the POST /register response ('expected a redirect to http://localhost/register, but it redirects to http://localhost/') after successful compile/boot/migrate - i.e. RED at the semantic checkpoint, not an import/fixture/startup failure, no reporter path. Post-craft those same tests are GREEN (run1/run2 above), as expected.",
+            "commit": "ad92bea26266f87ba7ce98ba140d7455b2297d3f",
+            "clean": true,
+            "content": "6dee3a46afbf6d0a4f781317d40a36ef782ad96350c237ef69b00f2dfd55a5b9"
+        },
+        {
+            "id": "R11",
+            "text": "Port and assertion structure at HEAD: the five S3 scenarios (tests/auth.rs:42 users_register_and_land_on_the_dashboard, :173 closed_registration_refuses_new_accounts_with_a_clear_message, :196 invite_only_registration_without_an_invite_is_refused_with_a_clear_message, :221 open_registration_with_a_domain_allowlist_refuses_an_email_outside_the_list, :246 open_registration_with_a_domain_allowlist_accepts_a_listed_domain) import only laravel::model::create, laravel::testing::prelude::*, app::models::User (public model constructor) and mod common (tests/auth.rs:34-39); every stimulus enters via the declared public boundary GET+POST /register plus GET / and POST /login through the support DSL (tests/common/mod.rs:57 attempt_registration, :74 set_registration_policy writing the instance_settings fixture row, :144 attempt_registration_with_invite); every Then asserts a port-observable outcome - assert_redirect / assert_redirect_back_with_errors on the POST /register response, assert_database_count/missing/has on users, assert_authenticated/assert_guest via GET / with the response cookies, assert_see of the DESIGN-declared page labels registration-closed/invite-required/domain-not-allowed/invite-invalid on GET /register. Refusals also assert what stays unchanged: users count 0 / row missing and requester still guest. Boundaries declared at docs/feature/account-admin/architecture.md:2289-2298 (driving GET+POST /register public; driven instance_settings+users DB).",
+            "commit": "ad92bea26266f87ba7ce98ba140d7455b2297d3f",
+            "clean": true,
+            "content": "6dee3a46afbf6d0a4f781317d40a36ef782ad96350c237ef69b00f2dfd55a5b9"
+        },
+        {
+            "id": "R12",
+            "text": "Obligation mapping at HEAD: the oracle header tests/auth.rs:1-33 enumerates payload positions O1-O8 each citing its DESIGN record (register-wire producer src/http/handlers/auth.rs, the instance_settings table from the account-admin migration, the refusal labels of O3, users rows O4, auth state O5, ?invite= token O6/F317/F318, invites row O7/F323, admin invite ports O8 as fixture ports) and maps covered law cells L3 F107/F108/F109/F110/F112 + invite cells F111/F113-F116 + L1/F96 to tests; acceptance.md ### S3 rows (260-441) bind each scenario to exactly one obligation (L3/F107, F112, F110, F108, F109) with its still_passes_if falsifier, and the admin invite-creation half of P4 is the single NotTested row at acceptance.md:435-441 with owner 'the invite slice that adds the admin invite-creation port'. Shared law L3 case table at architecture.md:815-880; S3 declares Failures: None at architecture.md:2305-2307 and Arch/Contract tests None (architecture.md:2040-2076).",
+            "commit": "ad92bea26266f87ba7ce98ba140d7455b2297d3f",
+            "clean": true,
+            "content": "6dee3a46afbf6d0a4f781317d40a36ef782ad96350c237ef69b00f2dfd55a5b9"
+        }
+    ],
+    "commit": "ad92bea26266f87ba7ce98ba140d7455b2297d3f",
+    "outcome": "accepted",
+    "diagnostic": "S3 public oracle re-approved at HEAD ad92bea (prior approval at 506d564 stale after cargo fmt). Mechanical selection since slice base e7c90b8 touches exactly the declared files tests/auth.rs and tests/common/mod.rs; the fmt commit changed only formatting. The five S3 scenarios (tests/auth.rs:42,173,196,221,246) reach the system only through the declared public boundary GET+POST /register (+ GET //POST /login) via the tests/common DSL, import no private module, and assert port-observable outcomes (redirect/redirect-back-with-errors, users-table state, guest/authenticated state, DESIGN-declared page labels). Each P4 outcome observable in this slice maps to one scenario that fails on its declared falsifier (L3/F107/F112/F110/F108/F109); the admin invite-creation half is the single NotTested row with a named owner (acceptance.md:435-441). Evidence: three actual runs at HEAD all exit 0 (auth registration 7 passed/0 failed 0.66s; full auth 19 passed 1.31s; admin 26 passed 2.38s), GREEN post-craft; the earlier semantic RED at 506d564 (exit 101, assertions_failed at the POST /register business checkpoint, not import/fixture/startup) is cited from acceptance.md S3 rows and runs/review.oracle.S3.json. 21 answers yes; TEST-16 and PRD-ORC-13 not-judged with reasons (no timing receipt per default budgets; Failures: None and no recovery promise). No blocking defects; oracle approved for craft.",
+    "content": "6dee3a46afbf6d0a4f781317d40a36ef782ad96350c237ef69b00f2dfd55a5b9",
+    "prefix": {
+        "tests/auth.rs": {
+            "length": 18685,
+            "digest": "68477218b0a36f9c1119de372406951513f2b86e37d149a24df3d67949fe0779"
+        },
+        "tests/common/mod.rs": {
+            "length": 23707,
+            "digest": "42e9408cb3c14919e3d19b458401f8da9429dc83f5a4c0c7238ab4716ab556fc"
+        }
+    }
+}

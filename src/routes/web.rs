@@ -2,11 +2,12 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    agent_plugins, agent_runs, agent_skills, auth, branches, build_agent_fixes, build_cancels, build_deploy_approvals,
-    builds, change_request_agent_runs, change_request_approvals, change_request_closes, change_request_diffs,
-    change_request_files, change_request_lands, change_request_plans, change_request_rebases, change_requests, code,
-    commits, dashboard, environments, history, issue_change_requests, issue_comments, issues, members, mirror_syncs,
-    mirrors, notifications, repositories, repository_settings, search, settings, workflow_builder, workflow_runs,
+    admin, agent_plugins, agent_runs, agent_skills, auth, branches, build_agent_fixes, build_cancels,
+    build_deploy_approvals, builds, change_request_agent_runs, change_request_approvals, change_request_closes,
+    change_request_diffs, change_request_files, change_request_lands, change_request_plans, change_request_rebases,
+    change_requests, code, commits, dashboard, environments, history, issue_change_requests, issue_comments, issues,
+    members, mirror_syncs, mirrors, notifications, repositories, repository_settings, search, settings,
+    workflow_builder, workflow_runs,
 };
 
 pub fn routes(route: &mut Router) {
@@ -141,8 +142,19 @@ pub fn routes(route: &mut Router) {
         );
 
         route.get("/settings", settings::show);
+        route.get("/admin", admin::show);
+        route.post("/admin/invites", admin::store);
+        route.post("/admin/invites/{invite}/revoke", admin::revoke);
+        route.post("/admin/users/{user}/promote", admin::promote);
+        route.post("/admin/users/{user}/demote", admin::demote);
+        route.post("/admin/users/{user}/disable", admin::disable);
+        route.post("/admin/users/{user}/enable", admin::enable);
+        route.post("/admin/users/{user}/reset-password", admin::reset_password);
+        route.post("/admin/users/{user}/revoke-tokens", admin::revoke_tokens);
+        route.post("/admin/settings", admin::update_settings);
         route.get("/notifications", notifications::index);
         route.post("/notifications/read-all", notifications::read_all);
+        route.post("/settings/password", settings::update_password);
         route.post("/settings/tokens", settings::store);
         route.post("/settings/llm", settings::store_llm);
         route.post("/settings/agents", settings::store_agents);

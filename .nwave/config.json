@@ -17,7 +17,9 @@
             "docs/feature/history/architecture.md",
             "docs/feature/code-browser/brief.md",
             "docs/feature/code-browser/acceptance.md",
-            "docs/feature/code-browser/architecture.md"
+            "docs/feature/code-browser/architecture.md",
+            "docs/feature/account-admin/brief.md",
+            "docs/feature/account-admin/acceptance.md"
         ]
     },
     "lanes": {

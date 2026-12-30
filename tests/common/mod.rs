@@ -1,9 +1,460 @@
+use base64::Engine;
 use laravel::model::create;
 use laravel::process::Process;
 use laravel::testing::prelude::*;
 
 use app::models::Repository;
 use app::support;
+
+/// Signs a user in through the public login page and returns the response,
+/// so a test can chain cookie and assertion calls on it. Each call is a
+/// separate session (a separate browser or device).
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn sign_in(app: &laravel::Application, email: &str, password: &str) -> laravel::testing::TestResponse {
+    app.post("/login")
+        .form([("email", email), ("password", password)])
+        .await
+}
+
+/// Posts a password change from the settings page, carrying the session of
+/// the given login response, and returns the response so a test can chain
+/// cookie and assertion calls on it.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn change_password(
+    app: &laravel::Application,
+    session: &laravel::testing::TestResponse,
+    current_password: &str,
+    new_password: &str,
+    new_password_confirmation: &str,
+) -> laravel::testing::TestResponse {
+    app.post("/settings/password")
+        .with_cookies_from(session)
+        .form([
+            ("current_password", current_password),
+            ("password", new_password),
+            ("password_confirmation", new_password_confirmation),
+        ])
+        .await
+}
+
+/// Registers a user through the public registration page and returns the
+/// response, so a test can chain cookie and assertion calls on it.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn register_user(
+    app: &laravel::Application,
+    name: &str,
+    email: &str,
+    password: &str,
+) -> laravel::testing::TestResponse {
+    app.post("/register")
+        .form([("name", name), ("email", email), ("password", password)])
+        .await
+}
+
+/// Posts a registration attempt from the register page, so a refusal can
+/// redirect back to it, and returns the response for chaining assertions.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn attempt_registration(
+    app: &laravel::Application,
+    name: &str,
+    email: &str,
+    password: &str,
+) -> laravel::testing::TestResponse {
+    app.post("/register")
+        .form([("name", name), ("email", email), ("password", password)])
+        .from("/register")
+        .await
+}
+
+/// Sets the instance registration policy (mode and allowed email domains) in
+/// the settings row. The admin endpoint that edits this row lands with the
+/// admin page, so until then the row is fixture state like a seeded account;
+/// every stimulus and result still goes through the public registration port.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn set_registration_policy(mode: &str, allowed_domains: &[&str]) -> laravel::Result<()> {
+    let domains = allowed_domains
+        .iter()
+        .map(|domain| (*domain).to_owned())
+        .collect::<Vec<_>>();
+    let domains_json = serde_json::to_string(&domains).map_err(|error| laravel::Error::msg(error.to_string()))?;
+
+    laravel::db::default_connection()?
+        .query("UPDATE instance_settings SET registration_mode = $1, allowed_domains = $2::json, updated_at = NOW()")
+        .bind(mode)
+        .bind(domains_json)
+        .statement()
+        .await?;
+
+    Ok(())
+}
+
+/// Creates an instance-admin account as fixture state, like a seeded
+/// account; every stimulus and result still goes through the public ports.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn create_admin(email: &str) -> laravel::Result<app::models::User> {
+    let mut user = create!(app::models::User {
+        name: "Admin".to_owned(),
+        email: email.to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    laravel::model::update!(user { is_admin: true }).await?;
+
+    Ok(user)
+}
+
+/// Creates an invite through the public admin port — an optional email the
+/// invite is bound to and an expiry in hours — and returns the response, so
+/// a test can read the one-shot link flash and chain assertions on it.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn create_invite(
+    app: &laravel::Application,
+    admin: &app::models::User,
+    email: Option<&str>,
+    expires_in_hours: u64,
+) -> laravel::testing::TestResponse {
+    let mut fields = vec![("expires_in_hours".to_owned(), expires_in_hours.to_string())];
+
+    if let Some(email) = email {
+        fields.push(("email".to_owned(), email.to_owned()));
+    }
+
+    app.post("/admin/invites").acting_as(admin).form(fields).await
+}
+
+/// Reads the one-shot invite link flashed by an invite-create response and
+/// returns the invite token it carries, the part after `invite=`.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub fn invite_token_from(create_response: &laravel::testing::TestResponse) -> String {
+    let mut link = String::new();
+
+    create_response.assert_session_where("invite_link", |value: String| {
+        link = value.clone();
+        value.starts_with("/register?invite=kiln_invite_")
+    });
+
+    link.trim_start_matches("/register?invite=").to_owned()
+}
+
+/// Posts a registration attempt through the public register port carrying an
+/// invite token, from the register page that carries the same token, and
+/// returns the response for chaining assertions.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn attempt_registration_with_invite(
+    app: &laravel::Application,
+    invite: &str,
+    name: &str,
+    email: &str,
+    password: &str,
+) -> laravel::testing::TestResponse {
+    let page = format!("/register?invite={invite}");
+
+    app.post(&page)
+        .form([("name", name), ("email", email), ("password", password)])
+        .from(&page)
+        .await
+}
+
+/// Revokes an invite through the public admin port and returns the response.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn revoke_invite(
+    app: &laravel::Application,
+    admin: &app::models::User,
+    invite_id: u64,
+) -> laravel::testing::TestResponse {
+    app.post(format!("/admin/invites/{invite_id}/revoke"))
+        .acting_as(admin)
+        .await
+}
+
+/// The id of the most recently created invite row.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn latest_invite_id() -> laravel::Result<u64> {
+    let id = laravel::db::default_connection()?
+        .query("SELECT id FROM invites ORDER BY id DESC LIMIT 1")
+        .scalar::<i64>()
+        .await?;
+
+    Ok(id.unwrap_or(0) as u64)
+}
+
+/// One invite row's consumption: the account that used it, and whether it is
+/// used at all.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn invite_consumption(invite_id: u64) -> laravel::Result<(Option<u64>, bool)> {
+    let db = laravel::db::default_connection()?;
+
+    let used_by = db
+        .query("SELECT used_by FROM invites WHERE id = $1")
+        .bind(invite_id as i64)
+        .scalar::<Option<i64>>()
+        .await?
+        .flatten()
+        .map(|id| id as u64);
+
+    let used = db
+        .query("SELECT used_at IS NOT NULL FROM invites WHERE id = $1")
+        .bind(invite_id as i64)
+        .scalar::<bool>()
+        .await?
+        .unwrap_or(false);
+
+    Ok((used_by, used))
+}
+
+/// Whether an invite row is revoked.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn invite_is_revoked(invite_id: u64) -> laravel::Result<bool> {
+    Ok(laravel::db::default_connection()?
+        .query("SELECT revoked_at IS NOT NULL FROM invites WHERE id = $1")
+        .bind(invite_id as i64)
+        .scalar::<bool>()
+        .await?
+        .unwrap_or(false))
+}
+
+/// Connects an LLM provider through the public settings port, carrying the
+/// given session, and returns the response so a test can chain assertions on
+/// it. Any omitted field is left out of the form, so the stored value stays.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn connect_llm_provider(
+    app: &laravel::Application,
+    session: &laravel::testing::TestResponse,
+    provider: &str,
+    base_url: Option<&str>,
+    api_key: Option<&str>,
+    model: Option<&str>,
+) -> laravel::testing::TestResponse {
+    let mut fields = vec![("provider".to_owned(), provider.to_owned())];
+
+    if let Some(base_url) = base_url {
+        fields.push(("base_url".to_owned(), base_url.to_owned()));
+    }
+
+    if let Some(api_key) = api_key {
+        fields.push(("api_key".to_owned(), api_key.to_owned()));
+    }
+
+    if let Some(model) = model {
+        fields.push(("model".to_owned(), model.to_owned()));
+    }
+
+    app.post("/settings/llm").with_cookies_from(session).form(fields).await
+}
+
+/// Mints a git access token through the public settings port, carrying the
+/// given session; the plain token is flashed once on the response.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn mint_git_token(
+    app: &laravel::Application,
+    session: &laravel::testing::TestResponse,
+) -> laravel::testing::TestResponse {
+    app.post("/settings/tokens").with_cookies_from(session).await
+}
+
+/// Builds the HTTP basic authorization header a git client sends with a kiln
+/// access token (the token rides the password field).
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub fn basic_header(token: &str) -> String {
+    format!(
+        "Basic {}",
+        base64::engine::general_purpose::STANDARD.encode(format!("taylor:{token}"))
+    )
+}
+
+/// Issues a git access token for a user as fixture state — like a seeded
+/// account — and returns the plain token plus its stored hash. Every
+/// stimulus and result still goes through the public git/API ports.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn issue_git_token_for(user: &app::models::User) -> laravel::Result<(String, String)> {
+    let (token, hash) = support::issue_git_token()?;
+
+    let mut user = user.clone();
+
+    laravel::model::update!(user { git_token_hash: &hash }).await?;
+
+    Ok((token, hash))
+}
+
+/// Posts one admin user action through the public admin port. Every admin
+/// action route lives under `/admin/users/{user}/...` inside the
+/// authenticated web group and is answered from the admin page.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+async fn admin_user_action(
+    app: &laravel::Application,
+    admin: &app::models::User,
+    user_id: u64,
+    action: &str,
+) -> laravel::testing::TestResponse {
+    app.post(format!("/admin/users/{user_id}/{action}"))
+        .acting_as(admin)
+        .from("/admin")
+        .await
+}
+
+/// Promotes a user to instance admin through the public admin port.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn promote_user(
+    app: &laravel::Application,
+    admin: &app::models::User,
+    user_id: u64,
+) -> laravel::testing::TestResponse {
+    admin_user_action(app, admin, user_id, "promote").await
+}
+
+/// Demotes an instance admin through the public admin port.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn demote_user(
+    app: &laravel::Application,
+    admin: &app::models::User,
+    user_id: u64,
+) -> laravel::testing::TestResponse {
+    admin_user_action(app, admin, user_id, "demote").await
+}
+
+/// Disables a user's account through the public admin port.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn disable_user(
+    app: &laravel::Application,
+    admin: &app::models::User,
+    user_id: u64,
+) -> laravel::testing::TestResponse {
+    admin_user_action(app, admin, user_id, "disable").await
+}
+
+/// Re-enables a disabled account through the public admin port.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn enable_user(
+    app: &laravel::Application,
+    admin: &app::models::User,
+    user_id: u64,
+) -> laravel::testing::TestResponse {
+    admin_user_action(app, admin, user_id, "enable").await
+}
+
+/// Resets a user's password to a fresh temporary password through the public
+/// admin port; the temporary password is flashed once on the admin page.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn reset_user_password(
+    app: &laravel::Application,
+    admin: &app::models::User,
+    user_id: u64,
+) -> laravel::testing::TestResponse {
+    admin_user_action(app, admin, user_id, "reset-password").await
+}
+
+/// Revokes a user's git access tokens through the public admin port.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn revoke_user_git_tokens(
+    app: &laravel::Application,
+    admin: &app::models::User,
+    user_id: u64,
+) -> laravel::testing::TestResponse {
+    admin_user_action(app, admin, user_id, "revoke-tokens").await
+}
+
+/// Updates the instance registration settings (mode and allowed email
+/// domains) through the public admin settings port.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn update_instance_settings(
+    app: &laravel::Application,
+    admin: &app::models::User,
+    registration_mode: &str,
+    allowed_domains: &[&str],
+) -> laravel::testing::TestResponse {
+    let mut fields = vec![("registration_mode".to_owned(), registration_mode.to_owned())];
+
+    for domain in allowed_domains {
+        fields.push(("allowed_domains[]".to_owned(), (*domain).to_owned()));
+    }
+
+    app.post("/admin/settings")
+        .acting_as(admin)
+        .from("/admin")
+        .form(fields)
+        .await
+}
+
+/// Reads the one-shot temporary password flashed by a password-reset
+/// response, so a test can assert it is shown once and works at login.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub fn temp_password_from(reset_response: &laravel::testing::TestResponse) -> String {
+    let mut temp_password = String::new();
+
+    reset_response.assert_session_where("temp_password", |value: String| {
+        temp_password = value.clone();
+        !value.is_empty()
+    });
+
+    temp_password
+}
+
+/// How many instance admins the users table holds.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn admin_count() -> laravel::Result<i64> {
+    Ok(laravel::db::default_connection()?
+        .query("SELECT COUNT(*) FROM users WHERE is_admin")
+        .scalar::<i64>()
+        .await?
+        .unwrap_or(0))
+}
+
+/// Whether the users table flags one account as instance admin.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn user_is_admin(user_id: u64) -> laravel::Result<bool> {
+    Ok(laravel::db::default_connection()?
+        .query("SELECT is_admin FROM users WHERE id = $1")
+        .bind(user_id as i64)
+        .scalar::<bool>()
+        .await?
+        .unwrap_or(false))
+}
+
+/// Whether the users table marks one account as disabled.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn user_is_disabled(user_id: u64) -> laravel::Result<bool> {
+    Ok(laravel::db::default_connection()?
+        .query("SELECT disabled_at IS NOT NULL FROM users WHERE id = $1")
+        .bind(user_id as i64)
+        .scalar::<bool>()
+        .await?
+        .unwrap_or(false))
+}
+
+/// The git token hash stored for one account, if any.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn git_token_hash_of(user_id: u64) -> laravel::Result<Option<String>> {
+    Ok(laravel::db::default_connection()?
+        .query("SELECT git_token_hash FROM users WHERE id = $1")
+        .bind(user_id as i64)
+        .scalar::<Option<String>>()
+        .await?
+        .flatten())
+}
+
+/// The stored password credential of one account, read only to assert the
+/// plain temporary password never sits at rest.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn stored_password_of(user_id: u64) -> laravel::Result<Option<String>> {
+    Ok(laravel::db::default_connection()?
+        .query("SELECT password FROM users WHERE id = $1")
+        .bind(user_id as i64)
+        .scalar::<Option<String>>()
+        .await?
+        .flatten())
+}
+
+/// How many session rows one account still has.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn session_count_for(user_id: u64) -> laravel::Result<i64> {
+    Ok(laravel::db::default_connection()?
+        .query("SELECT COUNT(*) FROM sessions WHERE user_id = $1")
+        .bind(user_id as i64)
+        .scalar::<i64>()
+        .await?
+        .unwrap_or(0))
+}
 
 /// Creates a repository row plus its bare git directory with a `main` branch
 /// holding one commit. Returns the repository and the commit's SHA.

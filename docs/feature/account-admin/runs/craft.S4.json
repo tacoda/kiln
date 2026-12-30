@@ -1,0 +1,32 @@
+{
+    "files": [
+        { "path": "src/models/invite.rs", "change": "Created" },
+        { "path": "src/models/mod.rs", "change": "Modified" },
+        { "path": "src/http/handlers/admin.rs", "change": "Created" },
+        { "path": "src/http/handlers/mod.rs", "change": "Modified" },
+        { "path": "src/http/handlers/auth.rs", "change": "Modified" },
+        { "path": "src/routes/web.rs", "change": "Modified" },
+        { "path": "resources/js/pages/Admin.tsx", "change": "Created" },
+        { "path": "resources/js/pages/Auth/Register.tsx", "change": "Modified" }
+    ],
+    "commands": [
+        {
+            "command": "DATABASE_URL=<test-dsn> CARGO_TARGET_DIR=<target> cargo test --test admin invite -- --test-threads=1",
+            "exit": 0
+        },
+        {
+            "command": "DATABASE_URL=<test-dsn> CARGO_TARGET_DIR=<target> cargo test --test auth invite -- --test-threads=1",
+            "exit": 0
+        },
+        {
+            "command": "DATABASE_URL=<test-dsn> CARGO_TARGET_DIR=<target> cargo test --test admin --test auth -- --test-threads=1",
+            "exit": 0
+        },
+        { "command": "DATABASE_URL=<test-dsn> CARGO_TARGET_DIR=<target> cargo test -- --test-threads=1", "exit": 0 },
+        { "command": "npm run types:check", "exit": 0 }
+    ],
+    "outcome": "accepted",
+    "diagnostic": "S4 implemented to GREEN against the immutable oracle. New Invite model (src/models/invite.rs) owns the lifecycle: issue reuses the git-token hash-at-rest pattern (kiln_invite_ + 32 random chars, only SHA-256 stored, link flashed once as /register?invite=...), find_by_token validates by hash, consume is one atomic conditional UPDATE (used_at/used_by WHERE unused+unrevoked+unexpired, rows_affected==1) run in the same transaction as user creation with rollback via the InviteConsumed marker on race loss, revoke sets revoked_at, derived status labels pending/used/expired/revoked. New admin handler (src/http/handlers/admin.rs): GET /admin lists invites with state + used-by account and pulls the one-shot invite_link flash; POST /admin/invites creates (flash link once, audit admin.invite.created in-transaction); POST /admin/invites/{id}/revoke (audit admin.invite.revoked); every action authorizes UserPolicy::admin server-side (403 for non-admins). auth.rs register/show_register extended: ?invite= query token maps through invite_state into the L3 registration decision (valid invite allows any mode incl. closed and skips the domain allowlist; unknown/used/revoked/expired/mismatched -> invite-invalid label on the page and as redirect-back error), consume atomic in the registration transaction. web.rs adds the three /admin routes inside the Authenticate group. Frontend: new Admin.tsx (one-shot link flash box, create form, invite list with state labels and revoke), Register.tsx carries the invite token in the form action and shows the refusal label. Mechanical mod.rs registrations only in models/handlers mod files; no refactor commits were needed (no L1-L4 smell; new files written clean). Verification (all exit 0): cargo test --test admin invite (6 passed), --test auth invite (11 passed), --test admin --test auth (9+19 passed), full cargo test -- --test-threads=1 (27 targets ok, 0 failed), npm run types:check (tsc clean). Oracle/support files untouched (cargo fmt output on tests/ was reverted; tree matches HEAD for tests/). typesafe: unavailable (Jev authorized but TYPESAFE_API_KEY not set in this process); no open choice was settled by reading alone — every invite semantic (hash-at-rest, single-shot flash, atomic consume, valid-in-any-mode, email binding, derived labels) was already bound by D5/D6/D7 and the S4 DESIGN records, so no Jev question remained open.",
+    "blocked_by": null,
+    "slice": "S4"
+}

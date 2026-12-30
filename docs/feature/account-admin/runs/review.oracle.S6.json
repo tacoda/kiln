@@ -1,0 +1,106 @@
+{
+    "answers": {
+        "TEST-1": { "answer": "yes", "locator": "tests/settings.rs:581" },
+        "TEST-2": { "answer": "yes", "locator": "tests/settings.rs:626" },
+        "TEST-3": { "answer": "yes", "locator": "tests/settings.rs:33" },
+        "TEST-4": { "answer": "yes", "locator": "tests/settings.rs:609" },
+        "TEST-5": { "answer": "yes", "locator": "tests/settings.rs:613" },
+        "TEST-9": { "answer": "yes", "locator": "tests/settings.rs:606" },
+        "TEST-11": { "answer": "yes", "locator": "docs/feature/account-admin/architecture.md:3238" },
+        "TEST-12": { "answer": "yes", "locator": "tests/settings.rs:16" },
+        "TEST-13": { "answer": "yes", "locator": "docs/feature/account-admin/acceptance.md:1448" },
+        "TEST-16": {
+            "answer": "not-judged",
+            "locator": "tests/settings.rs:581",
+            "reason": "No timing receipt or class budget is supplied for S6; the bundle states default budgets: no statement/measurement, timing evidence only at half-budget/derogation. The run wall times (0.44s/0.87s/1.62s) are runner-derived, not a budget receipt, so there is no budget row to judge against."
+        },
+        "TEST-20": { "answer": "yes", "locator": "tests/settings.rs:581" },
+        "PRD-ORC-1": { "answer": "yes", "locator": "tests/settings.rs:16" },
+        "PRD-ORC-2": { "answer": "yes", "locator": "tests/admin.rs:1" },
+        "PRD-ORC-3": {
+            "answer": "not-judged",
+            "locator": "docs/feature/account-admin/architecture.md:3406",
+            "reason": "The S6 design declares no laws (architecture.md S6 'Laws: None'; bundle properties: None), so there are no declared law rows that must be generated properties citing exact ids; missing authority: declared DESIGN laws for S6."
+        },
+        "PRD-ORC-6": { "answer": "yes", "locator": "tests/settings.rs:581" },
+        "PRD-ORC-8": { "answer": "yes", "locator": "docs/feature/account-admin/acceptance.md:1512" },
+        "PRD-ORC-10": { "answer": "yes", "locator": "tests/settings.rs:576" },
+        "PRD-ORC-11": { "answer": "yes", "locator": "tests/common/mod.rs:221" },
+        "PRD-ORC-13": {
+            "answer": "not-judged",
+            "locator": "docs/feature/account-admin/architecture.md:3373",
+            "reason": "S6 declares no no-retry, recovery or discovery promise (Failures: None in the S6 architecture section; promise P6 carries none), so there is no declared dependency interaction per invocation to assert; missing authority: such a declared promise."
+        },
+        "PRD-ORC-14": { "answer": "yes", "locator": "tests/settings.rs:622" },
+        "PRD-ORC-15": { "answer": "yes", "locator": "tests/settings.rs:16" },
+        "OBL-ORACLE-1": { "answer": "yes", "locator": "tests/settings.rs:606" },
+        "OBL-ORACLE-2": { "answer": "yes", "locator": "docs/feature/account-admin/acceptance.md:1512" }
+    },
+    "findings": [],
+    "notes": [],
+    "observations": [
+        {
+            "id": "R8",
+            "text": "Run 1 at HEAD ad92bea (declared S6 verification, architecture.md S6 Verification): argv 'DATABASE_URL=<test-dsn> CARGO_TARGET_DIR=<target> cargo test --test settings settings_page -- --test-threads=1' from <lane>; exit=0; stdout: running 4 tests; the_settings_page_mints_a_token_once ok, agent_capabilities_are_managed_from_the_settings_page ok, the_settings_page_never_exposes_the_stored_api_key ok, the_settings_page_shows_the_stored_provider_base_url_and_model ok; 'test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.44s'; stderr empty. Both S6 tests GREEN at the port. Re-approval context: earlier approval was stamped at 93cb327 and is stale after the cargo fmt commit ad92bea; this run executes the current HEAD bytes.",
+            "commit": "ad92bea26266f87ba7ce98ba140d7455b2297d3f",
+            "clean": true,
+            "content": "32e63eb25dd7420d92e986a47412fec1e0f755056b357ce9eb6222e25d57c291"
+        },
+        {
+            "id": "R9",
+            "text": "Run 2 at HEAD ad92bea (bundle verification command, full oracle file): argv 'DATABASE_URL=<test-dsn> CARGO_TARGET_DIR=<target> cargo test --test settings -- --test-threads=1'; exit=0; stdout: running 14 tests, all ok including both S6 tests (the_settings_page_shows_the_stored_provider_base_url_and_model at tests/settings.rs:581, the_settings_page_never_exposes_the_stored_api_key at tests/settings.rs:626); 'test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s'; stderr empty. Runner-derived GREEN; no import, fixture or startup failure.",
+            "commit": "ad92bea26266f87ba7ce98ba140d7455b2297d3f",
+            "clean": true,
+            "content": "32e63eb25dd7420d92e986a47412fec1e0f755056b357ce9eb6222e25d57c291"
+        },
+        {
+            "id": "R10",
+            "text": "Run 3 at HEAD ad92bea (second declared command, admin oracle rows cited by the S6 acceptance section): argv 'DATABASE_URL=<test-dsn> CARGO_TARGET_DIR=<target> cargo test --test admin -- --test-threads=1'; exit=0; 'test result: ok. 26 passed; 0 failed; 0 ignored; finished in 1.62s' including demoting_the_sole_admin_is_refused, disabling_the_sole_admin_is_refused_even_after_a_refused_demote, and the L5 disabled-account rows; stderr empty.",
+            "commit": "ad92bea26266f87ba7ce98ba140d7455b2297d3f",
+            "clean": true,
+            "content": "32e63eb25dd7420d92e986a47412fec1e0f755056b357ce9eb6222e25d57c291"
+        },
+        {
+            "id": "R11",
+            "text": "Scope/selection at HEAD ad92bea (re-approval after cargo fmt commit; slice base 0b7108f): the S6 oracle/support delta is tests/settings.rs (S6 header doc lines 16-31 naming P6 and payload positions O1-O5; S6 tests the_settings_page_shows_the_stored_provider_base_url_and_model at tests/settings.rs:576-620 and the_settings_page_never_exposes_the_stored_api_key at tests/settings.rs:622-652) and tests/common/mod.rs (DSL helpers sign_in at :13, connect_llm_provider at :221-247, mint_git_token at :249-255). git diff 93cb327..ad92bea -- tests/settings.rs tests/common/mod.rs shows only cargo fmt line-joining (no semantic change); current bytes: tests/settings.rs 21610 bytes sha256 113f3a730c6e883fc3acbe9ed7ab2b080ea190fd88a7abd66fd39b9fa831591c, tests/common/mod.rs 23707 bytes sha256 42e9408cb3c14919e3d19b458401f8da9429dc83f5a4c0c7238ab4716ab556fc. git status shows no uncommitted change to the oracle or support files, so approved bytes are not dirty. Prior review observations R1-R7 at 93cb327 remain valid for unchanged semantics; runs re-executed at HEAD above (R8-R10) justify reuse at the new commit.",
+            "commit": "ad92bea26266f87ba7ce98ba140d7455b2297d3f",
+            "clean": true,
+            "content": "32e63eb25dd7420d92e986a47412fec1e0f755056b357ce9eb6222e25d57c291"
+        },
+        {
+            "id": "R12",
+            "text": "Port discipline: both S6 tests enter only through public driving ports — POST /login (common::sign_in, tests/common/mod.rs:13), POST /settings/llm (common::connect_llm_provider, tests/common/mod.rs:221), POST /settings/tokens (common::mint_git_token, tests/common/mod.rs:249), and the driving port GET /settings. Observation is only at that port: page.assert_inertia().component(\"Settings\").equals(...) / .missing(...) on the Inertia page props JSON (settings-page-props agreement, producer src/http/handlers/settings.rs:11-41 passes llm_provider/llm_base_url/llm_model/llm_api_key_set/has_git_token and never llm_api_key) plus assert_dont_see(api_key) on the response body. No private module import and no DB read in the S6 tests; fixture state is seeded via create!(User{...}) like a seeded account. equals() is an exact-value JSON comparison and missing() asserts absence, so a plausible wrong value or a leaked key fails the assertion.",
+            "commit": "ad92bea26266f87ba7ce98ba140d7455b2297d3f",
+            "clean": true,
+            "content": "32e63eb25dd7420d92e986a47412fec1e0f755056b357ce9eb6222e25d57c291"
+        },
+        {
+            "id": "R13",
+            "text": "Falsifier coverage (three parts): 'stored provider/base_url/model not displayed' is falsified by the_settings_page_shows_the_stored_provider_base_url_and_model (tests/settings.rs:581) via exact equals() on llm_provider/llm_base_url/llm_model plus llm_api_key_set=true and has_git_token=true; 'api_key value exposed' is falsified by the_settings_page_never_exposes_the_stored_api_key (tests/settings.rs:626) via assert_dont_see(api_key) on the body plus missing(\"llm_api_key\") and missing(\"auth.user.llm_api_key\") — three independent channels; 'sections missing or unanchored' is NotTested by design in docs/feature/account-admin/acceptance.md S6 (owner: host-run browser E2E tests/e2e with the design owner judging the rendered layout; reason: the cargo harness serves only the Inertia shell with props JSON, no SSR). Read-only check of resources/js/pages/Settings.tsx at HEAD confirms the layout is now implemented: SECTIONS const at :23-29 (account-security, git-token, agent-provider, agent-capabilities, skills-plugins), section nav aria-label=\"Settings sections\" at :53-62 linking to #anchors, and five <section id=...> blocks at :64, :114, :141, :203, :251; the Agent provider section renders stored provider/base url/model at :147-153 with api key shown only as 'stored (never shown)' at :156-157. The layout row stays NotTested because the cargo port cannot observe client-side render — a DESIGN-authorized exclusion with a named owner, not a producer-only reduction. Acceptance records the earlier semantic RED (port-level rows GREEN at authoring; deliberate wrong-value probe confirmed the prop assertion fails when a stored value is not delivered); Runs R8-R10 at HEAD reproduce GREEN.",
+            "commit": "ad92bea26266f87ba7ce98ba140d7455b2297d3f",
+            "clean": true,
+            "content": "32e63eb25dd7420d92e986a47412fec1e0f755056b357ce9eb6222e25d57c291"
+        },
+        {
+            "id": "R14",
+            "text": "Obligation/observation mapping for S6: test header tests/settings.rs:16-31 enumerates payload positions O1 (provider/base_url/api_key/model form fields of POST /settings/llm — wire), O2 (POST /settings/tokens mint + one-shot flash), O3 (GET /settings props llm_provider/llm_base_url/llm_model/llm_api_key_set/has_git_token), O4 (api_key plaintext never in the GET /settings body), O5 (email/password of POST /login), each with domain and check; both S6 tests exercise O1/O2/O5 as stimuli and assert O3/O4 at the boundary GET /settings. Acceptance S6 rows (docs/feature/account-admin/acceptance.md:1430-1520) declare Obligations: None for the two Tested P6 rows; the NotTested P6 layout row carries owner+reason (no SSR at the cargo port). Promise P6 (expectation E6, acceptance.md:1827) is covered by the two Tested rows plus the authorized NotTested row; the P3 rows listed under S6 cite obligations L2/F102 and L5/F124-F128 and are covered once each in tests/admin.rs via the declared command cargo test --test admin (Run R10: 26 passed). S6 design declares Laws: None, properties: None, Failures: None (architecture.md:3208-3420), so no law rows exist to carry.",
+            "commit": "ad92bea26266f87ba7ce98ba140d7455b2297d3f",
+            "clean": true,
+            "content": "32e63eb25dd7420d92e986a47412fec1e0f755056b357ce9eb6222e25d57c291"
+        }
+    ],
+    "commit": "ad92bea26266f87ba7ce98ba140d7455b2297d3f",
+    "outcome": "accepted",
+    "diagnostic": "Re-approval at HEAD ad92bea (earlier approval at 93cb327 stale after the cargo fmt commit; oracle/support diff 93cb327..ad92bea is fmt-only line-joining, bytes verified: tests/settings.rs 21610B sha256 113f3a73..., tests/common/mod.rs 23707B sha256 42e9408c..., no uncommitted oracle bytes). All 23 printed questions answered: 20 yes, 3 not-judged with named missing authority (TEST-16 no timing receipt; PRD-ORC-3 and PRD-ORC-13 no declared laws/recovery promise for S6), 0 no. Evidence re-executed at HEAD: cargo test --test settings settings_page -> 4 passed exit 0 (0.44s); cargo test --test settings -> 14 passed exit 0 (0.87s); cargo test --test admin -> 26 passed exit 0 (1.62s), all runner-derived GREEN, no fabricated RED; the earlier semantic RED (deliberate wrong-value probe failing the prop assertion) is recorded in acceptance.md S6. Both S6 tests reach the system only through public ports (POST /login, POST /settings/llm, POST /settings/tokens, GET /settings) and assert exact Inertia props / api_key absence at the driving port; the anchored-section layout falsifier is a DESIGN-authorized NotTested (owner: host-run browser E2E, reason: no SSR at the cargo port), and read-only Settings.tsx at HEAD implements the five anchored sections + nav. No defect found.",
+    "content": "32e63eb25dd7420d92e986a47412fec1e0f755056b357ce9eb6222e25d57c291",
+    "prefix": {
+        "tests/settings.rs": {
+            "length": 21610,
+            "digest": "113f3a730c6e883fc3acbe9ed7ab2b080ea190fd88a7abd66fd39b9fa831591c"
+        },
+        "tests/common/mod.rs": {
+            "length": 23707,
+            "digest": "42e9408cb3c14919e3d19b458401f8da9429dc83f5a4c0c7238ab4716ab556fc"
+        }
+    }
+}

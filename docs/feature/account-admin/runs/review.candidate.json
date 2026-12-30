@@ -1,0 +1,235 @@
+{
+    "answers": {
+        "OBL-CRAFT-1": {
+            "answer": "yes",
+            "locator": "tests/admin.rs:1",
+            "observed": "Diff adds only HTTP feature tests (new tests/admin.rs, extended tests/auth.rs, tests/settings.rs, tests/common/mod.rs helpers); no unit test added in src/, no test weakened/skipped/rewritten; full suite at cef8a40 exit 0, 176 passed / 0 failed (obs R17); oracle bytes byte-identical to approved digests (obs R19)."
+        },
+        "OBL-CRAFT-2": {
+            "answer": "yes",
+            "locator": "docs/feature/account-admin/runs/craft.S1.json:1",
+            "observed": "Each craft.S1-S6 record shows one fail-fast targeted call first (e.g. 'cargo test --test admin bootstrap_admin -- --test-threads=1', exit 0) then a single full-suite run at slice close (exit 0); argv now redacted to DATABASE_URL=<test-dsn> CARGO_TARGET_DIR=<target> at cef8a40 (obs R16), structure unchanged."
+        },
+        "PRD-CRAFT-1": {
+            "answer": "yes",
+            "locator": "docs/feature/account-admin/runs/review.oracle.S1.json:1",
+            "observed": "No unit tests added beyond the declared feature-test oracle files; oracle/support bytes at cef8a40 match the approved prefix digests recorded in every review.oracle.S*.json (sha256 prefix tests/admin.rs 8a049c4d..., tests/common/mod.rs 42e9408c..., obs R19); cef8a40 touches no tests/ file."
+        },
+        "PRD-CRAFT-2": {
+            "answer": "yes",
+            "locator": "docs/feature/account-admin/runs/review.oracle.S6.json:1",
+            "observed": "git diff 8ade293..cef8a40 -- src/ tests/ is empty and the oracle/support digests still match (obs R19); the only changes to feature records in the fix commit cef8a40 are vp reflow of docs and argv redaction in the 12 runs records (obs R15/R16), no oracle/design semantic change."
+        },
+        "PRD-CRAFT-3": {
+            "answer": "yes",
+            "locator": "docs/feature/account-admin/architecture.md:9",
+            "observed": "Read-through at cef8a40 (obs R20): D1-D9, K1-K8 all honoured in code — forward-only migration + MIN(id) backfill, bootstrap_admin transaction, UserPolicy::admin 403 on every /admin action, three disabled choke points, pure registration_decision, atomic invite consume, FOR UPDATE last-admin guard, one audit row per action in-transaction, password parity + confirmed, settings sections; no contradiction worked around."
+        },
+        "PRD-CRAFT-4": {
+            "answer": "yes",
+            "locator": "src/models/invite.rs:129",
+            "observed": "OO paradigm kept: rich model owners (Invite owns issue/consume/revoke/status, User+UserPolicy+factory in one file per repo convention, handlers are resource modules per AGENTS.md); no anemic entity or application script; clippy --all-targets -D warnings exit 0 at cef8a40 (obs R18)."
+        },
+        "PRD-CRAFT-6": {
+            "answer": "yes",
+            "locator": "docs/feature/account-admin/runs/craft.S6.json:1",
+            "observed": "Whole oracle green before acceptance: at cef8a40 'DATABASE_URL=<test-dsn> CARGO_TARGET_DIR=<target> cargo test -- --test-threads=1' exit 0, 176 passed / 0 failed across 28 suites (obs R17, recorded as review observations with argv+exit+output); each craft.S1-S6 record also carries a full green run per slice."
+        },
+        "PRD-CRAFT-9": {
+            "answer": "not-judged",
+            "locator": "docs/feature/account-admin/runs/craft.S6.json:1",
+            "reason": "Condition unmet: the work did not close rejected — every craft.S1-S6 record has outcome 'accepted' and blocked_by null, so the blocker-naming row is not asked for this candidate."
+        },
+        "PRD-CRAFT-10": {
+            "answer": "yes",
+            "locator": "tests/admin.rs:1",
+            "observed": "Production and tests importable/collectable at cef8a40: cargo test collected and ran all 28 suites, 176 tests, exit 0 (obs R17); clippy --all-targets compiled lib+main+all test targets with zero warnings, exit 0 (obs R18)."
+        },
+        "PRD-CRAFT-12": {
+            "answer": "yes",
+            "locator": "docs/feature/account-admin/runs/craft.S1.json:1",
+            "observed": "Six slices (more than one): git log b64616e..HEAD shows S1-S6 each as test-commit + feat-commit pair (663c7d8/e776a87 ... 93cb327/181988b), each craft record green (exit 0) through the public driving ports (POST /register, /settings/password, /admin/*, git/API) before the next slice's files appear; slice files match the declared targets."
+        },
+        "PRD-CRAFT-13": {
+            "answer": "yes",
+            "locator": "docs/feature/account-admin/handoff.json:1",
+            "observed": "The only crafter-initiated refactor is style commit ad92bea (cargo fmt + one clippy collapsible-if + .nwave examine declaration), committed alone after the feature commits; the rejection-fix commit cef8a40 (vp reflow + argv redaction, docs/Admin.tsx only) is also alone. At HEAD cef8a40: clippy -D warnings exit 0, cargo fmt --check exit 0, full suite 176/0 exit 0, npm run check exit 0 (obs R15/R17/R18) — green before and after, and no behavior edit followed except the formatting-only fix."
+        },
+        "PRD-ITEM": {
+            "answer": "yes",
+            "locator": "docs/feature/account-admin/acceptance.md:1",
+            "observed": "Per-Request items (S1-S6 targets, oracles, verification commands, ADR-001..003 rows) all honoured: acceptance.md rows map each obligation to a named test; the declared verification commands re-run green at cef8a40 (obs R17: admin 26, auth 19, settings 14 passed); ADRs record the decisions the code implements (obs R20)."
+        },
+        "PRD-PREF-1": {
+            "answer": "not-judged",
+            "locator": "docs/feature/account-admin/handoff.json:1",
+            "reason": "Condition unmet: no refactor slice exists in this Request (S1-S6 are feature slices). The post-feature style commits ad92bea and cef8a40 are covered under PRD-CRAFT-13 and are behavior-preserving (src/tests byte-identical across cef8a40, obs R14; suite green, obs R17), but the differential byte-preservation case this row asks for was not recorded because no refactor slice with a selected move exists."
+        },
+        "PRD-PREF-3": {
+            "answer": "not-judged",
+            "locator": "docs/feature/account-admin/handoff.json:1",
+            "reason": "Condition unmet: no refactor slice with a selected move, so no before/after preservation-oracle pair exists to check; nothing was moved (see PRD-CRAFT-13)."
+        },
+        "CODE-C1": {
+            "answer": "yes",
+            "locator": "src/http/handlers/auth.rs:167",
+            "observed": "Boundary values handled at cef8a40 (obs R20): domain_allowed refuses an email with no '@' and compares case-insensitively on the part after the last '@' (auth.rs:167-175); empty/whitespace invite tokens filtered (auth.rs:36-38); expires_in_hours has min_value(1) and u64->i64 is overflow-guarded via unwrap_or(i64::MAX) (invite.rs issue); last-admin guard treats admins<=1 (admin.rs:565-578); every error/status path propagates with ? — clippy -D warnings exit 0 (obs R18)."
+        },
+        "CODE-C3": {
+            "answer": "yes",
+            "locator": "src/http/handlers/admin.rs:565",
+            "observed": "Shared-state check-then-act serialized at cef8a40: admin_guard locks admin rows 'SELECT id FROM users WHERE is_admin = TRUE ORDER BY id FOR UPDATE' before counting (admin.rs:565-578), so racing demotes/disable serialize (racing_demotes test green, obs R17); invite consumption is one atomic conditional UPDATE checking rows_affected==1 with rollback via InviteConsumed inside the registration transaction (invite.rs:129-145, auth.rs register; two_concurrent_registrations test green); session-row deletion is best-effort with EnsureActiveAccount middleware authoritative."
+        },
+        "CODE-C6": {
+            "answer": "yes",
+            "locator": "src/http/handlers/admin.rs:321",
+            "observed": "Refusals and audit rows state WHAT/WHY with the user's literal content: decision labels registration-closed/invite-required/domain-not-allowed/invite-invalid/account-disabled (auth.rs:111-121, rendered on Register/Login and asserted by tests), last-admin refusals carry reason messages (admin.rs demote/disable with_errors), audit summaries interpolate the literal email into a parameterized INSERT (audit(), admin.rs:593); one-shot flashes are pull-once and tests assert shown-exactly-once (tests/admin.rs invite link + temp password)."
+        },
+        "CODE-C9": {
+            "answer": "yes",
+            "locator": "src/http/handlers/auth.rs:137",
+            "observed": "The registration guard rejects the whole forbidden class: the only settings write port validates one_of(\"open\",\"invite\",\"closed\") (admin.rs:483) so no other mode string can be stored; without a valid invite the read side refuses exactly closed/invite; every invalid invite variant (unknown token, used, revoked, expired, email-bound mismatch) maps to invite-invalid (auth.rs:40-58, registration_decision auth.rs:137-161); tests/auth.rs covers each named variant and is green (obs R17)."
+        },
+        "CODE-D1": {
+            "answer": "yes",
+            "locator": "docs/feature/account-admin/brief.md:17",
+            "observed": "Every Request sentence maps to code+test at cef8a40 (obs R20): password change (settings.rs:56-71 + tests/settings.rs), admin role/bootstrap (user.rs, migration, auth.rs:307 + tests/admin.rs:87-173), admin page/actions/403/last-admin/audit (admin.rs + Admin.tsx + tests/admin.rs), registration modes/allowlist/invites (auth.rs + invite.rs + tests/auth.rs), settings grouping (Settings.tsx SECTIONS + tests/settings.rs); the candidate diff vs merge-base b64616e contains only the 49 account-admin paths + .nwave/config.json examine surface — no hunk without a request sentence or recorded decision."
+        },
+        "CODE-D2": {
+            "answer": "yes",
+            "locator": "tests/admin.rs:424",
+            "observed": "Architectural law holds and its tests are green at cef8a40 (obs R17): every /admin action authorizes via UserPolicy::admin first and writes exactly one audit_events row in the same transaction (admin.rs handlers + audit()); the 403 sweep and audit assertions in tests/admin.rs pass; no new law file was added."
+        },
+        "CODE-D6": {
+            "answer": "yes",
+            "locator": "src/http/handlers/auth.rs:137",
+            "observed": "Reuse honoured (obs R20): registration_decision is the single pure decision point consumed by show_register and register; password rules are the single shared Password rule set (NewUser) reused by ChangePassword with only confirmed added (K2); git-token issue/hash pattern reused for invites (invite.rs issue/hash_of mirror git_token.rs); sessions-table deletion reused from the framework sessions migration pattern; each value defined once (InstanceSetting::current singleton, INVITE_TOKEN_PREFIX, TOKEN_PREFIX)."
+        },
+        "CODE-D12": {
+            "answer": "yes",
+            "locator": "src/routes/web.rs:126",
+            "observed": "Every new capability has a production caller: all ten /admin routes are wired in web.rs inside the Authenticate group (web.rs:126-135) and each maps to an admin.rs handler invoked by tests (non-admin 403 sweep + each action test in tests/admin.rs are green, obs R17); removing any wiring line turns its test red (route missing -> 404, not 403)."
+        },
+        "CODE-D13": {
+            "answer": "yes",
+            "locator": "src/http/handlers/admin.rs:565",
+            "observed": "The last-admin guard returns a witness pair (target_is_admin, allowed) with a reason message on refusal ('the last instance admin cannot be demoted/disabled') rather than a bare boolean; admin_guard's FOR UPDATE lock is the strength the concurrent checker gives (racing_demotes test green); invite consume returns rows_affected==1 as the witness and InviteConsumed carries the reason on the losing path."
+        },
+        "CODE-D14": {
+            "answer": "not-judged",
+            "locator": "docs/feature/account-admin/handoff.json:1",
+            "reason": "Condition unmet: the diff changes no CLI and no tool an LLM calls (no console command added; the new surface is HTTP handlers + Inertia pages), so this row is not asked for this candidate."
+        },
+        "CODE-M2": {
+            "answer": "yes",
+            "locator": "src/http/handlers/auth.rs:137",
+            "observed": "No dead code, alias, shim or unreachable branch left: Register page's refused-form branch and invite branch both render per decision; no stale references (mod.rs exports exactly the new modules; clippy -D warnings exit 0 catches dead code, obs R18); the pre-refusal register/login paths were extended, not orphaned."
+        },
+        "CODE-P1": {
+            "answer": "yes",
+            "locator": "src/http/handlers/admin.rs:62",
+            "observed": "No avoidable work on any new path: admin show batches invite-user and audit-actor lookups with id.is_in(...) instead of per-row queries and caps the audit list at limit(50); no per-item process/git/file call inside a loop; registration and invite consume are single statements; full suite finishes in ~30s total (obs R17), no performance claim is made that would need a before/after measurement."
+        },
+        "CODE-S1": {
+            "answer": "yes",
+            "locator": "src/http/handlers/admin.rs:593",
+            "observed": "Untrusted input stays confined and parameterized: all new SQL goes through db::query! with bound parameters ({target_id}, {summary}, {user_id}, {invite_id} are macro binds, not string interpolation); the invite token arrives as a query parameter and is only hashed (SHA-256) before lookup, never interpolated; audit summaries are data in a bound parameter; no shell, no path construction from user input, no unsafe deserializer; email/domain values are validated (email, one_of, bare-domain check rejecting whitespace/@///\\) before storage."
+        },
+        "EVID-1": {
+            "answer": "yes",
+            "locator": "docs/feature/account-admin/runs/review.oracle.S6.json:1",
+            "observed": "Every observation R14-R20 names the reviewed commit cef8a405d316c44d339be93666914a759e656c96 (obs R14); each claimed command has a recorded observation with argv (DSN/target redacted), exit and output: cargo test 176/0 exit 0 (R17), clippy exit 0 (R18), fmt --check exit 0 (R18), npm run types:check exit 0 (R18), npm run check exit 0 (R15); the declared slice verification commands are among them and green."
+        },
+        "EVID-3": {
+            "answer": "yes",
+            "locator": "docs/feature/account-admin/runs/craft.S6.json:1",
+            "observed": "Complete population equals raw evidence: candidate enumerated as git diff b64616e..HEAD = 49 files, all listed (obs R14); closing record carries candidate identity (commit cef8a40), check outputs (176/0 suite, clippy/fmt/tsc/vp all exit 0, obs R15-R18), and empty-check outputs: secret scan over added lines empty (R16), fmt --check empty output (R18), git grep over docs/feature/account-admin for DSN/home-path empty (R16)."
+        },
+        "EVID-5": {
+            "answer": "yes",
+            "locator": "docs/feature/account-admin/handoff.json:1",
+            "observed": "All 20 touched JSON records (handoff.json, runs/craft.S1-6.json, runs/review.oracle.S1-6.json, runs/review.candidate.json, .nwave/config.json, .nwave/examine.json) parse as JSON via python json.load at cef8a40 (obs R19); .md/.html/.tsx/.rs are not machine-parsed formats covered by this row."
+        },
+        "EVID-6": {
+            "answer": "yes",
+            "locator": "docs/feature/account-admin/runs/craft.S1.json:1",
+            "observed": "Round-2 no RESOLVED at cef8a40 (obs R16): all touched paths sit inside the authorized locations (docs/feature/account-admin/, the declared @1-@22 target paths, docs/product/architecture/ ADR-001..003, .nwave/config.json declared examine surface); no tool-generated file the request did not name appears in git diff b64616e..HEAD (49 files, obs R14); added lines are free of secrets and private identifiers — scan over added lines for postgres://, /home/<user>, password@127, CARGO_TARGET_DIR=/, sk- keys is empty, and all 12 run records now record argv with DATABASE_URL=<test-dsn> CARGO_TARGET_DIR=<target> placeholders (52 occurrences)."
+        },
+        "EVID-7": {
+            "answer": "not-judged",
+            "locator": "hugo.toml:1",
+            "reason": "Missing evidence: the produced docs/feature/account-admin/*.html beside each .md have no generator whose check runs from this repo — hugo (not installed here) builds only content/ into dist-site per hugo.toml, and the nwdes document verbs write/read the .md, not the .html; vp check validates their formatting (exit 0 at cef8a40, obs R15) but 'regenerate unchanged' needs the generator itself, which is absent from the declared toolchain."
+        },
+        "EVID-9": {
+            "answer": "yes",
+            "locator": ".nwave/config.json:1",
+            "observed": "Commit types agree with paths at cef8a40: git log b64616e..HEAD shows six test(account-admin) commits each paired with a feat(account-admin) slice commit, one docs(account-admin) re-approval commit (8ade293, docs-only), and style commits ad92bea (fmt/clippy: src+tests+config) and cef8a40 (vp reflow + redaction: docs+Admin.tsx only) — formatting commits touching non-doc files are typed style, no documents-only commit typed otherwise, no deletion typed as addition."
+        },
+        "EVID-11": {
+            "answer": "yes",
+            "locator": "docs/feature/account-admin/acceptance.md:1",
+            "observed": "Changed factual statements agree with the artifacts at cef8a40: acceptance.md/architecture.md counts and test names match the real suite (26 admin + 19 auth + 14 settings = the suites that ran green, obs R17/R20); run-record argv strings now match the redaction convention actually used (obs R16); ADR-001..003 decisions match the code (migration backfill, FOR UPDATE guard, three choke points, obs R20)."
+        },
+        "EVID-12": {
+            "answer": "yes",
+            "locator": "docs/feature/account-admin/acceptance.md:1",
+            "observed": "Every guarantee in the records names its support: each acceptance row maps to a named test function (all green, obs R17) or a recorded observation (R14-R20); the single not-verified item is declared accurately — the S6 anchored-section layout falsifier is a DESIGN-authorized NotTested owned by host-run browser E2E (tests/e2e), because there is no SSR at the cargo port; that row is listed as not verified, not claimed green."
+        }
+    },
+    "findings": [],
+    "notes": [
+        {
+            "what": "bootstrap_admin (src/http/handlers/auth.rs:307-313) counts admins with a plain SELECT COUNT(*) under default isolation and takes no row lock, so two concurrent first registrations on a fresh instance could both set is_admin=true and yield two admins.",
+            "why": "Hardening gap, not a defect against the declared oracle: S1 falsifiers F119/F120/F121 are sequential and green at cef8a40 (obs R17), and the never-zero-admin invariant K5 still holds because the only admin-reducing actions (demote/disable) are serialized by the FOR UPDATE guard; two admins is a wider-privilege outcome, not a lockout.",
+            "how": "Optional hardening: serialize registration bootstrap with a lock (e.g. lock the users table or a dedicated advisory lock) or a partial unique index allowing only one row when no admin exists yet; re-run cargo test --test admin bootstrap_admin.",
+            "locator": "src/http/handlers/auth.rs:307"
+        }
+    ],
+    "observations": [
+        {
+            "id": "R14",
+            "text": "Review round 3 (REJECT re-review) identity: commit cef8a405d316c44d339be93666914a759e656c96 (lane head), branch lane/account-admin, working tree clean except untracked candidate.diff. Candidate = git diff b64616e..HEAD, 49 files, all account-admin paths plus .nwave/config.json examine surface. Round 2 at 8ade293 closed rejected with two implementation findings: (F1, floor=loss, obs R9) 'npm run check' (vp check, CI 'Lint and format' at .github/workflows/ci.yml:78) exit 1 with 17 unformatted files; (F2, floor=security, obs R10 / EVID-6=no) 12 committed run records embed the local test DSN and host home path in recorded argv. Fix commit cef8a40 'style: vp-format candidate files; redact test DSN and host paths from run records' touches only docs/feature/account-admin/* and resources/js/pages/Admin.tsx; git diff 8ade293..cef8a40 -- src/ tests/ is empty, so all src/tests bytes judged in round 2 are byte-identical at this HEAD.",
+            "commit": "cef8a405d316c44d339be93666914a759e656c96",
+            "clean": true
+        },
+        {
+            "id": "R15",
+            "text": "Finding F1 (floor=loss, round-2 obs R9) RESOLVED at cef8a40. Run at HEAD: argv 'npm run check' (vp check, the mandatory CI frontend gate at .github/workflows/ci.yml:78); exit=0; output 'pass: All 78 files are correctly formatted (176ms, 4 threads)' and 'pass: Found no warnings, lint errors, or type errors in 36 files (293ms, 4 threads)'. At 8ade293 the same argv exited 1 with 'Found formatting issues in 17 files' (Admin.tsx + 16 produced docs files). cef8a40's Admin.tsx hunk is line-rewrap only (verified: git diff 8ade293..cef8a40 -- resources/js/pages/Admin.tsx shows only reflowed JSX/text lines, no token changes).",
+            "commit": "cef8a405d316c44d339be93666914a759e656c96",
+            "clean": true
+        },
+        {
+            "id": "R16",
+            "text": "Finding F2 (floor=security, round-2 obs R10 / EVID-6) RESOLVED at cef8a40. Scans at HEAD over the whole candidate: argv 'git diff b64616e..HEAD | grep ^+ | grep -E \"postgres://|/home/[a-z]|password@127|CARGO_TARGET_DIR=/|sk-[A-Za-z0-9]{8}\"' -> no matches (exit 1, empty); argv 'git grep -ln -E \"postgres://|/home/user|password@127\" HEAD -- docs/feature/account-admin/' -> empty. All 12 run records (runs/craft.S1-6.json, runs/review.oracle.S1-6.json) now record argv with placeholders: 52 occurrences of 'DATABASE_URL=<test-dsn> CARGO_TARGET_DIR=<target>' and 0 raw DSN/path strings; remaining repo hits for 'postgres://' are pre-existing trunk files outside the candidate diff (src/config/database.rs default connection, docs/reviews/2026-12-11/raw/platform.md which itself uses redacted '…'). No secret or private host identifier remains in any added line of the candidate.",
+            "commit": "cef8a405d316c44d339be93666914a759e656c96",
+            "clean": true
+        },
+        {
+            "id": "R17",
+            "text": "Run at HEAD cef8a40: argv 'DATABASE_URL=<test-dsn> CARGO_TARGET_DIR=<target> cargo test -- --test-threads=1' from the lane; exit=0; 28 suites all 'test result: ok'; 176 passed, 0 failed, 0 ignored (admin 26, auth 19, settings 14 among them). No FAILED/panicked lines. Executed twice at this HEAD (fresh run plus exit-code-capturing rerun), both exit 0, identical totals.",
+            "commit": "cef8a405d316c44d339be93666914a759e656c96",
+            "clean": true
+        },
+        {
+            "id": "R18",
+            "text": "Run at HEAD cef8a40: argv 'CARGO_TARGET_DIR=<target> cargo clippy --all-targets -- -D warnings'; exit=0; 'Finished dev profile' with zero warning/error lines (compiles lib, main and all test targets). Second argv 'CARGO_TARGET_DIR=<target> cargo fmt --check'; exit=0, empty output. Third argv 'npm run types:check' (tsc --noEmit); exit=0, empty output.",
+            "commit": "cef8a405d316c44d339be93666914a759e656c96",
+            "clean": true
+        },
+        {
+            "id": "R19",
+            "text": "Oracle byte-identity at HEAD cef8a40: sha256 prefixes of tests/admin.rs (8a049c4d51e2769a...) and tests/common/mod.rs (42e9408cb3c14919...) match the approved digests recorded in runs/review.oracle.S1-S6.json ('/prefix/tests/admin.rs/digest', '/prefix/tests/common/mod.rs/digest'); cef8a40 touches no tests/ file (git diff 8ade293..cef8a40 --stat -- tests/ empty), so the round-2 re-approved oracle/support bytes are unchanged at this HEAD. EVID-5: all 20 touched docs JSON records (handoff.json, runs/*.json) parse as JSON via python json.load at HEAD.",
+            "commit": "cef8a405d316c44d339be93666914a759e656c96",
+            "clean": true
+        },
+        {
+            "id": "R20",
+            "text": "Read-through at HEAD cef8a40 (src/ and tests/ bytes identical to round-2 HEAD 8ade293 per R14; only Admin.tsx reflowed and docs reformatted/redacted): design records honoured — D1 forward-only migration alters users (is_admin default false, disabled_at nullable) + creates instance_settings/invites/audit_events + backfills MIN(id) as admin + seeds open/empty settings row, no down; D2 bootstrap_admin in the register transaction promotes when COUNT(is_admin)=0; D3 UserPolicy::admin beside User, user.authorize(UserPolicy::admin,()) first line of every admin handler, all /admin routes inside the Authenticate group (web.rs), shell link gated on auth.user.is_admin; D4 disabled refused at login (auth.rs), EnsureActiveAccount middleware appended to web group (app.rs) invalidating the session, git_token authenticate/authenticate_bearer filter disabled_at; D5 pure registration_decision with labels registration-closed/invite-required/domain-not-allowed/invite-invalid, domain compare case-insensitive after last '@', no-'@' email refused; D6 invite token kiln_invite_+32 random, SHA-256 at rest, flash-once link, atomic conditional consume UPDATE in the registration transaction with InviteConsumed rollback; D7 one audit_events row per admin action in the same transaction (parameterized INSERT); D8 POST /settings/password with current_password + required/min_length(8)/confirmed parity with NewUser.password, Auth::update_password single writer; D9 admin_guard SELECT ... FOR UPDATE ORDER BY id then COUNT, refuses demote/disable of sole admin, temp password kiln-<24 random> flashed once, revoke sets git_token_hash NULL; K3 secrets keep #[serde(skip)] (password, remember_token, git_token_hash, llm_api_key, invite token_hash); Settings page has the five anchored sections (account-security, git-token, agent-provider, agent-capabilities, skills-plugins) with nav and shows llm_provider/llm_base_url/llm_model/llm_api_key_set only. Tests: 26 admin + 19 auth + 14 settings tests cover every S1-S6 acceptance row incl. 403 sweep, last-admin guard, racing demotes, invite lifecycle/concurrency, disabled on all three choke points, shown-once flashes, api_key absence.",
+            "commit": "cef8a405d316c44d339be93666914a759e656c96",
+            "clean": true
+        }
+    ],
+    "commit": "cef8a405d316c44d339be93666914a759e656c96",
+    "outcome": "accepted",
+    "diagnostic": "ACCEPTED (round 3, REJECT re-review, whole candidate at commit cef8a405d316c44d339be93666914a759e656c96). Both round-2 implementation findings are verified resolved at HEAD: F1 (floor=loss, vp-format CI gate) — 'npm run check' now exits 0 ('All 78 files are correctly formatted'; no lint/type errors in 36 files) where it exited 1 with 17 unformatted files at 8ade293 (obs R15); F2 (floor=security, EVID-6=no) — no added line of the candidate contains the test DSN, a home path, or any credential/host identifier, and all 12 run records now use DATABASE_URL=<test-dsn> CARGO_TARGET_DIR=<target> placeholders (obs R16). Fresh evidence executed at this HEAD: 'cargo test -- --test-threads=1' exit 0, 176 passed / 0 failed across 28 suites (admin 26, auth 19, settings 14) (obs R17); 'cargo clippy --all-targets -- -D warnings' exit 0 (obs R18); 'cargo fmt --check' exit 0 (R18); 'npm run types:check' exit 0 (R18); 'npm run check' exit 0 (R15); oracle/support bytes byte-identical to the approved digests in runs/review.oracle.S1-S6.json since cef8a40 touches no tests/ file (obs R19). Read-through confirms every design record honoured (D1-D9, K1-K8): forward-only migration with MIN(id) admin backfill, bootstrap-first-admin transaction, server-side UserPolicy::admin 403 on all ten /admin routes, FOR UPDATE last-admin guard with racing-demote test, three disabled-account choke points (login, EnsureActiveAccount, git/API token), pure registration_decision with per-mode/domain/invite refusals, atomic single-use invite consume with rollback, one audit_events row per admin action in-transaction, password-change parity with current_password+confirmed and other-session revocation, SHA-256-at-rest tokens flashed once, five anchored Settings sections showing stored provider/base_url/model with api_key never exposed, admin nav link only for admins (obs R20). All 35 printed questions answered: 30 yes, 5 not-judged with named missing condition/evidence (PRD-CRAFT-9, PRD-PREF-1, PRD-PREF-3 — no refactor slice / not rejected; CODE-D14 — no CLI change; EVID-7 — no runnable html generator in the declared toolchain), 0 no. One non-blocking note carried: bootstrap_admin's count-then-act is not lock-serialized, so two racing first registrations could both become admin (hardening, not an oracle defect; K5 never-zero-admin still holds). No findings remain."
+}

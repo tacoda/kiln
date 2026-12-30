@@ -1,19 +1,44 @@
-use base64::Engine;
+//! Public oracle for the settings page, extended for the S2 observation:
+//! a signed-in user changes their password from Settings (promise P1).
+//!
+//! Stimuli enter only through the declared boundary POST /settings/password
+//! (authenticated web) plus the public login page used to observe the stored
+//! credential and session effects. Payload positions used, citing the S2
+//! DESIGN records: O1 the form fields current_password / password /
+//! password_confirmation of POST /settings/password (wire, same-deployable,
+//! per the S2 password-validation-rules agreement and decision D8); O2 the
+//! stored credential, observed only through POST /login (never read from the
+//! database); O3 the two sessions of one user — the session that submits the
+//! change (kept) and a second active session (a guest afterwards), observed
+//! through GET / with each login response's cookies; O4 the inline field
+//! errors on current_password / password in the response error bag.
+//!
+//! Extended for the S6 observation (promise P6): the settings page hands the
+//! signed-in user the stored provider, base URL and model values together
+//! with the git token state, and the stored API key value never appears on
+//! the page — only the flag that a key is stored. Stimuli enter only through
+//! the declared boundaries: POST /login (public sign-in), POST /settings/llm
+//! and POST /settings/tokens (the public settings ports that store the
+//! fixture values and mint the token), and GET /settings — the driving port
+//! (F244) whose Inertia page props are the observation channel (F231,
+//! settings-page-props agreement, producer src/http/handlers/settings.rs:9).
+//! Payload positions used, citing the S6 DESIGN records: O1 the provider /
+//! base_url / api_key / model form fields of POST /settings/llm; O2 the
+//! git-token mint of POST /settings/tokens with its one-shot flashed token;
+//! O3 the GET /settings page props llm_provider / llm_base_url / llm_model /
+//! llm_api_key_set / has_git_token; O4 the api_key plaintext that must never
+//! appear anywhere in the GET /settings body; O5 the email / password fields
+//! of POST /login.
+
+mod common;
+
 use laravel::model::create;
 use laravel::process;
 use laravel::testing::prelude::*;
 
 use app::models::{Membership, Repository, Role, User};
-use app::support::issue_git_token;
 
 const RECEIVE_PATH: &str = "git-receive-pack";
-
-fn basic_header(token: &str) -> String {
-    format!(
-        "Basic {}",
-        base64::engine::general_purpose::STANDARD.encode(format!("taylor:{token}"))
-    )
-}
 
 #[laravel::test]
 async fn the_settings_page_mints_a_token_once(app: Application) -> laravel::Result<()> {
@@ -103,7 +128,7 @@ async fn pushes_with_a_valid_token_land(app: Application) -> laravel::Result<()>
     })
     .await?;
 
-    let (token, _) = issue_git_token_for(&user).await?;
+    let (token, _) = common::issue_git_token_for(&user).await?;
 
     let _processes = process::fake().with(
         "git http-backend",
@@ -111,7 +136,7 @@ async fn pushes_with_a_valid_token_land(app: Application) -> laravel::Result<()>
     );
 
     app.post(format!("/git/{}/{}", repository.id, RECEIVE_PATH))
-        .header("authorization", basic_header(&token))
+        .header("authorization", common::basic_header(&token))
         .header("content-type", "application/x-git-receive-pack-request")
         .body("")
         .await
@@ -151,26 +176,16 @@ async fn pushes_with_a_read_only_token_get_rejected(app: Application) -> laravel
     })
     .await?;
 
-    let (token, _) = issue_git_token_for(&reader).await?;
+    let (token, _) = common::issue_git_token_for(&reader).await?;
 
     app.post(format!("/git/{}/{}", repository.id, RECEIVE_PATH))
-        .header("authorization", basic_header(&token))
+        .header("authorization", common::basic_header(&token))
         .header("content-type", "application/x-git-receive-pack-request")
         .body("")
         .await
         .assert_forbidden();
 
     Ok(())
-}
-
-async fn issue_git_token_for(user: &User) -> laravel::Result<(String, String)> {
-    let (token, hash) = issue_git_token()?;
-
-    let mut user = user.clone();
-
-    laravel::model::update!(user { git_token_hash: &hash }).await?;
-
-    Ok((token, hash))
 }
 
 #[laravel::test]
@@ -350,6 +365,291 @@ async fn agent_plugins_are_installed_from_a_package_directory(app: Application) 
     let config = app::support::AgentConfig::for_user(user.agent_config.as_ref());
 
     assert!(config.plugins.is_empty());
+
+    Ok(())
+}
+
+/// S2 oracle (O1/O4): a password change with the wrong current password is
+/// refused with an inline error on the current-password field, and the
+/// stored credential is unchanged.
+#[laravel::test]
+async fn a_signed_in_user_cannot_change_password_with_the_wrong_current_password(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "current-password",
+    })
+    .await?;
+
+    let session = common::sign_in(&app, "taylor@example.com", "current-password").await;
+    session.assert_redirect();
+
+    let refused = common::change_password(
+        &app,
+        &session,
+        "not-the-current-password",
+        "new-password-1",
+        "new-password-1",
+    )
+    .await;
+
+    refused.assert_invalid(&["current_password"]);
+
+    // Nothing changed: the old password still signs in, the attempted new
+    // one does not.
+    let old_still_works = common::sign_in(&app, "taylor@example.com", "current-password").await;
+    old_still_works.assert_redirect();
+    app.get("/")
+        .with_cookies_from(&old_still_works)
+        .await
+        .assert_authenticated_as(&user);
+
+    let new_does_not_work = common::sign_in(&app, "taylor@example.com", "new-password-1").await;
+    app.get("/").with_cookies_from(&new_does_not_work).await.assert_guest();
+
+    Ok(())
+}
+
+/// S2 oracle (O1/O4): a new password that breaks the registration password
+/// rules (shorter than 8 characters) is refused with an inline error on the
+/// password field, and the stored credential is unchanged.
+#[laravel::test]
+async fn a_signed_in_user_cannot_change_password_to_a_too_short_one(app: Application) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "current-password",
+    })
+    .await?;
+
+    let session = common::sign_in(&app, "taylor@example.com", "current-password").await;
+    session.assert_redirect();
+
+    let refused = common::change_password(&app, &session, "current-password", "short", "short").await;
+
+    refused.assert_invalid(&["password"]);
+
+    // Nothing changed: the old password still signs in, the short one does not.
+    let old_still_works = common::sign_in(&app, "taylor@example.com", "current-password").await;
+    old_still_works.assert_redirect();
+    app.get("/")
+        .with_cookies_from(&old_still_works)
+        .await
+        .assert_authenticated_as(&user);
+
+    let short_does_not_work = common::sign_in(&app, "taylor@example.com", "short").await;
+    app.get("/")
+        .with_cookies_from(&short_does_not_work)
+        .await
+        .assert_guest();
+
+    Ok(())
+}
+
+/// S2 oracle (O1/O4): a new password that is not repeated in the confirmation
+/// field is refused with an inline error on the password field, and the
+/// stored credential is unchanged.
+#[laravel::test]
+async fn a_signed_in_user_must_repeat_the_new_password_to_change_it(app: Application) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "current-password",
+    })
+    .await?;
+
+    let session = common::sign_in(&app, "taylor@example.com", "current-password").await;
+    session.assert_redirect();
+
+    let refused = common::change_password(&app, &session, "current-password", "new-password-1", "new-password-2").await;
+
+    refused.assert_invalid(&["password"]);
+
+    // Nothing changed: the old password still signs in, the unconfirmed new
+    // one does not.
+    let old_still_works = common::sign_in(&app, "taylor@example.com", "current-password").await;
+    old_still_works.assert_redirect();
+    app.get("/")
+        .with_cookies_from(&old_still_works)
+        .await
+        .assert_authenticated_as(&user);
+
+    let unconfirmed_does_not_work = common::sign_in(&app, "taylor@example.com", "new-password-1").await;
+    app.get("/")
+        .with_cookies_from(&unconfirmed_does_not_work)
+        .await
+        .assert_guest();
+
+    Ok(())
+}
+
+/// S2 oracle (O1/O2/O3): a valid password change redirects, keeps the
+/// session that submitted it signed in, makes the user's other active
+/// session a guest on its next request, and replaces the credential — the
+/// old password no longer signs in and the new one does.
+#[laravel::test]
+async fn a_signed_in_user_changes_password_and_their_other_sessions_are_revoked(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "current-password",
+    })
+    .await?;
+
+    // Two active sessions for the same user: this browser and another device.
+    let first = common::sign_in(&app, "taylor@example.com", "current-password").await;
+    first.assert_redirect();
+    let second = common::sign_in(&app, "taylor@example.com", "current-password").await;
+    second.assert_redirect();
+
+    app.get("/")
+        .with_cookies_from(&first)
+        .await
+        .assert_authenticated_as(&user);
+    app.get("/")
+        .with_cookies_from(&second)
+        .await
+        .assert_authenticated_as(&user);
+
+    let changed = common::change_password(&app, &first, "current-password", "new-password-1", "new-password-1").await;
+
+    changed.assert_redirect();
+
+    // The session that submitted the change stays signed in.
+    app.get("/")
+        .with_cookies_from(&changed)
+        .await
+        .assert_authenticated_as(&user);
+
+    // The other session is a guest on its next request.
+    app.get("/").with_cookies_from(&second).await.assert_guest();
+
+    // The old password no longer signs in; the new one does.
+    let old_refused = common::sign_in(&app, "taylor@example.com", "current-password").await;
+    app.get("/").with_cookies_from(&old_refused).await.assert_guest();
+
+    let new_accepted = common::sign_in(&app, "taylor@example.com", "new-password-1").await;
+    new_accepted.assert_redirect();
+    app.get("/")
+        .with_cookies_from(&new_accepted)
+        .await
+        .assert_authenticated_as(&user);
+
+    Ok(())
+}
+
+/// S2 boundary: the password change lives behind sign-in — a guest posting it
+/// is redirected away and the stored credential is unchanged.
+#[laravel::test]
+async fn a_guest_cannot_change_any_password(app: Application) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "current-password",
+    })
+    .await?;
+
+    let refused = app
+        .post("/settings/password")
+        .form([
+            ("current_password", "current-password"),
+            ("password", "new-password-1"),
+            ("password_confirmation", "new-password-1"),
+        ])
+        .await;
+
+    refused.assert_redirect();
+    app.get("/").with_cookies_from(&refused).await.assert_guest();
+
+    // Nothing changed: the old password still signs in.
+    let old_still_works = common::sign_in(&app, "taylor@example.com", "current-password").await;
+    old_still_works.assert_redirect();
+    app.get("/")
+        .with_cookies_from(&old_still_works)
+        .await
+        .assert_authenticated_as(&user);
+
+    Ok(())
+}
+
+/// S6 oracle (P6, O3): after storing an agent provider connection and
+/// minting a git token through the public settings ports, the settings page
+/// carries the stored provider, base URL and model values plus the git token
+/// state for the signed-in user.
+#[laravel::test]
+async fn the_settings_page_shows_the_stored_provider_base_url_and_model(app: Application) -> laravel::Result<()> {
+    create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let session = common::sign_in(&app, "taylor@example.com", "password").await;
+    session.assert_redirect();
+
+    let connected = common::connect_llm_provider(
+        &app,
+        &session,
+        "anthropic",
+        Some("https://gateway.example.test"),
+        Some("sk-ant-secret-9f8e7d6c5b4a"),
+        Some("claude-sonnet-4-5"),
+    )
+    .await;
+    connected.assert_redirect();
+
+    let minted = common::mint_git_token(&app, &session).await;
+    minted.assert_redirect();
+
+    let page = app.get("/settings").with_cookies_from(&minted).await;
+
+    page.assert_ok();
+    page.assert_inertia()
+        .component("Settings")
+        .equals("name", "Taylor")
+        .equals("email", "taylor@example.com")
+        .equals("llm_provider", "anthropic")
+        .equals("llm_base_url", "https://gateway.example.test")
+        .equals("llm_model", "claude-sonnet-4-5")
+        .equals("llm_api_key_set", true)
+        .equals("has_git_token", true);
+
+    Ok(())
+}
+
+/// S6 oracle (P6, O4): the stored API key value never reaches the settings
+/// page — neither as a page prop nor inside the shared signed-in user — only
+/// the flag that a key is stored.
+#[laravel::test]
+async fn the_settings_page_never_exposes_the_stored_api_key(app: Application) -> laravel::Result<()> {
+    let api_key = "sk-ant-secret-9f8e7d6c5b4a";
+
+    create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let session = common::sign_in(&app, "taylor@example.com", "password").await;
+    session.assert_redirect();
+
+    let connected = common::connect_llm_provider(&app, &session, "anthropic", None, Some(api_key), None).await;
+    connected.assert_redirect();
+
+    let page = app.get("/settings").with_cookies_from(&session).await;
+
+    page.assert_ok().assert_dont_see(api_key);
+    page.assert_inertia()
+        .component("Settings")
+        .missing("llm_api_key")
+        .missing("auth.user.llm_api_key")
+        .equals("llm_api_key_set", true);
 
     Ok(())
 }

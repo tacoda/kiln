@@ -17,9 +17,15 @@ impl inertia::Middleware for HandleInertiaRequests {
 
         let palette = palette(user.as_ref()).await?;
 
+        // The shell's admin link (T4): only an instance admin gets it, and it
+        // rides the shared props so every page can render the nav link. The
+        // layout still keys off auth.user.is_admin; this is the link itself.
+        let admin_link: Option<&'static str> = user.as_ref().filter(|user| user.is_admin).map(|_| "/admin");
+
         Ok(props! {
             name => laravel::config().app.name.clone(),
             auth => serde_json::json!({ "user": user }),
+            admin_link,
             features => features,
             palette => palette,
         })

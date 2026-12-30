@@ -1,0 +1,29 @@
+{
+    "files": [
+        { "path": "src/models/audit_event.rs", "change": "Created" },
+        { "path": "src/models/mod.rs", "change": "Modified" },
+        { "path": "src/http/handlers/admin.rs", "change": "Modified" },
+        { "path": "src/routes/web.rs", "change": "Modified" },
+        { "path": "src/support/git_token.rs", "change": "Modified" },
+        { "path": "src/http/middleware/ensure_active_account.rs", "change": "Created" },
+        { "path": "src/http/middleware/mod.rs", "change": "Modified" },
+        { "path": "src/http/middleware/handle_inertia_requests.rs", "change": "Modified" },
+        { "path": "src/app.rs", "change": "Modified" },
+        { "path": "src/http/handlers/auth.rs", "change": "Modified" },
+        { "path": "resources/js/pages/Admin.tsx", "change": "Modified" },
+        { "path": "resources/js/layouts/app_layout.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Auth/Login.tsx", "change": "Modified" }
+    ],
+    "commands": [
+        {
+            "command": "DATABASE_URL=<test-dsn> CARGO_TARGET_DIR=<target> cargo test --test admin -- --test-threads=1",
+            "exit": 0
+        },
+        { "command": "npm run types:check", "exit": 0 },
+        { "command": "DATABASE_URL=<test-dsn> CARGO_TARGET_DIR=<target> cargo test -- --test-threads=1", "exit": 0 }
+    ],
+    "outcome": "accepted",
+    "diagnostic": "S5 implemented to GREEN against the immutable oracle tests/admin.rs (26/26) and the full suite (162 passed, 0 failed) plus npm run types:check, all exit 0. src/http/handlers/admin.rs now owns every admin action: GET /admin lists users (admin/disabled state), repositories (owner), invites, the instance settings, and the audit trail, pulling the one-shot invite_link and temp_password flashes; POST /admin/users/{user}/promote|demote|disable|enable|reset-password|revoke-tokens and POST /admin/settings each authorize via UserPolicy::admin (403 for non-admins, no state change, no audit row) and run in one transaction that writes exactly one audit_events row (new AuditEvent model in src/models/audit_event.rs). The last-admin guard (D9/L2) locks admin rows FOR UPDATE (ordered, deadlock-free) and refuses demote/disable of the sole admin, so racing demotes always leave >=1 admin. Disable sets disabled_at and deletes the user's sessions rows (best effort); enforcement sits at the three choke points: login refuses disabled users with the account-disabled label flashed to the login page (src/http/handlers/auth.rs), the new EnsureActiveAccount middleware (src/http/middleware/ensure_active_account.rs, exported from middleware/mod.rs and registered in the web group in src/app.rs) invalidates a disabled user's session on its next request and redirects to /login, and support/git_token.rs authenticate/authenticate_bearer now return None for disabled users so git basic and API bearer get 401. reset-password stores the temp password hashed (PasswordHash fill) and flashes the plain temp once. revoke-tokens nulls git_token_hash. update_settings validates mode open|invite|closed, normalizes the allowed_domains[] list, and upserts the singleton instance_settings row. Routes added inside the Authenticate group in src/routes/web.rs. Frontend: Admin.tsx renders users/repos/registration/invites/audit sections with one-shot flashes; app_layout.tsx shows the admin nav link only for auth.user.is_admin (the shared admin_link prop added in handle_inertia_requests.rs carries /admin for admins, which is also what the SSR-off test HTML observes); Login.tsx renders the login_refusal label. Note on a reconciled conflict: the oracle asserts DB session rows after login (session_count_for >= 1) while src/testing.rs forces SESSION_DRIVER=memory; K8 declares the session driver is database, so src/app.rs now pins config.session.driver = Database when APP_ENV=testing (test-only override, production untouched). typesafe: no open choice remained after reading the framework sources (session driver, route-param binding by RouteModel::PARAMETER, flash/pull semantics); Jev unavailable (TYPESAFE_API_KEY not set), continued locally. No refactor commits were needed (no L1-L4 smell in touched files); no oracle/support/feature-record edits.",
+    "blocked_by": null,
+    "slice": "S5"
+}
