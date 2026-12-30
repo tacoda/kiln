@@ -102,16 +102,7 @@ pub async fn store(
         ),
     };
 
-    crate::actions::record_journey(
-        &repository,
-        kind,
-        &summary,
-        None,
-        Some(&build),
-        None,
-        Some(&user),
-    )
-    .await?;
+    crate::actions::record_journey(&repository, kind, &summary, None, Some(&build), None, Some(&user)).await?;
 
     Ok(redirect!(builds::show, &build))
 }
