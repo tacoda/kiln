@@ -1,7 +1,8 @@
 {
 "counters": {
 "D": 2,
-"F": 50,
+"E": 3,
+"F": 56,
 "P": 6,
 "S": 4
 },
@@ -302,6 +303,40 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"lacuna": "F52",
+"promises": [
+"P1",
+"P2"
+],
+"text": "F51"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"lacuna": "F54",
+"promises": [
+"P3",
+"P5"
+],
+"text": "F53"
+},
+{
+"blocking": "no",
+"id": "E3",
+"lacuna": "F56",
+"promises": [
+"P4",
+"P6"
+],
+"text": "F55"
+}
+]
+},
 "facts": {
 "F1": "GitHub issue tacoda/kiln#21: Agent steps and duty agents: terminal outcomes, no empty change requests. An agent step only succeeds when the session finished successfully; a duty agent opens a change request only when it actually changed files; cancelling a run stops its running agent; runs and change requests link both ways.",
 "F11": "Duty work isolation: a duty agent (file=true) never opens a CR up front; it runs on temp branch kiln/agent-{run_id} with worktree under storage/agent-worktrees/{id}, both cut from the default branch, and files only on real changes.",
@@ -334,6 +369,12 @@
 "F49": "writers cancel running sessions (409 when terminal); pages link both ways; StatusBadge styles cancelled",
 "F5": "Cancelling a build cancels its in-flight agent sessions (the agent loop checks between LLM turns and tool calls, child processes are terminated, the run is recorded cancelled and locks/queue are freed); a standalone agent session has a cancel action for writers; no session stays running.",
 "F50": "non-writer cancel, terminal cancel, missing link or styling",
+"F51": "Duty agents open a change request only when their run actually changed files, and every agent step records its true terminal outcome (success, failure, or cancelled) rather than a generic completion.",
+"F52": "The oracle does not see runs whose session ends without any terminal event (e.g. killed externally), so a step that silently never records an outcome could still go unnoticed; nor can it see whether a no-change run was tempted to open a CR until such a run is observed end-to-end.",
+"F53": "Cancelling a build stops its running agents: the agent loop checks between LLM turns and tool calls, child processes are terminated, the run is recorded cancelled, locks and queue slots are freed, and no session stays running; a standalone agent session also offers writers a cancel action.",
+"F54": "The oracle cannot see inside an LLM turn that is already in flight at cancel time — cancellation is only observable at the next turn or tool-call boundary, so a turn that never returns is not covered by this promise.",
+"F55": "Build, agent-session and change-request pages link to each other in both directions, the cancelled state is styled with the shared StatusBadge components, and a standalone agent session shows writers a cancel action.",
+"F56": "The oracle reads data and rendered structure, not visual fidelity — it cannot see whether the cancelled badge is pixel-identical to the shared StatusBadge styling, only that the cancelled state is present and linked.",
 "F6": "Build, agent-session and change-request pages link to each other in both directions, and the cancelled state is styled with the shared StatusBadge components."
 },
 "product": {

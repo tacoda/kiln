@@ -160,6 +160,70 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>Duty agents open a change request only when their run actually changed files, and every agent step records its true terminal outcome (success, failure, or cancelled) rather than a generic completion.
+</code></pre>
+
+<pre><code>The oracle does not see runs whose session ends without any terminal event (e.g. killed externally), so a step that silently never records an outcome could still go unnoticed; nor can it see whether a no-change run was tempted to open a CR until such a run is observed end-to-end.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<p>P5</p>
+
+<pre><code>Cancelling a build stops its running agents: the agent loop checks between LLM turns and tool calls, child processes are terminated, the run is recorded cancelled, locks and queue slots are freed, and no session stays running; a standalone agent session also offers writers a cancel action.
+</code></pre>
+
+<pre><code>The oracle cannot see inside an LLM turn that is already in flight at cancel time — cancellation is only observable at the next turn or tool-call boundary, so a turn that never returns is not covered by this promise.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<p>P6</p>
+
+<pre><code>Build, agent-session and change-request pages link to each other in both directions, the cancelled state is styled with the shared StatusBadge components, and a standalone agent session shows writers a cancel action.
+</code></pre>
+
+<pre><code>The oracle reads data and rendered structure, not visual fidelity — it cannot see whether the cancelled badge is pixel-identical to the shared StatusBadge styling, only that the cancelled state is present and linked.
+</code></pre>
+
+<p>no</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
