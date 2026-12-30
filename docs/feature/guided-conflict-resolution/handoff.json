@@ -1,219 +1,392 @@
 {
-    "counters": {
-        "F": 35,
-        "P": 8,
-        "S": 4
-    },
-    "design": {
-        "paradigm": "procedural",
-        "slices": {
-            "S1": {
-                "oracle": "tests/conflict_resolution.rs",
-                "public_oracle": {
-                    "expected": "F21",
-                    "falsifier": "F22",
-                    "promises": ["P5", "P6"],
-                    "stimulus": "F20"
-                },
-                "targets": [
-                    {
-                        "change": "Extend",
-                        "path": "src/support/worktree.rs"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "src/http/handlers/change_request_files.rs"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "src/routes/web.rs"
-                    }
-                ],
-                "verification": ["cargo test --test conflict_resolution -- --test-threads=1"]
-            },
-            "S2": {
-                "oracle": "tests/conflict_resolution.rs",
-                "public_oracle": {
-                    "expected": "F25",
-                    "falsifier": "F26",
-                    "promises": ["P7"],
-                    "stimulus": "F24"
-                },
-                "targets": [
-                    {
-                        "change": "Extend",
-                        "path": "src/support/worktree.rs"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "src/http/handlers/change_request_rebases.rs"
-                    }
-                ],
-                "verification": [
-                    "cargo test --test conflict_resolution continue_is_refused -- --test-threads=1 && cargo test --test conflict_resolution abort_after -- --test-threads=1 && cargo test --test rebases -- --test-threads=1"
-                ]
-            },
-            "S3": {
-                "oracle": "tests/conflict_resolution.rs",
-                "public_oracle": {
-                    "expected": "F29",
-                    "falsifier": "F30",
-                    "promises": ["P5", "P7"],
-                    "stimulus": "F28"
-                },
-                "targets": [
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/pages/ChangeRequests/Files.tsx"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "src/http/handlers/change_request_files.rs"
-                    }
-                ],
-                "verification": [
-                    "npm run types:check && npm run check && npm run build && cargo test --test conflict_resolution -- --test-threads=1"
-                ]
-            },
-            "S4": {
-                "oracle": "tests/conflict_resolution.rs",
-                "public_oracle": {
-                    "expected": "F34",
-                    "falsifier": "F35",
-                    "promises": ["P8"],
-                    "stimulus": "F33"
-                },
-                "targets": [
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/pages/ChangeRequests/Show.tsx"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "src/http/handlers/change_requests.rs"
-                    }
-                ],
-                "verification": [
-                    "npm run types:check && npm run check && cargo test --test change_requests -- --test-threads=1"
-                ]
-            }
-        }
-    },
-    "facts": {
-        "F1": "GitHub issue tacoda/kiln#24 — Guided conflict resolution for rebases: when a rebase is mid-flight, the change request and Files view show a clear conflict state: conflicted paths from git status, a per-file resolution surface showing base/ours/theirs (or parsed conflict-marker hunks) with actions accept ours / accept theirs / accept both / free edit; multi-hunk files handled; binary conflicts offer choose-one-side. Resolving a file stages it and returns to the conflict list with the remaining count visible. Continue rebase is disabled until all files are resolved and no conflict markers remain (server refuses with a message otherwise); Abort rebase stays available and restores state. Server endpoints for conflict state, file sides, and per-file resolve verify rebase state and path safety and use arg arrays, not shell interpolation; continue keeps current behaviour (fires checks after the rebase completes, records history). The raw text editor stays accessible as an advanced fallback. Real-git conflict tests cover: single file multi-hunk, add/add, resolve ours/theirs/both/edit, continue only when clean, abort, binary. UI is accessible, uses components/tokens, inline errors, and warns before navigating away mid-edit. Out of scope: three-way visual merge editor with word-level diffs, semantic/AI merge, conflicts outside rebases.",
-        "F10": "the conflict-resolution endpoints and continue/abort are exercised",
-        "F11": "single-file multi-hunk, add/add, resolve ours/theirs/both/edit, continue only when clean, abort, and binary conflicts are all covered by real-git tests",
-        "F12": "The raw text editor remains available as an advanced fallback, the UI meets accessibility basics, and navigating away mid-edit warns instead of losing content.",
-        "F14": "Continue rebase is refused until every unmerged path is staged and marker-free (named in the refusal); abort stays available and restores the branch tip; after a clean continue, checks fire and the rebase is recorded.",
-        "F17": "P1",
-        "F18": "P3",
-        "F19": "Server endpoints expose the mid-flight rebase's conflict state: conflicted paths, per-file sides (base/ours/theirs, binary flag, parsed marker hunks), and a per-file resolve action (ours/theirs/both/edit) that stages the file safely (path jail, arg arrays, rebase-state verified).",
-        "F2": "A conflicted rebase is resolved in the browser by choosing or editing content per file, then continuing the rebase — no hand-editing git conflict markers.",
-        "F20": "POST a rebase that conflicts, then GET files/conflict and POST files/resolve for a conflicted path",
-        "F21": "conflict state lists sides, hunks, binary flag and remaining paths; resolve ours/theirs/both/edit stages the file and shrinks the conflict list",
-        "F22": "resolve succeeds without a rebase in progress, stages a path outside the worktree, or leaves markers after an edit",
-        "F23": "P2",
-        "F24": "resolve only some conflicted files, then POST rebases/continue; then resolve all and continue; abort mid-flight",
-        "F25": "continue returns 409 naming the unsettled files until all are resolved, then finishes and fires checks; abort restores the original tip",
-        "F26": "continue succeeds while a conflicted file still carries markers or is unstaged",
-        "F27": "The Files tab shows the conflict state while rebasing: conflicted file list with per-file resolution actions (accept ours/theirs/both, edit), remaining conflict count, Continue disabled until none remain, Abort available; conflicted files are marked in the tree.",
-        "F28": "open the files tab of a change request whose rebase is mid-flight and click a conflicted file",
-        "F29": "the conflict list renders, the resolution panel shows sides/hunks with accept ours/theirs/both/edit actions, and Continue is disabled until the list is empty",
-        "F3": "A conflicted rebase is resolved in the browser by choosing or editing content per file (ours/theirs/both/edit), then continued — no hand-editing git conflict markers.",
-        "F30": "continue is enabled while conflicted files remain, or a resolution is offered for a binary file beyond one side",
-        "F31": "P4",
-        "F32": "The change request page shows the conflict state during a rebase with a link to settle it; the raw editor stays usable on conflicted files as the advanced fallback; navigating away with unsaved edits warns; controls are labelled and keyboard reachable.",
-        "F33": "open the change request page while its rebase is mid-flight",
-        "F34": "a conflict banner names the conflicted files and links to the files tab; Rebase is disabled while mid-flight; unsaved edits warn on navigation",
-        "F35": "the change request page shows no conflict state during a mid-flight rebase",
-        "F4": "Conflict state with per-file resolution flow",
-        "F5": "a rebase is mid-flight on a change request",
-        "F6": "the person opens the change request and its Files view",
-        "F7": "the conflicted paths are listed with a per-file resolution flow; continue is blocked until all files are resolved and clean, abort restores state, and checks fire after continue",
-        "F8": "Real-git conflict coverage",
-        "F9": "a conflicted rebase in a real git worktree"
-    },
-    "product": {
-        "promises": [
-            {
-                "id": "P1",
-                "kind": "Outcome",
-                "text": "F3"
-            },
-            {
-                "given": "F5",
-                "id": "P2",
-                "kind": "Scenario",
-                "then": "F7",
-                "title": "F4",
-                "when": "F6"
-            },
-            {
-                "given": "F9",
-                "id": "P3",
-                "kind": "Scenario",
-                "then": "F11",
-                "title": "F8",
-                "when": "F10"
-            },
-            {
-                "id": "P4",
-                "kind": "Outcome",
-                "text": "F12"
-            },
-            {
-                "id": "P5",
-                "kind": "Outcome",
-                "text": "F17"
-            },
-            {
-                "id": "P6",
-                "kind": "Outcome",
-                "text": "F18"
-            },
-            {
-                "id": "P7",
-                "kind": "Outcome",
-                "text": "F23"
-            },
-            {
-                "id": "P8",
-                "kind": "Outcome",
-                "text": "F31"
-            }
-        ],
-        "slices": [
-            {
-                "id": "S1",
-                "observation": "F19",
-                "promises": ["P5", "P6"]
-            },
-            {
-                "id": "S2",
-                "observation": "F14",
-                "promises": ["P7"]
-            },
-            {
-                "id": "S3",
-                "observation": "F27",
-                "promises": ["P5", "P7"]
-            },
-            {
-                "id": "S4",
-                "observation": "F32",
-                "promises": ["P8"]
-            }
-        ]
-    },
-    "request": "F1",
-    "schema": "nwdes.handoff",
-    "scope": {
-        "id": "guided-conflict-resolution",
-        "kind": "Feature"
-    },
-    "version": 4,
-    "work": {
-        "size": "L",
-        "value": "F2"
-    }
+"counters": {
+"E": 5,
+"F": 62,
+"P": 8,
+"S": 4
+},
+"design": {
+"paradigm": "procedural",
+"slices": {
+"S1": {
+"oracle": "tests/conflict_resolution.rs",
+"public_oracle": {
+"expected": "F21",
+"falsifier": "F22",
+"promises": [
+"P5",
+"P6"
+],
+"stimulus": "F20"
+},
+"targets": [
+{
+"change": "Extend",
+"path": "src/support/worktree.rs"
+},
+{
+"change": "Extend",
+"path": "src/http/handlers/change_request_files.rs"
+},
+{
+"change": "Extend",
+"path": "src/routes/web.rs"
+}
+],
+"verification": [
+"cargo test --test conflict_resolution -- --test-threads=1"
+]
+},
+"S2": {
+"oracle": "tests/conflict_resolution.rs",
+"public_oracle": {
+"expected": "F25",
+"falsifier": "F26",
+"promises": [
+"P7"
+],
+"stimulus": "F24"
+},
+"targets": [
+{
+"change": "Extend",
+"path": "src/support/worktree.rs"
+},
+{
+"change": "Extend",
+"path": "src/http/handlers/change_request_rebases.rs"
+}
+],
+"verification": [
+"cargo test --test conflict_resolution continue_is_refused -- --test-threads=1 && cargo test --test conflict_resolution abort_after -- --test-threads=1 && cargo test --test rebases -- --test-threads=1"
+]
+},
+"S3": {
+"oracle": "tests/conflict_resolution.rs",
+"public_oracle": {
+"expected": "F29",
+"falsifier": "F30",
+"promises": [
+"P5",
+"P7"
+],
+"stimulus": "F28"
+},
+"targets": [
+{
+"change": "Extend",
+"path": "resources/js/pages/ChangeRequests/Files.tsx"
+},
+{
+"change": "Extend",
+"path": "src/http/handlers/change_request_files.rs"
+}
+],
+"verification": [
+"npm run types:check && npm run check && npm run build && cargo test --test conflict_resolution -- --test-threads=1"
+]
+},
+"S4": {
+"oracle": "tests/conflict_resolution.rs",
+"public_oracle": {
+"expected": "F34",
+"falsifier": "F35",
+"promises": [
+"P8"
+],
+"stimulus": "F33"
+},
+"targets": [
+{
+"change": "Extend",
+"path": "resources/js/pages/ChangeRequests/Show.tsx"
+},
+{
+"change": "Extend",
+"path": "src/http/handlers/change_requests.rs"
+}
+],
+"verification": [
+"npm run types:check && npm run check && cargo test --test change_requests -- --test-threads=1"
+]
+}
+}
+},
+"examination": {
+"E1": {
+"observations": [
+"F46",
+"F47",
+"F48",
+"F49"
+],
+"reason": "F50",
+"verdict": "not_examined"
+},
+"E2": {
+"observations": [
+"F47",
+"F48",
+"F49"
+],
+"reason": "F51",
+"verdict": "not_examined"
+},
+"E3": {
+"observations": [
+"F46",
+"F47",
+"F48",
+"F49"
+],
+"reason": "F52",
+"verdict": "not_examined"
+},
+"E4": {
+"observations": [
+"F47",
+"F48"
+],
+"reason": "F53",
+"verdict": "not_examined"
+},
+"E5": {
+"observations": [
+"F46",
+"F47",
+"F48",
+"F49"
+],
+"reason": "F54",
+"verdict": "not_examined"
+}
+},
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"isolated": "yes",
+"lacuna": "F37",
+"promises": [
+"P2",
+"P7"
+],
+"text": "F36"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"isolated": "yes",
+"lacuna": "F39",
+"promises": [
+"P3",
+"P6"
+],
+"text": "F38"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"isolated": "yes",
+"lacuna": "F41",
+"promises": [
+"P1",
+"P5"
+],
+"text": "F40"
+},
+{
+"blocking": "no",
+"id": "E4",
+"isolated": "yes",
+"lacuna": "F43",
+"promises": [
+"P4",
+"P8"
+],
+"text": "F42"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"isolated": "yes",
+"lacuna": "F45",
+"promises": [
+"P4"
+],
+"text": "F44"
+}
+]
+},
+"facts": {
+"F1": "GitHub issue tacoda/kiln#24 — Guided conflict resolution for rebases: when a rebase is mid-flight, the change request and Files view show a clear conflict state: conflicted paths from git status, a per-file resolution surface showing base/ours/theirs (or parsed conflict-marker hunks) with actions accept ours / accept theirs / accept both / free edit; multi-hunk files handled; binary conflicts offer choose-one-side. Resolving a file stages it and returns to the conflict list with the remaining count visible. Continue rebase is disabled until all files are resolved and no conflict markers remain (server refuses with a message otherwise); Abort rebase stays available and restores state. Server endpoints for conflict state, file sides, and per-file resolve verify rebase state and path safety and use arg arrays, not shell interpolation; continue keeps current behaviour (fires checks after the rebase completes, records history). The raw text editor stays accessible as an advanced fallback. Real-git conflict tests cover: single file multi-hunk, add/add, resolve ours/theirs/both/edit, continue only when clean, abort, binary. UI is accessible, uses components/tokens, inline errors, and warns before navigating away mid-edit. Out of scope: three-way visual merge editor with word-level diffs, semantic/AI merge, conflicts outside rebases.",
+"F10": "the conflict-resolution endpoints and continue/abort are exercised",
+"F11": "single-file multi-hunk, add/add, resolve ours/theirs/both/edit, continue only when clean, abort, and binary conflicts are all covered by real-git tests",
+"F12": "The raw text editor remains available as an advanced fallback, the UI meets accessibility basics, and navigating away mid-edit warns instead of losing content.",
+"F14": "Continue rebase is refused until every unmerged path is staged and marker-free (named in the refusal); abort stays available and restores the branch tip; after a clean continue, checks fire and the rebase is recorded.",
+"F17": "P1",
+"F18": "P3",
+"F19": "Server endpoints expose the mid-flight rebase's conflict state: conflicted paths, per-file sides (base/ours/theirs, binary flag, parsed marker hunks), and a per-file resolve action (ours/theirs/both/edit) that stages the file safely (path jail, arg arrays, rebase-state verified).",
+"F2": "A conflicted rebase is resolved in the browser by choosing or editing content per file, then continuing the rebase — no hand-editing git conflict markers.",
+"F20": "POST a rebase that conflicts, then GET files/conflict and POST files/resolve for a conflicted path",
+"F21": "conflict state lists sides, hunks, binary flag and remaining paths; resolve ours/theirs/both/edit stages the file and shrinks the conflict list",
+"F22": "resolve succeeds without a rebase in progress, stages a path outside the worktree, or leaves markers after an edit",
+"F23": "P2",
+"F24": "resolve only some conflicted files, then POST rebases/continue; then resolve all and continue; abort mid-flight",
+"F25": "continue returns 409 naming the unsettled files until all are resolved, then finishes and fires checks; abort restores the original tip",
+"F26": "continue succeeds while a conflicted file still carries markers or is unstaged",
+"F27": "The Files tab shows the conflict state while rebasing: conflicted file list with per-file resolution actions (accept ours/theirs/both, edit), remaining conflict count, Continue disabled until none remain, Abort available; conflicted files are marked in the tree.",
+"F28": "open the files tab of a change request whose rebase is mid-flight and click a conflicted file",
+"F29": "the conflict list renders, the resolution panel shows sides/hunks with accept ours/theirs/both/edit actions, and Continue is disabled until the list is empty",
+"F3": "A conflicted rebase is resolved in the browser by choosing or editing content per file (ours/theirs/both/edit), then continued — no hand-editing git conflict markers.",
+"F30": "continue is enabled while conflicted files remain, or a resolution is offered for a binary file beyond one side",
+"F31": "P4",
+"F32": "The change request page shows the conflict state during a rebase with a link to settle it; the raw editor stays usable on conflicted files as the advanced fallback; navigating away with unsaved edits warns; controls are labelled and keyboard reachable.",
+"F33": "open the change request page while its rebase is mid-flight",
+"F34": "a conflict banner names the conflicted files and links to the files tab; Rebase is disabled while mid-flight; unsaved edits warn on navigation",
+"F35": "the change request page shows no conflict state during a mid-flight rebase",
+"F36": "While a rebase is mid-flight, opening the change request and its Files view lists the conflicted paths with a per-file resolution flow; continue is blocked until all files are resolved and clean, abort restores the prior state, and checks fire after continue.",
+"F37": "No public evidence yet that continue stays blocked until every conflicted file is resolved and marker-free, that abort restores state, and that checks fire after a clean continue.",
+"F38": "In a real git worktree with a conflicted rebase, the conflict-resolution flow and continue/abort are exercised end to end, and the covered conflict shapes include single-file multi-hunk, add/add, every resolution choice, continue only when clean, abort, and binary conflicts.",
+"F39": "No public evidence yet that real-git runs exercise the conflict-resolution flow and continue/abort across all the promised conflict shapes (multi-hunk, add/add, each resolution choice, clean-only continue, abort, binary).",
+"F4": "Conflict state with per-file resolution flow",
+"F40": "A conflicted rebase on a change request is resolved entirely in the browser: per file the person chooses one of the offered resolutions or edits the content, then continues the rebase — no hand-editing git conflict markers.",
+"F41": "No public evidence yet that every resolution choice offered in the per-file flow works in the browser and that the rebase can be continued to completion afterwards without hand-editing conflict markers.",
+"F42": "The conflict-resolution UI meets accessibility basics: controls are labelled and keyboard reachable, with inline errors.",
+"F43": "No public evidence yet that the conflict UI's controls are properly labelled and keyboard reachable and that errors are announced inline.",
+"F44": "The raw text editor stays available on conflicted files as an advanced fallback, and navigating away mid-edit warns instead of silently losing the person's content.",
+"F45": "No public evidence yet that the plain text editor remains reachable on conflicted files and that leaving the page mid-edit prompts a warning instead of dropping unsaved content.",
+"F46": "Public probe of the built app (kiln route:list) lists the registered web routes, including GET /change-requests/{id}/files/conflict, POST /change-requests/{id}/files/resolve, POST /change-requests/{id}/rebases/continue, POST /change-requests/{id}/rebases/abort, plus the raw editor routes /files/save and /files/content — the conflict-resolution server surface is registered in the shipped binary.",
+"F47": "The declared e2e suite was run once (npm run test:e2e with DATABASE_URL unset, CHROME_PATH and BASE_URL supplied): all 3 specs failed at page.goto with net::ERR_CONNECTION_REFUSED against BASE_URL — the suite drives a kiln app that must already be serving at BASE_URL, no server is running, and the suite does not start one itself; kept output is in the workspace scratch under suite-output.\n",
+"F48": "With DATABASE_URL unset, the probe 'kiln migrate:status' cannot acquire a database connection (password authentication failed for user postgres), so the database-backed app cannot be serving in this environment — the app the e2e suite drives is not available here.\n",
+"F49": "The public README states that a conflicted rebase waits mid-flight while the conflicted files are settled in the worktree's editor, then continues and fires checks; the public projection (README.md, docs/plan.md, docs/review.md, the other features' briefs and acceptance docs) contains no description of a guided per-file resolution flow (choose a side per file or edit, then continue) in the Files view, so that promised flow is not observable in this public-only workspace.\n",
+"F5": "a rebase is mid-flight on a change request",
+"F50": "unobservable — the Files-view conflict list, continue blocked until all files are resolved and clean, restoring abort, and checks after continue all run in the serving app; here the e2e suite cannot reach any app (O3, O4), and the public surface shows only the registered routes (O1) and the README's settle-in-the-editor wording (O5).\n",
+"F51": "unobservable — real-git coverage of the conflict shapes is exposed on no public surface; the only executable public evidence is the declared kiln command and the e2e suite, and the suite cannot run without the serving database-backed app (O3, O4).\n",
+"F52": "unobservable — the guided per-file resolution flow and continue run in the browser against the serving app; the e2e suite got connection-refused against BASE_URL (O3) and no database-backed app can run here (O4); the public projection only registers the endpoints (O1) and does not describe the guided flow (O5).\n",
+"F53": "unobservable — labelled, keyboard-reachable controls with inline errors are browser UI facts; the e2e suite that observes them cannot reach a serving app in this environment (O3, O4).\n",
+"F54": "unobservable as a whole — the raw editor fallback is publicly indicated (registered save/content routes O1, README editor wording O5), but the navigate-away-mid-edit warning is a browser-only fact and the e2e suite cannot reach a serving app here (O3, O4).\n",
+"F55": "EXA-1: public help of every changed verb runs and says what the verb does — yes\n",
+"F56": "The feature changed web routes and pages, not CLI verbs; kiln --help lists all verbs, kiln help route:list prints 'List registered routes' with its options, and kiln --version answers.\n",
+"F57": "Observed via probes kiln --help, kiln help route:list, kiln --version in the examination workspace (observation O2).\n",
+"F58": "nwdes examine probe --workspace W -- kiln --help / kiln help route:list\n",
+"F59": "EXA-2: every reachable refusal says what failed, why, and how to fix — yes for the probed surface\n",
+"F6": "the person opens the change request and its Files view",
+"F60": "An unknown verb is refused with 'unknown command' naming the verb, the usage line, and 'try --help'; the missing-database refusal names the failed connection and user.\n",
+"F61": "Observed via probes kiln frobnicate (unknown command refusal) and kiln migrate:status with DATABASE_URL unset (observations O2, O4).\n",
+"F62": "nwdes examine probe --workspace W -- kiln frobnicate ; kiln migrate:status\n",
+"F7": "the conflicted paths are listed with a per-file resolution flow; continue is blocked until all files are resolved and clean, abort restores state, and checks fire after continue",
+"F8": "Real-git conflict coverage",
+"F9": "a conflicted rebase in a real git worktree"
+},
+"outside": {
+"notes": [
+{
+"how": "F57",
+"locator": "F58",
+"what": "F55",
+"why": "F56"
+},
+{
+"how": "F61",
+"locator": "F62",
+"what": "F59",
+"why": "F60"
+}
+]
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"given": "F5",
+"id": "P2",
+"kind": "Scenario",
+"then": "F7",
+"title": "F4",
+"when": "F6"
+},
+{
+"given": "F9",
+"id": "P3",
+"kind": "Scenario",
+"then": "F11",
+"title": "F8",
+"when": "F10"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F12"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F17"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F18"
+},
+{
+"id": "P7",
+"kind": "Outcome",
+"text": "F23"
+},
+{
+"id": "P8",
+"kind": "Outcome",
+"text": "F31"
+}
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F19",
+"promises": [
+"P5",
+"P6"
+]
+},
+{
+"id": "S2",
+"observation": "F14",
+"promises": [
+"P7"
+]
+},
+{
+"id": "S3",
+"observation": "F27",
+"promises": [
+"P5",
+"P7"
+]
+},
+{
+"id": "S4",
+"observation": "F32",
+"promises": [
+"P8"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "guided-conflict-resolution",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "L",
+"value": "F2"
+}
 }
