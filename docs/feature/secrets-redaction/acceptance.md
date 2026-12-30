@@ -533,6 +533,135 @@ A serialization that dropped a pre-existing key instead of a concurrent one woul
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P2
+
+```text
+An admin opens the repository page of a repository with one environment holding two keys (one plain, one marked secret)
+```
+
+```text
+The page data lists each variable name with its secret/plain indicator and last-updated metadata, and no value appears anywhere in the response
+```
+
+```text
+GREEN observed with the declared command (docker cargo test --test repositories, exit 0, 20 passed of 20, 0 failed, 0 setup failures; npm run types:check exit 0): the environments page prop already carries per-key name, masked flag and updated_at, and neither stored value string occurs in the response body — the handler half of the contract arrived with the shared write-only summary projection
+```
+
+##### Disposition
+
+Tested
+
+tests\/repositories\.rs
+
+the\_repository\_page\_lists\_each\_environment\_key\_with\_its\_indicator\_and\_last\_update\_but\_never\_a\_value
+
+```text
+a prop that serialized the raw model would fail the exact three-field key check, and a value leaked through any non-environments prop is still caught by the whole-body dont-see scan
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A write-role (non-admin) member opens the repository page of a repository with one environment holding two keys; the owner opens the same page as the positive control
+```
+
+```text
+The member's page data reads can_admin false while can_write stays true (the environment management controls are keyed off admin rights), the owner's page reads can_admin true, and no stored value appears in either response
+```
+
+```text
+GREEN observed with the declared command (docker cargo test --test repositories, exit 0, 20 passed of 20 including this test, 0 setup failures): can_admin false for the write member with can_write true, can_admin true for the owner, and neither value string in either response body
+```
+
+##### Disposition
+
+Tested
+
+tests\/repositories\.rs
+
+a\_write\_member\_opening\_the\_repository\_page\_is\_not\_offered\_the\_environment\_controls
+
+```text
+page data cannot observe rendered pixels (declared lacuna): a UI that still rendered the controls for the member while the prop reads false would pass this row
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+An admin adds one key through the per-key add action on a repository page environment already holding two keys, then reopens the repository page
+```
+
+```text
+The page lists all three key names with their indicators and last-updated stamps, and none of the three stored values appears anywhere in the response
+```
+
+```text
+GREEN observed with the declared command (docker cargo test --test repositories, exit 0, 20 passed of 20 including this test, 0 setup failures): after the per-key add the page lists three keys with the new key's indicator and updated_at, and no value string occurs in the response body
+```
+
+##### Disposition
+
+Tested
+
+tests\/repositories\.rs
+
+a\_key\_added\_through\_the\_per\_key\_action\_appears\_in\_the\_page\_listing\_without\_its\_value
+
+```text
+a listing that showed the added key's name but dropped a sibling's indicator would still pass the count check alone; it is ruled out by the per-key structure check in the main listing row
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+An admin opens the deploy-targets tab of the repository page in a browser and manages an environment's two keys through the offered actions: add-key, set/rotate (write-only input), edit-plain, delete-key with confirm
+```
+
+```text
+Each key is listed with its name, secret/plain badge and last-updated stamp; the per-key action forms posting to the key endpoints are offered; the whole-blob variables textarea is gone; no stored value is ever rendered
+```
+
+```text
+RED observed against a live server (BASE_URL=http://localhost:8000 CHROME_PATH=/usr/bin/google-chrome node tests/e2e/core-loop.mjs, exit 1): fails at the new deploy-target step with 'the deploy-target editor is still the whole-blob variables textarea' — no /environments/key/* action forms are rendered either, while the page-data half (names, indicator, no values) is already green under the declared cargo command
+```
+
+##### Disposition
+
+Tested
+
+tests\/e2e\/core\-loop\.mjs
+
+deploy targets list each key with its indicator and last update\, and manage keys one at a time
+
+```text
+the browser oracle reads the rendered DOM, so a component that keeps key names only in the embedded page JSON while rendering the old editor still fails here; the HTTP rows alone would pass it (rendered-pixel lacuna closed by this row)
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

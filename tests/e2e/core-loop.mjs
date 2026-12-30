@@ -38,6 +38,103 @@ try {
 
     const repositoryUrl = page.url();
 
+    step('deploy targets list each key with its indicator and last update, and manage keys one at a time');
+    await page.goto(`${repositoryUrl}?tab=deploys`);
+    await page.getByText('deploy targets', { exact: true }).waitFor({ timeout: 10_000 });
+
+    // Create a target, then add its two keys through the per-key add form.
+    const addTarget = page.locator('form[action$="/environments"]').last();
+    await addTarget.locator('input[name="name"]').fill('production');
+    await addTarget.getByRole('button', { name: 'add target' }).click();
+    await page.waitForURL(/\/repositories\/\d+(\?|$)/);
+
+    await page.goto(`${repositoryUrl}?tab=deploys`);
+    await page.getByText('deploy targets', { exact: true }).waitFor({ timeout: 10_000 });
+
+    // The whole-blob editor is gone: keys are managed one per action.
+    if ((await page.locator('textarea[name="variables"]').count()) > 0) {
+        throw new Error('the deploy-target editor is still the whole-blob variables textarea');
+    }
+    if ((await page.locator('form[action*="/environments/key/add"]').count()) === 0) {
+        throw new Error('the deploy target offers no add-key form');
+    }
+    for (const [key, value] of [
+        ['DEPLOY_HOST', 'host-nine.example'],
+        ['API_TOKEN', 'token-nine'],
+    ]) {
+        const addKey = page.locator('form[action*="/environments/key/add"]').first();
+        await addKey.locator('input[name="key"]').fill(key);
+        await addKey.locator('input[name="value"]').fill(value);
+        await addKey.getByRole('button', { name: /add/i }).click();
+        await page.waitForURL(/\/repositories\/\d+(\?|$)/);
+        await page.goto(`${repositoryUrl}?tab=deploys`);
+        await page.getByText('deploy targets', { exact: true }).waitFor({ timeout: 10_000 });
+    }
+
+    // The list shows each variable name with a secret/plain indicator and a
+    // last-updated stamp; no value is ever rendered.
+    const targets = page.locator('section').filter({ hasText: 'deploy targets' }).first();
+    await targets.getByText('DEPLOY_HOST', { exact: true }).waitFor({ timeout: 10_000 });
+    await targets.getByText('API_TOKEN', { exact: true }).waitFor({ timeout: 10_000 });
+    if ((await targets.locator('span').filter({ hasText: /secret|plain|masked/i }).count()) < 2) {
+        throw new Error('each listed key must carry its secret/plain indicator');
+    }
+    if ((await targets.locator('span, time').filter({ hasText: /\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}/ }).count()) < 2) {
+        throw new Error('each listed key must carry its last-updated metadata');
+    }
+    let bodyText = await page.locator('body').innerText();
+    for (const value of ['host-nine.example', 'token-nine']) {
+        if (bodyText.includes(value)) throw new Error(`the stored value ${value} is rendered on the page`);
+    }
+
+    step('rotating or editing one key from the page keeps the others and never renders the value');
+    const setForms = page.locator('form[action*="/environments/key/set"]');
+    if ((await setForms.count()) < 2) {
+        throw new Error('each key must offer a set/rotate (write-only) form');
+    }
+    const keptKeys = ['DEPLOY_HOST', 'API_TOKEN'];
+    for (const setForm of await setForms.all()) {
+        const key = await setForm.locator('input[name="key"]').inputValue();
+        const valueInput = setForm.locator('input[name="value"]');
+        if ((await valueInput.inputValue()) !== '') {
+            throw new Error(`the set/rotate input for ${key} is pre-filled — values must be write-only`);
+        }
+        await valueInput.fill(`rotated-${key.toLowerCase()}`);
+        await setForm.locator('button[type="submit"]').first().click();
+        await page.waitForURL(/\/repositories\/\d+(\?|$)/);
+        await page.goto(`${repositoryUrl}?tab=deploys`);
+        await page.getByText('deploy targets', { exact: true }).waitFor({ timeout: 10_000 });
+        bodyText = await page.locator('body').innerText();
+        if (bodyText.includes(`rotated-${key.toLowerCase()}`)) {
+            throw new Error(`the rotated value of ${key} is rendered on the page`);
+        }
+        for (const other of keptKeys) {
+            if (!bodyText.includes(other)) throw new Error(`key ${other} vanished from the list after rotating ${key}`);
+        }
+    }
+
+    step('deleting one key from the page removes only that key');
+    const deleteForm = page.locator('form[action*="/environments/key/delete"]').first();
+    if ((await page.locator('form[action*="/environments/key/delete"]').count()) === 0) {
+        throw new Error('each key must offer a delete-key form');
+    }
+    const deletedKey = await deleteForm.locator('input[name="key"]').inputValue();
+    await deleteForm.locator('button').first().click();
+    const deleteDialog = page.getByRole('alertdialog');
+    if ((await deleteDialog.count()) > 0) {
+        await deleteDialog.locator('button:not(:has-text("Cancel"))').first().click();
+    }
+    await page.waitForURL(/\/repositories\/\d+(\?|$)/);
+    await page.goto(`${repositoryUrl}?tab=deploys`);
+    await page.getByText('deploy targets', { exact: true }).waitFor({ timeout: 10_000 });
+    bodyText = await page.locator('body').innerText();
+    if (bodyText.includes(deletedKey)) throw new Error(`deleted key ${deletedKey} is still listed`);
+    const keptKey = keptKeys.find((key) => key !== deletedKey);
+    if (!bodyText.includes(keptKey)) throw new Error(`the sibling key ${keptKey} vanished with the delete`);
+    for (const value of ['host-nine.example', 'token-nine', `rotated-${deletedKey.toLowerCase()}`]) {
+        if (bodyText.includes(value)) throw new Error(`the stored value ${value} is rendered on the page`);
+    }
+
     step('repository tabs are URL-backed and survive reload');
     await page.getByRole('tab', { name: 'Runs' }).click();
     await page.waitForURL(/\/repositories\/\d+\?tab=runs/);

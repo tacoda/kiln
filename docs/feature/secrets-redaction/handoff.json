@@ -291,6 +291,67 @@
 "stimulus": "F341",
 "user_result": "F343"
 }
+],
+"S3": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F363",
+"test": "the_repository_page_lists_each_environment_key_with_its_indicator_and_last_update_but_never_a_value",
+"test_path": "tests/repositories.rs"
+},
+"expected": "F361",
+"stimulus": "F360",
+"user_result": "F362"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F367",
+"test": "a_write_member_opening_the_repository_page_is_not_offered_the_environment_controls",
+"test_path": "tests/repositories.rs"
+},
+"expected": "F365",
+"stimulus": "F364",
+"user_result": "F366"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F371",
+"test": "a_key_added_through_the_per_key_action_appears_in_the_page_listing_without_its_value",
+"test_path": "tests/repositories.rs"
+},
+"expected": "F369",
+"stimulus": "F368",
+"user_result": "F370"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F375",
+"test": "deploy targets list each key with its indicator and last update, and manage keys one at a time",
+"test_path": "tests/e2e/core-loop.mjs"
+},
+"expected": "F373",
+"stimulus": "F372",
+"user_result": "F374"
+}
 ]
 },
 "counters": {
@@ -298,7 +359,7 @@
 "C": 3,
 "D": 9,
 "E": 5,
-"F": 343,
+"F": 375,
 "K": 8,
 "L": 4,
 "P": 5,
@@ -1895,7 +1956,23 @@
 "F343": "RED observed on the re-run merge-filtered secrets run after the review fix: exit 101, the last writer won and one concurrent key was missing (left None, expected its value with flag false); no flag mismatch remains",
 "F35": "handlers/jobs/workflows depend inward on actions (record_journey) and the support::redaction Redactor plus models; models never depend on handlers; adapters (db, broadcast, mail) are only reached from handlers/actions/jobs",
 "F36": "A non-admin (write-role) member posts to any /repositories/{id}/environments mutation",
+"F360": "An admin opens the repository page of a repository with one environment holding two keys (one plain, one marked secret)",
+"F361": "The page data lists each variable name with its secret/plain indicator and last-updated metadata, and no value appears anywhere in the response",
+"F362": "GREEN observed with the declared command (docker cargo test --test repositories, exit 0, 20 passed of 20, 0 failed, 0 setup failures; npm run types:check exit 0): the environments page prop already carries per-key name, masked flag and updated_at, and neither stored value string occurs in the response body — the handler half of the contract arrived with the shared write-only summary projection",
+"F363": "a prop that serialized the raw model would fail the exact three-field key check, and a value leaked through any non-environments prop is still caught by the whole-body dont-see scan",
+"F364": "A write-role (non-admin) member opens the repository page of a repository with one environment holding two keys; the owner opens the same page as the positive control",
+"F365": "The member's page data reads can_admin false while can_write stays true (the environment management controls are keyed off admin rights), the owner's page reads can_admin true, and no stored value appears in either response",
+"F366": "GREEN observed with the declared command (docker cargo test --test repositories, exit 0, 20 passed of 20 including this test, 0 setup failures): can_admin false for the write member with can_write true, can_admin true for the owner, and neither value string in either response body",
+"F367": "page data cannot observe rendered pixels (declared lacuna): a UI that still rendered the controls for the member while the prop reads false would pass this row",
+"F368": "An admin adds one key through the per-key add action on a repository page environment already holding two keys, then reopens the repository page",
+"F369": "The page lists all three key names with their indicators and last-updated stamps, and none of the three stored values appears anywhere in the response",
 "F37": "403 response, no row created or changed, no journey event written",
+"F370": "GREEN observed with the declared command (docker cargo test --test repositories, exit 0, 20 passed of 20 including this test, 0 setup failures): after the per-key add the page lists three keys with the new key's indicator and updated_at, and no value string occurs in the response body",
+"F371": "a listing that showed the added key's name but dropped a sibling's indicator would still pass the count check alone; it is ruled out by the per-key structure check in the main listing row",
+"F372": "An admin opens the deploy-targets tab of the repository page in a browser and manages an environment's two keys through the offered actions: add-key, set/rotate (write-only input), edit-plain, delete-key with confirm",
+"F373": "Each key is listed with its name, secret/plain badge and last-updated stamp; the per-key action forms posting to the key endpoints are offered; the whole-blob variables textarea is gone; no stored value is ever rendered",
+"F374": "RED observed against a live server (BASE_URL=http://localhost:8000 CHROME_PATH=/usr/bin/google-chrome node tests/e2e/core-loop.mjs, exit 1): fails at the new deploy-target step with 'the deploy-target editor is still the whole-blob variables textarea' — no /environments/key/* action forms are rendered either, while the page-data half (names, indicator, no values) is already green under the declared cargo command",
+"F375": "the browser oracle reads the rendered DOM, so a component that keeps key names only in the embedded page JSON while rendering the old editor still fails here; the HTTP rows alone would pass it (rendered-pixel lacuna closed by this row)",
 "F38": "A key submit carries an invalid name (outside the env-var grammar, over 64 chars) or a duplicate name on add",
 "F39": "refusal with the reason in the response; entries() of the blob byte-identical afterwards",
 "F4": "Per-key secret management never wipes other keys and never exposes values: the server merges per key (add, set/rotate one value, delete one key, optional plain edit), an empty submit is a no-op, names match env-var format with no duplicates, values are write-only and never sent to the browser, and older encrypted rows keep working.",
