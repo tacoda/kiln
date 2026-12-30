@@ -1,1911 +1,1642 @@
 <!doctype html>
-<html>
-    <head>
-        <meta charset="utf-8" />
-        <style>
-            :root {
-                /* The font stack is inlined here because the nwdes renderer injects only
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
      this stylesheet; the nwave_ai page builder takes the same stack from
      manifest.json. Both carriers are pinned by tests. */
-                --nwave-font-stack: 'Lato', -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-                --paper: #131316;
-                --ink: #f2f2f2;
-                --muted: #a3a3a8;
-                --rule: #313135;
-                --panel: #181820;
-                --raised: #1f1f24;
-                --accent: #fbcf09;
-                --accent-soft: rgba(251, 207, 9, 0.14);
-                --ready: #0f766e;
-                --wip: #1d4ed8;
-                --done: #15803d;
-                --quar: #a16207;
-                --cont: #7e22ce;
-                --guard: #475569;
-                --dsn: #c2410c;
-                --keep: #15803d;
-                --simp: #1d4ed8;
-                --drop: #b91c1c;
-                --unk: #6b7280;
-            }
-            @media (prefers-color-scheme: dark) {
-                :root {
-                    --paper: #131316;
-                    --ink: #f2f2f2;
-                    --muted: #a3a3a8;
-                    --rule: #313135;
-                    --panel: #181820;
-                    --raised: #1f1f24;
-                    --accent: #fbcf09;
-                    --accent-soft: rgba(251, 207, 9, 0.14);
-                    --ready: #5eead4;
-                    --wip: #93c5fd;
-                    --done: #86efac;
-                    --quar: #fcd34d;
-                    --cont: #d8b4fe;
-                    --guard: #94a3b8;
-                    --dsn: #fb923c;
-                    --keep: #86efac;
-                    --simp: #93c5fd;
-                    --drop: #fca5a5;
-                    --unk: #9ca3af;
-                }
-            }
-            :root[data-theme='light'] {
-                --paper: #131316;
-                --ink: #f2f2f2;
-                --muted: #a3a3a8;
-                --rule: #313135;
-                --panel: #181820;
-                --raised: #1f1f24;
-                --accent: #fbcf09;
-                --accent-soft: rgba(251, 207, 9, 0.14);
-                --ready: #0f766e;
-                --wip: #1d4ed8;
-                --done: #15803d;
-                --quar: #a16207;
-                --cont: #7e22ce;
-                --guard: #475569;
-                --dsn: #c2410c;
-                --keep: #15803d;
-                --simp: #1d4ed8;
-                --drop: #b91c1c;
-                --unk: #6b7280;
-            }
-            :root[data-theme='dark'] {
-                --paper: #131316;
-                --ink: #f2f2f2;
-                --muted: #a3a3a8;
-                --rule: #313135;
-                --panel: #181820;
-                --raised: #1f1f24;
-                --accent: #fbcf09;
-                --accent-soft: rgba(251, 207, 9, 0.14);
-                --ready: #5eead4;
-                --wip: #93c5fd;
-                --done: #86efac;
-                --quar: #fcd34d;
-                --cont: #d8b4fe;
-                --guard: #94a3b8;
-                --dsn: #fb923c;
-                --keep: #86efac;
-                --simp: #93c5fd;
-                --drop: #fca5a5;
-                --unk: #9ca3af;
-            }
-            * {
-                box-sizing: border-box;
-            }
-            body {
-                margin: 0;
-                background: var(--paper);
-                color: var(--ink);
-                font-family: var(--nwave-font-stack);
-                font-size: 15px;
-                line-height: 1.62;
-                -webkit-font-smoothing: antialiased;
-            }
-            .wrap {
-                max-width: 1180px;
-                margin: 0 auto;
-                padding: 2.5rem 1.5rem 6rem;
-                display: flex;
-                flex-direction: column;
-                gap: 1.1rem;
-            }
-            .brandbar {
-                background: #131316;
-                border-radius: 4px;
-                padding: 0.7rem 1rem;
-                display: flex;
-                align-items: center;
-            }
-            .brandbar-logo {
-                height: 1.9rem;
-                width: auto;
-                display: block;
-            }
-            .provenance {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 0.5rem 0.9rem;
-                align-items: baseline;
-                background: var(--accent-soft);
-                border-left: 3px solid var(--accent);
-                padding: 0.7rem 0.95rem;
-                border-radius: 0 4px 4px 0;
-                font-size: 0.8rem;
-                color: var(--muted);
-            }
-            .provenance strong {
-                color: var(--ink);
-                font-weight: 600;
-            }
-            .provenance code {
-                background: none;
-                padding: 0;
-                color: var(--accent);
-            }
-            h1,
-            h2,
-            h3,
-            h4 {
-                text-wrap: balance;
-                line-height: 1.22;
-                margin: 0;
-                font-weight: 640;
-            }
-            h1 {
-                font-size: 1.9rem;
-                letter-spacing: -0.018em;
-                margin-top: 0.6rem;
-            }
-            h2 {
-                font-size: 1.28rem;
-                letter-spacing: -0.01em;
-                margin-top: 2.2rem;
-                padding-bottom: 0.4rem;
-                border-bottom: 1px solid var(--rule);
-            }
-            h3 {
-                font-size: 1.02rem;
-                margin-top: 1.5rem;
-                color: var(--accent);
-            }
-            h4 {
-                font-size: 0.9rem;
-                margin-top: 1.1rem;
-                text-transform: uppercase;
-                letter-spacing: 0.07em;
-                color: var(--muted);
-            }
-            p {
-                margin: 0;
-                max-width: 74ch;
-            }
-            ul,
-            ol {
-                margin: 0;
-                padding-left: 1.3rem;
-                display: flex;
-                flex-direction: column;
-                gap: 0.35rem;
-                max-width: 74ch;
-            }
-            hr {
-                border: 0;
-                border-top: 1px solid var(--rule);
-                margin: 1.6rem 0;
-                width: 100%;
-            }
-            a {
-                color: var(--accent);
-                text-decoration-thickness: 1px;
-                text-underline-offset: 2px;
-            }
-            a:focus-visible,
-            summary:focus-visible {
-                outline: 2px solid var(--accent);
-                outline-offset: 2px;
-            }
-            code {
-                font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-                font-size: 0.86em;
-                background: var(--accent-soft);
-                padding: 0.1em 0.34em;
-                border-radius: 3px;
-            }
-            pre {
-                background: var(--panel);
-                border: 1px solid var(--rule);
-                border-radius: 5px;
-                padding: 1rem 1.1rem;
-                overflow-x: auto;
-                margin: 0;
-                font-size: 0.78rem;
-                line-height: 1.5;
-            }
-            pre code {
-                background: none;
-                padding: 0;
-                font-size: inherit;
-            }
-            blockquote {
-                margin: 0;
-                padding: 0.75rem 1rem;
-                background: var(--panel);
-                border-left: 3px solid var(--quar);
-                border-radius: 0 4px 4px 0;
-                color: var(--muted);
-                max-width: 74ch;
-            }
-            .tablewrap {
-                overflow-x: auto;
-                border: 1px solid var(--rule);
-                border-radius: 5px;
-                background: var(--panel);
-            }
-            table {
-                border-collapse: collapse;
-                width: 100%;
-                font-size: 0.83rem;
-                font-variant-numeric: tabular-nums;
-            }
-            th {
-                position: sticky;
-                top: 0;
-                background: var(--panel);
-                text-align: left;
-                font-size: 0.72rem;
-                text-transform: uppercase;
-                letter-spacing: 0.06em;
-                color: var(--muted);
-                font-weight: 620;
-                padding: 0.6rem 0.75rem;
-                border-bottom: 1px solid var(--rule);
-                white-space: nowrap;
-            }
-            td {
-                padding: 0.55rem 0.75rem;
-                border-bottom: 1px solid var(--rule);
-                vertical-align: top;
-            }
-            tbody tr:last-child td {
-                border-bottom: 0;
-            }
-            .chip {
-                display: inline-block;
-                padding: 0.12em 0.55em;
-                border-radius: 100px;
-                font-size: 0.7rem;
-                font-weight: 650;
-                letter-spacing: 0.03em;
-                white-space: nowrap;
-                border: 1px solid currentColor;
-            }
-            .s-ready {
-                color: var(--ready);
-            }
-            .s-wip {
-                color: var(--wip);
-            }
-            .s-done {
-                color: var(--done);
-            }
-            .s-quar {
-                color: var(--quar);
-            }
-            .s-cont {
-                color: var(--cont);
-            }
-            .s-guard {
-                color: var(--guard);
-            }
-            .s-dsn {
-                color: var(--dsn);
-            }
-            .v-keep {
-                color: var(--keep);
-            }
-            .v-simp {
-                color: var(--simp);
-            }
-            .v-drop {
-                color: var(--drop);
-            }
-            .v-unk {
-                color: var(--unk);
-            }
-            /* --- directory tree: connectors drawn with borders, not characters,
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
    so the chips stay aligned regardless of name length --- */
-            .treewrap {
-                border: 1px solid var(--rule);
-                border-radius: 5px;
-                background: var(--panel);
-                padding: 0.9rem 1.1rem;
-                overflow-x: auto;
-            }
-            ul.tree {
-                list-style: none;
-                margin: 0;
-                padding: 0;
-                display: block;
-                max-width: none;
-                font-size: 0.83rem;
-                line-height: 1.5;
-            }
-            ul.tree ul.tree {
-                margin-left: 0.62rem;
-                padding-left: 0.95rem;
-                border-left: 1px solid var(--rule);
-            }
-            ul.tree li {
-                position: relative;
-                padding: 0.16rem 0 0.16rem 0.95rem;
-                margin: 0;
-            }
-            ul.tree ul.tree > li::before {
-                content: '';
-                position: absolute;
-                left: -0.95rem;
-                top: 0.72rem;
-                width: 0.82rem;
-                border-top: 1px solid var(--rule);
-            }
-            ul.tree ul.tree > li:last-child::after {
-                content: '';
-                position: absolute;
-                left: -1.02rem;
-                top: 0.75rem;
-                bottom: 0;
-                width: 1px;
-                background: var(--panel);
-            }
-            ul.tree summary {
-                cursor: pointer;
-                list-style: none;
-                padding: 0.16rem 0;
-                margin-left: -0.95rem;
-                padding-left: 0.95rem;
-                border-radius: 3px;
-            }
-            ul.tree summary::-webkit-details-marker {
-                display: none;
-            }
-            ul.tree summary::before {
-                content: '▾';
-                position: absolute;
-                left: -0.15rem;
-                color: var(--muted);
-                font-size: 0.7rem;
-                transition: transform 0.12s ease;
-            }
-            ul.tree details:not([open]) > summary::before {
-                content: '▸';
-            }
-            ul.tree summary:hover {
-                background: var(--accent-soft);
-            }
-            ul.tree summary:focus-visible {
-                outline: 2px solid var(--accent);
-                outline-offset: 1px;
-            }
-            .t-id {
-                font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-                font-weight: 650;
-                color: var(--accent);
-                margin-right: 0.55rem;
-                white-space: nowrap;
-            }
-            .t-name {
-                color: var(--ink);
-                margin-right: 0.55rem;
-            }
-            .t-badge {
-                display: inline-block;
-                font-size: 0.7rem;
-                color: var(--muted);
-                border: 1px solid var(--rule);
-                border-radius: 3px;
-                padding: 0.02em 0.4em;
-                margin-right: 0.35rem;
-                white-space: nowrap;
-            }
-            li.t-branch > details > summary .t-id {
-                font-size: 0.86rem;
-                letter-spacing: 0.01em;
-            }
-            /* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
-            li.row-s-done > .t-name,
-            li.row-s-done > details > summary .t-name {
-                color: var(--done);
-                text-decoration: line-through;
-                text-decoration-thickness: 1px;
-                opacity: 0.82;
-            }
-            li.row-s-done > .t-id,
-            li.row-s-done > details > summary .t-id {
-                color: var(--done);
-            }
-            li.row-s-wip > .t-name,
-            li.row-s-wip > details > summary .t-name {
-                color: var(--wip);
-                font-weight: 560;
-            }
-            li.row-s-wip > .t-id,
-            li.row-s-wip > details > summary .t-id {
-                color: var(--wip);
-            }
-            li.row-s-wip > details > summary {
-                background: color-mix(in srgb, var(--wip) 9%, transparent);
-                border-left: 2px solid var(--wip);
-                margin-left: -1.15rem;
-                padding-left: 1.1rem;
-            }
-            li.row-s-quar > .t-name,
-            li.row-s-quar > details > summary .t-name {
-                color: var(--muted);
-                opacity: 0.72;
-            }
-            li.row-s-cont > .t-name,
-            li.row-s-cont > details > summary .t-name {
-                color: var(--cont);
-            }
-            li.row-s-dsn > .t-name,
-            li.row-s-dsn > details > summary .t-name {
-                color: var(--dsn);
-            }
-            li.row-s-dsn > .t-id,
-            li.row-s-dsn > details > summary .t-id {
-                color: var(--dsn);
-            }
-            /* leaf with detail: closed by default, so the tree stays scannable
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
    and the full row is a click away instead of a table to search */
-            li.t-has-detail > details > summary::before {
-                content: '›';
-                font-size: 0.85rem;
-            }
-            li.t-has-detail > details[open] > summary::before {
-                content: '⌄';
-                font-size: 0.7rem;
-            }
-            li.t-has-detail > details[open] > summary {
-                background: var(--accent-soft);
-            }
-            dl.t-detail {
-                display: grid;
-                grid-template-columns: auto 1fr;
-                gap: 0.28rem 0.9rem;
-                margin: 0.45rem 0 0.6rem 0.3rem;
-                padding: 0.6rem 0.8rem;
-                font-size: 0.78rem;
-                background: var(--paper);
-                border: 1px solid var(--rule);
-                border-radius: 4px;
-            }
-            dl.t-detail dt {
-                color: var(--muted);
-                font-size: 0.7rem;
-                text-transform: uppercase;
-                letter-spacing: 0.05em;
-                font-weight: 620;
-                white-space: nowrap;
-                padding-top: 0.06rem;
-            }
-            dl.t-detail dd {
-                margin: 0;
-                color: var(--ink);
-            }
-            @media (max-width: 640px) {
-                .wrap {
-                    padding: 1.5rem 1rem 4rem;
-                }
-                h1 {
-                    font-size: 1.5rem;
-                }
-            }
-            @media (prefers-reduced-motion: reduce) {
-                * {
-                    animation: none !important;
-                    transition: none !important;
-                }
-            }
-        </style>
-    </head>
-    <body>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
-            <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
-            <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
-                <path
-                    d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
-                    fill="#fbcf09"
-                    aria-label="n"
-                />
-                <path
-                    fill="#ffffff"
-                    d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
-                    aria-label="Wave"
-                />
-            </g>
-        </svg>
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
 
-        <h1>Acceptance brief: secrets-redaction</h1>
+<h1>Acceptance brief: secrets-redaction</h1>
 
-        <h2>Slices</h2>
+<h2>Slices</h2>
 
-        <h3>S1</h3>
+<h3>S1</h3>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P1</p>
+<p>P1</p>
 
-        <pre><code>A write-role (non-admin) member posts a new environment (name plus variables) to POST /repositories/{id}/environments
+<pre><code>A write-role (non-admin) member posts a new environment (name plus variables) to POST /repositories/{id}/environments
 </code></pre>
 
-        <pre><code>HTTP 403 with no environment row created and no history event recorded for the repository
+<pre><code>HTTP 403 with no environment row created and no history event recorded for the repository
 </code></pre>
 
-        <pre><code>RED observed with cargo test --test secrets (exit 101, 3 failed of 5, 0 setup failures): assertion expected status 403 Forbidden, got 302 Found, so the write member create was accepted
+<pre><code>RED observed with cargo test --test secrets (exit 101, 3 failed of 5, 0 setup failures): assertion expected status 403 Forbidden, got 302 Found, so the write member create was accepted
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>a_write_member_cannot_create_an_environment_and_nothing_is_recorded</p>
+<p>a_write_member_cannot_create_an_environment_and_nothing_is_recorded</p>
 
-        <pre><code>a blanket 403 that also refuses the owner would still pass this row; ruled out by the owner create in the retire test and the owner can_admin=true page assertions
+<pre><code>a blanket 403 that also refuses the owner would still pass this row; ruled out by the owner create in the retire test and the owner can_admin=true page assertions
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P1</p>
+<h5>Covers</h5>
 
-        <pre><code>A write-role (non-admin) member deletes an existing environment by name at DELETE /repositories/{id}/environments
+<p>P1</p>
+
+<pre><code>A write-role (non-admin) member deletes an existing environment by name at DELETE /repositories/{id}/environments
 </code></pre>
 
-        <pre><code>HTTP 403; the environment row and its stored variables stay unchanged and no new history event is recorded
+<pre><code>HTTP 403; the environment row and its stored variables stay unchanged and no new history event is recorded
 </code></pre>
 
-        <pre><code>RED observed with cargo test --test secrets (exit 101, 3 failed of 5, 0 setup failures): assertion expected status 403 Forbidden, got 302 Found, so the write member retire was accepted
+<pre><code>RED observed with cargo test --test secrets (exit 101, 3 failed of 5, 0 setup failures): assertion expected status 403 Forbidden, got 302 Found, so the write member retire was accepted
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>a_write_member_cannot_retire_an_environment_and_the_target_stays_on_record</p>
+<p>a_write_member_cannot_retire_an_environment_and_the_target_stays_on_record</p>
 
-        <pre><code>a 403 that still deleted or rewrote the row would fail the row and variable assertions; a blanket 403 for all roles would still pass here and is ruled out by the owner create in the same test
+<pre><code>a 403 that still deleted or rewrote the row would fail the row and variable assertions; a blanket 403 for all roles would still pass here and is ruled out by the owner create in the same test
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P1</p>
+<p>P1</p>
 
-        <pre><code>A write-role (non-admin) member opens the repository page and the workflow builder (GET /repositories/{id} and GET /repositories/{id}/workflows/new); the owner opens both as the positive control
+<pre><code>A write-role (non-admin) member opens the repository page and the workflow builder (GET /repositories/{id} and GET /repositories/{id}/workflows/new); the owner opens both as the positive control
 </code></pre>
 
-        <pre><code>the member pages key the deploy-target controls and the deploy-gate field on admin rights: can_write true with can_admin false on the repository page, can_admin false on the builder page; the owner pages show can_admin true
+<pre><code>the member pages key the deploy-target controls and the deploy-gate field on admin rights: can_write true with can_admin false on the repository page, can_admin false on the builder page; the owner pages show can_admin true
 </code></pre>
 
-        <pre><code>RED observed with cargo test --test secrets (exit 101, 3 failed of 5, 0 setup failures): Workflows/New has no can_admin prop (expected false) while Repositories/Show already reports can_write true and can_admin false for the member
+<pre><code>RED observed with cargo test --test secrets (exit 101, 3 failed of 5, 0 setup failures): Workflows/New has no can_admin prop (expected false) while Repositories/Show already reports can_write true and can_admin false for the member
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>a_write_member_is_not_offered_the_deploy_target_or_deploy_gate_controls</p>
+<p>a_write_member_is_not_offered_the_deploy_target_or_deploy_gate_controls</p>
 
-        <pre><code>page data cannot observe rendered pixels (declared lacuna for E1): a UI that still rendered the controls for the member while the prop reads false would still pass this row
+<pre><code>page data cannot observe rendered pixels (declared lacuna for E1): a UI that still rendered the controls for the member while the prop reads false would still pass this row
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h3>S2</h3>
 
-        <h5>Covers</h5>
+<h3>S2</h3>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>An admin posts one new key to an existing environment holding two other keys (one plain, one secret) through the public environment form
+<p>P2</p>
+
+<pre><code>An admin posts one new key to an existing environment holding two other keys (one plain, one secret) through the public environment form
 </code></pre>
 
-        <pre><code>Only the posted key is added; both other keys keep their exact value and secret flag; the stored blob stays one encrypted JSON object written in the per-key object form
+<pre><code>Only the posted key is added; both other keys keep their exact value and secret flag; the stored blob stays one encrypted JSON object written in the per-key object form
 </code></pre>
 
-        <pre><code>RED observed with the declared merge filter run: exit 101, 9 failed of 10 merge tests, 0 setup failures; the update replaced the whole blob so both sibling keys were missing after the post
+<pre><code>RED observed with the declared merge filter run: exit 101, 9 failed of 10 merge tests, 0 setup failures; the update replaced the whole blob so both sibling keys were missing after the post
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>a_merge_of_one_posted_key_keeps_every_other_key</p>
+<p>a_merge_of_one_posted_key_keeps_every_other_key</p>
 
-        <pre><code>A merge that re-encrypts the same entries in a different byte order would still pass, because equality is asserted on the decrypted entries and the JSON object shape, not on encrypted bytes
+<pre><code>A merge that re-encrypts the same entries in a different byte order would still pass, because equality is asserted on the decrypted entries and the JSON object shape, not on encrypted bytes
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>An admin submits an empty value (a blank save, and a single key with no value) to an existing environment holding two keys
+<p>P2</p>
+
+<pre><code>An admin submits an empty value (a blank save, and a single key with no value) to an existing environment holding two keys
 </code></pre>
 
-        <pre><code>The submit succeeds as a no-op: the stored blob is identical afterwards and every existing key is untouched
+<pre><code>The submit succeeds as a no-op: the stored blob is identical afterwards and every existing key is untouched
 </code></pre>
 
-        <pre><code>RED observed on the declared merge-filtered run of the secrets suite: exit 101, the empty submit rewrote the stored blob to an empty object so both keys were wiped
+<pre><code>RED observed on the declared merge-filtered run of the secrets suite: exit 101, the empty submit rewrote the stored blob to an empty object so both keys were wiped
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>an_empty_merge_submit_changes_nothing</p>
+<p>an_empty_merge_submit_changes_nothing</p>
 
-        <pre><code>A no-op that re-encrypts the identical entries under a fresh ciphertext would still pass, because equality is asserted on the decrypted blob, not the encrypted bytes
+<pre><code>A no-op that re-encrypts the identical entries under a fresh ciphertext would still pass, because equality is asserted on the decrypted blob, not the encrypted bytes
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P2</p>
+<p>P2</p>
 
-        <pre><code>An admin posts a key whose name is outside the environment-variable format (a hyphen, a leading digit, a space, 65 characters) to an existing environment
+<pre><code>An admin posts a key whose name is outside the environment-variable format (a hyphen, a leading digit, a space, 65 characters) to an existing environment
 </code></pre>
 
-        <pre><code>Each name is refused with a reason in the response and the stored blob stays byte-identical with every key untouched
+<pre><code>Each name is refused with a reason in the response and the stored blob stays byte-identical with every key untouched
 </code></pre>
 
-        <pre><code>RED observed on the declared merge-filtered run of the secrets suite: exit 101, the invalid names were accepted with a redirect instead of a refusal, so the blob was replaced
+<pre><code>RED observed on the declared merge-filtered run of the secrets suite: exit 101, the invalid names were accepted with a redirect instead of a refusal, so the blob was replaced
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>a_merge_refuses_key_names_outside_the_env_var_format</p>
+<p>a_merge_refuses_key_names_outside_the_env_var_format</p>
 
-        <pre><code>A refusal that changed the stored blob while returning the refusal status would still pass the status assertion alone; it is ruled out by the byte-identical blob and entry assertions in the same test
+<pre><code>A refusal that changed the stored blob while returning the refusal status would still pass the status assertion alone; it is ruled out by the byte-identical blob and entry assertions in the same test
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>An admin posts keys named with a plain word, an underscore-leading name, and a 64-character name to an empty environment
+<p>P2</p>
+
+<pre><code>An admin posts keys named with a plain word, an underscore-leading name, and a 64-character name to an empty environment
 </code></pre>
 
-        <pre><code>All three names are accepted and stored under their exact names with their values
+<pre><code>All three names are accepted and stored under their exact names with their values
 </code></pre>
 
-        <pre><code>GREEN observed on the full secrets suite run: exit 0 for this test; the accept side of the name format is already satisfied and stays green
+<pre><code>GREEN observed on the full secrets suite run: exit 0 for this test; the accept side of the name format is already satisfied and stays green
 </code></pre>
+
+<h5>Disposition</h5>
 
-        <h5>Disposition</h5>
+<p>Tested</p>
 
-        <p>Tested</p>
+<p>tests/secrets.rs</p>
 
-        <p>tests/secrets.rs</p>
+<p>a_merge_accepts_names_in_the_env_var_format</p>
 
-        <p>a_merge_accepts_names_in_the_env_var_format</p>
+<p>None.</p>
 
-        <p>None.</p>
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P2</p>
+<p>P2</p>
 
-        <pre><code>An admin adds a key whose name already exists in the environment through the per-key add action
+<pre><code>An admin adds a key whose name already exists in the environment through the per-key add action
 </code></pre>
 
-        <pre><code>The add is refused with a reason in the response; the stored blob stays byte-identical and the existing key is neither rotated nor removed
+<pre><code>The add is refused with a reason in the response; the stored blob stays byte-identical and the existing key is neither rotated nor removed
 </code></pre>
 
-        <pre><code>RED observed on the declared merge-filtered run of the secrets suite: exit 101, the per-key add endpoint does not exist yet so the response was a not-found instead of the refusal
+<pre><code>RED observed on the declared merge-filtered run of the secrets suite: exit 101, the per-key add endpoint does not exist yet so the response was a not-found instead of the refusal
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>a_merge_refuses_adding_a_key_that_already_exists</p>
+<p>a_merge_refuses_adding_a_key_that_already_exists</p>
 
-        <pre><code>A duplicate add that rotated the value while refusing would still pass the status assertion; it is ruled out by the byte-identical blob assertion in the same test
+<pre><code>A duplicate add that rotated the value while refusing would still pass the status assertion; it is ruled out by the byte-identical blob assertion in the same test
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>An admin posts a new value for one existing secret key of an environment holding another plain key
+<p>P2</p>
+
+<pre><code>An admin posts a new value for one existing secret key of an environment holding another plain key
 </code></pre>
 
-        <pre><code>Only that key&#x27;s value changes and it keeps its secret flag; the sibling key keeps its exact value and flag and no key is added or removed
+<pre><code>Only that key&#x27;s value changes and it keeps its secret flag; the sibling key keeps its exact value and flag and no key is added or removed
 </code></pre>
 
-        <pre><code>RED observed on the declared merge-filtered run of the secrets suite: exit 101, the update replaced the whole blob so the sibling plain key was gone after the rotation
+<pre><code>RED observed on the declared merge-filtered run of the secrets suite: exit 101, the update replaced the whole blob so the sibling plain key was gone after the rotation
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>a_merge_rotates_only_the_posted_key</p>
+<p>a_merge_rotates_only_the_posted_key</p>
 
-        <pre><code>A rotation that also re-flagged the sibling as secret would still pass the sibling value assertion; it is ruled out by the flag comparison in the same test
+<pre><code>A rotation that also re-flagged the sibling as secret would still pass the sibling value assertion; it is ruled out by the flag comparison in the same test
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>An admin deletes one named key of an environment holding two keys through the per-key delete action
+<p>P2</p>
+
+<pre><code>An admin deletes one named key of an environment holding two keys through the per-key delete action
 </code></pre>
 
-        <pre><code>Only the named key is removed; the other key keeps its exact value and secret flag
+<pre><code>Only the named key is removed; the other key keeps its exact value and secret flag
 </code></pre>
 
-        <pre><code>RED observed on the declared merge-filtered run of the secrets suite: exit 101, the per-key delete endpoint does not exist yet so the response was a not-found instead of the success redirect
+<pre><code>RED observed on the declared merge-filtered run of the secrets suite: exit 101, the per-key delete endpoint does not exist yet so the response was a not-found instead of the success redirect
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>a_merge_deletes_only_the_named_key</p>
+<p>a_merge_deletes_only_the_named_key</p>
 
-        <pre><code>A delete that removed the sibling too would still pass the redirect assertion; it is ruled out by the surviving sibling entry assertion in the same test
+<pre><code>A delete that removed the sibling too would still pass the redirect assertion; it is ruled out by the surviving sibling entry assertion in the same test
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P1</p>
+<p>P1</p>
 
-        <pre><code>A write-role (non-admin) member adds a key to an existing environment through the per-key add action
+<pre><code>A write-role (non-admin) member adds a key to an existing environment through the per-key add action
 </code></pre>
 
-        <pre><code>HTTP 403 with the stored blob unchanged and no history event recorded
+<pre><code>HTTP 403 with the stored blob unchanged and no history event recorded
 </code></pre>
 
-        <pre><code>RED observed on the declared merge-filtered run of the secrets suite: exit 101, the per-key add endpoint does not exist yet so the response was a not-found instead of the forbidden refusal
+<pre><code>RED observed on the declared merge-filtered run of the secrets suite: exit 101, the per-key add endpoint does not exist yet so the response was a not-found instead of the forbidden refusal
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>a_write_member_cannot_merge_a_key_and_nothing_is_recorded</p>
+<p>a_write_member_cannot_merge_a_key_and_nothing_is_recorded</p>
 
-        <pre><code>A blanket 403 for every role would still pass this row; it is ruled out by the owner-side add and merge tests in this slice that must keep succeeding
+<pre><code>A blanket 403 for every role would still pass this row; it is ruled out by the owner-side add and merge tests in this slice that must keep succeeding
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P2</p>
+<p>P2</p>
 
-        <pre><code>An environment holding a secret value is serialized and its repository page is fetched by the owner
+<pre><code>An environment holding a secret value is serialized and its repository page is fetched by the owner
 </code></pre>
 
-        <pre><code>No serialized form and no page response contains the stored value; the model skips the stored variables
+<pre><code>No serialized form and no page response contains the stored value; the model skips the stored variables
 </code></pre>
 
-        <pre><code>GREEN observed on the declared serialization-filtered run of the secrets suite: this test passed; the skip already holds and is preserved
+<pre><code>GREEN observed on the declared serialization-filtered run of the secrets suite: this test passed; the skip already holds and is preserved
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>serialization_never_emits_the_stored_values</p>
+<p>serialization_never_emits_the_stored_values</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>The owner opens the repository page of an environment holding a plain and a secret key
+<p>P2</p>
+
+<pre><code>The owner opens the repository page of an environment holding a plain and a secret key
 </code></pre>
 
-        <pre><code>The page data lists each key&#x27;s name with its secret or plain flag but never any value
+<pre><code>The page data lists each key&#x27;s name with its secret or plain flag but never any value
 </code></pre>
 
-        <pre><code>RED observed on the declared serialization-filtered run of the secrets suite: exit 101, the page data names the environment but not its keys, so the per-key summary projection is not in place yet; the no-value half already holds
+<pre><code>RED observed on the declared serialization-filtered run of the secrets suite: exit 101, the page data names the environment but not its keys, so the per-key summary projection is not in place yet; the no-value half already holds
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>serialization_lists_key_names_and_flags_but_never_values</p>
+<p>serialization_lists_key_names_and_flags_but_never_values</p>
 
-        <pre><code>A page that listed key names but also leaked a value would still pass the name assertions; it is ruled out by the value-absence assertions in the same test
+<pre><code>A page that listed key names but also leaked a value would still pass the name assertions; it is ruled out by the value-absence assertions in the same test
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P2</p>
+<p>P2</p>
 
-        <pre><code>A job runs against an environment stored in the encrypted single-blob form while the deploy and plain-job environment tests exercise the real consumer of the blob
+<pre><code>A job runs against an environment stored in the encrypted single-blob form while the deploy and plain-job environment tests exercise the real consumer of the blob
 </code></pre>
 
-        <pre><code>The real consumer decodes the stored blob exactly as before: the deploy records what is live, the plain job receives the environment values, and the secret value is masked in the step output while the plain value is kept
+<pre><code>The real consumer decodes the stored blob exactly as before: the deploy records what is live, the plain job receives the environment values, and the secret value is masked in the step output while the plain value is kept
 </code></pre>
 
-        <pre><code>GREEN observed on the declared environment-filtered run of the workflows suite: 2 passed, 0 failed; the consumer compatibility and the mask core are preserved obligations, not new RED
+<pre><code>GREEN observed on the declared environment-filtered run of the workflows suite: 2 passed, 0 failed; the consumer compatibility and the mask core are preserved obligations, not new RED
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/workflows.rs</p>
+<p>tests/workflows.rs</p>
 
-        <p>a_plain_job_can_use_an_environment_and_mark_a_secret</p>
+<p>a_plain_job_can_use_an_environment_and_mark_a_secret</p>
 
-        <pre><code>A consumer that decoded only the new object form would still pass the mask assertion; it is ruled out by the sibling deploy test in the same run that reads the environment through the gate
+<pre><code>A consumer that decoded only the new object form would still pass the mask assertion; it is ruled out by the sibling deploy test in the same run that reads the environment through the gate
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
 
-        <pre><code>An admin posts one key to an existing environment holding two other keys, then an empty value, an invalid name and a duplicate name (slice public oracle)
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin posts one key to an existing environment holding two other keys, then an empty value, an invalid name and a duplicate name (slice public oracle)
 </code></pre>
 
-        <pre><code>Only the posted key is added or rotated; the other keys&#x27; entries are identical; the empty submit is a no-op; invalid and duplicate names are refused with a reason; the blob stays one encrypted JSON object readable by older readers
+<pre><code>Only the posted key is added or rotated; the other keys&#x27; entries are identical; the empty submit is a no-op; invalid and duplicate names are refused with a reason; the blob stays one encrypted JSON object readable by older readers
 </code></pre>
 
-        <pre><code>RED observed across the declared runs: the merge-filtered secrets run failed 9 of 10 with assertion failures showing sibling keys wiped, the empty submit wiping the blob, invalid names accepted, and the per-key endpoints missing; the serialization-filtered run failed the summary-projection test; the workflows environment run stayed green; no setup or collection failures
+<pre><code>RED observed across the declared runs: the merge-filtered secrets run failed 9 of 10 with assertion failures showing sibling keys wiped, the empty submit wiping the blob, invalid names accepted, and the per-key endpoints missing; the serialization-filtered run failed the summary-projection test; the workflows environment run stayed green; no setup or collection failures
 </code></pre>
+
+<h5>Disposition</h5>
 
-        <h5>Disposition</h5>
+<p>Tested</p>
 
-        <p>Tested</p>
+<p>tests/secrets.rs</p>
 
-        <p>tests/secrets.rs</p>
+<p>a_merge_of_one_posted_key_keeps_every_other_key</p>
 
-        <p>a_merge_of_one_posted_key_keeps_every_other_key</p>
+<p>None.</p>
 
-        <p>None.</p>
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
 
-        <pre><code>An admin merges one key named outside the credential-name heuristic into an environment whose row was stored in the older plain-string form
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin merges one key named outside the credential-name heuristic into an environment whose row was stored in the older plain-string form
 </code></pre>
 
-        <pre><code>The legacy entries still decode exactly (names still decide their secret flag), the posted plain-named key is added with flag false, and the stored blob stays one encrypted JSON object
+<pre><code>The legacy entries still decode exactly (names still decide their secret flag), the posted plain-named key is added with flag false, and the stored blob stays one encrypted JSON object
 </code></pre>
 
-        <pre><code>RED observed on the re-run merge-filtered secrets run after the review fix: exit 101, the merge replaced the blob so both legacy entries were missing (left None, expected the legacy entries); the posted key&#x27;s plain-flag expectation is now consistent with the approved marking rules
+<pre><code>RED observed on the re-run merge-filtered secrets run after the review fix: exit 101, the merge replaced the blob so both legacy entries were missing (left None, expected the legacy entries); the posted key&#x27;s plain-flag expectation is now consistent with the approved marking rules
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>a_merge_keeps_a_legacy_plain_row_readable</p>
+<p>a_merge_keeps_a_legacy_plain_row_readable</p>
 
-        <pre><code>A merge that kept the legacy names but rewrote their values would still pass the object-form assertion; it is ruled out by the full entry comparison in the same test
+<pre><code>A merge that kept the legacy names but rewrote their values would still pass the object-form assertion; it is ruled out by the full entry comparison in the same test
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>Two key posts for different plain-named keys race concurrently against the same environment holding two keys
+<p>P2</p>
+
+<pre><code>Two key posts for different plain-named keys race concurrently against the same environment holding two keys
 </code></pre>
 
-        <pre><code>Both posts land: all four keys are present afterwards with the plain-named posts stored with flag false, and the two pre-existing keys are untouched, so no update is lost
+<pre><code>Both posts land: all four keys are present afterwards with the plain-named posts stored with flag false, and the two pre-existing keys are untouched, so no update is lost
 </code></pre>
 
-        <pre><code>RED observed on the re-run merge-filtered secrets run after the review fix: exit 101, the last writer won and one concurrent key was missing (left None, expected its value with flag false); no flag mismatch remains
+<pre><code>RED observed on the re-run merge-filtered secrets run after the review fix: exit 101, the last writer won and one concurrent key was missing (left None, expected its value with flag false); no flag mismatch remains
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>concurrent_merges_lose_no_key</p>
+<p>concurrent_merges_lose_no_key</p>
 
-        <pre><code>A serialization that dropped a pre-existing key instead of a concurrent one would still pass the concurrent-key assertions; it is ruled out by the pre-existing key assertions in the same test
+<pre><code>A serialization that dropped a pre-existing key instead of a concurrent one would still pass the concurrent-key assertions; it is ruled out by the pre-existing key assertions in the same test
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h3>S3</h3>
+<h3>S3</h3>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P2</p>
+<p>P2</p>
 
-        <pre><code>An admin opens the repository page of a repository with one environment holding two keys (one plain, one marked secret)
+<pre><code>An admin opens the repository page of a repository with one environment holding two keys (one plain, one marked secret)
 </code></pre>
 
-        <pre><code>The page data lists each variable name with its secret/plain indicator and last-updated metadata, and no value appears anywhere in the response
+<pre><code>The page data lists each variable name with its secret/plain indicator and last-updated metadata, and no value appears anywhere in the response
 </code></pre>
 
-        <pre><code>GREEN observed with the declared command (docker cargo test --test repositories, exit 0, 20 passed of 20, 0 failed, 0 setup failures; npm run types:check exit 0): the environments page prop already carries per-key name, masked flag and updated_at, and neither stored value string occurs in the response body — the handler half of the contract arrived with the shared write-only summary projection
+<pre><code>GREEN observed with the declared command (docker cargo test --test repositories, exit 0, 20 passed of 20, 0 failed, 0 setup failures; npm run types:check exit 0): the environments page prop already carries per-key name, masked flag and updated_at, and neither stored value string occurs in the response body — the handler half of the contract arrived with the shared write-only summary projection
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/repositories.rs</p>
+<p>tests/repositories.rs</p>
 
-        <p>the_repository_page_lists_each_environment_key_with_its_indicator_and_last_update_but_never_a_value</p>
+<p>the_repository_page_lists_each_environment_key_with_its_indicator_and_last_update_but_never_a_value</p>
 
-        <pre><code>a prop that serialized the raw model would fail the exact three-field key check, and a value leaked through any non-environments prop is still caught by the whole-body dont-see scan
+<pre><code>a prop that serialized the raw model would fail the exact three-field key check, and a value leaked through any non-environments prop is still caught by the whole-body dont-see scan
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P2</p>
+<p>P2</p>
 
-        <pre><code>A write-role (non-admin) member opens the repository page of a repository with one environment holding two keys; the owner opens the same page as the positive control
+<pre><code>A write-role (non-admin) member opens the repository page of a repository with one environment holding two keys; the owner opens the same page as the positive control
 </code></pre>
 
-        <pre><code>The member&#x27;s page data reads can_admin false while can_write stays true (the environment management controls are keyed off admin rights), the owner&#x27;s page reads can_admin true, and no stored value appears in either response
+<pre><code>The member&#x27;s page data reads can_admin false while can_write stays true (the environment management controls are keyed off admin rights), the owner&#x27;s page reads can_admin true, and no stored value appears in either response
 </code></pre>
 
-        <pre><code>GREEN observed with the declared command (docker cargo test --test repositories, exit 0, 20 passed of 20 including this test, 0 setup failures): can_admin false for the write member with can_write true, can_admin true for the owner, and neither value string in either response body
+<pre><code>GREEN observed with the declared command (docker cargo test --test repositories, exit 0, 20 passed of 20 including this test, 0 setup failures): can_admin false for the write member with can_write true, can_admin true for the owner, and neither value string in either response body
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/repositories.rs</p>
+<p>tests/repositories.rs</p>
 
-        <p>a_write_member_opening_the_repository_page_is_not_offered_the_environment_controls</p>
+<p>a_write_member_opening_the_repository_page_is_not_offered_the_environment_controls</p>
 
-        <pre><code>page data cannot observe rendered pixels (declared lacuna): a UI that still rendered the controls for the member while the prop reads false would pass this row
+<pre><code>page data cannot observe rendered pixels (declared lacuna): a UI that still rendered the controls for the member while the prop reads false would pass this row
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P2</p>
+<p>P2</p>
 
-        <pre><code>An admin adds one key through the per-key add action on a repository page environment already holding two keys, then reopens the repository page
+<pre><code>An admin adds one key through the per-key add action on a repository page environment already holding two keys, then reopens the repository page
 </code></pre>
 
-        <pre><code>The page lists all three key names with their indicators and last-updated stamps, and none of the three stored values appears anywhere in the response
+<pre><code>The page lists all three key names with their indicators and last-updated stamps, and none of the three stored values appears anywhere in the response
 </code></pre>
 
-        <pre><code>GREEN observed with the declared command (docker cargo test --test repositories, exit 0, 20 passed of 20 including this test, 0 setup failures): after the per-key add the page lists three keys with the new key&#x27;s indicator and updated_at, and no value string occurs in the response body
+<pre><code>GREEN observed with the declared command (docker cargo test --test repositories, exit 0, 20 passed of 20 including this test, 0 setup failures): after the per-key add the page lists three keys with the new key&#x27;s indicator and updated_at, and no value string occurs in the response body
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/repositories.rs</p>
+<p>tests/repositories.rs</p>
 
-        <p>a_key_added_through_the_per_key_action_appears_in_the_page_listing_without_its_value</p>
+<p>a_key_added_through_the_per_key_action_appears_in_the_page_listing_without_its_value</p>
 
-        <pre><code>a listing that showed the added key&#x27;s name but dropped a sibling&#x27;s indicator would still pass the count check alone; it is ruled out by the per-key structure check in the main listing row
+<pre><code>a listing that showed the added key&#x27;s name but dropped a sibling&#x27;s indicator would still pass the count check alone; it is ruled out by the per-key structure check in the main listing row
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>An admin opens the deploy-targets tab of the repository page in a browser and manages an environment&#x27;s two keys through the offered actions: add-key, set/rotate (write-only input), edit-plain, delete-key with confirm
+<p>P2</p>
+
+<pre><code>An admin opens the deploy-targets tab of the repository page in a browser and manages an environment&#x27;s two keys through the offered actions: add-key, set/rotate (write-only input), edit-plain, delete-key with confirm
 </code></pre>
 
-        <pre><code>Each key is listed with its name, secret/plain badge and last-updated stamp; the per-key action forms posting to the key endpoints are offered; the whole-blob variables textarea is gone; no stored value is ever rendered
+<pre><code>Each key is listed with its name, secret/plain badge and last-updated stamp; the per-key action forms posting to the key endpoints are offered; the whole-blob variables textarea is gone; no stored value is ever rendered
 </code></pre>
 
-        <pre><code>RED observed against a live server (BASE_URL=http://localhost:8000 CHROME_PATH=/usr/bin/google-chrome node tests/e2e/core-loop.mjs, exit 1): fails at the new deploy-target step with &#x27;the deploy-target editor is still the whole-blob variables textarea&#x27; — no /environments/key/* action forms are rendered either, while the page-data half (names, indicator, no values) is already green under the declared cargo command
+<pre><code>RED observed against a live server (BASE_URL=http://localhost:8000 CHROME_PATH=/usr/bin/google-chrome node tests/e2e/core-loop.mjs, exit 1): fails at the new deploy-target step with &#x27;the deploy-target editor is still the whole-blob variables textarea&#x27; — no /environments/key/* action forms are rendered either, while the page-data half (names, indicator, no values) is already green under the declared cargo command
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/e2e/core-loop.mjs</p>
+<p>tests/e2e/core-loop.mjs</p>
 
-        <p>deploy targets list each key with its indicator and last update, and manage keys one at a time</p>
+<p>deploy targets list each key with its indicator and last update, and manage keys one at a time</p>
 
-        <pre><code>the browser oracle reads the rendered DOM, so a component that keeps key names only in the embedded page JSON while rendering the old editor still fails here; the HTTP rows alone would pass it (rendered-pixel lacuna closed by this row)
+<pre><code>the browser oracle reads the rendered DOM, so a component that keeps key names only in the embedded page JSON while rendering the old editor still fails here; the HTTP rows alone would pass it (rendered-pixel lacuna closed by this row)
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>S4</h3>
+<h3>S4</h3>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P3</p>
+<p>P3</p>
 
-        <pre><code>A known secret value held by the repository&#x27;s production environment is echoed through a console command in a change request worktree
+<pre><code>A known secret value held by the repository&#x27;s production environment is echoed through a console command in a change request worktree
 </code></pre>
 
-        <pre><code>The stored console row (command and output), the history summary, the files page and the history page show [redacted] and never the raw value
+<pre><code>The stored console row (command and output), the history summary, the files page and the history page show [redacted] and never the raw value
 </code></pre>
 
-        <pre><code>RED observed: the raw value is stored on the console row and in the history summary and shown on the files page
+<pre><code>RED observed: the raw value is stored on the console row and in the history summary and shown on the files page
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>redaction_masks_a_known_secret_echoed_through_a_console_command</p>
+<p>redaction_masks_a_known_secret_echoed_through_a_console_command</p>
 
-        <pre><code>the live console broadcast chunk carries the raw value while every stored row and page is masked, because the broadcast payload is not observable through the public port
+<pre><code>the live console broadcast chunk carries the raw value while every stored row and page is masked, because the broadcast payload is not observable through the public port
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P3</p>
+<h5>Covers</h5>
 
-        <pre><code>A known secret held by the repository&#x27;s environment is echoed back by an agent tool result and repeated in the agent&#x27;s final answer
+<p>P3</p>
+
+<pre><code>A known secret held by the repository&#x27;s environment is echoed back by an agent tool result and repeated in the agent&#x27;s final answer
 </code></pre>
 
-        <pre><code>Every stored session line and the stored run result show [redacted] instead of the raw value, and the session page never contains it
+<pre><code>Every stored session line and the stored run result show [redacted] instead of the raw value, and the session page never contains it
 </code></pre>
 
-        <pre><code>RED observed: the tool-result session line and the run result store the raw value
+<pre><code>RED observed: the tool-result session line and the run result store the raw value
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>redaction_masks_a_known_secret_echoed_through_an_agent_tool_result</p>
+<p>redaction_masks_a_known_secret_echoed_through_an_agent_tool_result</p>
 
-        <pre><code>the live session broadcast carries the raw value while every stored row and page is masked, because the broadcast payload is not observable through the public port
+<pre><code>the live session broadcast carries the raw value while every stored row and page is masked, because the broadcast payload is not observable through the public port
 </code></pre>
+
+<h6>Obligations</h6>
+
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P3</p>
+<p>P3</p>
 
-        <pre><code>A known secret echoed through a console command is found again through the repository search box
+<pre><code>A known secret echoed through a console command is found again through the repository search box
 </code></pre>
 
-        <pre><code>The search result excerpt shows [redacted] and the response never contains the raw value
+<pre><code>The search result excerpt shows [redacted] and the response never contains the raw value
 </code></pre>
 
-        <pre><code>RED observed: the console excerpt in the search response shows the raw value
+<pre><code>RED observed: the console excerpt in the search response shows the raw value
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>redaction_masks_a_known_secret_in_search_results</p>
+<p>redaction_masks_a_known_secret_in_search_results</p>
 
-        <pre><code>the search page masks excerpts only at render time while the underlying stored row keeps the raw value, as long as the response itself is clean
+<pre><code>the search page masks excerpts only at render time while the underlying stored row keeps the raw value, as long as the response itself is clean
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P3</p>
+<h5>Covers</h5>
 
-        <pre><code>A console row stored before redaction existed still holds the raw secret in its output, and the search box finds it
+<p>P3</p>
+
+<pre><code>A console row stored before redaction existed still holds the raw secret in its output, and the search box finds it
 </code></pre>
 
-        <pre><code>The search excerpt re-masks the legacy row and shows [redacted], and the response never contains the raw value
+<pre><code>The search excerpt re-masks the legacy row and shows [redacted], and the response never contains the raw value
 </code></pre>
 
-        <pre><code>RED observed: the legacy row&#x27;s excerpt in the search response shows the raw value
+<pre><code>RED observed: the legacy row&#x27;s excerpt in the search response shows the raw value
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>redaction_re_masks_a_legacy_unmasked_row_in_search_excerpts</p>
+<p>redaction_re_masks_a_legacy_unmasked_row_in_search_excerpts</p>
 
-        <pre><code>the legacy database row itself keeps the raw value and only the returned excerpt is masked, which is the declared defense-in-depth scope
+<pre><code>the legacy database row itself keeps the raw value and only the returned excerpt is masked, which is the declared defense-in-depth scope
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P3</p>
+<h5>Covers</h5>
 
-        <pre><code>A build step echoes a secret value shorter than four bytes delivered through its environment
+<p>P3</p>
+
+<pre><code>A build step echoes a secret value shorter than four bytes delivered through its environment
 </code></pre>
 
-        <pre><code>The stored step output keeps the short value and the surrounding text unchanged, with no [redacted] blanket masking
+<pre><code>The stored step output keeps the short value and the surrounding text unchanged, with no [redacted] blanket masking
 </code></pre>
 
-        <pre><code>RED observed: the current masking replaces the three-byte value, blanketing the text
+<pre><code>RED observed: the current masking replaces the three-byte value, blanketing the text
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/workflows.rs</p>
+<p>tests/workflows.rs</p>
 
-        <p>masking_ignores_a_secret_shorter_than_four_bytes_in_a_build_step</p>
+<p>masking_ignores_a_secret_shorter_than_four_bytes_in_a_build_step</p>
 
-        <pre><code>a masker that treats every non-empty secret as a needle, masking the three-byte value everywhere it appears
+<pre><code>a masker that treats every non-empty secret as a needle, masking the three-byte value everywhere it appears
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P3</p>
+<p>P3</p>
 
-        <pre><code>A console command echoes a secret value shorter than four bytes stored in the repository&#x27;s environment
+<pre><code>A console command echoes a secret value shorter than four bytes stored in the repository&#x27;s environment
 </code></pre>
 
-        <pre><code>The stored console output keeps the short value and all ordinary text, with no [redacted]
+<pre><code>The stored console output keeps the short value and all ordinary text, with no [redacted]
 </code></pre>
 
-        <pre><code>GREEN guard: the console surface currently stores text unmasked, so the short value survives; the test pins the no-blanketing law against over-masking
+<pre><code>GREEN guard: the console surface currently stores text unmasked, so the short value survives; the test pins the no-blanketing law against over-masking
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>redaction_keeps_a_short_secret_value_from_blanketing_the_text</p>
+<p>redaction_keeps_a_short_secret_value_from_blanketing_the_text</p>
 
-        <pre><code>a redactor that uses the three-byte value as a needle and replaces every occurrence in the output
+<pre><code>a redactor that uses the three-byte value as a needle and replaces every occurrence in the output
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P3</p>
+<h5>Covers</h5>
 
-        <pre><code>A build step in a job that names no environment echoes a secret held by another environment of the same repository
+<p>P3</p>
+
+<pre><code>A build step in a job that names no environment echoes a secret held by another environment of the same repository
 </code></pre>
 
-        <pre><code>The stored step output and the run page show [redacted] while the surrounding text survives, and never the raw value
+<pre><code>The stored step output and the run page show [redacted] while the surrounding text survives, and never the raw value
 </code></pre>
 
-        <pre><code>RED observed: the step output stores the raw value because only the job&#x27;s own environment feeds today&#x27;s masking
+<pre><code>RED observed: the step output stores the raw value because only the job&#x27;s own environment feeds today&#x27;s masking
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/workflows.rs</p>
+<p>tests/workflows.rs</p>
 
-        <p>masking_covers_a_secret_held_by_another_environment_of_the_repository</p>
+<p>masking_covers_a_secret_held_by_another_environment_of_the_repository</p>
 
-        <pre><code>the step output is masked only when the secret also arrives as an environment variable of that job
+<pre><code>the step output is masked only when the secret also arrives as an environment variable of that job
 </code></pre>
+
+<h6>Obligations</h6>
+
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P3</p>
+<p>P3</p>
 
-        <pre><code>A console command runs ordinary output while the repository holds a legacy environment entry whose secret value is empty
+<pre><code>A console command runs ordinary output while the repository holds a legacy environment entry whose secret value is empty
 </code></pre>
 
-        <pre><code>The stored console output is unchanged, with no [redacted] inserted anywhere
+<pre><code>The stored console output is unchanged, with no [redacted] inserted anywhere
 </code></pre>
 
-        <pre><code>GREEN guard: an empty secret value is already skipped by today&#x27;s masking; the test pins the law against an empty-needle masker that would insert the mask between every character
+<pre><code>GREEN guard: an empty secret value is already skipped by today&#x27;s masking; the test pins the law against an empty-needle masker that would insert the mask between every character
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>redaction_treats_an_empty_secret_value_as_no_needle</p>
+<p>redaction_treats_an_empty_secret_value_as_no_needle</p>
 
-        <pre><code>a masker that treats the empty string as a needle and blanks the whole output
+<pre><code>a masker that treats the empty string as a needle and blanks the whole output
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P3</p>
+<h5>Covers</h5>
 
-        <pre><code>A console command echoes the environment secret, the mirror token configured through the mirror form, and the provider key configured on the dispatching account, all at once
+<p>P3</p>
+
+<pre><code>A console command echoes the environment secret, the mirror token configured through the mirror form, and the provider key configured on the dispatching account, all at once
 </code></pre>
 
-        <pre><code>The stored console output shows [redacted] for each of the three values and never contains any of them raw
+<pre><code>The stored console output shows [redacted] for each of the three values and never contains any of them raw
 </code></pre>
 
-        <pre><code>RED observed: all three values are stored raw in the console output
+<pre><code>RED observed: all three values are stored raw in the console output
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>redaction_masks_mirror_and_provider_tokens_echoed_through_a_console_command</p>
+<p>redaction_masks_mirror_and_provider_tokens_echoed_through_a_console_command</p>
 
-        <pre><code>the live console broadcast chunk carries the credentials raw while the stored row is masked, because the broadcast payload is not observable through the public port
+<pre><code>the live console broadcast chunk carries the credentials raw while the stored row is masked, because the broadcast payload is not observable through the public port
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P3</p>
+<p>P3</p>
 
-        <pre><code>A git access token is minted through the settings port and ordinary console activity runs afterwards
+<pre><code>A git access token is minted through the settings port and ordinary console activity runs afterwards
 </code></pre>
 
-        <pre><code>The account stores only the token&#x27;s SHA-256 hash, the plain token appears only in the one-shot flash, and no console row or history summary contains the raw token
+<pre><code>The account stores only the token&#x27;s SHA-256 hash, the plain token appears only in the one-shot flash, and no console row or history summary contains the raw token
 </code></pre>
 
-        <pre><code>GREEN guard: the token is never stored raw today; the test pins the hash-only storage and the log scan against a regression
+<pre><code>GREEN guard: the token is never stored raw today; the test pins the hash-only storage and the log scan against a regression
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>redaction_never_stores_a_git_token_raw</p>
+<p>redaction_never_stores_a_git_token_raw</p>
 
-        <pre><code>a git token pasted into a console command is not masked, because only its hash is stored and the raw value is never a needle — the accepted documented limit
+<pre><code>a git token pasted into a console command is not masked, because only its hash is stored and the raw value is never a needle — the accepted documented limit
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h3>S5</h3>
 
-        <h5>Covers</h5>
+<h3>S5</h3>
 
-        <p>P4</p>
+<h5>Covers</h5>
 
-        <pre><code>An admin creates an environment, adds a key, rotates it, deletes it, then retires the environment
+<p>P4</p>
+
+<pre><code>An admin creates an environment, adds a key, rotates it, deletes it, then retires the environment
 </code></pre>
 
-        <pre><code>The repository history shows environment.added, environment.key.added, environment.key.rotated, environment.key.deleted and environment.retired, each with actor and time and names/counts only
+<pre><code>The repository history shows environment.added, environment.key.added, environment.key.rotated, environment.key.deleted and environment.retired, each with actor and time and names/counts only
 </code></pre>
 
-        <pre><code>RED observed for the promised events: docker cargo test --test history environment -- --test-threads=1 fails 2 of 2 environment tests because the stored kinds are environment.added, environment.updated, environment.removed (update path) and ... environment.removed on retire instead of environment.key.rotated / environment.retired; the other 8 history tests pass, so the failure is the missing promised events, not a broken fixture
+<pre><code>RED observed for the promised events: docker cargo test --test history environment -- --test-threads=1 fails 2 of 2 environment tests because the stored kinds are environment.added, environment.updated, environment.removed (update path) and ... environment.removed on retire instead of environment.key.rotated / environment.retired; the other 8 history tests pass, so the failure is the missing promised events, not a broken fixture
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/history.rs</p>
+<p>tests/history.rs</p>
 
-        <p>managing_an_environment_key_by_key_leaves_a_complete_audit_trail</p>
+<p>managing_an_environment_key_by_key_leaves_a_complete_audit_trail</p>
 
-        <pre><code>the history page listed the five events in an order different from the recorded order (the page assertions check per-row presence of kind, actor and time, not their display order)
+<pre><code>the history page listed the five events in an order different from the recorded order (the page assertions check per-row presence of kind, actor and time, not their display order)
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P4</p>
+<p>P4</p>
 
-        <pre><code>An admin creates an environment holding a secret, adds, rotates and deletes one key, then retires it, while another member is party to the repository
+<pre><code>An admin creates an environment holding a secret, adds, rotates and deletes one key, then retires it, while another member is party to the repository
 </code></pre>
 
-        <pre><code>Each of the five changes notifies the member and mails them the event summary; the stored events, the rendered notifications page and the mail bodies carry names/counts, actor and time only — never a value
+<pre><code>Each of the five changes notifies the member and mails them the event summary; the stored events, the rendered notifications page and the mail bodies carry names/counts, actor and time only — never a value
 </code></pre>
 
-        <pre><code>GREEN on the declared command (docker cargo test --test notifications -- --test-threads=1: 7 passed, 0 failed): every mutation produced one notification and one mail for the member, each event carried actor and time, and no secret or key value appeared in any summary, the notifications page, or the mail
+<pre><code>GREEN on the declared command (docker cargo test --test notifications -- --test-threads=1: 7 passed, 0 failed): every mutation produced one notification and one mail for the member, each event carried actor and time, and no secret or key value appeared in any summary, the notifications page, or the mail
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/notifications.rs</p>
+<p>tests/notifications.rs</p>
 
-        <p>environment_change_notifications_and_mails_carry_names_only_never_a_value</p>
+<p>environment_change_notifications_and_mails_carry_names_only_never_a_value</p>
 
-        <pre><code>the repository history page carrying a value is asserted in tests/history.rs (managing_an_environment_key_by_key_leaves_a_complete_audit_trail), not by this support row
+<pre><code>the repository history page carrying a value is asserted in tests/history.rs (managing_an_environment_key_by_key_leaves_a_complete_audit_trail), not by this support row
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P4</p>
+<h5>Covers</h5>
 
-        <pre><code>An admin creates an environment with two variables, posts one key to the existing environment, then retires it
+<p>P4</p>
+
+<pre><code>An admin creates an environment with two variables, posts one key to the existing environment, then retires it
 </code></pre>
 
-        <pre><code>The history records the creation with the posted variable count, the per-key change on the existing environment naming the key, and the retire — each with actor and without any value
+<pre><code>The history records the creation with the posted variable count, the per-key change on the existing environment naming the key, and the retire — each with actor and without any value
 </code></pre>
 
-        <pre><code>RED observed on the declared command (docker cargo test --test history environment -- --test-threads=1): the stored kinds are environment.added, environment.updated, environment.removed — the update path records a whole-environment kind instead of the promised key-level environment.key.rotated and the retire records environment.removed instead of environment.retired; value-absence assertions pass, so only the promised kinds are missing
+<pre><code>RED observed on the declared command (docker cargo test --test history environment -- --test-threads=1): the stored kinds are environment.added, environment.updated, environment.removed — the update path records a whole-environment kind instead of the promised key-level environment.key.rotated and the retire records environment.removed instead of environment.retired; value-absence assertions pass, so only the promised kinds are missing
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/history.rs</p>
+<p>tests/history.rs</p>
 
-        <p>environment_changes_record_history_without_secret_values</p>
+<p>environment_changes_record_history_without_secret_values</p>
 
-        <pre><code>a retire event with the right kind but a missing actor would be caught by the actor assertion; a summary that dropped the environment name on the retire would pass the page scan but fail the per-event name assertion only on the create row
+<pre><code>a retire event with the right kind but a missing actor would be caught by the actor assertion; a summary that dropped the environment name on the retire would pass the page scan but fail the per-event name assertion only on the create row
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>S6</h3>
+<h3>S6</h3>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P5</p>
+<p>P5</p>
 
-        <pre><code>A push on the default branch fires a workflow whose deploy job names an environment while a plain job names the same environment through environment_vars; a second push updates a non-default branch carrying the same workflow
+<pre><code>A push on the default branch fires a workflow whose deploy job names an environment while a plain job names the same environment through environment_vars; a second push updates a non-default branch carrying the same workflow
 </code></pre>
 
-        <pre><code>The run waits with a pending approval for the deploy job and its steps stay unrun; a person&#x27;s approval through the public deploy approval endpoint is recorded with who decided and when, and only then the deploy runs with the secret masked in its stored output; the plain job&#x27;s step output shows its environment value; the non-default branch push opens no approval gate and runs no deploy step
+<pre><code>The run waits with a pending approval for the deploy job and its steps stay unrun; a person&#x27;s approval through the public deploy approval endpoint is recorded with who decided and when, and only then the deploy runs with the secret masked in its stored output; the plain job&#x27;s step output shows its environment value; the non-default branch push opens no approval gate and runs no deploy step
 </code></pre>
 
-        <pre><code>GREEN observed in the declared docker run of the approvals deploy filter: 1 passed, 0 failed, 0 ignored, 3 filtered out
+<pre><code>GREEN observed in the declared docker run of the approvals deploy filter: 1 passed, 0 failed, 0 ignored, 3 filtered out
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/approvals.rs</p>
+<p>tests/approvals.rs</p>
 
-        <p>a_deploy_job_with_an_environment_waits_for_a_person_and_runs_only_on_the_default_branch</p>
+<p>a_deploy_job_with_an_environment_waits_for_a_person_and_runs_only_on_the_default_branch</p>
 
-        <pre><code>the deploy job&#x27;s steps ran while its approval row was still pending, or an approval gate opened on the non-default branch
+<pre><code>the deploy job&#x27;s steps ran while its approval row was still pending, or an approval gate opened on the non-default branch
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P5</p>
+<p>P5</p>
 
-        <pre><code>A push fires a workflow where one job names an environment through environment_vars and a sibling job names no environment
+<pre><code>A push fires a workflow where one job names an environment through environment_vars and a sibling job names no environment
 </code></pre>
 
-        <pre><code>The named job&#x27;s step output shows its environment values with the secret value masked; the sibling job&#x27;s step output echoes both values empty, proving its child process received none of them; no stored log row of the run contains the raw secret value
+<pre><code>The named job&#x27;s step output shows its environment values with the secret value masked; the sibling job&#x27;s step output echoes both values empty, proving its child process received none of them; no stored log row of the run contains the raw secret value
 </code></pre>
 
-        <pre><code>GREEN observed in the declared docker run of the workflows environment filter: 4 passed, 0 failed, 0 ignored, 30 filtered out
+<pre><code>GREEN observed in the declared docker run of the workflows environment filter: 4 passed, 0 failed, 0 ignored, 30 filtered out
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/workflows.rs</p>
+<p>tests/workflows.rs</p>
 
-        <p>environment_values_reach_only_the_steps_of_the_job_that_names_the_environment</p>
+<p>environment_values_reach_only_the_steps_of_the_job_that_names_the_environment</p>
 
-        <pre><code>the sibling job&#x27;s child process also received the environment&#x27;s values, so its echoed brackets would not both be empty
+<pre><code>the sibling job&#x27;s child process also received the environment&#x27;s values, so its echoed brackets would not both be empty
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P5</p>
+<h5>Covers</h5>
 
-        <pre><code>A push on the default branch fires a workflow whose deploy job targets a production environment; the owner approves the deploy through the public approval endpoint and then reads the repository page
+<p>P5</p>
+
+<pre><code>A push on the default branch fires a workflow whose deploy job targets a production environment; the owner approves the deploy through the public approval endpoint and then reads the repository page
 </code></pre>
 
-        <pre><code>The run stays running at the approval gate until the owner approves; the deploy&#x27;s steps then receive the environment&#x27;s values with the secret masked in the stored step output; a deployment is recorded with the environment, commit and approver; the repository page shows the deployment and never any variable value
+<pre><code>The run stays running at the approval gate until the owner approves; the deploy&#x27;s steps then receive the environment&#x27;s values with the secret masked in the stored step output; a deployment is recorded with the environment, commit and approver; the repository page shows the deployment and never any variable value
 </code></pre>
 
-        <pre><code>GREEN observed in the declared docker runs of the full workflows file and the environment filter: 34 passed and 4 passed respectively, 0 failed in each
+<pre><code>GREEN observed in the declared docker runs of the full workflows file and the environment filter: 34 passed and 4 passed respectively, 0 failed in each
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/workflows.rs</p>
+<p>tests/workflows.rs</p>
 
-        <p>a_deploy_against_its_environment_records_what_is_live</p>
+<p>a_deploy_against_its_environment_records_what_is_live</p>
 
-        <pre><code>the deploy ran before the person&#x27;s approval, or the raw secret value appeared in the stored step output or on the repository page
+<pre><code>the deploy ran before the person&#x27;s approval, or the raw secret value appeared in the stored step output or on the repository page
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>An admin adds a key whose name already exists in the environment
+<p>P2</p>
+
+<pre><code>An admin adds a key whose name already exists in the environment
 </code></pre>
 
-        <pre><code>The add is refused with a reason and the stored blob stays byte-identical
+<pre><code>The add is refused with a reason and the stored blob stays byte-identical
 </code></pre>
 
-        <pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+<pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>a_merge_refuses_adding_a_key_that_already_exists</p>
+<p>a_merge_refuses_adding_a_key_that_already_exists</p>
 
-        <pre><code>the duplicate add silently replaced the existing value
+<pre><code>the duplicate add silently replaced the existing value
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P2</p>
+<p>P2</p>
 
-        <pre><code>An admin posts an empty value for one key of an existing environment
+<pre><code>An admin posts an empty value for one key of an existing environment
 </code></pre>
 
-        <pre><code>The submit succeeds as a no-op: every stored key keeps its exact value and secret flag
+<pre><code>The submit succeeds as a no-op: every stored key keeps its exact value and secret flag
 </code></pre>
 
-        <pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+<pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>an_empty_merge_submit_changes_nothing</p>
+<p>an_empty_merge_submit_changes_nothing</p>
 
-        <pre><code>the empty submit wiped or rewrote any stored key
+<pre><code>the empty submit wiped or rewrote any stored key
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P3</p>
+<h5>Covers</h5>
 
-        <pre><code>The repository secret list holds an empty value and a console command echoes ordinary text
+<p>P3</p>
+
+<pre><code>The repository secret list holds an empty value and a console command echoes ordinary text
 </code></pre>
 
-        <pre><code>The empty value is never a mask needle: ordinary output is stored exactly as written
+<pre><code>The empty value is never a mask needle: ordinary output is stored exactly as written
 </code></pre>
 
-        <pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+<pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>redaction_treats_an_empty_secret_value_as_no_needle</p>
+<p>redaction_treats_an_empty_secret_value_as_no_needle</p>
 
-        <pre><code>an empty needle blanked the whole text
+<pre><code>an empty needle blanked the whole text
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>An admin merges one key into an environment stored in the older plain-string form
+<p>P2</p>
+
+<pre><code>An admin merges one key into an environment stored in the older plain-string form
 </code></pre>
 
-        <pre><code>The legacy row stays readable, its entries keep their values and name-derived secret flags, and the blob stays one encrypted object
+<pre><code>The legacy row stays readable, its entries keep their values and name-derived secret flags, and the blob stays one encrypted object
 </code></pre>
 
-        <pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+<pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>a_merge_keeps_a_legacy_plain_row_readable</p>
+<p>a_merge_keeps_a_legacy_plain_row_readable</p>
 
-        <pre><code>a legacy row stopped parsing or its keys changed after the merge
+<pre><code>a legacy row stopped parsing or its keys changed after the merge
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P3</p>
+<p>P3</p>
 
-        <pre><code>A build step echoes a secret value shorter than four bytes together with ordinary words
+<pre><code>A build step echoes a secret value shorter than four bytes together with ordinary words
 </code></pre>
 
-        <pre><code>The short value is not a mask needle: the echoed text survives unmasked in the stored step output
+<pre><code>The short value is not a mask needle: the echoed text survives unmasked in the stored step output
 </code></pre>
 
-        <pre><code>GREEN observed in the declared docker run of the full workflows file: 34 passed, 0 failed, 0 ignored
+<pre><code>GREEN observed in the declared docker run of the full workflows file: 34 passed, 0 failed, 0 ignored
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/workflows.rs</p>
+<p>tests/workflows.rs</p>
 
-        <p>masking_ignores_a_secret_shorter_than_four_bytes_in_a_build_step</p>
+<p>masking_ignores_a_secret_shorter_than_four_bytes_in_a_build_step</p>
 
-        <pre><code>a three-byte value masked all surrounding text
+<pre><code>a three-byte value masked all surrounding text
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P3</p>
+<h5>Covers</h5>
 
-        <pre><code>Several secret values at once, an environment secret, a mirror token and a provider key, are echoed through one console command
+<p>P3</p>
+
+<pre><code>Several secret values at once, an environment secret, a mirror token and a provider key, are echoed through one console command
 </code></pre>
 
-        <pre><code>Every needle in the list is masked in the stored output and no raw value survives on any surface
+<pre><code>Every needle in the list is masked in the stored output and no raw value survives on any surface
 </code></pre>
 
-        <pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+<pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>redaction_masks_mirror_and_provider_tokens_echoed_through_a_console_command</p>
+<p>redaction_masks_mirror_and_provider_tokens_echoed_through_a_console_command</p>
 
-        <pre><code>one needle sharing a prefix with another was left raw because the longer needle mask swallowed it first
+<pre><code>one needle sharing a prefix with another was left raw because the longer needle mask swallowed it first
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P2</p>
+<p>P2</p>
 
-        <pre><code>An environment row stored in the older plain-string form is decoded after a merge
+<pre><code>An environment row stored in the older plain-string form is decoded after a merge
 </code></pre>
 
-        <pre><code>The legacy string decodes to the same entries as before and re-encrypts into the object form
+<pre><code>The legacy string decodes to the same entries as before and re-encrypts into the object form
 </code></pre>
 
-        <pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+<pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>a_merge_keeps_a_legacy_plain_row_readable</p>
+<p>a_merge_keeps_a_legacy_plain_row_readable</p>
 
-        <pre><code>a legacy row stopped decoding to its original entries
+<pre><code>a legacy row stopped decoding to its original entries
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>A merged blob in the object form carries an explicit secret flag on one key
+<p>P2</p>
+
+<pre><code>A merged blob in the object form carries an explicit secret flag on one key
 </code></pre>
 
-        <pre><code>Encrypt-then-decrypt round-trips to the same entries map and the flagged key stays secret
+<pre><code>Encrypt-then-decrypt round-trips to the same entries map and the flagged key stays secret
 </code></pre>
 
-        <pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+<pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>a_merge_of_one_posted_key_keeps_every_other_key</p>
+<p>a_merge_of_one_posted_key_keeps_every_other_key</p>
 
-        <pre><code>the explicit secret flag was lost on the round trip
+<pre><code>the explicit secret flag was lost on the round trip
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>A merged blob in the object form carries an entry without a flag
+<p>P2</p>
+
+<pre><code>A merged blob in the object form carries an entry without a flag
 </code></pre>
 
-        <pre><code>The flagless entry falls back to the name heuristic on decode and round-trips unchanged
+<pre><code>The flagless entry falls back to the name heuristic on decode and round-trips unchanged
 </code></pre>
 
-        <pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+<pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>a_merge_of_one_posted_key_keeps_every_other_key</p>
+<p>a_merge_of_one_posted_key_keeps_every_other_key</p>
 
-        <pre><code>a flagless entry decoded with a secret flag contrary to its name
+<pre><code>a flagless entry decoded with a secret flag contrary to its name
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P2</p>
+<p>P2</p>
 
-        <pre><code>An admin submits the key names FOO, _X1 and a 64-character name
+<pre><code>An admin submits the key names FOO, _X1 and a 64-character name
 </code></pre>
 
-        <pre><code>All three are accepted and stored under their exact names
+<pre><code>All three are accepted and stored under their exact names
 </code></pre>
 
-        <pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+<pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>a_merge_accepts_names_in_the_env_var_format</p>
+<p>a_merge_accepts_names_in_the_env_var_format</p>
 
-        <pre><code>a name inside the env-var grammar was refused
+<pre><code>a name inside the env-var grammar was refused
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin submits key names with a dash, a leading digit, a space, an empty name and a 65-character name
+</code></pre>
 
-        <pre><code>An admin submits key names with a dash, a leading digit, a space, an empty name and a 65-character name
+<pre><code>Each is refused with a reason and the stored blob stays byte-identical
 </code></pre>
 
-        <pre><code>Each is refused with a reason and the stored blob stays byte-identical
+<pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
 </code></pre>
 
-        <pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>a_merge_refuses_key_names_outside_the_env_var_format</p>
+
+<pre><code>a name outside the env-var grammar was stored
 </code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+<h2>Expectations</h2>
 
-        <h5>Disposition</h5>
+<h3>Rows</h3>
 
-        <p>Tested</p>
+<h4>E1</h4>
 
-        <p>tests/secrets.rs</p>
+<h5>Promises</h5>
 
-        <p>a_merge_refuses_key_names_outside_the_env_var_format</p>
+<p>P1</p>
 
-        <pre><code>a name outside the env-var grammar was stored
+<pre><code>Only a repository admin can manage environments and their secrets. A regular member with write access who tries to create, change, or delete an environment or a secret gets a clear refusal (HTTP 403), and the management controls are not offered in the UI to anyone without admin rights.
 </code></pre>
 
-        <h6>Obligations</h6>
+<pre><code>The oracle observes the server-enforced refusal and the data the page is built from; it does not render the browser page itself, so hidden controls are judged from the exposed page data, not from rendered pixels.
+</code></pre>
+
+<p>yes</p>
 
-        <h2>Expectations</h2>
+<p>no</p>
 
-        <h3>Rows</h3>
+<p>None.</p>
 
-        <h4>E1</h4>
+<h4>E2</h4>
 
-        <h5>Promises</h5>
+<h5>Promises</h5>
 
-        <p>P1</p>
+<p>P2</p>
 
-        <pre><code>Only a repository admin can manage environments and their secrets. A regular member with write access who tries to create, change, or delete an environment or a secret gets a clear refusal (HTTP 403), and the management controls are not offered in the UI to anyone without admin rights.
+<pre><code>Per-key secret management is safe and write-only: adding, setting or rotating, or deleting one key never wipes the other keys; an empty submit is a no-op; key names must match the environment-variable format and cannot be duplicated; and secret values are never sent back to the browser. Older encrypted secret rows keep working.
 </code></pre>
 
-        <pre><code>The oracle observes the server-enforced refusal and the data the page is built from; it does not render the browser page itself, so hidden controls are judged from the exposed page data, not from rendered pixels.
+<pre><code>The oracle drives the per-key endpoints and inspects stored rows and responses; it does not see the encryption keys or key management, only that pre-existing encrypted rows remain readable and intact.
 </code></pre>
 
-        <p>yes</p>
+<p>yes</p>
 
-        <p>no</p>
+<p>no</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>E2</h4>
+<h4>E3</h4>
 
-        <h5>Promises</h5>
+<h5>Promises</h5>
 
-        <p>P2</p>
+<p>P3</p>
 
-        <pre><code>Per-key secret management is safe and write-only: adding, setting or rotating, or deleting one key never wipes the other keys; an empty submit is a no-op; key names must match the environment-variable format and cannot be duplicated; and secret values are never sent back to the browser. Older encrypted secret rows keep working.
+<pre><code>Secret values stay masked in every stored and displayed surface — workflow step output and streams, console runs, agent session lines, search excerpts, stored error and refusal messages, and journey/notification summaries — including provider keys, git tokens, and mirror tokens, with short or empty values handled safely. A known secret echoed through each surface must be absent from database rows and HTTP responses.
 </code></pre>
 
-        <pre><code>The oracle drives the per-key endpoints and inspects stored rows and responses; it does not see the encryption keys or key management, only that pre-existing encrypted rows remain readable and intact.
+<pre><code>The oracle echoes a known secret through each named surface and asserts its absence in stored rows and returned responses; it cannot inspect server memory or internal transport between services, only persisted and returned data.
 </code></pre>
 
-        <p>yes</p>
+<p>yes</p>
 
-        <p>no</p>
+<p>no</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>E3</h4>
+<h4>E4</h4>
 
-        <h5>Promises</h5>
+<h5>Promises</h5>
 
-        <p>P3</p>
+<p>P4</p>
 
-        <pre><code>Secret values stay masked in every stored and displayed surface — workflow step output and streams, console runs, agent session lines, search excerpts, stored error and refusal messages, and journey/notification summaries — including provider keys, git tokens, and mirror tokens, with short or empty values handled safely. A known secret echoed through each surface must be absent from database rows and HTTP responses.
+<pre><code>Environment and key changes are audited: creating an environment, adding, rotating, or deleting a key, and retiring an environment each record a history event with names and counts only, plus the actor and the time — never secret values — and these events are visible in the repository history.
 </code></pre>
 
-        <pre><code>The oracle echoes a known secret through each named surface and asserts its absence in stored rows and returned responses; it cannot inspect server memory or internal transport between services, only persisted and returned data.
+<pre><code>The oracle reads the recorded history events and their fields; it does not observe the originating UI action itself, only the persisted event.
 </code></pre>
 
-        <p>yes</p>
+<p>yes</p>
 
-        <p>no</p>
+<p>no</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>E4</h4>
+<h4>E5</h4>
 
-        <h5>Promises</h5>
+<h5>Promises</h5>
 
-        <p>P4</p>
+<p>P5</p>
 
-        <pre><code>Environment and key changes are audited: creating an environment, adding, rotating, or deleting a key, and retiring an environment each record a history event with names and counts only, plus the actor and the time — never secret values — and these events are visible in the repository history.
+<pre><code>Job and environment delivery is preserved: any job can still be given an environment and receive its values when it runs, a deploy job that uses an environment still waits for a person&#x27;s approval before it runs, and secret values are passed only to child jobs, as before.
 </code></pre>
+
+<pre><code>The oracle runs jobs and observes delivered values and the approval gate from the outside; it does not inspect queue or scheduler internals.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
+<p>None.</p>
+
+<h2>Charter</h2>
+
+<p>None.</p>
 
-        <pre><code>The oracle reads the recorded history events and their fields; it does not observe the originating UI action itself, only the persisted event.
+<h2>Examination</h2>
+
+<h3>E1</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>E1 live HTTP probe (repo 13, owner + write-role member): member POST /repositories/13/environments, DELETE environments, key/add, key/set, key/delete all returned 403 with no location; environments table held only the owner&#x27;s later row (id 7) and journey_events held no member environment events; owner create returned 302. Page data: member GET /repositories/13 -&gt; can_write=true can_admin=false, environments list present; member GET /repositories/13/workflows/new -&gt; can_admin=false; owner same pages -&gt; can_admin=true. Non-member GET /repositories/15 -&gt; 403. Owner repo page never contained the canary value; environments prop lists key name + masked flag + updated_at only. kiln route:list probe confirms the per-key routes are registered in the candidate binary.
 </code></pre>
+
+<h3>E2</h3>
 
-        <p>yes</p>
+<p>met</p>
 
-        <p>no</p>
+<h4>Observations</h4>
 
-        <p>None.</p>
+<pre><code>E2 live HTTP probe (repo 15): owner created environment &#x27;production&#x27; (PLAIN_HOST + secret:API_TOKEN=canary) -&gt; 302; stored blob is one opaque encrypted text cell (no raw key names/values). Posting one more key changed the blob (merge, not wipe); empty variables submit left blob byte-identical and updated_at unchanged (no-op); invalid names (dash, leading digit, space, 65 chars) each refused 409 with blob byte-identical; duplicate key/add refused 409 blob unchanged; key/add, key/set (rotate), key/delete returned 302. Repo page lists each key with secret/plain indicator + updated_at; page and all responses contained none of canary/rotated/hello123/provider/mirror values. Older row check: environment created in the earlier E1 probe (repo 13) still decrypts and lists its key (API_TOKEN, masked=true) for its owner.
+</code></pre>
 
-        <h4>E5</h4>
+<h3>E3</h3>
 
-        <h5>Promises</h5>
+<p>unmet</p>
 
-        <p>P5</p>
+<h4>Observations</h4>
 
-        <pre><code>Job and environment delivery is preserved: any job can still be given an environment and receive its values when it runs, a deploy job that uses an environment still waits for a person&#x27;s approval before it runs, and secret values are passed only to child jobs, as before.
+<pre><code>E3 gap (repo 15, canary still a current secret): POST /repositories/15/environments with variables NOEQUALS-&lt;canary&gt; returned 409 whose response body contains error.message quoting the raw secret verbatim (the variables are one KEY=value per line ... NOEQUALS-canary-token-9f8e7d6c has no =); same for an invalid name line BAD-NAME-&lt;canary&gt;=x (409 body contains the raw value). Duplicate-key and key/set refusals did not echo values. The candidate redaction tests cover console/agent/search/tokens/summaries but no refusal message quoting secret-bearing input.
 </code></pre>
 
-        <pre><code>The oracle runs jobs and observes delivered values and the approval gate from the outside; it does not inspect queue or scheduler internals.
+<pre><code>E3 masked surfaces (repo 15, canary held as secret API_TOKEN, queue worker running): 6 console runs echoing the canary, pre-&lt;canary&gt;-post, provider key sk-probe-&lt;canary&gt; and mirror token were stored with command and output masked to [redacted]; build step echo token=$ENV_API_TOKEN stored output token=[redacted]; search q=pre- returned console_hit excerpt pre-[redacted]-post with no raw value; journey console.command summaries show echo [redacted]; whole-DB pg_dump scan found the raw canary only in an earlier probe run where the value had been rotated out before the echo, in step names of workflow steps whose TOML literally contained the secret string, and in a session _previous.url holding the users own search query. Provider key and mirror token: 0 raw rows. Short value s and empty value did not blank surrounding output. Search page props echo the raw query in q/url (user input), excerpts masked.
 </code></pre>
+
+<p>product_violation</p>
+
+<h4>Waiver</h4>
 
-        <p>yes</p>
+<p>None.</p>
 
-        <p>no</p>
+<h3>E4</h3>
 
-        <p>None.</p>
+<p>met</p>
 
-        <h3>Waivers</h3>
+<h4>Observations</h4>
 
-        <p>None.</p>
+<pre><code>E4 (repo 19): journey_events for the repository contain environment.added (added environment production, 2 variables), environment.key.added, environment.key.rotated, environment.key.deleted, environment.retired (retired environment production, 3 keys: API_TOKEN, NEW_KEY, ...) — every one with user_id set and created_at set; summaries carry names/counts only, raw-value scan of this repo journey_events = 0. GET /repositories/19/history as owner renders the events with kind, summary, actor {id,name} and created_at; the page contains no canary.
+</code></pre>
 
-        <h2>Charter</h2>
+<h3>E5</h3>
 
-        <p>None.</p>
+<p>met</p>
 
-        <h2>Examination</h2>
+<h4>Observations</h4>
+
+<pre><code>E5 (repo 19, workflow release.toml on main with jobs.build environment_vars=production and jobs.deploy environment=production; kiln workflow:list probe shows the runs): change/1 firing #3 succeeded and the CR landed; manual run on main (firing #4): build steps succeeded with output &#x27;host=example.com&#x27; (ENV_PLAIN_HOST delivered) and &#x27;token=[redacted]&#x27; (value not logged), and step &#x27;test &quot;&quot; = &quot;still-&lt;canary&gt;&quot;&#x27; succeeded proving the secret value reached the child process; the deploy step stayed pending from firing start 18:50:44 until the owner POSTed /builds/4/deploy-approvals approved at 18:53:45 (deploy_approvals row user_id set), and only then ran at 18:53:46 with output &#x27;deploying with [redacted]&#x27;; firing then passed. kiln route:list probe shows the workflow-runs and deploy-approvals routes registered.
+</code></pre>
 
-        <p>None.</p>
-    </body>
-</html>
+</body></html>

@@ -1,2847 +1,2455 @@
 <!doctype html>
-<html>
-    <head>
-        <meta charset="utf-8" />
-        <style>
-            :root {
-                /* The font stack is inlined here because the nwdes renderer injects only
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
      this stylesheet; the nwave_ai page builder takes the same stack from
      manifest.json. Both carriers are pinned by tests. */
-                --nwave-font-stack: 'Lato', -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-                --paper: #131316;
-                --ink: #f2f2f2;
-                --muted: #a3a3a8;
-                --rule: #313135;
-                --panel: #181820;
-                --raised: #1f1f24;
-                --accent: #fbcf09;
-                --accent-soft: rgba(251, 207, 9, 0.14);
-                --ready: #0f766e;
-                --wip: #1d4ed8;
-                --done: #15803d;
-                --quar: #a16207;
-                --cont: #7e22ce;
-                --guard: #475569;
-                --dsn: #c2410c;
-                --keep: #15803d;
-                --simp: #1d4ed8;
-                --drop: #b91c1c;
-                --unk: #6b7280;
-            }
-            @media (prefers-color-scheme: dark) {
-                :root {
-                    --paper: #131316;
-                    --ink: #f2f2f2;
-                    --muted: #a3a3a8;
-                    --rule: #313135;
-                    --panel: #181820;
-                    --raised: #1f1f24;
-                    --accent: #fbcf09;
-                    --accent-soft: rgba(251, 207, 9, 0.14);
-                    --ready: #5eead4;
-                    --wip: #93c5fd;
-                    --done: #86efac;
-                    --quar: #fcd34d;
-                    --cont: #d8b4fe;
-                    --guard: #94a3b8;
-                    --dsn: #fb923c;
-                    --keep: #86efac;
-                    --simp: #93c5fd;
-                    --drop: #fca5a5;
-                    --unk: #9ca3af;
-                }
-            }
-            :root[data-theme='light'] {
-                --paper: #131316;
-                --ink: #f2f2f2;
-                --muted: #a3a3a8;
-                --rule: #313135;
-                --panel: #181820;
-                --raised: #1f1f24;
-                --accent: #fbcf09;
-                --accent-soft: rgba(251, 207, 9, 0.14);
-                --ready: #0f766e;
-                --wip: #1d4ed8;
-                --done: #15803d;
-                --quar: #a16207;
-                --cont: #7e22ce;
-                --guard: #475569;
-                --dsn: #c2410c;
-                --keep: #15803d;
-                --simp: #1d4ed8;
-                --drop: #b91c1c;
-                --unk: #6b7280;
-            }
-            :root[data-theme='dark'] {
-                --paper: #131316;
-                --ink: #f2f2f2;
-                --muted: #a3a3a8;
-                --rule: #313135;
-                --panel: #181820;
-                --raised: #1f1f24;
-                --accent: #fbcf09;
-                --accent-soft: rgba(251, 207, 9, 0.14);
-                --ready: #5eead4;
-                --wip: #93c5fd;
-                --done: #86efac;
-                --quar: #fcd34d;
-                --cont: #d8b4fe;
-                --guard: #94a3b8;
-                --dsn: #fb923c;
-                --keep: #86efac;
-                --simp: #93c5fd;
-                --drop: #fca5a5;
-                --unk: #9ca3af;
-            }
-            * {
-                box-sizing: border-box;
-            }
-            body {
-                margin: 0;
-                background: var(--paper);
-                color: var(--ink);
-                font-family: var(--nwave-font-stack);
-                font-size: 15px;
-                line-height: 1.62;
-                -webkit-font-smoothing: antialiased;
-            }
-            .wrap {
-                max-width: 1180px;
-                margin: 0 auto;
-                padding: 2.5rem 1.5rem 6rem;
-                display: flex;
-                flex-direction: column;
-                gap: 1.1rem;
-            }
-            .brandbar {
-                background: #131316;
-                border-radius: 4px;
-                padding: 0.7rem 1rem;
-                display: flex;
-                align-items: center;
-            }
-            .brandbar-logo {
-                height: 1.9rem;
-                width: auto;
-                display: block;
-            }
-            .provenance {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 0.5rem 0.9rem;
-                align-items: baseline;
-                background: var(--accent-soft);
-                border-left: 3px solid var(--accent);
-                padding: 0.7rem 0.95rem;
-                border-radius: 0 4px 4px 0;
-                font-size: 0.8rem;
-                color: var(--muted);
-            }
-            .provenance strong {
-                color: var(--ink);
-                font-weight: 600;
-            }
-            .provenance code {
-                background: none;
-                padding: 0;
-                color: var(--accent);
-            }
-            h1,
-            h2,
-            h3,
-            h4 {
-                text-wrap: balance;
-                line-height: 1.22;
-                margin: 0;
-                font-weight: 640;
-            }
-            h1 {
-                font-size: 1.9rem;
-                letter-spacing: -0.018em;
-                margin-top: 0.6rem;
-            }
-            h2 {
-                font-size: 1.28rem;
-                letter-spacing: -0.01em;
-                margin-top: 2.2rem;
-                padding-bottom: 0.4rem;
-                border-bottom: 1px solid var(--rule);
-            }
-            h3 {
-                font-size: 1.02rem;
-                margin-top: 1.5rem;
-                color: var(--accent);
-            }
-            h4 {
-                font-size: 0.9rem;
-                margin-top: 1.1rem;
-                text-transform: uppercase;
-                letter-spacing: 0.07em;
-                color: var(--muted);
-            }
-            p {
-                margin: 0;
-                max-width: 74ch;
-            }
-            ul,
-            ol {
-                margin: 0;
-                padding-left: 1.3rem;
-                display: flex;
-                flex-direction: column;
-                gap: 0.35rem;
-                max-width: 74ch;
-            }
-            hr {
-                border: 0;
-                border-top: 1px solid var(--rule);
-                margin: 1.6rem 0;
-                width: 100%;
-            }
-            a {
-                color: var(--accent);
-                text-decoration-thickness: 1px;
-                text-underline-offset: 2px;
-            }
-            a:focus-visible,
-            summary:focus-visible {
-                outline: 2px solid var(--accent);
-                outline-offset: 2px;
-            }
-            code {
-                font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-                font-size: 0.86em;
-                background: var(--accent-soft);
-                padding: 0.1em 0.34em;
-                border-radius: 3px;
-            }
-            pre {
-                background: var(--panel);
-                border: 1px solid var(--rule);
-                border-radius: 5px;
-                padding: 1rem 1.1rem;
-                overflow-x: auto;
-                margin: 0;
-                font-size: 0.78rem;
-                line-height: 1.5;
-            }
-            pre code {
-                background: none;
-                padding: 0;
-                font-size: inherit;
-            }
-            blockquote {
-                margin: 0;
-                padding: 0.75rem 1rem;
-                background: var(--panel);
-                border-left: 3px solid var(--quar);
-                border-radius: 0 4px 4px 0;
-                color: var(--muted);
-                max-width: 74ch;
-            }
-            .tablewrap {
-                overflow-x: auto;
-                border: 1px solid var(--rule);
-                border-radius: 5px;
-                background: var(--panel);
-            }
-            table {
-                border-collapse: collapse;
-                width: 100%;
-                font-size: 0.83rem;
-                font-variant-numeric: tabular-nums;
-            }
-            th {
-                position: sticky;
-                top: 0;
-                background: var(--panel);
-                text-align: left;
-                font-size: 0.72rem;
-                text-transform: uppercase;
-                letter-spacing: 0.06em;
-                color: var(--muted);
-                font-weight: 620;
-                padding: 0.6rem 0.75rem;
-                border-bottom: 1px solid var(--rule);
-                white-space: nowrap;
-            }
-            td {
-                padding: 0.55rem 0.75rem;
-                border-bottom: 1px solid var(--rule);
-                vertical-align: top;
-            }
-            tbody tr:last-child td {
-                border-bottom: 0;
-            }
-            .chip {
-                display: inline-block;
-                padding: 0.12em 0.55em;
-                border-radius: 100px;
-                font-size: 0.7rem;
-                font-weight: 650;
-                letter-spacing: 0.03em;
-                white-space: nowrap;
-                border: 1px solid currentColor;
-            }
-            .s-ready {
-                color: var(--ready);
-            }
-            .s-wip {
-                color: var(--wip);
-            }
-            .s-done {
-                color: var(--done);
-            }
-            .s-quar {
-                color: var(--quar);
-            }
-            .s-cont {
-                color: var(--cont);
-            }
-            .s-guard {
-                color: var(--guard);
-            }
-            .s-dsn {
-                color: var(--dsn);
-            }
-            .v-keep {
-                color: var(--keep);
-            }
-            .v-simp {
-                color: var(--simp);
-            }
-            .v-drop {
-                color: var(--drop);
-            }
-            .v-unk {
-                color: var(--unk);
-            }
-            /* --- directory tree: connectors drawn with borders, not characters,
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
    so the chips stay aligned regardless of name length --- */
-            .treewrap {
-                border: 1px solid var(--rule);
-                border-radius: 5px;
-                background: var(--panel);
-                padding: 0.9rem 1.1rem;
-                overflow-x: auto;
-            }
-            ul.tree {
-                list-style: none;
-                margin: 0;
-                padding: 0;
-                display: block;
-                max-width: none;
-                font-size: 0.83rem;
-                line-height: 1.5;
-            }
-            ul.tree ul.tree {
-                margin-left: 0.62rem;
-                padding-left: 0.95rem;
-                border-left: 1px solid var(--rule);
-            }
-            ul.tree li {
-                position: relative;
-                padding: 0.16rem 0 0.16rem 0.95rem;
-                margin: 0;
-            }
-            ul.tree ul.tree > li::before {
-                content: '';
-                position: absolute;
-                left: -0.95rem;
-                top: 0.72rem;
-                width: 0.82rem;
-                border-top: 1px solid var(--rule);
-            }
-            ul.tree ul.tree > li:last-child::after {
-                content: '';
-                position: absolute;
-                left: -1.02rem;
-                top: 0.75rem;
-                bottom: 0;
-                width: 1px;
-                background: var(--panel);
-            }
-            ul.tree summary {
-                cursor: pointer;
-                list-style: none;
-                padding: 0.16rem 0;
-                margin-left: -0.95rem;
-                padding-left: 0.95rem;
-                border-radius: 3px;
-            }
-            ul.tree summary::-webkit-details-marker {
-                display: none;
-            }
-            ul.tree summary::before {
-                content: '▾';
-                position: absolute;
-                left: -0.15rem;
-                color: var(--muted);
-                font-size: 0.7rem;
-                transition: transform 0.12s ease;
-            }
-            ul.tree details:not([open]) > summary::before {
-                content: '▸';
-            }
-            ul.tree summary:hover {
-                background: var(--accent-soft);
-            }
-            ul.tree summary:focus-visible {
-                outline: 2px solid var(--accent);
-                outline-offset: 1px;
-            }
-            .t-id {
-                font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-                font-weight: 650;
-                color: var(--accent);
-                margin-right: 0.55rem;
-                white-space: nowrap;
-            }
-            .t-name {
-                color: var(--ink);
-                margin-right: 0.55rem;
-            }
-            .t-badge {
-                display: inline-block;
-                font-size: 0.7rem;
-                color: var(--muted);
-                border: 1px solid var(--rule);
-                border-radius: 3px;
-                padding: 0.02em 0.4em;
-                margin-right: 0.35rem;
-                white-space: nowrap;
-            }
-            li.t-branch > details > summary .t-id {
-                font-size: 0.86rem;
-                letter-spacing: 0.01em;
-            }
-            /* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
-            li.row-s-done > .t-name,
-            li.row-s-done > details > summary .t-name {
-                color: var(--done);
-                text-decoration: line-through;
-                text-decoration-thickness: 1px;
-                opacity: 0.82;
-            }
-            li.row-s-done > .t-id,
-            li.row-s-done > details > summary .t-id {
-                color: var(--done);
-            }
-            li.row-s-wip > .t-name,
-            li.row-s-wip > details > summary .t-name {
-                color: var(--wip);
-                font-weight: 560;
-            }
-            li.row-s-wip > .t-id,
-            li.row-s-wip > details > summary .t-id {
-                color: var(--wip);
-            }
-            li.row-s-wip > details > summary {
-                background: color-mix(in srgb, var(--wip) 9%, transparent);
-                border-left: 2px solid var(--wip);
-                margin-left: -1.15rem;
-                padding-left: 1.1rem;
-            }
-            li.row-s-quar > .t-name,
-            li.row-s-quar > details > summary .t-name {
-                color: var(--muted);
-                opacity: 0.72;
-            }
-            li.row-s-cont > .t-name,
-            li.row-s-cont > details > summary .t-name {
-                color: var(--cont);
-            }
-            li.row-s-dsn > .t-name,
-            li.row-s-dsn > details > summary .t-name {
-                color: var(--dsn);
-            }
-            li.row-s-dsn > .t-id,
-            li.row-s-dsn > details > summary .t-id {
-                color: var(--dsn);
-            }
-            /* leaf with detail: closed by default, so the tree stays scannable
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
    and the full row is a click away instead of a table to search */
-            li.t-has-detail > details > summary::before {
-                content: '›';
-                font-size: 0.85rem;
-            }
-            li.t-has-detail > details[open] > summary::before {
-                content: '⌄';
-                font-size: 0.7rem;
-            }
-            li.t-has-detail > details[open] > summary {
-                background: var(--accent-soft);
-            }
-            dl.t-detail {
-                display: grid;
-                grid-template-columns: auto 1fr;
-                gap: 0.28rem 0.9rem;
-                margin: 0.45rem 0 0.6rem 0.3rem;
-                padding: 0.6rem 0.8rem;
-                font-size: 0.78rem;
-                background: var(--paper);
-                border: 1px solid var(--rule);
-                border-radius: 4px;
-            }
-            dl.t-detail dt {
-                color: var(--muted);
-                font-size: 0.7rem;
-                text-transform: uppercase;
-                letter-spacing: 0.05em;
-                font-weight: 620;
-                white-space: nowrap;
-                padding-top: 0.06rem;
-            }
-            dl.t-detail dd {
-                margin: 0;
-                color: var(--ink);
-            }
-            @media (max-width: 640px) {
-                .wrap {
-                    padding: 1.5rem 1rem 4rem;
-                }
-                h1 {
-                    font-size: 1.5rem;
-                }
-            }
-            @media (prefers-reduced-motion: reduce) {
-                * {
-                    animation: none !important;
-                    transition: none !important;
-                }
-            }
-        </style>
-    </head>
-    <body>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
-            <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
-            <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
-                <path
-                    d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
-                    fill="#fbcf09"
-                    aria-label="n"
-                />
-                <path
-                    fill="#ffffff"
-                    d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
-                    aria-label="Wave"
-                />
-            </g>
-        </svg>
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
 
-        <h1>Architecture brief: secrets-redaction</h1>
+<h1>Architecture brief: secrets-redaction</h1>
 
-        <h2>Paradigm</h2>
+<h2>Paradigm</h2>
 
-        <p>object_oriented</p>
+<p>object_oriented</p>
 
-        <h2>Shared records</h2>
+<h2>Shared records</h2>
 
-        <h3>Decisions</h3>
+<h3>Decisions</h3>
 
-        <h4>D1</h4>
+<h4>D1</h4>
 
-        <pre><code>Authorization: environments::store, environments::destroy and the new per-key endpoints all authorize RepositoryPolicy::admin (src/models/repository.rs:76) server-side; the deploy-target UI section in Repositories/Show.tsx and the environment (deploy gate) field in Workflows/New.tsx gate on the existing can_admin prop (repositories.rs:213) instead of can_write; workflow_builder passes can_admin the same way repositories::show already does.
+<pre><code>Authorization: environments::store, environments::destroy and the new per-key endpoints all authorize RepositoryPolicy::admin (src/models/repository.rs:76) server-side; the deploy-target UI section in Repositories/Show.tsx and the environment (deploy gate) field in Workflows/New.tsx gate on the existing can_admin prop (repositories.rs:213) instead of can_write; workflow_builder passes can_admin the same way repositories::show already does.
 </code></pre>
-        <p>Governed slices: S1, S3</p>
+<p>Governed slices: S1, S3</p>
 
-        <h4>D2</h4>
+<h4>D2</h4>
 
-        <pre><code>Redaction owner: move mask_secrets out of src/workflows/build_pipeline.rs:1028 into a new shared owner src/support/redaction.rs as Redactor (built from a repository&#x27;s secret-value list) with mask(text) -&gt; String; every surface that persists or returns command/tool/log text applies it before storing and before broadcasting/returning: build step stream + stored output (build_pipeline.rs:831 already), console run stream + row + error string (jobs/console_run.rs), agent session lines record + broadcast (workflows/agent_session.rs:499) and agent_run result/error (agent_session.rs:45), search excerpts (handlers/search.rs, defense in depth on top of redact-before-persist), and journey/notification summaries centrally in actions/record_journey.rs record_event.
+<pre><code>Redaction owner: move mask_secrets out of src/workflows/build_pipeline.rs:1028 into a new shared owner src/support/redaction.rs as Redactor (built from a repository&#x27;s secret-value list) with mask(text) -&gt; String; every surface that persists or returns command/tool/log text applies it before storing and before broadcasting/returning: build step stream + stored output (build_pipeline.rs:831 already), console run stream + row + error string (jobs/console_run.rs), agent session lines record + broadcast (workflows/agent_session.rs:499) and agent_run result/error (agent_session.rs:45), search excerpts (handlers/search.rs, defense in depth on top of redact-before-persist), and journey/notification summaries centrally in actions/record_journey.rs record_event.
 </code></pre>
-        <p>Governed slices: S4, S5</p>
+<p>Governed slices: S4, S5</p>
 
-        <h4>D3</h4>
+<h4>D3</h4>
 
-        <pre><code>Per-key merge: new sub-resource endpoints under /repositories/{id}/environments (add, set/rotate one key, delete one key, optional plain edit) decrypt the one encrypted JSON blob, validate the name with a VariableName smart constructor (env-var format ^[A-Za-z_][A-Za-z0-9_]*$, max 64 chars, duplicate refused on add), treat an empty submitted value as a no-op, merge only that key, and re-encrypt as the same single JSON object; the whole-blob replace on update is removed so saving can never wipe other keys.
+<pre><code>Per-key merge: new sub-resource endpoints under /repositories/{id}/environments (add, set/rotate one key, delete one key, optional plain edit) decrypt the one encrypted JSON blob, validate the name with a VariableName smart constructor (env-var format ^[A-Za-z_][A-Za-z0-9_]*$, max 64 chars, duplicate refused on add), treat an empty submitted value as a no-op, merge only that key, and re-encrypt as the same single JSON object; the whole-blob replace on update is removed so saving can never wipe other keys.
 </code></pre>
-        <p>Governed slices: S2, S3</p>
+<p>Governed slices: S2, S3</p>
 
-        <h4>D4</h4>
+<h4>D4</h4>
 
-        <pre><code>Write-only values: the Inertia props for environments become a summary projection (id, name, per-key {name, secret flag, last-updated}, timestamps) built by a new Environment::summary(); Environment.variables keeps #[serde(skip)] so no serialization path sends values to the browser.
+<pre><code>Write-only values: the Inertia props for environments become a summary projection (id, name, per-key {name, secret flag, last-updated}, timestamps) built by a new Environment::summary(); Environment.variables keeps #[serde(skip)] so no serialization path sends values to the browser.
 </code></pre>
-        <p>Governed slices: S2, S3</p>
+<p>Governed slices: S2, S3</p>
 
-        <h4>D5</h4>
+<h4>D5</h4>
 
-        <pre><code>Audit: reuse actions::record_journey (kinds render under the admin history group via the environment. prefix in JourneyEvent::KIND_GROUPS) with key-level kinds environment.key.added / environment.key.rotated / environment.key.deleted plus environment.added / environment.retired; summaries carry names/counts only, actor and time; no new audit table.
+<pre><code>Audit: reuse actions::record_journey (kinds render under the admin history group via the environment. prefix in JourneyEvent::KIND_GROUPS) with key-level kinds environment.key.added / environment.key.rotated / environment.key.deleted plus environment.added / environment.retired; summaries carry names/counts only, actor and time; no new audit table.
 </code></pre>
-        <p>Governed slices: S5</p>
+<p>Governed slices: S5</p>
 
-        <h4>D6</h4>
+<h4>D6</h4>
 
-        <pre><code>Concurrency: the per-key merge runs as one database transaction holding a row lock on the environment row, so concurrent key edits serialize and no update is lost; a crash mid-write rolls back atomically via the transaction. Claim-to-checker: no Quint/TLA model is added — quint and TLA+ are not installed on this platform (java only), the only shared-state claim is closed by the lock+transaction by construction plus an integration test with two concurrent posts, and the pure laws (merge, mask, round-trip) are checked as Broad property tests with declared generators; nothing is recorded as model-PASS.
+<pre><code>Concurrency: the per-key merge runs as one database transaction holding a row lock on the environment row, so concurrent key edits serialize and no update is lost; a crash mid-write rolls back atomically via the transaction. Claim-to-checker: no Quint/TLA model is added — quint and TLA+ are not installed on this platform (java only), the only shared-state claim is closed by the lock+transaction by construction plus an integration test with two concurrent posts, and the pure laws (merge, mask, round-trip) are checked as Broad property tests with declared generators; nothing is recorded as model-PASS.
 </code></pre>
-        <p>Governed slices: S2, S4</p>
+<p>Governed slices: S2, S4</p>
 
-        <h4>D7</h4>
+<h4>D7</h4>
 
-        <pre><code>Secret-value list per execution context: Redactor::for_repository collects every environment&#x27;s secret-flagged values (Environment::secrets plus looks_secret-named needs outputs), the decrypted mirror token, and configured provider keys (config/llm.rs); git access tokens are stored only as SHA-256 (support/git_token.rs) so they are never raw-persistable — paths that hold them keep the existing never-log rule (sync_mirror.rs:66 already masks the URL).
+<pre><code>Secret-value list per execution context: Redactor::for_repository collects every environment&#x27;s secret-flagged values (Environment::secrets plus looks_secret-named needs outputs), the decrypted mirror token, and configured provider keys (config/llm.rs); git access tokens are stored only as SHA-256 (support/git_token.rs) so they are never raw-persistable — paths that hold them keep the existing never-log rule (sync_mirror.rs:66 already masks the URL).
 </code></pre>
-        <p>Governed slices: S4</p>
+<p>Governed slices: S4</p>
 
-        <h4>D8</h4>
+<h4>D8</h4>
 
-        <pre><code>Masking safety: needles shorter than 4 bytes or empty are never used for replacement, so short/empty secret values cannot mask all text; longer needles are replaced first (the existing sort_by_key(Reverse(len)) at build_pipeline.rs:488); the replacement token stays [redacted].
+<pre><code>Masking safety: needles shorter than 4 bytes or empty are never used for replacement, so short/empty secret values cannot mask all text; longer needles are replaced first (the existing sort_by_key(Reverse(len)) at build_pipeline.rs:488); the replacement token stays [redacted].
 </code></pre>
-        <p>Governed slices: S4</p>
+<p>Governed slices: S4</p>
 
-        <h4>D9</h4>
+<h4>D9</h4>
 
-        <pre><code>UI shape: the deploy-target section of Repositories/Show.tsx moves into one dedicated component (per-environment key list with secret/plain badge and last-updated, add-key / set-rotate write-only input / delete-key confirm / edit-plain, inline errors via shared FormField/ConfirmForm), gated by can_admin; the blank-textarea whole-blob editor is deleted.
+<pre><code>UI shape: the deploy-target section of Repositories/Show.tsx moves into one dedicated component (per-environment key list with secret/plain badge and last-updated, add-key / set-rotate write-only input / delete-key confirm / edit-plain, inline errors via shared FormField/ConfirmForm), gated by can_admin; the blank-textarea whole-blob editor is deleted.
 </code></pre>
-        <p>Governed slices: S1, S3</p>
+<p>Governed slices: S1, S3</p>
 
-        <h3>Constraints</h3>
+<h3>Constraints</h3>
 
-        <h4>K1</h4>
+<h4>K1</h4>
 
-        <pre><code>No secret value is ever sent to the browser: Environment.variables stays #[serde(skip)] and every page prop uses the summary projection (names, secret flag, last-updated) only.
+<pre><code>No secret value is ever sent to the browser: Environment.variables stays #[serde(skip)] and every page prop uses the summary projection (names, secret flag, last-updated) only.
 </code></pre>
-        <p>Governed slices: S2, S3</p>
+<p>Governed slices: S2, S3</p>
 
-        <h4>K2</h4>
+<h4>K2</h4>
 
-        <pre><code>The stored blob stays one encrypted JSON object per environment; rows written the older plain-string form stay readable (Environment::entries already accepts both) and every write produces the object form.
+<pre><code>The stored blob stays one encrypted JSON object per environment; rows written the older plain-string form stay readable (Environment::entries already accepts both) and every write produces the object form.
 </code></pre>
-        <p>Governed slices: S2</p>
+<p>Governed slices: S2</p>
 
-        <h4>K3</h4>
+<h4>K3</h4>
 
-        <pre><code>Variable names must match ^[A-Za-z_][A-Za-z0-9_]*$ and max 64 chars and be unique per environment; the secret: prefix and the looks_secret name heuristics keep marking secrets.
+<pre><code>Variable names must match ^[A-Za-z_][A-Za-z0-9_]*$ and max 64 chars and be unique per environment; the secret: prefix and the looks_secret name heuristics keep marking secrets.
 </code></pre>
-        <p>Governed slices: S2, S3</p>
+<p>Governed slices: S2, S3</p>
 
-        <h4>K4</h4>
+<h4>K4</h4>
 
-        <pre><code>Masking uses only needles of at least 4 bytes, longest first, replacing with [redacted]; empty or shorter values are never needles.
+<pre><code>Masking uses only needles of at least 4 bytes, longest first, replacing with [redacted]; empty or shorter values are never needles.
 </code></pre>
-        <p>Governed slices: S4</p>
+<p>Governed slices: S4</p>
 
-        <h4>K5</h4>
+<h4>K5</h4>
 
-        <pre><code>Journey/audit summaries contain environment and key names and counts only — never values — plus actor and time; record_event applies the Redactor centrally as defense in depth.
+<pre><code>Journey/audit summaries contain environment and key names and counts only — never values — plus actor and time; record_event applies the Redactor centrally as defense in depth.
 </code></pre>
-        <p>Governed slices: S4, S5</p>
+<p>Governed slices: S4, S5</p>
 
-        <h4>K6</h4>
+<h4>K6</h4>
 
-        <pre><code>Every environment mutation (create, key add/rotate/delete, retire) authorizes RepositoryPolicy::admin server-side; a write member receives 403.
+<pre><code>Every environment mutation (create, key add/rotate/delete, retire) authorizes RepositoryPolicy::admin server-side; a write member receives 403.
 </code></pre>
-        <p>Governed slices: S1, S2</p>
+<p>Governed slices: S1, S2</p>
 
-        <h4>K7</h4>
+<h4>K7</h4>
 
-        <pre><code>Job/env delivery semantics are unchanged: any job may use environment_vars, a deploy job with environment keeps its person-approval gate (definition.rs deploy rules, build_deploy_approvals.rs), and values pass only to child jobs as before.
+<pre><code>Job/env delivery semantics are unchanged: any job may use environment_vars, a deploy job with environment keeps its person-approval gate (definition.rs deploy rules, build_deploy_approvals.rs), and values pass only to child jobs as before.
 </code></pre>
-        <p>Governed slices: S6</p>
+<p>Governed slices: S6</p>
 
-        <h4>K8</h4>
+<h4>K8</h4>
 
-        <pre><code>Out of scope: external secret managers (Vault/1Password/SOPS), per-workflow/per-job secret namespaces beyond environments and environment_vars, and MCP/provider credential storage (#17); binary artifacts are documented as not practically redactable.
+<pre><code>Out of scope: external secret managers (Vault/1Password/SOPS), per-workflow/per-job secret namespaces beyond environments and environment_vars, and MCP/provider credential storage (#17); binary artifacts are documented as not practically redactable.
 </code></pre>
-        <p>Governed slices: S4</p>
+<p>Governed slices: S4</p>
 
-        <h3>Reuse</h3>
+<h3>Reuse</h3>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>Impact</h3>
+<h3>Impact</h3>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>Agreement</h3>
+<h3>Agreement</h3>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>Not applicable</h3>
+<h3>Not applicable</h3>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>Boundaries</h3>
+<h3>Boundaries</h3>
 
-        <pre><code>HTTP routes: POST/DELETE /repositories/{id}/environments and the new per-key sub-routes (environments.rs via routes/web.rs:92-93), GET repository page (repositories.rs:show), GET search, GET history; queue jobs ConsoleRunJob; workflows build_pipeline and agent_session
+<pre><code>HTTP routes: POST/DELETE /repositories/{id}/environments and the new per-key sub-routes (environments.rs via routes/web.rs:92-93), GET repository page (repositories.rs:show), GET search, GET history; queue jobs ConsoleRunJob; workflows build_pipeline and agent_session
 </code></pre>
 
-        <h4>Driven ports</h4>
+<h4>Driven ports</h4>
 
-        <pre><code>Postgres tables (environments, build_steps, console_runs, agent_session_lines, agent_runs, journey_events, notifications)
+<pre><code>Postgres tables (environments, build_steps, console_runs, agent_session_lines, agent_runs, journey_events, notifications)
 </code></pre>
 
-        <pre><code>Reverb private broadcast channels (console.{id}, agent-runs.{id}, builds.{id})
+<pre><code>Reverb private broadcast channels (console.{id}, agent-runs.{id}, builds.{id})
 </code></pre>
 
-        <pre><code>Mailer (NotificationMail)
+<pre><code>Mailer (NotificationMail)
 </code></pre>
 
-        <pre><code>handlers/jobs/workflows depend inward on actions (record_journey) and the support::redaction Redactor plus models; models never depend on handlers; adapters (db, broadcast, mail) are only reached from handlers/actions/jobs
+<pre><code>handlers/jobs/workflows depend inward on actions (record_journey) and the support::redaction Redactor plus models; models never depend on handlers; adapters (db, broadcast, mail) are only reached from handlers/actions/jobs
 </code></pre>
 
-        <h4>Failures</h4>
+<h4>Failures</h4>
 
-        <h5>B1</h5>
+<h5>B1</h5>
 
-        <pre><code>A non-admin (write-role) member posts to any /repositories/{id}/environments mutation
+<pre><code>A non-admin (write-role) member posts to any /repositories/{id}/environments mutation
 </code></pre>
 
-        <p>Refusal</p>
+<p>Refusal</p>
 
-        <pre><code>403 response, no row created or changed, no journey event written
+<pre><code>403 response, no row created or changed, no journey event written
 </code></pre>
 
-        <h5>B2</h5>
+<h5>B2</h5>
 
-        <pre><code>A key submit carries an invalid name (outside the env-var grammar, over 64 chars) or a duplicate name on add
+<pre><code>A key submit carries an invalid name (outside the env-var grammar, over 64 chars) or a duplicate name on add
 </code></pre>
 
-        <p>Refusal</p>
+<p>Refusal</p>
 
-        <pre><code>refusal with the reason in the response; entries() of the blob byte-identical afterwards
+<pre><code>refusal with the reason in the response; entries() of the blob byte-identical afterwards
 </code></pre>
 
-        <h5>B3</h5>
+<h5>B3</h5>
 
-        <pre><code>A key submit carries an empty value
+<pre><code>A key submit carries an empty value
 </code></pre>
 
-        <p>Refusal</p>
+<p>Refusal</p>
 
-        <pre><code>no-op: response succeeds, the stored blob and all other keys are unchanged, no wipe
+<pre><code>no-op: response succeeds, the stored blob and all other keys are unchanged, no wipe
 </code></pre>
 
-        <h3>Observations</h3>
+<h3>Observations</h3>
 
-        <pre><code>Scan of HTTP response bodies and DB rows (environments.variables aside, build_steps.output, console_runs.output, agent_session_lines.content, agent_runs.result, journey_events.summary, notifications) for the raw known secret value
+<pre><code>Scan of HTTP response bodies and DB rows (environments.variables aside, build_steps.output, console_runs.output, agent_session_lines.content, agent_runs.result, journey_events.summary, notifications) for the raw known secret value
 </code></pre>
 
-        <p>boolean: raw value absent/present</p>
+<p>boolean: raw value absent/present</p>
 
-        <pre><code>a present value that was masked vs never present; also cannot see values that were never stored
+<pre><code>a present value that was masked vs never present; also cannot see values that were never stored
 </code></pre>
 
-        <pre><code>Environment summary prop: per-key name, secret/plain flag, last-updated metadata as rendered/serialized
+<pre><code>Environment summary prop: per-key name, secret/plain flag, last-updated metadata as rendered/serialized
 </code></pre>
 
-        <p>list of {name, secret, updated_at}</p>
+<p>list of {name, secret, updated_at}</p>
 
-        <pre><code>the value behind any key (by design); cannot detect a leak through a non-summary prop
+<pre><code>the value behind any key (by design); cannot detect a leak through a non-summary prop
 </code></pre>
 
-        <pre><code>History page rows for environment.* kinds: kind, summary text, actor, created_at
+<pre><code>History page rows for environment.* kinds: kind, summary text, actor, created_at
 </code></pre>
 
-        <p>rendered journey events</p>
+<p>rendered journey events</p>
 
-        <pre><code>events recorded under a different kind prefix
+<pre><code>events recorded under a different kind prefix
 </code></pre>
 
-        <pre><code>Redactor::mask output for a given input text and secret list
+<pre><code>Redactor::mask output for a given input text and secret list
 </code></pre>
 
-        <p>string</p>
+<p>string</p>
 
-        <pre><code>whether an unlisted secret appears in the text (only listed needles are masked)
+<pre><code>whether an unlisted secret appears in the text (only listed needles are masked)
 </code></pre>
 
-        <h3>Equality</h3>
+<h3>Equality</h3>
 
-        <p>decrypted entries() observation (name, value, secret-flag set)</p>
+<p>decrypted entries() observation (name, value, secret-flag set)</p>
 
-        <pre><code>Two environment blobs are equal iff their entries() maps agree on every (name, value, secret) triple; the encrypted bytes and the storage form (legacy string vs object) may differ
+<pre><code>Two environment blobs are equal iff their entries() maps agree on every (name, value, secret) triple; the encrypted bytes and the storage form (legacy string vs object) may differ
 </code></pre>
 
-        <h3>Constructors</h3>
+<h3>Constructors</h3>
 
-        <p>VariableName::parse</p>
+<p>VariableName::parse</p>
 
-        <p>
-            fn parse(&amp;str) -&gt; Result&lt;VariableName, Refusal&gt; — refuses anything outside
-            ^[A-Za-z_][A-Za-z0-9_]*$ or longer than 64 chars with the reason in the Refusal
-        </p>
+<p>fn parse(&amp;str) -&gt; Result&lt;VariableName, Refusal&gt; — refuses anything outside ^[A-Za-z_][A-Za-z0-9_]*$ or longer than 64 chars with the reason in the Refusal</p>
 
-        <p>Redactor::new</p>
+<p>Redactor::new</p>
 
-        <p>
-            fn new(values: Vec&lt;String&gt;) -&gt; Redactor — keeps only needles of &gt;= 4 bytes, sorted
-            longest-first; mask(&amp;self, text: &amp;str) -&gt; String replaces each needle with [redacted]
-        </p>
+<p>fn new(values: Vec&lt;String&gt;) -&gt; Redactor — keeps only needles of &gt;= 4 bytes, sorted longest-first; mask(&amp;self, text: &amp;str) -&gt; String replaces each needle with [redacted]</p>
 
-        <p>Environment::merge_key</p>
+<p>Environment::merge_key</p>
 
-        <p>
-            fn merge_key(&amp;mut self, name: VariableName, value: &amp;str, secret: bool) -&gt; Result&lt;MergeOutcome,
-            Refusal&gt; — empty value is a no-op, duplicate name on add is refused, otherwise sets/replaces that one key
-            and re-encrypts the single JSON blob; runs inside the caller&#x27;s locked transaction
-        </p>
+<p>fn merge_key(&amp;mut self, name: VariableName, value: &amp;str, secret: bool) -&gt; Result&lt;MergeOutcome, Refusal&gt; — empty value is a no-op, duplicate name on add is refused, otherwise sets/replaces that one key and re-encrypts the single JSON blob; runs inside the caller&#x27;s locked transaction</p>
 
-        <h3>Laws</h3>
+<h3>Laws</h3>
 
-        <h4>L1</h4>
+<h4>L1</h4>
 
-        <pre><code>Merging one key into an environment blob preserves every other key&#x27;s (name, value, secret) entry exactly; an empty value changes nothing; a duplicate name on add is refused
+<pre><code>Merging one key into an environment blob preserves every other key&#x27;s (name, value, secret) entry exactly; an empty value changes nothing; a duplicate name on add is refused
 </code></pre>
 
-        <p>Invariant</p>
+<p>Invariant</p>
 
-        <p>Domain</p>
+<p>Domain</p>
 
-        <p>src/models/environment.rs</p>
+<p>src/models/environment.rs</p>
 
-        <h5>Treatment</h5>
+<h5>Treatment</h5>
 
-        <p>Broad</p>
+<p>Broad</p>
 
-        <h6>Generator</h6>
+<h6>Generator</h6>
 
-        <pre><code>valid entries map (1..=32 keys, env-var names, values 0..=64 bytes incl. empty), one operation tag (add/set/delete/no-op), one target key
+<pre><code>valid entries map (1..=32 keys, env-var names, values 0..=64 bytes incl. empty), one operation tag (add/set/delete/no-op), one target key
 </code></pre>
 
-        <p>map size &lt;= 32, value length &lt;= 64</p>
+<p>map size &lt;= 32, value length &lt;= 64</p>
 
-        <p>
-            seeded RNG (proptest-style), seed printed on failure for replay; must include the old counterexample:
-            whole-blob replace wiping sibling keys
-        </p>
+<p>seeded RNG (proptest-style), seed printed on failure for replay; must include the old counterexample: whole-blob replace wiping sibling keys</p>
 
-        <h6>Must include</h6>
+<h6>Must include</h6>
 
-        <pre><code>empty value submit
+<pre><code>empty value submit
 </code></pre>
 
-        <pre><code>add of an existing name
+<pre><code>add of an existing name
 </code></pre>
 
-        <pre><code>legacy plain-string row
+<pre><code>legacy plain-string row
 </code></pre>
 
-        <p>1 merge applied to 1 blob</p>
+<p>1 merge applied to 1 blob</p>
 
-        <pre><code>shrink toward smallest map and shortest values
+<pre><code>shrink toward smallest map and shortest values
 </code></pre>
 
-        <pre><code>entries() of the resulting blob compared against the model map (not the production merge)
+<pre><code>entries() of the resulting blob compared against the model map (not the production merge)
 </code></pre>
 
-        <pre><code>any pre-existing (name,value,secret) triple missing or changed after the merge
+<pre><code>any pre-existing (name,value,secret) triple missing or changed after the merge
 </code></pre>
 
-        <h5>Evidence</h5>
+<h5>Evidence</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>L2</h4>
+<h4>L2</h4>
 
-        <pre><code>mask(text, needles) contains no needle of at least 4 bytes, keeps all non-needle text, and never masks when the needle list holds only empty or short values; masking is idempotent (mask of mask equals mask)
+<pre><code>mask(text, needles) contains no needle of at least 4 bytes, keeps all non-needle text, and never masks when the needle list holds only empty or short values; masking is idempotent (mask of mask equals mask)
 </code></pre>
 
-        <p>Invariant</p>
+<p>Invariant</p>
 
-        <p>Domain</p>
+<p>Domain</p>
 
-        <p>src/support/redaction.rs</p>
+<p>src/support/redaction.rs</p>
 
-        <h5>Treatment</h5>
+<h5>Treatment</h5>
 
-        <p>Broad</p>
+<p>Broad</p>
 
-        <h6>Generator</h6>
+<h6>Generator</h6>
 
-        <pre><code>text 0..=512 bytes built from an alphabet plus embedded needles; needle list 0..=16 values of length 0..=32 incl. empty, 1-3 bytes, and overlapping needles
+<pre><code>text 0..=512 bytes built from an alphabet plus embedded needles; needle list 0..=16 values of length 0..=32 incl. empty, 1-3 bytes, and overlapping needles
 </code></pre>
 
-        <p>text &lt;= 512 bytes, &lt;= 16 needles</p>
+<p>text &lt;= 512 bytes, &lt;= 16 needles</p>
 
-        <p>
-            seeded RNG, replayable seed on failure; must include the old counterexample: a short secret masking all text
-        </p>
+<p>seeded RNG, replayable seed on failure; must include the old counterexample: a short secret masking all text</p>
 
-        <h6>Must include</h6>
+<h6>Must include</h6>
 
-        <pre><code>empty needle list
+<pre><code>empty needle list
 </code></pre>
 
-        <pre><code>needle shorter than 4 bytes
+<pre><code>needle shorter than 4 bytes
 </code></pre>
 
-        <pre><code>two overlapping needles sharing a prefix
+<pre><code>two overlapping needles sharing a prefix
 </code></pre>
 
-        <p>single mask call; idempotence applies mask twice</p>
+<p>single mask call; idempotence applies mask twice</p>
 
-        <pre><code>shrink text and needle lengths toward the threshold boundary 3 vs 4 bytes
+<pre><code>shrink text and needle lengths toward the threshold boundary 3 vs 4 bytes
 </code></pre>
 
-        <pre><code>direct contains() scan for each kept needle plus equality against a reference masker built needle-by-needle from the sorted list
+<pre><code>direct contains() scan for each kept needle plus equality against a reference masker built needle-by-needle from the sorted list
 </code></pre>
 
-        <pre><code>output contains a kept needle, or differs from mask applied twice
+<pre><code>output contains a kept needle, or differs from mask applied twice
 </code></pre>
 
-        <h5>Evidence</h5>
+<h5>Evidence</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>L3</h4>
+<h4>L3</h4>
 
-        <pre><code>encrypt-then-decrypt of a merged blob round-trips to the same entries() map, and a legacy plain-string row decodes to the same entries as before the change (representation change owes both round trips)
+<pre><code>encrypt-then-decrypt of a merged blob round-trips to the same entries() map, and a legacy plain-string row decodes to the same entries as before the change (representation change owes both round trips)
 </code></pre>
 
-        <p>RoundTrip</p>
+<p>RoundTrip</p>
 
-        <p>Domain</p>
+<p>Domain</p>
 
-        <p>src/models/environment.rs</p>
+<p>src/models/environment.rs</p>
 
-        <h5>Treatment</h5>
+<h5>Treatment</h5>
 
-        <p>Broad</p>
+<p>Broad</p>
 
-        <h6>Generator</h6>
+<h6>Generator</h6>
 
-        <pre><code>same entries-map domain as the merge law, serialized both as object form and legacy string form
+<pre><code>same entries-map domain as the merge law, serialized both as object form and legacy string form
 </code></pre>
 
-        <p>map size &lt;= 32 keys</p>
+<p>map size &lt;= 32 keys</p>
 
-        <p>seeded, replayable; must include the pre-change blob shape of an existing row</p>
+<p>seeded, replayable; must include the pre-change blob shape of an existing row</p>
 
-        <h6>Must include</h6>
+<h6>Must include</h6>
 
-        <pre><code>legacy string value
+<pre><code>legacy string value
 </code></pre>
 
-        <pre><code>object with explicit secret flag
+<pre><code>object with explicit secret flag
 </code></pre>
 
-        <pre><code>object without flag, falling back to looks_secret
+<pre><code>object without flag, falling back to looks_secret
 </code></pre>
 
-        <p>1 encode plus 1 decode</p>
+<p>1 encode plus 1 decode</p>
 
-        <pre><code>shrink toward empty map and single-key maps
+<pre><code>shrink toward empty map and single-key maps
 </code></pre>
 
-        <pre><code>serde_json reference parse of the decrypted plaintext compared to entries()
+<pre><code>serde_json reference parse of the decrypted plaintext compared to entries()
 </code></pre>
 
-        <pre><code>entries() after round trip differs from the reference parse, or a legacy row stops parsing
+<pre><code>entries() after round trip differs from the reference parse, or a legacy row stops parsing
 </code></pre>
 
-        <h5>Evidence</h5>
+<h5>Evidence</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>L4</h4>
+<h4>L4</h4>
 
-        <pre><code>VariableName::parse accepts exactly the env-var grammar (letter or underscore first, then letters/digits/underscores) up to 64 chars and refuses everything else with a reason
+<pre><code>VariableName::parse accepts exactly the env-var grammar (letter or underscore first, then letters/digits/underscores) up to 64 chars and refuses everything else with a reason
 </code></pre>
 
-        <p>Invariant</p>
+<p>Invariant</p>
 
-        <p>Domain</p>
+<p>Domain</p>
 
-        <p>src/models/environment.rs</p>
+<p>src/models/environment.rs</p>
 
-        <h5>Treatment</h5>
+<h5>Treatment</h5>
 
-        <p>Finite</p>
+<p>Finite</p>
 
-        <h6>Cases</h6>
+<h6>Cases</h6>
 
-        <pre><code>FOO
+<pre><code>FOO
 </code></pre>
 
-        <pre><code>_X1
+<pre><code>_X1
 </code></pre>
 
-        <pre><code>A-B
+<pre><code>A-B
 </code></pre>
 
-        <pre><code>1A
+<pre><code>1A
 </code></pre>
 
-        <pre><code>empty-string
+<pre><code>empty-string
 </code></pre>
 
-        <pre><code>64-char name
+<pre><code>64-char name
 </code></pre>
 
-        <pre><code>65-char name
+<pre><code>65-char name
 </code></pre>
 
-        <pre><code>name with space
+<pre><code>name with space
 </code></pre>
 
-        <pre><code>closed finite domain of the name grammar; the cases cover both the accept and the refuse sides
+<pre><code>closed finite domain of the name grammar; the cases cover both the accept and the refuse sides
 </code></pre>
 
-        <h5>Evidence</h5>
+<h5>Evidence</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>Refuted</h3>
+<h3>Refuted</h3>
 
-        <pre><code>Redacting only at search/return time is enough to keep secrets out of stored data
+<pre><code>Redacting only at search/return time is enough to keep secrets out of stored data
 </code></pre>
 
-        <pre><code>stored rows stay raw, so every new reader, export or direct query leaks them (review S-2: build step output, console_runs.output and agent_session_lines are stored and searchable raw today)
+<pre><code>stored rows stay raw, so every new reader, export or direct query leaks them (review S-2: build step output, console_runs.output and agent_session_lines are stored and searchable raw today)
 </code></pre>
 
-        <pre><code>console_runs.output holds the raw secret after a console command echoes it, and the search ILIKE excerpt then matches it
+<pre><code>console_runs.output holds the raw secret after a console command echoes it, and the search ILIKE excerpt then matches it
 </code></pre>
 
-        <h3>Claims</h3>
+<h3>Claims</h3>
 
-        <h4>C1</h4>
+<h4>C1</h4>
 
-        <pre><code>No HTTP response or serialized prop contains an environment secret value
+<pre><code>No HTTP response or serialized prop contains an environment secret value
 </code></pre>
 
-        <pre><code>secret disclosure to any repository viewer
+<pre><code>secret disclosure to any repository viewer
 </code></pre>
 
-        <p>src/models/environment.rs serialization plus repositories.rs show summary projection</p>
+<p>src/models/environment.rs serialization plus repositories.rs show summary projection</p>
 
-        <pre><code>any environment row, legacy or object form, any key set
+<pre><code>any environment row, legacy or object form, any key set
 </code></pre>
 
-        <p>serde skip on variables plus the Environment::summary projection</p>
+<p>serde skip on variables plus the Environment::summary projection</p>
 
-        <p>Inertia props for Repositories/Show</p>
+<p>Inertia props for Repositories/Show</p>
 
-        <pre><code>O1 scan of the response body
+<pre><code>O1 scan of the response body
 </code></pre>
 
-        <pre><code>a non-serde debug dump or a future prop serializing the model directly; closed by the props architectural test and the O1 scan
+<pre><code>a non-serde debug dump or a future prop serializing the model directly; closed by the props architectural test and the O1 scan
 </code></pre>
 
-        <h4>C2</h4>
+<h4>C2</h4>
 
-        <pre><code>A refused key operation (invalid or duplicate name) leaves the stored blob byte-identical
+<pre><code>A refused key operation (invalid or duplicate name) leaves the stored blob byte-identical
 </code></pre>
 
-        <pre><code>silent data loss or corruption of other keys
+<pre><code>silent data loss or corruption of other keys
 </code></pre>
 
-        <p>src/models/environment.rs</p>
+<p>src/models/environment.rs</p>
 
-        <pre><code>any submitted name and value pair
+<pre><code>any submitted name and value pair
 </code></pre>
 
-        <p>VariableName::parse and the merge_key refusal path run before any write</p>
+<p>VariableName::parse and the merge_key refusal path run before any write</p>
 
-        <p>environments handler per-key endpoints</p>
+<p>environments handler per-key endpoints</p>
 
-        <pre><code>entries() unchanged plus the refusal reason in the response
+<pre><code>entries() unchanged plus the refusal reason in the response
 </code></pre>
 
-        <pre><code>direct DB writers outside the model and deserialization of a hand-crafted blob; the blob is written only through merge_key inside the locked transaction
+<pre><code>direct DB writers outside the model and deserialization of a hand-crafted blob; the blob is written only through merge_key inside the locked transaction
 </code></pre>
 
-        <h4>C3</h4>
+<h4>C3</h4>
 
-        <pre><code>Masked surfaces never contain a listed secret of at least 4 bytes, while short or empty values never cause blanket masking
+<pre><code>Masked surfaces never contain a listed secret of at least 4 bytes, while short or empty values never cause blanket masking
 </code></pre>
 
-        <pre><code>secret leak, or conversely every log line becoming redacted
+<pre><code>secret leak, or conversely every log line becoming redacted
 </code></pre>
 
-        <p>src/support/redaction.rs</p>
+<p>src/support/redaction.rs</p>
 
-        <pre><code>any text plus any repository secret list
+<pre><code>any text plus any repository secret list
 </code></pre>
 
-        <p>Redactor::new needle filter plus longest-first replace</p>
+<p>Redactor::new needle filter plus longest-first replace</p>
 
-        <p>build_pipeline, console_run, agent_session, search, record_journey</p>
+<p>build_pipeline, console_run, agent_session, search, record_journey</p>
 
-        <pre><code>O1 and O4 scans
+<pre><code>O1 and O4 scans
 </code></pre>
 
-        <pre><code>a surface persisting raw before the redactor runs; closed by applying the redactor at each persist/return site named in the redaction-owner decision plus the search-excerpt defense in depth
+<pre><code>a surface persisting raw before the redactor runs; closed by applying the redactor at each persist/return site named in the redaction-owner decision plus the search-excerpt defense in depth
 </code></pre>
 
-        <h3>States</h3>
+<h3>States</h3>
 
-        <p>Admitted</p>
+<p>Admitted</p>
 
-        <pre><code>Legacy environment rows whose variables blob is a plain JSON string map without per-key objects, read via the string branch of Environment::entries
+<pre><code>Legacy environment rows whose variables blob is a plain JSON string map without per-key objects, read via the string branch of Environment::entries
 </code></pre>
 
-        <p>src/models/environment.rs</p>
+<p>src/models/environment.rs</p>
 
-        <p>Admitted</p>
+<p>Admitted</p>
 
-        <pre><code>Empty variables blob, environments with zero keys, and secret values shorter than 4 bytes (stored, but never used as mask needles)
+<pre><code>Empty variables blob, environments with zero keys, and secret values shorter than 4 bytes (stored, but never used as mask needles)
 </code></pre>
 
-        <p>src/models/environment.rs</p>
+<p>src/models/environment.rs</p>
 
-        <p>Excluded</p>
+<p>Excluded</p>
 
-        <pre><code>Secret values present in HTTP responses, Inertia props, broadcast payloads, journey or notification summaries, or stored log, transcript or search rows
+<pre><code>Secret values present in HTTP responses, Inertia props, broadcast payloads, journey or notification summaries, or stored log, transcript or search rows
 </code></pre>
 
-        <p>all writers named in the redaction-owner decision</p>
+<p>all writers named in the redaction-owner decision</p>
 
-        <p>Excluded</p>
+<p>Excluded</p>
 
-        <pre><code>Environment mutations by non-admin members (403 before any write) and invalid or duplicate key names (refusal before any write)
+<pre><code>Environment mutations by non-admin members (403 before any write) and invalid or duplicate key names (refusal before any write)
 </code></pre>
 
-        <p>src/http/handlers/environments.rs</p>
+<p>src/http/handlers/environments.rs</p>
 
-        <p>Unknown</p>
+<p>Unknown</p>
 
-        <pre><code>Binary build artifacts are not practically redactable and are documented as such; only their text logs are masked
+<pre><code>Binary build artifacts are not practically redactable and are documented as such; only their text logs are masked
 </code></pre>
 
-        <p>src/support/artifacts.rs</p>
+<p>src/support/artifacts.rs</p>
 
-        <h3>Models</h3>
+<h3>Models</h3>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>Closure</h3>
+<h3>Closure</h3>
 
-        <pre><code>environment management and redaction design (S1-S6)
+<pre><code>environment management and redaction design (S1-S6)
 </code></pre>
 
-        <p>Safety</p>
+<p>Safety</p>
 
-        <p>Pass</p>
+<p>Pass</p>
 
-        <p>DesignedNotBuilt</p>
+<p>DesignedNotBuilt</p>
 
-        <pre><code>excluded states are enforced at the owning boundary: RepositoryPolicy::admin checked server-side before any write (claim 3), VariableName::parse and merge_key refuse before any write, serde skip plus summary projection keeps values out of responses, Redactor applied before persist/return at every named surface; bypasses named in the risk records
+<pre><code>excluded states are enforced at the owning boundary: RepositoryPolicy::admin checked server-side before any write (claim 3), VariableName::parse and merge_key refuse before any write, serde skip plus summary projection keeps values out of responses, Redactor applied before persist/return at every named surface; bypasses named in the risk records
 </code></pre>
 
-        <h5>Evidence</h5>
+<h5>Evidence</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <pre><code>environment management and redaction design (S1-S6)
+<pre><code>environment management and redaction design (S1-S6)
 </code></pre>
 
-        <p>Inhabitation</p>
+<p>Inhabitation</p>
 
-        <p>Pass</p>
+<p>Pass</p>
 
-        <p>DesignedNotBuilt</p>
+<p>DesignedNotBuilt</p>
 
-        <pre><code>valid states exist and are constructible: an admin can create an environment, add valid keys, rotate and delete them; legacy rows parse through the admitted string branch; empty and short values are admitted states with defined behavior
+<pre><code>valid states exist and are constructible: an admin can create an environment, add valid keys, rotate and delete them; legacy rows parse through the admitted string branch; empty and short values are admitted states with defined behavior
 </code></pre>
 
-        <h5>Evidence</h5>
+<h5>Evidence</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <pre><code>environment management and redaction design (S1-S6)
+<pre><code>environment management and redaction design (S1-S6)
 </code></pre>
 
-        <p>PublicReachability</p>
+<p>PublicReachability</p>
 
-        <p>Pass</p>
+<p>Pass</p>
 
-        <p>DesignedNotBuilt</p>
+<p>DesignedNotBuilt</p>
 
-        <pre><code>every slice&#x27;s behavior is reachable from its driving port: POST/DELETE environment routes (web.rs:92-93 plus new per-key routes), the repository page, search, history, console and agent runs; slice public-oracles name the stimulus
+<pre><code>every slice&#x27;s behavior is reachable from its driving port: POST/DELETE environment routes (web.rs:92-93 plus new per-key routes), the repository page, search, history, console and agent runs; slice public-oracles name the stimulus
 </code></pre>
 
-        <h5>Evidence</h5>
+<h5>Evidence</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <pre><code>deploy approval gate and job env delivery (S6)
+<pre><code>deploy approval gate and job env delivery (S6)
 </code></pre>
 
-        <p>Liveness</p>
+<p>Liveness</p>
 
-        <p>Pass</p>
+<p>Pass</p>
 
-        <p>DesignedNotBuilt</p>
+<p>DesignedNotBuilt</p>
 
-        <pre><code>no new liveness claim: the feature adds no eventual-progress property; the preserved deploy gate already waits for a person decision (build_deploy_approvals.rs) and is covered by existing approval tests — non-applicability of a new model is because no new state machine, protocol step or fairness assumption is introduced
+<pre><code>no new liveness claim: the feature adds no eventual-progress property; the preserved deploy gate already waits for a person decision (build_deploy_approvals.rs) and is covered by existing approval tests — non-applicability of a new model is because no new state machine, protocol step or fairness assumption is introduced
 </code></pre>
 
-        <h5>Evidence</h5>
+<h5>Evidence</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>Risks</h3>
+<h3>Risks</h3>
 
-        <h4>Y1</h4>
+<h4>Y1</h4>
 
-        <p>Stressor</p>
+<p>Stressor</p>
 
-        <pre><code>Two admins concurrently add/rotate different keys of the same environment (read-decrypt-merge-encrypt race)
+<pre><code>Two admins concurrently add/rotate different keys of the same environment (read-decrypt-merge-encrypt race)
 </code></pre>
 
-        <pre><code>no lost update: every committed key operation survives
+<pre><code>no lost update: every committed key operation survives
 </code></pre>
 
-        <pre><code>serialized merges, one at a time
+<pre><code>serialized merges, one at a time
 </code></pre>
 
-        <pre><code>one key&#x27;s write erasing another&#x27;s
+<pre><code>one key&#x27;s write erasing another&#x27;s
 </code></pre>
 
-        <pre><code>correctness rests on the row lock plus single transaction, verified by a two-concurrent-posts integration test; if the lock is dropped the race returns
+<pre><code>correctness rests on the row lock plus single transaction, verified by a two-concurrent-posts integration test; if the lock is dropped the race returns
 </code></pre>
 
-        <p>src/http/handlers/environments.rs</p>
+<p>src/http/handlers/environments.rs</p>
 
-        <h4>Y2</h4>
+<h4>Y2</h4>
 
-        <p>SinglePointOfFailure</p>
+<p>SinglePointOfFailure</p>
 
-        <pre><code>A writer persists raw output before the Redactor runs (new log surface added later without masking)
+<pre><code>A writer persists raw output before the Redactor runs (new log surface added later without masking)
 </code></pre>
 
-        <pre><code>all current surfaces listed in the redaction-owner decision are masked before persist
+<pre><code>all current surfaces listed in the redaction-owner decision are masked before persist
 </code></pre>
 
-        <pre><code>text logs, transcripts, search excerpts, summaries masked
+<pre><code>text logs, transcripts, search excerpts, summaries masked
 </code></pre>
 
-        <pre><code>raw secret in any stored row or broadcast
+<pre><code>raw secret in any stored row or broadcast
 </code></pre>
 
-        <pre><code>search handler re-masks excerpts as defense in depth, but the DB row would still hold the raw value until re-persisted; the architectural test enumerates persist sites of command/tool output
+<pre><code>search handler re-masks excerpts as defense in depth, but the DB row would still hold the raw value until re-persisted; the architectural test enumerates persist sites of command/tool output
 </code></pre>
 
-        <p>src/support/redaction.rs</p>
+<p>src/support/redaction.rs</p>
 
-        <h4>Y3</h4>
+<h4>Y3</h4>
 
-        <p>Bypass</p>
+<p>Bypass</p>
 
-        <pre><code>Deserialization or a non-serde dump path that materializes Environment.variables outside the summary projection
+<pre><code>Deserialization or a non-serde dump path that materializes Environment.variables outside the summary projection
 </code></pre>
 
-        <pre><code>serde skip on variables plus summary-only props
+<pre><code>serde skip on variables plus summary-only props
 </code></pre>
 
-        <pre><code>server-side decrypt inside merge_key and job_envs only
+<pre><code>server-side decrypt inside merge_key and job_envs only
 </code></pre>
 
-        <pre><code>values in any response, broadcast or mail
+<pre><code>values in any response, broadcast or mail
 </code></pre>
 
-        <pre><code>a future prop serializing the model directly or a tracing dump of the struct would leak; closed by the props architectural test and O1 response scans
+<pre><code>a future prop serializing the model directly or a tracing dump of the struct would leak; closed by the props architectural test and O1 response scans
 </code></pre>
 
-        <p>src/models/environment.rs</p>
+<p>src/models/environment.rs</p>
 
-        <h4>Y4</h4>
+<h4>Y4</h4>
 
-        <p>Bypass</p>
+<p>Bypass</p>
 
-        <pre><code>Provider keys, git tokens and mirror tokens appearing in error strings: provider error text can echo the request, and the git token exists raw only in the single creation response
+<pre><code>Provider keys, git tokens and mirror tokens appearing in error strings: provider error text can echo the request, and the git token exists raw only in the single creation response
 </code></pre>
 
-        <pre><code>git tokens stored as SHA-256 only (support/git_token.rs), mirror URL masked (sync_mirror.rs:66), provider keys never logged
+<pre><code>git tokens stored as SHA-256 only (support/git_token.rs), mirror URL masked (sync_mirror.rs:66), provider keys never logged
 </code></pre>
 
-        <pre><code>masking of provider keys and the decrypted mirror token in every error/summary path via Redactor::for_repository
+<pre><code>masking of provider keys and the decrypted mirror token in every error/summary path via Redactor::for_repository
 </code></pre>
 
-        <pre><code>any of the three in logs, stored errors, or responses other than the one-time token display
+<pre><code>any of the three in logs, stored errors, or responses other than the one-time token display
 </code></pre>
 
-        <pre><code>a git token a user pastes into a console command is masked only if the token is in the redactor list, which it is not after creation — documented limit, owner accepts
+<pre><code>a git token a user pastes into a console command is masked only if the token is in the redactor list, which it is not after creation — documented limit, owner accepts
 </code></pre>
 
-        <p>src/services/llm.rs and src/support/git_token.rs</p>
+<p>src/services/llm.rs and src/support/git_token.rs</p>
 
-        <h3>Architectural tests</h3>
+<h3>Architectural tests</h3>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>Contract tests</h3>
+<h3>Contract tests</h3>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h2>Slices</h2>
+<h2>Slices</h2>
 
-        <h3>S1</h3>
+<h3>S1</h3>
 
-        <h4>Targets</h4>
+<h4>Targets</h4>
 
-        <p>src/http/handlers/environments.rs</p>
+<p>src/http/handlers/environments.rs</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>store/destroy switch to RepositoryPolicy::admin
+<pre><code>store/destroy switch to RepositoryPolicy::admin
 </code></pre>
 
-        <p>resources/js/pages/Repositories/Show.tsx</p>
+<p>resources/js/pages/Repositories/Show.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>deploy-target section gates on can_admin
+<pre><code>deploy-target section gates on can_admin
 </code></pre>
 
-        <p>resources/js/pages/Workflows/New.tsx</p>
+<p>resources/js/pages/Workflows/New.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>environment (deploy gate) field hidden for non-admins
+<pre><code>environment (deploy gate) field hidden for non-admins
 </code></pre>
 
-        <p>src/http/handlers/workflow_builder.rs</p>
+<p>src/http/handlers/workflow_builder.rs</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>pass can_admin prop like repositories::show
+<pre><code>pass can_admin prop like repositories::show
 </code></pre>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>403 and UI-gate feature tests live beside the existing secrets tests
+<pre><code>403 and UI-gate feature tests live beside the existing secrets tests
 </code></pre>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <h4>Verification</h4>
+<h4>Verification</h4>
 
-        <pre><code>cargo test --test secrets
+<pre><code>cargo test --test secrets
 </code></pre>
 
-        <h4>Supports</h4>
+<h4>Supports</h4>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>Public oracle</h4>
+<h4>Public oracle</h4>
 
-        <pre><code>A write-role (non-admin) member posts to /repositories/{id}/environments and opens the repository page and workflow builder
+<pre><code>A write-role (non-admin) member posts to /repositories/{id}/environments and opens the repository page and workflow builder
 </code></pre>
 
-        <pre><code>403 on the post with no row or journey event created; deploy-target controls and the deploy-gate field absent from the rendered pages
+<pre><code>403 on the post with no row or journey event created; deploy-target controls and the deploy-gate field absent from the rendered pages
 </code></pre>
 
-        <pre><code>Any 2xx or redirect, any created/changed row, or the controls rendered for the non-admin
+<pre><code>Any 2xx or redirect, any created/changed row, or the controls rendered for the non-admin
 </code></pre>
 
-        <h5>Promises</h5>
+<h5>Promises</h5>
 
-        <p>P1</p>
+<p>P1</p>
 
-        <h4>Prefactoring</h4>
+<h4>Prefactoring</h4>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>Records</h4>
+<h4>Records</h4>
 
-        <h5>Decisions</h5>
+<h5>Decisions</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constraints</h5>
+<h5>Constraints</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Reuse</h5>
+<h5>Reuse</h5>
 
-        <p>admin</p>
+<p>admin</p>
 
-        <p>src/models/repository.rs:76</p>
+<p>src/models/repository.rs:76</p>
 
-        <p>Reuse</p>
+<p>Reuse</p>
 
-        <pre><code>existing admin policy predicate is the server-side gate; only the authorize argument changes from write to admin
+<pre><code>existing admin policy predicate is the server-side gate; only the authorize argument changes from write to admin
 </code></pre>
 
-        <p>can_admin</p>
+<p>can_admin</p>
 
-        <p>src/http/handlers/repositories.rs:213</p>
+<p>src/http/handlers/repositories.rs:213</p>
 
-        <p>Reuse</p>
+<p>Reuse</p>
 
-        <pre><code>existing prop and page gating pattern (Show.tsx:735,758) is reused for the deploy-target and workflow-builder controls
+<pre><code>existing prop and page gating pattern (Show.tsx:735,758) is reused for the deploy-target and workflow-builder controls
 </code></pre>
 
-        <p>store</p>
+<p>store</p>
 
-        <p>src/http/handlers/environments.rs:54</p>
+<p>src/http/handlers/environments.rs:54</p>
 
-        <p>Reuse</p>
+<p>Reuse</p>
 
-        <pre><code>the store/destroy handlers are reused; only their authorize argument changes
+<pre><code>the store/destroy handlers are reused; only their authorize argument changes
 </code></pre>
 
-        <p>can_admin</p>
+<p>can_admin</p>
 
-        <p>resources/js/pages/Repositories/Show.tsx:735</p>
+<p>resources/js/pages/Repositories/Show.tsx:735</p>
 
-        <p>Reuse</p>
+<p>Reuse</p>
 
-        <pre><code>the settings-tab can_admin gating is reused for the deploy-target section
+<pre><code>the settings-tab can_admin gating is reused for the deploy-target section
 </code></pre>
 
-        <p>environment</p>
+<p>environment</p>
 
-        <p>resources/js/pages/Workflows/New.tsx:309</p>
+<p>resources/js/pages/Workflows/New.tsx:309</p>
 
-        <p>Reuse</p>
+<p>Reuse</p>
 
-        <pre><code>the existing deploy-gate field is reused, only hidden for non-admins
+<pre><code>the existing deploy-gate field is reused, only hidden for non-admins
 </code></pre>
 
-        <p>new</p>
+<p>new</p>
 
-        <p>src/http/handlers/workflow_builder.rs:12</p>
+<p>src/http/handlers/workflow_builder.rs:12</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>the builder handler gains the can_admin prop the same way repositories::show computes it
+<pre><code>the builder handler gains the can_admin prop the same way repositories::show computes it
 </code></pre>
 
-        <p>common</p>
+<p>common</p>
 
-        <p>tests/secrets.rs:5</p>
+<p>tests/secrets.rs:5</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>the new 403 tests reuse the existing secrets test harness and seeded repository fixtures
+<pre><code>the new 403 tests reuse the existing secrets test harness and seeded repository fixtures
 </code></pre>
 
-        <h5>Impact</h5>
+<h5>Impact</h5>
 
-        <p>authorization</p>
+<p>authorization</p>
 
-        <p>src/http/handlers/environments.rs:63</p>
+<p>src/http/handlers/environments.rs:63</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>store authorizes admin instead of write; destroy likewise at line 110
+<pre><code>store authorizes admin instead of write; destroy likewise at line 110
 </code></pre>
 
-        <p>ui-gate</p>
+<p>ui-gate</p>
 
-        <p>resources/js/pages/Repositories/Show.tsx:619</p>
+<p>resources/js/pages/Repositories/Show.tsx:619</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>deploy-target section renders under can_admin instead of can_write
+<pre><code>deploy-target section renders under can_admin instead of can_write
 </code></pre>
 
-        <p>prop</p>
+<p>prop</p>
 
-        <p>src/http/handlers/workflow_builder.rs</p>
+<p>src/http/handlers/workflow_builder.rs</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>handler adds can_admin to its props so Workflows/New.tsx can hide the deploy-gate field
+<pre><code>handler adds can_admin to its props so Workflows/New.tsx can hide the deploy-gate field
 </code></pre>
 
-        <p>ui</p>
+<p>ui</p>
 
-        <p>resources/js/pages/Workflows/New.tsx:309</p>
+<p>resources/js/pages/Workflows/New.tsx:309</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>the deploy-gate environment field is hidden when can_admin is false
+<pre><code>the deploy-gate environment field is hidden when can_admin is false
 </code></pre>
 
-        <p>test</p>
+<p>test</p>
 
-        <p>tests/secrets.rs:5</p>
+<p>tests/secrets.rs:5</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>new tests assert the write member gets 403 and the controls are hidden
+<pre><code>new tests assert the write member gets 403 and the controls are hidden
 </code></pre>
 
-        <h5>Agreement</h5>
+<h5>Agreement</h5>
 
-        <p>authorization contract of POST/DELETE /repositories/{id}/environments</p>
+<p>authorization contract of POST/DELETE /repositories/{id}/environments</p>
 
-        <p>src/routes/web.rs:92</p>
+<p>src/routes/web.rs:92</p>
 
-        <p>Producer</p>
+<p>Producer</p>
 
-        <p>Migrated</p>
+<p>Migrated</p>
 
-        <pre><code>the server now refuses non-admin members with 403; the 403 is the enforcement, the hidden controls are the UX
+<pre><code>the server now refuses non-admin members with 403; the 403 is the enforcement, the hidden controls are the UX
 </code></pre>
 
-        <p>authorization contract of POST/DELETE /repositories/{id}/environments</p>
+<p>authorization contract of POST/DELETE /repositories/{id}/environments</p>
 
-        <p>src/routes/web.rs:92</p>
+<p>src/routes/web.rs:92</p>
 
-        <p>Consumer</p>
+<p>Consumer</p>
 
-        <p>Migrated</p>
+<p>Migrated</p>
 
-        <pre><code>Show.tsx and Workflows/New.tsx forms are hidden for non-admins, matching the server refusal
+<pre><code>Show.tsx and Workflows/New.tsx forms are hidden for non-admins, matching the server refusal
 </code></pre>
 
-        <h5>Not applicable</h5>
+<h5>Not applicable</h5>
 
-        <p>contract_tests</p>
+<p>contract_tests</p>
 
-        <pre><code>The HTTP authorization contract lives in one deployable changed in the same commit; it is covered by the S1 feature tests and the architectural test, and no persisted or wire data outlives the producer
+<pre><code>The HTTP authorization contract lives in one deployable changed in the same commit; it is covered by the S1 feature tests and the architectural test, and no persisted or wire data outlives the producer
 </code></pre>
 
-        <p>prefactoring</p>
+<p>prefactoring</p>
 
-        <pre><code>The change is a policy-argument swap plus a gate condition; no structural move is needed and the existing repository/member tests are the oracle
+<pre><code>The change is a policy-argument swap plus a gate condition; no structural move is needed and the existing repository/member tests are the oracle
 </code></pre>
 
-        <h5>Boundaries</h5>
+<h5>Boundaries</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Observations</h5>
+<h5>Observations</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Equality</h5>
+<h5>Equality</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constructors</h5>
+<h5>Constructors</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Laws</h5>
+<h5>Laws</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Refuted</h5>
+<h5>Refuted</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Claims</h5>
+<h5>Claims</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>States</h5>
+<h5>States</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Models</h5>
+<h5>Models</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Closure</h5>
+<h5>Closure</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Risks</h5>
+<h5>Risks</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Architectural tests</h5>
+<h5>Architectural tests</h5>
 
-        <h6>T6</h6>
+<h6>T6</h6>
 
-        <pre><code>No route under /repositories/{id}/environments authorizes below RepositoryPolicy::admin; the deploy-target and deploy-gate controls render only when can_admin
+<pre><code>No route under /repositories/{id}/environments authorizes below RepositoryPolicy::admin; the deploy-target and deploy-gate controls render only when can_admin
 </code></pre>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <pre><code>cargo test --test secrets
+<pre><code>cargo test --test secrets
 </code></pre>
 
-        <h5>Contract tests</h5>
+<h5>Contract tests</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>S2</h3>
+<h3>S2</h3>
 
-        <h4>Targets</h4>
+<h4>Targets</h4>
 
-        <p>src/http/handlers/environments.rs</p>
+<p>src/http/handlers/environments.rs</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>per-key sub-resource endpoints; whole-blob replace on update removed
+<pre><code>per-key sub-resource endpoints; whole-blob replace on update removed
 </code></pre>
 
-        <p>src/models/environment.rs</p>
+<p>src/models/environment.rs</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>VariableName, merge_key, summary projection
+<pre><code>VariableName, merge_key, summary projection
 </code></pre>
 
-        <p>src/routes/web.rs</p>
+<p>src/routes/web.rs</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>new per-key routes beside web.rs:92-93
+<pre><code>new per-key routes beside web.rs:92-93
 </code></pre>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>merge/rotate/delete/no-op/validation/concurrency feature tests
+<pre><code>merge/rotate/delete/no-op/validation/concurrency feature tests
 </code></pre>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <h4>Verification</h4>
+<h4>Verification</h4>
 
-        <pre><code>cargo test --test secrets merge
+<pre><code>cargo test --test secrets merge
 </code></pre>
 
-        <h4>Supports</h4>
+<h4>Supports</h4>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>Public oracle</h4>
+<h4>Public oracle</h4>
 
-        <pre><code>An admin posts one key to an existing environment holding two other keys, then an empty value, an invalid name and a duplicate name
+<pre><code>An admin posts one key to an existing environment holding two other keys, then an empty value, an invalid name and a duplicate name
 </code></pre>
 
-        <pre><code>Only the posted key is added or rotated; the other keys&#x27; entries are identical; the empty submit is a no-op; invalid and duplicate names are refused with a reason; the blob stays one encrypted JSON object readable by older readers
+<pre><code>Only the posted key is added or rotated; the other keys&#x27; entries are identical; the empty submit is a no-op; invalid and duplicate names are refused with a reason; the blob stays one encrypted JSON object readable by older readers
 </code></pre>
 
-        <pre><code>Any sibling key missing or changed, a wipe on empty submit, or an accepted invalid/duplicate name
+<pre><code>Any sibling key missing or changed, a wipe on empty submit, or an accepted invalid/duplicate name
 </code></pre>
 
-        <h5>Promises</h5>
+<h5>Promises</h5>
 
-        <p>P2</p>
+<p>P2</p>
 
-        <h4>Prefactoring</h4>
+<h4>Prefactoring</h4>
 
-        <pre><code>Move per-key parsing, name validation and the merge from the handler into Environment model methods (VariableName::parse, merge_key, summary)
+<pre><code>Move per-key parsing, name validation and the merge from the handler into Environment model methods (VariableName::parse, merge_key, summary)
 </code></pre>
 
-        <pre><code>Whole-blob create path, the single encrypted blob, the secret: prefix and looks_secret marking, and all existing environment tests
+<pre><code>Whole-blob create path, the single encrypted blob, the secret: prefix and looks_secret marking, and all existing environment tests
 </code></pre>
 
-        <p>tests/workflows.rs</p>
+<p>tests/workflows.rs</p>
 
-        <h5>Verification</h5>
+<h5>Verification</h5>
 
-        <pre><code>cargo test --test workflows
+<pre><code>cargo test --test workflows
 cargo test --test secrets
 </code></pre>
 
-        <h4>Records</h4>
+<h4>Records</h4>
 
-        <h5>Decisions</h5>
+<h5>Decisions</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constraints</h5>
+<h5>Constraints</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Reuse</h5>
+<h5>Reuse</h5>
 
-        <p>entries</p>
+<p>entries</p>
 
-        <p>src/models/environment.rs:25</p>
+<p>src/models/environment.rs:25</p>
 
-        <p>Reuse</p>
+<p>Reuse</p>
 
-        <pre><code>the decrypted view and the secret-name heuristic stay the single readers of the blob; merge writes the same shapes
+<pre><code>the decrypted view and the secret-name heuristic stay the single readers of the blob; merge writes the same shapes
 </code></pre>
 
-        <p>parse_variables</p>
+<p>parse_variables</p>
 
-        <p>src/http/handlers/environments.rs:22</p>
+<p>src/http/handlers/environments.rs:22</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>the secret: prefix and KEY=value parsing move beside the merge as the per-key input parser, keeping the same marking rules
+<pre><code>the secret: prefix and KEY=value parsing move beside the merge as the per-key input parser, keeping the same marking rules
 </code></pre>
 
-        <p>Refusal</p>
+<p>Refusal</p>
 
-        <p>src/support/refusal.rs:8</p>
+<p>src/support/refusal.rs:8</p>
 
-        <p>Reuse</p>
+<p>Reuse</p>
 
-        <pre><code>invalid/duplicate names and parse errors reuse the existing refusal channel with a reason, leaving state intact
+<pre><code>invalid/duplicate names and parse errors reuse the existing refusal channel with a reason, leaving state intact
 </code></pre>
 
-        <p>environments</p>
+<p>environments</p>
 
-        <p>src/routes/web.rs:92</p>
+<p>src/routes/web.rs:92</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>the new per-key sub-routes sit beside the existing environment routes
+<pre><code>the new per-key sub-routes sit beside the existing environment routes
 </code></pre>
 
-        <p>common</p>
+<p>common</p>
 
-        <p>tests/secrets.rs:5</p>
+<p>tests/secrets.rs:5</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>merge/no-op/refusal/concurrency tests reuse the existing secrets test harness
+<pre><code>merge/no-op/refusal/concurrency tests reuse the existing secrets test harness
 </code></pre>
 
-        <h5>Impact</h5>
+<h5>Impact</h5>
 
-        <p>handler</p>
+<p>handler</p>
 
-        <p>src/http/handlers/environments.rs:63</p>
+<p>src/http/handlers/environments.rs:63</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>update path no longer replaces the whole blob; new key endpoints merge per key inside a locked transaction
+<pre><code>update path no longer replaces the whole blob; new key endpoints merge per key inside a locked transaction
 </code></pre>
 
-        <p>model</p>
+<p>model</p>
 
-        <p>src/models/environment.rs</p>
+<p>src/models/environment.rs</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>gains VariableName, merge_key and summary; entries/secrets/looks_secret semantics unchanged
+<pre><code>gains VariableName, merge_key and summary; entries/secrets/looks_secret semantics unchanged
 </code></pre>
 
-        <p>routes</p>
+<p>routes</p>
 
-        <p>src/routes/web.rs:92</p>
+<p>src/routes/web.rs:92</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>adds the per-key sub-routes
+<pre><code>adds the per-key sub-routes
 </code></pre>
 
-        <p>test</p>
+<p>test</p>
 
-        <p>tests/secrets.rs:5</p>
+<p>tests/secrets.rs:5</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>new tests cover per-key merge, empty no-op, invalid/duplicate refusal, blob compat and the concurrent-posts race
+<pre><code>new tests cover per-key merge, empty no-op, invalid/duplicate refusal, blob compat and the concurrent-posts race
 </code></pre>
 
-        <h5>Agreement</h5>
+<h5>Agreement</h5>
 
-        <p>environments.variables encrypted single-JSON-blob format (object form plus legacy string form)</p>
+<p>environments.variables encrypted single-JSON-blob format (object form plus legacy string form)</p>
 
-        <p>src/models/environment.rs</p>
+<p>src/models/environment.rs</p>
 
-        <p>Producer</p>
+<p>Producer</p>
 
-        <p>UnchangedCompatible</p>
+<p>UnchangedCompatible</p>
 
-        <pre><code>writes keep the object form inside one encrypted blob; legacy string rows remain readable
+<pre><code>writes keep the object form inside one encrypted blob; legacy string rows remain readable
 </code></pre>
 
-        <p>environments.variables encrypted single-JSON-blob format (object form plus legacy string form)</p>
+<p>environments.variables encrypted single-JSON-blob format (object form plus legacy string form)</p>
 
-        <p>src/models/environment.rs</p>
+<p>src/models/environment.rs</p>
 
-        <p>Consumer</p>
+<p>Consumer</p>
 
-        <p>UnchangedCompatible</p>
+<p>UnchangedCompatible</p>
 
-        <pre><code>build_pipeline job_envs and any older reader consume entries() exactly as before
+<pre><code>build_pipeline job_envs and any older reader consume entries() exactly as before
 </code></pre>
 
-        <h5>Not applicable</h5>
+<h5>Not applicable</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Boundaries</h5>
+<h5>Boundaries</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Observations</h5>
+<h5>Observations</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Equality</h5>
+<h5>Equality</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constructors</h5>
+<h5>Constructors</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Laws</h5>
+<h5>Laws</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Refuted</h5>
+<h5>Refuted</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Claims</h5>
+<h5>Claims</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>States</h5>
+<h5>States</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Models</h5>
+<h5>Models</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Closure</h5>
+<h5>Closure</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Risks</h5>
+<h5>Risks</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Architectural tests</h5>
+<h5>Architectural tests</h5>
 
-        <h6>T7</h6>
+<h6>T7</h6>
 
-        <pre><code>No serialization path emits Environment.variables: the model keeps serde skip and every page prop uses the summary projection
+<pre><code>No serialization path emits Environment.variables: the model keeps serde skip and every page prop uses the summary projection
 </code></pre>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <pre><code>cargo test --test secrets serialization
+<pre><code>cargo test --test secrets serialization
 </code></pre>
 
-        <h5>Contract tests</h5>
+<h5>Contract tests</h5>
 
-        <h6>T8</h6>
+<h6>T8</h6>
 
-        <pre><code>The stored blob stays one encrypted JSON object compatible with older rows: a merged blob and a legacy row both decode through the real consumer
+<pre><code>The stored blob stays one encrypted JSON object compatible with older rows: a merged blob and a legacy row both decode through the real consumer
 </code></pre>
 
-        <p>environments.variables blob format</p>
+<p>environments.variables blob format</p>
 
-        <p>src/http/handlers/environments.rs</p>
+<p>src/http/handlers/environments.rs</p>
 
-        <p>src/workflows/build_pipeline.rs:460</p>
+<p>src/workflows/build_pipeline.rs:460</p>
 
-        <pre><code>entries() of a merged blob equals the model map; a legacy row decodes unchanged
+<pre><code>entries() of a merged blob equals the model map; a legacy row decodes unchanged
 </code></pre>
 
-        <p>tests/workflows.rs</p>
+<p>tests/workflows.rs</p>
 
-        <pre><code>cargo test --test workflows environment
+<pre><code>cargo test --test workflows environment
 </code></pre>
 
-        <h3>S3</h3>
+<h3>S3</h3>
 
-        <h4>Targets</h4>
+<h4>Targets</h4>
 
-        <p>resources/js/pages/Repositories/Show.tsx</p>
+<p>resources/js/pages/Repositories/Show.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>settings tab renders the new per-key environment component
+<pre><code>settings tab renders the new per-key environment component
 </code></pre>
 
-        <p>src/http/handlers/repositories.rs</p>
+<p>src/http/handlers/repositories.rs</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>show passes the environments summary projection instead of raw models
+<pre><code>show passes the environments summary projection instead of raw models
 </code></pre>
 
-        <p>tests/repositories.rs</p>
+<p>tests/repositories.rs</p>
 
-        <h4>Verification</h4>
+<h4>Verification</h4>
 
-        <pre><code>npm run types:check
+<pre><code>npm run types:check
 cargo test --test repositories
 </code></pre>
 
-        <h4>Supports</h4>
+<h4>Supports</h4>
 
-        <p>tests/e2e/core-loop.mjs</p>
+<p>tests/e2e/core-loop.mjs</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>Public oracle</h4>
+<h4>Public oracle</h4>
 
-        <pre><code>An admin opens the repository settings tab of a repository with one environment holding two keys
+<pre><code>An admin opens the repository settings tab of a repository with one environment holding two keys
 </code></pre>
 
-        <pre><code>Each environment lists its variable names with a secret/plain indicator and last-updated metadata, plus add-key, set/rotate (write-only input), delete-key and edit-plain actions; no value appears anywhere in the response
+<pre><code>Each environment lists its variable names with a secret/plain indicator and last-updated metadata, plus add-key, set/rotate (write-only input), delete-key and edit-plain actions; no value appears anywhere in the response
 </code></pre>
 
-        <pre><code>A value string present in the response, a missing indicator, or a non-admin seeing the controls
+<pre><code>A value string present in the response, a missing indicator, or a non-admin seeing the controls
 </code></pre>
 
-        <h5>Promises</h5>
+<h5>Promises</h5>
 
-        <p>P2</p>
+<p>P2</p>
 
-        <h4>Prefactoring</h4>
+<h4>Prefactoring</h4>
 
-        <pre><code>Extract the deploy-target section of Show.tsx into resources/js/components/EnvironmentTargets.tsx
+<pre><code>Extract the deploy-target section of Show.tsx into resources/js/components/EnvironmentTargets.tsx
 </code></pre>
 
-        <pre><code>The same form actions, ConfirmForm behavior and tab structure; existing e2e flows keep passing
+<pre><code>The same form actions, ConfirmForm behavior and tab structure; existing e2e flows keep passing
 </code></pre>
 
-        <p>tests/e2e/core-loop.mjs</p>
+<p>tests/e2e/core-loop.mjs</p>
 
-        <h5>Verification</h5>
+<h5>Verification</h5>
 
-        <pre><code>npm run types:check
+<pre><code>npm run types:check
 node tests/e2e/run-all.mjs
 </code></pre>
 
-        <h4>Records</h4>
+<h4>Records</h4>
 
-        <h5>Decisions</h5>
+<h5>Decisions</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constraints</h5>
+<h5>Constraints</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Reuse</h5>
+<h5>Reuse</h5>
 
-        <p>ConfirmForm</p>
+<p>ConfirmForm</p>
 
-        <p>resources/js/components/confirm_form.tsx:15</p>
+<p>resources/js/components/confirm_form.tsx:15</p>
 
-        <p>Reuse</p>
+<p>Reuse</p>
 
-        <pre><code>inline confirmations and errors use the existing shared form components, no new form primitives
+<pre><code>inline confirmations and errors use the existing shared form components, no new form primitives
 </code></pre>
 
-        <p>can_admin</p>
+<p>can_admin</p>
 
-        <p>resources/js/pages/Repositories/Show.tsx:735</p>
+<p>resources/js/pages/Repositories/Show.tsx:735</p>
 
-        <p>Reuse</p>
+<p>Reuse</p>
 
-        <pre><code>the existing settings-tab gating pattern covers the deploy-target section
+<pre><code>the existing settings-tab gating pattern covers the deploy-target section
 </code></pre>
 
-        <p>looks_secret</p>
+<p>looks_secret</p>
 
-        <p>src/models/environment.rs:69</p>
+<p>src/models/environment.rs:69</p>
 
-        <p>Reuse</p>
+<p>Reuse</p>
 
-        <pre><code>the secret/plain indicator reuses the existing name heuristic and the stored per-key flag
+<pre><code>the secret/plain indicator reuses the existing name heuristic and the stored per-key flag
 </code></pre>
 
-        <p>can_admin</p>
+<p>can_admin</p>
 
-        <p>src/http/handlers/repositories.rs:213</p>
+<p>src/http/handlers/repositories.rs:213</p>
 
-        <p>Reuse</p>
+<p>Reuse</p>
 
-        <pre><code>show already computes can_admin; the environments prop becomes the summary projection beside it
+<pre><code>show already computes can_admin; the environments prop becomes the summary projection beside it
 </code></pre>
 
-        <h5>Impact</h5>
+<h5>Impact</h5>
 
-        <p>page</p>
+<p>page</p>
 
-        <p>resources/js/pages/Repositories/Show.tsx:624</p>
+<p>resources/js/pages/Repositories/Show.tsx:624</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>blank-textarea whole-blob editor replaced by the per-key list with add/set-rotate/delete/edit-plain actions
+<pre><code>blank-textarea whole-blob editor replaced by the per-key list with add/set-rotate/delete/edit-plain actions
 </code></pre>
 
-        <p>props</p>
+<p>props</p>
 
-        <p>src/http/handlers/repositories.rs:317</p>
+<p>src/http/handlers/repositories.rs:317</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>environments prop becomes the summary projection
+<pre><code>environments prop becomes the summary projection
 </code></pre>
 
-        <h5>Agreement</h5>
+<h5>Agreement</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Not applicable</h5>
+<h5>Not applicable</h5>
 
-        <p>agreement</p>
+<p>agreement</p>
 
-        <pre><code>The Inertia props contract between repositories::show and Show.tsx is one deployable changed in the same commit; no persisted or wire data outlives the producer, so no separate agreement record beyond the S2 blob contract
+<pre><code>The Inertia props contract between repositories::show and Show.tsx is one deployable changed in the same commit; no persisted or wire data outlives the producer, so no separate agreement record beyond the S2 blob contract
 </code></pre>
 
-        <p>architectural_tests</p>
+<p>architectural_tests</p>
 
-        <pre><code>No new structural rule: rendering is gated by the existing can_admin pattern and covered by the feature and e2e tests
+<pre><code>No new structural rule: rendering is gated by the existing can_admin pattern and covered by the feature and e2e tests
 </code></pre>
 
-        <p>contract_tests</p>
+<p>contract_tests</p>
 
-        <pre><code>UI-only slice inside one deployable; the persisted contract it touches (the blob) is covered by the S2 contract test
+<pre><code>UI-only slice inside one deployable; the persisted contract it touches (the blob) is covered by the S2 contract test
 </code></pre>
 
-        <h5>Boundaries</h5>
+<h5>Boundaries</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Observations</h5>
+<h5>Observations</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Equality</h5>
+<h5>Equality</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constructors</h5>
+<h5>Constructors</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Laws</h5>
+<h5>Laws</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Refuted</h5>
+<h5>Refuted</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Claims</h5>
+<h5>Claims</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>States</h5>
+<h5>States</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Models</h5>
+<h5>Models</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Closure</h5>
+<h5>Closure</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Risks</h5>
+<h5>Risks</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Architectural tests</h5>
+<h5>Architectural tests</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Contract tests</h5>
+<h5>Contract tests</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>S4</h3>
+<h3>S4</h3>
 
-        <h4>Targets</h4>
+<h4>Targets</h4>
 
-        <p>src/workflows/build_pipeline.rs</p>
+<p>src/workflows/build_pipeline.rs</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>stream/stored step output routes through Redactor; job_envs feeds the repository secret list
+<pre><code>stream/stored step output routes through Redactor; job_envs feeds the repository secret list
 </code></pre>
 
-        <p>src/jobs/console_run.rs</p>
+<p>src/jobs/console_run.rs</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>console stream, stored row and error string masked
+<pre><code>console stream, stored row and error string masked
 </code></pre>
 
-        <p>src/workflows/agent_session.rs</p>
+<p>src/workflows/agent_session.rs</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>session lines masked at record and broadcast; agent_run result/error masked at write
+<pre><code>session lines masked at record and broadcast; agent_run result/error masked at write
 </code></pre>
 
-        <p>src/http/handlers/search.rs</p>
+<p>src/http/handlers/search.rs</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>excerpts re-masked after the SQL select as defense in depth
+<pre><code>excerpts re-masked after the SQL select as defense in depth
 </code></pre>
 
-        <p>src/actions/record_journey.rs</p>
+<p>src/actions/record_journey.rs</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>record_event masks summaries centrally
+<pre><code>record_event masks summaries centrally
 </code></pre>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>echo-a-secret tests per surface
+<pre><code>echo-a-secret tests per surface
 </code></pre>
 
-        <p>src/support/mod.rs</p>
+<p>src/support/mod.rs</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>declares the new redaction module (src/support/redaction.rs) that hosts Redactor
+<pre><code>declares the new redaction module (src/support/redaction.rs) that hosts Redactor
 </code></pre>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <h4>Verification</h4>
+<h4>Verification</h4>
 
-        <pre><code>cargo test --test secrets
+<pre><code>cargo test --test secrets
 cargo test --test workflows masking
 </code></pre>
 
-        <h4>Supports</h4>
+<h4>Supports</h4>
 
-        <p>tests/workflows.rs</p>
+<p>tests/workflows.rs</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>Public oracle</h4>
+<h4>Public oracle</h4>
 
-        <pre><code>A known secret value is echoed through a build step, an agent tool result, a console command and a search query in a repository whose environment holds it
+<pre><code>A known secret value is echoed through a build step, an agent tool result, a console command and a search query in a repository whose environment holds it
 </code></pre>
 
-        <pre><code>Every stored row and every HTTP or broadcast payload shows [redacted] instead of the value; provider keys, git tokens and mirror tokens never appear; short or empty secret values do not blank the text
+<pre><code>Every stored row and every HTTP or broadcast payload shows [redacted] instead of the value; provider keys, git tokens and mirror tokens never appear; short or empty secret values do not blank the text
 </code></pre>
 
-        <pre><code>The raw value appears in any DB row, response or broadcast payload
+<pre><code>The raw value appears in any DB row, response or broadcast payload
 </code></pre>
 
-        <h5>Promises</h5>
+<h5>Promises</h5>
 
-        <p>P3</p>
+<p>P3</p>
 
-        <h4>Prefactoring</h4>
+<h4>Prefactoring</h4>
 
-        <pre><code>Move mask_secrets from build_pipeline.rs:1028 into src/support/redaction.rs as Redactor and route every surface through it
+<pre><code>Move mask_secrets from build_pipeline.rs:1028 into src/support/redaction.rs as Redactor and route every surface through it
 </code></pre>
 
-        <pre><code>Existing build-step masking behavior, the [redacted] token, and the existing masking tests
+<pre><code>Existing build-step masking behavior, the [redacted] token, and the existing masking tests
 </code></pre>
 
-        <p>tests/workflows.rs</p>
+<p>tests/workflows.rs</p>
 
-        <h5>Verification</h5>
+<h5>Verification</h5>
 
-        <pre><code>cargo test --test workflows masking
+<pre><code>cargo test --test workflows masking
 cargo test --test secrets
 </code></pre>
 
-        <h4>Records</h4>
+<h4>Records</h4>
 
-        <h5>Decisions</h5>
+<h5>Decisions</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constraints</h5>
+<h5>Constraints</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Reuse</h5>
+<h5>Reuse</h5>
 
-        <p>mask_secrets</p>
+<p>mask_secrets</p>
 
-        <p>src/workflows/build_pipeline.rs:1028</p>
+<p>src/workflows/build_pipeline.rs:1028</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>the existing masking logic moves into Redactor unchanged in behavior (longest-first, skip empty, [redacted] token) and gains the 4-byte minimum
+<pre><code>the existing masking logic moves into Redactor unchanged in behavior (longest-first, skip empty, [redacted] token) and gains the 4-byte minimum
 </code></pre>
 
-        <p>job_envs</p>
+<p>job_envs</p>
 
-        <p>src/workflows/build_pipeline.rs:450</p>
+<p>src/workflows/build_pipeline.rs:450</p>
 
-        <p>Reuse</p>
+<p>Reuse</p>
 
-        <pre><code>the per-job secret list becomes the repository-wide list feeding Redactor::for_repository
+<pre><code>the per-job secret list becomes the repository-wide list feeding Redactor::for_repository
 </code></pre>
 
-        <p>secrets</p>
+<p>secrets</p>
 
-        <p>src/models/environment.rs:61</p>
+<p>src/models/environment.rs:61</p>
 
-        <p>Reuse</p>
+<p>Reuse</p>
 
-        <pre><code>secret-flagged values of every environment are the core of the redactor needle list
+<pre><code>secret-flagged values of every environment are the core of the redactor needle list
 </code></pre>
 
-        <p>refusal</p>
+<p>refusal</p>
 
-        <p>src/support/mod.rs:6</p>
+<p>src/support/mod.rs:6</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>the support module gains pub mod redaction next to the existing refusal module
+<pre><code>the support module gains pub mod redaction next to the existing refusal module
 </code></pre>
 
-        <p>ConsoleRunJob</p>
+<p>ConsoleRunJob</p>
 
-        <p>src/jobs/console_run.rs:14</p>
+<p>src/jobs/console_run.rs:14</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>the job keeps its streaming shape; masking is added per chunk and before persist
+<pre><code>the job keeps its streaming shape; masking is added per chunk and before persist
 </code></pre>
 
-        <p>record</p>
+<p>record</p>
 
-        <p>src/workflows/agent_session.rs:499</p>
+<p>src/workflows/agent_session.rs:499</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>record() keeps its insert+broadcast shape with masking added
+<pre><code>record() keeps its insert+broadcast shape with masking added
 </code></pre>
 
-        <p>show</p>
+<p>show</p>
 
-        <p>src/http/handlers/search.rs:66</p>
+<p>src/http/handlers/search.rs:66</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>the three hit queries are unchanged; excerpts are re-masked after select
+<pre><code>the three hit queries are unchanged; excerpts are re-masked after select
 </code></pre>
 
-        <p>record_event</p>
+<p>record_event</p>
 
-        <p>src/actions/record_journey.rs:40</p>
+<p>src/actions/record_journey.rs:40</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>record_event keeps its insert+notify shape with the summary masked centrally
+<pre><code>record_event keeps its insert+notify shape with the summary masked centrally
 </code></pre>
 
-        <p>common</p>
+<p>common</p>
 
-        <p>tests/secrets.rs:5</p>
+<p>tests/secrets.rs:5</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>echo-a-secret tests extend the existing secrets test file
+<pre><code>echo-a-secret tests extend the existing secrets test file
 </code></pre>
 
-        <h5>Impact</h5>
+<h5>Impact</h5>
 
-        <p>workflow</p>
+<p>workflow</p>
 
-        <p>src/workflows/build_pipeline.rs:827</p>
+<p>src/workflows/build_pipeline.rs:827</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>stream masks via the shared Redactor instead of the local fn
+<pre><code>stream masks via the shared Redactor instead of the local fn
 </code></pre>
 
-        <p>job</p>
+<p>job</p>
 
-        <p>src/jobs/console_run.rs:44</p>
+<p>src/jobs/console_run.rs:44</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>each chunk is masked before broadcast and the accumulated output and failure message before persist
+<pre><code>each chunk is masked before broadcast and the accumulated output and failure message before persist
 </code></pre>
 
-        <p>workflow</p>
+<p>workflow</p>
 
-        <p>src/workflows/agent_session.rs:499</p>
+<p>src/workflows/agent_session.rs:499</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>record() masks content before insert and broadcast; failed() masks the stored result
+<pre><code>record() masks content before insert and broadcast; failed() masks the stored result
 </code></pre>
 
-        <p>handler</p>
+<p>handler</p>
 
-        <p>src/http/handlers/search.rs:139</p>
+<p>src/http/handlers/search.rs:139</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>session/log/console excerpts are masked after select
+<pre><code>session/log/console excerpts are masked after select
 </code></pre>
 
-        <p>action</p>
+<p>action</p>
 
-        <p>src/actions/record_journey.rs:37</p>
+<p>src/actions/record_journey.rs:37</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>record_event masks the summary with the repository Redactor before insert and mail
+<pre><code>record_event masks the summary with the repository Redactor before insert and mail
 </code></pre>
 
-        <p>module</p>
+<p>module</p>
 
-        <p>src/support/mod.rs:1</p>
+<p>src/support/mod.rs:1</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>support gains the redaction module hosting Redactor
+<pre><code>support gains the redaction module hosting Redactor
 </code></pre>
 
-        <p>test</p>
+<p>test</p>
 
-        <p>tests/secrets.rs:5</p>
+<p>tests/secrets.rs:5</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>echo-a-secret tests added per surface plus provider/git/mirror token absence
+<pre><code>echo-a-secret tests added per surface plus provider/git/mirror token absence
 </code></pre>
 
-        <h5>Agreement</h5>
+<h5>Agreement</h5>
 
-        <p>redact-before-persist on all command/tool/log text surfaces</p>
+<p>redact-before-persist on all command/tool/log text surfaces</p>
 
-        <p>src/support/redaction.rs</p>
+<p>src/support/redaction.rs</p>
 
-        <p>Producer</p>
+<p>Producer</p>
 
-        <p>Migrated</p>
+<p>Migrated</p>
 
-        <pre><code>build_pipeline, console_run, agent_session now persist only masked text; the needles come from Redactor::for_repository
+<pre><code>build_pipeline, console_run, agent_session now persist only masked text; the needles come from Redactor::for_repository
 </code></pre>
 
-        <p>redact-before-persist on all command/tool/log text surfaces</p>
+<p>redact-before-persist on all command/tool/log text surfaces</p>
 
-        <p>src/support/redaction.rs</p>
+<p>src/support/redaction.rs</p>
 
-        <p>Consumer</p>
+<p>Consumer</p>
 
-        <p>UnchangedCompatible</p>
+<p>UnchangedCompatible</p>
 
-        <pre><code>search, Builds/Show, agent_runs and history pages read the same columns; they now receive masked text, and search re-masks excerpts
+<pre><code>search, Builds/Show, agent_runs and history pages read the same columns; they now receive masked text, and search re-masks excerpts
 </code></pre>
 
-        <h5>Not applicable</h5>
+<h5>Not applicable</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Boundaries</h5>
+<h5>Boundaries</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Observations</h5>
+<h5>Observations</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Equality</h5>
+<h5>Equality</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constructors</h5>
+<h5>Constructors</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Laws</h5>
+<h5>Laws</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Refuted</h5>
+<h5>Refuted</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Claims</h5>
+<h5>Claims</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>States</h5>
+<h5>States</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Models</h5>
+<h5>Models</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Closure</h5>
+<h5>Closure</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Risks</h5>
+<h5>Risks</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Architectural tests</h5>
+<h5>Architectural tests</h5>
 
-        <h6>T1</h6>
+<h6>T1</h6>
 
-        <pre><code>Every persist site of command/tool/log text (build step stream+row, console stream+row+error, session lines, agent_run result, journey summary, search excerpt) applies the Redactor before storing or sending
+<pre><code>Every persist site of command/tool/log text (build step stream+row, console stream+row+error, session lines, agent_run result, journey summary, search excerpt) applies the Redactor before storing or sending
 </code></pre>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <pre><code>cargo test --test secrets
+<pre><code>cargo test --test secrets
 </code></pre>
 
-        <h5>Contract tests</h5>
+<h5>Contract tests</h5>
 
-        <h6>T2</h6>
+<h6>T2</h6>
 
-        <pre><code>A known secret echoed through build step, agent tool result, console command and search is absent from every DB row and HTTP/broadcast payload
+<pre><code>A known secret echoed through build step, agent tool result, console command and search is absent from every DB row and HTTP/broadcast payload
 </code></pre>
 
-        <p>masked text rows: build_steps.output, console_runs.output, agent_session_lines.content, agent_runs.result</p>
+<p>masked text rows: build_steps.output, console_runs.output, agent_session_lines.content, agent_runs.result</p>
 
-        <p>build_pipeline.rs, console_run.rs, agent_session.rs</p>
+<p>build_pipeline.rs, console_run.rs, agent_session.rs</p>
 
-        <p>search.rs and the Inertia pages</p>
+<p>search.rs and the Inertia pages</p>
 
-        <pre><code>O1/O4 scans: raw value absent from rows and responses
+<pre><code>O1/O4 scans: raw value absent from rows and responses
 </code></pre>
 
-        <p>tests/secrets.rs</p>
+<p>tests/secrets.rs</p>
 
-        <pre><code>cargo test --test secrets redaction
+<pre><code>cargo test --test secrets redaction
 </code></pre>
 
-        <h3>S5</h3>
+<h3>S5</h3>
 
-        <h4>Targets</h4>
+<h4>Targets</h4>
 
-        <p>src/http/handlers/environments.rs</p>
+<p>src/http/handlers/environments.rs</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>key-level journey events on every mutation
+<pre><code>key-level journey events on every mutation
 </code></pre>
 
-        <p>tests/history.rs</p>
+<p>tests/history.rs</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>environment.* audit event tests
+<pre><code>environment.* audit event tests
 </code></pre>
 
-        <p>tests/history.rs</p>
+<p>tests/history.rs</p>
 
-        <h4>Verification</h4>
+<h4>Verification</h4>
 
-        <pre><code>cargo test --test history environment
+<pre><code>cargo test --test history environment
 cargo test --test notifications
 </code></pre>
 
-        <h4>Supports</h4>
+<h4>Supports</h4>
 
-        <p>tests/notifications.rs</p>
+<p>tests/notifications.rs</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>Public oracle</h4>
+<h4>Public oracle</h4>
 
-        <pre><code>An admin creates an environment, adds a key, rotates it, deletes it, then retires the environment
+<pre><code>An admin creates an environment, adds a key, rotates it, deletes it, then retires the environment
 </code></pre>
 
-        <pre><code>The repository history shows environment.added, environment.key.added, environment.key.rotated, environment.key.deleted and environment.retired, each with actor and time and names/counts only
+<pre><code>The repository history shows environment.added, environment.key.added, environment.key.rotated, environment.key.deleted and environment.retired, each with actor and time and names/counts only
 </code></pre>
 
-        <pre><code>A missing event, a missing actor/time, or any value appearing in a summary
+<pre><code>A missing event, a missing actor/time, or any value appearing in a summary
 </code></pre>
 
-        <h5>Promises</h5>
+<h5>Promises</h5>
 
-        <p>P4</p>
+<p>P4</p>
 
-        <h4>Prefactoring</h4>
+<h4>Prefactoring</h4>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>Records</h4>
+<h4>Records</h4>
 
-        <h5>Decisions</h5>
+<h5>Decisions</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constraints</h5>
+<h5>Constraints</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Reuse</h5>
+<h5>Reuse</h5>
 
-        <p>record_journey</p>
+<p>record_journey</p>
 
-        <p>src/actions/record_journey.rs:20</p>
+<p>src/actions/record_journey.rs:20</p>
 
-        <p>Reuse</p>
+<p>Reuse</p>
 
-        <pre><code>the existing action already writes journey_events, notifies participants and mails; only the kinds and summary texts are new
+<pre><code>the existing action already writes journey_events, notifies participants and mails; only the kinds and summary texts are new
 </code></pre>
 
-        <p>KIND_GROUPS</p>
+<p>KIND_GROUPS</p>
 
-        <p>src/models/journey_event.rs:47</p>
+<p>src/models/journey_event.rs:47</p>
 
-        <p>Reuse</p>
+<p>Reuse</p>
 
-        <pre><code>the environment. prefix already routes these events into the admin history group, so history needs no change
+<pre><code>the environment. prefix already routes these events into the admin history group, so history needs no change
 </code></pre>
 
-        <p>store</p>
+<p>store</p>
 
-        <p>src/http/handlers/environments.rs:54</p>
+<p>src/http/handlers/environments.rs:54</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>the handlers keep their shape and add key-level record_journey calls
+<pre><code>the handlers keep their shape and add key-level record_journey calls
 </code></pre>
 
-        <p>json_href</p>
+<p>json_href</p>
 
-        <p>tests/history.rs:10</p>
+<p>tests/history.rs:10</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>audit tests extend the existing history feature tests and helpers
+<pre><code>audit tests extend the existing history feature tests and helpers
 </code></pre>
 
-        <h5>Impact</h5>
+<h5>Impact</h5>
 
-        <p>handler</p>
+<p>handler</p>
 
-        <p>src/http/handlers/environments.rs:79</p>
+<p>src/http/handlers/environments.rs:79</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>store/destroy and the per-key endpoints record key-level kinds (environment.key.added/rotated/deleted) with names/counts only
+<pre><code>store/destroy and the per-key endpoints record key-level kinds (environment.key.added/rotated/deleted) with names/counts only
 </code></pre>
 
-        <p>test</p>
+<p>test</p>
 
-        <p>tests/history.rs:10</p>
+<p>tests/history.rs:10</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>history tests assert the environment.* audit events with names/counts, actor and time
+<pre><code>history tests assert the environment.* audit events with names/counts, actor and time
 </code></pre>
 
-        <h5>Agreement</h5>
+<h5>Agreement</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Not applicable</h5>
+<h5>Not applicable</h5>
 
-        <p>agreement</p>
+<p>agreement</p>
 
-        <pre><code>Journey event consumers (history page, notifications, mail) are in the same deployable and change in the same commit; the mail body contract is covered by the S5 contract test below
+<pre><code>Journey event consumers (history page, notifications, mail) are in the same deployable and change in the same commit; the mail body contract is covered by the S5 contract test below
 </code></pre>
 
-        <p>architectural_tests</p>
+<p>architectural_tests</p>
 
-        <pre><code>No new structural rule: the existing KIND_GROUPS prefix already classifies environment.* events; existing history tests are the oracle
+<pre><code>No new structural rule: the existing KIND_GROUPS prefix already classifies environment.* events; existing history tests are the oracle
 </code></pre>
 
-        <p>prefactoring</p>
+<p>prefactoring</p>
 
-        <pre><code>Events are recorded inline through the existing record_journey action; no structural move is needed
+<pre><code>Events are recorded inline through the existing record_journey action; no structural move is needed
 </code></pre>
 
-        <h5>Boundaries</h5>
+<h5>Boundaries</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Observations</h5>
+<h5>Observations</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Equality</h5>
+<h5>Equality</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constructors</h5>
+<h5>Constructors</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Laws</h5>
+<h5>Laws</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Refuted</h5>
+<h5>Refuted</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Claims</h5>
+<h5>Claims</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>States</h5>
+<h5>States</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Models</h5>
+<h5>Models</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Closure</h5>
+<h5>Closure</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Risks</h5>
+<h5>Risks</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Architectural tests</h5>
+<h5>Architectural tests</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Contract tests</h5>
+<h5>Contract tests</h5>
 
-        <h6>T3</h6>
+<h6>T3</h6>
 
-        <pre><code>Journey events and notification mails for environment changes carry names/counts, actor and time only — never a value
+<pre><code>Journey events and notification mails for environment changes carry names/counts, actor and time only — never a value
 </code></pre>
 
-        <p>JourneyEvent.summary text flowing to history page, notifications and NotificationMail</p>
+<p>JourneyEvent.summary text flowing to history page, notifications and NotificationMail</p>
 
-        <p>src/http/handlers/environments.rs</p>
+<p>src/http/handlers/environments.rs</p>
 
-        <p>src/http/handlers/history.rs, notifications.rs, mail</p>
+<p>src/http/handlers/history.rs, notifications.rs, mail</p>
 
-        <pre><code>O3 rendered events plus mail body contain no secret value (O1 scan)
+<pre><code>O3 rendered events plus mail body contain no secret value (O1 scan)
 </code></pre>
 
-        <p>tests/notifications.rs</p>
+<p>tests/notifications.rs</p>
 
-        <pre><code>cargo test --test notifications
+<pre><code>cargo test --test notifications
 </code></pre>
 
-        <h3>S6</h3>
+<h3>S6</h3>
 
-        <h4>Targets</h4>
+<h4>Targets</h4>
 
-        <p>src/workflows/build_pipeline.rs</p>
+<p>src/workflows/build_pipeline.rs</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>job_envs delivery semantics preserved; redaction of step output extended via Redactor
+<pre><code>job_envs delivery semantics preserved; redaction of step output extended via Redactor
 </code></pre>
 
-        <p>tests/workflows.rs</p>
+<p>tests/workflows.rs</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>environment_vars delivery and deploy-gate preservation tests
+<pre><code>environment_vars delivery and deploy-gate preservation tests
 </code></pre>
 
-        <p>tests/workflows.rs</p>
+<p>tests/workflows.rs</p>
 
-        <h4>Verification</h4>
+<h4>Verification</h4>
 
-        <pre><code>cargo test --test workflows
+<pre><code>cargo test --test workflows
 cargo test --test approvals
 </code></pre>
 
-        <h4>Supports</h4>
+<h4>Supports</h4>
 
-        <p>tests/approvals.rs</p>
+<p>tests/approvals.rs</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>Public oracle</h4>
+<h4>Public oracle</h4>
 
-        <pre><code>A workflow run where a normal job names environment_vars and a deploy job names environment
+<pre><code>A workflow run where a normal job names environment_vars and a deploy job names environment
 </code></pre>
 
-        <pre><code>The normal job&#x27;s steps receive the ENV_* values; the deploy job stays pending until a person approves; values reach only the child job processes and never appear in logs
+<pre><code>The normal job&#x27;s steps receive the ENV_* values; the deploy job stays pending until a person approves; values reach only the child job processes and never appear in logs
 </code></pre>
 
-        <pre><code>ENV_* missing in the job, the deploy running without approval, or a value present in any log row
+<pre><code>ENV_* missing in the job, the deploy running without approval, or a value present in any log row
 </code></pre>
 
-        <h5>Promises</h5>
+<h5>Promises</h5>
 
-        <p>P5</p>
+<p>P5</p>
 
-        <h4>Prefactoring</h4>
+<h4>Prefactoring</h4>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>Records</h4>
+<h4>Records</h4>
 
-        <h5>Decisions</h5>
+<h5>Decisions</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constraints</h5>
+<h5>Constraints</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Reuse</h5>
+<h5>Reuse</h5>
 
-        <p>job_envs</p>
+<p>job_envs</p>
 
-        <p>src/workflows/build_pipeline.rs:450</p>
+<p>src/workflows/build_pipeline.rs:450</p>
 
-        <p>Reuse</p>
+<p>Reuse</p>
 
-        <pre><code>ENV_* delivery to any job via environment_vars and to deploy jobs via environment is unchanged; only the secret list feeds the Redactor
+<pre><code>ENV_* delivery to any job via environment_vars and to deploy jobs via environment is unchanged; only the secret list feeds the Redactor
 </code></pre>
 
-        <p>into_job_plans</p>
+<p>into_job_plans</p>
 
-        <p>src/workflows/definition.rs:411</p>
+<p>src/workflows/definition.rs:411</p>
 
-        <p>Reuse</p>
+<p>Reuse</p>
 
-        <pre><code>deploy jobs still run only on the default branch after CI passes and still wait for a person decision in build_deploy_approvals.rs
+<pre><code>deploy jobs still run only on the default branch after CI passes and still wait for a person decision in build_deploy_approvals.rs
 </code></pre>
 
-        <p>a_plain_job_can_use_an_environment_and_mark_a_secret</p>
+<p>a_plain_job_can_use_an_environment_and_mark_a_secret</p>
 
-        <p>tests/workflows.rs:1664</p>
+<p>tests/workflows.rs:1664</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>env delivery and masking tests extend the existing workflow tests
+<pre><code>env delivery and masking tests extend the existing workflow tests
 </code></pre>
 
-        <h5>Impact</h5>
+<h5>Impact</h5>
 
-        <p>workflow</p>
+<p>workflow</p>
 
-        <p>src/workflows/build_pipeline.rs:440</p>
+<p>src/workflows/build_pipeline.rs:440</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>env delivery logic unchanged; step output masking now uses the repository Redactor (S4)
+<pre><code>env delivery logic unchanged; step output masking now uses the repository Redactor (S4)
 </code></pre>
 
-        <p>workflow-definition</p>
+<p>workflow-definition</p>
 
-        <p>src/workflows/definition.rs:370</p>
+<p>src/workflows/definition.rs:370</p>
 
-        <p>UnchangedCompatible</p>
+<p>UnchangedCompatible</p>
 
-        <pre><code>JobPlan environment/environment_vars semantics and the deploy gate are untouched by this feature
+<pre><code>JobPlan environment/environment_vars semantics and the deploy gate are untouched by this feature
 </code></pre>
 
-        <p>handler</p>
+<p>handler</p>
 
-        <p>src/http/handlers/build_deploy_approvals.rs</p>
+<p>src/http/handlers/build_deploy_approvals.rs</p>
 
-        <p>UnchangedCompatible</p>
+<p>UnchangedCompatible</p>
 
-        <pre><code>the approval gate handler is untouched; preservation is verified by tests
+<pre><code>the approval gate handler is untouched; preservation is verified by tests
 </code></pre>
 
-        <p>test</p>
+<p>test</p>
 
-        <p>tests/workflows.rs:1664</p>
+<p>tests/workflows.rs:1664</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>tests assert ENV_* delivery for environment_vars jobs and the preserved deploy approval gate
+<pre><code>tests assert ENV_* delivery for environment_vars jobs and the preserved deploy approval gate
 </code></pre>
 
-        <h5>Agreement</h5>
+<h5>Agreement</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Not applicable</h5>
+<h5>Not applicable</h5>
 
-        <p>agreement</p>
+<p>agreement</p>
 
-        <pre><code>JobPlan env delivery is in-memory within one deployable changed in the same commit; the persisted contract it reads (the environment blob) is covered by the S2 agreement records
+<pre><code>JobPlan env delivery is in-memory within one deployable changed in the same commit; the persisted contract it reads (the environment blob) is covered by the S2 agreement records
 </code></pre>
 
-        <p>prefactoring</p>
+<p>prefactoring</p>
 
-        <pre><code>Preservation slice: no structural change; the existing workflow and approval tests are the oracle
+<pre><code>Preservation slice: no structural change; the existing workflow and approval tests are the oracle
 </code></pre>
 
-        <h5>Boundaries</h5>
+<h5>Boundaries</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Observations</h5>
+<h5>Observations</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Equality</h5>
+<h5>Equality</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constructors</h5>
+<h5>Constructors</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Laws</h5>
+<h5>Laws</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Refuted</h5>
+<h5>Refuted</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Claims</h5>
+<h5>Claims</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>States</h5>
+<h5>States</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Models</h5>
+<h5>Models</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Closure</h5>
+<h5>Closure</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Risks</h5>
+<h5>Risks</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Architectural tests</h5>
+<h5>Architectural tests</h5>
 
-        <h6>T4</h6>
+<h6>T4</h6>
 
-        <pre><code>A deploy job with environment waits for a person&#x27;s approval and runs only on the default branch; any job with environment_vars receives its ENV_* values
+<pre><code>A deploy job with environment waits for a person&#x27;s approval and runs only on the default branch; any job with environment_vars receives its ENV_* values
 </code></pre>
 
-        <p>tests/approvals.rs</p>
+<p>tests/approvals.rs</p>
 
-        <pre><code>cargo test --test approvals deploy
+<pre><code>cargo test --test approvals deploy
 </code></pre>
 
-        <h5>Contract tests</h5>
+<h5>Contract tests</h5>
 
-        <h6>T5</h6>
+<h6>T5</h6>
 
-        <pre><code>Values pass only to the child job processes as ENV_*/inputs, never into logs or other jobs&#x27; environments
+<pre><code>Values pass only to the child job processes as ENV_*/inputs, never into logs or other jobs&#x27; environments
 </code></pre>
 
-        <p>process environment delivery to job steps</p>
+<p>process environment delivery to job steps</p>
 
-        <p>src/workflows/build_pipeline.rs job_envs</p>
+<p>src/workflows/build_pipeline.rs job_envs</p>
 
-        <p>job step child processes</p>
+<p>job step child processes</p>
 
-        <pre><code>step output shows the ENV_* values set for its own job; deploy gate holds; masked output contains no value
+<pre><code>step output shows the ENV_* values set for its own job; deploy gate holds; masked output contains no value
 </code></pre>
 
-        <p>tests/workflows.rs</p>
+<p>tests/workflows.rs</p>
 
-        <pre><code>cargo test --test workflows environment
+<pre><code>cargo test --test workflows environment
 </code></pre>
 
-        <h2>ADRs</h2>
+<h2>ADRs</h2>
 
-        <p>- 005 Admin-only environment management with per-key, write-only merge — Proposed</p>
-        <p>- 006 One shared Redactor applied before persisting and before returning on every text surface — Proposed</p>
-        <p>- 007 Audit environment changes through the existing journey events, names and counts only — Proposed</p>
-        <p>- 008 Serialize per-key merges with a row lock inside one transaction; no formal state model — Proposed</p>
-    </body>
-</html>
+<p>- 005 Admin-only environment management with per-key, write-only merge — Proposed</p>
+<p>- 006 One shared Redactor applied before persisting and before returning on every text surface — Proposed</p>
+<p>- 007 Audit environment changes through the existing journey events, names and counts only — Proposed</p>
+<p>- 008 Serialize per-key merges with a row lock inside one transaction; no formal state model — Proposed</p>
+
+</body></html>

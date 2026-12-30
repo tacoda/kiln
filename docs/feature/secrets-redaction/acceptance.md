@@ -1630,4 +1630,62 @@ None.
 
 ## Examination
 
+### E1
+
+met
+
+#### Observations
+
+```text
+E1 live HTTP probe (repo 13, owner + write-role member): member POST /repositories/13/environments, DELETE environments, key/add, key/set, key/delete all returned 403 with no location; environments table held only the owner's later row (id 7) and journey_events held no member environment events; owner create returned 302. Page data: member GET /repositories/13 -> can_write=true can_admin=false, environments list present; member GET /repositories/13/workflows/new -> can_admin=false; owner same pages -> can_admin=true. Non-member GET /repositories/15 -> 403. Owner repo page never contained the canary value; environments prop lists key name + masked flag + updated_at only. kiln route:list probe confirms the per-key routes are registered in the candidate binary.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+E2 live HTTP probe (repo 15): owner created environment 'production' (PLAIN_HOST + secret:API_TOKEN=canary) -> 302; stored blob is one opaque encrypted text cell (no raw key names/values). Posting one more key changed the blob (merge, not wipe); empty variables submit left blob byte-identical and updated_at unchanged (no-op); invalid names (dash, leading digit, space, 65 chars) each refused 409 with blob byte-identical; duplicate key/add refused 409 blob unchanged; key/add, key/set (rotate), key/delete returned 302. Repo page lists each key with secret/plain indicator + updated_at; page and all responses contained none of canary/rotated/hello123/provider/mirror values. Older row check: environment created in the earlier E1 probe (repo 13) still decrypts and lists its key (API_TOKEN, masked=true) for its owner.
+```
+
+### E3
+
+unmet
+
+#### Observations
+
+```text
+E3 gap (repo 15, canary still a current secret): POST /repositories/15/environments with variables NOEQUALS-<canary> returned 409 whose response body contains error.message quoting the raw secret verbatim (the variables are one KEY=value per line ... NOEQUALS-canary-token-9f8e7d6c has no =); same for an invalid name line BAD-NAME-<canary>=x (409 body contains the raw value). Duplicate-key and key/set refusals did not echo values. The candidate redaction tests cover console/agent/search/tokens/summaries but no refusal message quoting secret-bearing input.
+```
+
+```text
+E3 masked surfaces (repo 15, canary held as secret API_TOKEN, queue worker running): 6 console runs echoing the canary, pre-<canary>-post, provider key sk-probe-<canary> and mirror token were stored with command and output masked to [redacted]; build step echo token=$ENV_API_TOKEN stored output token=[redacted]; search q=pre- returned console_hit excerpt pre-[redacted]-post with no raw value; journey console.command summaries show echo [redacted]; whole-DB pg_dump scan found the raw canary only in an earlier probe run where the value had been rotated out before the echo, in step names of workflow steps whose TOML literally contained the secret string, and in a session _previous.url holding the users own search query. Provider key and mirror token: 0 raw rows. Short value s and empty value did not blank surrounding output. Search page props echo the raw query in q/url (user input), excerpts masked.
+```
+
+product_violation
+
+#### Waiver
+
 None.
+
+### E4
+
+met
+
+#### Observations
+
+```text
+E4 (repo 19): journey_events for the repository contain environment.added (added environment production, 2 variables), environment.key.added, environment.key.rotated, environment.key.deleted, environment.retired (retired environment production, 3 keys: API_TOKEN, NEW_KEY, ...) — every one with user_id set and created_at set; summaries carry names/counts only, raw-value scan of this repo journey_events = 0. GET /repositories/19/history as owner renders the events with kind, summary, actor {id,name} and created_at; the page contains no canary.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+E5 (repo 19, workflow release.toml on main with jobs.build environment_vars=production and jobs.deploy environment=production; kiln workflow:list probe shows the runs): change/1 firing #3 succeeded and the CR landed; manual run on main (firing #4): build steps succeeded with output 'host=example.com' (ENV_PLAIN_HOST delivered) and 'token=[redacted]' (value not logged), and step 'test "" = "still-<canary>"' succeeded proving the secret value reached the child process; the deploy step stayed pending from firing start 18:50:44 until the owner POSTed /builds/4/deploy-approvals approved at 18:53:45 (deploy_approvals row user_id set), and only then ran at 18:53:46 with output 'deploying with [redacted]'; firing then passed. kiln route:list probe shows the workflow-runs and deploy-approvals routes registered.
+```
