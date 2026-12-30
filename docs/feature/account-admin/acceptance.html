@@ -1,1894 +1,2209 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><style>:root{
-  /* The font stack is inlined here because the nwdes renderer injects only
+<html>
+    <head>
+        <meta charset="utf-8" />
+        <style>
+            :root {
+                /* The font stack is inlined here because the nwdes renderer injects only
      this stylesheet; the nwave_ai page builder takes the same stack from
      manifest.json. Both carriers are pinned by tests. */
-  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
-  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
-  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
-  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
-  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
-  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
-    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
-    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
-    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
-    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
-  }
-}
-:root[data-theme="light"]{
-  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
-  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
-  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
-  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
-  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
-}
-:root[data-theme="dark"]{
-  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
-  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
-  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
-  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
-  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
-}
-*{box-sizing:border-box}
-body{
-  margin:0; background:var(--paper); color:var(--ink);
-  font-family:var(--nwave-font-stack);
-  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
-}
-.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
-  display:flex;flex-direction:column;gap:1.1rem}
-.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
-.brandbar-logo{height:1.9rem;width:auto;display:block}
-.provenance{
-  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
-  background:var(--accent-soft);border-left:3px solid var(--accent);
-  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
-}
-.provenance strong{color:var(--ink);font-weight:600}
-.provenance code{background:none;padding:0;color:var(--accent)}
-h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
-h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
-h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
-  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
-h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
-h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
-  letter-spacing:.07em;color:var(--muted)}
-p{margin:0;max-width:74ch}
-ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
-hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
-a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
-a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
-  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
-pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
-  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
-pre code{background:none;padding:0;font-size:inherit}
-blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
-  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
-.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
-table{border-collapse:collapse;width:100%;font-size:.83rem;
-  font-variant-numeric:tabular-nums}
-th{position:sticky;top:0;background:var(--panel);text-align:left;
-  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
-  color:var(--muted);font-weight:620;padding:.6rem .75rem;
-  border-bottom:1px solid var(--rule);white-space:nowrap}
-td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
-tbody tr:last-child td{border-bottom:0}
-.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
-  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
-  border:1px solid currentColor}
-.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
-.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
-.s-dsn{color:var(--dsn)}
-.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
-.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
-/* --- directory tree: connectors drawn with borders, not characters,
+                --nwave-font-stack: 'Lato', -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+                --paper: #131316;
+                --ink: #f2f2f2;
+                --muted: #a3a3a8;
+                --rule: #313135;
+                --panel: #181820;
+                --raised: #1f1f24;
+                --accent: #fbcf09;
+                --accent-soft: rgba(251, 207, 9, 0.14);
+                --ready: #0f766e;
+                --wip: #1d4ed8;
+                --done: #15803d;
+                --quar: #a16207;
+                --cont: #7e22ce;
+                --guard: #475569;
+                --dsn: #c2410c;
+                --keep: #15803d;
+                --simp: #1d4ed8;
+                --drop: #b91c1c;
+                --unk: #6b7280;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --paper: #131316;
+                    --ink: #f2f2f2;
+                    --muted: #a3a3a8;
+                    --rule: #313135;
+                    --panel: #181820;
+                    --raised: #1f1f24;
+                    --accent: #fbcf09;
+                    --accent-soft: rgba(251, 207, 9, 0.14);
+                    --ready: #5eead4;
+                    --wip: #93c5fd;
+                    --done: #86efac;
+                    --quar: #fcd34d;
+                    --cont: #d8b4fe;
+                    --guard: #94a3b8;
+                    --dsn: #fb923c;
+                    --keep: #86efac;
+                    --simp: #93c5fd;
+                    --drop: #fca5a5;
+                    --unk: #9ca3af;
+                }
+            }
+            :root[data-theme='light'] {
+                --paper: #131316;
+                --ink: #f2f2f2;
+                --muted: #a3a3a8;
+                --rule: #313135;
+                --panel: #181820;
+                --raised: #1f1f24;
+                --accent: #fbcf09;
+                --accent-soft: rgba(251, 207, 9, 0.14);
+                --ready: #0f766e;
+                --wip: #1d4ed8;
+                --done: #15803d;
+                --quar: #a16207;
+                --cont: #7e22ce;
+                --guard: #475569;
+                --dsn: #c2410c;
+                --keep: #15803d;
+                --simp: #1d4ed8;
+                --drop: #b91c1c;
+                --unk: #6b7280;
+            }
+            :root[data-theme='dark'] {
+                --paper: #131316;
+                --ink: #f2f2f2;
+                --muted: #a3a3a8;
+                --rule: #313135;
+                --panel: #181820;
+                --raised: #1f1f24;
+                --accent: #fbcf09;
+                --accent-soft: rgba(251, 207, 9, 0.14);
+                --ready: #5eead4;
+                --wip: #93c5fd;
+                --done: #86efac;
+                --quar: #fcd34d;
+                --cont: #d8b4fe;
+                --guard: #94a3b8;
+                --dsn: #fb923c;
+                --keep: #86efac;
+                --simp: #93c5fd;
+                --drop: #fca5a5;
+                --unk: #9ca3af;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: var(--paper);
+                color: var(--ink);
+                font-family: var(--nwave-font-stack);
+                font-size: 15px;
+                line-height: 1.62;
+                -webkit-font-smoothing: antialiased;
+            }
+            .wrap {
+                max-width: 1180px;
+                margin: 0 auto;
+                padding: 2.5rem 1.5rem 6rem;
+                display: flex;
+                flex-direction: column;
+                gap: 1.1rem;
+            }
+            .brandbar {
+                background: #131316;
+                border-radius: 4px;
+                padding: 0.7rem 1rem;
+                display: flex;
+                align-items: center;
+            }
+            .brandbar-logo {
+                height: 1.9rem;
+                width: auto;
+                display: block;
+            }
+            .provenance {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem 0.9rem;
+                align-items: baseline;
+                background: var(--accent-soft);
+                border-left: 3px solid var(--accent);
+                padding: 0.7rem 0.95rem;
+                border-radius: 0 4px 4px 0;
+                font-size: 0.8rem;
+                color: var(--muted);
+            }
+            .provenance strong {
+                color: var(--ink);
+                font-weight: 600;
+            }
+            .provenance code {
+                background: none;
+                padding: 0;
+                color: var(--accent);
+            }
+            h1,
+            h2,
+            h3,
+            h4 {
+                text-wrap: balance;
+                line-height: 1.22;
+                margin: 0;
+                font-weight: 640;
+            }
+            h1 {
+                font-size: 1.9rem;
+                letter-spacing: -0.018em;
+                margin-top: 0.6rem;
+            }
+            h2 {
+                font-size: 1.28rem;
+                letter-spacing: -0.01em;
+                margin-top: 2.2rem;
+                padding-bottom: 0.4rem;
+                border-bottom: 1px solid var(--rule);
+            }
+            h3 {
+                font-size: 1.02rem;
+                margin-top: 1.5rem;
+                color: var(--accent);
+            }
+            h4 {
+                font-size: 0.9rem;
+                margin-top: 1.1rem;
+                text-transform: uppercase;
+                letter-spacing: 0.07em;
+                color: var(--muted);
+            }
+            p {
+                margin: 0;
+                max-width: 74ch;
+            }
+            ul,
+            ol {
+                margin: 0;
+                padding-left: 1.3rem;
+                display: flex;
+                flex-direction: column;
+                gap: 0.35rem;
+                max-width: 74ch;
+            }
+            hr {
+                border: 0;
+                border-top: 1px solid var(--rule);
+                margin: 1.6rem 0;
+                width: 100%;
+            }
+            a {
+                color: var(--accent);
+                text-decoration-thickness: 1px;
+                text-underline-offset: 2px;
+            }
+            a:focus-visible,
+            summary:focus-visible {
+                outline: 2px solid var(--accent);
+                outline-offset: 2px;
+            }
+            code {
+                font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+                font-size: 0.86em;
+                background: var(--accent-soft);
+                padding: 0.1em 0.34em;
+                border-radius: 3px;
+            }
+            pre {
+                background: var(--panel);
+                border: 1px solid var(--rule);
+                border-radius: 5px;
+                padding: 1rem 1.1rem;
+                overflow-x: auto;
+                margin: 0;
+                font-size: 0.78rem;
+                line-height: 1.5;
+            }
+            pre code {
+                background: none;
+                padding: 0;
+                font-size: inherit;
+            }
+            blockquote {
+                margin: 0;
+                padding: 0.75rem 1rem;
+                background: var(--panel);
+                border-left: 3px solid var(--quar);
+                border-radius: 0 4px 4px 0;
+                color: var(--muted);
+                max-width: 74ch;
+            }
+            .tablewrap {
+                overflow-x: auto;
+                border: 1px solid var(--rule);
+                border-radius: 5px;
+                background: var(--panel);
+            }
+            table {
+                border-collapse: collapse;
+                width: 100%;
+                font-size: 0.83rem;
+                font-variant-numeric: tabular-nums;
+            }
+            th {
+                position: sticky;
+                top: 0;
+                background: var(--panel);
+                text-align: left;
+                font-size: 0.72rem;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                color: var(--muted);
+                font-weight: 620;
+                padding: 0.6rem 0.75rem;
+                border-bottom: 1px solid var(--rule);
+                white-space: nowrap;
+            }
+            td {
+                padding: 0.55rem 0.75rem;
+                border-bottom: 1px solid var(--rule);
+                vertical-align: top;
+            }
+            tbody tr:last-child td {
+                border-bottom: 0;
+            }
+            .chip {
+                display: inline-block;
+                padding: 0.12em 0.55em;
+                border-radius: 100px;
+                font-size: 0.7rem;
+                font-weight: 650;
+                letter-spacing: 0.03em;
+                white-space: nowrap;
+                border: 1px solid currentColor;
+            }
+            .s-ready {
+                color: var(--ready);
+            }
+            .s-wip {
+                color: var(--wip);
+            }
+            .s-done {
+                color: var(--done);
+            }
+            .s-quar {
+                color: var(--quar);
+            }
+            .s-cont {
+                color: var(--cont);
+            }
+            .s-guard {
+                color: var(--guard);
+            }
+            .s-dsn {
+                color: var(--dsn);
+            }
+            .v-keep {
+                color: var(--keep);
+            }
+            .v-simp {
+                color: var(--simp);
+            }
+            .v-drop {
+                color: var(--drop);
+            }
+            .v-unk {
+                color: var(--unk);
+            }
+            /* --- directory tree: connectors drawn with borders, not characters,
    so the chips stay aligned regardless of name length --- */
-.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
-  padding:.9rem 1.1rem;overflow-x:auto}
-ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
-  font-size:.83rem;line-height:1.5}
-ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
-ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
-ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
-  width:.82rem;border-top:1px solid var(--rule)}
-ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
-  top:.75rem;bottom:0;width:1px;background:var(--panel)}
-ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
-  padding-left:.95rem;border-radius:3px}
-ul.tree summary::-webkit-details-marker{display:none}
-ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
-  font-size:.7rem;transition:transform .12s ease}
-ul.tree details:not([open])>summary::before{content:"▸"}
-ul.tree summary:hover{background:var(--accent-soft)}
-ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
-  color:var(--accent);margin-right:.55rem;white-space:nowrap}
-.t-name{color:var(--ink);margin-right:.55rem}
-.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
-  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
-  margin-right:.35rem;white-space:nowrap}
-li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
-/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
-li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
-  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
-li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
-li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
-li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
-li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
-  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
-li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
-li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
-li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
-li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
-/* leaf with detail: closed by default, so the tree stays scannable
+            .treewrap {
+                border: 1px solid var(--rule);
+                border-radius: 5px;
+                background: var(--panel);
+                padding: 0.9rem 1.1rem;
+                overflow-x: auto;
+            }
+            ul.tree {
+                list-style: none;
+                margin: 0;
+                padding: 0;
+                display: block;
+                max-width: none;
+                font-size: 0.83rem;
+                line-height: 1.5;
+            }
+            ul.tree ul.tree {
+                margin-left: 0.62rem;
+                padding-left: 0.95rem;
+                border-left: 1px solid var(--rule);
+            }
+            ul.tree li {
+                position: relative;
+                padding: 0.16rem 0 0.16rem 0.95rem;
+                margin: 0;
+            }
+            ul.tree ul.tree > li::before {
+                content: '';
+                position: absolute;
+                left: -0.95rem;
+                top: 0.72rem;
+                width: 0.82rem;
+                border-top: 1px solid var(--rule);
+            }
+            ul.tree ul.tree > li:last-child::after {
+                content: '';
+                position: absolute;
+                left: -1.02rem;
+                top: 0.75rem;
+                bottom: 0;
+                width: 1px;
+                background: var(--panel);
+            }
+            ul.tree summary {
+                cursor: pointer;
+                list-style: none;
+                padding: 0.16rem 0;
+                margin-left: -0.95rem;
+                padding-left: 0.95rem;
+                border-radius: 3px;
+            }
+            ul.tree summary::-webkit-details-marker {
+                display: none;
+            }
+            ul.tree summary::before {
+                content: '▾';
+                position: absolute;
+                left: -0.15rem;
+                color: var(--muted);
+                font-size: 0.7rem;
+                transition: transform 0.12s ease;
+            }
+            ul.tree details:not([open]) > summary::before {
+                content: '▸';
+            }
+            ul.tree summary:hover {
+                background: var(--accent-soft);
+            }
+            ul.tree summary:focus-visible {
+                outline: 2px solid var(--accent);
+                outline-offset: 1px;
+            }
+            .t-id {
+                font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+                font-weight: 650;
+                color: var(--accent);
+                margin-right: 0.55rem;
+                white-space: nowrap;
+            }
+            .t-name {
+                color: var(--ink);
+                margin-right: 0.55rem;
+            }
+            .t-badge {
+                display: inline-block;
+                font-size: 0.7rem;
+                color: var(--muted);
+                border: 1px solid var(--rule);
+                border-radius: 3px;
+                padding: 0.02em 0.4em;
+                margin-right: 0.35rem;
+                white-space: nowrap;
+            }
+            li.t-branch > details > summary .t-id {
+                font-size: 0.86rem;
+                letter-spacing: 0.01em;
+            }
+            /* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+            li.row-s-done > .t-name,
+            li.row-s-done > details > summary .t-name {
+                color: var(--done);
+                text-decoration: line-through;
+                text-decoration-thickness: 1px;
+                opacity: 0.82;
+            }
+            li.row-s-done > .t-id,
+            li.row-s-done > details > summary .t-id {
+                color: var(--done);
+            }
+            li.row-s-wip > .t-name,
+            li.row-s-wip > details > summary .t-name {
+                color: var(--wip);
+                font-weight: 560;
+            }
+            li.row-s-wip > .t-id,
+            li.row-s-wip > details > summary .t-id {
+                color: var(--wip);
+            }
+            li.row-s-wip > details > summary {
+                background: color-mix(in srgb, var(--wip) 9%, transparent);
+                border-left: 2px solid var(--wip);
+                margin-left: -1.15rem;
+                padding-left: 1.1rem;
+            }
+            li.row-s-quar > .t-name,
+            li.row-s-quar > details > summary .t-name {
+                color: var(--muted);
+                opacity: 0.72;
+            }
+            li.row-s-cont > .t-name,
+            li.row-s-cont > details > summary .t-name {
+                color: var(--cont);
+            }
+            li.row-s-dsn > .t-name,
+            li.row-s-dsn > details > summary .t-name {
+                color: var(--dsn);
+            }
+            li.row-s-dsn > .t-id,
+            li.row-s-dsn > details > summary .t-id {
+                color: var(--dsn);
+            }
+            /* leaf with detail: closed by default, so the tree stays scannable
    and the full row is a click away instead of a table to search */
-li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
-li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
-li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
-dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
-  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
-  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
-dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
-  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
-dl.t-detail dd{margin:0;color:var(--ink)}
-@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
-  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
-  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
-    <path
-      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
-      fill="#fbcf09" aria-label="n" />
-    <path
-      fill="#ffffff"
-      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
-      aria-label="Wave" />
-  </g>
-</svg>
+            li.t-has-detail > details > summary::before {
+                content: '›';
+                font-size: 0.85rem;
+            }
+            li.t-has-detail > details[open] > summary::before {
+                content: '⌄';
+                font-size: 0.7rem;
+            }
+            li.t-has-detail > details[open] > summary {
+                background: var(--accent-soft);
+            }
+            dl.t-detail {
+                display: grid;
+                grid-template-columns: auto 1fr;
+                gap: 0.28rem 0.9rem;
+                margin: 0.45rem 0 0.6rem 0.3rem;
+                padding: 0.6rem 0.8rem;
+                font-size: 0.78rem;
+                background: var(--paper);
+                border: 1px solid var(--rule);
+                border-radius: 4px;
+            }
+            dl.t-detail dt {
+                color: var(--muted);
+                font-size: 0.7rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                font-weight: 620;
+                white-space: nowrap;
+                padding-top: 0.06rem;
+            }
+            dl.t-detail dd {
+                margin: 0;
+                color: var(--ink);
+            }
+            @media (max-width: 640px) {
+                .wrap {
+                    padding: 1.5rem 1rem 4rem;
+                }
+                h1 {
+                    font-size: 1.5rem;
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                * {
+                    animation: none !important;
+                    transition: none !important;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+            <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+            <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+                <path
+                    d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+                    fill="#fbcf09"
+                    aria-label="n"
+                />
+                <path
+                    fill="#ffffff"
+                    d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+                    aria-label="Wave"
+                />
+            </g>
+        </svg>
 
-<h1>Acceptance brief: account-admin</h1>
+        <h1>Acceptance brief: account-admin</h1>
 
-<h2>Slices</h2>
+        <h2>Slices</h2>
 
-<h3>S1</h3>
+        <h3>S1</h3>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P2</p>
+        <p>P2</p>
 
-<pre><code>On a fresh instance, one person registers through the public registration page with name Taylor, email taylor@example.com, and a valid password
+        <pre><code>On a fresh instance, one person registers through the public registration page with name Taylor, email taylor@example.com, and a valid password
 </code></pre>
 
-<pre><code>The registration is accepted and the new account is the instance admin: exactly one account exists and it carries the admin flag
+        <pre><code>The registration is accepted and the new account is the instance admin: exactly one account exists and it carries the admin flag
 </code></pre>
 
-<pre><code>The first person to register on a fresh kiln instance is the instance admin. Status: authored oracle, observed RED (test failed: the users table has no admin flag yet) on cargo test --test admin bootstrap_admin -- --test-threads=1
+        <pre><code>The first person to register on a fresh kiln instance is the instance admin. Status: authored oracle, observed RED (test failed: the users table has no admin flag yet) on cargo test --test admin bootstrap_admin -- --test-threads=1
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/admin.rs</p>
+        <p>tests/admin.rs</p>
 
-<p>bootstrap_admin_promotes_the_first_registered_user</p>
+        <p>bootstrap_admin_promotes_the_first_registered_user</p>
 
-<pre><code>The account row carries the admin flag in the database but the signed-in user&#x27;s shared page props never surface it; that surface is the separate T4 obligation, not this row&#x27;s promise
+        <pre><code>The account row carries the admin flag in the database but the signed-in user&#x27;s shared page props never surface it; that surface is the separate T4 obligation, not this row&#x27;s promise
 </code></pre>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
+        <p>P2</p>
 
-<h5>Covers</h5>
-
-<p>P2</p>
-
-<pre><code>On a fresh instance, two people register in sequence through the public registration page (taylor@example.com first, then abigail@example.com, both with valid passwords)
+        <pre><code>On a fresh instance, two people register in sequence through the public registration page (taylor@example.com first, then abigail@example.com, both with valid passwords)
 </code></pre>
 
-<pre><code>The first registered account is the instance admin, the second is not, and exactly one admin exists among the two accounts
+        <pre><code>The first registered account is the instance admin, the second is not, and exactly one admin exists among the two accounts
 </code></pre>
 
-<pre><code>Only the first registered person becomes instance admin; a second registration does not create another admin. Status: authored oracle, observed RED (test failed: the users table has no admin flag yet) on cargo test --test admin bootstrap_admin -- --test-threads=1
+        <pre><code>Only the first registered person becomes instance admin; a second registration does not create another admin. Status: authored oracle, observed RED (test failed: the users table has no admin flag yet) on cargo test --test admin bootstrap_admin -- --test-threads=1
 </code></pre>
-
-<h5>Disposition</h5>
 
-<p>Tested</p>
+        <h5>Disposition</h5>
 
-<p>tests/admin.rs</p>
+        <p>Tested</p>
 
-<p>bootstrap_admin_does_not_promote_a_second_registered_user</p>
+        <p>tests/admin.rs</p>
 
-<p>None.</p>
+        <p>bootstrap_admin_does_not_promote_a_second_registered_user</p>
 
-<h6>Obligations</h6>
+        <p>None.</p>
 
+        <h6>Obligations</h6>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P2</p>
+        <p>P2</p>
 
-<pre><code>An instance with three pre-existing accounts (created before the admin role existed) is upgraded: the account-admin migration is pending and runs through the real migrate console entry
+        <pre><code>An instance with three pre-existing accounts (created before the admin role existed) is upgraded: the account-admin migration is pending and runs through the real migrate console entry
 </code></pre>
 
-<pre><code>The oldest existing account (lowest id) is the only admin after the upgrade: it carries the admin flag and the other two accounts do not, with exactly three accounts present
+        <pre><code>The oldest existing account (lowest id) is the only admin after the upgrade: it carries the admin flag and the other two accounts do not, with exactly three accounts present
 </code></pre>
 
-<pre><code>Upgrading an existing kiln instance makes the oldest existing account the sole instance admin. Status: authored oracle, observed RED (test failed: the users table has no admin flag yet) on cargo test --test admin -- --test-threads=1
+        <pre><code>Upgrading an existing kiln instance makes the oldest existing account the sole instance admin. Status: authored oracle, observed RED (test failed: the users table has no admin flag yet) on cargo test --test admin -- --test-threads=1
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/admin.rs</p>
+        <p>tests/admin.rs</p>
 
-<p>upgrading_the_database_promotes_only_the_oldest_existing_account</p>
+        <p>upgrading_the_database_promotes_only_the_oldest_existing_account</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h3>S2</h3>
 
+        <h5>Covers</h5>
 
-<h3>S2</h3>
+        <p>P1</p>
 
-<h5>Covers</h5>
-
-<p>P1</p>
-
-<pre><code>A signed-in user with an active session submits a password change from Settings with a wrong current password, a valid new password, and its confirmation
+        <pre><code>A signed-in user with an active session submits a password change from Settings with a wrong current password, a valid new password, and its confirmation
 </code></pre>
 
-<pre><code>The change is refused with an inline error on the current-password field and nothing changes: the old password still signs the user in and the attempted new password does not
+        <pre><code>The change is refused with an inline error on the current-password field and nothing changes: the old password still signs the user in and the attempted new password does not
 </code></pre>
 
-<pre><code>A signed-in user cannot change their password without entering the current one; the refusal shows an inline field error and changes nothing. Status: authored oracle, observed RED (the password-change run failed at the business assertion - the settings password endpoint is not implemented yet)
+        <pre><code>A signed-in user cannot change their password without entering the current one; the refusal shows an inline field error and changes nothing. Status: authored oracle, observed RED (the password-change run failed at the business assertion - the settings password endpoint is not implemented yet)
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/settings.rs</p>
+        <p>tests/settings.rs</p>
 
-<p>a_signed_in_user_cannot_change_password_with_the_wrong_current_password</p>
+        <p>a_signed_in_user_cannot_change_password_with_the_wrong_current_password</p>
 
-<pre><code>A password change with a wrong current password is accepted
+        <pre><code>A password change with a wrong current password is accepted
 </code></pre>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P1</p>
+        <p>P1</p>
 
-<pre><code>A signed-in user submits a password change from Settings with the correct current password but a new password shorter than the registration minimum of 8 characters, confirmed
+        <pre><code>A signed-in user submits a password change from Settings with the correct current password but a new password shorter than the registration minimum of 8 characters, confirmed
 </code></pre>
 
-<pre><code>The change is refused with an inline error on the password field and nothing changes: the old password still signs the user in and the short password does not
+        <pre><code>The change is refused with an inline error on the password field and nothing changes: the old password still signs the user in and the short password does not
 </code></pre>
 
-<pre><code>A new password that breaks the registration password rules is refused with an inline error and the stored password is unchanged. Status: authored oracle, observed RED (the password-change run failed at the business assertion - the settings password endpoint is not implemented yet)
+        <pre><code>A new password that breaks the registration password rules is refused with an inline error and the stored password is unchanged. Status: authored oracle, observed RED (the password-change run failed at the business assertion - the settings password endpoint is not implemented yet)
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/settings.rs</p>
+        <p>tests/settings.rs</p>
 
-<p>a_signed_in_user_cannot_change_password_to_a_too_short_one</p>
+        <p>a_signed_in_user_cannot_change_password_to_a_too_short_one</p>
 
-<pre><code>A new password shorter than 8 characters is accepted
+        <pre><code>A new password shorter than 8 characters is accepted
 </code></pre>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P1</p>
+        <p>P1</p>
 
-<pre><code>A signed-in user submits a password change from Settings with the correct current password and a valid new password whose confirmation does not match
+        <pre><code>A signed-in user submits a password change from Settings with the correct current password and a valid new password whose confirmation does not match
 </code></pre>
 
-<pre><code>The change is refused with an inline error on the password field and nothing changes: the old password still signs the user in and the unconfirmed new password does not
+        <pre><code>The change is refused with an inline error on the password field and nothing changes: the old password still signs the user in and the unconfirmed new password does not
 </code></pre>
 
-<pre><code>A new password must be entered twice to be accepted; a mismatched confirmation is refused with an inline error and the stored password is unchanged. Status: authored oracle, observed RED (the password-change run failed at the business assertion - the settings password endpoint is not implemented yet)
+        <pre><code>A new password must be entered twice to be accepted; a mismatched confirmation is refused with an inline error and the stored password is unchanged. Status: authored oracle, observed RED (the password-change run failed at the business assertion - the settings password endpoint is not implemented yet)
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/settings.rs</p>
+        <p>tests/settings.rs</p>
 
-<p>a_signed_in_user_must_repeat_the_new_password_to_change_it</p>
+        <p>a_signed_in_user_must_repeat_the_new_password_to_change_it</p>
 
-<pre><code>An unconfirmed new password is accepted
+        <pre><code>An unconfirmed new password is accepted
 </code></pre>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P1</p>
+        <p>P1</p>
 
-<pre><code>A signed-in user with a second active session on another device submits a valid password change from Settings: correct current password, a valid new password, and its confirmation
+        <pre><code>A signed-in user with a second active session on another device submits a valid password change from Settings: correct current password, a valid new password, and its confirmation
 </code></pre>
 
-<pre><code>The change redirects; the session that submitted it stays signed in on its next request; the user&#x27;s other session is a guest on its next request; the old password no longer signs in and the new password does
+        <pre><code>The change redirects; the session that submitted it stays signed in on its next request; the user&#x27;s other session is a guest on its next request; the old password no longer signs in and the new password does
 </code></pre>
 
-<pre><code>Changing the password in Settings keeps the current session and revokes the user&#x27;s other sessions, and replaces the credential. Status: authored oracle, observed RED (the password-change run failed at the business assertion - the settings password endpoint is not implemented yet)
+        <pre><code>Changing the password in Settings keeps the current session and revokes the user&#x27;s other sessions, and replaces the credential. Status: authored oracle, observed RED (the password-change run failed at the business assertion - the settings password endpoint is not implemented yet)
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/settings.rs</p>
+        <p>tests/settings.rs</p>
 
-<p>a_signed_in_user_changes_password_and_their_other_sessions_are_revoked</p>
+        <p>a_signed_in_user_changes_password_and_their_other_sessions_are_revoked</p>
 
-<pre><code>The user&#x27;s other session is still signed in after the password change
+        <pre><code>The user&#x27;s other session is still signed in after the password change
 </code></pre>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P1</p>
+        <p>P1</p>
 
-<pre><code>A guest who is not signed in posts a password change to the settings password endpoint
+        <pre><code>A guest who is not signed in posts a password change to the settings password endpoint
 </code></pre>
 
-<pre><code>The request is redirected away from the signed-in area, no one is signed in afterwards, and the stored password is unchanged (the old password still signs in)
+        <pre><code>The request is redirected away from the signed-in area, no one is signed in afterwards, and the stored password is unchanged (the old password still signs in)
 </code></pre>
 
-<pre><code>The password change is only reachable for a signed-in user; a guest is redirected away and nothing changes. Status: authored oracle, observed RED (the password-change run failed at the business assertion - the settings password endpoint is not implemented yet)
+        <pre><code>The password change is only reachable for a signed-in user; a guest is redirected away and nothing changes. Status: authored oracle, observed RED (the password-change run failed at the business assertion - the settings password endpoint is not implemented yet)
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/settings.rs</p>
+        <p>tests/settings.rs</p>
 
-<p>a_guest_cannot_change_any_password</p>
+        <p>a_guest_cannot_change_any_password</p>
 
-<pre><code>A guest can change a password without signing in
+        <pre><code>A guest can change a password without signing in
 </code></pre>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h3>S3</h3>
+        <h3>S3</h3>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P4</p>
+        <p>P4</p>
 
-<pre><code>On a fresh instance left at its default settings, a person submits the public registration form with a name, an email address, and a valid password
+        <pre><code>On a fresh instance left at its default settings, a person submits the public registration form with a name, an email address, and a valid password
 </code></pre>
 
-<pre><code>Registration is allowed: the account is created and the person lands signed in on the dashboard, with no policy message
+        <pre><code>Registration is allowed: the account is created and the person lands signed in on the dashboard, with no policy message
 </code></pre>
 
-<pre><code>Anyone can register on a fresh instance until an admin changes the policy; default open mode keeps the existing behavior. Status: authored oracle, observed GREEN (the retained open-mode test passes unchanged)
+        <pre><code>Anyone can register on a fresh instance until an admin changes the policy; default open mode keeps the existing behavior. Status: authored oracle, observed GREEN (the retained open-mode test passes unchanged)
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/auth.rs</p>
+        <p>tests/auth.rs</p>
 
-<p>users_register_and_land_on_the_dashboard</p>
+        <p>users_register_and_land_on_the_dashboard</p>
 
-<pre><code>Registration is allowed in every mode regardless of the stored policy - this single default-mode case cannot tell
+        <pre><code>Registration is allowed in every mode regardless of the stored policy - this single default-mode case cannot tell
 </code></pre>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P4</p>
 
-<p>P4</p>
-
-<pre><code>An admin sets the instance registration mode to closed; a person then submits the public registration form with a name, an email, and a valid password
+        <pre><code>An admin sets the instance registration mode to closed; a person then submits the public registration form with a name, an email, and a valid password
 </code></pre>
 
-<pre><code>The registration is refused with the registration-closed message shown on the register page; no account is created and the requester stays signed out
+        <pre><code>The registration is refused with the registration-closed message shown on the register page; no account is created and the requester stays signed out
 </code></pre>
 
-<pre><code>Closed mode refuses registration with a clear message and creates no account. Status: authored oracle, observed RED (the registration run redirected to the dashboard instead of refusing - the register handler does not enforce the stored mode yet)
+        <pre><code>Closed mode refuses registration with a clear message and creates no account. Status: authored oracle, observed RED (the registration run redirected to the dashboard instead of refusing - the register handler does not enforce the stored mode yet)
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/auth.rs</p>
+        <p>tests/auth.rs</p>
 
-<p>closed_registration_refuses_new_accounts_with_a_clear_message</p>
+        <p>closed_registration_refuses_new_accounts_with_a_clear_message</p>
 
-<pre><code>Closed mode accepts the registration and signs the requester in
+        <pre><code>Closed mode accepts the registration and signs the requester in
 </code></pre>
-
-<h6>Obligations</h6>
 
+        <h6>Obligations</h6>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P4</p>
+        <p>P4</p>
 
-<pre><code>An admin sets the instance registration mode to invite-only; a person submits the public registration form without an invite
+        <pre><code>An admin sets the instance registration mode to invite-only; a person submits the public registration form without an invite
 </code></pre>
 
-<pre><code>The registration is refused with the invite-required message shown on the register page; no account is created and the requester stays signed out
+        <pre><code>The registration is refused with the invite-required message shown on the register page; no account is created and the requester stays signed out
 </code></pre>
 
-<pre><code>Invite-only mode without an invite refuses registration with a clear message and creates no account. Status: authored oracle, observed RED (the registration run redirected to the dashboard instead of refusing - the stored mode is not enforced yet)
+        <pre><code>Invite-only mode without an invite refuses registration with a clear message and creates no account. Status: authored oracle, observed RED (the registration run redirected to the dashboard instead of refusing - the stored mode is not enforced yet)
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/auth.rs</p>
+        <p>tests/auth.rs</p>
 
-<p>invite_only_registration_without_an_invite_is_refused_with_a_clear_message</p>
+        <p>invite_only_registration_without_an_invite_is_refused_with_a_clear_message</p>
 
-<pre><code>Invite-only mode without an invite accepts the registration
+        <pre><code>Invite-only mode without an invite accepts the registration
 </code></pre>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P4</p>
 
-<p>P4</p>
-
-<pre><code>An admin keeps registration open and sets the allowed email domains to example.com; a person submits the public registration form with an email at example.com
+        <pre><code>An admin keeps registration open and sets the allowed email domains to example.com; a person submits the public registration form with an email at example.com
 </code></pre>
 
-<pre><code>The registration is allowed: the account is created and the person lands signed in on the dashboard
+        <pre><code>The registration is allowed: the account is created and the person lands signed in on the dashboard
 </code></pre>
 
-<pre><code>Open mode with a domain allowlist accepts a listed domain, creates the account, and signs the person in. Status: authored oracle, observed GREEN (the allow case passes; the sibling refusal case stays RED until the policy is enforced)
+        <pre><code>Open mode with a domain allowlist accepts a listed domain, creates the account, and signs the person in. Status: authored oracle, observed GREEN (the allow case passes; the sibling refusal case stays RED until the policy is enforced)
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/auth.rs</p>
+        <p>tests/auth.rs</p>
 
-<p>open_registration_with_a_domain_allowlist_accepts_a_listed_domain</p>
+        <p>open_registration_with_a_domain_allowlist_accepts_a_listed_domain</p>
 
-<pre><code>The domain allowlist is also enforced in closed or invite mode - this single open-mode case cannot tell
+        <pre><code>The domain allowlist is also enforced in closed or invite mode - this single open-mode case cannot tell
 </code></pre>
-
-<h6>Obligations</h6>
 
+        <h6>Obligations</h6>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P4</p>
+        <p>P4</p>
 
-<pre><code>An admin keeps registration open and sets the allowed email domains to example.com; a person submits the public registration form with an email at another domain
+        <pre><code>An admin keeps registration open and sets the allowed email domains to example.com; a person submits the public registration form with an email at another domain
 </code></pre>
 
-<pre><code>The registration is refused with the domain-not-allowed message shown on the register page; no account is created and the requester stays signed out
+        <pre><code>The registration is refused with the domain-not-allowed message shown on the register page; no account is created and the requester stays signed out
 </code></pre>
 
-<pre><code>Open mode with a domain allowlist refuses an email outside the list with a clear message and creates no account. Status: authored oracle, observed RED (the registration run redirected to the dashboard instead of refusing - the domain allowlist is not enforced yet)
+        <pre><code>Open mode with a domain allowlist refuses an email outside the list with a clear message and creates no account. Status: authored oracle, observed RED (the registration run redirected to the dashboard instead of refusing - the domain allowlist is not enforced yet)
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/auth.rs</p>
+        <p>tests/auth.rs</p>
 
-<p>open_registration_with_a_domain_allowlist_refuses_an_email_outside_the_list</p>
+        <p>open_registration_with_a_domain_allowlist_refuses_an_email_outside_the_list</p>
 
-<pre><code>A non-listed email domain is accepted in open mode
+        <pre><code>A non-listed email domain is accepted in open mode
 </code></pre>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P4</p>
 
-<p>P4</p>
-
-<pre><code>An admin on a closed instance tries to create an invite link for a colleague
+        <pre><code>An admin on a closed instance tries to create an invite link for a colleague
 </code></pre>
 
-<pre><code>The admin can still reach invite creation while closed mode refuses public registrations
+        <pre><code>The admin can still reach invite creation while closed mode refuses public registrations
 </code></pre>
 
-<pre><code>Not observable yet: invite creation has no public port in this slice - the admin invite endpoint is declared to land with the invite and admin-page work, so no stimulus from the register boundary can reach it
+        <pre><code>Not observable yet: invite creation has no public port in this slice - the admin invite endpoint is declared to land with the invite and admin-page work, so no stimulus from the register boundary can reach it
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>NotTested</p>
+        <p>NotTested</p>
 
-<pre><code>Invite creation is not exposed on any public port yet (no /admin invite route exists), so neither the public registration boundary nor a declared locator can observe it; the closed-mode refusal half of the promise is covered by the Tested rows
+        <pre><code>Invite creation is not exposed on any public port yet (no /admin invite route exists), so neither the public registration boundary nor a declared locator can observe it; the closed-mode refusal half of the promise is covered by the Tested rows
 </code></pre>
 
-<p>the invite slice that adds the admin invite-creation port</p>
+        <p>the invite slice that adds the admin invite-creation port</p>
 
-<h3>S4</h3>
+        <h3>S4</h3>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P5</p>
+        <p>P5</p>
 
-<pre><code>An instance admin creates an invite bound to the email jess@example.com with a one-hour expiry from the admin invite form
+        <pre><code>An instance admin creates an invite bound to the email jess@example.com with a one-hour expiry from the admin invite form
 </code></pre>
 
-<pre><code>The creation redirects, the full register link is flashed once and shown on the first admin page load but not on a reload, the invite is listed as pending for its email, only the token&#x27;s SHA-256 hash is stored and never the plain link, and one audit row records the creation
+        <pre><code>The creation redirects, the full register link is flashed once and shown on the first admin page load but not on a reload, the invite is listed as pending for its email, only the token&#x27;s SHA-256 hash is stored and never the plain link, and one audit row records the creation
 </code></pre>
 
-<pre><code>An admin can create a single-use invite and see its link exactly once, with only the hash at rest and the action audited. Status: authored oracle, observed RED (the admin invite route does not exist yet: the create request is answered 404 and no link is flashed) on cargo test --test admin invite -- --test-threads=1
+        <pre><code>An admin can create a single-use invite and see its link exactly once, with only the hash at rest and the action audited. Status: authored oracle, observed RED (the admin invite route does not exist yet: the create request is answered 404 and no link is flashed) on cargo test --test admin invite -- --test-threads=1
 </code></pre>
-
-<h5>Disposition</h5>
 
-<p>Tested</p>
+        <h5>Disposition</h5>
 
-<p>tests/admin.rs</p>
+        <p>Tested</p>
 
-<p>an_admin_creates_an_invite_and_sees_the_link_exactly_once</p>
+        <p>tests/admin.rs</p>
 
-<p>None.</p>
+        <p>an_admin_creates_an_invite_and_sees_the_link_exactly_once</p>
 
-<h6>Obligations</h6>
+        <p>None.</p>
 
+        <h6>Obligations</h6>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P5</p>
+        <p>P5</p>
 
-<pre><code>A signed-in non-admin visits the admin page and tries to create and to revoke an invite
+        <pre><code>A signed-in non-admin visits the admin page and tries to create and to revoke an invite
 </code></pre>
 
-<pre><code>Every one of those requests is answered 403 and nothing changes: no new invite, no revocation, no audit row for the non-admin
+        <pre><code>Every one of those requests is answered 403 and nothing changes: no new invite, no revocation, no audit row for the non-admin
 </code></pre>
 
-<pre><code>Only admins can reach the invite routes. Status: authored oracle, observed RED (the invite routes do not exist yet: the requests are answered 404 instead of 403) on cargo test --test admin invite -- --test-threads=1
+        <pre><code>Only admins can reach the invite routes. Status: authored oracle, observed RED (the invite routes do not exist yet: the requests are answered 404 instead of 403) on cargo test --test admin invite -- --test-threads=1
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/admin.rs</p>
+        <p>tests/admin.rs</p>
 
-<p>a_non_admin_cannot_reach_the_invite_routes</p>
+        <p>a_non_admin_cannot_reach_the_invite_routes</p>
 
-<pre><code>A signed-out visitor is redirected to the login page instead of receiving 403; this row only covers signed-in non-admins
+        <pre><code>A signed-out visitor is redirected to the login page instead of receiving 403; this row only covers signed-in non-admins
 </code></pre>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P5</p>
 
-<p>P5</p>
-
-<pre><code>An instance admin revokes an existing invite from the admin page
+        <pre><code>An instance admin revokes an existing invite from the admin page
 </code></pre>
 
-<pre><code>The revocation redirects, the invite is marked revoked, the admin page lists it as revoked, and one audit row records the revocation
+        <pre><code>The revocation redirects, the invite is marked revoked, the admin page lists it as revoked, and one audit row records the revocation
 </code></pre>
 
-<pre><code>An admin can revoke an invite and see it listed as revoked, with the action audited. Status: authored oracle, observed RED (the revoke route does not exist yet: 404) on cargo test --test admin invite -- --test-threads=1
+        <pre><code>An admin can revoke an invite and see it listed as revoked, with the action audited. Status: authored oracle, observed RED (the revoke route does not exist yet: 404) on cargo test --test admin invite -- --test-threads=1
 </code></pre>
-
-<h5>Disposition</h5>
 
-<p>Tested</p>
+        <h5>Disposition</h5>
 
-<p>tests/admin.rs</p>
+        <p>Tested</p>
 
-<p>an_admin_revokes_an_invite_and_it_is_listed_as_revoked</p>
+        <p>tests/admin.rs</p>
 
-<p>None.</p>
+        <p>an_admin_revokes_an_invite_and_it_is_listed_as_revoked</p>
 
-<h6>Obligations</h6>
+        <p>None.</p>
 
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P5</p>
 
-<p>P5</p>
-
-<pre><code>An account registers through a valid invite, and the admin then opens the admin page
+        <pre><code>An account registers through a valid invite, and the admin then opens the admin page
 </code></pre>
 
-<pre><code>The registration succeeds and signs the person in, the invite is listed as used, and it names exactly the one account that registered through it
+        <pre><code>The registration succeeds and signs the person in, the invite is listed as used, and it names exactly the one account that registered through it
 </code></pre>
 
-<pre><code>A used invite is listed as used and points at the single account it created. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test admin invite -- --test-threads=1
+        <pre><code>A used invite is listed as used and points at the single account it created. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test admin invite -- --test-threads=1
 </code></pre>
-
-<h5>Disposition</h5>
 
-<p>Tested</p>
+        <h5>Disposition</h5>
 
-<p>tests/admin.rs</p>
+        <p>Tested</p>
 
-<p>a_used_invite_is_listed_as_used_and_names_the_account_it_created</p>
+        <p>tests/admin.rs</p>
 
-<p>None.</p>
+        <p>a_used_invite_is_listed_as_used_and_names_the_account_it_created</p>
 
-<h6>Obligations</h6>
+        <p>None.</p>
 
+        <h6>Obligations</h6>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P5</p>
+        <p>P5</p>
 
-<pre><code>An invite with a one-hour expiry passes its expiry, and the admin opens the admin page
+        <pre><code>An invite with a one-hour expiry passes its expiry, and the admin opens the admin page
 </code></pre>
 
-<pre><code>The invite is listed as expired
+        <pre><code>The invite is listed as expired
 </code></pre>
 
-<pre><code>An expired invite is listed as expired. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test admin invite -- --test-threads=1
+        <pre><code>An expired invite is listed as expired. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test admin invite -- --test-threads=1
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/admin.rs</p>
+        <p>tests/admin.rs</p>
 
-<p>an_expired_invite_is_listed_as_expired</p>
+        <p>an_expired_invite_is_listed_as_expired</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P5</p>
 
-<p>P5</p>
-
-<pre><code>Two people submit the public registration form at the same time carrying the same valid invite token, then a third person tries the same token afterwards
+        <pre><code>Two people submit the public registration form at the same time carrying the same valid invite token, then a third person tries the same token afterwards
 </code></pre>
 
-<pre><code>Exactly one of the two racing registrations creates an account and consumes the invite (the invite names exactly that account), and the later attempt with the same token is refused with the invite-invalid message and creates nothing
+        <pre><code>Exactly one of the two racing registrations creates an account and consumes the invite (the invite names exactly that account), and the later attempt with the same token is refused with the invite-invalid message and creates nothing
 </code></pre>
 
-<pre><code>One invite authorizes at most one registration, even under two concurrent registrations. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test admin invite -- --test-threads=1
+        <pre><code>One invite authorizes at most one registration, even under two concurrent registrations. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test admin invite -- --test-threads=1
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/admin.rs</p>
+        <p>tests/admin.rs</p>
 
-<p>two_concurrent_registrations_with_one_invite_create_exactly_one_account</p>
+        <p>two_concurrent_registrations_with_one_invite_create_exactly_one_account</p>
 
-<pre><code>In the race the losing registration is refused with a generic error instead of the invite-invalid message; only the post-race attempt checks the message
+        <pre><code>In the race the losing registration is refused with a generic error instead of the invite-invalid message; only the post-race attempt checks the message
 </code></pre>
-
-<h6>Obligations</h6>
 
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P5</p>
 
-<p>P5</p>
-
-<pre><code>The instance is set to invite-only registration; an admin creates a valid invite and a person submits the public registration form carrying that invite link
+        <pre><code>The instance is set to invite-only registration; an admin creates a valid invite and a person submits the public registration form carrying that invite link
 </code></pre>
 
-<pre><code>The registration is allowed: the account is created, the person lands signed in on the dashboard, and the invite is consumed
+        <pre><code>The registration is allowed: the account is created, the person lands signed in on the dashboard, and the invite is consumed
 </code></pre>
 
-<pre><code>Invite-only mode accepts a valid invite. Status: authored oracle, observed RED (no invite can be created yet: the admin invite route is 404) on cargo test --test auth invite -- --test-threads=1
+        <pre><code>Invite-only mode accepts a valid invite. Status: authored oracle, observed RED (no invite can be created yet: the admin invite route is 404) on cargo test --test auth invite -- --test-threads=1
 </code></pre>
-
-<h5>Disposition</h5>
 
-<p>Tested</p>
+        <h5>Disposition</h5>
 
-<p>tests/auth.rs</p>
+        <p>Tested</p>
 
-<p>invite_only_registration_with_a_valid_invite_creates_the_account</p>
+        <p>tests/auth.rs</p>
 
-<p>None.</p>
+        <p>invite_only_registration_with_a_valid_invite_creates_the_account</p>
 
-<h6>Obligations</h6>
+        <p>None.</p>
 
+        <h6>Obligations</h6>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P5</p>
+        <p>P5</p>
 
-<pre><code>The instance is set to closed registration; an admin creates a valid invite and a person submits the public registration form carrying that invite link
+        <pre><code>The instance is set to closed registration; an admin creates a valid invite and a person submits the public registration form carrying that invite link
 </code></pre>
 
-<pre><code>The registration is allowed: the account is created and the person lands signed in on the dashboard
+        <pre><code>The registration is allowed: the account is created and the person lands signed in on the dashboard
 </code></pre>
 
-<pre><code>Closed mode still accepts a valid invite, so an admin can add people to a closed instance. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1
+        <pre><code>Closed mode still accepts a valid invite, so an admin can add people to a closed instance. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/auth.rs</p>
+        <p>tests/auth.rs</p>
 
-<p>closed_registration_with_a_valid_invite_creates_the_account</p>
+        <p>closed_registration_with_a_valid_invite_creates_the_account</p>
 
-<pre><code>Closed mode accepts the valid invite but also accepts registrations without any invite; the no-invite closed refusal is covered by the separate registration-policy row
+        <pre><code>Closed mode accepts the valid invite but also accepts registrations without any invite; the no-invite closed refusal is covered by the separate registration-policy row
 </code></pre>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P5</p>
 
-<p>P5</p>
-
-<pre><code>The instance keeps a domain allowlist of example.com; an admin creates a valid general invite and a person registers with an email at another domain carrying that invite
+        <pre><code>The instance keeps a domain allowlist of example.com; an admin creates a valid general invite and a person registers with an email at another domain carrying that invite
 </code></pre>
 
-<pre><code>The registration is allowed: the account is created and the person lands signed in; the domain allowlist does not apply to invite registrations
+        <pre><code>The registration is allowed: the account is created and the person lands signed in; the domain allowlist does not apply to invite registrations
 </code></pre>
 
-<pre><code>A valid invite authorizes any email in any mode; the domain allowlist applies only to open-mode registrations without an invite. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1
+        <pre><code>A valid invite authorizes any email in any mode; the domain allowlist applies only to open-mode registrations without an invite. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1
 </code></pre>
-
-<h5>Disposition</h5>
 
-<p>Tested</p>
+        <h5>Disposition</h5>
 
-<p>tests/auth.rs</p>
+        <p>Tested</p>
 
-<p>a_valid_invite_allows_registration_even_outside_the_domain_allowlist</p>
+        <p>tests/auth.rs</p>
 
-<p>None.</p>
+        <p>a_valid_invite_allows_registration_even_outside_the_domain_allowlist</p>
 
-<h6>Obligations</h6>
+        <p>None.</p>
 
+        <h6>Obligations</h6>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P5</p>
+        <p>P5</p>
 
-<pre><code>A person submits the public registration form carrying an invite token that was never issued
+        <pre><code>A person submits the public registration form carrying an invite token that was never issued
 </code></pre>
 
-<pre><code>The registration is refused with the invite-invalid message shown on the register page; no account is created and the requester stays signed out
+        <pre><code>The registration is refused with the invite-invalid message shown on the register page; no account is created and the requester stays signed out
 </code></pre>
 
-<pre><code>An unknown invite token is refused with a clear invite-invalid message. Status: authored oracle, observed RED (the register port ignores the invite token and accepts the registration, redirecting to the dashboard) on cargo test --test auth invite -- --test-threads=1
+        <pre><code>An unknown invite token is refused with a clear invite-invalid message. Status: authored oracle, observed RED (the register port ignores the invite token and accepts the registration, redirecting to the dashboard) on cargo test --test auth invite -- --test-threads=1
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/auth.rs</p>
+        <p>tests/auth.rs</p>
 
-<p>registering_with_an_unknown_invite_token_is_refused_with_a_clear_message</p>
+        <p>registering_with_an_unknown_invite_token_is_refused_with_a_clear_message</p>
 
-<pre><code>An unknown token is refused but a used, revoked, or expired token would be accepted; those states have their own rows
+        <pre><code>An unknown token is refused but a used, revoked, or expired token would be accepted; those states have their own rows
 </code></pre>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P5</p>
 
-<p>P5</p>
-
-<pre><code>A person registers through a valid invite, then a second person submits the public registration form carrying the same invite link
+        <pre><code>A person registers through a valid invite, then a second person submits the public registration form carrying the same invite link
 </code></pre>
 
-<pre><code>The first registration creates the account and consumes the invite; the second is refused with the invite-invalid message, creates no account, stays signed out, and the invite still names only the first account
+        <pre><code>The first registration creates the account and consumes the invite; the second is refused with the invite-invalid message, creates no account, stays signed out, and the invite still names only the first account
 </code></pre>
 
-<pre><code>A consumed invite cannot authorize a second registration. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1
+        <pre><code>A consumed invite cannot authorize a second registration. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1
 </code></pre>
-
-<h5>Disposition</h5>
 
-<p>Tested</p>
+        <h5>Disposition</h5>
 
-<p>tests/auth.rs</p>
+        <p>Tested</p>
 
-<p>registering_twice_with_one_invite_creates_only_the_first_account</p>
+        <p>tests/auth.rs</p>
 
-<p>None.</p>
+        <p>registering_twice_with_one_invite_creates_only_the_first_account</p>
 
-<h6>Obligations</h6>
+        <p>None.</p>
 
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P5</p>
 
-<p>P5</p>
-
-<pre><code>An admin revokes a valid invite, then a person submits the public registration form carrying that invite link
+        <pre><code>An admin revokes a valid invite, then a person submits the public registration form carrying that invite link
 </code></pre>
 
-<pre><code>The registration is refused with the invite-invalid message shown on the register page; no account is created, the requester stays signed out, and the refusal does not consume the invite
+        <pre><code>The registration is refused with the invite-invalid message shown on the register page; no account is created, the requester stays signed out, and the refusal does not consume the invite
 </code></pre>
 
-<pre><code>A revoked invite no longer authorizes registration. Status: authored oracle, observed RED (the revoke and invite routes do not exist yet: 404) on cargo test --test auth invite -- --test-threads=1
+        <pre><code>A revoked invite no longer authorizes registration. Status: authored oracle, observed RED (the revoke and invite routes do not exist yet: 404) on cargo test --test auth invite -- --test-threads=1
 </code></pre>
-
-<h5>Disposition</h5>
 
-<p>Tested</p>
+        <h5>Disposition</h5>
 
-<p>tests/auth.rs</p>
+        <p>Tested</p>
 
-<p>registering_with_a_revoked_invite_is_refused_with_a_clear_message</p>
+        <p>tests/auth.rs</p>
 
-<p>None.</p>
+        <p>registering_with_a_revoked_invite_is_refused_with_a_clear_message</p>
 
-<h6>Obligations</h6>
+        <p>None.</p>
 
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P5</p>
 
-<p>P5</p>
-
-<pre><code>A one-hour invite passes its expiry, then a person submits the public registration form carrying that invite link
+        <pre><code>A one-hour invite passes its expiry, then a person submits the public registration form carrying that invite link
 </code></pre>
 
-<pre><code>The registration is refused with the invite-invalid message shown on the register page; no account is created, the requester stays signed out, and the refusal does not consume the invite
+        <pre><code>The registration is refused with the invite-invalid message shown on the register page; no account is created, the requester stays signed out, and the refusal does not consume the invite
 </code></pre>
 
-<pre><code>An expired invite no longer authorizes registration. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1
+        <pre><code>An expired invite no longer authorizes registration. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1
 </code></pre>
-
-<h5>Disposition</h5>
 
-<p>Tested</p>
+        <h5>Disposition</h5>
 
-<p>tests/auth.rs</p>
+        <p>Tested</p>
 
-<p>registering_with_an_expired_invite_is_refused_with_a_clear_message</p>
+        <p>tests/auth.rs</p>
 
-<p>None.</p>
+        <p>registering_with_an_expired_invite_is_refused_with_a_clear_message</p>
 
-<h6>Obligations</h6>
+        <p>None.</p>
 
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P5</p>
 
-<p>P5</p>
-
-<pre><code>An admin creates an invite bound to jess@example.com, and a person submits the public registration form carrying that link but with a different email
+        <pre><code>An admin creates an invite bound to jess@example.com, and a person submits the public registration form carrying that link but with a different email
 </code></pre>
 
-<pre><code>The registration is refused with the invite-invalid message shown on the register page; no account is created, the requester stays signed out, and the refusal does not consume the invite
+        <pre><code>The registration is refused with the invite-invalid message shown on the register page; no account is created, the requester stays signed out, and the refusal does not consume the invite
 </code></pre>
 
-<pre><code>An email-bound invite refuses a mismatched email. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1
+        <pre><code>An email-bound invite refuses a mismatched email. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1
 </code></pre>
-
-<h5>Disposition</h5>
 
-<p>Tested</p>
+        <h5>Disposition</h5>
 
-<p>tests/auth.rs</p>
+        <p>Tested</p>
 
-<p>an_email_bound_invite_refuses_a_mismatched_email</p>
+        <p>tests/auth.rs</p>
 
-<p>None.</p>
+        <p>an_email_bound_invite_refuses_a_mismatched_email</p>
 
-<h6>Obligations</h6>
+        <p>None.</p>
 
+        <h6>Obligations</h6>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P5</p>
+        <p>P5</p>
 
-<pre><code>An admin creates an invite bound to jess@example.com, and a person registers with exactly that email carrying the invite link
+        <pre><code>An admin creates an invite bound to jess@example.com, and a person registers with exactly that email carrying the invite link
 </code></pre>
 
-<pre><code>The registration is allowed: the account is created, the person lands signed in on the dashboard, and the invite is consumed
+        <pre><code>The registration is allowed: the account is created, the person lands signed in on the dashboard, and the invite is consumed
 </code></pre>
 
-<pre><code>An email-bound invite allows its matching email. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1
+        <pre><code>An email-bound invite allows its matching email. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/auth.rs</p>
+        <p>tests/auth.rs</p>
 
-<p>an_email_bound_invite_allows_the_matching_email</p>
+        <p>an_email_bound_invite_allows_the_matching_email</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P5</p>
 
-<p>P5</p>
-
-<pre><code>A person opens the public register page carrying an invite token that was never issued
+        <pre><code>A person opens the public register page carrying an invite token that was never issued
 </code></pre>
 
-<pre><code>The register page itself shows the invite-invalid message
+        <pre><code>The register page itself shows the invite-invalid message
 </code></pre>
 
-<pre><code>The register page reports an invalid invite token on sight. Status: authored oracle, observed RED (the register page ignores the invite token and renders the form without any message) on cargo test --test auth invite -- --test-threads=1
+        <pre><code>The register page reports an invalid invite token on sight. Status: authored oracle, observed RED (the register page ignores the invite token and renders the form without any message) on cargo test --test auth invite -- --test-threads=1
 </code></pre>
-
-<h5>Disposition</h5>
 
-<p>Tested</p>
+        <h5>Disposition</h5>
 
-<p>tests/auth.rs</p>
+        <p>Tested</p>
 
-<p>the_register_page_reports_an_invalid_invite_token</p>
+        <p>tests/auth.rs</p>
 
-<p>None.</p>
+        <p>the_register_page_reports_an_invalid_invite_token</p>
 
-<h6>Obligations</h6>
+        <p>None.</p>
 
+        <h6>Obligations</h6>
 
-<h3>S5</h3>
+        <h3>S5</h3>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P3</p>
+        <p>P3</p>
 
-<pre><code>A signed-in non-admin tries every admin action on the admin page: promote, demote, disable, enable, reset password, and revoke git tokens for another account, plus the registration settings update
+        <pre><code>A signed-in non-admin tries every admin action on the admin page: promote, demote, disable, enable, reset password, and revoke git tokens for another account, plus the registration settings update
 </code></pre>
 
-<pre><code>Every request is answered 403 Forbidden and nothing changes: no admin or disabled flag flips on any account, no audit entry is written for the non-admin, and the stored registration settings stay as they were
+        <pre><code>Every request is answered 403 Forbidden and nothing changes: no admin or disabled flag flips on any account, no audit entry is written for the non-admin, and the stored registration settings stay as they were
 </code></pre>
 
-<pre><code>Only instance admins can perform admin actions. Status: authored oracle, observed RED (the admin action routes do not exist yet: the requests are answered 404 instead of 403) on cargo test --test admin a_non_admin -- --test-threads=1
+        <pre><code>Only instance admins can perform admin actions. Status: authored oracle, observed RED (the admin action routes do not exist yet: the requests are answered 404 instead of 403) on cargo test --test admin a_non_admin -- --test-threads=1
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/admin.rs</p>
+        <p>tests/admin.rs</p>
 
-<p>a_non_admin_is_refused_on_every_admin_action_and_settings_route</p>
+        <p>a_non_admin_is_refused_on_every_admin_action_and_settings_route</p>
 
-<pre><code>A signed-out visitor is redirected to the login page instead of receiving 403; this row covers only signed-in non-admins
+        <pre><code>A signed-out visitor is redirected to the login page instead of receiving 403; this row covers only signed-in non-admins
 </code></pre>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P3</p>
 
-<p>P3</p>
-
-<pre><code>An instance admin opens the admin page of an instance that has two accounts, one repository, and one pending invite created moments before
+        <pre><code>An instance admin opens the admin page of an instance that has two accounts, one repository, and one pending invite created moments before
 </code></pre>
 
-<pre><code>The page lists both accounts with their emails, the repository with its name and owner, the invite as pending, and the audit entry of the invite creation
+        <pre><code>The page lists both accounts with their emails, the repository with its name and owner, the invite as pending, and the audit entry of the invite creation
 </code></pre>
 
-<pre><code>The admin page lists users, repositories, invites, and the audit trail. Status: authored oracle, observed RED (the page lists only invites; the accounts, repository, and audit entries are missing) on cargo test --test admin the_admin_page -- --test-threads=1
+        <pre><code>The admin page lists users, repositories, invites, and the audit trail. Status: authored oracle, observed RED (the page lists only invites; the accounts, repository, and audit entries are missing) on cargo test --test admin the_admin_page -- --test-threads=1
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/admin.rs</p>
+        <p>tests/admin.rs</p>
 
-<p>the_admin_page_lists_users_repositories_invites_and_the_audit_trail</p>
+        <p>the_admin_page_lists_users_repositories_invites_and_the_audit_trail</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P3</p>
+        <p>P3</p>
 
-<pre><code>An instance admin promotes a regular account from the admin page
+        <pre><code>An instance admin promotes a regular account from the admin page
 </code></pre>
 
-<pre><code>The promotion succeeds, the account carries the admin flag, two admins exist, and exactly one audit entry records the promotion against that account
+        <pre><code>The promotion succeeds, the account carries the admin flag, two admins exist, and exactly one audit entry records the promotion against that account
 </code></pre>
 
-<pre><code>An admin can promote another account and the action is audited. Status: authored oracle, observed RED (the promote route does not exist yet: 404) on cargo test --test admin an_admin_promotes -- --test-threads=1
+        <pre><code>An admin can promote another account and the action is audited. Status: authored oracle, observed RED (the promote route does not exist yet: 404) on cargo test --test admin an_admin_promotes -- --test-threads=1
 </code></pre>
-
-<h5>Disposition</h5>
-
-<p>Tested</p>
-
-<p>tests/admin.rs</p>
 
-<p>an_admin_promotes_a_user_to_admin_and_the_action_is_audited</p>
+        <h5>Disposition</h5>
 
-<p>None.</p>
+        <p>Tested</p>
 
-<h6>Obligations</h6>
+        <p>tests/admin.rs</p>
 
+        <p>an_admin_promotes_a_user_to_admin_and_the_action_is_audited</p>
 
+        <p>None.</p>
 
+        <h6>Obligations</h6>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P3</p>
+        <p>P3</p>
 
-<pre><code>An instance admin demotes the other admin from the admin page while two admins exist
+        <pre><code>An instance admin demotes the other admin from the admin page while two admins exist
 </code></pre>
 
-<pre><code>The demotion succeeds, the other account loses the admin flag, exactly one admin remains, and one audit entry records the demotion against that account
+        <pre><code>The demotion succeeds, the other account loses the admin flag, exactly one admin remains, and one audit entry records the demotion against that account
 </code></pre>
 
-<pre><code>An admin can demote another admin while more than one admin exists, and the action is audited. Status: authored oracle, observed RED (the demote route does not exist yet: 404) on cargo test --test admin an_admin_demotes -- --test-threads=1
+        <pre><code>An admin can demote another admin while more than one admin exists, and the action is audited. Status: authored oracle, observed RED (the demote route does not exist yet: 404) on cargo test --test admin an_admin_demotes -- --test-threads=1
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/admin.rs</p>
+        <p>tests/admin.rs</p>
 
-<p>an_admin_demotes_another_admin_and_the_action_is_audited</p>
+        <p>an_admin_demotes_another_admin_and_the_action_is_audited</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
+        <p>P3</p>
 
-<h5>Covers</h5>
-
-<p>P3</p>
-
-<pre><code>The sole instance admin tries to demote their own account from the admin page
+        <pre><code>The sole instance admin tries to demote their own account from the admin page
 </code></pre>
 
-<pre><code>The demotion is refused with a message, the account stays admin, exactly one admin remains, and no demotion is audited
+        <pre><code>The demotion is refused with a message, the account stays admin, exactly one admin remains, and no demotion is audited
 </code></pre>
 
-<pre><code>The last admin cannot be demoted. Status: authored oracle, observed RED (the demote route does not exist yet: 404 instead of the refusal) on cargo test --test admin demoting_the_sole_admin -- --test-threads=1
+        <pre><code>The last admin cannot be demoted. Status: authored oracle, observed RED (the demote route does not exist yet: 404 instead of the refusal) on cargo test --test admin demoting_the_sole_admin -- --test-threads=1
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/admin.rs</p>
+        <p>tests/admin.rs</p>
 
-<p>demoting_the_sole_admin_is_refused</p>
+        <p>demoting_the_sole_admin_is_refused</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P3</p>
 
-<p>P3</p>
-
-<pre><code>After a refused demotion, the sole instance admin tries to disable their own account from the admin page
+        <pre><code>After a refused demotion, the sole instance admin tries to disable their own account from the admin page
 </code></pre>
 
-<pre><code>The disable is also refused with a message, the account stays admin and active, exactly one admin remains, and no admin action is audited
+        <pre><code>The disable is also refused with a message, the account stays admin and active, exactly one admin remains, and no admin action is audited
 </code></pre>
 
-<pre><code>The last admin cannot be disabled either, even right after a refused demotion. Status: authored oracle, observed RED (the demote and disable routes do not exist yet: 404 instead of the refusals) on cargo test --test admin disabling_the_sole_admin -- --test-threads=1
+        <pre><code>The last admin cannot be disabled either, even right after a refused demotion. Status: authored oracle, observed RED (the demote and disable routes do not exist yet: 404 instead of the refusals) on cargo test --test admin disabling_the_sole_admin -- --test-threads=1
 </code></pre>
-
-<h5>Disposition</h5>
 
-<p>Tested</p>
+        <h5>Disposition</h5>
 
-<p>tests/admin.rs</p>
+        <p>Tested</p>
 
-<p>disabling_the_sole_admin_is_refused_even_after_a_refused_demote</p>
+        <p>tests/admin.rs</p>
 
-<p>None.</p>
+        <p>disabling_the_sole_admin_is_refused_even_after_a_refused_demote</p>
 
-<h6>Obligations</h6>
+        <p>None.</p>
 
+        <h6>Obligations</h6>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P3</p>
+        <p>P3</p>
 
-<pre><code>An instance admin disables another account that is currently signed in from the admin page
+        <pre><code>An instance admin disables another account that is currently signed in from the admin page
 </code></pre>
 
-<pre><code>The disable succeeds, the account is marked disabled, its session rows are deleted, the admin page lists it as disabled, and one audit entry records the disable against that account
+        <pre><code>The disable succeeds, the account is marked disabled, its session rows are deleted, the admin page lists it as disabled, and one audit entry records the disable against that account
 </code></pre>
 
-<pre><code>An admin can disable an account; the account is marked, its sessions are removed, and the action is audited. Status: authored oracle, observed RED (the disable route does not exist yet: 404) on cargo test --test admin an_admin_disables -- --test-threads=1
+        <pre><code>An admin can disable an account; the account is marked, its sessions are removed, and the action is audited. Status: authored oracle, observed RED (the disable route does not exist yet: 404) on cargo test --test admin an_admin_disables -- --test-threads=1
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/admin.rs</p>
+        <p>tests/admin.rs</p>
 
-<p>an_admin_disables_a_user_and_the_action_is_audited</p>
+        <p>an_admin_disables_a_user_and_the_action_is_audited</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
+        <p>P3</p>
 
-<h5>Covers</h5>
-
-<p>P3</p>
-
-<pre><code>A disabled account submits the login form with its correct password
+        <pre><code>A disabled account submits the login form with its correct password
 </code></pre>
 
-<pre><code>The login is refused with the account-disabled message and the person stays signed out
+        <pre><code>The login is refused with the account-disabled message and the person stays signed out
 </code></pre>
 
-<pre><code>A disabled account cannot log in. Status: authored oracle, observed RED (the disable route does not exist yet, so the disable step is answered 404 and the login is not refused) on cargo test --test admin a_disabled_user_cannot_log_in -- --test-threads=1
+        <pre><code>A disabled account cannot log in. Status: authored oracle, observed RED (the disable route does not exist yet, so the disable step is answered 404 and the login is not refused) on cargo test --test admin a_disabled_user_cannot_log_in -- --test-threads=1
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/admin.rs</p>
+        <p>tests/admin.rs</p>
 
-<p>a_disabled_user_cannot_log_in</p>
+        <p>a_disabled_user_cannot_log_in</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P3</p>
 
-<p>P3</p>
-
-<pre><code>A disabled account reuses its old session cookie on the dashboard and then tries to mint a git access token with the same cookie
+        <pre><code>A disabled account reuses its old session cookie on the dashboard and then tries to mint a git access token with the same cookie
 </code></pre>
 
-<pre><code>The next request redirects to the login page, the session row is gone, a further request with the same cookie is signed out, and no new token is minted
+        <pre><code>The next request redirects to the login page, the session row is gone, a further request with the same cookie is signed out, and no new token is minted
 </code></pre>
 
-<pre><code>A disabled account old session is invalidated on its next request and cannot register new tokens. Status: authored oracle, observed RED (the disable route does not exist yet: 404) on cargo test --test admin a_disabled_users_old_session -- --test-threads=1
+        <pre><code>A disabled account old session is invalidated on its next request and cannot register new tokens. Status: authored oracle, observed RED (the disable route does not exist yet: 404) on cargo test --test admin a_disabled_users_old_session -- --test-threads=1
 </code></pre>
-
-<h5>Disposition</h5>
 
-<p>Tested</p>
+        <h5>Disposition</h5>
 
-<p>tests/admin.rs</p>
+        <p>Tested</p>
 
-<p>a_disabled_users_old_session_is_invalidated_on_its_next_request</p>
+        <p>tests/admin.rs</p>
 
-<p>None.</p>
+        <p>a_disabled_users_old_session_is_invalidated_on_its_next_request</p>
 
-<h6>Obligations</h6>
+        <p>None.</p>
 
+        <h6>Obligations</h6>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P3</p>
+        <p>P3</p>
 
-<pre><code>A disabled account pushes to a repository with its git access token and fetches refs with the same token
+        <pre><code>A disabled account pushes to a repository with its git access token and fetches refs with the same token
 </code></pre>
 
-<pre><code>Both git requests are answered 401 with the basic-auth challenge
+        <pre><code>Both git requests are answered 401 with the basic-auth challenge
 </code></pre>
 
-<pre><code>A disabled account git token is refused on the git port. Status: authored oracle, observed RED (the disable route does not exist yet: 404, so the token still works) on cargo test --test admin a_disabled_users_git_push -- --test-threads=1
+        <pre><code>A disabled account git token is refused on the git port. Status: authored oracle, observed RED (the disable route does not exist yet: 404, so the token still works) on cargo test --test admin a_disabled_users_git_push -- --test-threads=1
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/admin.rs</p>
+        <p>tests/admin.rs</p>
 
-<p>a_disabled_users_git_push_is_challenged</p>
+        <p>a_disabled_users_git_push_is_challenged</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
+        <p>P3</p>
 
-<h5>Covers</h5>
-
-<p>P3</p>
-
-<pre><code>A disabled account calls the JSON API with its bearer token, the same token the API accepted before the disable
+        <pre><code>A disabled account calls the JSON API with its bearer token, the same token the API accepted before the disable
 </code></pre>
 
-<pre><code>The API answers 401
+        <pre><code>The API answers 401
 </code></pre>
 
-<pre><code>A disabled account bearer token is refused by the API. Status: authored oracle, observed RED (the disable route does not exist yet: 404, so the token is still accepted) on cargo test --test admin a_disabled_users_api_token -- --test-threads=1
+        <pre><code>A disabled account bearer token is refused by the API. Status: authored oracle, observed RED (the disable route does not exist yet: 404, so the token is still accepted) on cargo test --test admin a_disabled_users_api_token -- --test-threads=1
 </code></pre>
-
-<h5>Disposition</h5>
-
-<p>Tested</p>
 
-<p>tests/admin.rs</p>
+        <h5>Disposition</h5>
 
-<p>a_disabled_users_api_token_is_refused</p>
+        <p>Tested</p>
 
-<p>None.</p>
+        <p>tests/admin.rs</p>
 
-<h6>Obligations</h6>
+        <p>a_disabled_users_api_token_is_refused</p>
 
+        <p>None.</p>
 
+        <h6>Obligations</h6>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P3</p>
+        <p>P3</p>
 
-<pre><code>An instance admin re-enables a disabled account from the admin page
+        <pre><code>An instance admin re-enables a disabled account from the admin page
 </code></pre>
 
-<pre><code>The account is active again, the enable is audited against that account, and the person can log in with their password again
+        <pre><code>The account is active again, the enable is audited against that account, and the person can log in with their password again
 </code></pre>
 
-<pre><code>A re-enabled account can log in again and the enable is audited. Status: authored oracle, observed RED (the disable and enable routes do not exist yet: 404) on cargo test --test admin an_admin_reenables -- --test-threads=1
+        <pre><code>A re-enabled account can log in again and the enable is audited. Status: authored oracle, observed RED (the disable and enable routes do not exist yet: 404) on cargo test --test admin an_admin_reenables -- --test-threads=1
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/admin.rs</p>
+        <p>tests/admin.rs</p>
 
-<p>an_admin_reenables_a_user_and_they_can_log_in_again</p>
+        <p>an_admin_reenables_a_user_and_they_can_log_in_again</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
+        <p>P3</p>
 
-<h5>Covers</h5>
-
-<p>P3</p>
-
-<pre><code>An instance admin resets another accounts password from the admin page
+        <pre><code>An instance admin resets another accounts password from the admin page
 </code></pre>
 
-<pre><code>A temporary password is flashed once, shown on the first admin page load but not on a reload, only a hash is stored, the reset is audited, the temporary password signs the person in, and the old password no longer does
+        <pre><code>A temporary password is flashed once, shown on the first admin page load but not on a reload, only a hash is stored, the reset is audited, the temporary password signs the person in, and the old password no longer does
 </code></pre>
 
-<pre><code>An admin can reset a password to a temporary one shown exactly once that works at login. Status: authored oracle, observed RED (the reset-password route does not exist yet: 404, no temporary password is flashed) on cargo test --test admin an_admin_resets -- --test-threads=1
+        <pre><code>An admin can reset a password to a temporary one shown exactly once that works at login. Status: authored oracle, observed RED (the reset-password route does not exist yet: 404, no temporary password is flashed) on cargo test --test admin an_admin_resets -- --test-threads=1
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/admin.rs</p>
+        <p>tests/admin.rs</p>
 
-<p>an_admin_resets_a_users_password_and_the_temporary_password_is_shown_once</p>
+        <p>an_admin_resets_a_users_password_and_the_temporary_password_is_shown_once</p>
 
-<pre><code>A reset that leaves the target accounts other sessions alive still passes this row; session revocation on reset is not part of this promise
+        <pre><code>A reset that leaves the target accounts other sessions alive still passes this row; session revocation on reset is not part of this promise
 </code></pre>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P3</p>
 
-<p>P3</p>
-
-<pre><code>An instance admin revokes another accounts git access tokens from the admin page, after the API accepted that token
+        <pre><code>An instance admin revokes another accounts git access tokens from the admin page, after the API accepted that token
 </code></pre>
 
-<pre><code>The stored token hash is cleared, the revoke is audited against that account, and the old token gets 401 on the API and on a git push
+        <pre><code>The stored token hash is cleared, the revoke is audited against that account, and the old token gets 401 on the API and on a git push
 </code></pre>
 
-<pre><code>An admin can revoke git tokens and the revoked token is refused everywhere. Status: authored oracle, observed RED (the revoke-tokens route does not exist yet: 404, the token still works) on cargo test --test admin an_admin_revokes -- --test-threads=1
+        <pre><code>An admin can revoke git tokens and the revoked token is refused everywhere. Status: authored oracle, observed RED (the revoke-tokens route does not exist yet: 404, the token still works) on cargo test --test admin an_admin_revokes -- --test-threads=1
 </code></pre>
-
-<h5>Disposition</h5>
 
-<p>Tested</p>
+        <h5>Disposition</h5>
 
-<p>tests/admin.rs</p>
+        <p>Tested</p>
 
-<p>an_admin_revokes_a_users_git_tokens_and_the_old_token_gets_401</p>
+        <p>tests/admin.rs</p>
 
-<p>None.</p>
+        <p>an_admin_revokes_a_users_git_tokens_and_the_old_token_gets_401</p>
 
-<h6>Obligations</h6>
+        <p>None.</p>
 
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P3</p>
 
-<p>P3</p>
-
-<pre><code>An instance admin sets the registration mode to closed with allowed domain example.com from the admin page
+        <pre><code>An instance admin sets the registration mode to closed with allowed domain example.com from the admin page
 </code></pre>
 
-<pre><code>The stored settings row changes, the update is audited, and the public registration page now refuses a new registration with the closed message
+        <pre><code>The stored settings row changes, the update is audited, and the public registration page now refuses a new registration with the closed message
 </code></pre>
 
-<pre><code>An admin can change the registration policy from the admin page and it takes effect on registration. Status: authored oracle, observed RED (the settings route does not exist yet: 404, the stored mode stays open) on cargo test --test admin an_admin_updates_the_registration_settings -- --test-threads=1
+        <pre><code>An admin can change the registration policy from the admin page and it takes effect on registration. Status: authored oracle, observed RED (the settings route does not exist yet: 404, the stored mode stays open) on cargo test --test admin an_admin_updates_the_registration_settings -- --test-threads=1
 </code></pre>
-
-<h5>Disposition</h5>
 
-<p>Tested</p>
+        <h5>Disposition</h5>
 
-<p>tests/admin.rs</p>
+        <p>Tested</p>
 
-<p>an_admin_updates_the_registration_settings_and_they_take_effect</p>
+        <p>tests/admin.rs</p>
 
-<p>None.</p>
+        <p>an_admin_updates_the_registration_settings_and_they_take_effect</p>
 
-<h6>Obligations</h6>
+        <p>None.</p>
 
+        <h6>Obligations</h6>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P3</p>
+        <p>P3</p>
 
-<pre><code>Two admins concurrently demote each other through the admin page
+        <pre><code>Two admins concurrently demote each other through the admin page
 </code></pre>
 
-<pre><code>At least one admin always remains; no sequence of admin actions can leave the instance with zero admins
+        <pre><code>At least one admin always remains; no sequence of admin actions can leave the instance with zero admins
 </code></pre>
 
-<pre><code>Racing demotes cannot empty the admin set. Status: authored oracle, observed RED (the demote route does not exist yet: 404 on both racing requests) on cargo test --test admin racing_demotes -- --test-threads=1
+        <pre><code>Racing demotes cannot empty the admin set. Status: authored oracle, observed RED (the demote route does not exist yet: 404 on both racing requests) on cargo test --test admin racing_demotes -- --test-threads=1
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/admin.rs</p>
+        <p>tests/admin.rs</p>
 
-<p>racing_demotes_cannot_leave_the_instance_without_an_admin</p>
+        <p>racing_demotes_cannot_leave_the_instance_without_an_admin</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P3</p>
 
-<p>P3</p>
-
-<pre><code>An admin and a non-admin each open the dashboard of an instance where the non-admin holds a git access token
+        <pre><code>An admin and a non-admin each open the dashboard of an instance where the non-admin holds a git access token
 </code></pre>
 
-<pre><code>Only the admin shell shows the admin link, and neither page contains the plain token or its stored hash
+        <pre><code>Only the admin shell shows the admin link, and neither page contains the plain token or its stored hash
 </code></pre>
 
-<pre><code>The admin link appears only for admins and no secret appears in the shared page props. Status: authored oracle, observed RED (the admin link is not rendered in the shell yet) on cargo test --test admin the_shell_shows_the_admin_link -- --test-threads=1
+        <pre><code>The admin link appears only for admins and no secret appears in the shared page props. Status: authored oracle, observed RED (the admin link is not rendered in the shell yet) on cargo test --test admin the_shell_shows_the_admin_link -- --test-threads=1
 </code></pre>
-
-<h5>Disposition</h5>
 
-<p>Tested</p>
+        <h5>Disposition</h5>
 
-<p>tests/admin.rs</p>
+        <p>Tested</p>
 
-<p>the_shell_shows_the_admin_link_only_to_admins_and_never_shows_secrets</p>
+        <p>tests/admin.rs</p>
 
-<p>None.</p>
+        <p>the_shell_shows_the_admin_link_only_to_admins_and_never_shows_secrets</p>
 
-<h6>Obligations</h6>
+        <p>None.</p>
 
+        <h6>Obligations</h6>
 
-<h3>S6</h3>
+        <h3>S6</h3>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P6</p>
+        <p>P6</p>
 
-<pre><code>A user signs in through the public login page, stores an agent provider connection (provider anthropic, base URL https://gateway.example.test, model claude-sonnet-4-5) through the settings provider form, mints a git access token through the settings token form, and opens GET /settings
+        <pre><code>A user signs in through the public login page, stores an agent provider connection (provider anthropic, base URL https://gateway.example.test, model claude-sonnet-4-5) through the settings provider form, mints a git access token through the settings token form, and opens GET /settings
 </code></pre>
 
-<pre><code>The settings page carries the stored provider, base URL and model values together with the git token state for the signed-in user
+        <pre><code>The settings page carries the stored provider, base URL and model values together with the git token state for the signed-in user
 </code></pre>
 
-<pre><code>The settings page delivers the stored provider, base URL and model values and the token state to the signed-in user. Status: authored oracle, observed GREEN at the port on cargo test --test settings settings_page -- --test-threads=1 (the show handler already passes these props); a deliberate wrong-value probe confirmed the prop assertion fails when a stored value is not delivered
+        <pre><code>The settings page delivers the stored provider, base URL and model values and the token state to the signed-in user. Status: authored oracle, observed GREEN at the port on cargo test --test settings settings_page -- --test-threads=1 (the show handler already passes these props); a deliberate wrong-value probe confirmed the prop assertion fails when a stored value is not delivered
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/settings.rs</p>
+        <p>tests/settings.rs</p>
 
-<p>the_settings_page_shows_the_stored_provider_base_url_and_model</p>
+        <p>the_settings_page_shows_the_stored_provider_base_url_and_model</p>
 
-<pre><code>the page could still deliver the stored values without being regrouped into the five anchored sections with a section nav; that layout renders client-side and is not observable through the Inertia props port in the test harness (no server-side rendering), so it is judged in the browser, not by this test
+        <pre><code>the page could still deliver the stored values without being regrouped into the five anchored sections with a section nav; that layout renders client-side and is not observable through the Inertia props port in the test harness (no server-side rendering), so it is judged in the browser, not by this test
 </code></pre>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P6</p>
+        <p>P6</p>
 
-<pre><code>A user signs in through the public login page, stores an API key through the settings provider form, and opens GET /settings
+        <pre><code>A user signs in through the public login page, stores an API key through the settings provider form, and opens GET /settings
 </code></pre>
 
-<pre><code>The stored API key value appears nowhere on the settings page — neither as a page prop nor inside the shared signed-in user — only the flag that a key is stored
+        <pre><code>The stored API key value appears nowhere on the settings page — neither as a page prop nor inside the shared signed-in user — only the flag that a key is stored
 </code></pre>
 
-<pre><code>The settings page never shows the stored API key value, only that one is stored. Status: authored oracle, observed GREEN on cargo test --test settings settings_page -- --test-threads=1; the assertion fails if the key value is ever serialized into the page
+        <pre><code>The settings page never shows the stored API key value, only that one is stored. Status: authored oracle, observed GREEN on cargo test --test settings settings_page -- --test-threads=1; the assertion fails if the key value is ever serialized into the page
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/settings.rs</p>
+        <p>tests/settings.rs</p>
 
-<p>the_settings_page_never_exposes_the_stored_api_key</p>
+        <p>the_settings_page_never_exposes_the_stored_api_key</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P6</p>
+        <p>P6</p>
 
-<pre><code>A user opens GET /settings in a real browser after the page is regrouped into sections
+        <pre><code>A user opens GET /settings in a real browser after the page is regrouped into sections
 </code></pre>
 
-<pre><code>The page renders five anchored sections (Account/security, Git access tokens, Agent provider, Agent capabilities, Skills and plugins) with a section nav linking to each anchor
+        <pre><code>The page renders five anchored sections (Account/security, Git access tokens, Agent provider, Agent capabilities, Skills and plugins) with a section nav linking to each anchor
 </code></pre>
 
-<pre><code>Not observable through the cargo test port: the test harness serves the Inertia shell with the page props JSON only (no server-side rendering is configured), so the rendered section anchors and nav are visible only in a browser
+        <pre><code>Not observable through the cargo test port: the test harness serves the Inertia shell with the page props JSON only (no server-side rendering is configured), so the rendered section anchors and nav are visible only in a browser
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>NotTested</p>
+        <p>NotTested</p>
 
-<pre><code>the driving port GET /settings exposes only the Inertia page JSON in the test harness; the anchored-section layout is a client-side render, so the public alternative is the browser E2E observation, not a cargo assertion
+        <pre><code>the driving port GET /settings exposes only the Inertia page JSON in the test harness; the anchored-section layout is a client-side render, so the public alternative is the browser E2E observation, not a cargo assertion
 </code></pre>
 
-<p>host-run browser E2E (tests/e2e) with the design owner judging the rendered layout</p>
+        <p>host-run browser E2E (tests/e2e) with the design owner judging the rendered layout</p>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P3</p>
+        <p>P3</p>
 
-<pre><code>The sole instance admin tries to demote their own account from the admin page
+        <pre><code>The sole instance admin tries to demote their own account from the admin page
 </code></pre>
 
-<pre><code>The demotion is refused with a message, the account stays admin, exactly one admin remains, and no demotion is audited
+        <pre><code>The demotion is refused with a message, the account stays admin, exactly one admin remains, and no demotion is audited
 </code></pre>
 
-<pre><code>The last admin cannot be demoted. Status: authored oracle, observed GREEN on cargo test --test admin demoting_the_sole_admin -- --test-threads=1; bound here to close the last-admin falsifier
+        <pre><code>The last admin cannot be demoted. Status: authored oracle, observed GREEN on cargo test --test admin demoting_the_sole_admin -- --test-threads=1; bound here to close the last-admin falsifier
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/admin.rs</p>
+        <p>tests/admin.rs</p>
 
-<p>demoting_the_sole_admin_is_refused</p>
+        <p>demoting_the_sole_admin_is_refused</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P3</p>
 
-<p>P3</p>
-
-<pre><code>After a refused demotion, the sole instance admin tries to disable their own account from the admin page
+        <pre><code>After a refused demotion, the sole instance admin tries to disable their own account from the admin page
 </code></pre>
 
-<pre><code>The disable is also refused with a message, the account stays admin and active, exactly one admin remains, and no admin action is audited
+        <pre><code>The disable is also refused with a message, the account stays admin and active, exactly one admin remains, and no admin action is audited
 </code></pre>
 
-<pre><code>The last admin cannot be disabled either, even right after a refused demotion. Status: authored oracle, observed GREEN on cargo test --test admin disabling_the_sole_admin -- --test-threads=1; bound here to close the disable-last-admin and demote-then-disable falsifiers
+        <pre><code>The last admin cannot be disabled either, even right after a refused demotion. Status: authored oracle, observed GREEN on cargo test --test admin disabling_the_sole_admin -- --test-threads=1; bound here to close the disable-last-admin and demote-then-disable falsifiers
 </code></pre>
-
-<h5>Disposition</h5>
 
-<p>Tested</p>
+        <h5>Disposition</h5>
 
-<p>tests/admin.rs</p>
+        <p>Tested</p>
 
-<p>disabling_the_sole_admin_is_refused_even_after_a_refused_demote</p>
+        <p>tests/admin.rs</p>
 
-<p>None.</p>
+        <p>disabling_the_sole_admin_is_refused_even_after_a_refused_demote</p>
 
-<h6>Obligations</h6>
+        <p>None.</p>
 
+        <h6>Obligations</h6>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P3</p>
+        <p>P3</p>
 
-<pre><code>A disabled account reuses its old session cookie on the dashboard and then tries to mint a git access token with the same cookie
+        <pre><code>A disabled account reuses its old session cookie on the dashboard and then tries to mint a git access token with the same cookie
 </code></pre>
 
-<pre><code>The next request redirects to the login page, the session row is gone, a further request with the same cookie is signed out, and no new token is minted
+        <pre><code>The next request redirects to the login page, the session row is gone, a further request with the same cookie is signed out, and no new token is minted
 </code></pre>
 
-<pre><code>A disabled account old session is invalidated on its next request and cannot register new tokens. Status: authored oracle, observed GREEN on cargo test --test admin a_disabled_users_old_session -- --test-threads=1
+        <pre><code>A disabled account old session is invalidated on its next request and cannot register new tokens. Status: authored oracle, observed GREEN on cargo test --test admin a_disabled_users_old_session -- --test-threads=1
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/admin.rs</p>
+        <p>tests/admin.rs</p>
 
-<p>a_disabled_users_old_session_is_invalidated_on_its_next_request</p>
+        <p>a_disabled_users_old_session_is_invalidated_on_its_next_request</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P3</p>
 
-<p>P3</p>
-
-<pre><code>A disabled account submits the login form with its correct password
+        <pre><code>A disabled account submits the login form with its correct password
 </code></pre>
 
-<pre><code>The login is refused with the account-disabled message and the person stays signed out
+        <pre><code>The login is refused with the account-disabled message and the person stays signed out
 </code></pre>
 
-<pre><code>A disabled account cannot log in. Status: authored oracle, observed GREEN on cargo test --test admin a_disabled_user_cannot_log_in -- --test-threads=1
+        <pre><code>A disabled account cannot log in. Status: authored oracle, observed GREEN on cargo test --test admin a_disabled_user_cannot_log_in -- --test-threads=1
 </code></pre>
-
-<h5>Disposition</h5>
 
-<p>Tested</p>
+        <h5>Disposition</h5>
 
-<p>tests/admin.rs</p>
+        <p>Tested</p>
 
-<p>a_disabled_user_cannot_log_in</p>
+        <p>tests/admin.rs</p>
 
-<p>None.</p>
+        <p>a_disabled_user_cannot_log_in</p>
 
-<h6>Obligations</h6>
+        <p>None.</p>
 
+        <h6>Obligations</h6>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P3</p>
+        <p>P3</p>
 
-<pre><code>A disabled account calls the JSON API with its bearer token, the same token the API accepted before the disable
+        <pre><code>A disabled account calls the JSON API with its bearer token, the same token the API accepted before the disable
 </code></pre>
 
-<pre><code>The API answers 401
+        <pre><code>The API answers 401
 </code></pre>
 
-<pre><code>A disabled account bearer token is refused by the API. Status: authored oracle, observed GREEN on cargo test --test admin a_disabled_users_api_token -- --test-threads=1
+        <pre><code>A disabled account bearer token is refused by the API. Status: authored oracle, observed GREEN on cargo test --test admin a_disabled_users_api_token -- --test-threads=1
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/admin.rs</p>
+        <p>tests/admin.rs</p>
 
-<p>a_disabled_users_api_token_is_refused</p>
+        <p>a_disabled_users_api_token_is_refused</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h5>Covers</h5>
 
-<h5>Covers</h5>
+        <p>P3</p>
 
-<p>P3</p>
-
-<pre><code>An instance admin re-enables a disabled account from the admin page
+        <pre><code>An instance admin re-enables a disabled account from the admin page
 </code></pre>
 
-<pre><code>The account is active again, the enable is audited against that account, and the person can log in with their password again
+        <pre><code>The account is active again, the enable is audited against that account, and the person can log in with their password again
 </code></pre>
 
-<pre><code>A re-enabled account can log in again and the enable is audited. Status: authored oracle, observed GREEN on cargo test --test admin an_admin_reenables -- --test-threads=1
+        <pre><code>A re-enabled account can log in again and the enable is audited. Status: authored oracle, observed GREEN on cargo test --test admin an_admin_reenables -- --test-threads=1
 </code></pre>
-
-<h5>Disposition</h5>
 
-<p>Tested</p>
+        <h5>Disposition</h5>
 
-<p>tests/admin.rs</p>
+        <p>Tested</p>
 
-<p>an_admin_reenables_a_user_and_they_can_log_in_again</p>
+        <p>tests/admin.rs</p>
 
-<p>None.</p>
+        <p>an_admin_reenables_a_user_and_they_can_log_in_again</p>
 
-<h6>Obligations</h6>
+        <p>None.</p>
 
+        <h6>Obligations</h6>
 
-<h5>Covers</h5>
+        <h5>Covers</h5>
 
-<p>P3</p>
+        <p>P3</p>
 
-<pre><code>A disabled account pushes to a repository with its git access token and fetches refs with the same token
+        <pre><code>A disabled account pushes to a repository with its git access token and fetches refs with the same token
 </code></pre>
 
-<pre><code>Both git requests are answered 401 with the basic-auth challenge
+        <pre><code>Both git requests are answered 401 with the basic-auth challenge
 </code></pre>
 
-<pre><code>A disabled account git token is refused on the git port. Status: authored oracle, observed GREEN on cargo test --test admin a_disabled_users_git_push -- --test-threads=1
+        <pre><code>A disabled account git token is refused on the git port. Status: authored oracle, observed GREEN on cargo test --test admin a_disabled_users_git_push -- --test-threads=1
 </code></pre>
 
-<h5>Disposition</h5>
+        <h5>Disposition</h5>
 
-<p>Tested</p>
+        <p>Tested</p>
 
-<p>tests/admin.rs</p>
+        <p>tests/admin.rs</p>
 
-<p>a_disabled_users_git_push_is_challenged</p>
+        <p>a_disabled_users_git_push_is_challenged</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h6>Obligations</h6>
+        <h6>Obligations</h6>
 
+        <h2>Expectations</h2>
 
-<h2>Expectations</h2>
+        <h3>Rows</h3>
 
-<h3>Rows</h3>
+        <h4>E1</h4>
 
-<h4>E1</h4>
+        <h5>Promises</h5>
 
-<h5>Promises</h5>
+        <p>P1</p>
 
-<p>P1</p>
-
-<pre><code>In Settings a signed-in user can change their password only after entering the current password; the new password must satisfy the same rules as registration and be entered twice for confirmation; failures show inline errors next to the fields; and per framework capability the change revokes other sessions so the user must log in again.
+        <pre><code>In Settings a signed-in user can change their password only after entering the current password; the new password must satisfy the same rules as registration and be entered twice for confirmation; failures show inline errors next to the fields; and per framework capability the change revokes other sessions so the user must log in again.
 </code></pre>
 
-<pre><code>The promise does not define which sessions count as &#x27;other&#x27; or how quickly revocation takes effect; that depends on framework capability and is not visible in the promise.
+        <pre><code>The promise does not define which sessions count as &#x27;other&#x27; or how quickly revocation takes effect; that depends on framework capability and is not visible in the promise.
 </code></pre>
 
-<p>yes</p>
+        <p>yes</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h4>E2</h4>
+        <h4>E2</h4>
 
-<h5>Promises</h5>
+        <h5>Promises</h5>
 
-<p>P2</p>
+        <p>P2</p>
 
-<pre><code>The instance has an admin role: on an existing instance the oldest existing user becomes admin via a forward-only migration, and on a fresh install the first registered user becomes admin.
+        <pre><code>The instance has an admin role: on an existing instance the oldest existing user becomes admin via a forward-only migration, and on a fresh install the first registered user becomes admin.
 </code></pre>
 
-<pre><code>The promise does not define how &#x27;oldest&#x27; breaks ties between users created at the same time, or what happens if that oldest user is later disabled or deleted.
+        <pre><code>The promise does not define how &#x27;oldest&#x27; breaks ties between users created at the same time, or what happens if that oldest user is later disabled or deleted.
 </code></pre>
 
-<p>yes</p>
+        <p>yes</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h4>E3</h4>
+        <h4>E3</h4>
 
-<h5>Promises</h5>
+        <h5>Promises</h5>
 
-<p>P3</p>
+        <p>P3</p>
 
-<pre><code>An instance admin manages accounts and access from an admin page: list users and repositories; promote or demote admins with a last-admin guard; disable or enable users so a disabled user cannot log in or use tokens; reset a user&#x27;s password; and revoke a user&#x27;s git tokens. Non-admins get a 403 from server-side authorization on every admin action, and admin actions are audited.
+        <pre><code>An instance admin manages accounts and access from an admin page: list users and repositories; promote or demote admins with a last-admin guard; disable or enable users so a disabled user cannot log in or use tokens; reset a user&#x27;s password; and revoke a user&#x27;s git tokens. Non-admins get a 403 from server-side authorization on every admin action, and admin actions are audited.
 </code></pre>
 
-<pre><code>The promise does not state the audit record format, retention, or who besides admins may read the audit trail; only that actions are audited.
+        <pre><code>The promise does not state the audit record format, retention, or who besides admins may read the audit trail; only that actions are audited.
 </code></pre>
 
-<p>yes</p>
+        <p>yes</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h4>E4</h4>
+        <h4>E4</h4>
 
-<h5>Promises</h5>
+        <h5>Promises</h5>
 
-<p>P4</p>
+        <p>P4</p>
 
-<pre><code>Registration is policy-controlled with modes open, invite, and closed, plus an optional allowed-email-domains list enforced in open mode; closed mode refuses registration with a clear message while admins can still invite.
+        <pre><code>Registration is policy-controlled with modes open, invite, and closed, plus an optional allowed-email-domains list enforced in open mode; closed mode refuses registration with a clear message while admins can still invite.
 </code></pre>
 
-<pre><code>The promise does not say whether the allowed-email-domains list also constrains invite mode, or how subdomains of an allowed domain are treated.
+        <pre><code>The promise does not say whether the allowed-email-domains list also constrains invite mode, or how subdomains of an allowed domain are treated.
 </code></pre>
 
-<p>yes</p>
+        <p>yes</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h4>E5</h4>
+        <h4>E5</h4>
 
-<h5>Promises</h5>
+        <h5>Promises</h5>
 
-<p>P5</p>
+        <p>P5</p>
 
-<pre><code>Invites are single-use, expiring links that an admin creates for a specific email or generally and sees only once at creation; /register?invite=... validates the invite, consumes it when the registration is accepted, and shows a clear message when the invite is invalid or expired; admins can list invites with their used/expired state and revoke them.
+        <pre><code>Invites are single-use, expiring links that an admin creates for a specific email or generally and sees only once at creation; /register?invite=... validates the invite, consumes it when the registration is accepted, and shows a clear message when the invite is invalid or expired; admins can list invites with their used/expired state and revoke them.
 </code></pre>
 
-<pre><code>The promise does not state the default expiry duration for invites or what happens when an invited person registers in open mode without using the invite link.
+        <pre><code>The promise does not state the default expiry duration for invites or what happens when an invited person registers in open mode without using the invite link.
 </code></pre>
 
-<p>yes</p>
+        <p>yes</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h4>E6</h4>
+        <h4>E6</h4>
 
-<h5>Promises</h5>
+        <h5>Promises</h5>
 
-<p>P6</p>
+        <p>P6</p>
 
-<pre><code>The Settings page is grouped into sections (Account/security, Git access tokens, Agent provider, Agent capabilities, Skills and plugins) with anchor navigation between them, and the Agent provider section shows the stored provider, base URL, and model values.
+        <pre><code>The Settings page is grouped into sections (Account/security, Git access tokens, Agent provider, Agent capabilities, Skills and plugins) with anchor navigation between them, and the Agent provider section shows the stored provider, base URL, and model values.
 </code></pre>
 
-<pre><code>The promise does not describe the empty state shown when no agent provider is configured yet, or whether stored values are masked in the UI.
+        <pre><code>The promise does not describe the empty state shown when no agent provider is configured yet, or whether stored values are masked in the UI.
 </code></pre>
 
-<p>yes</p>
+        <p>yes</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h3>Waivers</h3>
+        <h3>Waivers</h3>
 
-<h4>E6</h4>
+        <h4>E6</h4>
 
-<pre><code>kiln host (issue #11 acceptance criteria: Tests and E2E pass)
+        <pre><code>kiln host (issue #11 acceptance criteria: Tests and E2E pass)
 </code></pre>
 
-<pre><code>2026-12-30T03:50:01Z
+        <pre><code>2026-12-30T03:50:01Z
 </code></pre>
 
-<pre><code>The anchored-section layout of the Settings page is client-rendered and unobservable to the source-blind examine packet (no built frontend bundle in its public workspace); the acceptance authority for S6 already names host-run browser E2E as the public alternative for this row.
+        <pre><code>The anchored-section layout of the Settings page is client-rendered and unobservable to the source-blind examine packet (no built frontend bundle in its public workspace); the acceptance authority for S6 already names host-run browser E2E as the public alternative for this row.
 </code></pre>
 
-<pre><code>Host-run browser E2E on the served build passed: npm run test:e2e (core loop: register, repo, change request, edit, commit, firing succeeded, land) exit 0; playwright probe of /settings: all five sections #account-security #git-token #agent-provider #agent-capabilities #skills-plugins render, nav contains all five #anchors, stored provider/base URL/model shown, api key value never rendered; /admin link visible to admin only, non-admin gets 403 on /admin.
+        <pre><code>Host-run browser E2E on the served build passed: npm run test:e2e (core loop: register, repo, change request, edit, commit, firing succeeded, land) exit 0; playwright probe of /settings: all five sections #account-security #git-token #agent-provider #agent-capabilities #skills-plugins render, nav contains all five #anchors, stored provider/base URL/model shown, api key value never rendered; /admin link visible to admin only, non-admin gets 403 on /admin.
 </code></pre>
 
-<h2>Charter</h2>
+        <h2>Charter</h2>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h2>Examination</h2>
+        <h2>Examination</h2>
 
-<h3>E1</h3>
+        <h3>E1</h3>
 
-<p>met</p>
+        <p>met</p>
 
-<h4>Observations</h4>
+        <h4>Observations</h4>
 
-<pre><code>E1 (live server via nwdes examine probe &#x27;kiln serve&#x27; on a fresh migrated DB, scratch p1_driver.out): guest POST /settings/password -&gt; 302 to /login; wrong current password -&gt; inline error errors.current_password=&#x27;The password is incorrect.&#x27;; short new password -&gt; errors.password=&#x27;The password field must be at least 8 characters.&#x27;; unconfirmed -&gt; errors.password=&#x27;The password field confirmation does not match.&#x27;; old password still signs in and the refused new one does not; valid current+new+confirmation -&gt; 302 to /settings, submitting session GET /settings still 200, second session GET /settings -&gt; 302 /login (guest), old password refused, new password signs in.
+        <pre><code>E1 (live server via nwdes examine probe &#x27;kiln serve&#x27; on a fresh migrated DB, scratch p1_driver.out): guest POST /settings/password -&gt; 302 to /login; wrong current password -&gt; inline error errors.current_password=&#x27;The password is incorrect.&#x27;; short new password -&gt; errors.password=&#x27;The password field must be at least 8 characters.&#x27;; unconfirmed -&gt; errors.password=&#x27;The password field confirmation does not match.&#x27;; old password still signs in and the refused new one does not; valid current+new+confirmation -&gt; 302 to /settings, submitting session GET /settings still 200, second session GET /settings -&gt; 302 /login (guest), old password refused, new password signs in.
 </code></pre>
 
-<h3>E2</h3>
+        <h3>E2</h3>
 
-<p>met</p>
+        <p>met</p>
 
-<h4>Observations</h4>
+        <h4>Observations</h4>
 
-<pre><code>E2 fresh install (live server via probe, scratch p1_driver.out): on a fresh migrated DB, POST /register taylor@example.com then abigail@example.com both 302 and sign in; GET /admin as taylor -&gt; 200 with users [taylor is_admin:true] and exactly one admin; after the second registration the admin set is still exactly [taylor]; GET /admin as abigail -&gt; 403.
+        <pre><code>E2 fresh install (live server via probe, scratch p1_driver.out): on a fresh migrated DB, POST /register taylor@example.com then abigail@example.com both 302 and sign in; GET /admin as taylor -&gt; 200 with users [taylor is_admin:true] and exactly one admin; after the second registration the admin set is still exactly [taylor]; GET /admin as abigail -&gt; 403.
 </code></pre>
 
-<pre><code>E2 forward-only migration (probes on DB kiln_exm prepared with 3 pre-existing users ids 1-3, account_admin migration row removed and its tables/columns dropped, scratch m1_*.out): probe &#x27;kiln migrate --force&#x27; ran exactly &#x27;2026_12_12_000000_account_admin_tables&#x27; (1 migration ran, migrate:status shows it ran in batch 2); after migration, login u1/u2/u3 works, GET /admin as u1 (lowest id/oldest) -&gt; 200 with users [u1 is_admin:true, u2 false, u3 false] - exactly one admin, the oldest; GET /admin as u2 and u3 -&gt; 403.
+        <pre><code>E2 forward-only migration (probes on DB kiln_exm prepared with 3 pre-existing users ids 1-3, account_admin migration row removed and its tables/columns dropped, scratch m1_*.out): probe &#x27;kiln migrate --force&#x27; ran exactly &#x27;2026_12_12_000000_account_admin_tables&#x27; (1 migration ran, migrate:status shows it ran in batch 2); after migration, login u1/u2/u3 works, GET /admin as u1 (lowest id/oldest) -&gt; 200 with users [u1 is_admin:true, u2 false, u3 false] - exactly one admin, the oldest; GET /admin as u2 and u3 -&gt; 403.
 </code></pre>
 
-<h3>E3</h3>
+        <h3>E3</h3>
 
-<p>met</p>
+        <p>met</p>
 
-<h4>Observations</h4>
+        <h4>Observations</h4>
 
-<pre><code>E3 admin authorization and actions (live server via probe, scratch p3_driver.out): signed-in non-admin fred got 403 on GET /admin and POST /admin/invites, /admin/invites/3/revoke, /admin/users/1/{promote,demote,disable,enable,reset-password,revoke-tokens}, /admin/settings, with audit rows 12-&gt;12, mode still open and no flag changed. As admin: promote/demote fred flip is_admin and append one audit row each (admin.user.promoted/demoted); demote of the sole admin refused with errors.admin=&#x27;the last instance admin cannot be demoted&#x27; and disable of the sole admin refused with &#x27;...cannot be disabled&#x27;, no state change; disable fred -&gt; POST /login refused with login_refusal=&#x27;account-disabled&#x27;, fred&#x27;s old session GET /settings -&gt; 302 /login, fred&#x27;s git Basic token on /git/1/info/refs 200 before disable -&gt; 401 after, Bearer API 200 -&gt; 401; enable -&gt; login works again; reset-password -&gt; temp_password flashed once (null on reload), temp password signs in, old password refused; revoke-tokens -&gt; git 401 and API 401; every successful action appended exactly one audit_events row (admin.user.*, admin.invite.*, admin.settings.updated) with actor/target emails; admin page lists users, repositories [&#x27;demo&#x27;], invites and the audit trail.
+        <pre><code>E3 admin authorization and actions (live server via probe, scratch p3_driver.out): signed-in non-admin fred got 403 on GET /admin and POST /admin/invites, /admin/invites/3/revoke, /admin/users/1/{promote,demote,disable,enable,reset-password,revoke-tokens}, /admin/settings, with audit rows 12-&gt;12, mode still open and no flag changed. As admin: promote/demote fred flip is_admin and append one audit row each (admin.user.promoted/demoted); demote of the sole admin refused with errors.admin=&#x27;the last instance admin cannot be demoted&#x27; and disable of the sole admin refused with &#x27;...cannot be disabled&#x27;, no state change; disable fred -&gt; POST /login refused with login_refusal=&#x27;account-disabled&#x27;, fred&#x27;s old session GET /settings -&gt; 302 /login, fred&#x27;s git Basic token on /git/1/info/refs 200 before disable -&gt; 401 after, Bearer API 200 -&gt; 401; enable -&gt; login works again; reset-password -&gt; temp_password flashed once (null on reload), temp password signs in, old password refused; revoke-tokens -&gt; git 401 and API 401; every successful action appended exactly one audit_events row (admin.user.*, admin.invite.*, admin.settings.updated) with actor/target emails; admin page lists users, repositories [&#x27;demo&#x27;], invites and the audit trail.
 </code></pre>
 
-<h3>E4</h3>
+        <h3>E4</h3>
 
-<p>met</p>
+        <p>met</p>
 
-<h4>Observations</h4>
+        <h4>Observations</h4>
 
-<pre><code>E4 registration policy (live server via probe, scratch p3_driver.out): admin POST /admin/settings stores registration_mode/allowed_domains (observed closed -&gt; open [&#x27;example.com&#x27;]); mode=closed -&gt; POST /register 302 back with registration_refusal=&#x27;registration-closed&#x27; and no account created; mode=invite without invite -&gt; &#x27;invite-required&#x27;; mode=open with allowlist [example.com]: evil@other.org -&gt; &#x27;domain-not-allowed&#x27;, good@example.com -&gt; 302 signed in; while mode=closed an admin could still POST /admin/invites and received an invite link flash.
+        <pre><code>E4 registration policy (live server via probe, scratch p3_driver.out): admin POST /admin/settings stores registration_mode/allowed_domains (observed closed -&gt; open [&#x27;example.com&#x27;]); mode=closed -&gt; POST /register 302 back with registration_refusal=&#x27;registration-closed&#x27; and no account created; mode=invite without invite -&gt; &#x27;invite-required&#x27;; mode=open with allowlist [example.com]: evil@other.org -&gt; &#x27;domain-not-allowed&#x27;, good@example.com -&gt; 302 signed in; while mode=closed an admin could still POST /admin/invites and received an invite link flash.
 </code></pre>
 
-<h3>E5</h3>
+        <h3>E5</h3>
 
-<p>met</p>
+        <p>met</p>
 
-<h4>Observations</h4>
+        <h4>Observations</h4>
 
-<pre><code>E5 invites (live server via probe, scratch p3_driver.out and m2_driver.out): admin POST /admin/invites (email-bound, 1h) -&gt; 302 and invite_link &#x27;/register?invite=kiln_invite_...&#x27; flashed on the admin page exactly once (null on reload); GET /register?invite=&lt;valid&gt; shows the form with no refusal; wrong token, mismatched email on an email-bound invite, expired invite (expires_at backdated), revoked invite, and second use of a consumed invite all -&gt; 302 back with registration_refusal=&#x27;invite-invalid&#x27; and no account created; first valid use -&gt; 302 signed in as the invited email, invite row status &#x27;used&#x27; with used_by_email; a valid invite also worked while mode=closed; the admin invite list shows pending/used/expired/revoked states (expired observed after backdating an unused pending invite); POST /admin/invites/{id}/revoke -&gt; 302 and status &#x27;revoked&#x27;.
+        <pre><code>E5 invites (live server via probe, scratch p3_driver.out and m2_driver.out): admin POST /admin/invites (email-bound, 1h) -&gt; 302 and invite_link &#x27;/register?invite=kiln_invite_...&#x27; flashed on the admin page exactly once (null on reload); GET /register?invite=&lt;valid&gt; shows the form with no refusal; wrong token, mismatched email on an email-bound invite, expired invite (expires_at backdated), revoked invite, and second use of a consumed invite all -&gt; 302 back with registration_refusal=&#x27;invite-invalid&#x27; and no account created; first valid use -&gt; 302 signed in as the invited email, invite row status &#x27;used&#x27; with used_by_email; a valid invite also worked while mode=closed; the admin invite list shows pending/used/expired/revoked states (expired observed after backdating an unused pending invite); POST /admin/invites/{id}/revoke -&gt; 302 and status &#x27;revoked&#x27;.
 </code></pre>
 
-<h3>E6</h3>
+        <h3>E6</h3>
 
-<p>not_examined</p>
+        <p>not_examined</p>
 
-<h4>Observations</h4>
+        <h4>Observations</h4>
 
-<pre><code>E6 settings page (live server via probe, scratch p3_driver.out): POST /settings/llm with provider=anthropic, base_url=https://llm.example.com/v1, model=kiln-test-model, api_key=sk-secret-abc123 -&gt; 302; GET /settings props then show llm_provider=&#x27;anthropic&#x27;, llm_base_url=&#x27;https://llm.example.com/v1&#x27;, llm_model=&#x27;kiln-test-model&#x27;, llm_api_key_set=true, and the api key value appears nowhere in the page HTML or props; POST /settings/tokens mints a git token shown once in props (git_token), only has_git_token=true on reload. The served /settings shell contains 0 &lt;script src&gt; tags (no built frontend bundle is served from the workspace fixture; the public workspace projection holds only the 7 declared documents) and no section anchors (no &#x27;account-security&#x27; in the HTML), so the client-rendered anchored five-section layout with its section nav could not be observed through the packet; the recorded E6 waiver in docs/feature/account-admin/acceptance.md (host-run browser E2E passed: five sections #account-security #git-token #agent-provider #agent-capabilities #skills-plugins, nav anchors, stored values shown, api key never rendered) is the public alternative for that layout.
+        <pre><code>E6 settings page (live server via probe, scratch p3_driver.out): POST /settings/llm with provider=anthropic, base_url=https://llm.example.com/v1, model=kiln-test-model, api_key=sk-secret-abc123 -&gt; 302; GET /settings props then show llm_provider=&#x27;anthropic&#x27;, llm_base_url=&#x27;https://llm.example.com/v1&#x27;, llm_model=&#x27;kiln-test-model&#x27;, llm_api_key_set=true, and the api key value appears nowhere in the page HTML or props; POST /settings/tokens mints a git token shown once in props (git_token), only has_git_token=true on reload. The served /settings shell contains 0 &lt;script src&gt; tags (no built frontend bundle is served from the workspace fixture; the public workspace projection holds only the 7 declared documents) and no section anchors (no &#x27;account-security&#x27; in the HTML), so the client-rendered anchored five-section layout with its section nav could not be observed through the packet; the recorded E6 waiver in docs/feature/account-admin/acceptance.md (host-run browser E2E passed: five sections #account-security #git-token #agent-provider #agent-capabilities #skills-plugins, nav anchors, stored values shown, api key never rendered) is the public alternative for that layout.
 </code></pre>
 
-<pre><code>unobservable
+        <pre><code>unobservable
 </code></pre>
 
-<h4>Waiver</h4>
+        <h4>Waiver</h4>
 
-<pre><code>kiln host (issue #11 acceptance criteria: Tests and E2E pass)
+        <pre><code>kiln host (issue #11 acceptance criteria: Tests and E2E pass)
 </code></pre>
 
-<pre><code>2026-12-30T03:50:01Z
+        <pre><code>2026-12-30T03:50:01Z
 </code></pre>
 
-<pre><code>The anchored-section layout of the Settings page is client-rendered and unobservable to the source-blind examine packet (no built frontend bundle in its public workspace); the acceptance authority for S6 already names host-run browser E2E as the public alternative for this row.
+        <pre><code>The anchored-section layout of the Settings page is client-rendered and unobservable to the source-blind examine packet (no built frontend bundle in its public workspace); the acceptance authority for S6 already names host-run browser E2E as the public alternative for this row.
 </code></pre>
 
-<pre><code>Host-run browser E2E on the served build passed: npm run test:e2e (core loop: register, repo, change request, edit, commit, firing succeeded, land) exit 0; playwright probe of /settings: all five sections #account-security #git-token #agent-provider #agent-capabilities #skills-plugins render, nav contains all five #anchors, stored provider/base URL/model shown, api key value never rendered; /admin link visible to admin only, non-admin gets 403 on /admin.
+        <pre><code>Host-run browser E2E on the served build passed: npm run test:e2e (core loop: register, repo, change request, edit, commit, firing succeeded, land) exit 0; playwright probe of /settings: all five sections #account-security #git-token #agent-provider #agent-capabilities #skills-plugins render, nav contains all five #anchors, stored provider/base URL/model shown, api key value never rendered; /admin link visible to admin only, non-admin gets 403 on /admin.
 </code></pre>
-
-</body></html>
+    </body>
+</html>
