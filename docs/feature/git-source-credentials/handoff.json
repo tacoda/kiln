@@ -1,0 +1,2424 @@
+{
+    "acceptance": {
+        "S1": [
+            {
+                "covers": ["P1", "P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T2", "T4", "L3"],
+                    "still_passes_if": "F320",
+                    "test": "storing_a_host_credential_lists_only_the_normalized_host_and_never_the_token",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F318",
+                "stimulus": "F317",
+                "user_result": "F319"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L4"],
+                    "still_passes_if": "F324",
+                    "test": "storing_the_same_host_again_replaces_the_token_instead_of_adding_a_row",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F322",
+                "stimulus": "F321",
+                "user_result": "F323"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T2"],
+                    "still_passes_if": "F328",
+                    "test": "deleting_a_host_credential_removes_it_from_the_store_and_the_page",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F326",
+                "stimulus": "F325",
+                "user_result": "F327"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L4"],
+                    "still_passes_if": "F332",
+                    "test": "a_host_that_is_not_a_bare_host_is_refused_with_an_inline_error_and_stores_nothing",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F330",
+                "stimulus": "F329",
+                "user_result": "F331"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T4"],
+                    "still_passes_if": "F336",
+                    "test": "a_credential_without_a_token_is_refused_with_an_inline_error_and_stores_nothing",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F334",
+                "stimulus": "F333",
+                "user_result": "F335"
+            },
+            {
+                "covers": ["P1", "P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L4"],
+                    "still_passes_if": "F340",
+                    "test": "host_matching_normalizes_case_and_one_trailing_dot_but_keeps_ports_distinct",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F338",
+                "stimulus": "F337",
+                "user_result": "F339"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T2", "T6"],
+                    "still_passes_if": "F344",
+                    "test": "one_users_host_credentials_are_never_listed_for_or_removed_by_another_user",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F342",
+                "stimulus": "F341",
+                "user_result": "F343"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T4"],
+                    "still_passes_if": "F348",
+                    "test": "guests_are_sent_to_login_when_managing_host_credentials",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F346",
+                "stimulus": "F345",
+                "user_result": "F347"
+            }
+        ],
+        "S2": [
+            {
+                "covers": ["P1", "P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L1", "T3", "T5"],
+                    "still_passes_if": "F352",
+                    "test": "a_matching_https_import_host_gets_the_token_via_credential_helper_and_argv_carries_no_token",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F350",
+                "stimulus": "F349",
+                "user_result": "F351"
+            },
+            {
+                "covers": ["P2", "P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L2", "T1"],
+                    "still_passes_if": "F356",
+                    "test": "a_failed_private_import_returns_an_error_without_the_token_or_private_ips_and_leaves_nothing_behind",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F354",
+                "stimulus": "F353",
+                "user_result": "F355"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L1", "T3"],
+                    "still_passes_if": "F360",
+                    "test": "an_import_url_without_a_matching_https_credential_gets_no_credential_env",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F358",
+                "stimulus": "F357",
+                "user_result": "F359"
+            },
+            {
+                "covers": ["P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T1"],
+                    "still_passes_if": "F364",
+                    "test": "importing_a_local_file_repository_runs_the_real_git_import_path",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F362",
+                "stimulus": "F361",
+                "user_result": "F363"
+            },
+            {
+                "covers": ["P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T1"],
+                    "still_passes_if": "F368",
+                    "test": "a_real_git_import_failure_leaves_no_row_and_no_directory",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F366",
+                "stimulus": "F365",
+                "user_result": "F367"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L1"],
+                    "still_passes_if": "F372",
+                    "test": "an_import_url_with_embedded_user_credentials_is_refused_before_any_clone",
+                    "test_path": "tests/repositories.rs"
+                },
+                "expected": "F370",
+                "stimulus": "F369",
+                "user_result": "F371"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T6"],
+                    "still_passes_if": "F376",
+                    "test": "the_new_repository_page_passes_the_users_git_source_hosts_as_the_import_hint_prop",
+                    "test_path": "tests/repositories.rs"
+                },
+                "expected": "F374",
+                "stimulus": "F373",
+                "user_result": "F375"
+            }
+        ],
+        "S3": [
+            {
+                "covers": ["P1", "P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L1", "T5"],
+                    "still_passes_if": "F380",
+                    "test": "installing_a_skill_from_a_private_https_url_uses_the_host_credential_via_env_and_never_argv",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F378",
+                "stimulus": "F377",
+                "user_result": "F379"
+            },
+            {
+                "covers": ["P1", "P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L1", "T5"],
+                    "still_passes_if": "F380",
+                    "test": "installing_a_plugin_from_a_private_https_url_uses_the_host_credential_and_lands_under_the_plugins_base",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F382",
+                "stimulus": "F381",
+                "user_result": "F383"
+            },
+            {
+                "covers": ["P1", "P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L1"],
+                    "still_passes_if": "F387",
+                    "test": "a_skill_install_without_a_matching_https_credential_gets_no_credential_env_and_behaves_as_before",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F385",
+                "stimulus": "F384",
+                "user_result": "F386"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L1"],
+                    "still_passes_if": "F391",
+                    "test": "a_skill_source_with_embedded_user_credentials_is_refused_before_any_clone",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F389",
+                "stimulus": "F388",
+                "user_result": "F390"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L1"],
+                    "still_passes_if": "F391",
+                    "test": "a_plugin_source_with_embedded_user_credentials_is_refused_before_any_clone",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F389",
+                "stimulus": "F392",
+                "user_result": "F390"
+            },
+            {
+                "covers": ["P2", "P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L2"],
+                    "still_passes_if": "F396",
+                    "test": "a_failed_private_skill_install_returns_a_sanitized_error_and_leaves_no_directory_or_config_entry",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F394",
+                "stimulus": "F393",
+                "user_result": "F395"
+            },
+            {
+                "covers": ["P2", "P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L2"],
+                    "still_passes_if": "F396",
+                    "test": "a_failed_private_plugin_install_returns_a_sanitized_error_and_leaves_no_directory_or_config_entry",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F394",
+                "stimulus": "F397",
+                "user_result": "F395"
+            },
+            {
+                "covers": ["P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L5"],
+                    "still_passes_if": "F401",
+                    "test": "a_skill_name_with_a_dotdot_segment_is_refused_and_installs_nothing",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F399",
+                "stimulus": "F398",
+                "user_result": "F400"
+            },
+            {
+                "covers": ["P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L5"],
+                    "still_passes_if": "F405",
+                    "test": "a_skill_source_containing_a_symlink_escape_is_refused_and_copies_nothing",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F403",
+                "stimulus": "F402",
+                "user_result": "F404"
+            },
+            {
+                "covers": ["P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L5"],
+                    "still_passes_if": "F409",
+                    "test": "an_install_dir_that_is_a_symlink_to_outside_the_base_is_refused_and_the_target_stays_untouched",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F407",
+                "stimulus": "F406",
+                "user_result": "F408"
+            },
+            {
+                "covers": ["P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L5"],
+                    "still_passes_if": "F413",
+                    "test": "a_plugin_manifest_whose_name_escapes_the_base_is_refused_and_leaves_nothing_outside",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F411",
+                "stimulus": "F410",
+                "user_result": "F412"
+            },
+            {
+                "covers": ["P1", "P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L1"],
+                    "still_passes_if": "F417",
+                    "test": "another_users_install_uses_only_their_own_credentials_and_their_own_install_dir",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F415",
+                "stimulus": "F414",
+                "user_result": "F416"
+            },
+            {
+                "covers": ["P1", "P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T1"],
+                    "still_passes_if": "F421",
+                    "test": "a_skill_installed_from_a_real_local_git_remote_lands_under_the_skills_base",
+                    "test_path": "tests/settings.rs"
+                },
+                "expected": "F419",
+                "stimulus": "F418",
+                "user_result": "F420"
+            },
+            {
+                "covers": ["P1", "P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T1"],
+                    "still_passes_if": "F421",
+                    "test": "a_plugin_installed_from_a_real_local_git_remote_lands_under_the_plugins_base",
+                    "test_path": "tests/settings.rs"
+                },
+                "expected": "F423",
+                "stimulus": "F422",
+                "user_result": "F424"
+            },
+            {
+                "covers": ["P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T1"],
+                    "still_passes_if": "F428",
+                    "test": "a_real_git_failure_installing_a_skill_is_refused_and_leaves_no_directory_or_config_entry",
+                    "test_path": "tests/settings.rs"
+                },
+                "expected": "F426",
+                "stimulus": "F425",
+                "user_result": "F427"
+            },
+            {
+                "covers": ["P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T1"],
+                    "still_passes_if": "F428",
+                    "test": "a_real_git_failure_installing_a_plugin_is_refused_and_leaves_no_directory_or_config_entry",
+                    "test_path": "tests/settings.rs"
+                },
+                "expected": "F426",
+                "stimulus": "F429",
+                "user_result": "F427"
+            }
+        ],
+        "S4": [
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L1", "L1/F64"],
+                    "still_passes_if": "F484",
+                    "test": "import_urls_with_schemes_outside_the_allowlist_are_refused_before_any_network_call",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F482",
+                "stimulus": "F481",
+                "user_result": "F483"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L1"],
+                    "still_passes_if": "F488",
+                    "test": "skill_and_plugin_sources_with_schemes_outside_the_allowlist_are_refused_before_any_clone",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F486",
+                "stimulus": "F485",
+                "user_result": "F487"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L1", "L2"],
+                    "still_passes_if": "F492",
+                    "test": "an_scp_style_skill_source_is_refused_before_any_clone_and_never_receives_the_stored_credential",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F490",
+                "stimulus": "F489",
+                "user_result": "F491"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L4/F63", "L1/F63", "L4/F88", "L4/F89"],
+                    "still_passes_if": "F496",
+                    "test": "an_import_url_host_written_in_any_case_or_with_a_trailing_dot_matches_the_stored_credential",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F494",
+                "stimulus": "F493",
+                "user_result": "F495"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L4/F90"],
+                    "still_passes_if": "F500",
+                    "test": "a_port_in_the_source_url_is_part_of_the_host_key_for_credential_matching",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F498",
+                "stimulus": "F497",
+                "user_result": "F499"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L1", "L1/F66"],
+                    "still_passes_if": "F504",
+                    "test": "a_file_url_import_never_receives_a_stored_credential",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F502",
+                "stimulus": "F501",
+                "user_result": "F503"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L1", "L1/F65"],
+                    "still_passes_if": "F508",
+                    "test": "a_plugin_source_over_plain_http_gets_no_stored_credential",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F506",
+                "stimulus": "F505",
+                "user_result": "F507"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L2", "L2/F72", "L2/F73", "L2/F74", "L2/F75"],
+                    "still_passes_if": "F512",
+                    "test": "a_failed_import_refusal_names_the_host_and_carries_no_token_no_userinfo_and_no_private_ip_in_any_range",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F510",
+                "stimulus": "F509",
+                "user_result": "F511"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L2"],
+                    "still_passes_if": "F516",
+                    "test": "a_failed_skill_install_refusal_strips_userinfo_and_the_percent_encoded_token_from_git_output",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F514",
+                "stimulus": "F513",
+                "user_result": "F515"
+            },
+            {
+                "covers": ["P4"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F518",
+                "stimulus": "F517",
+                "user_result": "F519"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L3/F81", "L3/F82"],
+                    "still_passes_if": "F523",
+                    "test": "awkward_token_shapes_round_trip_through_the_encrypted_column_and_never_reach_the_page",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F521",
+                "stimulus": "F520",
+                "user_result": "F522"
+            },
+            {
+                "covers": ["P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L5/F96"],
+                    "still_passes_if": "F527",
+                    "test": "a_skill_name_with_a_dotdot_segment_is_refused_and_installs_nothing",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F525",
+                "stimulus": "F524",
+                "user_result": "F526"
+            },
+            {
+                "covers": ["P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L5/F97"],
+                    "still_passes_if": "F531",
+                    "test": "an_install_dir_that_is_a_symlink_to_outside_the_base_is_refused_and_the_target_stays_untouched",
+                    "test_path": "tests/git_source_credentials.rs"
+                },
+                "expected": "F529",
+                "stimulus": "F528",
+                "user_result": "F530"
+            }
+        ]
+    },
+    "counters": {
+        "B": 5,
+        "C": 4,
+        "D": 8,
+        "E": 4,
+        "F": 566,
+        "K": 11,
+        "L": 5,
+        "P": 4,
+        "S": 4,
+        "T": 6,
+        "Y": 7
+    },
+    "design": {
+        "paradigm": "object_oriented",
+        "shared": {
+            "agreement": [
+                {
+                    "contract": "per-repository mirror token (mirrors.token Encrypted, clean_url, credential_user)",
+                    "decision": "UnchangedCompatible",
+                    "locator": "src/models/mirror.rs:26,62-75 + src/workflows/sync_mirror.rs:48-59",
+                    "party": "Producer",
+                    "reason": "F34"
+                },
+                {
+                    "contract": "per-repository mirror token consumption by the mirror sync push",
+                    "decision": "UnchangedCompatible",
+                    "locator": "src/workflows/sync_mirror.rs:48-66",
+                    "party": "Consumer",
+                    "reason": "F35"
+                }
+            ],
+            "architectural_tests": [
+                {
+                    "command": "cargo test --test git_source_credentials",
+                    "id": "T1",
+                    "obligation": "F180",
+                    "oracle": "tests/git_source_credentials.rs"
+                },
+                {
+                    "command": "cargo test --test git_source_credentials --test settings",
+                    "id": "T2",
+                    "obligation": "F181",
+                    "oracle": "tests/git_source_credentials.rs + tests/settings.rs"
+                },
+                {
+                    "command": "cargo test --test git_source_credentials credential_helper_and_argv",
+                    "id": "T3",
+                    "obligation": "F182",
+                    "oracle": "tests/git_source_credentials.rs"
+                }
+            ],
+            "boundaries": {
+                "dependency_direction": "F40",
+                "driven_ports": ["F37", "F38", "F39"],
+                "driving_port": "F36",
+                "failures": [
+                    {
+                        "condition": "F41",
+                        "id": "B1",
+                        "observation": "F42",
+                        "outcome": "Refusal"
+                    },
+                    {
+                        "condition": "F43",
+                        "id": "B2",
+                        "observation": "F44",
+                        "outcome": "Refusal"
+                    },
+                    {
+                        "condition": "F45",
+                        "id": "B3",
+                        "observation": "F46",
+                        "outcome": "Refusal"
+                    },
+                    {
+                        "condition": "F47",
+                        "id": "B4",
+                        "observation": "F48",
+                        "outcome": "Refusal"
+                    },
+                    {
+                        "condition": "F49",
+                        "id": "B5",
+                        "observation": "F50",
+                        "outcome": "Refusal"
+                    }
+                ]
+            },
+            "claims": [
+                {
+                    "admitted_input": "F115",
+                    "bypass": "F117",
+                    "constructor": "#[serde(skip)] on the token field plus props built as a host list only (settings::show, repositories::new)",
+                    "consumer": "Settings.tsx and Repositories/New.tsx render from props",
+                    "harm": "F114",
+                    "id": "C1",
+                    "owner": "GitSourceCredential model (src/models/git_source_credential.rs)",
+                    "proposition": "F113",
+                    "public_observation": "F116"
+                },
+                {
+                    "admitted_input": "F120",
+                    "bypass": "F122",
+                    "constructor": "argv carries only the -c credential.helper script that reads KILN_GIT_SOURCE_TOKEN from the child env; processes built via support::shell() with no env inheritance",
+                    "consumer": "repositories.rs store, install_agent_skill.rs, install_agent_plugin.rs",
+                    "harm": "F119",
+                    "id": "C2",
+                    "owner": "support::git_source (credential_helper_args + credential_env)",
+                    "proposition": "F118",
+                    "public_observation": "F121"
+                },
+                {
+                    "admitted_input": "F125",
+                    "bypass": "F127",
+                    "constructor": "token column typed Encrypted<String> encrypted with APP_KEY before write",
+                    "consumer": "migration + model; only credential_env ever decrypts",
+                    "harm": "F124",
+                    "id": "C3",
+                    "owner": "GitSourceCredential model column",
+                    "proposition": "F123",
+                    "public_observation": "F126"
+                },
+                {
+                    "admitted_input": "F130",
+                    "bypass": "F132",
+                    "constructor": "normalize_host returns Err(Refusal) before any write; store refuses and leaves prior state intact",
+                    "consumer": "settings credential routes; credential_env reads only normalized rows",
+                    "harm": "F129",
+                    "id": "C4",
+                    "owner": "normalize_host smart constructor",
+                    "proposition": "F128",
+                    "public_observation": "F131"
+                }
+            ],
+            "closure": [
+                {
+                    "axis": "Safety",
+                    "basis": "F138",
+                    "design": "Pass",
+                    "runtime": "DesignedNotBuilt",
+                    "subject": "F137"
+                },
+                {
+                    "axis": "Inhabitation",
+                    "basis": "F140",
+                    "design": "Pass",
+                    "runtime": "DesignedNotBuilt",
+                    "subject": "F139"
+                },
+                {
+                    "axis": "PublicReachability",
+                    "basis": "F142",
+                    "design": "Pass",
+                    "runtime": "DesignedNotBuilt",
+                    "subject": "F141"
+                },
+                {
+                    "axis": "Liveness",
+                    "basis": "F144",
+                    "design": "Pass",
+                    "runtime": "DesignedNotBuilt",
+                    "subject": "F143"
+                }
+            ],
+            "constraints": [
+                {
+                    "id": "K1",
+                    "slices": ["S1", "S2", "S3", "S4"],
+                    "text": "F23"
+                },
+                {
+                    "id": "K2",
+                    "slices": ["S2", "S3", "S4"],
+                    "text": "F24"
+                },
+                {
+                    "id": "K3",
+                    "slices": ["S1", "S2", "S3", "S4"],
+                    "text": "F25"
+                },
+                {
+                    "id": "K4",
+                    "slices": ["S1"],
+                    "text": "F26"
+                },
+                {
+                    "id": "K5",
+                    "slices": ["S2"],
+                    "text": "F27"
+                },
+                {
+                    "id": "K6",
+                    "slices": ["S3"],
+                    "text": "F28"
+                },
+                {
+                    "id": "K7",
+                    "slices": ["S2", "S3"],
+                    "text": "F29"
+                },
+                {
+                    "id": "K8",
+                    "slices": ["S2", "S3", "S4"],
+                    "text": "F30"
+                },
+                {
+                    "id": "K9",
+                    "text": "F31"
+                },
+                {
+                    "id": "K10",
+                    "slices": ["S4"],
+                    "text": "F32"
+                },
+                {
+                    "id": "K11",
+                    "slices": ["S2", "S3"],
+                    "text": "F33"
+                }
+            ],
+            "constructors": [
+                {
+                    "name": "normalize_host",
+                    "signature": "fn normalize_host(host: &str) -> Result<String, Refusal> — trims, lowercases, strips one trailing dot, keeps optional :port; refuses empty, scheme, userinfo, path, slash, whitespace or control characters"
+                },
+                {
+                    "name": "GitSourceCredential::store",
+                    "signature": "async fn store(user: &User, host: &str, token: &str) -> laravel::Result<GitSourceCredential> — normalize_host validates, upserts per (user_id, normalized host), stores token as Encrypted<String>; a refusal leaves the prior row intact"
+                },
+                {
+                    "name": "git_source::credential_env",
+                    "signature": "fn credential_env(user: &User, url: &str) -> Option<(&'static str, String)> — parses the URL and returns the KILN_GIT_SOURCE_TOKEN env pair only when scheme is https and the normalized URL host exactly matches a stored host"
+                },
+                {
+                    "name": "git_source::sanitize_error",
+                    "signature": "fn sanitize_error(url: &str, output: &str) -> String — removes token substrings (raw and percent-encoded), userinfo, and private/link-local IPv4 literals from git output and returns the URL host only"
+                },
+                {
+                    "name": "git_source::credential_helper_args",
+                    "signature": "fn credential_helper_args() -> [&'static str; 4] — the two -c credential.helper arguments (empty first to clear machine config, then the sh helper reading stdin and answering only on exact host match)"
+                }
+            ],
+            "contract_tests": [
+                {
+                    "command": "cargo test --test git_source_credentials",
+                    "consumer": "src/http/handlers/settings.rs, src/http/handlers/repositories.rs, src/actions/install_agent_skill.rs, src/actions/install_agent_plugin.rs",
+                    "contract": "database/migrations/2026_12_14_000000_create_git_source_credentials_table.rs + src/models/git_source_credential.rs",
+                    "id": "T4",
+                    "obligation": "F183",
+                    "observation": "F184",
+                    "oracle": "tests/git_source_credentials.rs",
+                    "producer": "migration + GitSourceCredential model"
+                },
+                {
+                    "command": "cargo test --test git_source_credentials credential",
+                    "consumer": "src/http/handlers/repositories.rs store, src/actions/install_agent_skill.rs, src/actions/install_agent_plugin.rs",
+                    "contract": "src/support/git_source.rs credential_helper_args + credential_env + shell()",
+                    "id": "T5",
+                    "obligation": "F185",
+                    "observation": "F186",
+                    "oracle": "tests/git_source_credentials.rs (fake helper CLI records stdin/argv/env)",
+                    "producer": "src/support/git_source.rs"
+                },
+                {
+                    "command": "cargo test --test settings --test repositories && npm run types:check",
+                    "consumer": "resources/js/pages/Settings.tsx + resources/js/pages/Repositories/New.tsx",
+                    "contract": "Inertia props git_source_hosts produced by settings::show and repositories::new",
+                    "id": "T6",
+                    "obligation": "F187",
+                    "observation": "F188",
+                    "oracle": "tests/settings.rs + tests/repositories.rs + npm run types:check",
+                    "producer": "src/http/handlers/settings.rs + src/http/handlers/repositories.rs"
+                }
+            ],
+            "decisions": [
+                {
+                    "id": "D1",
+                    "text": "F15"
+                },
+                {
+                    "id": "D2",
+                    "text": "F16"
+                },
+                {
+                    "id": "D3",
+                    "text": "F17"
+                },
+                {
+                    "id": "D4",
+                    "text": "F18"
+                },
+                {
+                    "id": "D5",
+                    "text": "F19"
+                },
+                {
+                    "id": "D6",
+                    "text": "F20"
+                },
+                {
+                    "id": "D7",
+                    "text": "F21"
+                },
+                {
+                    "id": "D8",
+                    "text": "F22"
+                }
+            ],
+            "equality": [
+                {
+                    "definition": "F59",
+                    "under": "host observations (stored host list, URL host matching)"
+                },
+                {
+                    "definition": "F60",
+                    "under": "credential row observations (user, host list, encrypted round-trip)"
+                }
+            ],
+            "laws": [
+                {
+                    "id": "L1",
+                    "kind": "Invariant",
+                    "layer": "Adapter",
+                    "owner": "git_source",
+                    "statement": "F61",
+                    "treatment": {
+                        "falsifier": "F69",
+                        "generator": {
+                            "depth_bound": "n/a (flat product domain)",
+                            "domain": "F62",
+                            "must_include": ["F63", "F64", "F65", "F66"],
+                            "seed_policy": "own xorshift64 PRNG; seed recorded in the failing test and replayable; fixed default seed in CI",
+                            "shrinking": "F67",
+                            "size_bound": "10000 urls per run"
+                        },
+                        "independent_observation": "F68",
+                        "kind": "Broad"
+                    }
+                },
+                {
+                    "id": "L2",
+                    "kind": "Invariant",
+                    "layer": "Adapter",
+                    "owner": "git_source",
+                    "statement": "F70",
+                    "treatment": {
+                        "falsifier": "F78",
+                        "generator": {
+                            "depth_bound": "n/a",
+                            "domain": "F71",
+                            "must_include": ["F72", "F73", "F74", "F75"],
+                            "seed_policy": "own seeded PRNG; recorded replayable seed; fixed CI seed",
+                            "shrinking": "F76",
+                            "size_bound": "5000 pairs per run"
+                        },
+                        "independent_observation": "F77",
+                        "kind": "Broad"
+                    }
+                },
+                {
+                    "id": "L3",
+                    "kind": "RoundTrip",
+                    "layer": "Domain",
+                    "owner": "git_source_credential",
+                    "statement": "F79",
+                    "treatment": {
+                        "falsifier": "F85",
+                        "generator": {
+                            "depth_bound": "n/a",
+                            "domain": "F80",
+                            "must_include": ["F81", "F82"],
+                            "seed_policy": "own seeded PRNG; recorded replayable seed",
+                            "shrinking": "F83",
+                            "size_bound": "2000 tokens per run"
+                        },
+                        "independent_observation": "F84",
+                        "kind": "Broad"
+                    }
+                },
+                {
+                    "id": "L4",
+                    "kind": "Algebraic",
+                    "layer": "Domain",
+                    "owner": "git_source_credential",
+                    "statement": "F86",
+                    "treatment": {
+                        "falsifier": "F93",
+                        "generator": {
+                            "depth_bound": "n/a",
+                            "domain": "F87",
+                            "must_include": ["F88", "F89", "F90"],
+                            "seed_policy": "own seeded PRNG; recorded replayable seed",
+                            "shrinking": "F91",
+                            "size_bound": "10000 hosts per run"
+                        },
+                        "independent_observation": "F92",
+                        "kind": "Broad"
+                    }
+                },
+                {
+                    "id": "L5",
+                    "kind": "Invariant",
+                    "layer": "Adapter",
+                    "owner": "install_actions",
+                    "statement": "F94",
+                    "treatment": {
+                        "falsifier": "F100",
+                        "generator": {
+                            "depth_bound": "n/a",
+                            "domain": "F95",
+                            "must_include": ["F96", "F97"],
+                            "seed_policy": "own seeded PRNG; recorded replayable seed",
+                            "shrinking": "F98",
+                            "size_bound": "2000 names per run"
+                        },
+                        "independent_observation": "F99",
+                        "kind": "Broad"
+                    }
+                }
+            ],
+            "observations": [
+                {
+                    "cannot_distinguish": "F52",
+                    "description": "F51",
+                    "result_type": "Inertia props JSON"
+                },
+                {
+                    "cannot_distinguish": "F54",
+                    "description": "F53",
+                    "result_type": "status + error string"
+                },
+                {
+                    "cannot_distinguish": "F56",
+                    "description": "F55",
+                    "result_type": "argv string list"
+                },
+                {
+                    "cannot_distinguish": "F58",
+                    "description": "F57",
+                    "result_type": "helper transcript"
+                }
+            ],
+            "refuted": [
+                {
+                    "cause": "F102",
+                    "counterexample": "F103",
+                    "statement": "F101"
+                },
+                {
+                    "cause": "F105",
+                    "counterexample": "F106",
+                    "statement": "F104"
+                },
+                {
+                    "cause": "F108",
+                    "counterexample": "F109",
+                    "statement": "F107"
+                },
+                {
+                    "cause": "F111",
+                    "counterexample": "F112",
+                    "statement": "F110"
+                }
+            ],
+            "risks": [
+                {
+                    "allowed": "F147",
+                    "forbidden": "F148",
+                    "id": "Y1",
+                    "kind": "Stressor",
+                    "owner": "support::git_source::sanitize_error",
+                    "preserved": "F146",
+                    "residue": "F149",
+                    "source": "F145"
+                },
+                {
+                    "allowed": "F152",
+                    "forbidden": "F153",
+                    "id": "Y2",
+                    "kind": "Stressor",
+                    "owner": "src/http/handlers/repositories.rs store",
+                    "preserved": "F151",
+                    "residue": "F154",
+                    "source": "F150"
+                },
+                {
+                    "allowed": "F157",
+                    "forbidden": "F158",
+                    "id": "Y3",
+                    "kind": "Stressor",
+                    "owner": "src/actions/install_agent_skill.rs + install_agent_plugin.rs",
+                    "preserved": "F156",
+                    "residue": "F159",
+                    "source": "F155"
+                },
+                {
+                    "allowed": "F162",
+                    "forbidden": "F163",
+                    "id": "Y4",
+                    "kind": "Stressor",
+                    "owner": "repositories.rs + sanitize_error",
+                    "preserved": "F161",
+                    "residue": "F164",
+                    "source": "F160"
+                },
+                {
+                    "allowed": "F167",
+                    "forbidden": "F168",
+                    "id": "Y5",
+                    "kind": "SinglePointOfFailure",
+                    "owner": "instance admin (host)",
+                    "preserved": "F166",
+                    "residue": "F169",
+                    "source": "F165"
+                },
+                {
+                    "allowed": "F172",
+                    "forbidden": "F173",
+                    "id": "Y6",
+                    "kind": "Bypass",
+                    "owner": "GitSourceCredential model",
+                    "preserved": "F171",
+                    "residue": "F174",
+                    "source": "F170"
+                },
+                {
+                    "allowed": "F177",
+                    "forbidden": "F178",
+                    "id": "Y7",
+                    "kind": "Bypass",
+                    "owner": "host OS",
+                    "preserved": "F176",
+                    "residue": "F179",
+                    "source": "F175"
+                }
+            ],
+            "states": [
+                {
+                    "kind": "Admitted",
+                    "owner": "git_source_credential / git_source",
+                    "state": "F133"
+                },
+                {
+                    "kind": "Excluded",
+                    "owner": "constructors C1-C4 + validation + containment check",
+                    "state": "F134"
+                },
+                {
+                    "kind": "Unknown",
+                    "owner": "git_source host matching",
+                    "state": "F135"
+                },
+                {
+                    "kind": "Unknown",
+                    "owner": "git child process (external)",
+                    "state": "F136"
+                }
+            ]
+        },
+        "slices": {
+            "S1": {
+                "oracle": "tests/git_source_credentials.rs",
+                "public_oracle": {
+                    "expected": "F197",
+                    "falsifier": "F198",
+                    "promises": ["P1", "P2"],
+                    "stimulus": "F196"
+                },
+                "records": {
+                    "agreement": [
+                        {
+                            "contract": "git_source_credentials table + GitSourceCredential model (host normalized, token encrypted+skipped)",
+                            "decision": "Migrated",
+                            "locator": "database/migrations/2026_12_14_000000_create_git_source_credentials_table.rs + src/models/git_source_credential.rs",
+                            "party": "Producer",
+                            "reason": "F213"
+                        },
+                        {
+                            "contract": "git_source_credentials table + GitSourceCredential model",
+                            "decision": "Migrated",
+                            "locator": "src/models/git_source_credential.rs",
+                            "party": "Consumer",
+                            "reason": "F214"
+                        },
+                        {
+                            "contract": "Inertia prop git_source_hosts (Vec<String> of normalized hosts) on the Settings page",
+                            "decision": "Migrated",
+                            "locator": "src/http/handlers/settings.rs show + resources/js/pages/Settings.tsx",
+                            "party": "Producer",
+                            "reason": "F215"
+                        },
+                        {
+                            "contract": "Inertia prop git_source_hosts on the Settings page",
+                            "decision": "Migrated",
+                            "locator": "resources/js/pages/Settings.tsx",
+                            "party": "Consumer",
+                            "reason": "F216"
+                        }
+                    ],
+                    "boundaries": {
+                        "dependency_direction": "F221",
+                        "driven_ports": ["F219", "F220"],
+                        "driving_port": "F218"
+                    },
+                    "impact": [
+                        {
+                            "decision": "Changed",
+                            "kind": "migration",
+                            "locator": "database/migrations/2026_12_14_000000_create_git_source_credentials_table.rs",
+                            "reason": "F206"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "model",
+                            "locator": "src/models/git_source_credential.rs",
+                            "reason": "F207"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "mod",
+                            "locator": "src/models/mod.rs",
+                            "reason": "F208"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "handler",
+                            "locator": "src/http/handlers/settings.rs",
+                            "reason": "F209"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "route",
+                            "locator": "src/routes/web.rs",
+                            "reason": "F210"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "page",
+                            "locator": "resources/js/pages/Settings.tsx",
+                            "reason": "F211"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "test",
+                            "locator": "tests/git_source_credentials.rs",
+                            "reason": "F212"
+                        }
+                    ],
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F217"
+                        }
+                    ],
+                    "reuse": [
+                        {
+                            "decision": "CreateNew",
+                            "locator": "database/migrations/2026_12_14_000000_create_git_source_credentials_table.rs:1",
+                            "reason": "F199",
+                            "symbol": "git_source_credentials"
+                        },
+                        {
+                            "decision": "CreateNew",
+                            "locator": "src/models/git_source_credential.rs:1",
+                            "reason": "F200",
+                            "symbol": "GitSourceCredential"
+                        },
+                        {
+                            "decision": "Reuse",
+                            "locator": "src/models/mod.rs:49",
+                            "reason": "F201",
+                            "symbol": "pub use mirror"
+                        },
+                        {
+                            "decision": "Reuse",
+                            "locator": "src/http/handlers/settings.rs:13",
+                            "reason": "F202",
+                            "symbol": "pub async fn show"
+                        },
+                        {
+                            "decision": "Reuse",
+                            "locator": "src/routes/web.rs:170",
+                            "reason": "F203",
+                            "symbol": "settings::update_password"
+                        },
+                        {
+                            "decision": "Reuse",
+                            "locator": "resources/js/pages/Settings.tsx:30",
+                            "reason": "F204",
+                            "symbol": "account-security"
+                        },
+                        {
+                            "decision": "CreateNew",
+                            "locator": "tests/git_source_credentials.rs:1",
+                            "reason": "F205",
+                            "symbol": "git_source_credentials"
+                        }
+                    ]
+                },
+                "supports": ["tests/settings.rs", "tests/common/mod.rs"],
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "database/migrations/2026_12_14_000000_create_git_source_credentials_table.rs",
+                        "reason": "F189"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "src/models/git_source_credential.rs",
+                        "reason": "F190"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/models/mod.rs",
+                        "reason": "F191"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/settings.rs",
+                        "reason": "F192"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/routes/web.rs",
+                        "reason": "F193"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Settings.tsx",
+                        "reason": "F194"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "tests/git_source_credentials.rs",
+                        "reason": "F195"
+                    }
+                ],
+                "verification": [
+                    "cargo test --test git_source_credentials",
+                    "cargo test --test settings",
+                    "cargo clippy --all-targets && cargo fmt --check",
+                    "npm run types:check && npm run check && npm run build"
+                ]
+            },
+            "S2": {
+                "oracle": "tests/git_source_credentials.rs",
+                "prefactoring": {
+                    "existing_oracle": "tests/repositories.rs",
+                    "move": "F231",
+                    "preserved": "F232",
+                    "verification": ["cargo test --test repositories", "cargo test --test git_source_credentials"]
+                },
+                "public_oracle": {
+                    "expected": "F229",
+                    "falsifier": "F230",
+                    "promises": ["P1", "P2", "P3"],
+                    "stimulus": "F228"
+                },
+                "records": {
+                    "agreement": [
+                        {
+                            "contract": "credential delivery: credential_env + credential_helper_args + shell() env-only token",
+                            "decision": "Migrated",
+                            "locator": "src/support/git_source.rs",
+                            "party": "Producer",
+                            "reason": "F246"
+                        },
+                        {
+                            "contract": "credential delivery to the git child",
+                            "decision": "Migrated",
+                            "locator": "src/http/handlers/repositories.rs:110-135",
+                            "party": "Consumer",
+                            "reason": "F247"
+                        },
+                        {
+                            "contract": "import URL validation (http/https only, no userinfo, reachable-shape regex)",
+                            "decision": "Migrated",
+                            "locator": "src/http/handlers/repositories.rs:33 + src/support/git_source.rs",
+                            "party": "Producer",
+                            "reason": "F248"
+                        },
+                        {
+                            "contract": "Inertia prop git_source_hosts on Repositories/New",
+                            "decision": "Migrated",
+                            "locator": "src/http/handlers/repositories.rs new + resources/js/pages/Repositories/New.tsx",
+                            "party": "Producer",
+                            "reason": "F249"
+                        },
+                        {
+                            "contract": "Inertia prop git_source_hosts on Repositories/New",
+                            "decision": "Migrated",
+                            "locator": "resources/js/pages/Repositories/New.tsx",
+                            "party": "Consumer",
+                            "reason": "F250"
+                        }
+                    ],
+                    "boundaries": {
+                        "dependency_direction": "F255",
+                        "driven_ports": ["F252", "F253", "F254"],
+                        "driving_port": "F251"
+                    },
+                    "impact": [
+                        {
+                            "decision": "Changed",
+                            "kind": "support",
+                            "locator": "src/support/git_source.rs",
+                            "reason": "F240"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "mod",
+                            "locator": "src/support/mod.rs",
+                            "reason": "F241"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "handler",
+                            "locator": "src/http/handlers/repositories.rs",
+                            "reason": "F242"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "page",
+                            "locator": "resources/js/pages/Repositories/New.tsx",
+                            "reason": "F243"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "test",
+                            "locator": "tests/repositories.rs",
+                            "reason": "F244"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "test",
+                            "locator": "tests/git_source_credentials.rs",
+                            "reason": "F245"
+                        }
+                    ],
+                    "reuse": [
+                        {
+                            "decision": "CreateNew",
+                            "locator": "src/support/git_source.rs:1",
+                            "reason": "F233",
+                            "symbol": "git_source"
+                        },
+                        {
+                            "decision": "Reuse",
+                            "locator": "src/support/mod.rs:2",
+                            "reason": "F234",
+                            "symbol": "pub mod artifacts"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "src/http/handlers/repositories.rs:110",
+                            "reason": "F235",
+                            "symbol": "Process::new"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "resources/js/pages/Repositories/New.tsx:93",
+                            "reason": "F236",
+                            "symbol": "import_url"
+                        },
+                        {
+                            "decision": "Reuse",
+                            "locator": "tests/repositories.rs:223",
+                            "reason": "F237",
+                            "symbol": "process::fake"
+                        },
+                        {
+                            "decision": "CreateNew",
+                            "locator": "tests/git_source_credentials.rs:1",
+                            "reason": "F238",
+                            "symbol": "git_source_credentials"
+                        },
+                        {
+                            "decision": "Reuse",
+                            "locator": "src/workflows/sync_mirror.rs:53",
+                            "reason": "F239",
+                            "symbol": "credential.helper"
+                        }
+                    ]
+                },
+                "supports": ["tests/repositories.rs", "tests/common/mod.rs"],
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "src/support/git_source.rs",
+                        "reason": "F222"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/mod.rs",
+                        "reason": "F223"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/repositories.rs",
+                        "reason": "F224"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Repositories/New.tsx",
+                        "reason": "F225"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/repositories.rs",
+                        "reason": "F226"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/git_source_credentials.rs",
+                        "reason": "F227"
+                    }
+                ],
+                "verification": [
+                    "cargo test --test git_source_credentials",
+                    "cargo test --test repositories",
+                    "cargo clippy --all-targets && cargo fmt --check && npm run types:check"
+                ]
+            },
+            "S3": {
+                "oracle": "tests/git_source_credentials.rs",
+                "prefactoring": {
+                    "existing_oracle": "tests/settings.rs",
+                    "move": "F264",
+                    "preserved": "F265",
+                    "verification": [
+                        "cargo test --test settings --test agents",
+                        "cargo test --test git_source_credentials"
+                    ]
+                },
+                "public_oracle": {
+                    "expected": "F262",
+                    "falsifier": "F263",
+                    "promises": ["P1", "P2", "P3"],
+                    "stimulus": "F261"
+                },
+                "records": {
+                    "agreement": [
+                        {
+                            "contract": "credential env for git clones of skills/plugins",
+                            "decision": "Migrated",
+                            "locator": "src/support/git_source.rs credential_env",
+                            "party": "Producer",
+                            "reason": "F276"
+                        },
+                        {
+                            "contract": "install-dir containment: canonical path under the configured base, no symlink component",
+                            "decision": "Migrated",
+                            "locator": "src/support/git_source.rs + src/support/agent_config.rs:236,284",
+                            "party": "Consumer",
+                            "reason": "F277"
+                        },
+                        {
+                            "contract": "users.agent_config JSON shape (skills/plugins entries with name+source)",
+                            "decision": "UnchangedCompatible",
+                            "locator": "src/support/agent_config.rs + src/actions/install_agent_skill.rs:66-77",
+                            "party": "Producer",
+                            "reason": "F278"
+                        }
+                    ],
+                    "boundaries": {
+                        "dependency_direction": "F283",
+                        "driven_ports": ["F280", "F281", "F282"],
+                        "driving_port": "F279"
+                    },
+                    "impact": [
+                        {
+                            "decision": "Changed",
+                            "kind": "action",
+                            "locator": "src/actions/install_agent_skill.rs",
+                            "reason": "F271"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "action",
+                            "locator": "src/actions/install_agent_plugin.rs",
+                            "reason": "F272"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "support",
+                            "locator": "src/support/git_source.rs",
+                            "reason": "F273"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "test",
+                            "locator": "tests/settings.rs",
+                            "reason": "F274"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "test",
+                            "locator": "tests/git_source_credentials.rs",
+                            "reason": "F275"
+                        }
+                    ],
+                    "reuse": [
+                        {
+                            "decision": "Extend",
+                            "locator": "src/actions/install_agent_skill.rs:31",
+                            "reason": "F266",
+                            "symbol": "Process::new"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "src/actions/install_agent_plugin.rs:41",
+                            "reason": "F267",
+                            "symbol": "Process::new"
+                        },
+                        {
+                            "decision": "CreateNew",
+                            "locator": "src/support/git_source.rs:1",
+                            "reason": "F268",
+                            "symbol": "git_source"
+                        },
+                        {
+                            "decision": "Reuse",
+                            "locator": "tests/settings.rs:238",
+                            "reason": "F269",
+                            "symbol": "agent_skills_are_installed_from_a_local_directory"
+                        },
+                        {
+                            "decision": "CreateNew",
+                            "locator": "tests/git_source_credentials.rs:1",
+                            "reason": "F270",
+                            "symbol": "git_source_credentials"
+                        }
+                    ]
+                },
+                "supports": ["tests/settings.rs", "tests/agents.rs"],
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "src/actions/install_agent_skill.rs",
+                        "reason": "F256"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/actions/install_agent_plugin.rs",
+                        "reason": "F257"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/git_source.rs",
+                        "reason": "F258"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/settings.rs",
+                        "reason": "F259"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/git_source_credentials.rs",
+                        "reason": "F260"
+                    }
+                ],
+                "verification": [
+                    "cargo test --test git_source_credentials",
+                    "cargo test --test settings --test agents",
+                    "cargo clippy --all-targets && cargo fmt --check"
+                ]
+            },
+            "S4": {
+                "oracle": "tests/git_source_credentials.rs",
+                "public_oracle": {
+                    "expected": "F290",
+                    "falsifier": "F291",
+                    "promises": ["P2", "P3", "P4"],
+                    "stimulus": "F289"
+                },
+                "records": {
+                    "agreement": [
+                        {
+                            "contract": "source URL validation contract (scheme allowlist, no userinfo, credential only on https exact host)",
+                            "decision": "Migrated",
+                            "locator": "src/support/git_source.rs parse/validate + src/http/handlers/repositories.rs + src/actions/install_agent_*.rs",
+                            "party": "Producer",
+                            "reason": "F302"
+                        },
+                        {
+                            "contract": "sanitized error surface (refusal message + last_error-style strings)",
+                            "decision": "Migrated",
+                            "locator": "src/support/git_source.rs sanitize_error + src/support/refusal.rs",
+                            "party": "Consumer",
+                            "reason": "F303"
+                        }
+                    ],
+                    "boundaries": {
+                        "dependency_direction": "F308",
+                        "driven_ports": ["F306", "F307"],
+                        "driving_port": "F305"
+                    },
+                    "impact": [
+                        {
+                            "decision": "Changed",
+                            "kind": "support",
+                            "locator": "src/support/git_source.rs",
+                            "reason": "F297"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "handler",
+                            "locator": "src/http/handlers/repositories.rs",
+                            "reason": "F298"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "test",
+                            "locator": "tests/git_source_credentials.rs",
+                            "reason": "F299"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "action",
+                            "locator": "src/actions/install_agent_plugin.rs",
+                            "reason": "F300"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "action",
+                            "locator": "src/actions/install_agent_skill.rs",
+                            "reason": "F301"
+                        }
+                    ],
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F304"
+                        }
+                    ],
+                    "reuse": [
+                        {
+                            "decision": "CreateNew",
+                            "locator": "src/support/git_source.rs:1",
+                            "reason": "F292",
+                            "symbol": "git_source"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "src/http/handlers/repositories.rs:29",
+                            "reason": "F293",
+                            "symbol": "import_url"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "src/actions/install_agent_skill.rs:25",
+                            "reason": "F294",
+                            "symbol": "is_git_url"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "src/actions/install_agent_plugin.rs:35",
+                            "reason": "F295",
+                            "symbol": "is_git_url"
+                        },
+                        {
+                            "decision": "CreateNew",
+                            "locator": "tests/git_source_credentials.rs:1",
+                            "reason": "F296",
+                            "symbol": "git_source_credentials"
+                        }
+                    ]
+                },
+                "supports": ["tests/repositories.rs", "tests/settings.rs"],
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "src/support/git_source.rs",
+                        "reason": "F284"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/repositories.rs",
+                        "reason": "F285"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/actions/install_agent_skill.rs",
+                        "reason": "F286"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/actions/install_agent_plugin.rs",
+                        "reason": "F287"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/git_source_credentials.rs",
+                        "reason": "F288"
+                    }
+                ],
+                "verification": [
+                    "cargo test --test git_source_credentials",
+                    "cargo test",
+                    "cargo clippy --all-targets && cargo fmt --check",
+                    "npm run types:check && npm run check && npm run build"
+                ]
+            }
+        }
+    },
+    "examination": {
+        "E1": {
+            "observations": ["F556", "F557"],
+            "verdict": "met"
+        },
+        "E2": {
+            "observations": ["F556"],
+            "verdict": "met"
+        },
+        "E3": {
+            "observations": ["F556"],
+            "verdict": "met"
+        },
+        "E4": {
+            "class": "product_violation",
+            "observations": ["F558"],
+            "verdict": "unmet"
+        }
+    },
+    "expectations": {
+        "rows": [
+            {
+                "blocking": "yes",
+                "id": "E1",
+                "lacuna": "F310",
+                "promises": ["P1"],
+                "text": "F309"
+            },
+            {
+                "blocking": "yes",
+                "id": "E2",
+                "lacuna": "F312",
+                "promises": ["P2"],
+                "text": "F311"
+            },
+            {
+                "blocking": "yes",
+                "id": "E3",
+                "lacuna": "F314",
+                "promises": ["P3"],
+                "text": "F313"
+            },
+            {
+                "blocking": "no",
+                "id": "E4",
+                "lacuna": "F316",
+                "promises": ["P4"],
+                "text": "F315"
+            }
+        ]
+    },
+    "facts": {
+        "F1": "GitHub issue tacoda/kiln#18: Private sources: authenticated import and skill/plugin installation\n\n## Outcome\n\nPrivate repositories can be imported and private skill/plugin repositories installed using stored, encrypted credentials, without tokens appearing on command lines, in logs, or in errors.\n\n## Why now\n\nImport is public-only; skills/plugins install from git URLs without auth; review F-22/S-6 and the remaining Phase 0 \"real import test\" gap. Self-hosting users migrating from a private GitHub/GitLab repo hit this immediately.\n\n## Requirements\n\n- **Git source credentials** (per user in Settings): list of host -> token credentials (e.g. github.com) stored encrypted, values never sent back; add/replace/delete; used for HTTPS clone/fetch requests on matching hosts. Do not change per-repository mirror tokens (they stay repo-admin managed).\n- **Import**: use the stored credential for matching HTTPS hosts. Pass credentials through a git credential helper/env mechanism so the token never appears in argv or logs; sanitize errors. Keep clone-to-temp-then-move cleanup and failure removal. Support public URLs unchanged. Add a real-git import test using a local repository (e.g., file:// or a local HTTP/git-daemon fixture, or an askpass check) so the import path is exercised for real, not only faked.\n- **Skill/plugin install**: when installing from a private git URL, use the matching host credential; never log the URL with credentials or expose the token; clear failure messages. Test with a local git remote (or fake remote using CLI helper) to confirm auth path and cleanup.\n- **SSRF/path safety**: keep host/URL validation, reject non-HTTPS credentials on unexpected schemes, and avoid leaking private IP metadata in errors; ensure installed paths stay under the configured directory and symlinks are rejected as appropriate.\n- **UI**: credential management in Settings/account; import form hint when a URL host has a credential; inline errors (uses `#2`/`#6` patterns).\n- Tests: credential store encrypted/not serialized; host matching; import with auth path (mock/credential helper) + cleanup; skill/plugin install with auth; no token in errors/logs.\n\n## Acceptance criteria\n\n- [ ] Stored host credentials authenticate private import and skill/plugin install.\n- [ ] Tokens never appear in process argv, logs, errors, or props.\n- [ ] Failure cleanup works; real-git import test exists.\n- [ ] Standard checks pass.\n\n## Out of scope\n\nSSH keys/host aliases, GitHub App/OAuth flows, automatic credential refresh/expiry.\n\n## Dependencies\n\nRecommended after `#17` to reuse encrypted credential storage. Coordinates with `#10` (import route moved to new-repository page) and `#3`.",
+        "F10": "Authenticated import",
+        "F100": "canonical path escapes the base or any component is a symlink",
+        "F101": "Embedding the token in the clone URL keeps it out of process listings and logs",
+        "F102": "the URL is process argv, visible via /proc cmdline, and git echoes it in fatal: error messages",
+        "F103": "git clone https://user:secret@github.com/o/r shows secret in ps output and in the authentication-failed error",
+        "F104": "Cloning directly into the final repository directory leaves no partial state when the process is killed",
+        "F105": "SIGKILL mid-clone leaves a partial bare repo at the final path with no cleanup running",
+        "F106": "kill -9 the git clone after it created the target dir: storage repos/{id}.git exists as a partial clone with the row still present",
+        "F107": "A machine-global credential helper such as git config credential.helper=store is safe for per-user tokens",
+        "F108": "store writes plaintext credentials to a shared ~/.git-credentials file and any local repo can trigger a lookup",
+        "F109": "a second local user reads ~/.git-credentials and obtains the token",
+        "F11": "Installing an agent skill/plugin from a private HTTPS git URL uses the matching host credential via env helper; installed path stays under the configured directory with symlinks rejected; clear failure messages and cleanup.",
+        "F110": "git never sends credentials to a host other than the one in the clone URL",
+        "F111": "on redirects git re-asks the helper per requested host, so a helper that answers unconditionally leaks the token to the redirect target",
+        "F112": "https://github.com/o/r redirects to https://evil.example/ and an unconditional helper answers for evil.example",
+        "F113": "C1: a stored token never serializes to Inertia props or JSON responses",
+        "F114": "token leak to the browser or to any reader of page props/logs",
+        "F115": "any credential row the user stored",
+        "F116": "page props JSON contains no token field and no token substring (asserted in tests)",
+        "F117": "a future serde_json::to_value(&credential) call, a DB dump, or error logging; runtime boundary tests assert absence, Rust strong types + serde attribute give construction-centralised enforcement, predicate not proved",
+        "F118": "C2: the token never appears in any child git process argv",
+        "F119": "token visible via ps or /proc/<pid>/cmdline to every local user",
+        "F12": "Authenticated skill/plugin install",
+        "F120": "any stored credential plus a matching https URL",
+        "F121": "captured argv (process::fake invocation args or /proc cmdline) contains no token substring",
+        "F122": "git echoing a userinfo URL in its own errors (userinfo URLs rejected at validation and output scrubbed by sanitize_error); wrapper scripts logging argv; strength: construction-centralised, runtime-tested, not proved",
+        "F123": "C3: the plaintext token is never at rest in the database",
+        "F124": "DB file, WAL, or backup leak exposes the token",
+        "F125": "the token form field",
+        "F126": "raw column bytes differ from the token and decrypt back to it (round-trip law L3)",
+        "F127": "APP_KEY leak, SQL query logging, backups; outside the code boundary, named as risk Y5",
+        "F128": "C4: an invalid host (empty, scheme, userinfo, path, slash, control chars) cannot be stored as a credential key",
+        "F129": "credential would be attached to the wrong origin or enable SSRF-style misuse",
+        "F13": "URL/host validation hardened: only http(s) import URLs, embedded credentials in URLs rejected, non-HTTPS schemes never receive stored credentials, host matching is exact and case-insensitive, and errors never leak tokens or private-IP metadata.",
+        "F130": "the host form field on /settings/git-source-credentials",
+        "F131": "422 response and no row in git_source_credentials",
+        "F132": "a direct DB insert bypassing the model; mitigated by unique(user_id, host) and contract test on the table shape",
+        "F133": "host strings accepted by normalize_host (labels/digits/hyphens/dots, optional :port, normalized lowercase without trailing dot); https import/install URLs; token strings 1..255 chars",
+        "F134": "plaintext token in the DB, props, argv, logs or errors; userinfo URLs; credential attachment to non-https schemes or non-matching hosts; symlinked or escaping install dirs; a failed import/install leaving a row or directory",
+        "F135": "IDN/punycode host equivalence (github.com vs its punycode form) - treated as different hosts, conservatively no credential attached",
+        "F136": "git behavior on cross-host redirects: the helper answers per requested host from stdin, so a redirected request to a non-matching host gets no credential; whether the remote still succeeds is external; residue recorded as risk Y4",
+        "F137": "Safety: a stored token never leaves via argv, logs, errors, props, or plaintext DB (claims C1-C3)",
+        "F138": "constructors (serde skip, Encrypted column, env-only helper, shell no-inherit) + laws L1/L2/L3 + contract tests; bypasses named in claims and risks Y6/Y7",
+        "F139": "Inhabitation: a valid credential row and a matching https URL are constructible through the public store route",
+        "F14": "SSRF/path safety + error sanitization + standard checks",
+        "F140": "normalize_host admits the documented host domain; store upserts; tests/settings + tests/git_source_credentials will observe a row plus host-only listing",
+        "F141": "Public reachability: a signed-in user reaches the credential routes, import and skill/plugin install through the web driving ports",
+        "F142": "routes registered inside the Authenticate group (src/routes/web.rs); handlers take Authenticated<User>; guests redirected",
+        "F143": "Liveness: no eventual-progress claim exists - all flows are bounded synchronous HTTP plus one-shot child processes",
+        "F144": "liveness non-applicable by construction (decision: formal verification); no model checker required, so no INDETERMINATE model claim",
+        "F145": "git stderr/stdout echoing a URL with userinfo or the token on authentication failure (refuted R1)",
+        "F146": "inline refusal with a sanitized message naming only the host",
+        "F147": "generic authentication-failed hint per host",
+        "F148": "token bytes (raw or percent-encoded), userinfo, or private IPs in any error or log",
+        "F149": "userinfo URLs are rejected at validation before any network call; sanitize_error also strips percent-encoded forms; law L2 tests the scrubber",
+        "F15": "Credential store: new git_source_credentials table (id, user_id FK cascade_on_delete, host, token text, timestamps, unique(user_id, host)) with model src/models/git_source_credential.rs; token is Encrypted<String> with #[serde(skip)] so it never serializes; the Settings page lists hosts only.",
+        "F150": "process killed (SIGKILL) between the temp clone and the rename into repository_dir (refuted R2)",
+        "F151": "on handled failures the row, temp dir and final dir are all removed (K7)",
+        "F152": "a leftover storage imports/{id}.tmp until the next import of that id or a retention sweep",
+        "F153": "a repository row without a complete bare dir, or a partial dir at the final path",
+        "F154": "an unhandled crash can leave the row plus a tmp dir; the import re-run removes both before cloning; recorded here as the single crash window",
+        "F155": "a cloned or copied package contains symlinks pointing outside the configured base",
+        "F156": "containment check: canonicalize the install dir, require the configured base as prefix, reject any symlink component (law L5)",
+        "F157": "installing the package only when the check passes",
+        "F158": "installing such a package; any read through it afterwards",
+        "F159": "TOCTOU between check and use is narrow (single-user storage dir); re-check after clone before rename",
+        "F16": "Credential delivery: per-invocation git credential helper via git -c credential.helper= -c credential.helper=<sh script that reads protocol/host lines from stdin and answers username/password only on exact normalized host match>; token reaches git only through the child process env (KILN_GIT_SOURCE_TOKEN), reusing the sync_mirror.rs:48-59 pattern; all import/install git processes are built through support::shell() (src/support/shell.rs) so no ambient env leaks; the token is never in argv.",
+        "F160": "import/install URL redirects or DNS-rebinds to a private IP (SSRF)",
+        "F161": "scheme/host validation before any network call; helper answers only for the matching host (refuted R4)",
+        "F162": "error messages naming the URL host only",
+        "F163": "private-IP metadata in errors or logs",
+        "F164": "kiln must be able to fetch the URL by design, so host allowlisting is out of scope; only error leakage is prevented (K8)",
+        "F165": "APP_KEY rotation or loss makes stored tokens undecryptable",
+        "F166": "all other account data unaffected",
+        "F167": "the user re-enters credentials after a key change",
+        "F168": "any plaintext fallback storage",
+        "F169": "stored credentials become unreadable and are treated as absent; re-adding is the remedy",
+        "F17": "Host matching: a stored credential is attached iff the URL scheme is exactly https and the normalized host (trim, lowercase, strip one trailing dot; optional :port kept as part of the key; no scheme, userinfo or path allowed in a stored host) equals a stored host exactly; http/file/git@/ssh URLs never receive credentials and URLs with embedded user:pass@ are rejected at validation.",
+        "F170": "future code serializing the credential model directly (serde_json::to_value) or a new page reading the row",
+        "F171": "#[serde(skip)] plus props built as host lists",
+        "F172": "host lists in props",
+        "F173": "token in any response payload",
+        "F174": "covered by contract test asserting props and DB shape; no static proof (Rust attribute, not a type-level guarantee)",
+        "F175": "a foreign same-uid process reading /proc/<pid>/environ of the short-lived git child",
+        "F176": "child processes get no inherited env (support::shell) and only the explicit KILN_GIT_SOURCE_TOKEN; short-lived",
+        "F177": "the git child itself reading its own env",
+        "F178": "persisting env anywhere",
+        "F179": "OS-level visibility of a child env to the same uid remains; accepted as a host-level limit, not closable in code",
+        "F18": "Import flow: validate the URL (http/https only, no userinfo), clone --bare into a temp dir storage imports/{repository_id}.tmp with the credential env when the host matches, then rename into repository_dir; any failure removes the temp dir, the final dir and the repository row, and returns a sanitized refusal (URL without credentials, git output with token and private-IP substrings scrubbed).",
+        "F180": "P3: a real-git import test (real git binary cloning a local file:// fixture, no process::fake) plus failure cleanup leaving no row and no directory",
+        "F181": "P1+P2: credential store encrypted at rest, never serialized, Settings lists hosts only; stored credential authenticates a private import and a private skill/plugin install",
+        "F182": "P2: the token never appears in argv, logs or errors - argv captured from the child process, sanitized error asserted token-free, helper transcript shows host-gated answers",
+        "F183": "P1+P2: credential store contract - table shape, encrypted column, serde-skip, host-only listing",
+        "F184": "hosts listed; raw column is ciphertext; no token in any response payload",
+        "F185": "P2: credential delivery contract - per-invocation helper, env-only token, host-gated answers, never argv",
+        "F186": "captured argv has no token; helper transcript answers only on exact host match",
+        "F187": "UI props contract: git_source_hosts on Settings and Repositories/New are host strings only",
+        "F188": "props JSON contains host strings and no token; pages type-check",
+        "F189": "new table: id, user_id FK cascade_on_delete, host, token text (encrypted), timestamps, unique(user_id, host)",
+        "F19": "Skill/plugin install: https git URLs get the same credential env; after clone or copy, canonicalize the install dir and require it under the configured agent-skills/agent-plugins base with no symlink component; on any failure remove the dir and leave agent_config unchanged; the source URL is never logged with credentials.",
+        "F190": "model owning normalize_host, store upsert, host-only listing; token Encrypted<String> with #[serde(skip)]",
+        "F191": "export GitSourceCredential",
+        "F192": "show passes git_source_hosts (host strings only); new store/destroy credential actions with inline validation errors",
+        "F193": "three routes inside the existing Authenticate group beside the other /settings routes",
+        "F194": "new Git source credentials section (sixth anchored section) listing hosts with add/replace/delete forms",
+        "F195": "oracle: encrypted-not-plaintext at rest, never serialized, hosts-only listing, host validation refusals, CRUD via HTTP",
+        "F196": "signed-in user posts host=GitHub.COM token=secret to /settings/git-source-credentials, then GET /settings",
+        "F197": "row stored with normalized host github.com; the page props list contains github.com and no token value; the raw DB column is ciphertext, not secret",
+        "F198": "page props contain the token, the DB column holds plaintext, or the stored host is not normalized",
+        "F199": "new forward-only create-table migration; schema-builder style reused from database/migrations/2026_12_03_120000_create_agent_tables.rs",
+        "F2": "Private repositories import and private skill/plugin installs authenticate with stored per-user host credentials, with tokens never exposed in argv, logs, errors, or props",
+        "F20": "UI: a new Git source credentials section in Settings (list hosts, add/replace token per host, delete) posting to new /settings/git-source-credentials routes with inline errors (#2/#6 patterns); Repositories/New receives a git_source_hosts prop (host names only) and hints inline when the typed import URL host has a stored credential.",
+        "F200": "new model; token Encrypted<String> with serde skip copied from the mirror token at src/models/mirror.rs line 26",
+        "F201": "same one-line pub use registration; GitSourceCredential joins it",
+        "F202": "show field-by-field props pattern reused; git_source_hosts is built from host columns only so no token becomes a prop",
+        "F203": "three credential routes appended beside the existing /settings routes inside the Authenticate group",
+        "F204": "anchored SECTIONS pattern reused for the new Git source credentials section",
+        "F205": "new oracle file in the HTTP feature-test style of tests/settings.rs",
+        "F206": "new forward-only create table; no existing table altered",
+        "F207": "new model file; owns host normalization, upsert, host-only listing",
+        "F208": "one export line added; no existing model changed",
+        "F209": "show gains git_source_hosts prop; two new actions appended; existing actions untouched",
+        "F21": "Real-git tests: import is exercised against a real local git repository via a file:// URL (real git binary, no process::fake), plus a credential-helper check using a fake helper CLI that records stdin/argv/env to prove the token arrives via env and never via argv.",
+        "F210": "three POST routes appended inside the Authenticate group; existing routes unchanged",
+        "F211": "SECTIONS gains one entry; one new section element; existing sections untouched",
+        "F212": "new oracle file; existing test files unchanged",
+        "F213": "new contract created by this slice; all consumers (settings handler, import, install actions) read through the model, never raw SQL",
+        "F214": "settings.rs store/destroy write only via GitSourceCredential::store/delete; repositories.rs and install actions will read via credential_env",
+        "F215": "props! adds git_source_hosts; value is built from host columns only, so the prop can never carry a token",
+        "F216": "the new section renders the host list and posts host+token; TypeScript prop type is string[]",
+        "F217": "S1 adds a new model, migration, routes and one page section and only appends to settings.rs; there is no existing behavior-preserving code move to make, so no L1-L6 prefactoring move applies; the existing settings tests are the unchanged oracle",
+        "F218": "GET /settings plus POST /settings/git-source-credentials and POST /settings/git-source-credentials/delete inside the Authenticate group (src/routes/web.rs)",
+        "F219": "git_source_credentials table via the GitSourceCredential model",
+        "F22": "Formal verification: no claim requires a model checker - import/install are single-actor linear request sequences whose failure branches are closed by construction (temp-then-move, cleanup, host-gated helper) and covered by feature tests; no shared mutable state across actors, no retry protocol, no eventual-progress promise (bounded synchronous HTTP), so liveness is non-applicable. quint and tla2tools.jar are absent on this host; had a model been required its claims would be INDETERMINATE (install: npm install -g @informalsystems/quint, or tla2tools.jar from github.com/tlaplus/tla2tools/releases run via java -cp tla2tools.jar tlc2.TLC).",
+        "F220": "Inertia props to resources/js/pages/Settings.tsx",
+        "F221": "handler -> model -> DB; page consumes props only, never the model row",
+        "F222": "shared credential channel: normalize_host, credential_env, credential_helper_args, clone-with-credential (temp-then-move), sanitize_error, install containment check",
+        "F223": "export git_source module",
+        "F224": "store validates the URL (http/https, no userinfo), attaches credential_env on host match, clones to temp then moves, sanitizes errors, cleans up row+dirs on failure; new passes git_source_hosts",
+        "F225": "import section hints inline when the typed URL host is in git_source_hosts",
+        "F226": "extend import tests: real-git file:// import, failure cleanup, hint prop presence, userinfo rejection",
+        "F227": "oracle for S2: real-git import with credential path, argv/token absence, sanitized errors, cleanup",
+        "F228": "signed-in user with a stored credential posts import_url pointing at a private local git remote fixture while a fake credential helper records its stdin/argv/env; a second run imports a real file:// repo with the real git binary",
+        "F229": "the clone succeeds; the helper transcript shows an answer only for the matching host; captured argv contains no token; on a forced failure no row and no directory remain",
+        "F23": "K1 (P2): tokens never appear in process argv, logs, errors, Inertia props, or plaintext database columns.",
+        "F230": "token in argv/logs/error, credential sent to a non-matching host, row or dir left behind after failure, or the file:// import not exercised by real git",
+        "F231": "extract the import clone (credential helper args, env attach, temp-then-move, sanitize, cleanup) out of repositories.rs store into support::git_source::clone_bare, leaving the handler to validate input and orchestrate row/dir lifecycle",
+        "F232": "public URLs clone exactly as before with no credential env; failure cleanup removes the same artifacts; existing import tests in tests/repositories.rs pass unchanged",
+        "F233": "new shared credential-channel module created by S2",
+        "F234": "one pub mod plus pub use line added",
+        "F235": "the existing import clone call is extended with helper args, env attach, temp-then-move and sanitized errors",
+        "F236": "the import field gains the credential-host hint in the existing hint slot",
+        "F237": "existing fake-based import tests keep passing unchanged; a real-git file:// test is added beside them",
+        "F238": "S2 oracle tests live in the new test file",
+        "F239": "per-invocation credential-helper env pattern reused; S2 adds the stdin host gate so redirects receive nothing",
+        "F24": "K2: import/install source URLs are http(s) only; URLs with embedded user:pass@ credentials are rejected at validation; stored credentials are attached only to https URLs.",
+        "F240": "new shared module created; owns the whole credential channel",
+        "F241": "one pub use line",
+        "F242": "store import branch reworked to validate+credential+temp-then-move+sanitize+cleanup; new gains one prop; create branch untouched",
+        "F243": "import field hint extended; no other section touched",
+        "F244": "existing import tests keep passing (public URL unchanged, K11); new tests appended",
+        "F245": "S2 oracle tests live here alongside S1",
+        "F246": "git_source produces the helper args and env; repositories.rs store consumes them for the import clone",
+        "F247": "store builds the clone through git_source with the env pair attached only on host match; argv carries helper script only",
+        "F248": "NewRepository regex remains the input gate; git_source parse adds scheme and userinfo rules before any network call",
+        "F249": "new() passes the user host list; New.tsx consumes it for the inline hint",
+        "F25": "K3: host matching is exact and case-insensitive after normalization (trim, lowercase, strip one trailing dot); non-matching hosts receive no credential.",
+        "F250": "page derives the hint from the prop by parsing the typed URL host; no token ever crosses this prop",
+        "F251": "POST /repositories with import_url (src/http/handlers/repositories.rs store) plus GET /repositories/new for the host hint",
+        "F252": "git child process (clone --bare with per-invocation credential helper and env-only token)",
+        "F253": "filesystem: storage imports/{id}.tmp then rename to repos/{id}.git",
+        "F254": "repositories table row + journey_events record",
+        "F255": "handler -> support::git_source (validation, credential_env, sanitize) -> Process/FS/DB; page consumes git_source_hosts prop only",
+        "F256": "git URL branch attaches credential env on host match; clone into temp then containment check then move; sanitize error; cleanup on failure",
+        "F257": "same credential + containment treatment for plugin clones; manifest rename keeps containment check on the final dir",
+        "F258": "S3 consumes credential_env/clone helpers and adds the install-dir containment check (canonicalize + base prefix + no symlink component)",
+        "F259": "skill/plugin install tests extended with a local git remote (file://) auth path and cleanup assertions",
+        "F26": "K4: tokens are stored via laravel Encrypted<String> (APP_KEY) at rest and marked #[serde(skip)]; pages and props send back hosts only, never values.",
+        "F260": "S3 oracle: private skill/plugin install via local git remote, no token in errors, containment/symlink rejection",
+        "F261": "signed-in user with a stored host credential installs a skill and a plugin from a private local git remote (file:// fixture clone or a fake remote using a CLI helper), plus one source dir containing a symlink escape",
+        "F262": "both installs succeed into dirs under the configured base; the helper transcript shows a host-matched answer; the error paths name the source without credentials; the symlink source is refused with 422 and leaves no directory; agent_config updated only on success",
+        "F263": "token in any error/log/argv, install outside the base, symlink accepted, or config updated after a failed install",
+        "F264": "extract the shared credentialed clone + containment check (clone to temp, helper args, env attach, canonicalize/prefix/symlink check, move) into support::git_source so both install actions call one function instead of duplicating the clone call",
+        "F265": "local-path installs, SKILL.md/manifest checks, config update and uninstall flows behave exactly as today; existing tests/settings.rs skill/plugin tests pass unchanged",
+        "F266": "the skill clone call is extended with credential helper args and env on host match",
+        "F267": "the plugin clone call gets the same credential treatment",
+        "F268": "S3 consumes the shared module and adds the install-dir containment check",
+        "F269": "existing local-dir install tests run unchanged; git-remote auth tests are added",
+        "F27": "K5: per-repository mirror tokens (src/models/mirror.rs) stay repo-admin managed; this feature does not change them.",
+        "F270": "S3 oracle tests live in the new test file",
+        "F271": "git branch credentialed + temp/containment move + sanitized errors; local branch and uninstall untouched",
+        "F272": "same treatment; manifest-name rename re-checked for containment on the final dir",
+        "F273": "gains install containment check used by both actions",
+        "F274": "existing local-dir skill/plugin tests keep passing; new git-remote auth tests appended",
+        "F275": "S3 oracle tests appended",
+        "F276": "same contract as S2 import; actions attach the env pair only on https + exact host match",
+        "F277": "both install actions run the check on the temp clone before the move and on the final dir after a manifest rename",
+        "F278": "the config shape is unchanged; source keeps the credential-free URL and no token is stored there",
+        "F279": "POST /settings/agent-skills and POST /settings/agent-plugins (src/http/handlers/agent_skills.rs:18, src/http/handlers/agent_plugins.rs:17)",
+        "F28": "K6: installed skill/plugin paths must stay under the configured storage directory; symlinked dirs or escaping paths are rejected.",
+        "F280": "git child process (clone --depth 1 with credential env on host match)",
+        "F281": "storage app agent-skills/{user}/{name} and agent-plugins/{user}/{name} dirs with containment + symlink rejection",
+        "F282": "users.agent_config JSON (skills/plugins lists)",
+        "F283": "handler -> action -> support::git_source (credential_env, containment) -> Process/FS/DB",
+        "F284": "S4 hardening lives here: scheme allowlist, userinfo rejection, credential only on https, sanitize_error scrubbing tokens/percent-encoded forms/private IPs",
+        "F285": "import_url input validation extended (no user:pass@, http/https only) before the clone",
+        "F286": "source URL validation: reject embedded credentials and non-http(s) git sources before cloning",
+        "F287": "same source validation as skills",
+        "F288": "S4 oracle: scheme/userinfo refusals, no-credential-on-http, sanitizer law tests, no token/private IP in errors",
+        "F289": "signed-in user submits import_url values https://user:pw@github.com/o/r, http://github.com/o/r, ftp://x/y and a skill source git@github.com:o/r.git while a credential for github.com exists; a forced clone failure is also triggered",
+        "F29": "K7 (P3): a failed import or install leaves no repository row and no directory behind.",
+        "F290": "userinfo and non-http(s) URLs are refused 422 before any network call; the http URL clone runs with no credential env; the failed clone error names the host only and contains no token and no private IP",
+        "F291": "any request proceeds past validation, any credential env attached to a non-https or non-matching host, or token/IP bytes in the error",
+        "F292": "S4 hardening (validators + sanitizer) lives in the shared module",
+        "F293": "the import_url regex gate is extended with userinfo rejection",
+        "F294": "git-URL detection stays; S4 rejects userinfo sources and non-https schemes before cloning",
+        "F295": "same source validation for plugins",
+        "F296": "S4 oracle tests live in the new test file",
+        "F297": "validators + sanitizer added; laws L1/L2/L4 test them",
+        "F298": "import_url validation extended; clone call unchanged (already goes through git_source)",
+        "F299": "S4 oracle appended; existing tests untouched",
+        "F3": "Stored per-user host credentials (encrypted at rest, values never sent back) authenticate private repository import and private skill/plugin install over HTTPS.",
+        "F30": "K8: errors never leak tokens or private-IP metadata; git output and URLs are sanitized before entering a refusal message.",
+        "F300": "plugin source validation added before the clone branch; rest unchanged",
+        "F301": "skill source validation added before the clone branch; rest unchanged",
+        "F302": "git_source validates once; all three call sites consume the decision and never re-implement it",
+        "F303": "every user-facing error from clone/install passes sanitize_error; tests assert no token/private IP",
+        "F304": "S4 only adds validators and the sanitizer next to the existing ones (same shape as validate_branch_name); no existing code is moved, so no L1-L6 prefactoring move applies",
+        "F305": "the same web inputs: import_url on POST /repositories, source on /settings/agent-skills and /settings/agent-plugins, host on /settings/git-source-credentials",
+        "F306": "URL/host validators and sanitize_error in src/support/git_source.rs",
+        "F307": "captured process argv and error strings in tests",
+        "F308": "handlers/actions -> git_source validators/sanitizer; nothing reaches git or a refusal message without passing them",
+        "F309": "As a user, I can store my host credentials once (encrypted at rest, never sent back) and have them authenticate private repository import and private skill/plugin install over HTTPS.",
+        "F31": "K9 (out of scope): no SSH keys/host aliases, no GitHub App/OAuth flows, no automatic credential refresh or expiry.",
+        "F310": "No recorded user-visible evidence yet that a stored per-user host credential completes a private repository import and a private skill/plugin install over HTTPS end to end.",
+        "F311": "As a user, my token never appears in process argv, logs, error messages, Inertia props, or the database in plaintext.",
+        "F312": "No recorded evidence yet that every surface a user or operator can observe (argv, logs, errors, Inertia props, database) is free of the plaintext token.",
+        "F313": "As a user, a failed import or install leaves no credential row and no directory behind, and the import path is exercised by a real-git import test, not only a faked one.",
+        "F314": "No recorded evidence yet of failure cleanup (failed import/install leaves no row or directory) or of a real-git import test exercising the import path.",
+        "F315": "As a user, the standard checks pass: cargo fmt, cargo clippy, cargo test, and the frontend types:check, check and build.",
+        "F316": "No recorded evidence yet that the project's standard checks all pass for this feature, so a user cannot yet rely on the delivered state being verified.",
+        "F317": "A signed-in user stores a git source credential on the settings page with host GitHub.COM and a secret token, then opens the settings page",
+        "F318": "The credential is stored under the normalized host github.com, the page lists github.com and never the token value, and the raw database column is ciphertext that decrypts back to the entered token",
+        "F319": "The user sees github.com in their git source credentials list and their token nowhere on the page or in the stored column",
+        "F32": "K10 (P4): standard checks pass: cargo fmt, cargo clippy --all-targets, cargo test, npm run types:check, npm run check, npm run build.",
+        "F320": "the token were encrypted with a key other than the app key while still decryptable in-process",
+        "F321": "A signed-in user stores a credential for a host and then stores the same host again written in uppercase with surrounding whitespace and one trailing dot, using a different token",
+        "F322": "Exactly one row remains for that host, the stored host is normalized, and the stored token is the second one; the settings page lists the host once and no token",
+        "F323": "The user sees one entry for the host with the new token in effect and no duplicate",
+        "F324": "two rows were kept and only the page deduplicated the display",
+        "F325": "A signed-in user deletes a stored host credential, naming the host in a different case",
+        "F326": "The credential row is removed, the host disappears from the settings page list, and no token appears anywhere on the page",
+        "F327": "The user no longer sees the host in their git source credentials list",
+        "F328": "the row were deleted but the host still listed from another source",
+        "F329": "A signed-in user tries to store a credential whose host is a full URL with a scheme, contains embedded user and password, has a path, or is empty or has spaces",
+        "F33": "K11: public URLs (no stored credential for the host) behave exactly as today; no credential env is attached.",
+        "F330": "Each attempt is refused with an inline error on the host field and no credential row is stored",
+        "F331": "The user sees an inline error on the host field and their credential list stays empty",
+        "F332": "a scheme-only or path-only host were accepted while the page still rendered",
+        "F333": "A signed-in user submits a host credential without a token",
+        "F334": "The submission is refused with an inline error on the token field and no credential row is stored",
+        "F335": "The user sees an inline error on the token field and nothing is saved",
+        "F336": "an empty token were stored while the page hid it",
+        "F337": "A signed-in user stores credentials for a mixed-case host with a trailing dot and for the same host with a port",
+        "F338": "The stored hosts are github.com and github.com:8443 as two distinct rows; the settings page lists both normalized hosts and no token",
+        "F339": "The user sees both hosts in their list, normalized, with the port kept distinct",
+        "F34": "K5: mirror tokens stay repo-admin managed; this feature adds per-user source credentials only and does not touch the mirror contract",
+        "F340": "the port were stripped so github.com:8443 collided with github.com",
+        "F341": "A second signed-in user opens the settings page and tries to delete the first user's stored host credential",
+        "F342": "The second user's host list is empty and never contains the first user's host or token, and the first user's credential row remains stored",
+        "F343": "The second user sees no credentials of the first user and cannot remove them",
+        "F344": "the host names were shared across users while token values stayed hidden",
+        "F345": "A signed-out visitor tries to store or delete a host credential and to open the settings page",
+        "F346": "Each request is redirected to the login page and no credential row is stored",
+        "F347": "The visitor is sent to the login page and nothing is saved",
+        "F348": "a guest could reach the handler and only the page render was blocked",
+        "F349": "A signed-in user with a stored credential for GitHub.COM. posts import_url https://github.com/tacoda/kiln-private to POST /repositories while a fake git clone records the child process argv and env",
+        "F35": "K5: sync_mirror keeps its own KILN_MIRROR_* env helper; source credentials are a separate per-user channel and never feed mirror pushes",
+        "F350": "The clone succeeds; its command line carries the per-invocation credential helper and the plain URL, the token reaches the git child only through the KILN_GIT_SOURCE_TOKEN env pair, and no argv element contains the token",
+        "F351": "The private import succeeds and the token is visible nowhere in the process command line",
+        "F352": "the token were embedded in the clone URL instead of the env, so the argv itself would expose it",
+        "F353": "A signed-in user with a stored github.com credential posts import_url https://github.com/tacoda/kiln-private while a fake clone fails with exit 128 and stderr quoting the token raw and percent-encoded plus 192.168.1.10 and 10.0.0.5",
+        "F354": "A 409 refusal whose body contains none of the token forms or private IPs, and no repository row, repository directory or import staging directory remains",
+        "F355": "The failed private import shows a clean error that names no secret and leaves nothing behind",
+        "F356": "the raw git output were passed through unsanitized, leaking the token and private IPs into the refusal",
+        "F357": "A signed-in user with a stored credential for github.com posts import_url http://github.com/tacoda/kiln and then https://gitlab.com/tacoda/kiln to POST /repositories while a fake git clone records argv and env",
+        "F358": "Both clones run with no credential env attached and no token in any argv element, and both public-style imports succeed unchanged",
+        "F359": "Public and non-matching imports work exactly as before, with no credential sent",
+        "F36": "web driving ports inside the Authenticate group: POST /settings/git-source-credentials(+/delete), GET /settings, POST /repositories with import_url, GET /repositories/new, POST /settings/agent-skills, POST /settings/agent-plugins",
+        "F360": "a credential were attached to a non-https URL or sent to a non-matching host",
+        "F361": "A signed-in user posts import_url pointing at a local file:// bare repository fixture to POST /repositories with no process fake active",
+        "F362": "The real git binary clones the fixture: a repository row and directory exist holding the fixture own commit and README, and the import is on the history record",
+        "F363": "The local import really lands in kiln with the fixture history, not a faked one",
+        "F364": "the import path were only exercised by a faked git process, so a broken real clone would go unnoticed",
+        "F365": "A signed-in user posts import_url file:///nonexistent/kiln-fixture-that-does-not-exist.git to POST /repositories with no process fake active",
+        "F366": "A 409 from the real git failure, and no repository row, repository directory or import staging directory remains",
+        "F367": "A failed real import leaves kiln exactly as it was",
+        "F368": "the failed real clone left a partial directory or row behind",
+        "F369": "A signed-in user with a stored github.com credential posts import_url https://user:pw@github.com/tacoda/kiln-private to POST /repositories",
+        "F37": "git_source_credentials and repositories tables plus users.agent_config via the models",
+        "F370": "A validation refusal on import_url before any clone runs: no git clone is attempted and no repository row is stored",
+        "F371": "A URL with embedded credentials is refused inline instead of being cloned with secrets in argv",
+        "F372": "the userinfo URL were cloned as-is, putting the embedded credentials in the process argv",
+        "F373": "A signed-in user with a stored GitHub.COM. credential opens GET /repositories/new; a second user without credentials opens the same page",
+        "F374": "The page props carry git_source_hosts as [\"github.com\"] for the first user and [] for the second, host strings only, with no token anywhere in the payload",
+        "F375": "The import form can hint that the typed URL host has a stored credential, and the token never reaches the page",
+        "F376": "the hosts prop also carried the token value to the browser",
+        "F377": "A signed-in user who stored a credential for github.com (saved in another case with a trailing dot) installs an agent skill named review from the private URL https://github.com/tacoda/kiln-skill-private",
+        "F378": "The install clone runs with the per-invocation credential helper and the plain URL on its command line, the token reaches the git process only through its environment together with the normalized host, no command-line argument carries the token, the skill lands as a real directory under the configured agent-skills base, and the user's agent configuration records the skill with its credential-free source",
+        "F379": "The user sees the private skill installed in their settings, and their token appears nowhere they can observe",
+        "F38": "git child processes (clone/push) built through support::shell plus the per-invocation credential helper",
+        "F380": "the token were also put on the git command line while still present in the environment",
+        "F381": "A signed-in user with a stored credential for github.com installs an agent plugin from the private URL https://github.com/tacoda/kiln-plugin-private.git whose package manifest names it release-kit",
+        "F382": "The install clone carries the per-invocation credential helper and the plain URL on its command line, the token reaches the git process only through its environment, no command-line argument carries the token, and the package lands as a real directory under the configured agent-plugins base under its manifest name with the manifest and instructions readable",
+        "F383": "The user sees the private plugin installed in their settings, and their token appears nowhere they can observe",
+        "F384": "A signed-in user with a credential for github.com installs skills from http://github.com/tacoda/kiln-skill and from https://gitlab.com/tacoda/kiln-skill, neither an exact https host match for the stored credential",
+        "F385": "Both clones run with the plain URL and no credential helper or credential environment attached, no token appears on any command line, and both installs succeed exactly as before",
+        "F386": "The user's public skill sources keep installing exactly as before, with no credential attached",
+        "F387": "a credential environment were attached to a non-https or non-matching host clone",
+        "F388": "A signed-in user with a credential for github.com tries to install an agent skill from https://user:pw@github.com/tacoda/kiln-skill-private, a URL with embedded user and password",
+        "F389": "The install is refused with 422 before any git clone runs, the response does not echo the embedded credentials, and no install directory or agent config entry is left",
+        "F39": "filesystem under storage (repos/, imports/, agent-skills/, agent-plugins/) with containment checks",
+        "F390": "The user sees a refusal and learns the source URL itself must not carry credentials",
+        "F391": "a clone were attempted for the URL with embedded credentials",
+        "F392": "A signed-in user with a credential for github.com tries to install an agent plugin from https://user:pw@github.com/tacoda/kiln-plugin-private.git, a URL with embedded user and password",
+        "F393": "A signed-in user with a credential for github.com installs a skill from https://github.com/tacoda/kiln-skill-private and the clone fails with git output quoting the token raw and percent-encoded plus private IP addresses",
+        "F394": "The refusal is a 409 that names the source URL without credentials and contains no token in raw or percent-encoded form and no private IP address, and no install directory or agent config entry remains",
+        "F395": "The user sees a clear failure naming the source, no secret in it, and nothing installed",
+        "F396": "the raw git output with the token and private IPs were passed through unsanitized",
+        "F397": "A signed-in user with a credential for github.com installs a plugin from https://github.com/tacoda/kiln-plugin-private.git and the clone fails with git output quoting the token raw and percent-encoded plus a link-local IP address",
+        "F398": "A signed-in user installs an agent skill named ../escape-s3 from a valid local source directory",
+        "F399": "The install is refused with 422 and nothing appears under the user's install directory or at the install base root, and no agent config entry is recorded",
+        "F4": "Tokens never appear in process argv, logs, errors, Inertia props, or the database in plaintext.",
+        "F40": "handlers/actions -> support::git_source (validation, credential env, sanitize, containment) -> Process/DB/FS; Inertia pages consume host-only props; the git child and the DB never depend on handlers",
+        "F400": "The user sees the name refused and nothing installed",
+        "F401": "a name with a dotdot segment were accepted and wrote outside the base",
+        "F402": "A signed-in user installs a skill from a local source directory that contains a symlink pointing to a file outside the source",
+        "F403": "The install is refused with 422, no install directory is left, no agent config entry is recorded, and the outside file's content appears nowhere under the install base",
+        "F404": "The user sees the symlink source refused and nothing installed",
+        "F405": "the symlink were followed and the outside content copied into the install",
+        "F406": "A signed-in user installs a skill named review from a local source while the install directory already exists as a symlink to a directory outside the configured base",
+        "F407": "The install is refused with 422, the symlink's target outside the base is not written into, no skill file lands at the install directory, and no agent config entry is recorded",
+        "F408": "The user sees the install refused and the outside location untouched",
+        "F409": "the install were written through the symlink into the outside directory",
+        "F41": "clone fails (bad credentials, unreachable host, non-zero exit)",
+        "F410": "A signed-in user installs a plugin from a private URL whose package manifest names the plugin ../escape-s3, so the manifest rename would move the install outside the configured base",
+        "F411": "The install is refused with 422, nothing appears outside the user's directory at the install base root, and no agent config entry is recorded",
+        "F412": "The user sees the install refused and nothing written outside their directory",
+        "F413": "the manifest rename were allowed to move the package outside the base",
+        "F414": "Two signed-in users install the same private skill URL https://github.com/tacoda/kiln-skill-private; only the first user has a stored credential for github.com",
+        "F415": "The first user's clone carries the token only in its environment with the credential helper on its command line; the second user's clone carries no credential at all; each install lands in that user's own directory under the base",
+        "F416": "Each user gets the install in their own storage, authenticated only with their own credential",
+        "F417": "one user's stored credential were attached to another user's clone",
+        "F418": "A signed-in user installs a skill from a real local git remote, a bare repository seeded on disk, cloned by the real git binary over a file URL with no process fake",
+        "F419": "The install succeeds into a real directory under the configured agent-skills base holding the remote's own SKILL.md, and the agent configuration records the credential-free file URL",
+        "F42": "409 refusal with sanitized message; repository row, temp dir and final dir all removed (asserted: no row, no new dirs)",
+        "F420": "The user sees the skill installed from the real repository",
+        "F421": "the real clone were skipped or faked and the install still reported success",
+        "F422": "A signed-in user installs a plugin from a real local git remote, a bare repository seeded on disk with a package manifest, cloned by the real git binary over a file URL with no process fake",
+        "F423": "The install succeeds into a real directory under the configured agent-plugins base under the manifest name, with the manifest and instructions readable there, and the agent configuration records the credential-free file URL",
+        "F424": "The user sees the plugin installed from the real repository",
+        "F425": "A signed-in user installs a skill from a file URL pointing at a path that is not a git repository, with the real git binary and no process fake",
+        "F426": "The install is refused with a 409 naming the source, and no install directory or agent config entry remains",
+        "F427": "The user sees a clear refusal and nothing left behind",
+        "F428": "the failed real install returned a bare 500 or left its directory behind",
+        "F429": "A signed-in user installs a plugin from a file URL pointing at a path that is not a git repository, with the real git binary and no process fake",
+        "F43": "no stored credential for the URL host and the remote requires auth",
+        "F44": "refusal names the host and points to Settings git source credentials; no token anywhere; cleanup as above",
+        "F45": "credential helper is asked for a host that does not match the stored host (redirect)",
+        "F46": "helper answers nothing; git fails; sanitized refusal; no credential sent to the other host (refuted R4)",
+        "F47": "install dir escapes the configured base or contains a symlink component",
+        "F48": "422 refusal; dir removed; users.agent_config unchanged",
+        "F481": "A signed-in user with a stored credential for github.com submits import URLs whose scheme is outside the http, https and file allowlist: ftp, git, ssh, and ssh with an embedded user name",
+        "F482": "Each is refused at validation with an inline error on the import URL field before any network call: no git clone process runs and no repository row is stored",
+        "F483": "Observed GREEN: all four refused with the import URL field error, no clone ran, no repository row stored",
+        "F484": "a git clone ran for any of the refused scheme URLs or a repository row was stored",
+        "F485": "A signed-in user with a stored credential for github.com submits skill and plugin source URLs with git, ssh and ftp schemes",
+        "F486": "Each is refused with 422 before any clone runs; no install directory or agent config entry is left behind",
+        "F487": "Observed GREEN: all six refused with 422, no clone ran, nothing installed or recorded",
+        "F488": "a clone ran for a refused scheme source or an install directory or config entry remained",
+        "F489": "A signed-in user with a stored credential for github.com submits a skill source in scp-like form (user at github dot com, colon, path) and the clone fails with git output quoting the stored token raw and percent-encoded plus a private IP",
+        "F49": "source URL has embedded user:pass@ or a non-http(s) scheme",
+        "F490": "The source is refused with 422 before any clone runs, no git process carries the stored credential in its environment or command line, and the refusal carries no token in any encoding and no private IP",
+        "F491": "Observed RED: the source passed validation and a git clone ran (the answer was a server error, not 422), and the failure page echoed the raw git output containing the token raw and percent-encoded and the private IP, because the non-scheme clone failure path is not sanitized; the stored credential itself was never attached to the clone environment or command line",
+        "F492": "the scp-style source were refused with 422 before any clone ran and its failure message were sanitized",
+        "F493": "A signed-in user with a stored credential for github.com imports https URLs whose host is written in upper case and with one trailing dot",
+        "F494": "Both URL hosts normalize to the stored host, so each clone carries the host-gated credential helper and the token only in its environment, never in its command line",
+        "F495": "Observed GREEN: both clones carried the credential in the environment only, with the normalized host, and a clean command line",
+        "F496": "the credential were withheld for a case variant or trailing-dot host that normalizes to the stored host",
+        "F497": "A signed-in user stores credentials for github.com and for github.com on port 8443, then imports and installs from URLs on the plain host, on port 8443 and on port 9999",
+        "F498": "The URL on port 8443 gets that port's credential, the plain host gets its own, and port 9999 gets no credential helper, no credential environment and no token in the command line",
+        "F499": "Observed GREEN: exact port-distinct matching on both the import and the install path, with no credential attached to the unmatched port",
+        "F5": "Failure cleanup works (failed import/install leaves no row or directory) and a real-git import test exercises the import path, not only a faked one.",
+        "F50": "422 validation error before any network call; no credential attached; no clone attempted",
+        "F500": "a credential were attached to a URL whose port does not match the stored host key",
+        "F501": "A signed-in user with a stored credential for github.com imports a local file URL",
+        "F502": "The clone runs with no credential helper and no credential environment, and no token in the command line, because stored credentials ride https only",
+        "F503": "Observed GREEN: the file URL clone carried no credential environment and no token in its command line",
+        "F504": "a credential environment were attached to a non-https URL",
+        "F505": "A signed-in user with a stored credential for github.com installs a plugin from a plain http URL on github.com",
+        "F506": "The clone runs with the plain URL, no credential helper, no credential environment and no token in the command line, and the public install succeeds unchanged",
+        "F507": "Observed GREEN: no credential attached to the http clone and the plugin installed as before",
+        "F508": "a credential environment were attached to the plain http clone",
+        "F509": "A signed-in user with a stored credential for github.com imports a private https URL whose clone fails with git output quoting the token at the start of the output, in the middle of a fatal line, percent-encoded inside a URL echo, plus a user-and-password URL, and naming private, loopback and link-local IP addresses",
+        "F51": "Settings page and Repositories/New credential props: JSON list of host strings (git_source_hosts) plus per-host set flags",
+        "F510": "The refusal names the host but contains no token in any position or encoding, no user-and-password fragment, and no private IP in any range, and no log file holds the token",
+        "F511": "Observed GREEN: the refusal named the host and carried none of the token forms, the user-and-password fragment or the six IP literals, and no log file contained the token",
+        "F512": "any token form, the user-and-password fragment, or a private IP literal survived into the refusal or a log file",
+        "F513": "A signed-in user with a stored credential for github.com installs a skill from a private https URL whose clone fails with git output echoing a user-and-password URL and the percent-encoded token",
+        "F514": "The refusal names the credential-free source but carries neither the user-and-password fragment nor the token in any encoding, and leaves no directory or config entry",
+        "F515": "Observed GREEN: the refusal named the source, stripped the user-and-password fragment and the encoded token, and left no directory or config entry",
+        "F516": "the user-and-password fragment or the encoded token survived into the refusal",
+        "F517": "The standard checks run over the lane after the oracle is authored: Rust formatting check, Rust lint over all targets, and the acceptance oracle test target plus the settings and repositories supports",
+        "F518": "Formatting and lint are clean and the test suites pass",
+        "F519": "Observed: formatting check and lint over all targets are clean; the oracle target runs 35 tests with 34 passed and 1 failed (the recorded RED row on the scp-like source); the settings and repositories supports pass 41 tests; the frontend scripts were not run because the lane has no installed node modules and no frontend file changed",
+        "F52": "token values (none are sent by construction)",
+        "F520": "A signed-in user stores two host credentials through the settings page: one token is kiln-prefixed with 32 characters and the other contains quotes, a backslash and a percent sign",
+        "F521": "Each raw token column is ciphertext that decrypts back to the entered value, and the settings page lists only the two hosts, never either token value",
+        "F522": "Observed GREEN: both raw columns were ciphertext round-tripping to the entered tokens, and the page props held the hosts only",
+        "F523": "an awkward token were stored in plaintext or echoed back to the page",
+        "F524": "A signed-in user installs an agent skill whose name carries a dotdot segment, observed through the S4 oracle file",
+        "F525": "The install is refused with 422 and nothing appears under the install base or at the base root, and no agent config entry is recorded",
+        "F526": "Observed GREEN: the dotdot name was refused with 422 and left no directory and no config entry",
+        "F527": "a dotdot name escaped the install base or left a directory behind",
+        "F528": "A signed-in user installs an agent skill whose install directory already exists as a symlink pointing outside the configured base, observed through the S4 oracle file",
+        "F529": "The install is refused with 422, the symlink target outside the base is never written into, and no config entry is recorded",
+        "F53": "Import/install refusal: HTTP 409/422 plus Inertia inline error with the sanitized message",
+        "F530": "Observed GREEN: the symlinked install dir was refused with 422 and the outside target stayed untouched",
+        "F531": "content were written through the symlink outside the base or a config entry remained",
+        "F54": "which credential was tried or its value; whether a stored credential existed (message names the host only)",
+        "F55": "Child git process argv, captured via process::fake invocation args in tests or /proc/<pid>/cmdline in a live probe",
+        "F556": "Suite tests (kept scratch/suite-output/tests.*, status exit 0): 40 test binaries, every line 'test result: ok', 0 failed, no panic/error. Feature-relevant tests all ok: storing_a_host_credential_lists_only_the_normalized_host_and_never_the_token; storing_the_same_host_again_replaces_the_token_instead_of_adding_a_row; deleting_a_host_credential_removes_it_from_the_store_and_the_page; awkward_token_shapes_round_trip_through_the_encrypted_column_and_never_reach_the_page; a_matching_https_import_host_gets_the_token_via_credential_helper_and_argv_carries_no_token; installing_a_skill_from_a_private_https_url_uses_the_host_credential_via_env_and_never_argv; installing_a_plugin_from_a_private_https_url_uses_the_host_credential_and_lands_under_the_plugins_base; importing_a_local_file_repository_runs_the_real_git_import_path; a_real_git_import_failure_leaves_no_row_and_no_directory; a_failed_import_leaves_nothing_behind; a_real_git_failure_installing_a_plugin_is_refused_and_leaves_no_directory_or_config_entry; a_real_git_failure_installing_a_skill_is_refused_and_leaves_no_directory_or_config_entry; a_failed_import_refusal_names_the_host_and_carries_no_token_no_userinfo_and_no_private_ip_in_any_range; a_failed_private_import_returns_an_error_without_the_token_or_private_ips_and_leaves_nothing_behind; a_failed_private_plugin/skill_install_returns_a_sanitized_error_and_leaves_no_directory_or_config_entry; a_failed_skill_install_refusal_strips_userinfo_and_the_percent_encoded_token_from_git_output; import_urls_with_schemes_outside_the_allowlist_are_refused_before_any_network_call; an_import_url_with_embedded_user_credentials_is_refused_before_any_clone; an_scp_style_skill_source_is_refused_before_any_clone_and_never_receives_the_stored_credential; a_plugin_source_over_plain_http_gets_no_stored_credential; a_file_url_import_never_receives_a_stored_credential; a_skill_source_containing_a_symlink_escape_is_refused_and_copies_nothing; an_install_dir_that_is_a_symlink_to_outside_the_base_is_refused_and_the_target_stays_untouched; one_users_host_credentials_are_never_listed_for_or_removed_by_another_user; another_users_install_uses_only_their_own_credentials; host_matching_normalizes_case_and_one_trailing_dot_but_keeps_ports_distinct; a_port_in_the_source_url_is_part_of_the_host_key; an_import_url_host_written_in_any_case_or_with_a_trailing_dot_matches; the_new_repository_page_passes_the_users_git_source_hosts_as_the_import_hint_prop; a_credential_without_a_token_is_refused_with_an_inline_error_and_stores_nothing; a_host_that_is_not_a_bare_host_is_refused_with_an_inline_error; guests_are_sent_to_login_when_managing_host_credentials.",
+        "F557": "Probe 'kiln route:list' (workspace scratch cwd, exit 0): the user-reachable surface includes GET /settings (settings::show), POST /settings/git-source-credentials (settings::store_git_source_credential), POST /settings/git-source-credentials/delete (settings::destroy_git_source_credential), POST /settings/agent-skills and /settings/agent-skills/delete, POST /settings/agent-plugins and /settings/agent-plugins/delete.",
+        "F558": "Suite checks (kept scratch/suite-output/checks.*, status exit 1): cargo fmt --check passed; cargo clippy --all-targets -- -D warnings passed ('Finished dev profile', no warnings); npm run types:check (tsc --noEmit) passed; npm run check (vp check) FAILED with 'Found formatting issues in 7 files' listing .nwave/examine.json, docs/feature/git-source-credentials/.nwdes-drafts/examine.json, docs/feature/git-source-credentials/acceptance.html, architecture.html, brief.html, handoff.json, runs/review.candidate.json; because of the && chain, npm run build never ran.",
+        "F559": "Declared checks suite exits 1 at 'npm run check' (vp check): formatting issues in 7 delivered files; 'npm run build' is never reached because of the && chain",
+        "F56": "the child env; the token is asserted absent by substring search",
+        "F560": "E4/P4 promises cargo fmt/clippy/test and frontend types:check, check and build all pass; vp check fails on .nwave/examine.json and docs/feature/git-source-credentials records (acceptance.html, architecture.html, brief.html, handoff.json, runs/review.candidate.json, .nwdes-drafts/examine.json)",
+        "F561": "Run 'vp check --fix' on those files (or exclude nwdes-owned records from vp check) so 'npm run check' passes, then let the suite reach 'npm run build'",
+        "F562": "scratch/suite-output/checks.status, checks.stdout, checks.stderr",
+        "F563": "e2e core-loop failure is the pre-existing docs/review.md finding 5 (bare 'Conflict' page on a refused agent dispatch, prompt lost) - judged not caused by git-source-credentials",
+        "F564": "The only e2e failure is 'the entered prompt was lost when the dispatch was refused' at /change-requests/5; docs/review.md publicly records this defect before this feature existed",
+        "F565": "Route the 409 back to the build page with its message like a validation error (review.md finding 5 remedy); no action attributable to this feature",
+        "F566": "scratch/suite-output/e2e.stderr, e2e.stdout; public docs/review.md finding 5",
+        "F57": "Credential helper stdin (protocol/host lines git sends) and stdout, recorded by a fake helper CLI in tests",
+        "F58": "anything beyond whether the helper answered for the requested host",
+        "F59": "two hosts are the same credential key iff normalize_host(a) == normalize_host(b) (trim, lowercase, strip one trailing dot, keep optional :port); URL matching applies the same normalization to the URL host",
+        "F6": "Standard checks pass: cargo fmt/clippy/test and the frontend types:check, check and build.",
+        "F60": "two rows for the same user and normalized host are the same credential; token bytes are not a public observation and equality never compares them",
+        "F61": "L1: credential_env attaches a stored credential to a git invocation iff the URL scheme is https and the normalized host exactly matches a stored host; every other URL gets no credential env",
+        "F62": "URLs built as scheme in {http, https, file, git, ssh} x host from generated host strings (case variants, trailing dot, optional port, userinfo prefix) x path segments",
+        "F63": "https://GitHub.COM/o/r",
+        "F64": "https://user:pw@github.com/o/r",
+        "F65": "http://github.com/o/r",
+        "F66": "file:///tmp/repo",
+        "F67": "drop the path, then shorten the host, then reduce to scheme-only",
+        "F68": "fake credential helper transcript records whether it answered for the requested host; argv inspection shows no token",
+        "F69": "credential attached to a non-https URL or a non-matching host, or withheld for an exact https match",
+        "F7": "A signed-in user manages per-host git source credentials in Settings: add/replace/delete host+token; stored encrypted, only hosts listed back on the page.",
+        "F70": "L2: sanitize_error output contains no occurrence of the token (raw or percent-encoded) and no private/link-local IPv4 literal",
+        "F71": "token strings (8-64 chars from a token alphabet) x git output strings containing the token at random positions plus IPv4 literals including 10/8, 172.16/12, 192.168/16, 127/8, 169.254/16",
+        "F72": "token at start of output",
+        "F73": "token in the middle of a fatal: line",
+        "F74": "percent-encoded token in a URL echo",
+        "F75": "private IP 192.168.1.10 in output",
+        "F76": "shorten the output around the first leak",
+        "F77": "plain substring and percent-decode search over the sanitized string, independent of the sanitizer",
+        "F78": "token or private IP present in the sanitized output",
+        "F79": "L3: the encrypted token round-trips: reloading the row from the database and dereferencing it yields the original token",
+        "F8": "Credential store + Settings section (walking skeleton)",
+        "F80": "token strings 1..255 chars from the printable ASCII alphabet",
+        "F81": "kiln_-prefixed 32-char token",
+        "F82": "token containing quotes, backslashes and percent signs",
+        "F83": "shorten the token",
+        "F84": "fresh model query from the DB, not the in-memory value",
+        "F85": "round-trip mismatch or plaintext stored in the column",
+        "F86": "L4: normalize_host is idempotent, and host match(a, b) holds iff normalize_host(a) == normalize_host(b)",
+        "F87": "host strings from labels, digits, hyphens, dots, uppercase variants, trailing dots, optional ports",
+        "F88": "GitHub.COM",
+        "F89": "github.com.",
+        "F9": "Importing a private HTTPS repository uses the stored credential for the URL's host through a git credential helper/env (never argv); errors are sanitized; cleanup on failure; public URLs unchanged; a real-git (file://) import test exists; the New page hints when the URL's host has a credential.",
+        "F90": "github.com:8443",
+        "F91": "shorten label by label",
+        "F92": "the stored-host list and credential_env decisions, not string internals",
+        "F93": "case variants or trailing dots treated as different, or distinct hosts treated as equal",
+        "F94": "L5: the canonicalized install dir is under the configured agent-skills/agent-plugins base and contains no symlink component, for every accepted name and source",
+        "F95": "names from [A-Za-z0-9_-] plus crafted cases: dotdot segments, symlinked dir, symlink inside the tree",
+        "F96": "name with .. segment",
+        "F97": "dir replaced by a symlink to /etc",
+        "F98": "shorten the name",
+        "F99": "std canonicalize plus per-component symlink check on the real filesystem"
+    },
+    "outside": {
+        "notes": [
+            {
+                "how": "F561",
+                "locator": "F562",
+                "what": "F559",
+                "why": "F560"
+            },
+            {
+                "how": "F565",
+                "locator": "F566",
+                "what": "F563",
+                "why": "F564"
+            }
+        ]
+    },
+    "product": {
+        "promises": [
+            {
+                "id": "P1",
+                "kind": "Outcome",
+                "text": "F3"
+            },
+            {
+                "id": "P2",
+                "kind": "Outcome",
+                "text": "F4"
+            },
+            {
+                "id": "P3",
+                "kind": "Outcome",
+                "text": "F5"
+            },
+            {
+                "id": "P4",
+                "kind": "Outcome",
+                "text": "F6"
+            }
+        ],
+        "slices": [
+            {
+                "id": "S1",
+                "observation": "F7",
+                "promises": ["P1", "P2"],
+                "work": {
+                    "size": "M",
+                    "value": "F8"
+                }
+            },
+            {
+                "depends_on": ["S1"],
+                "id": "S2",
+                "observation": "F9",
+                "promises": ["P1", "P2", "P3"],
+                "work": {
+                    "size": "L",
+                    "value": "F10"
+                }
+            },
+            {
+                "depends_on": ["S1"],
+                "id": "S3",
+                "observation": "F11",
+                "promises": ["P1", "P2", "P3"],
+                "work": {
+                    "size": "M",
+                    "value": "F12"
+                }
+            },
+            {
+                "depends_on": ["S1"],
+                "id": "S4",
+                "observation": "F13",
+                "promises": ["P2", "P3", "P4"],
+                "work": {
+                    "size": "S",
+                    "value": "F14"
+                }
+            }
+        ]
+    },
+    "request": "F1",
+    "schema": "nwdes.handoff",
+    "scope": {
+        "id": "git-source-credentials",
+        "kind": "Feature"
+    },
+    "version": 4,
+    "work": {
+        "size": "L",
+        "value": "F2"
+    }
+}

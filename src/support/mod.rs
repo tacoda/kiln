@@ -2,6 +2,7 @@ mod agent_config;
 pub mod artifacts;
 mod code_plan;
 mod git;
+pub mod git_source;
 mod git_token;
 pub mod notification_preferences;
 mod redaction;
@@ -37,6 +38,11 @@ pub use git::{
     resolve_commit, seed_repository, seed_sample_repository, set_default_branch, tree_at_ref, update_branch_ref,
     validate_branch_name, validate_ref_name, validate_tree_path, with_repository_creation, workflow_files,
     worktree_dir,
+};
+pub use git_source::{
+    ImportUrl, clone_install, copy_dir_without_symlinks, credential_env, credential_helper_args,
+    ensure_install_dir_within_base, install_staging_dir, normalize_host, parse_import_url, parse_install_source,
+    sanitize_error,
 };
 pub use git_token::{
     authenticate as authenticate_git_token, authenticate_bearer as authenticate_api_token, hash as git_token_hash,

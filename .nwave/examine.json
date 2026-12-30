@@ -12,6 +12,22 @@
             "argv": ["npm", "run", "test:e2e"],
             "forward": ["CHROME_PATH", "BASE_URL"],
             "timeout": 600
+        },
+        {
+            "name": "tests",
+            "argv": ["cargo", "test", "--", "--test-threads=1"],
+            "forward": ["DATABASE_URL"],
+            "timeout": 1800
+        },
+        {
+            "name": "checks",
+            "argv": [
+                "bash",
+                "-c",
+                "cargo fmt --check && cargo clippy --all-targets -- -D warnings && npm run types:check && npm run check && npm run build"
+            ],
+            "forward": [],
+            "timeout": 1800
         }
     ]
 }

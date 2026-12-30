@@ -784,3 +784,99 @@ async fn the_palette_reaches_the_runs(app: Application) -> laravel::Result<()> {
 
     Ok(())
 }
+
+/// An import URL with embedded user:pass@ credentials is refused at
+/// validation, before any clone is attempted, and stores nothing (K2, B5).
+#[laravel::test]
+async fn an_import_url_with_embedded_user_credentials_is_refused_before_any_clone(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    // A stored credential for the host makes the URL's userinfo the wrong
+    // place for secrets: it must be refused, never cloned.
+    common::store_git_source_credential(&app, &user, "github.com", "kiln_gsc-secret-token-0123456789abcdef")
+        .await
+        .assert_redirect();
+
+    let processes = process::fake().with("git *clone --bare *", "");
+
+    app.post("/repositories")
+        .acting_as(&user)
+        .from("/repositories/new")
+        .form([
+            ("name", "userinfo-import"),
+            ("import_url", "https://user:pw@github.com/tacoda/kiln-private"),
+        ])
+        .await
+        .assert_invalid(&["import_url"]);
+
+    assert!(
+        processes
+            .ran()
+            .iter()
+            .all(|process| !process.command().contains("clone")),
+        "no clone ran for a URL with embedded credentials; ran: {:?}",
+        processes
+            .ran()
+            .iter()
+            .map(|process| process.command().to_owned())
+            .collect::<Vec<_>>()
+    );
+
+    assert!(
+        Repository::first_where(Repository::name.eq("userinfo-import"))
+            .await?
+            .is_none(),
+        "the refused import stored no repository row"
+    );
+
+    Ok(())
+}
+
+/// The new-repository page receives the signed-in user's git_source_hosts —
+/// host strings only, never a token — so the import field can hint inline
+/// when the typed URL's host has a stored credential (T6, D6).
+#[laravel::test]
+async fn the_new_repository_page_passes_the_users_git_source_hosts_as_the_import_hint_prop(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    common::store_git_source_credential(&app, &user, "GitHub.COM.", "kiln_gsc-secret-token-0123456789abcdef")
+        .await
+        .assert_redirect();
+
+    let page = app.get("/repositories/new").acting_as(&user).await;
+    page.assert_ok()
+        .assert_dont_see("kiln_gsc-secret-token-0123456789abcdef");
+    page.assert_inertia()
+        .component("Repositories/New")
+        .equals("git_source_hosts", json!(["github.com"]));
+
+    // A user without stored credentials gets an empty host list.
+    let other = create!(User {
+        name: "Abigail",
+        email: "abigail@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let page = app.get("/repositories/new").acting_as(&other).await;
+    page.assert_ok()
+        .assert_inertia()
+        .component("Repositories/New")
+        .equals("git_source_hosts", json!([]));
+
+    Ok(())
+}

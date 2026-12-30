@@ -903,3 +903,215 @@ async fn plain_name_url_mcp_config_keeps_working_without_auth(app: Application) 
 
     Ok(())
 }
+
+/// S3 oracle (real local git remote, promises P1/P3): a skill installed
+/// from a real local git remote — a bare repository seeded on disk and
+/// cloned by the real git binary over file:// with no process fake — lands
+/// as a real directory under the configured agent-skills base with the
+/// remote's own SKILL.md, and agent_config records the credential-free
+/// source.
+#[laravel::test]
+async fn a_skill_installed_from_a_real_local_git_remote_lands_under_the_skills_base(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let (remote, _sha) = common::seed_local_bare_repo_with_files(
+        "s3-skill-remote",
+        &[("SKILL.md", "# Remote skill\nReal clone marker.\n")],
+    )
+    .await?;
+
+    // No process fake: the real git binary performs the clone.
+    app.post("/settings/agent-skills")
+        .acting_as(&user)
+        .form([("name", "remote-skill"), ("source", &format!("file://{remote}"))])
+        .await
+        .assert_redirect();
+
+    let user = User::find_or_fail(user.id).await?;
+    let config = app::support::AgentConfig::for_user(user.agent_config.as_ref());
+
+    assert_eq!(config.skills.len(), 1);
+    assert_eq!(config.skills[0].name, "remote-skill");
+    assert_eq!(config.skills[0].source, format!("file://{remote}"));
+
+    let dir = config.skills[0].dir(user.id);
+    let base = std::fs::canonicalize(common::agent_skills_base()).expect("the skills base");
+    let canonical = std::fs::canonicalize(&dir).expect("the installed skill dir");
+
+    assert!(
+        canonical.starts_with(&base),
+        "the installed dir {canonical:?} escapes the base {base:?}"
+    );
+    assert!(
+        !std::fs::symlink_metadata(&dir)
+            .map(|metadata| metadata.file_type().is_symlink())
+            .unwrap_or(false),
+        "the installed dir must not be a symlink"
+    );
+
+    let instructions = config.skills[0].instructions(user.id).await?;
+    assert!(
+        instructions.contains("Real clone marker"),
+        "the installed SKILL.md is the remote's own: {instructions}"
+    );
+
+    Ok(())
+}
+
+/// S3 oracle (real local git remote, promises P1/P3): a plugin installed
+/// from a real local git remote over file:// lands under the configured
+/// agent-plugins base under its manifest name, with the manifest and
+/// instructions readable there.
+#[laravel::test]
+async fn a_plugin_installed_from_a_real_local_git_remote_lands_under_the_plugins_base(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let (remote, _sha) = common::seed_local_bare_repo_with_files(
+        "s3-plugin-remote",
+        &[
+            (
+                "kiln.agent-plugin.json",
+                r#"{"name": "remote-plugin", "version": "2.1.0", "instructions": "INSTRUCTIONS.md"}"#,
+            ),
+            ("INSTRUCTIONS.md", "Ship on Tuesdays.\n"),
+        ],
+    )
+    .await?;
+
+    // No process fake: the real git binary performs the clone.
+    app.post("/settings/agent-plugins")
+        .acting_as(&user)
+        .form([("source", &format!("file://{remote}"))])
+        .await
+        .assert_redirect();
+
+    let user = User::find_or_fail(user.id).await?;
+    let config = app::support::AgentConfig::for_user(user.agent_config.as_ref());
+
+    assert_eq!(config.plugins.len(), 1);
+    assert_eq!(config.plugins[0].name, "remote-plugin");
+    assert_eq!(config.plugins[0].version, "2.1.0");
+    assert_eq!(config.plugins[0].source, format!("file://{remote}"));
+
+    let dir = config.plugins[0].dir(user.id);
+    let base = std::fs::canonicalize(common::agent_plugins_base()).expect("the plugins base");
+    let canonical = std::fs::canonicalize(&dir).expect("the installed plugin dir");
+
+    assert!(
+        canonical.starts_with(&base),
+        "the installed dir {canonical:?} escapes the base {base:?}"
+    );
+
+    let manifest = config.plugins[0].manifest(user.id).await?;
+    assert_eq!(manifest.name, "remote-plugin");
+    assert_eq!(
+        config.plugins[0].instructions(user.id).await?.as_deref(),
+        Some("Ship on Tuesdays.\n")
+    );
+
+    Ok(())
+}
+
+/// S3 oracle (K7, promise P3): a real-git skill install that fails — the
+/// file:// remote is not a git repository, and no process fake is active —
+/// is refused, names the source, and leaves no directory and no config
+/// entry behind.
+#[laravel::test]
+async fn a_real_git_failure_installing_a_skill_is_refused_and_leaves_no_directory_or_config_entry(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let dirs_before = common::agent_skill_dirs(user.id).await?;
+
+    // No process fake: the real git binary fails on the missing remote.
+    let response = app
+        .post("/settings/agent-skills")
+        .acting_as(&user)
+        .form([
+            ("name", "doomed-remote"),
+            ("source", "file:///nonexistent/kiln-s3-doomed.git"),
+        ])
+        .await;
+
+    response.assert_status(409);
+    response.assert_see("file:///nonexistent/kiln-s3-doomed.git");
+
+    assert_eq!(
+        common::agent_skill_dirs(user.id).await?,
+        dirs_before,
+        "a failed real install left no directory behind"
+    );
+
+    let user = User::find_or_fail(user.id).await?;
+    assert!(
+        app::support::AgentConfig::for_user(user.agent_config.as_ref())
+            .skills
+            .is_empty(),
+        "a failed real install left no config entry"
+    );
+
+    Ok(())
+}
+
+/// S3 oracle (K7, promise P3): the same real-git failure on the plugin
+/// port — refused, naming the source, leaving no plugin directory and no
+/// config entry.
+#[laravel::test]
+async fn a_real_git_failure_installing_a_plugin_is_refused_and_leaves_no_directory_or_config_entry(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let dirs_before = common::agent_plugin_dirs(user.id).await?;
+
+    // No process fake: the real git binary fails on the missing remote.
+    let response = app
+        .post("/settings/agent-plugins")
+        .acting_as(&user)
+        .form([("source", "file:///nonexistent/kiln-s3-doomed-plugin.git")])
+        .await;
+
+    response.assert_status(409);
+    response.assert_see("file:///nonexistent/kiln-s3-doomed-plugin.git");
+
+    assert_eq!(
+        common::agent_plugin_dirs(user.id).await?,
+        dirs_before,
+        "a failed real install left no directory behind"
+    );
+
+    let user = User::find_or_fail(user.id).await?;
+    assert!(
+        app::support::AgentConfig::for_user(user.agent_config.as_ref())
+            .plugins
+            .is_empty(),
+        "a failed real install left no config entry"
+    );
+
+    Ok(())
+}

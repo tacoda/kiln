@@ -223,6 +223,14 @@ pub fn routes(route: &mut Router) {
         route.post("/settings/agent-skills/delete", agent_skills::destroy);
         route.post("/settings/agent-plugins", agent_plugins::store);
         route.post("/settings/agent-plugins/delete", agent_plugins::destroy);
+        route.post(
+            "/settings/git-source-credentials",
+            settings::store_git_source_credential,
+        );
+        route.post(
+            "/settings/git-source-credentials/delete",
+            settings::destroy_git_source_credential,
+        );
 
         route.post("/logout", auth::logout);
     });

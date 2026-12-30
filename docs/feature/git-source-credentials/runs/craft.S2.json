@@ -1,0 +1,38 @@
+{
+    "files": [
+        { "path": "src/support/git_source.rs", "change": "Created" },
+        { "path": "src/support/mod.rs", "change": "Modified" },
+        { "path": "src/http/handlers/repositories.rs", "change": "Modified" },
+        { "path": "src/models/git_source_credential.rs", "change": "Modified" },
+        { "path": "resources/js/pages/Repositories/New.tsx", "change": "Modified" }
+    ],
+    "commands": [
+        {
+            "command": "DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel cargo test --test git_source_credentials -- --test-threads=1",
+            "exit": 0
+        },
+        {
+            "command": "DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel cargo test --test repositories -- --test-threads=1",
+            "exit": 0
+        },
+        {
+            "command": "DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel cargo test --test settings -- --test-threads=1",
+            "exit": 0
+        },
+        {
+            "command": "DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel cargo test --test git_source_credentials credential -- --test-threads=1",
+            "exit": 0
+        },
+        {
+            "command": "DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel cargo test --test git_source_credentials credential_helper_and_argv -- --test-threads=1",
+            "exit": 0
+        },
+        { "command": "cargo clippy --all-targets", "exit": 0 },
+        { "command": "cargo fmt --check", "exit": 0 },
+        { "command": "npm run types:check", "exit": 0 }
+    ],
+    "outcome": "accepted",
+    "diagnostic": "S2 authenticated import implemented and GREEN. New shared credential channel src/support/git_source.rs owns the whole channel: normalize_host (single owner; GitSourceCredential::normalize_host now delegates to it — behavior-preserving L1 refactor), parse_import_url (http/https/file schemes, userinfo refused before any network call), credential_env (KILN_GIT_SOURCE_HOST/USER/TOKEN env-only pair), credential_helper_args (per-invocation  clearing plus a stdin host-gated helper, same pattern as sync_mirror, so redirects to other hosts get nothing), clone_bare (clone --bare into storage imports/{id}.tmp staging then rename to repos/{id}.git temp-then-move; staging removed on any failure), sanitize_error (strips secrets raw and in any %XX percent-encoded form, URL userinfo, and private/loopback/link-local/CGNAT IPv4 + ::1/fe80::/fc00::/7 IPv6 literals). repositories.rs store: import_url regex now allows file:// and rejects any URL containing '@' at validation (userinfo refused before any clone, assert_invalid import_url); on an exact normalized https host match the stored credential attaches helper args + env pair only (argv carries helper script and plain URL, never the token; K11 public/non-matching/http URLs clone with unchanged argv and no credential env); failure path deletes row + repository dir + staging dir and returns a sanitized 409 (K7/K8/L2). new() passes git_source_hosts (host strings only) to Repositories/New; New.tsx derives the inline import hint from the typed URL's normalized host against that prop. Real file:// imports work through the real git binary. Verification: cargo test --test git_source_credentials 13/13, --test repositories 19/19, --test settings 18/18 (all --test-threads=1, exit 0), credential and credential_helper_and_argv filters green, full cargo test suite 302 passed / 0 failed, cargo clippy --all-targets clean, cargo fmt --check clean, npm run types:check exit 0. typesafe: unavailable in this lane (no Jev endpoint among the available tools); no open choice remained — every disputed point (helper in argv vs env, staging shape, regex scope) was settled by the immutable oracle. No oracle, support-file, or feature-record edits; nothing committed.",
+    "blocked_by": null,
+    "slice": "S2"
+}

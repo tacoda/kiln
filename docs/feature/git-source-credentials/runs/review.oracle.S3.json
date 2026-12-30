@@ -1,0 +1,129 @@
+{
+    "answers": {
+        "TEST-1": { "answer": "yes", "locator": "docs/feature/git-source-credentials/acceptance.md:511" },
+        "TEST-2": { "answer": "yes", "locator": "tests/git_source_credentials.rs:1117" },
+        "TEST-3": { "answer": "yes", "locator": "tests/git_source_credentials.rs:86" },
+        "TEST-4": { "answer": "yes", "locator": "tests/git_source_credentials.rs:761" },
+        "TEST-5": { "answer": "yes", "locator": "tests/git_source_credentials.rs:761" },
+        "TEST-9": { "answer": "yes", "locator": "docs/feature/git-source-credentials/architecture.md:2248" },
+        "TEST-11": { "answer": "yes", "locator": "docs/feature/git-source-credentials/architecture.md:2033" },
+        "TEST-12": { "answer": "yes", "locator": "tests/git_source_credentials.rs:46" },
+        "TEST-13": {
+            "answer": "yes",
+            "locator": "tests/git_source_credentials.rs:761",
+            "observed": "exit 0 at HEAD 0ed93d738e9d9636fc73aac7447db0d4af3ea152 (oracle bytes identical to 8c6a0d5): 'running 35 tests'; 'test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.13s' (obs R9) - GREEN at HEAD because S3 production craft landed (ce30865, plus S4), so there is no RED to misattribute and no RED fabricated. The pre-craft semantic RED (exit 101, 'running 25 tests', 15 passed/10 failed - assertions_failed at the semantic checkpoints tests/git_source_credentials.rs:778,860 no credential.helper argv/env, :1008,:1065 user:pw@ URL cloned into argv, :1139,:1202,:1304,:1362,:1429,:1501 500 leaking raw+percent-encoded token and private IPs / missing containment refusals - after successful boot+migrate; support tests/settings.rs 20 passed/2 failed at :1056,:1099; no import/fixture/startup failure; no reporter-only path) remains recorded in the prior approved record at commit b16cecb7a61d0defb3077047efbc04ef0ecb11c1 (its obs R2) and in runs/craft.S3.json; cited, never restamped as a new execution.\n",
+            "red": "DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel cargo test --test git_source_credentials -- --test-threads=1"
+        },
+        "TEST-16": {
+            "answer": "not-judged",
+            "locator": "docs/feature/git-source-credentials/architecture.md:2033",
+            "reason": "No timing receipt (runs/median/maximum/load) is supplied for S3; bundle default budgets state 'no statement/measurement; timing evidence only at half-budget/derogation'. The recorded executions at HEAD (obs R9-R12: 10.13s/11.19s oracle suite, 6.95s/7.75s settings suite, 5.43s agents suite, 5.80s repositories suite) are single runs, not a multi-run receipt, so no budget judgment is made.\n"
+        },
+        "TEST-20": { "answer": "yes", "locator": "docs/feature/git-source-credentials/acceptance.md:511" },
+        "PRD-ORC-1": { "answer": "yes", "locator": "tests/git_source_credentials.rs:46" },
+        "PRD-ORC-2": { "answer": "yes", "locator": "docs/feature/git-source-credentials/acceptance.md:511" },
+        "PRD-ORC-3": {
+            "answer": "not-judged",
+            "locator": "docs/feature/git-source-credentials/architecture.md:2290",
+            "reason": "The S3 slice design declares no laws of its own (architecture.md:2290 'Laws None' under the S3 section at :1987; bundle properties: None; shared laws L1-L5 carry Treatment Broad with Evidence: None and belong to the feature-level adapter/domain records reached by the S3 tests), so there are no S3-declared law rows that must be generated properties citing exact ids; missing authority: declared DESIGN laws for slice S3. The S3-cited law rows L1/L2/L5 are exercised by the named scenario tests (obs R15).\n"
+        },
+        "PRD-ORC-6": { "answer": "yes", "locator": "tests/git_source_credentials.rs:761" },
+        "PRD-ORC-8": { "answer": "yes", "locator": "docs/feature/git-source-credentials/acceptance.md:511" },
+        "PRD-ORC-10": { "answer": "yes", "locator": "tests/git_source_credentials.rs:86" },
+        "PRD-ORC-11": { "answer": "yes", "locator": "tests/common/mod.rs:975" },
+        "PRD-ORC-13": {
+            "answer": "not-judged",
+            "locator": "docs/feature/git-source-credentials/architecture.md:2274",
+            "reason": "S3 declares no no-retry, recovery, or discovery promise: architecture.md:2274 records S3 'Failures: None' and the slice promises are P1/P2/P3 (credentialed skill/plugin install, no token exposure, containment), so the per-invocation dependency-interaction condition does not arise for this slice.\n"
+        },
+        "PRD-ORC-14": { "answer": "yes", "locator": "tests/git_source_credentials.rs:761" },
+        "PRD-ORC-15": { "answer": "yes", "locator": "tests/git_source_credentials.rs:46" },
+        "OBL-ORACLE-1": { "answer": "yes", "locator": "tests/git_source_credentials.rs:86" },
+        "OBL-ORACLE-2": { "answer": "yes", "locator": "docs/feature/git-source-credentials/acceptance.md:511" }
+    },
+    "findings": [],
+    "notes": [],
+    "observations": [
+        {
+            "id": "R8",
+            "text": "R1 review identity: nw-acceptance-designer-reviewer, subject oracle, slice S3, feature git-source-credentials. Re-approval round: reopened the published record with review open --from-current at HEAD = 0ed93d738e9d9636fc73aac7447db0d4af3ea152 (branch lane/git-source-credentials; oracle/support bytes identical to 8c6a0d575d7970ba3879cb964e9c842cb3f7132e, the commit the bundle names - the two intervening commits touch only runs/review.oracle.S1.json and runs/review.oracle.S2.json). The prior accepted record was bound to commit b16cecb7a61d0defb3077047efbc04ef0ecb11c1 and predates S4 edits to the shared oracle/support files (PRD-CRAFT-2 in runs/review.candidate.json: S4 appended to tests/git_source_credentials.rs, tests/settings.rs, tests/common/mod.rs inside S3's approved prefix), so the accepted-close gate refused an accepted close with OracleChanged; this round re-records fresh observations for the current committed bytes at HEAD. Slice base b095bf5. Mechanical selection of oracle/support tests changed since slice base (git diff b095bf5..HEAD --stat -- tests/): tests/git_source_credentials.rs (+2203 lines, 35 tests), tests/common/mod.rs (+191), tests/repositories.rs (+96), tests/settings.rs (+212). Selected run target: cargo test --test git_source_credentials (owns the changed oracle); declared supports tests/settings.rs and tests/agents.rs run as declared. Working tree clean apart from the nwdes-owned .nwdes-drafts/ draft of this very record; no oracle byte is dirty.\n",
+            "commit": "0ed93d738e9d9636fc73aac7447db0d4af3ea152",
+            "clean": true,
+            "content": "0c95f402e74ef5b986d220f5b66de91f00978544c7a698916cd8931120f5ef01"
+        },
+        {
+            "id": "R9",
+            "text": "R2 Run 1 (declared command 1), cwd=/home/user/work/kiln/lanes/git-source-credentials, argv: DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel cargo test --test git_source_credentials -- --test-threads=1. Exit 0. stdout: 'running 35 tests'; 'test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.13s' - includes all 12 S3 oracle rows (:761 installing_a_skill_from_a_private_https_url..., :844 installing_a_plugin_from_a_private_https_url..., :926 a_skill_install_without_a_matching_https_credential..., :997/:1057 embedded user:pass@ refusals, :1117/:1185 failed-install sanitized-error+cleanup, :1246 dotdot name refusal, :1292/:1347/:1410 symlink/containment refusals, :1476 per-user isolation). GREEN at HEAD because S3 production craft landed (ce30865) plus S4. The pre-craft semantic RED (exit 101, 15 passed/10 failed at :778,860,1008,1065,1139,1202,1304,1362,1429,1501) stays recorded in the prior record at commit b16cecb (its obs R2) and in runs/craft.S3.json; cited, not restamped.\n",
+            "commit": "0ed93d738e9d9636fc73aac7447db0d4af3ea152",
+            "clean": true,
+            "content": "0c95f402e74ef5b986d220f5b66de91f00978544c7a698916cd8931120f5ef01"
+        },
+        {
+            "id": "R10",
+            "text": "R3 Run 2 (declared command 2, declared support suites), same cwd/env, argv: DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel cargo test --test settings --test agents -- --test-threads=1. Exit 0. stdout: 'running 12 tests; ok. 12 passed ... 5.43s' (tests/agents.rs) then 'running 22 tests; ok. 22 passed ... 6.95s' (tests/settings.rs, extended by S3 with the real-git file:// install auth path and cleanup assertions). Both supports GREEN at HEAD.\n",
+            "commit": "0ed93d738e9d9636fc73aac7447db0d4af3ea152",
+            "clean": true,
+            "content": "0c95f402e74ef5b986d220f5b66de91f00978544c7a698916cd8931120f5ef01"
+        },
+        {
+            "id": "R11",
+            "text": "R4 Standard checks at HEAD, same cwd. cargo clippy --all-targets -> exit 0 (no warnings). cargo fmt --check -> exit 0 (no diff). (S3 declares no npm command; npm run types:check re-run below in R5e -> exit 0.)\n",
+            "commit": "0ed93d738e9d9636fc73aac7447db0d4af3ea152",
+            "clean": true,
+            "content": "0c95f402e74ef5b986d220f5b66de91f00978544c7a698916cd8931120f5ef01"
+        },
+        {
+            "id": "R12",
+            "text": "R5 Remaining declared commands, same cwd/env, all cargo test runs with '-- --test-threads=1'. (a) cargo test --test git_source_credentials --test settings -> exit 0: 'running 35 tests ... ok. 35 passed ... 11.19s' then 'running 22 tests ... ok. 22 passed ... 7.75s'. (b) cargo test --test git_source_credentials credential_helper_and_argv -> 'running 1 test; ok. 1 passed; 34 filtered out ... 0.36s', exit 0. (c) cargo test --test git_source_credentials credential -> 'running 18 tests; ok. 18 passed; 17 filtered out ... 6.00s', exit 0. (d) cargo test --test settings --test repositories -> 'running 19 tests; ok. 19 passed ... 5.80s' then 'running 22 tests; ok. 22 passed ... 6.48s', exit 0. (e) npm run types:check (tsc --noEmit) -> exit 0.\n",
+            "commit": "0ed93d738e9d9636fc73aac7447db0d4af3ea152",
+            "clean": true,
+            "content": "0c95f402e74ef5b986d220f5b66de91f00978544c7a698916cd8931120f5ef01"
+        },
+        {
+            "id": "R13",
+            "text": "R6 Production-code read at HEAD: S3 production targets exist and are complete - src/actions/install_agent_skill.rs and src/actions/install_agent_plugin.rs attach credential_env on host match, clone into temp then containment-check then move, sanitize errors, clean up on failure; src/support/git_source.rs provides credential_env (:76), credential_helper_args (:90), sanitize_error (:369) and the install-dir containment check. Hence the oracle runs GREEN (obs R2); the pre-craft RED (bare clone, user:pw@ URLs cloned, 500s leaking raw+percent-encoded token and private IPs, no containment) is recorded at b16cecb.\n",
+            "commit": "0ed93d738e9d9636fc73aac7447db0d4af3ea152",
+            "clean": true,
+            "content": "0c95f402e74ef5b986d220f5b66de91f00978544c7a698916cd8931120f5ef01"
+        },
+        {
+            "id": "R14",
+            "text": "R7 Oracle byte read at HEAD: tests/git_source_credentials.rs (2203 lines) imports only 'mod common' (:86), laravel::model::create / laravel::process / laravel::testing::prelude::* (:88-90), app::models::{Repository, User} (:92), app::support (:93) - no private module. All S3 stimuli enter through the public driving ports POST /settings/agent-skills and POST /settings/agent-plugins (plus the S1 settings credential ports to seed a stored host) via the in-process Application harness (helpers tests/common/mod.rs:944 store_git_source_credential, :975 seed_local_bare_repo_with_files, :1029 agent_skill_dirs, :1035 agent_plugin_dirs); the non-HTTP observations are exactly the DESIGN-declared payload positions O11-O17 enumerated in the oracle header (:46-60): O11/O12 skill form fields, O13 plugin source field, O14 git child argv/env captured by process::fake, O15 install refusal body, O16 agent-skills//agent-plugins/ dirs under the storage base, O17 users.agent_config. Header maps every S3 test to obligations L1/T5 (K1/K2/K3/K11), K2, K8/L2, K6/K7/L5 and per-user isolation (:46-60).\n",
+            "commit": "0ed93d738e9d9636fc73aac7447db0d4af3ea152",
+            "clean": true,
+            "content": "0c95f402e74ef5b986d220f5b66de91f00978544c7a698916cd8931120f5ef01"
+        },
+        {
+            "id": "R15",
+            "text": "R8 Acceptance/authority read at HEAD: docs/feature/git-source-credentials/acceptance.md S3 section (lines 489-1004) holds 16 'Tested' scenario rows, each with test name+path and a still_passes_if falsifier (first at :511), covering P1/P2/P3; handoff.json acceptance/S3 rows cite obligations per row - every S3 obligation maps to at least one test and every S3 test to at least one obligation (no NotTested in S3). architecture.md S3 slice: section at :1987, Verification at :2033, Supports at :2041 (tests/settings.rs, tests/agents.rs), Boundaries at :2248, Failures: None at :2274, Laws: None at :2290. Bundle properties: None. S1/S2 obligations preserved: their oracle tests are within the 35 green (obs R2) and settings/agents/repositories suites are 22/12/19 green.\n",
+            "commit": "0ed93d738e9d9636fc73aac7447db0d4af3ea152",
+            "clean": true,
+            "content": "0c95f402e74ef5b986d220f5b66de91f00978544c7a698916cd8931120f5ef01"
+        },
+        {
+            "id": "R16",
+            "text": "R9 Reuse justification at the new commit: the relevant inputs (oracle tests/git_source_credentials.rs, supports tests/settings.rs, tests/agents.rs, tests/common/mod.rs) all changed since the prior record's commit b16cecb, so the affected checks were re-run natively at HEAD (obs R2-R5) with actual argv/exit/stdout/stderr recorded; no old output was restamped. Prior observations remain in git history (commit b16cecb record). Tooling: cargo 1.101.0, node v24.22.1/npm 11.x, postgres on 127.0.0.1:5432, DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel for all cargo test runs; all runs used -- --test-threads=1.\n",
+            "commit": "0ed93d738e9d9636fc73aac7447db0d4af3ea152",
+            "clean": true,
+            "content": "0c95f402e74ef5b986d220f5b66de91f00978544c7a698916cd8931120f5ef01"
+        }
+    ],
+    "commit": "0ed93d738e9d9636fc73aac7447db0d4af3ea152",
+    "outcome": "accepted",
+    "diagnostic": "S3 public oracle (tests/git_source_credentials.rs S3 rows + supports tests/settings.rs, tests/agents.rs, tests/common/mod.rs) re-approved at HEAD 0ed93d738e9d9636fc73aac7447db0d4af3ea152 (oracle/support bytes identical to bundle commit 8c6a0d575d7970ba3879cb964e9c842cb3f7132e): reopened with review open --from-current because the prior accepted record (commit b16cecb7a61d0defb3077047efbc04ef0ecb11c1) predates S4 edits to the shared oracle/support files (PRD-CRAFT-2 in runs/review.candidate.json). 23 printed questions answered: 20 yes; TEST-16, PRD-ORC-3, PRD-ORC-13 not-judged with recorded reasons (no timing receipt supplied; S3 declares Laws: None at architecture.md:2290; S3 declares Failures: None at architecture.md:2274, no no-retry/recovery/discovery promise). Fresh native runs recorded (obs R8-R16): DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel cargo test --test git_source_credentials -- --test-threads=1 exit 0, 35 passed/0 failed in 10.13s (GREEN at HEAD with S3/S4 craft complete, incl. all 12 S3 oracle rows :761,:844,:926,:997,:1057,:1117,:1185,:1246,:1292,:1347,:1410,:1476; the pre-craft semantic RED at :778,860,1008,1065,1139,1202,1304,1362,1429,1501 stays recorded at commit b16cecb and is cited, not restamped - no RED fabricated); cargo test --test settings --test agents exit 0 (22+12 passed); --test git_source_credentials --test settings exit 0 (35+22); --test settings --test repositories exit 0 (22+19); filtered runs credential_helper_and_argv (1 passed) and credential (18 passed) exit 0; cargo clippy --all-targets, cargo fmt --check, npm run types:check all exit 0. Oracle bytes reach the system only through the public driving ports (POST /settings/agent-skills, POST /settings/agent-plugins, the settings credential ports) plus the DESIGN-declared O11-O17 locators (captured git child argv/env O14, refusal body O15, agent-skills//agent-plugins/ dirs O16, agent_config O17, raw column O4); assertions are exact observable outcomes at those ports; helpers only extend tests/common/mod.rs (:944,:975,:1029,:1035). All 16 S3 acceptance rows (acceptance.md:489-1004) are Tested with falsifiers and map to obligations L1,L2,L5,T5,K1,K2,K3,K6,K7,K8,K11 and back. No blocking defect in the current committed oracle bytes; accepted - S3 oracle/support bytes at HEAD are re-approved.\n",
+    "content": "0c95f402e74ef5b986d220f5b66de91f00978544c7a698916cd8931120f5ef01",
+    "prefix": {
+        "tests/git_source_credentials.rs": {
+            "length": 79201,
+            "digest": "1a618a0aaed7eee616e4bd1e40ee18c76aee15011cdbd2bc4350398c360a2330"
+        },
+        "tests/settings.rs": {
+            "length": 36712,
+            "digest": "ead0f58a6d37719279cd48565616f0085b769aa53e965b58f0f036ea02352abf"
+        },
+        "tests/agents.rs": {
+            "length": 34741,
+            "digest": "0d99ca13f902631a35c92696be99b5179bc433b3ab49c8f99424aeb6ef28fdb1"
+        }
+    }
+}

@@ -25,6 +25,7 @@ type Props = {
     agent_skills: { name: string; source: string; enabled: boolean }[];
     agent_plugins: { name: string; version: string; source: string; enabled: boolean }[];
     notification_preferences: Record<string, boolean>;
+    git_source_hosts: string[];
 };
 
 /// The notification categories, in display order, with their JSON key and
@@ -37,7 +38,7 @@ const NOTIFICATION_CATEGORIES = [
     { key: 'repository_admin', label: 'Repository & admin changes' },
 ] as const;
 
-/// The six anchored sections of the settings page; the nav links to each
+/// The anchored sections of the settings page; the nav links to each
 /// section's anchor.
 const SECTIONS = [
     { id: 'account-security', label: 'Account & security' },
@@ -46,6 +47,7 @@ const SECTIONS = [
     { id: 'agent-provider', label: 'Agent provider' },
     { id: 'agent-capabilities', label: 'Agent capabilities' },
     { id: 'skills-plugins', label: 'Skills & plugins' },
+    { id: 'git-source-credentials', label: 'Git source credentials' },
 ] as const;
 
 export default function Settings({
@@ -66,6 +68,7 @@ export default function Settings({
     agent_skills,
     agent_plugins,
     notification_preferences,
+    git_source_hosts,
 }: Props) {
     return (
         <div className="mx-auto max-w-2xl">
@@ -408,6 +411,68 @@ export default function Settings({
                             />
                             <Button type="submit" processing={processing}>
                                 Install agent plugin
+                            </Button>
+                        </>
+                    )}
+                </Form>
+            </section>
+
+            <section id="git-source-credentials" className="mb-8 rounded-lg border border-kiln-border p-5">
+                <h2 className="mb-3 text-sm font-medium text-kiln-dim">Git source credentials</h2>
+                <p className="mb-4 text-sm text-kiln-dim">
+                    Credentials for private git hosts, used when importing a repository or installing a skill or plugin
+                    from one. Tokens are stored encrypted and never shown again — only the hosts are listed.
+                </p>
+
+                <ul className="mb-4 space-y-2">
+                    {git_source_hosts.map((host) => (
+                        <li
+                            key={host}
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-kiln-border px-3 py-2"
+                        >
+                            <p className="break-all font-mono text-sm text-kiln-text">{host}</p>
+                            <ConfirmForm
+                                action="/settings/git-source-credentials/delete"
+                                title={`Delete the credential for “${host}”?`}
+                                body="Imports and installs for this host will need authentication again. This cannot be undone."
+                                confirmLabel="delete credential"
+                                label="remove"
+                                variant="ghost"
+                                buttonClassName="font-mono text-xs text-kiln-muted hover:text-kiln-danger"
+                                className="shrink-0"
+                            >
+                                <input type="hidden" name="host" value={host} />
+                            </ConfirmForm>
+                        </li>
+                    ))}
+                    {git_source_hosts.length === 0 && (
+                        <li className="text-sm text-kiln-muted">No git source credentials stored.</li>
+                    )}
+                </ul>
+
+                <Form action="/settings/git-source-credentials" method="post" className="space-y-3">
+                    {({ errors, processing }) => (
+                        <>
+                            <h3 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">
+                                Add or replace a host credential
+                            </h3>
+                            <FormField
+                                name="host"
+                                label="Host"
+                                placeholder="github.com"
+                                hint="Bare host only — no scheme, user:pass@, or path; a port is allowed"
+                                error={errors.host}
+                            />
+                            <FormField
+                                name="token"
+                                type="password"
+                                label="Token"
+                                placeholder="Access token for the host"
+                                autoComplete="off"
+                                error={errors.token}
+                            />
+                            <Button type="submit" processing={processing}>
+                                Save credential
                             </Button>
                         </>
                     )}

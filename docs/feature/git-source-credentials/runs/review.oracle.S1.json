@@ -1,0 +1,122 @@
+{
+    "answers": {
+        "TEST-1": { "answer": "yes", "locator": "docs/feature/git-source-credentials/acceptance.md:27" },
+        "TEST-2": { "answer": "yes", "locator": "tests/git_source_credentials.rs:248" },
+        "TEST-3": { "answer": "yes", "locator": "tests/git_source_credentials.rs:86" },
+        "TEST-4": { "answer": "yes", "locator": "tests/git_source_credentials.rs:103" },
+        "TEST-5": { "answer": "yes", "locator": "tests/git_source_credentials.rs:103" },
+        "TEST-9": { "answer": "yes", "locator": "docs/feature/git-source-credentials/architecture.md:1516" },
+        "TEST-11": { "answer": "yes", "locator": "docs/feature/git-source-credentials/architecture.md:1261" },
+        "TEST-12": { "answer": "yes", "locator": "tests/git_source_credentials.rs:1" },
+        "TEST-13": {
+            "answer": "yes",
+            "locator": "tests/git_source_credentials.rs:103",
+            "observed": "exit 0 at HEAD 8c6a0d575d7970ba3879cb964e9c842cb3f7132e: 'running 35 tests'; 'test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.34s' (obs R12) - the oracle is GREEN at HEAD because S1-S4 craft is complete, so there is no RED to misattribute and no RED fabricated. The pre-craft semantic RED (exit 101, 'running 8 tests', 8/8 FAILED at tests/git_source_credentials.rs:55,111,158,207,232,256,313,340 'expected a redirect, got 404 Not Found' after successful app boot+migrate - assertions_failed at the semantic checkpoint, not import/fixture/startup; no reporter-only path) remains recorded in the prior approved record at commit 798a8742 (its obs R2) and in runs/craft.S1.json; it is cited, never restamped as a new execution.\n",
+            "red": "DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel cargo test --test git_source_credentials -- --test-threads=1"
+        },
+        "TEST-16": {
+            "answer": "not-judged",
+            "locator": "docs/feature/git-source-credentials/architecture.md:1261",
+            "reason": "No timing receipt (runs/median/maximum/load) is supplied for S1; bundle default budgets state 'no statement/measurement; timing evidence only at half-budget/derogation'. The recorded executions at HEAD (obs R12-R15: 10.34s/9.46s oracle suite, 6.54s/6.30s settings suite, 5.21s repositories suite) are single runs, not a multi-run receipt, so no budget judgment is made.\n"
+        },
+        "TEST-20": { "answer": "yes", "locator": "tests/git_source_credentials.rs:103" },
+        "PRD-ORC-1": { "answer": "yes", "locator": "docs/feature/git-source-credentials/handoff.json:1" },
+        "PRD-ORC-2": { "answer": "yes", "locator": "docs/feature/git-source-credentials/acceptance.md:27" },
+        "PRD-ORC-3": {
+            "answer": "not-judged",
+            "locator": "docs/feature/git-source-credentials/architecture.md:1554",
+            "reason": "The S1 design declares no laws (architecture.md:1554 'Laws None' under the S1 section at :1199; bundle properties: None), so there are no S1-declared law rows that must be generated properties citing exact ids; missing authority: declared DESIGN laws for slice S1. The feature-shared laws L1-L5 (Broad treatment, Evidence: None) belong to the adapter/domain records reached by later slices; the S1-cited law rows L3/L4 are carried by the named scenario tests exercising their must-include examples (obs R17).\n"
+        },
+        "PRD-ORC-6": { "answer": "yes", "locator": "tests/git_source_credentials.rs:103" },
+        "PRD-ORC-8": { "answer": "yes", "locator": "docs/feature/git-source-credentials/acceptance.md:27" },
+        "PRD-ORC-10": { "answer": "yes", "locator": "tests/git_source_credentials.rs:1" },
+        "PRD-ORC-11": { "answer": "yes", "locator": "tests/common/mod.rs:944" },
+        "PRD-ORC-13": {
+            "answer": "not-judged",
+            "locator": "docs/feature/git-source-credentials/architecture.md:1538",
+            "reason": "S1 declares no no-retry, recovery, or discovery promise: architecture.md:1538 records S1 'Failures: None' and the slice promises are P1/P2 (store/list/delete credential, token never exposed), so the per-invocation dependency-interaction condition does not arise for this slice.\n"
+        },
+        "PRD-ORC-14": { "answer": "yes", "locator": "tests/git_source_credentials.rs:103" },
+        "PRD-ORC-15": { "answer": "yes", "locator": "tests/git_source_credentials.rs:1" },
+        "OBL-ORACLE-1": { "answer": "yes", "locator": "tests/git_source_credentials.rs:86" },
+        "OBL-ORACLE-2": { "answer": "yes", "locator": "docs/feature/git-source-credentials/acceptance.md:27" }
+    },
+    "findings": [],
+    "notes": [],
+    "observations": [
+        {
+            "id": "R11",
+            "text": "R1 review identity: nw-acceptance-designer-reviewer, subject oracle, slice S1, feature git-source-credentials. Re-approval round: reopened the published record with review open --from-current at HEAD = 8c6a0d575d7970ba3879cb964e9c842cb3f7132e (branch lane/git-source-credentials). The prior accepted record was bound to commit 798a8742a5e33d74ea98058febc7f1472c68e8cc and predates later slices' edits to the shared oracle/support files (PRD-CRAFT-2 in runs/review.candidate.json: S2/S3/S4 appended to tests/git_source_credentials.rs and tests/common/mod.rs inside S1's approved prefix), so the accepted-close gate refused an accepted close with OracleChanged; this round re-records fresh observations for the current committed bytes at HEAD. Slice base b095bf5. Mechanical selection of oracle/support tests changed since slice base (git diff b095bf5..HEAD --stat -- tests/): tests/git_source_credentials.rs (+2203 lines, now 35 tests), tests/common/mod.rs (+191), tests/repositories.rs (+96), tests/settings.rs (+212); tests/agents.rs unchanged since base. Selected run target: cargo test --test git_source_credentials (target owning the changed oracle file); declared supports settings/repositories run as declared. Working tree clean apart from the nwdes-owned .nwdes-drafts/ draft of this very record; no oracle byte is dirty.\n",
+            "commit": "8c6a0d575d7970ba3879cb964e9c842cb3f7132e",
+            "clean": true,
+            "content": "6207a00fad32158946b28b1b0caae7ec5d3a338fa6bfbbb64dbc6c75c49152a9"
+        },
+        {
+            "id": "R12",
+            "text": "R2 Run 1 (declared command 1), cwd=/home/user/work/kiln/lanes/git-source-credentials, argv: DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel cargo test --test git_source_credentials -- --test-threads=1. Exit 0. stdout: 'running 35 tests'; 'test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.34s'. The oracle is GREEN at HEAD because S1-S4 production craft is complete (a417b0a, fed224e, ce30865, 56c584d); the pre-craft semantic RED (exit 101, 8/8 failed at the 404 checkpoint, assertions_failed after successful boot+migrate) stays recorded in the prior record at commit 798a8742 (its obs R2) and in runs/craft.S1.json and is not restamped here.\n",
+            "commit": "8c6a0d575d7970ba3879cb964e9c842cb3f7132e",
+            "clean": true,
+            "content": "6207a00fad32158946b28b1b0caae7ec5d3a338fa6bfbbb64dbc6c75c49152a9"
+        },
+        {
+            "id": "R13",
+            "text": "R3 Run 2 (declared command 2, declared support suite), same cwd/env, argv: DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel cargo test --test settings -- --test-threads=1. Exit 0. stdout: 'running 22 tests'; 'test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.54s'. tests/settings.rs support GREEN at HEAD (S3 extended it; +212 lines since base).\n",
+            "commit": "8c6a0d575d7970ba3879cb964e9c842cb3f7132e",
+            "clean": true,
+            "content": "6207a00fad32158946b28b1b0caae7ec5d3a338fa6bfbbb64dbc6c75c49152a9"
+        },
+        {
+            "id": "R14",
+            "text": "R4 Standard checks at HEAD, same cwd. cargo clippy --all-targets -> exit 0 ('Finished dev profile' no warnings). cargo fmt --check -> exit 0 (no diff). npm run types:check (tsc --noEmit) -> exit 0. npm run build (vp build) -> exit 0 ('built in 833ms', chunk-size warning only). npm run check (vp check) -> exit 1: 'Found formatting issues in 2 files (394ms, 4 threads)' naming docs/feature/git-source-credentials/.nwdes-drafts/review.oracle.S1.json (this in-progress nwdes draft, uncommitted) and docs/feature/git-source-credentials/runs/review.candidate.json (generated round-2 review record committed by 8c6a0d5) - generated review records, not oracle/support/production bytes; no oracle or production file is named.\n",
+            "commit": "8c6a0d575d7970ba3879cb964e9c842cb3f7132e",
+            "clean": true,
+            "content": "6207a00fad32158946b28b1b0caae7ec5d3a338fa6bfbbb64dbc6c75c49152a9"
+        },
+        {
+            "id": "R15",
+            "text": "R5 Remaining declared commands, same cwd/env. (a) cargo test --test git_source_credentials --test settings -- --test-threads=1 -> exit 0: 'running 35 tests ... ok. 35 passed ... 9.46s' then 'running 22 tests ... ok. 22 passed ... 5.93s'. (b) cargo test --test git_source_credentials credential_helper_and_argv -- --test-threads=1 -> 'running 1 test; ok. 1 passed; 34 filtered out', exit 0. (c) cargo test --test git_source_credentials credential -- --test-threads=1 -> 'running 18 tests; ok. 18 passed; 17 filtered out ... 4.32s', exit 0. (d) cargo test --test settings --test repositories -- --test-threads=1 -> 'running 19 tests; ok. 19 passed ... 5.21s' (repositories) then 'running 22 tests; ok. 22 passed ... 6.30s' (settings), exit 0. (e) npm run types:check -> exit 0.\n",
+            "commit": "8c6a0d575d7970ba3879cb964e9c842cb3f7132e",
+            "clean": true,
+            "content": "6207a00fad32158946b28b1b0caae7ec5d3a338fa6bfbbb64dbc6c75c49152a9"
+        },
+        {
+            "id": "R16",
+            "text": "R6 Oracle/support byte read at HEAD 8c6a0d5: tests/git_source_credentials.rs (2203 lines, 35 tests) imports only 'mod common' (:86) plus public laravel/app items (:88-93: laravel::model::create, laravel::process, laravel::testing::prelude::*, app::models::{Repository, User}, app::support) - no private module. The 8 S1 tests (:103 storing_a_host_credential..., :159 storing_the_same_host_again..., :208 deleting_a_host_credential..., :248 a_host_that_is_not_a_bare_host..., :278 a_credential_without_a_token..., :304 host_matching_normalizes..., :355 one_users_host_credentials..., :395 guests_are_sent_to_login...) drive only the declared public ports POST /settings/git-source-credentials, POST /settings/git-source-credentials/delete, GET /settings via the in-process harness (helpers tests/common/mod.rs:944 store_git_source_credential, :959 delete_git_source_credential), plus the DESIGN-declared O4 raw host/token column read (header :13-16, 24-27). S1 production targets exist at HEAD (database/migrations/2026_12_14_000000_create_git_source_credentials_table.rs, src/models/git_source_credential.rs, src/routes/web.rs credential routes, src/http/handlers/settings.rs, resources/js/pages/Settings.tsx sixth section), so the oracle runs GREEN (obs R2). PRD-ORC-10 holds at the review level: this reviewer wrote only the run record; the oracle file was authored by the oracle owner.\n",
+            "commit": "8c6a0d575d7970ba3879cb964e9c842cb3f7132e",
+            "clean": true,
+            "content": "6207a00fad32158946b28b1b0caae7ec5d3a338fa6bfbbb64dbc6c75c49152a9"
+        },
+        {
+            "id": "R17",
+            "text": "R7 Acceptance/authority read at HEAD: docs/feature/git-source-credentials/acceptance.md S1 section (lines 5-261) holds 8 scenario rows, each Disposition Tested with its test name and a 'still passes if' falsifier (first row at :25-31 citing storing_a_host_credential_lists_only_the_normalized_host_and_never_the_token), covering promises P1/P2. architecture.md S1: section at :1199, Verification at :1261 (the 4 declared commands), Supports at :1270 (tests/settings.rs, tests/common/mod.rs), Boundaries at :1516 with driven ports at :1525 ('git_source_credentials table via the GitSourceCredential model', Inertia props), Failures: None at :1538, Laws: None at :1554. handoff.json acceptance/S1 rows carry 8 entries with obligation citations; bundle obligations K1 (P2), K3, K4 name slice S1.\n",
+            "commit": "8c6a0d575d7970ba3879cb964e9c842cb3f7132e",
+            "clean": true,
+            "content": "6207a00fad32158946b28b1b0caae7ec5d3a338fa6bfbbb64dbc6c75c49152a9"
+        },
+        {
+            "id": "R18",
+            "text": "R8 Reuse justification at the new commit: the relevant inputs (oracle tests/git_source_credentials.rs, supports tests/common/mod.rs, tests/settings.rs, tests/repositories.rs, and the runtime/toolchain) all changed since the prior record's commit 798a8742, so the affected checks were re-run natively at HEAD 8c6a0d5 (obs R2-R5) with actual argv/exit/stdout/stderr recorded; no old output was restamped as a new execution. Prior observations remain in git history (commit 798a8742 record). Tooling: cargo 1.101.0, npm/node v24.22.1, postgres on 127.0.0.1:5432 reachable, DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel for all cargo test runs; all runs used -- --test-threads=1.\n",
+            "commit": "8c6a0d575d7970ba3879cb964e9c842cb3f7132e",
+            "clean": true,
+            "content": "6207a00fad32158946b28b1b0caae7ec5d3a338fa6bfbbb64dbc6c75c49152a9"
+        }
+    ],
+    "commit": "8c6a0d575d7970ba3879cb964e9c842cb3f7132e",
+    "outcome": "accepted",
+    "diagnostic": "S1 public oracle (tests/git_source_credentials.rs + tests/common/mod.rs) re-approved at HEAD 8c6a0d575d7970ba3879cb964e9c842cb3f7132e: reopened with review open --from-current because the prior accepted record (commit 798a8742a5e33d74ea98058febc7f1472c68e8cc) predates S2/S3/S4 edits to the shared oracle/support files (PRD-CRAFT-2 in runs/review.candidate.json). 23 printed questions answered: 20 yes; TEST-16, PRD-ORC-3, PRD-ORC-13 not-judged with recorded reasons (no timing receipt supplied; S1 declares Laws: None at architecture.md:1554; S1 declares Failures: None at architecture.md:1538, no no-retry/recovery/discovery promise). Fresh native runs recorded (obs R11-R18): DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel cargo test --test git_source_credentials -- --test-threads=1 exit 0, 35 passed/0 failed in 10.34s (GREEN at HEAD with S1-S4 craft complete; the pre-craft semantic RED at the 404 checkpoint stays recorded at commit 798a8742 and is cited, not restamped - no RED fabricated); cargo test --test settings exit 0 (22 passed), --test settings --test repositories exit 0 (22+19 passed); filtered runs credential_helper_and_argv (1 passed) and credential (18 passed) exit 0; cargo clippy --all-targets, cargo fmt --check, npm run types:check, npm run build all exit 0; npm run check exit 1 only on generated review-record formatting (.nwdes-drafts draft + runs/review.candidate.json), naming no oracle/support/production byte. Oracle bytes reach the system only through the declared public driving ports (POST /settings/git-source-credentials, POST /settings/git-source-credentials/delete, GET /settings) plus the DESIGN-declared O4 raw-column locator (architecture.md:1516/1525); assertions are exact observable outcomes at those ports; helpers only extend tests/common/mod.rs (:944,:959). No blocking defect in the current committed oracle bytes; accepted - S1 oracle/support bytes at HEAD are re-approved.\n",
+    "content": "6207a00fad32158946b28b1b0caae7ec5d3a338fa6bfbbb64dbc6c75c49152a9",
+    "prefix": {
+        "tests/git_source_credentials.rs": {
+            "length": 79201,
+            "digest": "1a618a0aaed7eee616e4bd1e40ee18c76aee15011cdbd2bc4350398c360a2330"
+        },
+        "tests/settings.rs": {
+            "length": 36712,
+            "digest": "ead0f58a6d37719279cd48565616f0085b769aa53e965b58f0f036ea02352abf"
+        },
+        "tests/common/mod.rs": {
+            "length": 39692,
+            "digest": "47607cc2bd63da4e9fb4a71c1511ee6fad93cd820af188486739fd6b0dd40e5d"
+        }
+    }
+}

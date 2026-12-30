@@ -7,7 +7,7 @@ use laravel::prelude::*;
 use laravel::validation::{Valid, invalid};
 
 use crate::config::llm::Llm;
-use crate::models::User;
+use crate::models::{GitSourceCredential, User};
 use crate::support::{self, AgentConfig, INTERNAL_TOOLS};
 
 pub async fn show(user: Authenticated<User>, request: Request) -> laravel::Result<Page> {
@@ -26,6 +26,9 @@ pub async fn show(user: Authenticated<User>, request: Request) -> laravel::Resul
     // The stored notification preferences, or the defaults when none is
     // stored yet; each category renders as a checkbox.
     let notification_preferences = crate::actions::preferences_of(&user);
+
+    // Hosts only — the stored tokens are never sent to the page (K4).
+    let git_source_hosts = GitSourceCredential::hosts_of(&user.0).await?;
 
     Ok(inertia::render(
         "Settings",
@@ -47,6 +50,7 @@ pub async fn show(user: Authenticated<User>, request: Request) -> laravel::Resul
             mcp_servers_with_auth => &agent_config.mcp_servers_with_auth(),
             agent_skills => &agent_config.skills,
             agent_plugins => &agent_config.plugins,
+            git_source_hosts => &git_source_hosts,
         },
     ))
 }
@@ -231,6 +235,50 @@ pub async fn store_agents(user: Authenticated<User>, Valid(input): Valid<NewAgen
         agent_config: Some(laravel::db::Json(config)),
     })
     .await?;
+
+    Ok(redirect!(crate::http::handlers::settings::show))
+}
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct NewGitSourceCredential {
+    #[validate(required, max_length(255))]
+    host: String,
+    #[validate(required)]
+    token: String,
+}
+
+/// Stores or replaces the signed-in user's credential for a bare git host
+/// (K3). The token is encrypted at rest and never sent back to the page
+/// (K1/K4); only the normalized host is listed.
+pub async fn store_git_source_credential(
+    user: Authenticated<User>,
+    Valid(input): Valid<NewGitSourceCredential>,
+) -> laravel::Result<Redirect> {
+    let host = GitSourceCredential::normalize_host(&input.host);
+
+    if !GitSourceCredential::is_bare_host(&host) {
+        invalid!(host => "Enter a bare host such as github.com — no scheme, user:pass@, path, or spaces.");
+    }
+
+    GitSourceCredential::store(&user.0, &host, &input.token).await?;
+
+    Ok(redirect!(crate::http::handlers::settings::show))
+}
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct RemovedGitSourceCredential {
+    #[validate(required, max_length(255))]
+    host: String,
+}
+
+/// Deletes the signed-in user's credential for a bare host.
+pub async fn destroy_git_source_credential(
+    user: Authenticated<User>,
+    Valid(input): Valid<RemovedGitSourceCredential>,
+) -> laravel::Result<Redirect> {
+    GitSourceCredential::delete_for(&user.0, &input.host).await?;
 
     Ok(redirect!(crate::http::handlers::settings::show))
 }
