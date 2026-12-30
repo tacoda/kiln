@@ -282,4 +282,142 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+E1: POST /change-requests/1/reviews with reviewer_ids=[author id 1] and with [read-only member id 3] each returned 200 but created NO review_requests row (rows only ever contained write member id 2); the reader attempting POST reviews got 403 'This action is unauthorized.'; the CR page 'REQUEST REVIEW FROM' control lists only write members with the note 'the author is never listed.' No notification was sent to author or reader for the request.
+```
+
+```text
+E2: after POST reviews {reviewer_ids:[2]}, the reviewer's /notifications page shows 'review requested — Author Anna requested your review of change request #1 — /change-requests/1' (link to the CR); the read-only member's notifications contain no review-request entry. The CR page shows 'Reviewer Bob — requested', 'requested by Author Anna', a withdraw control, and states approved/changes_requested/stale appear as decisions land (observed later).
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+E2: after POST reviews {reviewer_ids:[2]}, the reviewer's /notifications page shows 'review requested — Author Anna requested your review of change request #1 — /change-requests/1' (link to the CR); the read-only member's notifications contain no review-request entry. The CR page shows 'Reviewer Bob — requested', 'requested by Author Anna', a withdraw control, and states approved/changes_requested/stale appear as decisions land (observed later).
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+E3: DELETE /change-requests/1/reviews/1 returned 200 and review_requests became [] (withdrawn). After a new worktree commit (new tip bcb0e5d), POST reviews {reviewer_ids:[2]} created a fresh row {id:2, reviewer_id:2, state:'requested', sha:'bcb0e5d...'} bound to the new tip.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+E4: reviewer POST /change-requests/1/approvals created exactly one approval row {user_id:2, sha:dae629d (current tip), decision:'approved', note:null}; repeating the same POST left approvals at one row — counted once per reviewer per tip and sha-bound.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+E5: POST decisions {decision:'changes_requested'} without note -> 422 'The note field is required.'; with note 'please fix the heading' -> row {decision:'changes_requested', note, sha:tip} and review_request state 'changes_requested'. landing_blockers then = ['Reviewer Bob requested changes at dae629d: "please fix the heading" — they must approve the current commit or push a new one']; POST lands at that tip left the CR open (refused). After a new tip, the CR page shows the same decision marked 'stale', and POST lands at the new tip succeeded (state 'merged').
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+E6: author POST /change-requests/1/approvals returned 200 but created no approval row for the author (approvals contained only the reviewer's row); the CR page shows the Approve button disabled for the author with 'author cannot approve their own change, or the run already passed and you approved'. Read-only member POST approvals -> 403 'This action is unauthorized.'; POST decisions -> 403 as well (earlier 422 on invalid payload from a read-only session was the validation layer; the authorized check refuses read roles).
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+E7: saving '[review] approvals = 2 agent = true' into .kiln/workflows/ci.toml and committing produced review_policy={approvals:2, agent:true}, review_required=true, and the CR page evidence area reads 'review policy: approvals 2 at the current tip — an agent report on the passing firing may satisfy one'. A second CR with approvals=1 agent=true parsed as {approvals:1, agent:true}.
+```
+
+```text
+E8: strict parser observed on committed firings: [review] with unknown key bogus_key -> firing failed, build output ".kiln/workflows/ci.toml: TOML parse error ... unknown field bogus_key, expected approvals or agent" (file named); approvals = 0 -> failed with ".kiln/workflows/ci.toml: [review] approvals must be an integer >= 1"; approvals = "two" -> failed "invalid type: string two, expected u64"; agent = "yes" -> failed "invalid type: string yes, expected a boolean". A valid [review] (approvals=1 agent=false) parsed and the firing succeeded. None of the invalid declarations were silently ignored.
+```
+
+### E8
+
+met
+
+#### Observations
+
+```text
+E8: strict parser observed on committed firings: [review] with unknown key bogus_key -> firing failed, build output ".kiln/workflows/ci.toml: TOML parse error ... unknown field bogus_key, expected approvals or agent" (file named); approvals = 0 -> failed with ".kiln/workflows/ci.toml: [review] approvals must be an integer >= 1"; approvals = "two" -> failed "invalid type: string two, expected u64"; agent = "yes" -> failed "invalid type: string yes, expected a boolean". A valid [review] (approvals=1 agent=false) parsed and the firing succeeded. None of the invalid declarations were silently ignored.
+```
+
+### E9
+
+met
+
+#### Observations
+
+```text
+E9: with no [review] table anywhere (starter CI on CR#1, and CR#9 after removing the inherited [review] block), review_policy=null and review_required=false, and landing succeeded on a passing firing alone with no approvals: POST lands -> state merged for both CR#1 (tip2, after the stale changes-requested) and CR#9. Legacy no-[review] behaviour is unchanged.
+```
+
+### E10
+
+met
+
+#### Observations
+
+```text
+E10/E11: with [review] approvals=2, landing_blockers named exactly what is missing with next actions: "approvals 0 of 2 at 83fa3f0 — 2 distinct non-author write members must approve the current commit" and "the agent review has not reported on firing 6"; after one approval "approvals 1 of 2 ..."; POST lands in those states left the CR open (refused). The Land button is disabled with the blocker text rendered beside it, and the EVIDENCE area lists each blocker with a next action. With agent=false and two distinct non-author approvals at the tip, blockers cleared and POST lands -> state merged (CR 6). A failed latest firing also blocks: Land disabled with "run 4 failed".
+```
+
+```text
+E5: POST decisions {decision:'changes_requested'} without note -> 422 'The note field is required.'; with note 'please fix the heading' -> row {decision:'changes_requested', note, sha:tip} and review_request state 'changes_requested'. landing_blockers then = ['Reviewer Bob requested changes at dae629d: "please fix the heading" — they must approve the current commit or push a new one']; POST lands at that tip left the CR open (refused). After a new tip, the CR page shows the same decision marked 'stale', and POST lands at the new tip succeeded (state 'merged').
+```
+
+```text
+Agent-policy observation: with agent=true the agent report is enforced as required, not merely optional. A CR with approvals=1 agent=true and one current human approval, and a CR with approvals=2 agent=true and two current human approvals, both stayed open after POST lands with the sole blocker "the agent review has not reported on firing 18 / firing 20". With agent=false the same human approvals landed (CR 6). The page copy says an agent report may satisfy one slot; the oracle cannot produce an agent report (no LLM provider connected) to test the satisfying direction.
+```
+
+### E11
+
+met
+
+#### Observations
+
+```text
+E10/E11: with [review] approvals=2, landing_blockers named exactly what is missing with next actions: "approvals 0 of 2 at 83fa3f0 — 2 distinct non-author write members must approve the current commit" and "the agent review has not reported on firing 6"; after one approval "approvals 1 of 2 ..."; POST lands in those states left the CR open (refused). The Land button is disabled with the blocker text rendered beside it, and the EVIDENCE area lists each blocker with a next action. With agent=false and two distinct non-author approvals at the tip, blockers cleared and POST lands -> state merged (CR 6). A failed latest firing also blocks: Land disabled with "run 4 failed".
+```
+
+```text
+E5: POST decisions {decision:'changes_requested'} without note -> 422 'The note field is required.'; with note 'please fix the heading' -> row {decision:'changes_requested', note, sha:tip} and review_request state 'changes_requested'. landing_blockers then = ['Reviewer Bob requested changes at dae629d: "please fix the heading" — they must approve the current commit or push a new one']; POST lands at that tip left the CR open (refused). After a new tip, the CR page shows the same decision marked 'stale', and POST lands at the new tip succeeded (state 'merged').
+```
+
+### E12
+
+met
+
+#### Observations
+
+```text
+E12: the CR case file (page + props) shows requested reviewers with states ("Reviewer Bob — requested"/"changes_requested", requested by, withdraw), decisions with note and sha ("requested changes at dae629d: please fix the heading"), the stale marker on superseded-tip decisions ("... stale" after the new tip), the review policy line, and landing blockers with next actions ("they must approve the current commit or push a new one").
+```
