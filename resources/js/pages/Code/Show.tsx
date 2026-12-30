@@ -20,6 +20,19 @@ type FileView = {
     raw_url: string;
 };
 
+type CommitInfo = { sha: string; subject: string; author: string; email: string; date: string };
+
+type BlameLine = CommitInfo & { line: number };
+
+type Blame = {
+    path: string;
+    supported: boolean;
+    reason: string | null;
+    truncated: boolean;
+    lines: BlameLine[];
+    commits: CommitInfo[];
+};
+
 type Props = {
     repository: { id: number; name: string };
     branch: string;
@@ -29,6 +42,7 @@ type Props = {
     branches: BranchOption[];
     entries: TreeEntry[];
     file: FileView | null;
+    blame: Blame | null;
 };
 
 const formatSize = (size: number | null) => {
@@ -47,6 +61,7 @@ export default function Show({
     branches,
     entries,
     file,
+    blame,
 }: Props) {
     const [preview, setPreview] = useState(false);
 
@@ -56,7 +71,23 @@ export default function Show({
             : `/repositories/${repository.id}/code/${encodeURIComponent(entryPath)}?ref=${encodeURIComponent(ref)}`;
 
     const pageUrl = usePage().url;
-    const currentRef = new URLSearchParams(pageUrl.split('?')[1] ?? '').get('ref') ?? branch;
+    const params = new URLSearchParams(pageUrl.split('?')[1] ?? '');
+    const currentRef = params.get('ref') ?? branch;
+    const traceOn = params.get('trace') === '1';
+
+    // The same page with the trace toggle flipped, keeping the selected ref.
+    const traceUrl = (on: boolean) => {
+        const next = new URLSearchParams(params);
+        if (on) next.set('trace', '1');
+        else next.delete('trace');
+        const base =
+            path === ''
+                ? `/repositories/${repository.id}/code`
+                : `/repositories/${repository.id}/code/${encodeURIComponent(path)}`;
+        return `${base}?${next.toString()}`;
+    };
+
+    const commitUrl = (sha: string) => `/repositories/${repository.id}/commit/${sha}`;
 
     return (
         <div className="mx-auto max-w-3xl">
@@ -167,6 +198,14 @@ export default function Show({
                         >
                             download
                         </a>
+                        <button
+                            type="button"
+                            aria-pressed={traceOn}
+                            onClick={() => router.visit(traceUrl(!traceOn))}
+                            className="rounded border border-kiln-border px-2 py-0.5 font-mono text-xs text-kiln-dim hover:border-ember hover:text-ember-bright focus-visible:outline-2 focus-visible:outline-ember"
+                        >
+                            {traceOn ? 'lines' : 'trace lines'}
+                        </button>
                         {file.is_markdown && !file.binary && !file.too_large && (
                             <button
                                 type="button"
@@ -178,7 +217,83 @@ export default function Show({
                         )}
                     </div>
 
-                    {file.too_large ? (
+                    {traceOn && blame ? (
+                        blame.supported && file.lines ? (
+                            <ScrollX>
+                                <pre className="rounded-lg border border-kiln-border bg-kiln-bg font-mono text-xs leading-5">
+                                    {blame.lines.map((entry, index) => {
+                                        // Show the commit head once per run of lines it owns.
+                                        const showHead = index === 0 || blame.lines[index - 1].sha !== entry.sha;
+                                        return (
+                                            <div
+                                                key={entry.line}
+                                                className="flex whitespace-pre px-4 text-kiln-dim hover:bg-kiln-surface2"
+                                            >
+                                                <span className="w-12 shrink-0 select-none pr-3 text-right text-kiln-muted">
+                                                    {entry.line}
+                                                </span>
+                                                <span className="w-44 shrink-0 truncate pr-3 text-kiln-muted">
+                                                    {showHead && (
+                                                        <Link
+                                                            href={commitUrl(entry.sha)}
+                                                            className="text-ember-bright hover:underline focus-visible:outline-2 focus-visible:outline-ember"
+                                                            title={`${entry.subject} — ${entry.author} <${entry.email}> · ${new Date(entry.date).toLocaleString()}`}
+                                                            aria-label={`line ${entry.line}: ${entry.subject} by ${entry.author}, commit ${entry.sha.slice(0, 7)}`}
+                                                        >
+                                                            {entry.sha.slice(0, 7)} {entry.author}
+                                                        </Link>
+                                                    )}
+                                                </span>
+                                                <span>{file.lines?.[entry.line - 1] ?? ''}</span>
+                                            </div>
+                                        );
+                                    })}
+                                </pre>
+                                {blame.truncated && (
+                                    <p className="mt-1 font-mono text-xs text-kiln-muted">
+                                        blame capped at {blame.lines.length} lines — the commit list below carries the
+                                        rest.
+                                    </p>
+                                )}
+                            </ScrollX>
+                        ) : (
+                            <section className="rounded-lg border border-kiln-border bg-kiln-surface p-4">
+                                <p className="break-all font-mono text-xs text-kiln-muted">
+                                    {blame.reason ?? 'line-by-line trace is not available for this file'} — commits that
+                                    touched {blame.path}:
+                                </p>
+                                {blame.commits.length === 0 ? (
+                                    <p className="mt-2 font-mono text-xs text-kiln-muted">no commits touched it.</p>
+                                ) : (
+                                    <ul className="mt-2 space-y-1">
+                                        {blame.commits.map((commit) => (
+                                            <li
+                                                key={commit.sha}
+                                                className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
+                                            >
+                                                <Link
+                                                    href={commitUrl(commit.sha)}
+                                                    className="font-mono text-xs text-ember-bright hover:underline focus-visible:outline-2 focus-visible:outline-ember"
+                                                >
+                                                    {commit.sha.slice(0, 7)}
+                                                </Link>
+                                                <span className="text-kiln-text">{commit.subject}</span>
+                                                <span className="font-mono text-xs text-kiln-muted">
+                                                    {commit.author}
+                                                </span>
+                                                <span
+                                                    className="font-mono text-xs text-kiln-muted"
+                                                    title={new Date(commit.date).toLocaleString()}
+                                                >
+                                                    {new Date(commit.date).toLocaleString()}
+                                                </span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </section>
+                        )
+                    ) : file.too_large ? (
                         <p className="break-all rounded-lg border border-kiln-border bg-kiln-surface p-4 font-mono text-xs text-kiln-muted">
                             {file.path} is {formatSize(file.size)} — too large to show inline. Use download to read it.
                         </p>

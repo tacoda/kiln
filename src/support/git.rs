@@ -1,5 +1,6 @@
 use laravel::config;
 use laravel::process::Process;
+use laravel::time::ToSpan;
 use serde::Serialize;
 use tokio::sync::Mutex;
 
@@ -1230,4 +1231,278 @@ pub async fn commit_diff(repository_id: u64, sha: &str) -> laravel::Result<Vec<s
     .to_string();
 
     Ok(super::worktree::parse_diff(&output))
+}
+
+// ---------------------------------------------------------------------------
+// Read-only blame at a ref: which commit last touched each line of a file.
+// ---------------------------------------------------------------------------
+
+/// Text blobs larger than this are not blamed — the trace view falls back to
+/// the commits-that-touched-this-file list instead of streaming a huge output.
+pub const MAX_BLAME_BYTES: u64 = 256_000;
+
+/// The blame of a file is capped at this many lines; larger files report
+/// `truncated` and the fallback list carries the rest.
+pub const MAX_BLAME_LINES: u64 = 50_000;
+
+/// How many commits the fallback list names.
+pub const BLAME_LIST_LIMIT: u32 = 50;
+
+/// One line of a file's blame: the commit that last touched it.
+#[derive(Clone, Serialize)]
+pub struct BlameLine {
+    /// 1-based line number in the file at the ref.
+    pub line: u64,
+    pub sha: String,
+    pub author: String,
+    pub email: String,
+    /// Author date as an ISO 8601 string.
+    pub date: String,
+    pub subject: String,
+}
+
+/// The blame of one file at a ref, with the concise list of commits that
+/// touched it as the fallback. `supported` is false for binary or oversized
+/// files, where `reason` says why and `lines` is empty.
+#[derive(Clone, Serialize)]
+pub struct BlameAtRef {
+    pub path: String,
+    pub supported: bool,
+    pub reason: Option<String>,
+    pub truncated: bool,
+    pub lines: Vec<BlameLine>,
+    /// The commits that touched the file, newest first.
+    pub commits: Vec<CommitInfo>,
+}
+
+/// The commits that touched `path` on `branch`, newest first, capped at
+/// `limit` — the concise blame list.
+pub async fn commits_touching_path(
+    repository_id: u64,
+    branch: &str,
+    path: &str,
+    limit: u32,
+) -> laravel::Result<Vec<CommitInfo>> {
+    validate_tree_path(path)?;
+    validate_ref_name(branch)?;
+
+    let result = Process::new([
+        "git",
+        "log",
+        "--format=%H%x00%an%x00%ae%x00%aI%x00%s",
+        "-n",
+        &limit.to_string(),
+        &format!("refs/heads/{branch}"),
+        "--",
+        path,
+    ])
+    .path(repository_dir(repository_id))
+    .timeout(30.seconds())
+    .run()
+    .await?;
+
+    if !result.successful() {
+        return Ok(Vec::new());
+    }
+
+    Ok(parse_commits(&result.output()))
+}
+
+/// The blame of `path` at `branch`, `None` when the path is not a file there.
+/// Read-only, path-validated, ref-anchored, and time-bounded; binary and
+/// oversized files come back unsupported with the fallback commit list.
+pub async fn blame_at_ref(repository_id: u64, branch: &str, path: &str) -> laravel::Result<Option<BlameAtRef>> {
+    validate_tree_path(path)?;
+
+    if resolve_branch(repository_id, branch).await?.is_none() {
+        return Ok(None);
+    }
+
+    if !matches!(
+        ref_path_kind(repository_id, branch, path).await?,
+        Some(RefPathKind::Blob)
+    ) {
+        return Ok(None);
+    }
+
+    let commits = commits_touching_path(repository_id, branch, path, BLAME_LIST_LIMIT).await?;
+
+    let arg = rev_path(branch, path);
+
+    let size = match Process::new(["git", "cat-file", "-s", &arg])
+        .path(repository_dir(repository_id))
+        .timeout(30.seconds())
+        .run()
+        .await
+    {
+        Ok(result) if result.successful() => result.output().trim().parse::<u64>().unwrap_or(0),
+        _ => return Ok(None),
+    };
+
+    if size > MAX_BLAME_BYTES {
+        return Ok(Some(BlameAtRef {
+            path: path.to_owned(),
+            supported: false,
+            reason: Some(format!("{size} bytes is too large to trace line by line")),
+            truncated: false,
+            lines: Vec::new(),
+            commits,
+        }));
+    }
+
+    let bytes = Process::new(["git", "cat-file", "blob", &arg])
+        .path(repository_dir(repository_id))
+        .timeout(30.seconds())
+        .run()
+        .await?
+        .ensure_successful()?
+        .output_bytes()
+        .to_vec();
+
+    // Same binary test the file viewer uses: a NUL in the first bytes or
+    // invalid UTF-8 means there are no lines to trace.
+    if bytes[..bytes.len().min(8000)].contains(&0) || std::str::from_utf8(&bytes).is_err() {
+        return Ok(Some(BlameAtRef {
+            path: path.to_owned(),
+            supported: false,
+            reason: Some("binary file".to_owned()),
+            truncated: false,
+            lines: Vec::new(),
+            commits,
+        }));
+    }
+
+    // The ref is anchored under refs/heads/ and the path sits after `--`,
+    // so neither can act as a git option.
+    let result = Process::new([
+        "git",
+        "blame",
+        "--porcelain",
+        &format!("refs/heads/{branch}"),
+        "--",
+        path,
+    ])
+    .path(repository_dir(repository_id))
+    .timeout(30.seconds())
+    .run()
+    .await?;
+
+    if !result.successful() {
+        return Err(super::refused(format!("'{path}' could not be traced at '{branch}'")).into());
+    }
+
+    let (line_shas, truncated) = parse_blame_porcelain(&result.output());
+
+    let mut shas: Vec<&str> = line_shas.iter().map(|(_, sha)| sha.as_str()).collect();
+    shas.sort_unstable();
+    shas.dedup();
+
+    let metadata = commit_metadata_many(repository_id, &shas).await?;
+
+    let lines = line_shas
+        .into_iter()
+        .map(|(line, sha)| {
+            let (author, email, date, subject) = metadata
+                .get(&sha)
+                .cloned()
+                .unwrap_or_else(|| (String::new(), String::new(), String::new(), String::new()));
+            BlameLine {
+                line,
+                sha,
+                author,
+                email,
+                date,
+                subject,
+            }
+        })
+        .collect();
+
+    Ok(Some(BlameAtRef {
+        path: path.to_owned(),
+        supported: true,
+        reason: None,
+        truncated,
+        lines,
+        commits,
+    }))
+}
+
+/// Parses `git blame --porcelain` output into `(final line number, sha)` pairs.
+/// Each line record carries its own sha; parsing stops at the line cap and
+/// reports `truncated`. Content lines are tab-prefixed, so only lines that do
+/// not start with a tab can be record headers.
+fn parse_blame_porcelain(output: &str) -> (Vec<(u64, String)>, bool) {
+    let mut pairs = Vec::new();
+    let mut truncated = false;
+
+    for line in output.lines() {
+        if line.starts_with('\t') {
+            continue;
+        }
+
+        let fields: Vec<&str> = line.split_whitespace().collect();
+
+        if fields.len() == 4 && fields[0].len() == 40 && fields[0].chars().all(|c| c.is_ascii_hexdigit()) {
+            let final_line: u64 = fields[2].parse().unwrap_or(0);
+            let count: u64 = fields[3].parse().unwrap_or(1);
+
+            for offset in 0..count {
+                if pairs.len() as u64 >= MAX_BLAME_LINES {
+                    truncated = true;
+                    break;
+                }
+                pairs.push((final_line + offset, fields[0].to_owned()));
+            }
+        }
+    }
+
+    (pairs, truncated)
+}
+
+/// The metadata of many commits at once — `(author, email, ISO date,
+/// subject)` per sha — from `git show -s` calls over the distinct shas,
+/// chunked so the argv stays small on pathological blame outputs.
+async fn commit_metadata_many(
+    repository_id: u64,
+    shas: &[&str],
+) -> laravel::Result<std::collections::HashMap<String, (String, String, String, String)>> {
+    let mut map = std::collections::HashMap::new();
+
+    for chunk in shas.chunks(500) {
+        let mut args: Vec<&str> = vec!["git", "show", "-s", "--format=%H%x00%an%x00%ae%x00%aI%x00%s"];
+        args.extend(chunk.iter().copied());
+
+        let Ok(result) = Process::new(args)
+            .path(repository_dir(repository_id))
+            .timeout(30.seconds())
+            .run()
+            .await
+        else {
+            continue;
+        };
+
+        if !result.successful() {
+            continue;
+        }
+
+        for line in result.output().lines() {
+            let fields: Vec<&str> = line.split('\0').collect();
+
+            if fields.len() < 5 {
+                continue;
+            }
+
+            map.insert(
+                fields[0].to_owned(),
+                (
+                    fields[1].to_owned(),
+                    fields[2].to_owned(),
+                    fields[3].to_owned(),
+                    fields[4].to_owned(),
+                ),
+            );
+        }
+    }
+
+    Ok(map)
 }

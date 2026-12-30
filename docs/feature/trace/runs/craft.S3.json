@@ -1,0 +1,8 @@
+{
+    "files": [],
+    "commands": [{ "command": "cargo test --test trace blame -- --test-threads=1", "exit": 0 }],
+    "outcome": "accepted",
+    "diagnostic": "Blame view green: cargo test --test trace blame -- --test-threads=1 -> 2 passed, 0 failed (exit 0); blame spans two commits; binary/oversized fallback and guards verified",
+    "blocked_by": null,
+    "slice": "S3"
+}
