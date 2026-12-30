@@ -771,6 +771,59 @@ pub async fn file_on_branch(repository_id: u64, branch: &str, path: &str) -> lar
     }
 }
 
+/// Creates a local bare git repository fixture on disk with the real git
+/// binary (no process fake), holding one commit whose README carries
+/// `marker`, and returns the bare repo's path and that commit's SHA. The
+/// real-git import test clones from this fixture over a file:// URL.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn seed_local_bare_repo(name: &str, marker: &str) -> laravel::Result<(String, String)> {
+    let base = laravel::config()
+        .app
+        .storage_path(format!("app/test-work/{name}"))
+        .to_string_lossy()
+        .into_owned();
+    let work = format!("{base}-work");
+    let bare = format!("{base}.git");
+
+    tokio::fs::remove_dir_all(&work).await.ok();
+    tokio::fs::remove_dir_all(&bare).await.ok();
+    tokio::fs::create_dir_all(&work).await?;
+
+    git(&work, ["init", "--initial-branch=main"]).await?;
+    tokio::fs::write(format!("{work}/README.md"), format!("# {marker}\n")).await?;
+    git(&work, ["add", "-A"]).await?;
+    git_configured(&work, ["commit", "-m", "fixture commit"]).await?;
+    let sha = git_output(&work, ["rev-parse", "HEAD"]).await?;
+    git(&work, ["clone", "--bare", &work, &bare]).await?;
+
+    tokio::fs::remove_dir_all(&work).await.ok();
+
+    Ok((bare, sha))
+}
+
+/// The import staging directories currently on disk, so a test can prove a
+/// failed import left no temporary clone behind.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn import_dirs() -> laravel::Result<Vec<String>> {
+    let parent = laravel::config()
+        .app
+        .storage_path("imports")
+        .to_string_lossy()
+        .into_owned();
+
+    let mut dirs = Vec::new();
+
+    if let Ok(mut entries) = tokio::fs::read_dir(&parent).await {
+        while let Some(entry) = entries.next_entry().await? {
+            dirs.push(entry.file_name().to_string_lossy().into_owned());
+        }
+    }
+
+    dirs.sort();
+
+    Ok(dirs)
+}
+
 /// The bare repository directories currently on disk, so a test can prove a
 /// failed create or import left no directory behind.
 #[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]

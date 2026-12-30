@@ -142,6 +142,133 @@
 "stimulus": "F345",
 "user_result": "F347"
 }
+],
+"S2": [
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"T3",
+"T5"
+],
+"still_passes_if": "F352",
+"test": "a_matching_https_import_host_gets_the_token_via_credential_helper_and_argv_carries_no_token",
+"test_path": "tests/git_source_credentials.rs"
+},
+"expected": "F350",
+"stimulus": "F349",
+"user_result": "F351"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"T1"
+],
+"still_passes_if": "F356",
+"test": "a_failed_private_import_returns_an_error_without_the_token_or_private_ips_and_leaves_nothing_behind",
+"test_path": "tests/git_source_credentials.rs"
+},
+"expected": "F354",
+"stimulus": "F353",
+"user_result": "F355"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"T3"
+],
+"still_passes_if": "F360",
+"test": "an_import_url_without_a_matching_https_credential_gets_no_credential_env",
+"test_path": "tests/git_source_credentials.rs"
+},
+"expected": "F358",
+"stimulus": "F357",
+"user_result": "F359"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F364",
+"test": "importing_a_local_file_repository_runs_the_real_git_import_path",
+"test_path": "tests/git_source_credentials.rs"
+},
+"expected": "F362",
+"stimulus": "F361",
+"user_result": "F363"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F368",
+"test": "a_real_git_import_failure_leaves_no_row_and_no_directory",
+"test_path": "tests/git_source_credentials.rs"
+},
+"expected": "F366",
+"stimulus": "F365",
+"user_result": "F367"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F372",
+"test": "an_import_url_with_embedded_user_credentials_is_refused_before_any_clone",
+"test_path": "tests/repositories.rs"
+},
+"expected": "F370",
+"stimulus": "F369",
+"user_result": "F371"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F376",
+"test": "the_new_repository_page_passes_the_users_git_source_hosts_as_the_import_hint_prop",
+"test_path": "tests/repositories.rs"
+},
+"expected": "F374",
+"stimulus": "F373",
+"user_result": "F375"
+}
 ]
 },
 "counters": {
@@ -149,7 +276,7 @@
 "C": 4,
 "D": 8,
 "E": 4,
-"F": 348,
+"F": 376,
 "K": 11,
 "L": 5,
 "P": 4,
@@ -1769,9 +1896,37 @@
 "F346": "Each request is redirected to the login page and no credential row is stored",
 "F347": "The visitor is sent to the login page and nothing is saved",
 "F348": "a guest could reach the handler and only the page render was blocked",
+"F349": "A signed-in user with a stored credential for GitHub.COM. posts import_url https://github.com/tacoda/kiln-private to POST /repositories while a fake git clone records the child process argv and env",
 "F35": "K5: sync_mirror keeps its own KILN_MIRROR_* env helper; source credentials are a separate per-user channel and never feed mirror pushes",
+"F350": "The clone succeeds; its command line carries the per-invocation credential helper and the plain URL, the token reaches the git child only through the KILN_GIT_SOURCE_TOKEN env pair, and no argv element contains the token",
+"F351": "The private import succeeds and the token is visible nowhere in the process command line",
+"F352": "the token were embedded in the clone URL instead of the env, so the argv itself would expose it",
+"F353": "A signed-in user with a stored github.com credential posts import_url https://github.com/tacoda/kiln-private while a fake clone fails with exit 128 and stderr quoting the token raw and percent-encoded plus 192.168.1.10 and 10.0.0.5",
+"F354": "A 409 refusal whose body contains none of the token forms or private IPs, and no repository row, repository directory or import staging directory remains",
+"F355": "The failed private import shows a clean error that names no secret and leaves nothing behind",
+"F356": "the raw git output were passed through unsanitized, leaking the token and private IPs into the refusal",
+"F357": "A signed-in user with a stored credential for github.com posts import_url http://github.com/tacoda/kiln and then https://gitlab.com/tacoda/kiln to POST /repositories while a fake git clone records argv and env",
+"F358": "Both clones run with no credential env attached and no token in any argv element, and both public-style imports succeed unchanged",
+"F359": "Public and non-matching imports work exactly as before, with no credential sent",
 "F36": "web driving ports inside the Authenticate group: POST /settings/git-source-credentials(+/delete), GET /settings, POST /repositories with import_url, GET /repositories/new, POST /settings/agent-skills, POST /settings/agent-plugins",
+"F360": "a credential were attached to a non-https URL or sent to a non-matching host",
+"F361": "A signed-in user posts import_url pointing at a local file:// bare repository fixture to POST /repositories with no process fake active",
+"F362": "The real git binary clones the fixture: a repository row and directory exist holding the fixture own commit and README, and the import is on the history record",
+"F363": "The local import really lands in kiln with the fixture history, not a faked one",
+"F364": "the import path were only exercised by a faked git process, so a broken real clone would go unnoticed",
+"F365": "A signed-in user posts import_url file:///nonexistent/kiln-fixture-that-does-not-exist.git to POST /repositories with no process fake active",
+"F366": "A 409 from the real git failure, and no repository row, repository directory or import staging directory remains",
+"F367": "A failed real import leaves kiln exactly as it was",
+"F368": "the failed real clone left a partial directory or row behind",
+"F369": "A signed-in user with a stored github.com credential posts import_url https://user:pw@github.com/tacoda/kiln-private to POST /repositories",
 "F37": "git_source_credentials and repositories tables plus users.agent_config via the models",
+"F370": "A validation refusal on import_url before any clone runs: no git clone is attempted and no repository row is stored",
+"F371": "A URL with embedded credentials is refused inline instead of being cloned with secrets in argv",
+"F372": "the userinfo URL were cloned as-is, putting the embedded credentials in the process argv",
+"F373": "A signed-in user with a stored GitHub.COM. credential opens GET /repositories/new; a second user without credentials opens the same page",
+"F374": "The page props carry git_source_hosts as [\"github.com\"] for the first user and [] for the second, host strings only, with no token anywhere in the payload",
+"F375": "The import form can hint that the typed URL host has a stored credential, and the token never reaches the page",
+"F376": "the hosts prop also carried the token value to the browser",
 "F38": "git child processes (clone/push) built through support::shell plus the per-invocation credential helper",
 "F39": "filesystem under storage (repos/, imports/, agent-skills/, agent-plugins/) with containment checks",
 "F4": "Tokens never appear in process argv, logs, errors, Inertia props, or the database in plaintext.",

@@ -381,6 +381,205 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>A signed-in user with a stored credential for GitHub.COM. posts import_url https://github.com/tacoda/kiln-private to POST /repositories while a fake git clone records the child process argv and env
+</code></pre>
+
+<pre><code>The clone succeeds; its command line carries the per-invocation credential helper and the plain URL, the token reaches the git child only through the KILN_GIT_SOURCE_TOKEN env pair, and no argv element contains the token
+</code></pre>
+
+<pre><code>The private import succeeds and the token is visible nowhere in the process command line
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/git_source_credentials.rs</p>
+
+<p>a_matching_https_import_host_gets_the_token_via_credential_helper_and_argv_carries_no_token</p>
+
+<pre><code>the token were embedded in the clone URL instead of the env, so the argv itself would expose it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<pre><code>A signed-in user with a stored github.com credential posts import_url https://github.com/tacoda/kiln-private while a fake clone fails with exit 128 and stderr quoting the token raw and percent-encoded plus 192.168.1.10 and 10.0.0.5
+</code></pre>
+
+<pre><code>A 409 refusal whose body contains none of the token forms or private IPs, and no repository row, repository directory or import staging directory remains
+</code></pre>
+
+<pre><code>The failed private import shows a clean error that names no secret and leaves nothing behind
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/git_source_credentials.rs</p>
+
+<p>a_failed_private_import_returns_an_error_without_the_token_or_private_ips_and_leaves_nothing_behind</p>
+
+<pre><code>the raw git output were passed through unsanitized, leaking the token and private IPs into the refusal
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A signed-in user with a stored credential for github.com posts import_url http://github.com/tacoda/kiln and then https://gitlab.com/tacoda/kiln to POST /repositories while a fake git clone records argv and env
+</code></pre>
+
+<pre><code>Both clones run with no credential env attached and no token in any argv element, and both public-style imports succeed unchanged
+</code></pre>
+
+<pre><code>Public and non-matching imports work exactly as before, with no credential sent
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/git_source_credentials.rs</p>
+
+<p>an_import_url_without_a_matching_https_credential_gets_no_credential_env</p>
+
+<pre><code>a credential were attached to a non-https URL or sent to a non-matching host
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A signed-in user posts import_url pointing at a local file:// bare repository fixture to POST /repositories with no process fake active
+</code></pre>
+
+<pre><code>The real git binary clones the fixture: a repository row and directory exist holding the fixture own commit and README, and the import is on the history record
+</code></pre>
+
+<pre><code>The local import really lands in kiln with the fixture history, not a faked one
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/git_source_credentials.rs</p>
+
+<p>importing_a_local_file_repository_runs_the_real_git_import_path</p>
+
+<pre><code>the import path were only exercised by a faked git process, so a broken real clone would go unnoticed
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A signed-in user posts import_url file:///nonexistent/kiln-fixture-that-does-not-exist.git to POST /repositories with no process fake active
+</code></pre>
+
+<pre><code>A 409 from the real git failure, and no repository row, repository directory or import staging directory remains
+</code></pre>
+
+<pre><code>A failed real import leaves kiln exactly as it was
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/git_source_credentials.rs</p>
+
+<p>a_real_git_import_failure_leaves_no_row_and_no_directory</p>
+
+<pre><code>the failed real clone left a partial directory or row behind
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A signed-in user with a stored github.com credential posts import_url https://user:pw@github.com/tacoda/kiln-private to POST /repositories
+</code></pre>
+
+<pre><code>A validation refusal on import_url before any clone runs: no git clone is attempted and no repository row is stored
+</code></pre>
+
+<pre><code>A URL with embedded credentials is refused inline instead of being cloned with secrets in argv
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/repositories.rs</p>
+
+<p>an_import_url_with_embedded_user_credentials_is_refused_before_any_clone</p>
+
+<pre><code>the userinfo URL were cloned as-is, putting the embedded credentials in the process argv
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A signed-in user with a stored GitHub.COM. credential opens GET /repositories/new; a second user without credentials opens the same page
+</code></pre>
+
+<pre><code>The page props carry git_source_hosts as [&quot;github.com&quot;] for the first user and [] for the second, host strings only, with no token anywhere in the payload
+</code></pre>
+
+<pre><code>The import form can hint that the typed URL host has a stored credential, and the token never reaches the page
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/repositories.rs</p>
+
+<p>the_new_repository_page_passes_the_users_git_source_hosts_as_the_import_hint_prop</p>
+
+<pre><code>the hosts prop also carried the token value to the browser
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
