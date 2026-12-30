@@ -21,8 +21,29 @@ type LastWriter = { writer: string; at: string; version: string | null };
 
 type Conflict = { path: string; message: string; current_version: string | null };
 
+// The rebase-conflict resolution surface: one conflicted file's sides and
+// parsed hunks, served by the conflict endpoint.
+type ConflictHunk = { ours: string; theirs: string; base?: string | null };
+
+type ConflictDetail = {
+    path: string;
+    binary: boolean;
+    base: string | null;
+    ours: string | null;
+    theirs: string | null;
+    hunks: ConflictHunk[];
+    remaining: string[];
+};
+
 type Props = {
-    change_request: { id: number; number: number; title: string; head_branch: string; state: string };
+    change_request: {
+        id: number;
+        number: number;
+        title: string;
+        head_branch: string;
+        base_branch: string;
+        state: string;
+    };
     repository: { name: string };
     files: WorktreeFile[];
     changed: string[];
@@ -128,6 +149,15 @@ export default function Files({
     const [confirmLeave, setConfirmLeave] = useState<string | null>(null);
     const allowNavigation = useRef(false);
     const [consoleRefreshFailed, setConsoleRefreshFailed] = useState(false);
+
+    // The rebase-conflict resolution panel: which conflicted file is open, its
+    // sides/hunks from the server, and the free-edit buffer.
+    const [resolvingPath, setResolvingPath] = useState<string | null>(null);
+    const [detail, setDetail] = useState<ConflictDetail | null>(null);
+    const [resolveError, setResolveError] = useState<string | null>(null);
+    const [resolving, setResolving] = useState(false);
+    const [editMode, setEditMode] = useState(false);
+    const [editText, setEditText] = useState('');
 
     // Presence: heartbeat every 10s and poll the viewer list; a failed
     // heartbeat or poll is graceful — the viewer just expires server-side.
@@ -518,6 +548,89 @@ export default function Files({
         setDirty(false);
     };
 
+    // Base64 of the exact UTF-8 bytes, so a staged edit keeps its trailing
+    // newline — plain string fields are trimmed by the framework.
+    const encodeContent = (text: string) => {
+        const bytes = new TextEncoder().encode(text);
+        let binary = '';
+
+        for (const byte of bytes) {
+            binary += String.fromCharCode(byte);
+        }
+
+        return btoa(binary);
+    };
+
+    // Opens the resolution panel for one conflicted path and loads its sides
+    // and hunks; the raw marker file pre-fills the free-edit buffer.
+    const openResolution = async (target: string) => {
+        setResolvingPath(target);
+        setDetail(null);
+        setResolveError(null);
+        setEditMode(false);
+
+        try {
+            const response = await fetch(
+                `/change-requests/${change_request.id}/files/conflict?path=${encodeURIComponent(target)}`,
+                { headers: { Accept: 'application/json' } },
+            );
+            const body = await response.json().catch(() => null);
+
+            if (!response.ok) {
+                setResolveError(String(body?.message ?? `could not load the conflict (${response.status})`));
+                return;
+            }
+
+            setDetail(body as ConflictDetail);
+
+            const raw = await fetch(
+                `/change-requests/${change_request.id}/files/content?path=${encodeURIComponent(target)}`,
+                { headers: { Accept: 'application/json' } },
+            );
+
+            if (raw.ok) {
+                const data = (await raw.json()) as { content?: string };
+                setEditText(data.content ?? '');
+            }
+        } catch {
+            setResolveError('could not reach the server');
+        }
+    };
+
+    // Stages one resolution (ours / theirs / both / edit) and returns to
+    // the conflict list, which the reload shrinks.
+    const doResolve = async (resolution: string, contentB64?: string) => {
+        if (!resolvingPath || resolving) {
+            return;
+        }
+
+        setResolving(true);
+        setResolveError(null);
+
+        try {
+            const payload: Record<string, unknown> = { path: resolvingPath, resolution };
+
+            if (contentB64) {
+                payload.content_b64 = contentB64;
+            }
+
+            const { status, ok, body } = await postJson(`/change-requests/${change_request.id}/files/resolve`, payload);
+
+            if (ok && body?.resolved) {
+                setResolvingPath(null);
+                setDetail(null);
+                setEditMode(false);
+                refreshFiles(path);
+            } else {
+                setResolveError(String(body?.message ?? `resolve failed (${status})`));
+            }
+        } catch {
+            setResolveError('resolve failed — the request did not reach the server');
+        } finally {
+            setResolving(false);
+        }
+    };
+
     const lastWriter = path ? last_writers[path] : undefined;
 
     return (
@@ -570,25 +683,54 @@ export default function Files({
             )}
 
             {rebasing && (
-                <section className="mt-4 rounded-lg border border-ember/40 bg-kiln-surface p-4">
+                <section className="mt-4 rounded-lg border border-ember/40 bg-kiln-surface p-4" aria-live="polite">
                     <h2 className="font-mono text-xs uppercase tracking-wider text-ember-bright">rebase in progress</h2>
                     <p className="mt-1 text-sm text-kiln-dim">
-                        The branch is rebasing onto the base branch and waiting on {conflicts.length} conflicted{' '}
-                        {conflicts.length === 1 ? 'file' : 'files'}:{' '}
-                        <span className="break-all font-mono text-xs text-ember-bright">
-                            {conflicts.join(', ') || 'none'}
-                        </span>
-                        . Open each one, keep the parts you want, save, then continue the rebase.
+                        The branch is rebasing onto {change_request.base_branch} and waiting on {conflicts.length}{' '}
+                        conflicted {conflicts.length === 1 ? 'file' : 'files'}. Resolve each one, then continue the
+                        rebase.
                     </p>
+                    {conflicts.length > 0 && (
+                        <ul className="mt-2 space-y-1">
+                            {conflicts.map((conflicted) => (
+                                <li key={conflicted}>
+                                    <button
+                                        type="button"
+                                        onClick={() => void openResolution(conflicted)}
+                                        aria-label={`resolve the conflict in ${conflicted}`}
+                                        aria-current={resolvingPath === conflicted ? true : undefined}
+                                        className="flex w-full items-center rounded px-2 py-1 text-left hover:bg-kiln-surface2"
+                                    >
+                                        <span className="mr-2 text-kiln-danger" aria-hidden="true">
+                                            ●
+                                        </span>
+                                        <span className="break-all font-mono text-xs text-ember-bright">
+                                            {conflicted}
+                                        </span>
+                                        <span className="ml-2 font-mono text-[10px] uppercase tracking-wider text-kiln-muted">
+                                            resolve
+                                        </span>
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                     <div className="mt-3 flex flex-wrap gap-2">
                         <Form action={`/change-requests/${change_request.id}/rebases/continue`} method="post">
                             {({ processing }) => (
                                 <Button
                                     type="submit"
                                     processing={processing}
+                                    disabled={conflicts.length > 0}
+                                    title={
+                                        conflicts.length > 0
+                                            ? 'resolve every conflicted file before continuing'
+                                            : undefined
+                                    }
                                     className="px-4 py-1.5 font-mono text-xs font-medium"
                                 >
                                     Continue rebase
+                                    {conflicts.length > 0 ? ` (${conflicts.length} left)` : ''}
                                 </Button>
                             )}
                         </Form>
@@ -605,6 +747,157 @@ export default function Files({
                             )}
                         </Form>
                     </div>
+                </section>
+            )}
+
+            {resolvingPath && (
+                <section
+                    className="mt-4 rounded-lg border border-ember/40 bg-kiln-surface p-4"
+                    aria-label={`resolve the conflict in ${resolvingPath}`}
+                >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h2 className="break-all font-mono text-xs uppercase tracking-wider text-ember-bright">
+                            resolve {resolvingPath}
+                        </h2>
+                        <Button
+                            variant="ghost"
+                            className="px-2 py-1 font-mono text-xs"
+                            onClick={() => {
+                                setResolvingPath(null);
+                                setDetail(null);
+                                setResolveError(null);
+                                setEditMode(false);
+                            }}
+                        >
+                            close
+                        </Button>
+                    </div>
+                    {resolveError && (
+                        <div className="mt-2">
+                            <Alert tone="danger" title="could not resolve">
+                                <p className="text-sm">{resolveError}</p>
+                            </Alert>
+                        </div>
+                    )}
+                    {!detail && !resolveError && <p className="mt-2 text-sm text-kiln-dim">loading the sides…</p>}
+                    {detail?.binary && (
+                        <div className="mt-2">
+                            <p className="text-sm text-kiln-dim">
+                                This is a binary file — pick one side; there is nothing to merge by hand.
+                            </p>
+                            <div className="mt-3 flex flex-wrap gap-2">
+                                <Button
+                                    className="px-3 py-1.5 font-mono text-xs"
+                                    disabled={resolving}
+                                    onClick={() => void doResolve('ours')}
+                                >
+                                    keep current (ours)
+                                </Button>
+                                <Button
+                                    variant="secondary"
+                                    className="px-3 py-1.5 font-mono text-xs"
+                                    disabled={resolving}
+                                    onClick={() => void doResolve('theirs')}
+                                >
+                                    take incoming (theirs)
+                                </Button>
+                            </div>
+                        </div>
+                    )}
+                    {detail && !detail.binary && (
+                        <div className="mt-2">
+                            {detail.hunks.length === 0 && (
+                                <p className="text-sm text-kiln-dim">
+                                    No conflict markers left in the file — pick a side or stage an edit.
+                                </p>
+                            )}
+                            {detail.hunks.map((hunk, index) => (
+                                <div key={index} className="mt-3 grid gap-2 md:grid-cols-2">
+                                    <div>
+                                        <p className="font-mono text-[10px] uppercase tracking-wider text-kiln-muted">
+                                            current (ours)
+                                        </p>
+                                        <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded bg-kiln-surface2 p-2 font-mono text-xs text-kiln-text">
+                                            {hunk.ours}
+                                        </pre>
+                                    </div>
+                                    <div>
+                                        <p className="font-mono text-[10px] uppercase tracking-wider text-kiln-muted">
+                                            incoming (theirs)
+                                        </p>
+                                        <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded bg-kiln-surface2 p-2 font-mono text-xs text-kiln-text">
+                                            {hunk.theirs}
+                                        </pre>
+                                    </div>
+                                </div>
+                            ))}
+                            <div className="mt-3 flex flex-wrap gap-2">
+                                <Button
+                                    className="px-3 py-1.5 font-mono text-xs"
+                                    disabled={resolving}
+                                    onClick={() => void doResolve('ours')}
+                                >
+                                    accept current (ours)
+                                </Button>
+                                <Button
+                                    variant="secondary"
+                                    className="px-3 py-1.5 font-mono text-xs"
+                                    disabled={resolving}
+                                    onClick={() => void doResolve('theirs')}
+                                >
+                                    accept incoming (theirs)
+                                </Button>
+                                <Button
+                                    variant="secondary"
+                                    className="px-3 py-1.5 font-mono text-xs"
+                                    disabled={resolving}
+                                    onClick={() => void doResolve('both')}
+                                >
+                                    accept both
+                                </Button>
+                                <Button
+                                    variant="ghost"
+                                    className="px-3 py-1.5 font-mono text-xs"
+                                    disabled={resolving}
+                                    onClick={() => setEditMode((current) => !current)}
+                                    aria-expanded={editMode}
+                                >
+                                    edit the resolved content
+                                </Button>
+                            </div>
+                            {editMode && (
+                                <div className="mt-3">
+                                    <label
+                                        htmlFor="resolve-edit"
+                                        className="font-mono text-[10px] uppercase tracking-wider text-kiln-muted"
+                                    >
+                                        resolved content — staging it marks {resolvingPath} resolved
+                                    </label>
+                                    <textarea
+                                        id="resolve-edit"
+                                        value={editText}
+                                        onChange={(event) => setEditText(event.target.value)}
+                                        rows={12}
+                                        spellCheck={false}
+                                        className="mt-1 w-full rounded-md border border-kiln-border bg-kiln-surface2 p-2 font-mono text-xs text-kiln-text"
+                                    />
+                                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                                        <Button
+                                            className="px-3 py-1.5 font-mono text-xs"
+                                            disabled={resolving}
+                                            onClick={() => void doResolve('edit', encodeContent(editText))}
+                                        >
+                                            stage this edit
+                                        </Button>
+                                        <p className="font-mono text-[10px] text-kiln-muted">
+                                            advanced fallback: the file also opens in the editor below with its raw
+                                            markers
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </section>
             )}
 

@@ -117,6 +117,8 @@ type Props = {
     approval_current: boolean;
     review_required: boolean;
     review_reported: boolean;
+    rebasing: boolean;
+    conflicts: string[];
 };
 
 const statusIcon = (status: string) => (status === 'succeeded' ? '✓' : status === 'failed' ? '✗' : '●');
@@ -176,6 +178,8 @@ export default function Show({
     approval_current,
     review_required,
     review_reported,
+    rebasing,
+    conflicts,
 }: Props) {
     // Overview and Runs share this page; the rest are their own routes. The
     // tab lives in the URL, so it is linkable and survives reload/back/forward.
@@ -264,6 +268,32 @@ export default function Show({
 
             <ChangeRequestTabs changeRequestId={change_request.id} active={tab === 'runs' ? 'runs' : 'overview'} />
 
+            {rebasing && (
+                <section
+                    className="mt-4 rounded-lg border border-ember/40 bg-kiln-surface p-4"
+                    role="status"
+                    aria-live="polite"
+                >
+                    <h2 className="font-mono text-xs uppercase tracking-wider text-ember-bright">rebase in progress</h2>
+                    <p className="mt-1 text-sm text-kiln-dim">
+                        The rebase onto {change_request.base_branch} is waiting on {conflicts.length} conflicted{' '}
+                        {conflicts.length === 1 ? 'file' : 'files'}
+                        {conflicts.length > 0 && (
+                            <span className="break-all font-mono text-xs text-ember-bright">
+                                : {conflicts.join(', ')}
+                            </span>
+                        )}
+                        .
+                    </p>
+                    <Link
+                        href={`/change-requests/${change_request.id}/files`}
+                        className="mt-2 inline-block rounded-md border border-kiln-border-bright px-3 py-1.5 font-mono text-xs text-kiln-dim hover:border-ember hover:text-ember-bright"
+                    >
+                        settle the conflicts in the files tab →
+                    </Link>
+                </section>
+            )}
+
             {open && (
                 <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-kiln-border bg-kiln-surface/60 px-3 py-2">
                     <Action
@@ -318,7 +348,9 @@ export default function Show({
                     />
                     <Action
                         label="Rebase"
-                        reason={writeReason ?? (open ? null : 'closed')}
+                        reason={
+                            rebasing ? 'a rebase is already in progress' : (writeReason ?? (open ? null : 'closed'))
+                        }
                         form={
                             open && can_write ? (
                                 <Form action={`/change-requests/${change_request.id}/rebases`} method="post">
