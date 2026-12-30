@@ -34,7 +34,12 @@ pub async fn index(user: Authenticated<User>, repository: Repository) -> laravel
 
     Ok(inertia::render(
         "ChangeRequests/Index",
-        props! { repository, change_requests },
+        props! {
+            repository,
+            change_requests,
+            is_sample => Repository::is_sample(&repository.name),
+            sample_action => crate::http::handlers::sample_repository::action_prop(),
+        },
     ))
 }
 

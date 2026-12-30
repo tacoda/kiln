@@ -1,10 +1,11 @@
 use laravel::inertia::{self, Page, props};
 use laravel::model::create;
 use laravel::prelude::*;
+use serde_json::json;
 
 use crate::events::BuildUpdated;
 use crate::models::{
-    AgentRun, Build, BuildArtifact, BuildOutput, BuildPolicy, BuildStatus, DeployApproval, JourneyEvent,
+    AgentRun, Build, BuildArtifact, BuildOutput, BuildPolicy, BuildStatus, DeployApproval, JourneyEvent, Repository,
     RepositoryPolicy, User,
 };
 
@@ -66,9 +67,35 @@ pub async fn show(user: Authenticated<User>, build: Build) -> laravel::Result<Pa
     let outputs = load_outputs(build_id).await?;
     let artifacts = load_artifacts(build_id).await?;
 
+    // A run on a sample repository marks itself and carries the checklist
+    // context: the repository, plus its latest change request so the
+    // edit-and-land steps link to it. Ordinary runs carry null.
+    let is_sample = Repository::is_sample(&repository.name);
+
+    let sample = if is_sample {
+        let change_request_id = crate::models::ChangeRequest::query()
+            .filter(crate::models::ChangeRequest::repository_id.eq(repository.id))
+            .order_by(crate::models::ChangeRequest::id.desc())
+            .first()
+            .await?
+            .map(|change_request| change_request.id);
+
+        json!({
+            "id": repository.id,
+            "name": repository.name,
+            "link": format!("/repositories/{}", repository.id),
+            "repository_id": repository.id,
+            "change_request_id": change_request_id,
+        })
+    } else {
+        serde_json::Value::Null
+    };
+
     Ok(inertia::render(
         "Builds/Show",
         props! {
+            is_sample,
+            sample,
             build => inertia::lazy(async move || load_build(build_id).await)
                 .live(inertia::on(&BuildUpdated { build_id })?),
             outputs,

@@ -9,6 +9,7 @@ import { CoalBed } from '../../components/coal_bed';
 import { ConfirmForm } from '../../components/confirm_form';
 import { FormField } from '../../components/form_field';
 import { RepositoryTabs, REPOSITORY_TABS } from '../../components/repository_tabs';
+import { SampleChecklist } from '../../components/sample_checklist';
 import { StatusBadge } from '../../components/status_badge';
 
 type Build = {
@@ -87,8 +88,12 @@ type Mirror = {
     last_error: string | null;
 };
 
+type SampleAction = { label: string; method: string; href: string };
+
 type Props = {
     repository: { id: number; user_id: number; name: string; description: string | null; archived: boolean };
+    is_sample: boolean;
+    sample_action: SampleAction;
     workflows: Workflow[];
     environments: Environment[];
     deployments: Deployment[];
@@ -117,6 +122,8 @@ const DEFAULT_TAB = 'code';
 
 export default function Show({
     repository,
+    is_sample,
+    sample_action,
     workflows,
     environments,
     deployments,
@@ -158,6 +165,12 @@ export default function Show({
                 <p className="mt-3 rounded-md border border-kiln-border-bright bg-kiln-surface2 px-3 py-2 font-mono text-xs text-ember-bright">
                     archived — this repository is read-only. Unarchive it in Settings to make changes.
                 </p>
+            )}
+
+            {is_sample && (
+                <div className="mt-6">
+                    <SampleChecklist repositoryId={repository.id} />
+                </div>
             )}
 
             <div className="mt-6">
@@ -352,7 +365,9 @@ export default function Show({
 
                 {tab === 'runs' &&
                     (builds.length === 0 ? (
-                        <EmptyState hint="No runs yet — push to any branch, or run a workflow by hand." />
+                        <EmptyState hint="No runs yet — open a change request and commit in the browser to fire checks, or run a workflow by hand.">
+                            <SampleActionButton action={sample_action} />
+                        </EmptyState>
                     ) : (
                         <ul className="space-y-1">
                             {builds.map((build) => (
@@ -392,7 +407,9 @@ export default function Show({
 
                 {tab === 'workflows' &&
                     (workflows.length === 0 ? (
-                        <EmptyState hint="No workflows — create one above, or add .kiln/workflows/*.toml." />
+                        <EmptyState hint="No workflows — create one above, add .kiln/workflows/*.toml, or try the sample repository.">
+                            <SampleActionButton action={sample_action} />
+                        </EmptyState>
                     ) : (
                         <ul className="space-y-3">
                             {workflows.map((workflow) => (
@@ -529,7 +546,9 @@ export default function Show({
                             </p>
                         )}
                         {change_requests.length === 0 ? (
-                            <EmptyState hint="No change requests — open one; kiln cuts the branch from the base branch." />
+                            <EmptyState hint="No change requests — open one; kiln cuts the branch from the base branch, and your first browser commit fires the checks.">
+                                <SampleActionButton action={sample_action} />
+                            </EmptyState>
                         ) : (
                             <ul className="space-y-1">
                                 {change_requests.map((change_request) => (
@@ -1128,6 +1147,18 @@ export default function Show({
                 )}
             </section>
         </div>
+    );
+}
+
+/// The one-click sample action as a form POST: the server seeds the sample
+/// repository, starts its run and redirects to the run page.
+function SampleActionButton({ action }: { action: SampleAction }) {
+    return (
+        <Form action={action.href} method="post">
+            <Button type="submit" variant="secondary" className="px-3 py-1.5 text-xs">
+                {action.label}
+            </Button>
+        </Form>
     );
 }
 

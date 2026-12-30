@@ -10,6 +10,7 @@ import { ConfirmDialog } from '../../components/confirm_dialog';
 import { FormField } from '../../components/form_field';
 import { HeatDial } from '../../components/heat_dial';
 import { kindLabel } from '../../components/kind_labels';
+import { SampleChecklist } from '../../components/sample_checklist';
 import { StatusBadge } from '../../components/status_badge';
 
 type Step = {
@@ -93,6 +94,14 @@ function fileSize(bytes: number): string {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+type SampleContext = {
+    id: number;
+    name: string;
+    link: string;
+    repository_id: number;
+    change_request_id: number | null;
+};
+
 type Props = {
     build?: Build | null;
     sessions: Session[];
@@ -103,6 +112,8 @@ type Props = {
     fixable_change_request_id: number | null;
     can_write: boolean;
     journey: JourneyEvent[];
+    is_sample: boolean;
+    sample: SampleContext | null;
 };
 
 type JobGroup = {
@@ -160,6 +171,8 @@ export default function Show({
     fixable_change_request_id,
     can_write,
     journey,
+    is_sample,
+    sample,
 }: Props) {
     const [tail, setTail] = useState<Record<string, string>>({});
     const [confirmCancel, setConfirmCancel] = useState(false);
@@ -256,6 +269,12 @@ export default function Show({
             </div>
 
             {build.workflow_path && <p className="mt-3 font-mono text-xs text-kiln-muted">{build.workflow_path}</p>}
+
+            {is_sample && sample && (
+                <div className="mt-6">
+                    <SampleChecklist repositoryId={sample.repository_id} changeRequestId={sample.change_request_id} />
+                </div>
+            )}
 
             <div className="mt-8 space-y-6">
                 {groupSteps(build.steps).map((group) => {
