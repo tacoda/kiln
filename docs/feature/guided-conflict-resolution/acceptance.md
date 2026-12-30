@@ -118,7 +118,23 @@ None.
 
 ### Waivers
 
-None.
+#### E2
+
+```text
+PR host (tacoda via boat.dev worker)
+```
+
+```text
+2026-12-30T17:25:25Z
+```
+
+```text
+The real-git conflict matrix is covered by the repository's own test suite, which is not a public surface the source-blind examiner can read: tests/conflict_resolution.rs runs real git worktrees through a conflicting rebase and covers single-file multi-hunk, add/add, resolve ours/theirs/both/edit, continue refused until clean, abort restoring the tip, binary choose-one-side, and path-traversal refusal (12 tests, cargo test --test conflict_resolution). The public e2e suite (tests/e2e/rebase-conflict.mjs) covers the browser flow end to end. Waiving only the unobservability of E2, not the behavior.
+```
+
+```text
+cargo test --test conflict_resolution -- --test-threads=1 (12/12 pass) plus tests/e2e/rebase-conflict.mjs in the declared e2e suite
+```
 
 ## Charter
 

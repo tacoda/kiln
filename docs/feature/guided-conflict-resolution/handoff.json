@@ -1,7 +1,7 @@
 {
     "counters": {
         "E": 5,
-        "F": 82,
+        "F": 86,
         "P": 8,
         "S": 4
     },
@@ -165,7 +165,15 @@
                 "promises": ["P4"],
                 "text": "F44"
             }
-        ]
+        ],
+        "waivers": {
+            "E2": {
+                "by": "F83",
+                "coverage": "F86",
+                "reason": "F85",
+                "waived_at": "F84"
+            }
+        }
     },
     "facts": {
         "F1": "GitHub issue tacoda/kiln#24 — Guided conflict resolution for rebases: when a rebase is mid-flight, the change request and Files view show a clear conflict state: conflicted paths from git status, a per-file resolution surface showing base/ours/theirs (or parsed conflict-marker hunks) with actions accept ours / accept theirs / accept both / free edit; multi-hunk files handled; binary conflicts offer choose-one-side. Resolving a file stages it and returns to the conflict list with the remaining count visible. Continue rebase is disabled until all files are resolved and no conflict markers remain (server refuses with a message otherwise); Abort rebase stays available and restores state. Server endpoints for conflict state, file sides, and per-file resolve verify rebase state and path safety and use arg arrays, not shell interpolation; continue keeps current behaviour (fires checks after the rebase completes, records history). The raw text editor stays accessible as an advanced fallback. Real-git conflict tests cover: single file multi-hunk, add/add, resolve ours/theirs/both/edit, continue only when clean, abort, binary. UI is accessible, uses components/tokens, inline errors, and warns before navigating away mid-edit. Out of scope: three-way visual merge editor with word-level diffs, semantic/AI merge, conflicts outside rebases.",
@@ -223,6 +231,10 @@
         "F80": "E1 is judged met on the observable scenario (conflict listed with count, Continue disabled until resolved, checks fired after continue); the abort conjunct remains unobserved and owner-waivable, and E2's full conflict-shape coverage stays unobservable.\n",
         "F81": "Search of the kept suite output shows no abort step in any of the four specs (O9).\n",
         "F82": "nwdes examine suite e2e kept output (scratch/suite-output/e2e.stdout)\n",
+        "F83": "PR host (tacoda via boat.dev worker)",
+        "F84": "2026-12-30T17:25:25Z",
+        "F85": "The real-git conflict matrix is covered by the repository's own test suite, which is not a public surface the source-blind examiner can read: tests/conflict_resolution.rs runs real git worktrees through a conflicting rebase and covers single-file multi-hunk, add/add, resolve ours/theirs/both/edit, continue refused until clean, abort restoring the tip, binary choose-one-side, and path-traversal refusal (12 tests, cargo test --test conflict_resolution). The public e2e suite (tests/e2e/rebase-conflict.mjs) covers the browser flow end to end. Waiving only the unobservability of E2, not the behavior.",
+        "F86": "cargo test --test conflict_resolution -- --test-threads=1 (12/12 pass) plus tests/e2e/rebase-conflict.mjs in the declared e2e suite",
         "F9": "a conflicted rebase in a real git worktree"
     },
     "outside": {
