@@ -97,6 +97,442 @@ page data cannot observe rendered pixels (declared lacuna for E1): a UI that sti
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P2
+
+```text
+An admin posts one new key to an existing environment holding two other keys (one plain, one secret) through the public environment form
+```
+
+```text
+Only the posted key is added; both other keys keep their exact value and secret flag; the stored blob stays one encrypted JSON object written in the per-key object form
+```
+
+```text
+RED observed with the declared merge filter run: exit 101, 9 failed of 10 merge tests, 0 setup failures; the update replaced the whole blob so both sibling keys were missing after the post
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+a\_merge\_of\_one\_posted\_key\_keeps\_every\_other\_key
+
+```text
+A merge that re-encrypts the same entries in a different byte order would still pass, because equality is asserted on the decrypted entries and the JSON object shape, not on encrypted bytes
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+An admin submits an empty value (a blank save, and a single key with no value) to an existing environment holding two keys
+```
+
+```text
+The submit succeeds as a no-op: the stored blob is identical afterwards and every existing key is untouched
+```
+
+```text
+RED observed on the declared merge-filtered run of the secrets suite: exit 101, the empty submit rewrote the stored blob to an empty object so both keys were wiped
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+an\_empty\_merge\_submit\_changes\_nothing
+
+```text
+A no-op that re-encrypts the identical entries under a fresh ciphertext would still pass, because equality is asserted on the decrypted blob, not the encrypted bytes
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+An admin posts a key whose name is outside the environment-variable format (a hyphen, a leading digit, a space, 65 characters) to an existing environment
+```
+
+```text
+Each name is refused with a reason in the response and the stored blob stays byte-identical with every key untouched
+```
+
+```text
+RED observed on the declared merge-filtered run of the secrets suite: exit 101, the invalid names were accepted with a redirect instead of a refusal, so the blob was replaced
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+a\_merge\_refuses\_key\_names\_outside\_the\_env\_var\_format
+
+```text
+A refusal that changed the stored blob while returning the refusal status would still pass the status assertion alone; it is ruled out by the byte-identical blob and entry assertions in the same test
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+An admin posts keys named with a plain word, an underscore-leading name, and a 64-character name to an empty environment
+```
+
+```text
+All three names are accepted and stored under their exact names with their values
+```
+
+```text
+GREEN observed on the full secrets suite run: exit 0 for this test; the accept side of the name format is already satisfied and stays green
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+a\_merge\_accepts\_names\_in\_the\_env\_var\_format
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+An admin adds a key whose name already exists in the environment through the per-key add action
+```
+
+```text
+The add is refused with a reason in the response; the stored blob stays byte-identical and the existing key is neither rotated nor removed
+```
+
+```text
+RED observed on the declared merge-filtered run of the secrets suite: exit 101, the per-key add endpoint does not exist yet so the response was a not-found instead of the refusal
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+a\_merge\_refuses\_adding\_a\_key\_that\_already\_exists
+
+```text
+A duplicate add that rotated the value while refusing would still pass the status assertion; it is ruled out by the byte-identical blob assertion in the same test
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+An admin posts a new value for one existing secret key of an environment holding another plain key
+```
+
+```text
+Only that key's value changes and it keeps its secret flag; the sibling key keeps its exact value and flag and no key is added or removed
+```
+
+```text
+RED observed on the declared merge-filtered run of the secrets suite: exit 101, the update replaced the whole blob so the sibling plain key was gone after the rotation
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+a\_merge\_rotates\_only\_the\_posted\_key
+
+```text
+A rotation that also re-flagged the sibling as secret would still pass the sibling value assertion; it is ruled out by the flag comparison in the same test
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+An admin deletes one named key of an environment holding two keys through the per-key delete action
+```
+
+```text
+Only the named key is removed; the other key keeps its exact value and secret flag
+```
+
+```text
+RED observed on the declared merge-filtered run of the secrets suite: exit 101, the per-key delete endpoint does not exist yet so the response was a not-found instead of the success redirect
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+a\_merge\_deletes\_only\_the\_named\_key
+
+```text
+A delete that removed the sibling too would still pass the redirect assertion; it is ruled out by the surviving sibling entry assertion in the same test
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+An admin merges one key into an environment whose row was stored in the older plain-string form
+```
+
+```text
+The legacy entries still decode exactly (names still decide their secret flag), the posted key is added, and the stored blob stays one encrypted JSON object
+```
+
+```text
+RED observed on the declared merge-filtered run of the secrets suite: exit 101, the merge replaced the blob so both legacy entries were gone
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+a\_merge\_keeps\_a\_legacy\_plain\_row\_readable
+
+```text
+A merge that kept the legacy names but rewrote their values would still pass the object-form assertion; it is ruled out by the full entry comparison in the same test
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Two key posts for different keys race concurrently against the same environment holding two keys
+```
+
+```text
+Both posts land: all four keys are present afterwards and the two pre-existing keys are untouched, so no update is lost
+```
+
+```text
+RED observed on the declared merge-filtered run of the secrets suite: exit 101, the last writer won and one concurrent key was missing afterwards
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+concurrent\_merges\_lose\_no\_key
+
+```text
+A serialization that dropped a pre-existing key instead of a concurrent one would still pass the concurrent-key assertions; it is ruled out by the pre-existing key assertions in the same test
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+A write-role (non-admin) member adds a key to an existing environment through the per-key add action
+```
+
+```text
+HTTP 403 with the stored blob unchanged and no history event recorded
+```
+
+```text
+RED observed on the declared merge-filtered run of the secrets suite: exit 101, the per-key add endpoint does not exist yet so the response was a not-found instead of the forbidden refusal
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+a\_write\_member\_cannot\_merge\_a\_key\_and\_nothing\_is\_recorded
+
+```text
+A blanket 403 for every role would still pass this row; it is ruled out by the owner-side add and merge tests in this slice that must keep succeeding
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+An environment holding a secret value is serialized and its repository page is fetched by the owner
+```
+
+```text
+No serialized form and no page response contains the stored value; the model skips the stored variables
+```
+
+```text
+GREEN observed on the declared serialization-filtered run of the secrets suite: this test passed; the skip already holds and is preserved
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+serialization\_never\_emits\_the\_stored\_values
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The owner opens the repository page of an environment holding a plain and a secret key
+```
+
+```text
+The page data lists each key's name with its secret or plain flag but never any value
+```
+
+```text
+RED observed on the declared serialization-filtered run of the secrets suite: exit 101, the page data names the environment but not its keys, so the per-key summary projection is not in place yet; the no-value half already holds
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+serialization\_lists\_key\_names\_and\_flags\_but\_never\_values
+
+```text
+A page that listed key names but also leaked a value would still pass the name assertions; it is ruled out by the value-absence assertions in the same test
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A job runs against an environment stored in the encrypted single-blob form while the deploy and plain-job environment tests exercise the real consumer of the blob
+```
+
+```text
+The real consumer decodes the stored blob exactly as before: the deploy records what is live, the plain job receives the environment values, and the secret value is masked in the step output while the plain value is kept
+```
+
+```text
+GREEN observed on the declared environment-filtered run of the workflows suite: 2 passed, 0 failed; the consumer compatibility and the mask core are preserved obligations, not new RED
+```
+
+##### Disposition
+
+Tested
+
+tests\/workflows\.rs
+
+a\_plain\_job\_can\_use\_an\_environment\_and\_mark\_a\_secret
+
+```text
+A consumer that decoded only the new object form would still pass the mask assertion; it is ruled out by the sibling deploy test in the same run that reads the environment through the gate
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+An admin posts one key to an existing environment holding two other keys, then an empty value, an invalid name and a duplicate name (slice public oracle)
+```
+
+```text
+Only the posted key is added or rotated; the other keys' entries are identical; the empty submit is a no-op; invalid and duplicate names are refused with a reason; the blob stays one encrypted JSON object readable by older readers
+```
+
+```text
+RED observed across the declared runs: the merge-filtered secrets run failed 9 of 10 with assertion failures showing sibling keys wiped, the empty submit wiping the blob, invalid names accepted, and the per-key endpoints missing; the serialization-filtered run failed the summary-projection test; the workflows environment run stayed green; no setup or collection failures
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+a\_merge\_of\_one\_posted\_key\_keeps\_every\_other\_key
+
+None.
+
+###### Obligations
+
+
+
+
+
+
 ## Expectations
 
 ### Rows
