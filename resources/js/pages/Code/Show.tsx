@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { EmptyState } from '../../components/empty_state';
 import { renderMarkdown } from '../../lib/markdown';
+import { ScrollX } from '../../components/scroll_x';
 
 type TreeEntry = { name: string; path: string; is_dir: boolean; size: number | null };
 type Breadcrumb = { name: string; path: string };
@@ -61,13 +62,13 @@ export default function Show({
         <div className="mx-auto max-w-3xl">
             <Link
                 href={`/repositories/${repository.id}?tab=code`}
-                className="font-mono text-xs text-kiln-muted hover:text-kiln-text"
+                className="break-all font-mono text-xs text-kiln-muted hover:text-kiln-text"
             >
                 ← {repository.name}
             </Link>
 
             <div className="mt-2 flex flex-wrap items-center gap-2">
-                <h1 className="font-mono text-2xl text-ember-bright">{repository.name}</h1>
+                <h1 className="break-all font-mono text-2xl text-ember-bright">{repository.name}</h1>
                 <select
                     aria-label="branch"
                     className="rounded border border-kiln-border bg-kiln-surface2 px-2 py-1 font-mono text-xs text-kiln-text"
@@ -90,7 +91,7 @@ export default function Show({
                 )}
             </div>
 
-            <nav aria-label="breadcrumbs" className="mt-3 font-mono text-xs text-kiln-muted">
+            <nav aria-label="breadcrumbs" className="mt-3 break-all font-mono text-xs text-kiln-muted">
                 {breadcrumbs.map((crumb, index) => (
                     <span key={index}>
                         {index > 0 && ' / '}
@@ -121,13 +122,13 @@ export default function Show({
                                         className="flex items-center gap-3 px-3 py-2 hover:bg-kiln-surface2"
                                     >
                                         <span
-                                            className={`font-mono text-sm ${entry.is_dir ? 'text-ember-bright' : 'text-kiln-text'}`}
+                                            className={`min-w-0 break-all font-mono text-sm ${entry.is_dir ? 'text-ember-bright' : 'text-kiln-text'}`}
                                         >
                                             {entry.name}
                                             {entry.is_dir && <span className="text-kiln-muted">/</span>}
                                         </span>
                                         {!entry.is_dir && (
-                                            <span className="ml-auto font-mono text-xs text-kiln-muted">
+                                            <span className="ml-auto shrink-0 font-mono text-xs text-kiln-muted">
                                                 {formatSize(entry.size)}
                                             </span>
                                         )}
@@ -145,7 +146,7 @@ export default function Show({
                                 <li key={entry.path}>
                                     <Link
                                         href={codeUrl(entry.path, branch)}
-                                        className={`rounded border px-1.5 py-0.5 hover:border-ember ${
+                                        className={`break-all rounded border px-1.5 py-0.5 hover:border-ember ${
                                             entry.path === file.path
                                                 ? 'border-ember text-ember-bright'
                                                 : 'border-kiln-border text-kiln-dim'
@@ -178,11 +179,11 @@ export default function Show({
                     </div>
 
                     {file.too_large ? (
-                        <p className="rounded-lg border border-kiln-border bg-kiln-surface p-4 font-mono text-xs text-kiln-muted">
+                        <p className="break-all rounded-lg border border-kiln-border bg-kiln-surface p-4 font-mono text-xs text-kiln-muted">
                             {file.path} is {formatSize(file.size)} — too large to show inline. Use download to read it.
                         </p>
                     ) : file.binary ? (
-                        <p className="rounded-lg border border-kiln-border bg-kiln-surface p-4 font-mono text-xs text-kiln-muted">
+                        <p className="break-all rounded-lg border border-kiln-border bg-kiln-surface p-4 font-mono text-xs text-kiln-muted">
                             {file.path} is a binary file. Use download to read it.
                         </p>
                     ) : file.is_image ? (
@@ -192,21 +193,25 @@ export default function Show({
                             className="max-h-[32rem] rounded-lg border border-kiln-border bg-kiln-surface object-contain"
                         />
                     ) : preview && file.is_markdown && file.lines ? (
-                        <div
-                            className="prose-invert max-w-none rounded-lg border border-kiln-border bg-kiln-surface p-4 text-sm text-kiln-text [&_a]:text-ember-bright [&_code]:rounded [&_code]:bg-kiln-bg [&_code]:px-1 [&_h1]:mb-2 [&_h1]:font-mono [&_h1]:text-xl [&_h2]:mb-2 [&_h2]:mt-4 [&_h2]:font-mono [&_h2]:text-lg [&_h3]:mb-1 [&_h3]:mt-3 [&_h3]:font-mono [&_p]:mb-2 [&_pre]:overflow-x-auto [&_pre]:rounded [&_pre]:bg-kiln-bg [&_pre]:p-3 [&_ul]:mb-2 [&_ul]:list-disc [&_ul]:pl-5"
-                            dangerouslySetInnerHTML={{ __html: renderMarkdown(file.lines.join('\n')) }}
-                        />
+                        <ScrollX>
+                            <div
+                                className="prose-invert max-w-none rounded-lg border border-kiln-border bg-kiln-surface p-4 text-sm text-kiln-text [&_a]:text-ember-bright [&_code]:rounded [&_code]:bg-kiln-bg [&_code]:px-1 [&_h1]:mb-2 [&_h1]:font-mono [&_h1]:text-xl [&_h2]:mb-2 [&_h2]:mt-4 [&_h2]:font-mono [&_h2]:text-lg [&_h3]:mb-1 [&_h3]:mt-3 [&_h3]:font-mono [&_p]:mb-2 [&_pre]:overflow-x-auto [&_pre]:rounded [&_pre]:bg-kiln-bg [&_pre]:p-3 [&_ul]:mb-2 [&_ul]:list-disc [&_ul]:pl-5"
+                                dangerouslySetInnerHTML={{ __html: renderMarkdown(file.lines.join('\n')) }}
+                            />
+                        </ScrollX>
                     ) : file.lines ? (
-                        <pre className="overflow-x-auto rounded-lg border border-kiln-border bg-kiln-bg font-mono text-xs leading-5">
-                            {file.lines.map((line, index) => (
-                                <div key={index} className="flex whitespace-pre px-4 text-kiln-dim">
-                                    <span className="w-12 shrink-0 select-none pr-3 text-right text-kiln-muted">
-                                        {index + 1}
-                                    </span>
-                                    <span>{line}</span>
-                                </div>
-                            ))}
-                        </pre>
+                        <ScrollX>
+                            <pre className="rounded-lg border border-kiln-border bg-kiln-bg font-mono text-xs leading-5">
+                                {file.lines.map((line, index) => (
+                                    <div key={index} className="flex whitespace-pre px-4 text-kiln-dim">
+                                        <span className="w-12 shrink-0 select-none pr-3 text-right text-kiln-muted">
+                                            {index + 1}
+                                        </span>
+                                        <span>{line}</span>
+                                    </div>
+                                ))}
+                            </pre>
+                        </ScrollX>
                     ) : null}
                 </section>
             )}

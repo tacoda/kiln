@@ -22,7 +22,7 @@ type Props = {
 export default function Show({ issue, can_write }: Props) {
     return (
         <div className="mx-auto max-w-3xl">
-            <h1 className="mt-2 text-xl text-kiln-text">
+            <h1 className="mt-2 break-words text-xl text-kiln-text">
                 #{issue.number} {issue.title}
                 <span className="ml-3 rounded bg-kiln-surface2 px-2 py-0.5 font-mono text-xs text-kiln-dim">
                     {issue.state}
@@ -37,7 +37,7 @@ export default function Show({ issue, can_write }: Props) {
                             <li key={change_request.id} className="text-sm">
                                 <Link
                                     href={`/change-requests/${change_request.id}`}
-                                    className="text-ember-bright hover:text-ember-bright"
+                                    className="break-words text-ember-bright hover:text-ember-bright"
                                 >
                                     change request #{change_request.number} {change_request.title}
                                 </Link>

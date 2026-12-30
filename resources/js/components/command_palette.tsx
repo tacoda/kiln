@@ -1,40 +1,30 @@
 import { router, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-type PaletteRepository = { id: number; name: string };
-type PaletteChangeRequest = { id: number; number: number; title: string; repository: { name: string } };
-type PaletteRun = {
-    id: number;
-    branch: string;
-    status: string;
-    trigger: string;
-    repository: { id: number; name: string };
-};
-
-type PaletteAction = { label: string; method: string; href: string };
-
-type PaletteProps = {
-    auth: { user: { name: string } | null };
-    palette: {
-        repositories: PaletteRepository[];
-        change_requests: PaletteChangeRequest[];
-        runs: PaletteRun[];
-        sample_action: PaletteAction | null;
-    };
-};
+import { useFocusTrap } from '../lib/focus';
+import type { SharedProps } from '../types';
 
 /// A destination is a navigation by default; one with a `method` is an action
 /// that fires a request (the sample POSTs instead of navigating).
 type Destination = { label: string; hint: string; href: string; method?: string };
 
-/// The command palette: ⌘K (or Ctrl-K) opens it anywhere, arrows move the
-/// selection, Enter goes. Power users never touch the mouse.
+/// The command palette: ⌘K (or Ctrl-K) opens it anywhere as a modal dialog
+/// with focus trapped inside; arrows move the selection through
+/// aria-activedescendant, Enter goes, Escape closes and returns focus to the
+/// opener. Power users never touch the mouse.
 export function CommandPalette() {
-    const { auth, palette } = usePage<PaletteProps>().props;
+    const { auth, palette } = usePage<SharedProps>().props;
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState('');
     const [selected, setSelected] = useState(0);
     const inputRef = useRef<HTMLInputElement>(null);
+    const dialogRef = useRef<HTMLDivElement>(null);
+
+    // Focus rules (Tab trap, Escape, focus return to the element focused
+    // before ⌘K) come entirely from useFocusTrap. It is declared before the
+    // open-effect below so it captures the opener before that effect moves
+    // focus into the input.
+    useFocusTrap({ active: open, onClose: () => setOpen(false), containerRef: dialogRef });
 
     useEffect(() => {
         const onKey = (event: KeyboardEvent) => {
@@ -115,6 +105,16 @@ export function CommandPalette() {
                     hint: 'the declared workflows, by hand or on a schedule',
                     href: `/repositories/${repository.id}?tab=workflows`,
                 },
+                {
+                    label: `${repository.name} · code`,
+                    hint: 'browse the tree, read a file on a branch',
+                    href: repository.code,
+                },
+                {
+                    label: `${repository.name} · history`,
+                    hint: 'every commit, who made it and when',
+                    href: repository.history,
+                },
             ]),
             ...palette.change_requests.flatMap((change_request) => [
                 {
@@ -173,13 +173,19 @@ export function CommandPalette() {
             onClick={() => setOpen(false)}
         >
             <div
+                ref={dialogRef}
                 role="dialog"
+                aria-modal="true"
                 aria-label="command palette"
                 className="w-full max-w-lg overflow-hidden rounded-lg border border-kiln-border-bright bg-kiln-surface shadow-2xl shadow-black"
                 onClick={(event) => event.stopPropagation()}
             >
                 <input
                     ref={inputRef}
+                    role="combobox"
+                    aria-expanded="true"
+                    aria-controls="palette-listbox"
+                    aria-activedescendant={filtered[selected] ? `palette-option-${selected}` : undefined}
                     value={query}
                     onChange={(event) => {
                         setQuery(event.target.value);
@@ -200,14 +206,24 @@ export function CommandPalette() {
                     placeholder="where to? — places, repositories, changes, runs"
                     className="w-full border-b border-kiln-border bg-transparent px-4 py-3 font-mono text-sm text-kiln-text outline-none placeholder:text-kiln-muted"
                 />
-                <ul className="max-h-80 overflow-y-auto py-1">
+                <ul
+                    role="listbox"
+                    id="palette-listbox"
+                    aria-label="destinations"
+                    className="max-h-80 overflow-y-auto py-1"
+                >
                     {filtered.length === 0 && (
                         <li className="px-4 py-3 font-mono text-xs text-kiln-muted">
                             nothing in the kiln by that name
                         </li>
                     )}
                     {filtered.map((destination, index) => (
-                        <li key={destination.href + destination.label}>
+                        <li
+                            key={destination.href + destination.label}
+                            role="option"
+                            id={`palette-option-${index}`}
+                            aria-selected={index === selected}
+                        >
                             <button
                                 type="button"
                                 onMouseEnter={() => setSelected(index)}

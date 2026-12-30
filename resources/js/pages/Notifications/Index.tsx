@@ -10,16 +10,16 @@ type NotificationItem = {
     journey_event: { kind: string; summary: string; created_at: string };
 };
 
-type Props = { notifications: NotificationItem[] };
+type Props = { notification_items: NotificationItem[] };
 
 /// The notifications list: everything the kiln addressed to you, sourced
 /// from the history log. Marking all read is explicit.
-export default function NotificationsIndex({ notifications }: Props) {
+export default function NotificationsIndex({ notification_items: notifications }: Props) {
     const unread = notifications.filter((notification) => !notification.read_at).length;
 
     return (
         <div className="mx-auto max-w-3xl">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
                 <h1 className="font-mono text-2xl text-ember-bright">notifications</h1>
                 {unread > 0 && (
                     <Form action="/notifications/read-all" method="post">
@@ -48,17 +48,19 @@ export default function NotificationsIndex({ notifications }: Props) {
                 {notifications.map((notification) => (
                     <li
                         key={notification.id}
-                        className={`flex items-baseline gap-2 rounded-md border px-4 py-2.5 ${
+                        className={`flex flex-wrap items-baseline gap-2 rounded-md border px-4 py-2.5 ${
                             notification.read_at ? 'border-kiln-border' : 'border-ember/40 bg-ember/5'
                         }`}
                     >
-                        <span className="font-mono text-xs text-ember-bright">
+                        <span className="shrink-0 font-mono text-xs text-ember-bright">
                             {kindLabel(notification.journey_event.kind)}
                         </span>
-                        <span className={`text-sm ${notification.read_at ? 'text-kiln-dim' : 'text-kiln-text'}`}>
+                        <span
+                            className={`min-w-0 break-words text-sm ${notification.read_at ? 'text-kiln-dim' : 'text-kiln-text'}`}
+                        >
                             {notification.journey_event.summary}
                         </span>
-                        <span className="ml-auto font-mono text-xs text-kiln-muted">
+                        <span className="ml-auto shrink-0 font-mono text-xs text-kiln-muted">
                             {new Date(notification.journey_event.created_at).toLocaleString()}
                         </span>
                     </li>

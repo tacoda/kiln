@@ -158,8 +158,10 @@ export default function Show({
 
     return (
         <div className="mx-auto max-w-3xl">
-            <h1 className="font-mono text-2xl text-ember-bright">{repository.name}</h1>
-            {repository.description && <p className="mt-1 text-sm text-kiln-dim">{repository.description}</p>}
+            <h1 className="break-all font-mono text-2xl text-ember-bright">{repository.name}</h1>
+            {repository.description && (
+                <p className="mt-1 break-words text-sm text-kiln-dim">{repository.description}</p>
+            )}
 
             {repository.archived && (
                 <p className="mt-3 rounded-md border border-kiln-border-bright bg-kiln-surface2 px-3 py-2 font-mono text-xs text-ember-bright">
@@ -200,7 +202,7 @@ export default function Show({
                             <span className="font-mono text-xs text-kiln-muted">browsing</span>
                             <Link
                                 href={`/repositories/${repository.id}/commits/${encodeURIComponent(code.ref)}`}
-                                className="rounded border border-kiln-border px-1.5 py-0.5 font-mono text-xs text-kiln-dim hover:border-ember hover:text-ember-bright"
+                                className="break-all rounded border border-kiln-border px-1.5 py-0.5 font-mono text-xs text-kiln-dim hover:border-ember hover:text-ember-bright"
                             >
                                 {code.ref} · commits
                             </Link>
@@ -210,7 +212,7 @@ export default function Show({
                                     <Link
                                         key={branch.name}
                                         href={`/repositories/${repository.id}/code?ref=${encodeURIComponent(branch.name)}`}
-                                        className="rounded border border-kiln-border px-1.5 py-0.5 font-mono text-xs text-kiln-dim hover:border-ember hover:text-ember-bright"
+                                        className="break-all rounded border border-kiln-border px-1.5 py-0.5 font-mono text-xs text-kiln-dim hover:border-ember hover:text-ember-bright"
                                     >
                                         {branch.name}
                                         {branch.is_default && ' (default)'}
@@ -228,13 +230,13 @@ export default function Show({
                                             className="flex items-center gap-3 px-3 py-2 hover:bg-kiln-surface2"
                                         >
                                             <span
-                                                className={`font-mono text-sm ${entry.is_dir ? 'text-ember-bright' : 'text-kiln-text'}`}
+                                                className={`min-w-0 break-all font-mono text-sm ${entry.is_dir ? 'text-ember-bright' : 'text-kiln-text'}`}
                                             >
                                                 {entry.name}
                                                 {entry.is_dir && <span className="text-kiln-muted">/</span>}
                                             </span>
                                             {!entry.is_dir && entry.size != null && (
-                                                <span className="ml-auto font-mono text-xs text-kiln-muted">
+                                                <span className="ml-auto shrink-0 font-mono text-xs text-kiln-muted">
                                                     {entry.size} B
                                                 </span>
                                             )}
@@ -314,7 +316,7 @@ export default function Show({
                                         >
                                             <Link
                                                 href={`/repositories/${repository.id}/branches/${encodeURIComponent(branch.name)}`}
-                                                className="font-mono text-sm text-ember-bright hover:underline"
+                                                className="break-all font-mono text-sm text-ember-bright hover:underline"
                                             >
                                                 {branch.name}
                                             </Link>
@@ -371,10 +373,10 @@ export default function Show({
                     ) : (
                         <ul className="space-y-1">
                             {builds.map((build) => (
-                                <li key={build.id} className="flex items-center gap-3 text-sm">
+                                <li key={build.id} className="flex flex-wrap items-center gap-3 text-sm">
                                     <Link
                                         href={`/builds/${build.id}`}
-                                        className="font-mono text-ember-bright hover:underline"
+                                        className="shrink-0 font-mono text-ember-bright hover:underline"
                                     >
                                         run #{build.id}
                                     </Link>
@@ -386,7 +388,7 @@ export default function Show({
                                     {build.workflow_name && (
                                         <span className="font-mono text-xs text-kiln-dim">{build.workflow_name}</span>
                                     )}
-                                    <span className="font-mono text-xs text-kiln-muted">{build.branch}</span>
+                                    <span className="break-all font-mono text-xs text-kiln-muted">{build.branch}</span>
                                     <span className="font-mono text-xs text-kiln-muted">{build.sha.slice(0, 7)}</span>
                                     <StatusBadge status={build.status} />
                                 </li>
@@ -414,9 +416,13 @@ export default function Show({
                         <ul className="space-y-3">
                             {workflows.map((workflow) => (
                                 <li key={workflow.path} className="rounded-lg border border-kiln-border p-3">
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-sm text-kiln-text">{workflow.name ?? workflow.path}</span>
-                                        <span className="font-mono text-xs text-kiln-muted">{workflow.path}</span>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="break-words text-sm text-kiln-text">
+                                            {workflow.name ?? workflow.path}
+                                        </span>
+                                        <span className="min-w-0 break-all font-mono text-xs text-kiln-muted">
+                                            {workflow.path}
+                                        </span>
                                     </div>
                                     <div className="mt-1 flex gap-1">
                                         {workflow.triggers.map((trigger) => (
@@ -452,7 +458,7 @@ export default function Show({
                             <Form
                                 action={`/repositories/${repository.id}/issues`}
                                 method="post"
-                                className="mb-4 flex gap-2"
+                                className="mb-4 flex flex-wrap gap-2"
                             >
                                 {({ processing }) => (
                                     <>
@@ -460,7 +466,7 @@ export default function Show({
                                             name="title"
                                             label="Issue title"
                                             placeholder="Issue title"
-                                            className="flex-1 "
+                                            className="min-w-0 flex-1"
                                         />
                                         <Button type="submit" processing={processing} className="px-3 py-1.5 text-xs">
                                             File
@@ -474,8 +480,11 @@ export default function Show({
                         ) : (
                             <ul className="space-y-1">
                                 {issues.map((issue) => (
-                                    <li key={issue.id} className="flex items-center gap-2 text-sm">
-                                        <Link href={`/issues/${issue.id}`} className="text-kiln-dim hover:underline">
+                                    <li key={issue.id} className="flex flex-wrap items-center gap-2 text-sm">
+                                        <Link
+                                            href={`/issues/${issue.id}`}
+                                            className="min-w-0 break-words text-kiln-dim hover:underline"
+                                        >
                                             #{issue.number} {issue.title}
                                         </Link>
                                         <StatusBadge status={issue.state} />
@@ -508,7 +517,7 @@ export default function Show({
                                                 <select
                                                     name="base_branch"
                                                     defaultValue={default_branch}
-                                                    className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1 font-mono text-xs text-zinc-200"
+                                                    className="min-w-0 max-w-full rounded border border-zinc-700 bg-zinc-900 px-2 py-1 font-mono text-xs text-zinc-200"
                                                 >
                                                     {branches.map((branch) => (
                                                         <option key={branch.name} value={branch.name}>
@@ -522,7 +531,7 @@ export default function Show({
                                                 <select
                                                     name="head_branch"
                                                     defaultValue=""
-                                                    className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1 font-mono text-xs text-zinc-200"
+                                                    className="min-w-0 max-w-full rounded border border-zinc-700 bg-zinc-900 px-2 py-1 font-mono text-xs text-zinc-200"
                                                 >
                                                     <option value="">new branch (change/N) from base</option>
                                                     {branches.map((branch) => (
@@ -552,10 +561,10 @@ export default function Show({
                         ) : (
                             <ul className="space-y-1">
                                 {change_requests.map((change_request) => (
-                                    <li key={change_request.id} className="flex items-center gap-2 text-sm">
+                                    <li key={change_request.id} className="flex flex-wrap items-center gap-2 text-sm">
                                         <Link
                                             href={`/change-requests/${change_request.id}`}
-                                            className="text-kiln-dim hover:underline"
+                                            className="min-w-0 break-words text-kiln-dim hover:underline"
                                         >
                                             #{change_request.number} {change_request.title}
                                         </Link>
@@ -580,7 +589,7 @@ export default function Show({
                             ) : (
                                 <ul className="mt-2 space-y-1">
                                     {deployments.map((deployment) => (
-                                        <li key={deployment.id} className="flex items-center gap-3 text-sm">
+                                        <li key={deployment.id} className="flex flex-wrap items-center gap-3 text-sm">
                                             <span className="rounded bg-kiln-surface2 px-1.5 py-0.5 font-mono text-xs text-ember-bright">
                                                 {deployment.environment}
                                             </span>
@@ -614,8 +623,10 @@ export default function Show({
                                 </h3>
                                 {environments.map((environment) => (
                                     <div key={environment.id} className="mt-3 rounded-lg border border-kiln-border p-3">
-                                        <div className="flex items-center justify-between">
-                                            <span className="font-mono text-sm text-kiln-text">{environment.name}</span>
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <span className="min-w-0 break-words font-mono text-sm text-kiln-text">
+                                                {environment.name}
+                                            </span>
                                             <ConfirmForm
                                                 action={`/repositories/${repository.id}/environments`}
                                                 method="delete"
@@ -665,7 +676,7 @@ export default function Show({
                                 <Form
                                     action={`/repositories/${repository.id}/environments`}
                                     method="post"
-                                    className="mt-4 flex gap-2"
+                                    className="mt-4 flex flex-wrap gap-2"
                                 >
                                     {({ processing }) => (
                                         <>
@@ -695,25 +706,29 @@ export default function Show({
                     <>
                         <h3 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">members</h3>
                         <ul className="mt-3 space-y-2">
-                            <li className="flex items-center justify-between rounded-md border border-kiln-border px-3 py-2">
-                                <div>
-                                    <p className="font-mono text-sm text-kiln-text">{owner.name}</p>
-                                    <p className="font-mono text-xs text-kiln-muted">{owner.email}</p>
+                            <li className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-kiln-border px-3 py-2">
+                                <div className="min-w-0">
+                                    <p className="break-words font-mono text-sm text-kiln-text">{owner.name}</p>
+                                    <p className="break-all font-mono text-xs text-kiln-muted">{owner.email}</p>
                                 </div>
-                                <span className="rounded bg-kiln-surface2 px-1.5 py-0.5 font-mono text-xs text-ember-bright">
+                                <span className="shrink-0 rounded bg-kiln-surface2 px-1.5 py-0.5 font-mono text-xs text-ember-bright">
                                     owner
                                 </span>
                             </li>
                             {members.map((member) => (
                                 <li
                                     key={member.id}
-                                    className="flex items-center justify-between rounded-md border border-kiln-border px-3 py-2"
+                                    className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-kiln-border px-3 py-2"
                                 >
-                                    <div>
-                                        <p className="font-mono text-sm text-kiln-text">{member.user.name}</p>
-                                        <p className="font-mono text-xs text-kiln-muted">{member.user.email}</p>
+                                    <div className="min-w-0">
+                                        <p className="break-words font-mono text-sm text-kiln-text">
+                                            {member.user.name}
+                                        </p>
+                                        <p className="break-all font-mono text-xs text-kiln-muted">
+                                            {member.user.email}
+                                        </p>
                                     </div>
-                                    <div className="flex items-center gap-3">
+                                    <div className="flex shrink-0 items-center gap-3">
                                         <span className="rounded bg-kiln-surface2 px-1.5 py-0.5 font-mono text-xs text-kiln-dim">
                                             {member.role}
                                         </span>
@@ -982,7 +997,7 @@ export default function Show({
                                 )}
                             </Form>
                             {mirror && (
-                                <div className="mt-2 flex gap-2">
+                                <div className="mt-2 flex flex-wrap gap-2">
                                     {mirror.enabled ? (
                                         <ConfirmForm
                                             action={`/repositories/${repository.id}/mirrors`}
@@ -1210,9 +1225,9 @@ function RunForm({
         <Form action={`/repositories/${repositoryId}/workflow-runs`} method="post" className="space-y-2">
             {({ processing }) => (
                 <>
-                    <label className="flex items-center gap-2">
-                        <span className="font-mono text-xs text-zinc-500">branch</span>
-                        <select name="branch" defaultValue={defaultBranch} className={field}>
+                    <label className="flex flex-wrap items-center gap-2">
+                        <span className="shrink-0 font-mono text-xs text-zinc-500">branch</span>
+                        <select name="branch" defaultValue={defaultBranch} className={`${field} min-w-0 max-w-full`}>
                             {branches.map((branch) => (
                                 <option key={branch.name} value={branch.name}>
                                     {branch.name}
@@ -1223,13 +1238,13 @@ function RunForm({
                     {workflow.inputs.map((input) => (
                         <label
                             key={input.name}
-                            className="flex items-center gap-2"
+                            className="flex flex-wrap items-center gap-2"
                             title={input.description ?? undefined}
                         >
-                            <span className="font-mono text-xs text-kiln-muted">{input.name}</span>
+                            <span className="shrink-0 font-mono text-xs text-kiln-muted">{input.name}</span>
                             {input.type === 'choice' ? (
                                 <select
-                                    className={field}
+                                    className={`${field} min-w-0 max-w-full`}
                                     value={values[input.name]}
                                     onChange={(event) => setValues({ ...values, [input.name]: event.target.value })}
                                 >
@@ -1239,7 +1254,7 @@ function RunForm({
                                 </select>
                             ) : input.type === 'boolean' ? (
                                 <select
-                                    className={field}
+                                    className={`${field} min-w-0 max-w-full`}
                                     value={values[input.name] || 'false'}
                                     onChange={(event) => setValues({ ...values, [input.name]: event.target.value })}
                                 >
@@ -1249,7 +1264,7 @@ function RunForm({
                             ) : (
                                 <input
                                     type={input.type === 'number' ? 'number' : 'text'}
-                                    className={field}
+                                    className={`${field} min-w-0 max-w-full`}
                                     required={input.required}
                                     value={values[input.name]}
                                     onChange={(event) => setValues({ ...values, [input.name]: event.target.value })}

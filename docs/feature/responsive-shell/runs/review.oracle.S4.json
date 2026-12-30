@@ -1,0 +1,120 @@
+{
+    "answers": {
+        "TEST-1": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:538", "mechanical": "seen" },
+        "TEST-2": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:541", "mechanical": "seen" },
+        "TEST-3": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:36", "mechanical": "seen" },
+        "TEST-4": { "answer": "yes", "locator": "tests/e2e/lib.mjs:236", "mechanical": "seen" },
+        "TEST-5": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:555", "mechanical": "seen" },
+        "TEST-9": { "answer": "yes", "locator": "tests/e2e/lib.mjs:27", "mechanical": "seen" },
+        "TEST-11": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/architecture.md:82",
+            "mechanical": "seen"
+        },
+        "TEST-12": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:266",
+            "mechanical": "seen"
+        },
+        "TEST-13": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:281",
+            "mechanical": "seen"
+        },
+        "TEST-16": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/runs/review.oracle.S4.json:1",
+            "mechanical": "seen"
+        },
+        "TEST-20": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:492", "mechanical": "seen" },
+        "PRD-ORC-1": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:266",
+            "mechanical": "seen"
+        },
+        "PRD-ORC-2": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:496", "mechanical": "seen" },
+        "PRD-ORC-3": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/architecture.md:82",
+            "mechanical": "seen"
+        },
+        "PRD-ORC-6": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:492", "mechanical": "seen" },
+        "PRD-ORC-8": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:284",
+            "mechanical": "seen"
+        },
+        "PRD-ORC-10": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:1", "mechanical": "seen" },
+        "PRD-ORC-11": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:36", "mechanical": "seen" },
+        "PRD-ORC-13": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:266",
+            "mechanical": "seen"
+        },
+        "PRD-ORC-14": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:538", "mechanical": "seen" },
+        "PRD-ORC-15": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:469",
+            "mechanical": "seen"
+        },
+        "OBL-ORACLE-1": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:36", "mechanical": "seen" },
+        "OBL-ORACLE-2": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:284",
+            "mechanical": "seen"
+        }
+    },
+    "findings": [],
+    "notes": [],
+    "observations": [
+        {
+            "id": "R7",
+            "text": "Scope identity: HEAD c50e780bee8cb3caf6ea0cfe92b6c805d798a473. S4 oracle approval commit 28048df; re-approval after the candidate round-3 OracleChanged refusal (b3ed422 revised shared oracle files after the S4 approval; a451158 S5 wiring was already re-approved at 0928462).",
+            "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+            "clean": true,
+            "content": "a7a7757f42a7c337d1d089963251e43f8a37738cc000beda8efca31e08690f08"
+        },
+        {
+            "id": "R8",
+            "text": "Mechanical-only verification for S4: git diff 28048df..HEAD -- tests/ shows the S4 sweep prefix (responsive-shell.mjs:441-577, routeOverflowDiagnostics in lib.mjs:236-302) changed only by prettier re-wraps plus the shared eval-removal (:64-68) and core-loop dedup; a451158 additions (backdrop-close step :150-159, per-route landmark asserts in the sweep :517-519) were re-approved with S5 at 0928462; b3ed422 is format/eval-only. No S4 assertion semantics changed (git diff -w removed lines are re-wrapped asserts/console lines and the eval-helper pair only).",
+            "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+            "clean": true,
+            "content": "a7a7757f42a7c337d1d089963251e43f8a37738cc000beda8efca31e08690f08"
+        },
+        {
+            "id": "R9",
+            "text": "Evidence at HEAD c50e780 (argv recorded, runs shared across slices): npm run types:check exit 0 (run once); BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh npm run test:e2e exit 0 (/tmp/e2e-reapprove-S1S4.log: 16-route sweep at 390px every route docScrollWidth=390 exposed=0 tabRows fit wideCodeBlocks self-scrolling, signed-out /login and /register also 390/exposed=0, all 2 specs passed).",
+            "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+            "clean": true,
+            "content": "a7a7757f42a7c337d1d089963251e43f8a37738cc000beda8efca31e08690f08"
+        },
+        {
+            "id": "R10",
+            "text": "Recorded semantic REDs cited, not re-stamped: acceptance.md:281 (e2e exit 1 at the first route-sweep assertion: repository page carried 9 clipped elements, tab row 831px in a 358px box, same on history, every CR page, run header right=400, while docScrollWidth stayed 390 only because the shell clipped) and :312 (files page two-column grid 480px in 358px, editor right=495 past the screen instead of self-scrolling); runs/review.oracle.S4.json reproduced twice incl. timed 23s warm rerun. Current bytes assert identical behaviors per the mechanical-only diff.",
+            "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+            "clean": true,
+            "content": "a7a7757f42a7c337d1d089963251e43f8a37738cc000beda8efca31e08690f08"
+        },
+        {
+            "id": "R11",
+            "text": "S4 port/anti-theater read: sweep assertions read only DOM-observable outcomes via routeOverflowDiagnostics (lib.mjs:236): document scrollWidth, per-element exposed overflow (right past viewport or clipped by the shell outside a self-scrolling box), tab-row fit, wide pre/.cm-editor blocks self-scrolling and fitting the viewport, plus per-route mainCount/skipLink (:517-519) and signed-out auth pages (:561-576); each falsifier mode distinct (page scroll :538, exposed elements :541, tab row :549, code block not self-scrolling :555).",
+            "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+            "clean": true,
+            "content": "a7a7757f42a7c337d1d089963251e43f8a37738cc000beda8efca31e08690f08"
+        }
+    ],
+    "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+    "outcome": "accepted",
+    "diagnostic": "RE-APPROVED at HEAD c50e780bee8cb3caf6ea0cfe92b6c805d798a473. Trigger: candidate round-3 OracleChanged — b3ed422 revised the shared oracle files after the S4 approval 28048df. Mechanical-only verified: git diff 28048df..HEAD -- tests/ shows the S4 sweep prefix (responsive-shell.mjs:441-577, routeOverflowDiagnostics lib.mjs:236-302) changed only by prettier re-wraps plus the shared eval-removal (:64-68) and core-loop dedup; the a451158 additions (backdrop step, per-route landmark asserts in the sweep) were re-approved with S5 at 0928462. Recorded semantic REDs apply unchanged (acceptance.md:281 sweep exit 1 with 9 clipped elements on the repository page, tab row 831px in 358px, CR pages and run header clipped while docScrollWidth stayed 390 by clipping; :312 files-page grid 480px in 358px with editor right=495 not self-scrolling; runs/review.oracle.S4.json reproduced twice). Fresh evidence at HEAD: npm run types:check exit 0; BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh npm run test:e2e exit 0 (16-route 390px sweep: every route docScrollWidth=390 exposed=0, tab rows fit, wide code blocks self-scroll; signed-out auth pages too; both specs pass). All 23 printed questions answered yes with locators (0 no, 0 not-judged, mechanical seen); 5 observations R7-R11; 0 findings. Verdict derived by nwdes from the answers.",
+    "content": "a7a7757f42a7c337d1d089963251e43f8a37738cc000beda8efca31e08690f08",
+    "prefix": {
+        "tests/e2e/responsive-shell.mjs": {
+            "length": 31908,
+            "digest": "ffd061971b87654d7517d24844bd594e508be2a5b3df9d6cc1924b8ef497ecb7"
+        },
+        "tests/e2e/lib.mjs": {
+            "length": 14075,
+            "digest": "36351fa8d15da64854e7d2088ae4e2e6a6f85f6ec8eff0b94a40b1e634eee0bc"
+        }
+    }
+}

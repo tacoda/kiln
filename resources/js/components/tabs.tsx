@@ -33,7 +33,7 @@ export function Tabs({ tabs, className = '' }: { tabs: Tab[]; className?: string
             role="tablist"
             aria-label="sections"
             onKeyDown={onKeyDown}
-            className={`flex gap-1 border-b border-kiln-border font-mono text-sm ${className}`}
+            className={`flex flex-wrap gap-1 border-b border-kiln-border font-mono text-sm ${className}`}
         >
             {tabs.map((tab) => (
                 <Link
@@ -41,7 +41,6 @@ export function Tabs({ tabs, className = '' }: { tabs: Tab[]; className?: string
                     href={tab.href}
                     role="tab"
                     aria-selected={tab.active || undefined}
-                    aria-current={tab.active ? 'page' : undefined}
                     className={`-mb-px border-b-2 px-3 py-2 ${
                         tab.active
                             ? 'border-ember text-ember-bright'

@@ -1,0 +1,120 @@
+{
+    "answers": {
+        "TEST-1": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:205", "mechanical": "seen" },
+        "TEST-2": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:305", "mechanical": "seen" },
+        "TEST-3": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:36", "mechanical": "seen" },
+        "TEST-4": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:218", "mechanical": "seen" },
+        "TEST-5": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:290", "mechanical": "seen" },
+        "TEST-9": { "answer": "yes", "locator": "tests/e2e/lib.mjs:27", "mechanical": "seen" },
+        "TEST-11": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/architecture.md:299",
+            "mechanical": "seen"
+        },
+        "TEST-12": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:200",
+            "mechanical": "seen"
+        },
+        "TEST-13": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:215",
+            "mechanical": "seen"
+        },
+        "TEST-16": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/runs/review.oracle.S3.json:1",
+            "mechanical": "seen"
+        },
+        "TEST-20": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:186", "mechanical": "seen" },
+        "PRD-ORC-1": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:200",
+            "mechanical": "seen"
+        },
+        "PRD-ORC-2": { "answer": "yes", "locator": "tests/repositories.rs:16", "mechanical": "seen" },
+        "PRD-ORC-3": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/architecture.md:315",
+            "mechanical": "seen"
+        },
+        "PRD-ORC-6": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:186", "mechanical": "seen" },
+        "PRD-ORC-8": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:218",
+            "mechanical": "seen"
+        },
+        "PRD-ORC-10": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:1", "mechanical": "seen" },
+        "PRD-ORC-11": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:36", "mechanical": "seen" },
+        "PRD-ORC-13": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:200",
+            "mechanical": "seen"
+        },
+        "PRD-ORC-14": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:205", "mechanical": "seen" },
+        "PRD-ORC-15": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:549",
+            "mechanical": "seen"
+        },
+        "OBL-ORACLE-1": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:36", "mechanical": "seen" },
+        "OBL-ORACLE-2": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:218",
+            "mechanical": "seen"
+        }
+    },
+    "findings": [],
+    "notes": [],
+    "observations": [
+        {
+            "id": "R8",
+            "text": "Scope identity: HEAD c50e780bee8cb3caf6ea0cfe92b6c805d798a473. S3 oracle approval commit d880fd4; re-approval after the candidate round-3 OracleChanged refusal (b3ed422 revised shared oracle files after the S3 approval).",
+            "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+            "clean": true,
+            "content": "d43014566509fad4c69ef34c7baece68aaf791200a7d7565b30581a26cd807a6"
+        },
+        {
+            "id": "R9",
+            "text": "Mechanical-only verification for S3: git diff d880fd4..HEAD -- tests/ shows the S3 palette prefix (responsive-shell.mjs:186-309) changed only by prettier re-wraps plus the shared eval-removal (:64-68) and core-loop dedup; tests/repositories.rs (S3 support) is token-identical across b3ed422 (whitespace-stripped md5 equal); run-all.mjs is the S5 wiring approved at 0928462. No S3 assertion semantics changed (git diff -w removed lines are re-wrapped asserts/console lines and the eval-helper pair only).",
+            "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+            "clean": true,
+            "content": "d43014566509fad4c69ef34c7baece68aaf791200a7d7565b30581a26cd807a6"
+        },
+        {
+            "id": "R10",
+            "text": "Evidence at HEAD c50e780 (argv recorded, runs shared across slices): npm run types:check exit 0 (run once); BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh npm run test:e2e exit 0 (/tmp/e2e-reapprove-S1S4.log: palette open=true ariaModal=true inputAriaLabel=command palette focusIsInput=true listboxCount=1 optionCount=10 activeDescendant set; destinations include create a repository, repository code and history; Enter routed to /repositories/{id}/code, /history and /repositories/new by keyboard; Tab trapped; Escape closed with focus returned; all 2 specs passed); DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln cargo test --test repositories palette -- --test-threads=1 exit 0 (2 passed: the_command_palette_lists_the_users_repositories_and_open_changes asserts code/history hrefs in the palette JSON, repositories.rs:45-57).",
+            "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+            "clean": true,
+            "content": "d43014566509fad4c69ef34c7baece68aaf791200a7d7565b30581a26cd807a6"
+        },
+        {
+            "id": "R11",
+            "text": "Recorded semantic REDs cited, not re-stamped: acceptance.md:215 (e2e exit 1 at the first palette assertion, ariaModal=null listboxCount=0 optionCount=0 activeDescendant=null) and :248 (cargo test --test repositories palette exit 101, 1 failed: serialized palette JSON lacks /repositories/{id}/code and /history); runs/review.oracle.S3.json. Current bytes assert identical behaviors per the mechanical-only diff.",
+            "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+            "clean": true,
+            "content": "d43014566509fad4c69ef34c7baece68aaf791200a7d7565b30581a26cd807a6"
+        },
+        {
+            "id": "R12",
+            "text": "S3 port/anti-theater read: palette assertions read only DOM-observable outcomes (role=dialog aria-modal, labelled input, listbox/option roles, aria-activedescendant target, focus containment, routed URL) via paletteDiagnostics/movePaletteSelectionTo (lib.mjs:166-232); each falsifier mode distinct (not open :204, no aria-modal :205, no input label :209, no focus :213, not one listbox :216, no options :217, no activedescendant :218, ArrowDown no-move :227, ArrowUp no-return :233, missing destinations :241/:245/:249, wrong Enter route :260, focus escape :290/:293, Escape no-close :305, no focus return :307); support contract test asserts the shared palette prop wire shape (repositories.rs:52-57).",
+            "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+            "clean": true,
+            "content": "d43014566509fad4c69ef34c7baece68aaf791200a7d7565b30581a26cd807a6"
+        }
+    ],
+    "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+    "outcome": "accepted",
+    "diagnostic": "RE-APPROVED at HEAD c50e780bee8cb3caf6ea0cfe92b6c805d798a473. Trigger: candidate round-3 OracleChanged — b3ed422 revised the shared oracle files after the S3 approval d880fd4. Mechanical-only verified: git diff d880fd4..HEAD -- tests/ shows the S3 palette prefix (responsive-shell.mjs:186-309) changed only by prettier re-wraps plus the shared eval-removal (:64-68); support tests/repositories.rs is token-identical across the fix (whitespace-stripped hash equal). Recorded semantic REDs apply unchanged (acceptance.md:215 e2e exit 1 at the first palette assertion ariaModal=null listboxCount=0 optionCount=0 activeDescendant=null; :248 cargo repositories palette exit 101 on missing code/history hrefs; runs/review.oracle.S3.json). Fresh evidence at HEAD: npm run types:check exit 0; BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh npm run test:e2e exit 0 (palette modal dialog, labelled input, focus in, listbox + aria-activedescendant arrow flow, Enter routes to code/history/new-repository, Tab trapped, Escape closes with focus returned); DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln cargo test --test repositories palette -- --test-threads=1 exit 0 (2 passed). All 23 printed questions answered yes with locators (0 no, 0 not-judged, mechanical seen); 5 observations R8-R12; 0 findings. Verdict derived by nwdes from the answers.",
+    "content": "d43014566509fad4c69ef34c7baece68aaf791200a7d7565b30581a26cd807a6",
+    "prefix": {
+        "tests/e2e/responsive-shell.mjs": {
+            "length": 31908,
+            "digest": "ffd061971b87654d7517d24844bd594e508be2a5b3df9d6cc1924b8ef497ecb7"
+        },
+        "tests/repositories.rs": {
+            "length": 18133,
+            "digest": "9bb4b3b8d2cfea3c77ccb14e8b4ae0c32c7018053fae1a3388253eb97a5c9b1a"
+        }
+    }
+}

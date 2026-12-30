@@ -14,7 +14,12 @@ pub async fn index(user: Authenticated<User>) -> laravel::Result<Page> {
         .get()
         .await?;
 
-    Ok(inertia::render("Notifications/Index", props! { notifications }))
+    // The shared notifications prop carries unread_count, so the list
+    // rides under its own key.
+    Ok(inertia::render(
+        "Notifications/Index",
+        props! { notification_items => notifications },
+    ))
 }
 
 pub async fn read_all(user: Authenticated<User>) -> laravel::Result<Redirect> {

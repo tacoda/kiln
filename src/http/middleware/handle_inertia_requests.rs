@@ -1,7 +1,7 @@
 use laravel::inertia::{self, Props, props};
 use laravel::prelude::*;
 
-use crate::models::{Build, ChangeRequest, ChangeRequestState, Membership, Repository, User};
+use crate::models::{Build, ChangeRequest, ChangeRequestState, Membership, Notification, Repository, User};
 
 pub struct HandleInertiaRequests;
 
@@ -16,6 +16,19 @@ impl inertia::Middleware for HandleInertiaRequests {
         let features = user.features().all().await?;
 
         let palette = palette(user.as_ref()).await?;
+
+        // One COUNT query per request: the shell's unread badge reads this
+        // shared prop, and re-deriving it here keeps it from ever drifting
+        // away from the rows' read_at. Guests share zero.
+        let unread_count = match user.as_ref() {
+            Some(user) => {
+                Notification::query()
+                    .filter(Notification::user_id.eq(user.id) & Notification::read_at.is_null())
+                    .count()
+                    .await?
+            }
+            None => 0,
+        };
 
         // The shell's admin link (T4): only an instance admin gets it, and it
         // rides the shared props so every page can render the nav link. The
@@ -33,6 +46,7 @@ impl inertia::Middleware for HandleInertiaRequests {
             features => features,
             palette => palette,
             old => old,
+            notifications => serde_json::json!({ "unread_count": unread_count }),
         })
     }
 
@@ -43,7 +57,8 @@ impl inertia::Middleware for HandleInertiaRequests {
 
 /// The command palette's destinations: the repositories the user works in,
 /// and the open changes in them. Every page shares them, so ⌘K works
-/// anywhere without a page visit first.
+/// anywhere without a page visit first. Each repository also carries its
+/// code and history hrefs, so the palette reaches them from any page.
 async fn palette(user: Option<&User>) -> laravel::Result<serde_json::Value> {
     let Some(user) = user else {
         return Ok(serde_json::json!({
@@ -95,7 +110,14 @@ async fn palette(user: Option<&User>) -> laravel::Result<serde_json::Value> {
     Ok(serde_json::json!({
         "repositories": repositories
             .iter()
-            .map(|repository| serde_json::json!({ "id": repository.id, "name": repository.name }))
+            .map(|repository| {
+                serde_json::json!({
+                    "id": repository.id,
+                    "name": repository.name,
+                    "code": format!("/repositories/{}/code", repository.id),
+                    "history": format!("/repositories/{}/history", repository.id),
+                })
+            })
             .collect::<Vec<_>>(),
         "runs": runs
             .iter()

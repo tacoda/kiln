@@ -50,10 +50,10 @@ export default function Show({ agent_run }: { agent_run?: AgentRun | null }) {
 
     return (
         <div className="mx-auto max-w-3xl">
-            <h1 className="mt-2 font-mono text-xl text-ember-bright">
+            <h1 className="mt-2 break-words font-mono text-xl text-ember-bright">
                 {agent_run.repository.name} · agent run #{agent_run.id}
             </h1>
-            <p className="mt-1 font-mono text-xs text-kiln-muted">
+            <p className="mt-1 break-words font-mono text-xs text-kiln-muted">
                 {agent_run.user.name} · {agent_run.provider}/{agent_run.model} ·{' '}
                 <StatusBadge status={agent_run.status} />
                 {agent_run.change_request && (
@@ -68,7 +68,7 @@ export default function Show({ agent_run }: { agent_run?: AgentRun | null }) {
                     </>
                 )}
             </p>
-            <p className="mt-3 rounded-md border border-kiln-border bg-kiln-surface p-3 text-sm text-kiln-dim">
+            <p className="mt-3 break-words rounded-md border border-kiln-border bg-kiln-surface p-3 text-sm text-kiln-dim">
                 {agent_run.prompt}
             </p>
 
@@ -87,8 +87,8 @@ export default function Show({ agent_run }: { agent_run?: AgentRun | null }) {
                             key={line.id}
                             className="overflow-hidden rounded-lg border border-kiln-border bg-kiln-surface/60"
                         >
-                            <header className="flex items-center justify-between border-b border-kiln-border px-4 py-2">
-                                <span className="font-mono text-xs text-kiln-dim">
+                            <header className="flex flex-wrap items-center justify-between gap-2 border-b border-kiln-border px-4 py-2">
+                                <span className="min-w-0 break-words font-mono text-xs text-kiln-dim">
                                     <span className="mr-2 text-ember">{line.role === 'tool' ? '>' : '$'}</span>
                                     {line.role === 'tool' ? 'tool results' : 'assistant'}
                                 </span>

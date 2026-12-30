@@ -1,0 +1,120 @@
+{
+    "answers": {
+        "TEST-1": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:86", "mechanical": "seen" },
+        "TEST-2": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:95", "mechanical": "seen" },
+        "TEST-3": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:36", "mechanical": "seen" },
+        "TEST-4": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:98", "mechanical": "seen" },
+        "TEST-5": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:134", "mechanical": "seen" },
+        "TEST-9": { "answer": "yes", "locator": "tests/e2e/lib.mjs:27", "mechanical": "seen" },
+        "TEST-11": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/architecture.md:225",
+            "mechanical": "seen"
+        },
+        "TEST-12": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:5",
+            "mechanical": "seen"
+        },
+        "TEST-13": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:20",
+            "mechanical": "seen"
+        },
+        "TEST-16": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/runs/review.oracle.S1.json:1",
+            "mechanical": "seen"
+        },
+        "TEST-20": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:71", "mechanical": "seen" },
+        "PRD-ORC-1": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:5",
+            "mechanical": "seen"
+        },
+        "PRD-ORC-2": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:170", "mechanical": "seen" },
+        "PRD-ORC-3": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/architecture.md:241",
+            "mechanical": "seen"
+        },
+        "PRD-ORC-6": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:71", "mechanical": "seen" },
+        "PRD-ORC-8": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:28",
+            "mechanical": "seen"
+        },
+        "PRD-ORC-10": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:1", "mechanical": "seen" },
+        "PRD-ORC-11": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:36", "mechanical": "seen" },
+        "PRD-ORC-13": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:5",
+            "mechanical": "seen"
+        },
+        "PRD-ORC-14": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:86", "mechanical": "seen" },
+        "PRD-ORC-15": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:395",
+            "mechanical": "seen"
+        },
+        "OBL-ORACLE-1": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:36", "mechanical": "seen" },
+        "OBL-ORACLE-2": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:28",
+            "mechanical": "seen"
+        }
+    },
+    "findings": [],
+    "notes": [],
+    "observations": [
+        {
+            "id": "R7",
+            "text": "Scope identity: HEAD c50e780bee8cb3caf6ea0cfe92b6c805d798a473 (branch lane/responsive-shell), working tree clean; re-approval of the S1 oracle prefix after the candidate round-3 OracleChanged refusal. S1 oracle approval commit 93b3681; bundle commit c50e780.",
+            "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+            "clean": true,
+            "content": "a7a7757f42a7c337d1d089963251e43f8a37738cc000beda8efca31e08690f08"
+        },
+        {
+            "id": "R8",
+            "text": "Mechanical-only verification: git diff 93b3681..HEAD -- tests/ and git diff b3ed422^..b3ed422 -- tests/ show the shared-oracle revision is mechanical only: prettier re-wraps in responsive-shell.mjs/lib.mjs, the implied-eval helper activeElementIs(new Function(...)) replaced by activeElementIsSkipLink() asserting the identical skip-link predicate (responsive-shell.mjs:64-68 vs old), core-loop.mjs prologue deduped onto lib.mjs helpers (BASE_URL/launchBrowser/registerAndSignIn/step, behavior-identical), cargo fmt re-wraps in notifications.rs/dashboard.rs; repositories.rs and dashboard.rs token-identical after whitespace strip. Later-slice additions to responsive-shell.mjs (daca2d6, 8f36fb6, 12c8adb, a451158) are the S2-S5 oracle tests approved at 6e8879d/d880fd4/28048df and re-approved for S5 at 0928462; no S1 assertion changed semantically (git diff -w removed lines are only re-wrapped asserts/console lines plus the eval-helper pair).",
+            "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+            "clean": true,
+            "content": "a7a7757f42a7c337d1d089963251e43f8a37738cc000beda8efca31e08690f08"
+        },
+        {
+            "id": "R9",
+            "text": "Evidence at HEAD c50e780 (argv recorded): npm run types:check exit 0; BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh npm run test:e2e exit 0 (log /tmp/e2e-reapprove-S1S4.log: core-loop passed at 1440px, responsive-shell passed at 390px, 16-route sweep all docScrollWidth=390 exposed=0 tabRows fit, drawer/backdrop/Escape/focus-return, single main + skip link, palette Ctrl-K modal keyboard flow to code/history/new, all 2 specs passed); DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln cargo test --test notifications -- --test-threads=1 exit 0 (6 passed); cargo test --test repositories palette -- --test-threads=1 exit 0 (2 passed). types:check run once, reused for all slices; e2e/cargo runs shared across slices per bundle allowance (same bytes, same runtime).",
+            "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+            "clean": true,
+            "content": "a7a7757f42a7c337d1d089963251e43f8a37738cc000beda8efca31e08690f08"
+        },
+        {
+            "id": "R10",
+            "text": "Recorded semantic REDs cited, not re-stamped: acceptance.md:20 (home at 390px: no top bar/menu button, sidebar visible, margin 224px, scrollWidth 504, exit non-zero at top-bar check, failure screenshot) and acceptance.md:51/:82 (no menu button so drawer flow waits; one main but no skip link/target id); runs/review.oracle.S1.json red command BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh node tests/e2e/responsive-shell.mjs exit 1 at the top-bar assertion, assertions_failed not setup. Current HEAD bytes assert identical behaviors per the mechanical-only diff, so the recorded RED applies unchanged.",
+            "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+            "clean": true,
+            "content": "a7a7757f42a7c337d1d089963251e43f8a37738cc000beda8efca31e08690f08"
+        },
+        {
+            "id": "R11",
+            "text": "Port discipline and anti-theater read: responsive-shell.mjs imports only the feature DSL from ./lib.mjs (lines 36-53); lib.mjs imports only playwright-core and node:fs (lines 5-6); the system is reached only through the public port (rendered app over HTTP at BASE_URL driven by a real browser, lines 55-70); every Then asserts a DOM-observable outcome (scrollWidth, mainCount, computed marginLeft, aria-modal, activeElement containment) and each declared failure mode has a distinct assertion (top bar :86, menu button :87, sidebar :88, margin :91, scroll :95, main count :98, skip link :100, first tab stop :104, trap :134/:137, Escape :146, focus return :148/:159, per-route sweep :177-183).",
+            "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+            "clean": true,
+            "content": "a7a7757f42a7c337d1d089963251e43f8a37738cc000beda8efca31e08690f08"
+        }
+    ],
+    "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+    "outcome": "accepted",
+    "diagnostic": "RE-APPROVED at HEAD c50e780bee8cb3caf6ea0cfe92b6c805d798a473 (clean tree). Trigger: candidate round-3 OracleChanged — fix commit b3ed422 revised the shared oracle files (tests/e2e/responsive-shell.mjs, lib.mjs, core-loop.mjs) after the S1 approval 93b3681. Mechanical-only verified: git diff 93b3681..HEAD -- tests/ shows only prettier re-wraps, the implied-eval activeElementIs replaced by activeElementIsSkipLink asserting the identical skip-link predicate (responsive-shell.mjs:64-68), core-loop.mjs prologue deduped onto lib.mjs helpers, and cargo fmt in notifications.rs/dashboard.rs; repositories.rs token-identical; later-slice test additions (daca2d6/8f36fb6/12c8adb/a451158) were separately approved (6e8879d/d880fd4/28048df, S5 re-approved 0928462). No S1 assertion semantics changed, so the recorded semantic RED (acceptance.md:20/:51/:82; runs/review.oracle.S1.json: exit 1 at the top-bar assertion with scrollWidth=504, margin 224px, sidebar visible, skipLinkCount=0 — assertions_failed, not setup) applies unchanged to these bytes. Fresh evidence at HEAD: npm run types:check exit 0; BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh npm run test:e2e exit 0 (both specs pass; 16-route sweep docScrollWidth=390 exposed=0; drawer trap/Escape/backdrop/focus-return; single main + skip link); cargo notifications 6 passed; cargo repositories palette 2 passed. All 23 printed questions answered yes with locators (0 no, 0 not-judged, mechanical seen); 5 observations R7-R11; 0 findings. Oracle reaches the system only via the public HTTP/browser port, imports only the lib.mjs DSL, asserts only DOM-observable outcomes with a distinct assertion per failure mode. Verdict derived by nwdes from the answers.",
+    "content": "a7a7757f42a7c337d1d089963251e43f8a37738cc000beda8efca31e08690f08",
+    "prefix": {
+        "tests/e2e/responsive-shell.mjs": {
+            "length": 31908,
+            "digest": "ffd061971b87654d7517d24844bd594e508be2a5b3df9d6cc1924b8ef497ecb7"
+        },
+        "tests/e2e/lib.mjs": {
+            "length": 14075,
+            "digest": "36351fa8d15da64854e7d2088ae4e2e6a6f85f6ec8eff0b94a40b1e634eee0bc"
+        }
+    }
+}

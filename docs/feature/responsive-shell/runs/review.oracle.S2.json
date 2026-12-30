@@ -1,0 +1,120 @@
+{
+    "answers": {
+        "TEST-1": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:352", "mechanical": "seen" },
+        "TEST-2": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:417", "mechanical": "seen" },
+        "TEST-3": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:36", "mechanical": "seen" },
+        "TEST-4": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:356", "mechanical": "seen" },
+        "TEST-5": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:360", "mechanical": "seen" },
+        "TEST-9": { "answer": "yes", "locator": "tests/e2e/lib.mjs:27", "mechanical": "seen" },
+        "TEST-11": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/architecture.md:341",
+            "mechanical": "seen"
+        },
+        "TEST-12": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:101",
+            "mechanical": "seen"
+        },
+        "TEST-13": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:116",
+            "mechanical": "seen"
+        },
+        "TEST-16": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/runs/review.oracle.S2.json:1",
+            "mechanical": "seen"
+        },
+        "TEST-20": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:342", "mechanical": "seen" },
+        "PRD-ORC-1": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:101",
+            "mechanical": "seen"
+        },
+        "PRD-ORC-2": { "answer": "yes", "locator": "tests/notifications.rs:179", "mechanical": "seen" },
+        "PRD-ORC-3": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/architecture.md:357",
+            "mechanical": "seen"
+        },
+        "PRD-ORC-6": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:342", "mechanical": "seen" },
+        "PRD-ORC-8": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:119",
+            "mechanical": "seen"
+        },
+        "PRD-ORC-10": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:1", "mechanical": "seen" },
+        "PRD-ORC-11": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:36", "mechanical": "seen" },
+        "PRD-ORC-13": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:101",
+            "mechanical": "seen"
+        },
+        "PRD-ORC-14": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:352", "mechanical": "seen" },
+        "PRD-ORC-15": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:509",
+            "mechanical": "seen"
+        },
+        "OBL-ORACLE-1": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:36", "mechanical": "seen" },
+        "OBL-ORACLE-2": {
+            "answer": "yes",
+            "locator": "docs/feature/responsive-shell/acceptance.md:119",
+            "mechanical": "seen"
+        }
+    },
+    "findings": [],
+    "notes": [],
+    "observations": [
+        {
+            "id": "R8",
+            "text": "Scope identity: HEAD c50e780bee8cb3caf6ea0cfe92b6c805d798a473, clean tree (only the nwdes-owned S1 record from the prior re-approval is modified). S2 oracle approval commit 6e8879d; re-approval after the candidate round-3 OracleChanged refusal (b3ed422 revised shared oracle files after the S2 approval).",
+            "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+            "clean": true,
+            "content": "88484ff50080fa232421337bb9bcd181a623af82a929fc2c11a37bc9275151c6"
+        },
+        {
+            "id": "R9",
+            "text": "Mechanical-only verification for S2: git diff 6e8879d..HEAD -- tests/ shows the S2 oracle prefix (active nav, unread badge, account block; tests/e2e/responsive-shell.mjs:312-439) changed only by prettier re-wraps plus the shared mechanical fixes (eval removal at :64-68, core-loop dedup); tests/notifications.rs (S2 support) changed only by cargo fmt re-wraps in b3ed422 (record_journey call sites, notifications.rs:199-218); tests/repositories.rs changes since 6e8879d are the S3 palette extension approved at d880fd4. Whitespace-stripped token comparison confirms no assertion semantics changed; git diff -w removed lines are only re-wrapped asserts/console lines and the eval-helper pair.",
+            "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+            "clean": true,
+            "content": "88484ff50080fa232421337bb9bcd181a623af82a929fc2c11a37bc9275151c6"
+        },
+        {
+            "id": "R10",
+            "text": "Evidence at HEAD c50e780 (argv recorded, runs shared across slices per bundle allowance): npm run types:check exit 0 (run once); BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh npm run test:e2e exit 0 (/tmp/e2e-reapprove-S1S4.log: shared unread count=2 with current nav per route and topBarBadge=2 sidebarBadge=2 on /, /search, /sessions, /notifications, /settings; none on the repository page; badge cleared after read-all with prop=0 on every route; account block at bottom of sidebar and drawer; all 2 specs passed); DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln cargo test --test notifications -- --test-threads=1 exit 0, 6 passed incl. every_page_shares_the_unread_notifications_count (notifications.rs:179, 2 then 1 after individual read then 0 after read-all). Note: without --test-threads=1 the harness races on its /tmp workdir (2 failed with git exit 128 workdir race); the recorded runs used --test-threads=1.",
+            "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+            "clean": true,
+            "content": "88484ff50080fa232421337bb9bcd181a623af82a929fc2c11a37bc9275151c6"
+        },
+        {
+            "id": "R11",
+            "text": "Recorded semantic REDs cited, not re-stamped: acceptance.md:116 and :147 (e2e exit non-zero at the home route: shared unread count null, no aria-current, no badge) and :180 (cargo: 5 passed 1 failed exit 101, every_page_shares_the_unread_notifications_count fails on the missing prop); runs/review.oracle.S2.json red commands BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh node tests/e2e/responsive-shell.mjs and cargo test --test notifications -- --test-threads=1. Current bytes assert identical behaviors per the mechanical-only diff.",
+            "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+            "clean": true,
+            "content": "88484ff50080fa232421337bb9bcd181a623af82a929fc2c11a37bc9275151c6"
+        },
+        {
+            "id": "R12",
+            "text": "S2 port/anti-theater read: badge and aria-current assertions read only DOM-observable outcomes (aria-current hrefs, badge label text, the data-page JSON prop via unreadCountProp lib.mjs:101); each falsifier mode has a distinct assertion (wrong count :352, wrong current set :356, wrong top-bar badge :360, wrong sidebar badge :364, none-outside-five-sections :373, drawer mirror :384, drawer account block :393, sidebar account block :402, badge persists after read-all :417/:430, prop not 0 after read-all :428); support contract test tests/notifications.rs:179-270 asserts the shared prop equals DB unread rows 2/1/0.",
+            "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+            "clean": true,
+            "content": "88484ff50080fa232421337bb9bcd181a623af82a929fc2c11a37bc9275151c6"
+        }
+    ],
+    "commit": "c50e780bee8cb3caf6ea0cfe92b6c805d798a473",
+    "outcome": "accepted",
+    "diagnostic": "RE-APPROVED at HEAD c50e780bee8cb3caf6ea0cfe92b6c805d798a473. Trigger: candidate round-3 OracleChanged — b3ed422 revised the shared oracle files after the S2 approval 6e8879d. Mechanical-only verified: git diff 6e8879d..HEAD -- tests/ shows the S2 prefix (responsive-shell.mjs:312-439) changed only by prettier re-wraps plus the shared eval-removal (:64-68); support tests/notifications.rs changed only by cargo fmt re-wraps; repositories.rs delta is the separately approved S3 palette extension. Recorded semantic REDs apply unchanged (acceptance.md:116/:147 e2e exit non-zero at home with unread count null, no aria-current, no badge; :180 cargo 5 passed 1 failed exit 101 on the missing shared prop; runs/review.oracle.S2.json). Fresh evidence at HEAD: npm run types:check exit 0; BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh npm run test:e2e exit 0 (unread count=2 with matching aria-current and badges 2 in top bar/sidebar on every core route, none on the repository page, badge gone and prop 0 after read-all, account block at the bottom of sidebar and drawer); DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln cargo test --test notifications -- --test-threads=1 exit 0 (6 passed). All 23 printed questions answered yes with locators (0 no, 0 not-judged, mechanical seen); 5 observations R8-R12; 0 findings. Verdict derived by nwdes from the answers.",
+    "content": "88484ff50080fa232421337bb9bcd181a623af82a929fc2c11a37bc9275151c6",
+    "prefix": {
+        "tests/e2e/responsive-shell.mjs": {
+            "length": 31908,
+            "digest": "ffd061971b87654d7517d24844bd594e508be2a5b3df9d6cc1924b8ef497ecb7"
+        },
+        "tests/notifications.rs": {
+            "length": 8637,
+            "digest": "0432787d61ec7e7f302767a0aa499d9392412031515a4341c1a66a99acb5fd90"
+        }
+    }
+}

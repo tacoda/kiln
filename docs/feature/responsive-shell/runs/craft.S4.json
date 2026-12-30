@@ -1,0 +1,40 @@
+{
+    "files": [
+        { "path": "resources/js/components/scroll_x.tsx", "change": "Created" },
+        { "path": "resources/js/components/diff_view.tsx", "change": "Modified" },
+        { "path": "resources/js/components/coal_bed.tsx", "change": "Modified" },
+        { "path": "resources/js/components/tabs.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Dashboard.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Repositories/Show.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Code/Show.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/ChangeRequests/Show.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/ChangeRequests/Files.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/ChangeRequests/Diff.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/ChangeRequests/Plan.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Builds/Show.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Issues/Show.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/AgentRuns/Index.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/AgentRuns/Show.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Search.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Notifications/Index.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Settings.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Auth/Login.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Auth/Register.tsx", "change": "Modified" }
+    ],
+    "commands": [
+        { "command": "npm run types:check", "exit": 0 },
+        {
+            "command": "VITE_REVERB_APP_KEY=kiln-app-key VITE_REVERB_HOST=localhost VITE_REVERB_PORT=8080 VITE_REVERB_SCHEME=http npm run build",
+            "exit": 0
+        },
+        {
+            "command": "BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh node tests/e2e/responsive-shell.mjs",
+            "exit": 0
+        },
+        { "command": "BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh npm run test:e2e", "exit": 0 }
+    ],
+    "outcome": "accepted",
+    "diagnostic": "S4 390px page-fit implemented and GREEN. New shared ScrollX wrapper (resources/js/components/scroll_x.tsx: max-w-full min-w-0 overflow-x-auto) now contains every wide code/diff/CodeMirror block in diff_view.tsx, CR Diff.tsx, Code/Show.tsx (file pre + markdown preview), Files.tsx (ReactCodeMirror) and Builds/Show.tsx (step logs); coal_bed's ember strip scrolls inside ScrollX. All 18 owned pages got class-only 390px fixes: min-w-0 on flex/grid children, flex-wrap on rows (headers, list rows, forms), break-all/break-words on long tokens (SHAs, branch/repo/file names, emails, URLs, paths), truncate+min-w-0 on editor header, and the CR Files file-tree/editor grid stacks below md (grid-cols-1 md:grid-cols-[240px_1fr]) so the editor self-scrolls instead of clipping at right=495. One lane-needed change outside the 19 declared targets: resources/js/components/tabs.tsx tablist gained flex-wrap, because the /history route renders RepositoryTabs from non-owned History.tsx and the oracle's tab-row check (scrollWidth<=clientWidth) can only be satisfied by wrapping; desktop >=md rendering is unchanged (wrap never triggers there). typesafe: no open choice (Jev unavailable: TYPESAFE_API_KEY not set in this process, questions skipped per bundle). No separate L1-L4 refactor commits were needed. Verification: npm run types:check exit 0; VITE_REVERB_APP_KEY=kiln-app-key VITE_REVERB_HOST=localhost VITE_REVERB_PORT=8080 VITE_REVERB_SCHEME=http npm run build exit 0; BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh node tests/e2e/responsive-shell.mjs exit 0 (all 16 swept routes docScrollWidth=390 exposed=0 tabRows=fits wideCodeBlocks=0, S1-S4 all green); BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh npm run test:e2e exit 0 (core loop at 1440px unchanged).",
+    "blocked_by": null,
+    "slice": "S4"
+}

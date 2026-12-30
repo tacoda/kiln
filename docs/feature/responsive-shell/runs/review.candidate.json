@@ -1,0 +1,56 @@
+{
+    "answers": {
+        "PRD-CRAFT-2": { "answer": "yes", "locator": "docs/feature/responsive-shell/runs/review.oracle.S1.json:1" },
+        "PRD-CRAFT-9": { "answer": "yes", "locator": "docs/feature/responsive-shell/runs/review.candidate.json:1" }
+    },
+    "findings": [],
+    "notes": [
+        {
+            "what": "Full-tree 'npm run check' (vp check) at HEAD 662e380 exits 1 flagging only 7 nwdes-written minified single-line record JSONs (runs/review.candidate.json, runs/review.oracle.S1..S5.json, and this review's own untracked .nwdes-drafts/review.candidate.json); 'npx vp check' over the 50 touched non-record files exits 0 (all formatted, no lint/type errors).",
+            "why": "Each nwdes record commit re-minifies its own record file, re-introducing the format red; this is tool-owned record formatting, not candidate code, and not a danger-floor defect, so per the bundle it is a non-blocking note, not a finding.",
+            "how": "Run 'npx vp check --fix' (or have nwdes pretty-print records) before the next record commit; candidate files need no change.",
+            "locator": "docs/feature/responsive-shell/runs/review.oracle.S1.json:1"
+        }
+    ],
+    "observations": [
+        {
+            "id": "R30",
+            "text": "R1 review identity: lane worktree /home/user/work/kiln/lanes/responsive-shell at HEAD 662e380bd577c859c497fdaadb22b3451ab6ace2, working tree clean apart from this review's own untracked nwdes draft (docs/feature/responsive-shell/.nwdes-drafts/). Candidate diff since feature base 8796904 selected mechanically via git diff --name-only 8796904..HEAD: 56 files; equals the bundle Touched-files population exactly (56/56, diff empty). Round-3 (0928462) OracleChanged blocker verified CLEARED at HEAD: all five runs/review.oracle.S1..S5.json are outcome=accepted with 23/23 yes answers and zero findings; S1-S4 re-approvals recorded at c50e780/662e380 and S5 at 0928462/1589660; every recorded prefix digest equals the sha256 of the current HEAD bytes of its declared oracle/supports (tests/e2e/responsive-shell.mjs=ffd061971b87..., tests/e2e/lib.mjs=36351fa8d15d..., tests/e2e/core-loop.mjs=6600b2275f8b..., tests/notifications.rs=0432787d..., tests/repositories.rs=9bb4b3b8...), so each slice's independent approval holds the HEAD oracle bytes per the class-decision freeze rule. git diff --stat 0928462..662e380 touches only the five runs/review.*.json record files — no candidate code/test/doc file changed since round 3; round-3 observations R22-R28 provenance retained (source/test/argv unchanged), and this round re-executes every touched-file check once at HEAD 662e380 as R2-R8 below. Round-1 fmt/dup/eval fixes remain in place at HEAD: core-loop.mjs imports helpers from ./lib.mjs, palette types unified via types/index.d.ts SharedProps, no implied eval (oracle predicate is the direct closure at responsive-shell.mjs:64-68).",
+            "commit": "662e380bd577c859c497fdaadb22b3451ab6ace2",
+            "clean": true
+        },
+        {
+            "id": "R31",
+            "text": "R2 evidence run 1 (types) at HEAD 662e380: argv 'npm run types:check' from lane top level; exit 0; stdout '> types:check / > tsc --noEmit' zero diagnostics; stderr empty (log /tmp/r4-types.log).",
+            "commit": "662e380bd577c859c497fdaadb22b3451ab6ace2",
+            "clean": true
+        },
+        {
+            "id": "R32",
+            "text": "R3 evidence run 2 (lint/format gates) at HEAD 662e380: (a) argv 'npx vp check <50 touched non-record files from git diff 8796904..HEAD, excluding the 6 runs/review.*.json records>': exit 0 — 'pass: All 40 files are correctly formatted' + 'pass: Found no warnings, lint errors, or type errors in 30 files' (log /tmp/r4-vp-touched.log), so every touched candidate code/doc/test file is clean. (b) argv 'npm run check' (full-tree vp check): exit 1 flagging ONLY 7 nwdes-written minified single-line record JSONs — runs/review.candidate.json + runs/review.oracle.S1..S5.json + this review's own untracked .nwdes-drafts/review.candidate.json (log /tmp/r4-check-full.log); tool-owned record formatting, non-blocking note, not candidate code — per instruction noted, not chased. (c) argv 'cargo fmt --check': exit 0, empty output (log /tmp/r4-fmt.log).",
+            "commit": "662e380bd577c859c497fdaadb22b3451ab6ace2",
+            "clean": true
+        },
+        {
+            "id": "R33",
+            "text": "R4 evidence run 3 (build) at HEAD 662e380: argv 'VITE_REVERB_APP_KEY=kiln-app-key VITE_REVERB_HOST=localhost VITE_REVERB_PORT=8080 VITE_REVERB_SCHEME=http npm run build' from lane top level; exit 0; stdout ends '✓ built in 1.15s' plus non-fatal rolldown chunk-size/dynamic-import advisories; stderr empty (log /tmp/r4-build.log). Assets rebuilt, so the e2e run below runs against fresh HEAD assets.",
+            "commit": "662e380bd577c859c497fdaadb22b3451ab6ace2",
+            "clean": true
+        },
+        {
+            "id": "R34",
+            "text": "R5 evidence run 4 (cargo feature tests + clippy) at HEAD 662e380: (a) argv 'DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln cargo test --test notifications --test repositories --test dashboard -- --test-threads=1' (postgres accepting on 127.0.0.1:5432): exit 0 — notifications 5/5, repositories 6/6, dashboard 17/17 passed, 0 failed (28/28, log /tmp/r4-cargo-test.log). (b) argv 'DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln cargo clippy --all-targets -- -D warnings': exit 0, 'Finished dev profile' zero warnings (log /tmp/r4-clippy.log).",
+            "commit": "662e380bd577c859c497fdaadb22b3451ab6ace2",
+            "clean": true
+        },
+        {
+            "id": "R35",
+            "text": "R6 evidence run 5 (full public oracle, e2e) at HEAD 662e380: dev server restarted fresh from HEAD ('DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln SERVER_PORT=8010 cargo run --quiet' plus queue:work, port 8010 answered HTTP 200 on /login; assets freshly rebuilt in R4). argv 'BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh npm run test:e2e' from lane top level; exit 0 (E2E_EXIT=0, 135-line log /tmp/r4-e2e.log). Output: core-loop.mjs ✓ at 1440px (repositories/57, CR 41); responsive-shell.mjs all four ✓ — 390px shell (top bar, drawer focus handling, one main, skip link, no horizontal scroll), shell navigation (aria-current per route, unread badge clears after read-all, account block bottom of sidebar+drawer), command palette (Ctrl-K modal dialog, labelled input, aria-activedescendant arrows, Enter to new repository/code/history, Tab trapped, Escape closes + focus return), 390px route sweep: 17 routes all docScrollWidth=390 exposed=0, tabRows fit, wideCodeBlocks=0; ends '✓ all 2 e2e specs passed'; no tests/e2e/failure.png; Chrome via /tmp/chrome-wrapper.sh.",
+            "commit": "662e380bd577c859c497fdaadb22b3451ab6ace2",
+            "clean": true
+        }
+    ],
+    "commit": "662e380bd577c859c497fdaadb22b3451ab6ace2",
+    "outcome": "accepted",
+    "diagnostic": "Whole-candidate review round 4 (final) of responsive-shell at HEAD 662e380bd577c859c497fdaadb22b3451ab6ace2; 56 touched files since feature base 8796904, bundle Touched-files population equals git diff exactly (56/56, R30). Round-3 OracleChanged blocker CLEARED: runs/review.oracle.S1..S5.json all outcome=accepted, 23/23 answers yes, 0 findings each, and every recorded prefix digest equals the sha256 of the HEAD bytes of its declared oracle/supports (responsive-shell.mjs=ffd06197, lib.mjs=36351fa8, core-loop.mjs=6600b227, notifications.rs=0432787d, repositories.rs=9bb4b3b8), so each slice's independent approval holds the current oracle bytes and the class-decision freeze is satisfied (R30); git diff 0928462..662e380 touches only the five review record JSONs — no candidate code/test/doc bytes changed since round 3. Touched-file checks executed once each at HEAD and recorded: npm run types:check exit 0 (R31); npx vp check over the 50 touched non-record files exit 0 all formatted no lint/type errors, full-tree npm run check exit 1 flagging only the 7 nwdes-written minified record JSONs (non-blocking note, tool-owned record formatting), cargo fmt --check exit 0 (R32); VITE_REVERB_* npm run build exit 0 (R33); cargo test notifications+repositories+dashboard 28/28 exit 0 and cargo clippy --all-targets -D warnings exit 0 zero warnings with DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln (R34); BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh npm run test:e2e exit 0 against a dev server restarted fresh from HEAD — core-loop at 1440px ✓, responsive-shell at 390px all four ✓ (shell/drawer/skip link/single main/no h-scroll, active nav + unread badge clearing after read-all + account block, palette keyboard flow to new repository/code/history, 17-route sweep all docScrollWidth=390 exposed=0), 'all 2 e2e specs passed', no failure.png (R35). Changed tests/supports inspected: no skips/todos/implied eval; Rust test delta is additive notification coverage plus hardened id-bound in-order palette assertions. Answers: PRD-CRAFT-2 yes (all five oracle approvals hold HEAD bytes; design/feature records unchanged by candidate work beyond tool-owned re-renders), PRD-CRAFT-9 yes (the round-3 rejected record named blocker oracle with failing id PRD-CRAFT-2 and the S1-S4 records/commits), PRD-PREF-3 yes retained from round 3. Findings: none (no loss/silent-wrong/security defect). Notes: 1 recurring vp-check record-formatting note. typesafe: unavailable (TYPESAFE_API_KEY not set; Jev questions skipped per bundle)."
+}

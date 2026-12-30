@@ -11,6 +11,7 @@ import { FormField } from '../../components/form_field';
 import { HeatDial } from '../../components/heat_dial';
 import { kindLabel } from '../../components/kind_labels';
 import { SampleChecklist } from '../../components/sample_checklist';
+import { ScrollX } from '../../components/scroll_x';
 import { StatusBadge } from '../../components/status_badge';
 
 type Step = {
@@ -202,9 +203,9 @@ export default function Show({
 
     return (
         <div className="mx-auto max-w-4xl">
-            <div className="flex items-start justify-between gap-4">
-                <div>
-                    <h1 className="font-mono text-xl text-ember-bright">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0">
+                    <h1 className="break-words font-mono text-xl text-ember-bright">
                         <Link href={`/repositories/${build.repository.id}`} className="hover:underline">
                             {build.repository.name}
                         </Link>{' '}
@@ -224,7 +225,7 @@ export default function Show({
                             <span className="text-kiln-muted">this run was fired on its branch</span>
                         </p>
                     )}
-                    <p className="mt-1 font-mono text-xs text-kiln-muted">
+                    <p className="mt-1 break-all font-mono text-xs text-kiln-muted">
                         {build.branch} @ {build.sha.slice(0, 7)}
                         {build.trigger !== 'push' && <span className="ml-2 text-kiln-dim">{build.trigger}</span>}
                     </p>
@@ -241,7 +242,7 @@ export default function Show({
                         </div>
                     )}
                 </div>
-                <div className="flex items-start gap-3">
+                <div className="flex shrink-0 items-start gap-3">
                     <Link
                         href={`/repositories/${build.repository.id}/history`}
                         className="font-mono text-xs text-kiln-muted hover:text-ember-bright"
@@ -268,7 +269,9 @@ export default function Show({
                 </div>
             </div>
 
-            {build.workflow_path && <p className="mt-3 font-mono text-xs text-kiln-muted">{build.workflow_path}</p>}
+            {build.workflow_path && (
+                <p className="mt-3 break-all font-mono text-xs text-kiln-muted">{build.workflow_path}</p>
+            )}
 
             {is_sample && sample && (
                 <div className="mt-6">
@@ -293,8 +296,8 @@ export default function Show({
                                             : 'bg-kiln-border-bright'
                                 }`}
                             />
-                            <header className="flex items-center justify-between gap-3">
-                                <h2 className="font-mono text-sm text-ember-bright">{group.name}</h2>
+                            <header className="flex flex-wrap items-center justify-between gap-2">
+                                <h2 className="min-w-0 break-all font-mono text-sm text-ember-bright">{group.name}</h2>
                                 <span className="flex items-center gap-2 font-mono text-xs">
                                     <span className="text-kiln-muted">
                                         {group.steps.filter((step) => step.status === 'succeeded').length}/
@@ -310,8 +313,8 @@ export default function Show({
                                         key={step.id}
                                         className="overflow-hidden rounded-lg border border-kiln-border bg-kiln-surface/60"
                                     >
-                                        <header className="flex items-center justify-between border-b border-kiln-border px-4 py-2">
-                                            <span className="flex items-center gap-2 font-mono text-xs text-kiln-dim">
+                                        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-kiln-border px-4 py-2">
+                                            <span className="flex min-w-0 items-center gap-2 font-mono text-xs text-kiln-dim">
                                                 <Cone
                                                     state={step.status as ConeState}
                                                     label={`step ${step.name}: ${step.status}`}
@@ -325,9 +328,11 @@ export default function Show({
                                                 <span className={statusColor(step.status)}>{step.status}</span>
                                             </span>
                                         </header>
-                                        <pre className="max-h-96 overflow-auto px-4 py-3 font-mono text-xs whitespace-pre-wrap text-kiln-dim">
-                                            {(step.output ?? '') + (tail[step.name] ?? '') || 'no output yet'}
-                                        </pre>
+                                        <ScrollX>
+                                            <pre className="max-h-96 overflow-auto px-4 py-3 font-mono text-xs whitespace-pre-wrap text-kiln-dim">
+                                                {(step.output ?? '') + (tail[step.name] ?? '') || 'no output yet'}
+                                            </pre>
+                                        </ScrollX>
                                     </section>
                                 ))}
                             </div>
@@ -339,11 +344,13 @@ export default function Show({
                     <Card className="mt-8" title="job outputs">
                         <ul className="space-y-1">
                             {outputs?.map((output) => (
-                                <li key={output.id} className="flex items-baseline gap-2 text-sm">
-                                    <span className="font-mono text-xs text-kiln-muted">
+                                <li key={output.id} className="flex flex-wrap items-baseline gap-2 text-sm">
+                                    <span className="break-all font-mono text-xs text-kiln-muted">
                                         {output.job} / {output.name}
                                     </span>
-                                    <span className="font-mono text-xs text-kiln-text">{output.value}</span>
+                                    <span className="min-w-0 break-all font-mono text-xs text-kiln-text">
+                                        {output.value}
+                                    </span>
                                 </li>
                             ))}
                         </ul>
@@ -354,10 +361,10 @@ export default function Show({
                     <Card className="mt-8" title="artifacts">
                         <ul className="space-y-1">
                             {artifacts?.map((artifact) => (
-                                <li key={artifact.id} className="flex items-baseline gap-3 text-sm">
+                                <li key={artifact.id} className="flex flex-wrap items-baseline gap-3 text-sm">
                                     <a
                                         href={`/builds/${build.id}/artifacts/${artifact.id}`}
-                                        className="font-mono text-xs text-ember-bright hover:underline"
+                                        className="break-all font-mono text-xs text-ember-bright hover:underline"
                                     >
                                         {artifact.path}
                                     </a>
@@ -373,14 +380,16 @@ export default function Show({
                     <Card className="mt-8" title="the sessions this run spawned">
                         <ul className="space-y-2">
                             {sessions.map((session) => (
-                                <li key={session.id} className="flex items-center gap-3 text-sm">
+                                <li key={session.id} className="flex flex-wrap items-center gap-3 text-sm">
                                     <Link
                                         href={`/agent-runs/${session.id}`}
-                                        className="font-mono text-ember-bright hover:underline"
+                                        className="shrink-0 font-mono text-ember-bright hover:underline"
                                     >
                                         session #{session.id}
                                     </Link>
-                                    <span className="truncate font-mono text-xs text-kiln-muted">{session.prompt}</span>
+                                    <span className="min-w-0 truncate font-mono text-xs text-kiln-muted">
+                                        {session.prompt}
+                                    </span>
                                     <span className="font-mono text-xs text-kiln-muted">
                                         {session.input_tokens + session.output_tokens} tokens
                                     </span>
@@ -488,7 +497,7 @@ export default function Show({
 
                         return (
                             <div key={job} className="mt-3">
-                                <p className="font-mono text-sm text-kiln-text">
+                                <p className="break-all font-mono text-sm text-kiln-text">
                                     {job}
                                     {gate?.role && (
                                         <span className="ml-2 font-mono text-xs text-kiln-muted">
@@ -523,7 +532,7 @@ export default function Show({
                                                 name="reason"
                                                 label="Reason"
                                                 placeholder="why (recorded on the run)"
-                                                className="w-64 "
+                                                className="w-64 max-w-full min-w-0"
                                             />
                                             <Button type="submit" variant="danger" className="px-3 py-1.5 text-xs">
                                                 Reject
@@ -563,7 +572,7 @@ export default function Show({
                     {journey.map((event) => (
                         <li key={event.id} className="relative py-1">
                             <span className="absolute -left-[23px] top-3 h-1.5 w-1.5 rounded-full bg-ember" />
-                            <p className="font-mono text-xs text-kiln-dim">
+                            <p className="break-words font-mono text-xs text-kiln-dim">
                                 {kindLabel(event.kind)} — {event.summary}
                                 {event.actor?.name ? ` · ${event.actor.name}` : ''}
                             </p>
