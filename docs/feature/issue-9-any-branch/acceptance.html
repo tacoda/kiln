@@ -244,6 +244,70 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Examination</h2>
 
+<h3>E1</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Read public README.md: a change request &#x27;cuts a branch from the chosen base branch (the default branch by default)&#x27; with an attached worktree; &#x27;Landing fast-forwards the base branch onto the exact commit that passed, and the head branch stays visible for reuse&#x27;; a CR lands only when its latest firing passed and any declared review is satisfied, and &#x27;a landing refuses with its reason when the passing firing is stale or the review isn&#x27;t satisfied&#x27;; workflows fire on pushes, change requests, schedules, or by hand with typed inputs; git smart-HTTP endpoints need a token, pushing needs write access.
+</code></pre>
+
+<pre><code>Read public docs/plan.md: &#x27;Any-branch development (supersedes the earlier trunk-only model; issue #9). Change requests base on any existing branch — the default branch by default — and use a new change/N head cut from the base or an existing branch as the head. Landing fast-forwards the chosen base and keeps the head branch; branches are ordinary visible work-in-progress. The default branch stays protected from direct pushes.&#x27; CI section: &#x27;pushes to any branch, change branches, worktree commits alike&#x27; fire checks; nothing merges without a passing firing.
+</code></pre>
+
+<pre><code>Probe &#x27;kiln route:list&#x27; (full, plus --path=change-requests and --path=workflow-runs filters): POST /repositories/{repository}/change-requests (change_requests::store), POST /repositories/{repository}/branch-change-requests (branches::store_change_request), POST /change-requests/{change_request}/lands, POST /change-requests/{change_request}/closes, POST /change-requests/{change_request}/rebases, POST /repositories/{repository}/workflow-runs (workflow_runs::store, manual run), GET|HEAD + POST /git/{repository}/{*path} (smart HTTP info_refs/service for push and fetch).
+</code></pre>
+
+<h3>E2</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Read public README.md: a change request &#x27;cuts a branch from the chosen base branch (the default branch by default)&#x27; with an attached worktree; &#x27;Landing fast-forwards the base branch onto the exact commit that passed, and the head branch stays visible for reuse&#x27;; a CR lands only when its latest firing passed and any declared review is satisfied, and &#x27;a landing refuses with its reason when the passing firing is stale or the review isn&#x27;t satisfied&#x27;; workflows fire on pushes, change requests, schedules, or by hand with typed inputs; git smart-HTTP endpoints need a token, pushing needs write access.
+</code></pre>
+
+<pre><code>Read public docs/plan.md: &#x27;Any-branch development (supersedes the earlier trunk-only model; issue #9). Change requests base on any existing branch — the default branch by default — and use a new change/N head cut from the base or an existing branch as the head. Landing fast-forwards the chosen base and keeps the head branch; branches are ordinary visible work-in-progress. The default branch stays protected from direct pushes.&#x27; CI section: &#x27;pushes to any branch, change branches, worktree commits alike&#x27; fire checks; nothing merges without a passing firing.
+</code></pre>
+
+<pre><code>Probe &#x27;kiln route:list&#x27; (full, plus --path=change-requests and --path=workflow-runs filters): POST /repositories/{repository}/change-requests (change_requests::store), POST /repositories/{repository}/branch-change-requests (branches::store_change_request), POST /change-requests/{change_request}/lands, POST /change-requests/{change_request}/closes, POST /change-requests/{change_request}/rebases, POST /repositories/{repository}/workflow-runs (workflow_runs::store, manual run), GET|HEAD + POST /git/{repository}/{*path} (smart HTTP info_refs/service for push and fetch).
+</code></pre>
+
+<h3>E3</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Read public README.md: a change request &#x27;cuts a branch from the chosen base branch (the default branch by default)&#x27; with an attached worktree; &#x27;Landing fast-forwards the base branch onto the exact commit that passed, and the head branch stays visible for reuse&#x27;; a CR lands only when its latest firing passed and any declared review is satisfied, and &#x27;a landing refuses with its reason when the passing firing is stale or the review isn&#x27;t satisfied&#x27;; workflows fire on pushes, change requests, schedules, or by hand with typed inputs; git smart-HTTP endpoints need a token, pushing needs write access.
+</code></pre>
+
+<pre><code>Read public docs/plan.md: &#x27;Any-branch development (supersedes the earlier trunk-only model; issue #9). Change requests base on any existing branch — the default branch by default — and use a new change/N head cut from the base or an existing branch as the head. Landing fast-forwards the chosen base and keeps the head branch; branches are ordinary visible work-in-progress. The default branch stays protected from direct pushes.&#x27; CI section: &#x27;pushes to any branch, change branches, worktree commits alike&#x27; fire checks; nothing merges without a passing firing.
+</code></pre>
+
+<pre><code>Probe &#x27;kiln route:list&#x27; (full, plus --path=change-requests and --path=workflow-runs filters): POST /repositories/{repository}/change-requests (change_requests::store), POST /repositories/{repository}/branch-change-requests (branches::store_change_request), POST /change-requests/{change_request}/lands, POST /change-requests/{change_request}/closes, POST /change-requests/{change_request}/rebases, POST /repositories/{repository}/workflow-runs (workflow_runs::store, manual run), GET|HEAD + POST /git/{repository}/{*path} (smart HTTP info_refs/service for push and fetch).
+</code></pre>
+
+<pre><code>Probe &#x27;kiln schedule:list&#x27;: scheduled tasks include fire-due-workflows every minute, workflow:recover every 5 minutes, workflow:prune and prune-old-builds daily, sync-due-mirrors every 15 minutes.
+</code></pre>
+
+<h3>E4</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Sweep of the public projection for trunk-based wording (grep -rni trunk over workspace public/): docs/plan.md:67 contains &#x27;supersedes the earlier trunk-only model; issue #9&#x27;; docs/review.md lines 18, 19, 53, 63 contain &#x27;trunk push&#x27;, &#x27;fast-forwarded the trunk&#x27;, &#x27;the trunk commit&#x27; (historical Dec 4 review walk); README.md, docs/feature/branches/brief.md and acceptance.md contain no &#x27;trunk&#x27;. docs/plan.md is a surface P4 explicitly names for copy removal.
+</code></pre>
+
+<pre><code>Read public docs/plan.md: &#x27;Any-branch development (supersedes the earlier trunk-only model; issue #9). Change requests base on any existing branch — the default branch by default — and use a new change/N head cut from the base or an existing branch as the head. Landing fast-forwards the chosen base and keeps the head branch; branches are ordinary visible work-in-progress. The default branch stays protected from direct pushes.&#x27; CI section: &#x27;pushes to any branch, change branches, worktree commits alike&#x27; fire checks; nothing merges without a passing firing.
+</code></pre>
+
+<p>product_violation</p>
+
+<h4>Waiver</h4>
+
 <p>None.</p>
 
 </body></html>

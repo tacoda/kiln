@@ -1,9 +1,44 @@
 {
 "counters": {
 "E": 4,
-"F": 19,
+"F": 32,
 "P": 4,
 "S": 5
+},
+"examination": {
+"E1": {
+"observations": [
+"F20",
+"F21",
+"F22"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F20",
+"F21",
+"F22"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F20",
+"F21",
+"F22",
+"F23"
+],
+"verdict": "met"
+},
+"E4": {
+"class": "product_violation",
+"observations": [
+"F24",
+"F21"
+],
+"verdict": "unmet"
+}
 },
 "expectations": {
 "rows": [
@@ -58,13 +93,42 @@
 "F18": "All trunk-based wording is gone from the product's documentation, site copy, UI text and comments; the product speaks of the default branch, the base branch and the head branch.",
 "F19": "No expectation yet covers a sweep for stray 'trunk' mentions beyond the surfaces a user reads, such as generated pages, historical entries and error messages.",
 "F2": "Change requests and runs work on any branch (retire the trunk-only model)",
+"F20": "Read public README.md: a change request 'cuts a branch from the chosen base branch (the default branch by default)' with an attached worktree; 'Landing fast-forwards the base branch onto the exact commit that passed, and the head branch stays visible for reuse'; a CR lands only when its latest firing passed and any declared review is satisfied, and 'a landing refuses with its reason when the passing firing is stale or the review isn't satisfied'; workflows fire on pushes, change requests, schedules, or by hand with typed inputs; git smart-HTTP endpoints need a token, pushing needs write access.",
+"F21": "Read public docs/plan.md: 'Any-branch development (supersedes the earlier trunk-only model; issue #9). Change requests base on any existing branch — the default branch by default — and use a new change/N head cut from the base or an existing branch as the head. Landing fast-forwards the chosen base and keeps the head branch; branches are ordinary visible work-in-progress. The default branch stays protected from direct pushes.' CI section: 'pushes to any branch, change branches, worktree commits alike' fire checks; nothing merges without a passing firing.",
+"F22": "Probe 'kiln route:list' (full, plus --path=change-requests and --path=workflow-runs filters): POST /repositories/{repository}/change-requests (change_requests::store), POST /repositories/{repository}/branch-change-requests (branches::store_change_request), POST /change-requests/{change_request}/lands, POST /change-requests/{change_request}/closes, POST /change-requests/{change_request}/rebases, POST /repositories/{repository}/workflow-runs (workflow_runs::store, manual run), GET|HEAD + POST /git/{repository}/{*path} (smart HTTP info_refs/service for push and fetch).",
+"F23": "Probe 'kiln schedule:list': scheduled tasks include fire-due-workflows every minute, workflow:recover every 5 minutes, workflow:prune and prune-old-builds daily, sync-due-mirrors every 15 minutes.",
+"F24": "Sweep of the public projection for trunk-based wording (grep -rni trunk over workspace public/): docs/plan.md:67 contains 'supersedes the earlier trunk-only model; issue #9'; docs/review.md lines 18, 19, 53, 63 contain 'trunk push', 'fast-forwarded the trunk', 'the trunk commit' (historical Dec 4 review walk); README.md, docs/feature/branches/brief.md and acceptance.md contain no 'trunk'. docs/plan.md is a surface P4 explicitly names for copy removal.",
+"F25": "EXA-1 answer: yes (met)",
+"F26": "Public help of every probed changed verb ran and said what the verb does: kiln help for kiln:init, route:list, workflow:list, workflow:show, workflow:retry, workflow:cancel and schedule:list each printed a one-line description plus usage, arguments and options (observation O7).",
+"F27": "Re-run via nwdes examine probe --workspace W -- kiln help <verb>.",
+"F28": "kiln console verbs listed by probe 'kiln list' (O4)",
+"F29": "EXA-2 answer: no",
 "F3": "A change request can start from and land into a chosen base branch and use a new or an existing head branch; at most one open request per head branch, duplicates refused with a link to the existing CR; base must exist and differ from head.",
+"F30": "Expected: every user-reachable refusal says what failed, why, and how to fix it. Observed: kiln workflow:show/retry/cancel with an unknown ID refuse with only 'no workflow run has the ID 999999' — what failed is named, but no reason beyond non-existence and no remedy (e.g. listing valid IDs) is given (observation O8). HTTP-level refusals (duplicate CR head, base==head, push to default) were unobservable: no suite is declared and a server cannot be started by a probe (observation O10).",
+"F31": "Probe nwdes examine probe --workspace W -- kiln workflow:show 999999 and compare with the WHAT/WHY/HOW shape used by nwdes's own refusals (observation O9).",
+"F32": "kiln workflow:show|retry|cancel refusal path",
 "F4": "Landing fast-forwards the chosen base branch onto the head tip with the same compare-and-swap and evidence gate, removes the worktree, and keeps the head branch; closing a CR also keeps the branch. Branch lifetime is independent of CR lifetime.",
 "F5": "Push triggers fire on any pushed branch (on.push branches filter matches only the pushed branches) and change_request triggers fire for any open CR head branch; manual runs can target a chosen branch; the default branch stays protected from direct pushes.",
 "F6": "Trunk-based doctrine and copy are removed from README, site copy, docs/plan.md, UI text and comments; vocabulary uses default branch / base branch / head branch.",
 "F7": "Open a change request on a chosen base branch with a new (change/{n}) or existing head branch; duplicate head refused",
 "F8": "Land into the chosen base branch, keep the head branch, remove the worktree; closing keeps the branch",
 "F9": "Runs fire on any pushed branch and for any open CR head branch; manual runs target a chosen branch; default branch stays protected"
+},
+"outside": {
+"notes": [
+{
+"how": "F27",
+"locator": "F28",
+"what": "F25",
+"why": "F26"
+},
+{
+"how": "F31",
+"locator": "F32",
+"what": "F29",
+"why": "F30"
+}
+]
 },
 "product": {
 "promises": [
