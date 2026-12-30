@@ -1,0 +1,165 @@
+{
+    "answers": {
+        "TEST-2": {
+            "answer": "yes",
+            "locator": "tests/secrets.rs:951",
+            "observed": "The console insert failure mode has its own test with assertions distinct from every other mode: raw-absent + [redacted]-present on the stored console row command (:951-959) plus files page assert_dont_see(CANARY_SECRET) (:963-966); the refusal modes keep their own tests asserting what stays unchanged (stored entry map after == before at tests/secrets.rs:1292-1295 and :1328-1331)."
+        },
+        "TEST-3": {
+            "answer": "yes",
+            "locator": "tests/secrets.rs:940",
+            "observed": "The new test drives the system only through the public HTTP port (app.post /change-requests/{id}/files/console acting_as owner with form command; app.get /change-requests/{id}/files) and reads public stored state (ConsoleRun::first_where); it composes only common::seed_repository plus the in-file helpers seed_canary_environment and open_change_request; laravel::queue::fake() is the framework testing DSL at the dispatch port, not a private-module import; no composition-root helper beyond the test app."
+        },
+        "TEST-4": {
+            "answer": "yes",
+            "locator": "tests/secrets.rs:951",
+            "observed": "Every Then asserts an observable outcome at the declared port: HTTP redirect (assert_redirect :944), pushed job on the faked queue (queue.assert_pushed :946), stored row content (run.command must not contain CANARY_SECRET :951-954 and must contain [redacted] :956-959), and page response (assert_ok + assert_dont_see :963-966); no private field, call count, shape-only or is-not-None check."
+        },
+        "TEST-9": {
+            "answer": "yes",
+            "locator": "tests/secrets.rs:937",
+            "observed": "Driving entry called in-process with the response captured by the test harness (app.post -> assert_redirect on the returned response); the queue, a driven-internal dispatch port, is the framework in-memory fake laravel::queue::fake() at the test boundary - the job never runs, so the ConsoleRun row read at :948-950 is exactly what the POST inserted; no test double inside domain or application code; the other surfaces keep their existing port fakes unchanged by the delta."
+        },
+        "TEST-12": {
+            "answer": "yes",
+            "locator": "docs/feature/secrets-redaction/architecture.md:2069",
+            "observed": "T1 (architecture.md:2055) and T2 (:2069) each map to S4 acceptance rows and named tests; the new insert-time test maps to the console row (acceptance.md:672-689, \"stored console row (command and output) ... show [redacted] and never the raw value\") and to T2, its wording matching the assertions (raw absent from stored command :951-954, [redacted] present :956-959, files page clean :963-966); prerequisites asserted (canary environment seeded through the public environment port before the console POST, tests/secrets.rs:931)."
+        },
+        "TEST-16": {
+            "answer": "yes",
+            "locator": "tests/secrets.rs:928",
+            "observed": "No timing receipt supplied, so the default budget applies (no statement/measurement); observed fresh durations at HEAD d6f2100 are far inside any class budget: full secrets file 2.21s, redaction filter 1.10s, workflows masking 0.50s; no over-budget test was authored."
+        },
+        "TEST-20": {
+            "answer": "yes",
+            "locator": "tests/secrets.rs:924",
+            "observed": "The doc comment and test name state the concrete business situation in user words: the console POST stores the command already masked on the console run row at insert, before any job runs, so the raw value is never at rest and the files page never shows it; no process id, production symbol, error-code constant, path or argv in titles or payload words."
+        },
+        "PRD-ORC-1": {
+            "answer": "yes",
+            "locator": "docs/feature/secrets-redaction/architecture.md:2055",
+            "observed": "S4 obligations are enumerated with their exact DESIGN ids: architectural test T1 at :2055 (Redactor before storing/sending at every persist site, command cargo test --test secrets) and contract test T2 at :2069 (echoed secret absent from every DB row and HTTP payload, command cargo test --test secrets redaction); the new insert-time console test extends T2 surface coverage (stored console_runs.command), no open quantifier naming neither."
+        },
+        "PRD-ORC-6": {
+            "answer": "yes",
+            "locator": "tests/secrets.rs:928",
+            "observed": "Test title, doc comment and payload words use user behaviour only (a console command echoing the secret, masked at insert before any job runs, files page never shows it); no process id, production symbol, error-code constant, path or argv."
+        },
+        "PRD-ORC-8": {
+            "answer": "yes",
+            "locator": "docs/feature/secrets-redaction/acceptance.md:665",
+            "observed": "Every S4 acceptance row, including the console row the new test extends, is disposition Tested with a named test; NotTested appears nowhere in the S4 section (665-1041), and none is used for a construction restriction or error-code identity."
+        },
+        "PRD-ORC-11": {
+            "answer": "yes",
+            "locator": "tests/common/mod.rs:461",
+            "observed": "The new test body calls only helpers of the feature DSL: common::seed_repository plus the in-file helpers seed_canary_environment and open_change_request, and the laravel testing prelude (queue::fake, assert_pushed); no retained helper is replaced and the DSL is not duplicated."
+        },
+        "PRD-ORC-13": {
+            "answer": "not-judged",
+            "locator": "P3",
+            "reason": "No no-retry, recovery or discovery promise is declared for S4: the slice promise is P3 only (masking on every stored/displayed surface) and the HEAD delta introduces no such dependency interaction; the queue fake in the new test is a harness boundary pinning insert-time state, not a declared dependency interaction to assert per invocation; there is no such promise to judge against."
+        },
+        "PRD-ORC-14": {
+            "answer": "yes",
+            "locator": "tests/secrets.rs:928",
+            "observed": "The delta appends exactly one test for one distinct surface/mode (console command stored raw at insert); each explicit stimulus and assertion is kept once across the oracle, no incidental smoke/code/output/shape-only test added, no property repeating a finite stimulus or prefix."
+        },
+        "OBL-ORACLE-1": {
+            "answer": "yes",
+            "locator": "tests/secrets.rs:940",
+            "observed": "The new test reaches the system only through its public port: app.post to /change-requests/{id}/files/console and app.get /change-requests/{id}/files, plus the public stored state (ConsoleRun row); no private module is imported."
+        },
+        "OBL-ORACLE-2": {
+            "answer": "yes",
+            "locator": "docs/feature/secrets-redaction/acceptance.md:665",
+            "observed": "NotTested is absent for every S4 row; no construction restriction or error-code identity is marked NotTested anywhere in the S4 section."
+        },
+        "TEST-1": {
+            "answer": "yes",
+            "locator": "docs/feature/secrets-redaction/acceptance.md:665",
+            "observed": "S4 section rows are all disposition Tested; the d6f2100 rework delta (carried unchanged into lane HEAD 7c8bb6f, oracle sha256 caaa3942...) adds the console insert-time scenario redaction_masks_the_console_command_at_insert_before_any_job_runs (tests/secrets.rs:928) under the console row (acceptance.md:672-689: stored console row command and output show [redacted] and never the raw value) and obligation T2. The fresh HEAD run proves it fails while P3 is violated (exit 101, panic at tests/secrets.rs:951:5 with the raw canary at rest in console_runs.command), so every P3 outcome has a scenario that fails if the promise is violated; no producer-only reduction."
+        },
+        "TEST-5": {
+            "answer": "yes",
+            "locator": "tests/secrets.rs:951",
+            "observed": "Reproduction: the fresh docker run at lane HEAD 7c8bb6f (oracle sha256 caaa3942..., identical bytes to d6f2100) exits 101 with the new test panicking at tests/secrets.rs:951:5 because the stored command is \"echo canary-token-9f8e7d6c\" - a plausible wrong value (unmasked insert) fails the test; a masker that masked only output or only the job path fails the same assert; a guard accepting the raw value fails. The delta test has three real asserts plus the page check - no zero-assertion, tautology, mock-dominated or circular test."
+        },
+        "TEST-11": {
+            "answer": "yes",
+            "locator": "docs/feature/secrets-redaction/architecture.md:2055",
+            "observed": "Verification selection is built from the file system: cargo targets tests/secrets.rs and tests/workflows.rs reached by the three declared commands, all run fresh at lane HEAD 7c8bb6f (cargo test --test secrets: exit 101, 28 tests, 27 passed / 1 failed; cargo test --test secrets redaction: exit 101, 11 selected, 10 passed / 1 failed; cargo test --test workflows masking: exit 0, 2 passed), covering the governed components with no hand list and no component cycles; S4 declares Laws: None (architecture.md:2025) so no general-law property row is due; the selected new test is seen to fail on the deliberate violation (RED at tests/secrets.rs:951:5)."
+        },
+        "TEST-13": {
+            "answer": "yes",
+            "locator": "tests/secrets.rs:951",
+            "observed": "Fresh run at lane HEAD 7c8bb6f with the declared docker argv (rust:1.99-bookworm, --network container:kiln-pg, cargo test --test secrets -- --test-threads=1; run banner GIT_HEAD_AT_RUN=7c8bb6f, ORACLE_SHA256=caaa3942...): exit 101, running 28 tests, 27 passed, 1 failed, finished in 2.20s, compile Finished in 0.12s. The single failure is an assertion panic at the semantic checkpoint - tests/secrets.rs:951:5 \"the raw secret is absent from the stored command before any job runs\" - after assert_redirect (:944) and queue.assert_pushed (:946) passed; zero import/fixture/startup failures. Runner-derived observed (27 passed / 1 failed, assertion failure, no setup failure); the RED is real and intended for the rework, none fabricated."
+        },
+        "PRD-ORC-2": {
+            "answer": "yes",
+            "locator": "docs/feature/secrets-redaction/acceptance.md:672",
+            "observed": "Each cited obligation is covered once through the declared commands: T1 via cargo test --test secrets, T2 via cargo test --test secrets redaction; both run fresh at lane HEAD 7c8bb6f; the new test is authored as coverage in the named oracle (tests/secrets.rs:928), not carried only by a reviewer suggestion or agent artifact; already-satisfied rows preserved (27 of 28 tests passing, including the 10 other redaction tests)."
+        },
+        "PRD-ORC-3": {
+            "answer": "not-judged",
+            "locator": "docs/feature/secrets-redaction/architecture.md:2025",
+            "reason": "The S4 slice design record declares Laws: None (architecture.md:2025) and the bundle declares properties: None; the d6f2100 rework delta (oracle bytes carried unchanged to lane HEAD 7c8bb6f, sha256 caaa3942...) adds no property row and no design law, so no generated property citing a law id is due; there is no declared law to judge against."
+        },
+        "PRD-ORC-10": {
+            "answer": "yes",
+            "locator": "tests/secrets.rs:5",
+            "observed": "git show --stat d6f2100 (the only code commit since the published record; lane HEAD 7c8bb6f adds only runs/review.oracle.S5.json): the commit touches tests/secrets.rs (+47) only; tests/secrets.rs is the declared Oracle path; no production code, no production target or import used as support, no examiner-specific runner, value selector or verbose mode."
+        },
+        "PRD-ORC-15": {
+            "answer": "yes",
+            "locator": "tests/secrets.rs:924",
+            "observed": "git show d6f2100: the rework commit appends only the declared rework test (+47 lines after the existing console test, tests/secrets.rs:921+); lane HEAD 7c8bb6f changes no oracle bytes (sha256 caaa3942... identical); no undeclared primary-chain field, operation, fixture fact or expected result was added or altered."
+        }
+    },
+    "findings": [],
+    "notes": [],
+    "observations": [
+        {
+            "id": "R15",
+            "text": "O1 identity + reuse comparison at lane HEAD 7c8bb6f8aa1de4ec2f10adaa1df0a15893b0eec4. The lane advanced from d6f2100 (the commit named in the re-approval request) to 7c8bb6f between open and close via the orchestrator commit \"docs: S5 oracle re-approval at HEAD\"; git diff d6f2100..7c8bb6f --stat touches only docs/feature/secrets-redaction/runs/review.oracle.S5.json (an nwdes record file), so oracle, support and src bytes are identical at both commits. The S4 rework commit d6f2100 itself appends +47 lines to tests/secrets.rs only: the single new test redaction_masks_the_console_command_at_insert_before_any_job_runs (tests/secrets.rs:928-970); no src/ bytes. Working-tree oracle bytes clean at HEAD: git status --porcelain lists only docs/feature/secrets-redaction record files (nwdes-owned, left uncommitted for the orchestrator). Content prefix at HEAD: tests/secrets.rs length 49948 sha256 caaa3942e06ea591a15e2ebbdf719c77264a728b6f78df6ece1ec8332efc4e1a (changed from the published S4 record prefix 48146 / 4a572f26ed5e3c5428ceab5d450f990f25b8fcf057ff084a2fc3af7912e4ef1b, so the OracleChanged gate fires); tests/workflows.rs length 61254 sha256 eb1348d22b3bfca1cc93abd2c8075c9846b789aedfe64e9fc6d92974a460a458, byte-identical to the published record support prefix. The only touched code file is tests/secrets.rs, named in Authority (Oracle: tests/secrets.rs; Supports: tests/workflows.rs); no production code, no examiner-specific runner, value selector or verbose mode.",
+            "commit": "7c8bb6f8aa1de4ec2f10adaa1df0a15893b0eec4",
+            "clean": true,
+            "content": "adb0243c174e9ac285f1ab744daf9ca25d4652c9993c8855383cc363549e9bb4"
+        },
+        {
+            "id": "R16",
+            "text": "O2 fresh semantic RED with the declared docker wrapper at lane HEAD 7c8bb6f8aa1de4ec2f10adaa1df0a15893b0eec4 (run banner: GIT_HEAD_AT_RUN=7c8bb6f8aa1de4ec2f10adaa1df0a15893b0eec4, ORACLE_SHA256=caaa3942e06ea591a15e2ebbdf719c77264a728b6f78df6ece1ec8332efc4e1a). argv: docker run --rm -v /home/user/work/kiln/lanes/secrets-redaction:/app -w /app -v kiln-target-199:/app/target -v kiln-cargo-199:/usr/local/cargo/registry -e CARGO_BUILD_BUILD_DIR=/app/target -e DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln -e APP_KEY=base64:0gYMiS3v+8MYjuFj/N8ypXzagXBMJ05RbwLkt6IqAh8= -e CARGO_TERM_COLOR=never -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=* --network container:kiln-pg rust:1.99-bookworm cargo test --test secrets -- --test-threads=1 -> exit 101 (FULL_EXIT=101). stdout: Finished test profile in 0.12s; running 28 tests; test result: FAILED. 27 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.20s. The single failure is the new rework test: redaction_masks_the_console_command_at_insert_before_any_job_runs panicked at tests/secrets.rs:951:5 \"the raw secret is absent from the stored command before any job runs: echo canary-token-9f8e7d6c\" - after assert_redirect() (tests/secrets.rs:944) and queue.assert_pushed::<app::jobs::ConsoleRunJob>() (:946) passed, so the semantic checkpoint (stored console row masked at insert, before any job runs) was reached and the raw canary is at rest in console_runs.command. Zero import/fixture/startup failures, compile healthy; the RED is runner-derived from the assertion, not fabricated. (An earlier execution at d6f2100, same oracle sha256, gave the identical 27/1 result in 2.21s; this run at 7c8bb6f is a separate fresh execution, not a restamp.)",
+            "commit": "7c8bb6f8aa1de4ec2f10adaa1df0a15893b0eec4",
+            "clean": true,
+            "content": "adb0243c174e9ac285f1ab744daf9ca25d4652c9993c8855383cc363549e9bb4"
+        },
+        {
+            "id": "R17",
+            "text": "O3 fresh filtered-oracle and support runs at lane HEAD 7c8bb6f8aa1de4ec2f10adaa1df0a15893b0eec4 (same docker wrapper, sh -c, oracle sha256 caaa3942... at run time): cargo test --test secrets redaction -- --test-threads=1 -> exit 101 (REDACTION_EXIT=101), running 11 tests, 10 passed, 1 failed (only redaction_masks_the_console_command_at_insert_before_any_job_runs, same panic at tests/secrets.rs:951:5), finished in 1.05s; cargo test --test workflows masking -- --test-threads=1 -> exit 0 (MASKING_EXIT=0), 2 passed, 0 failed, 0.32s (support file tests/workflows.rs sha256 eb1348d2... unchanged since the published record). All 27 other oracle tests green, including the 10 other redaction_ tests and the 3 GREEN guards.",
+            "commit": "7c8bb6f8aa1de4ec2f10adaa1df0a15893b0eec4",
+            "clean": true,
+            "content": "adb0243c174e9ac285f1ab744daf9ca25d4652c9993c8855383cc363549e9bb4"
+        },
+        {
+            "id": "R18",
+            "text": "O4 production-side cause at HEAD: the console POST handler inserts the raw command - src/http/handlers/change_request_files.rs:194-199 create!(ConsoleRun { command: input.command.clone(), status: \"running\" }) with no Redactor on the insert path; masking exists only inside the job (src/jobs/console_run.rs:33-34 redactor.mask(&run.command), :49 per-chunk masking, :64 error-string masking), so with the queue faked the row the test reads is exactly what the POST inserted and it keeps the raw canary. The new test therefore fails for exactly the promised reason (P3/T2: the stored console row command must show [redacted] and never the raw value at insert, before any job runs), matching the EXAMINE E3 live observation (docs/feature/secrets-redaction/acceptance.md:1730: console_runs.command stores the raw value). The test also pins the surrounding contract: assert_redirect (:944), queue.assert_pushed::<ConsoleRunJob> (:946), raw absent from run.command (:951-954), [redacted] present (:956-959), files page assert_ok + assert_dont_see(CANARY_SECRET) (:963-966).",
+            "commit": "7c8bb6f8aa1de4ec2f10adaa1df0a15893b0eec4",
+            "clean": true,
+            "content": "adb0243c174e9ac285f1ab744daf9ca25d4652c9993c8855383cc363549e9bb4"
+        }
+    ],
+    "commit": "7c8bb6f8aa1de4ec2f10adaa1df0a15893b0eec4",
+    "outcome": "accepted",
+    "diagnostic": "S4 oracle re-approved at lane HEAD 7c8bb6f8aa1de4ec2f10adaa1df0a15893b0eec4 (RE-APPROVAL round; the re-approval request named d6f2100, and the lane advanced to 7c8bb6f via an S5 docs-only record commit with byte-identical S4 oracle: tests/secrets.rs 49948 bytes sha256 caaa3942e06ea591a15e2ebbdf719c77264a728b6f78df6ece1ec8332efc4e1a, tests/workflows.rs eb1348d2... unchanged). The d6f2100 rework commit appends exactly one test - redaction_masks_the_console_command_at_insert_before_any_job_runs (tests/secrets.rs:928-970, queue-faked insert-time console masking) - and touches no other code file; oracle prefix changed vs the published S4 record so OracleChanged fired. Fresh declared docker run at HEAD 7c8bb6f (rust:1.99-bookworm, --network container:kiln-pg, cargo test --test secrets -- --test-threads=1): exit 101, 28 tests, 27 passed, 1 failed - the single RED is the new rework test panicking at tests/secrets.rs:951:5 with the raw canary (\"echo canary-token-9f8e7d6c\") stored in console_runs.command, after assert_redirect (:944) and queue.assert_pushed (:946) passed; cause: the console POST inserts the raw command (src/http/handlers/change_request_files.rs:194-199) with masking only inside the job (src/jobs/console_run.rs:33-34). Filtered run cargo test --test secrets redaction: exit 101, 11 selected, 10 passed / 1 failed (same test); support cargo test --test workflows masking: exit 0, 2 passed. The RED is semantic, runner-derived and intended until the craft fix lands. All 23 printed questions answered: 21 yes, 2 not-judged with reasons (PRD-ORC-3: S4 declares Laws None at architecture.md:2025; PRD-ORC-13: P3 declares no no-retry/recovery/discovery promise). Observations R15-R18 record identity/reuse, the fresh RED, the fresh filtered/support runs, and the production-side cause. OracleChanged gate for S4 clears at this commit; record changes left uncommitted for the orchestrator.",
+    "content": "adb0243c174e9ac285f1ab744daf9ca25d4652c9993c8855383cc363549e9bb4",
+    "prefix": {
+        "tests/secrets.rs": {
+            "length": 49948,
+            "digest": "caaa3942e06ea591a15e2ebbdf719c77264a728b6f78df6ece1ec8332efc4e1a"
+        },
+        "tests/workflows.rs": {
+            "length": 61254,
+            "digest": "eb1348d22b3bfca1cc93abd2c8075c9846b789aedfe64e9fc6d92974a460a458"
+        }
+    }
+}

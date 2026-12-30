@@ -1,0 +1,192 @@
+{
+    "answers": {
+        "TEST-1": {
+            "answer": "yes",
+            "locator": "docs/feature/secrets-redaction/acceptance.md:1042",
+            "expected": "Every Request outcome through the slice public promise P4 has at least one scenario that fails if the promise is violated; no producer-only reduction",
+            "observed": "acceptance.md ### S5 (:1042) lists 3 rows, all covers P4, all disposition Tested: tests/history.rs managing_an_environment_key_by_key_leaves_a_complete_audit_trail, tests/notifications.rs environment_change_notifications_and_mails_carry_names_only_never_a_value (obligation T3), tests/history.rs environment_changes_record_history_without_secret_values; the public oracle stimulus/expected/falsifier (handoff.json design/slices/S5 :1930) is realized by exactly these rows; the published RED at 411270e9 (2 of 2 environment tests failed on the missing promised kinds, observation R6) proves they fail while P4 is violated, and at the pinned HEAD d6f2100 the fresh run is GREEN 10/10 + 7/7 (observations R7/R9)"
+        },
+        "TEST-2": {
+            "answer": "yes",
+            "locator": "tests/history.rs:531",
+            "expected": "Each declared failure mode has its own test whose assertion differs from every other mode; refusals assert what stays unchanged",
+            "observed": "The declared falsifier names three modes, each with a distinct assertion: missing event -> exact kinds assert_eq at tests/history.rs:531-543 (and :423-425 in the second test); missing actor/time -> per-event assert_eq event.user_id at :544-552 plus page assert_see of the created_at stamp at :604-606; value in a summary -> per-value !contains loop at :564-573 and page assert_dont_see at :607-609 (and :440-450, :468 in the other test)"
+        },
+        "TEST-3": {
+            "answer": "yes",
+            "locator": "tests/history.rs:1",
+            "expected": "Every test reaches the system only through a public driving port or a DESIGN-declared locator, importing no private module, at most one composition-root helper",
+            "observed": "Imports are laravel::model::create, laravel::testing::prelude, public app::models::{...JourneyEvent...} (:1-4) and mod common (:6), the single retained composition-root helper whose seed_repository lives at tests/common/mod.rs:461; entry is exclusively the public HTTP driving port in-process (app.post/app.delete :394,:403,:411,:495,:499,:505,:511,:517 and app.get :463,:589) plus public model queries; no private module is imported"
+        },
+        "TEST-4": {
+            "answer": "yes",
+            "locator": "tests/history.rs:591",
+            "expected": "Every Then asserts an observable outcome at its declared port (return value, public state change, captured output), never a private field, call count, shape-only or is-not-None check",
+            "observed": "Thens assert on public observable state at the declared ports: the persisted JourneyEvent rows via the public model (kinds vec assert_eq :531-543, actor :544-552, summary contents :553-573) and on the captured HTTP history-page response (assert_ok :591, assert_see of each kind :600, actor name :602, time stamps :604-606, assert_dont_see of each value :607-609); notifications support asserts on the captured mail fake (tests/notifications.rs:410-419) and the notifications page (:423-427)"
+        },
+        "TEST-5": {
+            "answer": "yes",
+            "locator": "tests/history.rs:531",
+            "expected": "By reading, each assertion fails if the unit returns a plausible wrong value, takes the wrong branch, or accepts a forbidden variant; no theater",
+            "observed": "A wrong/missing/reordered kind fails the exact vec assert_eq :531-543; a missing actor fails :544-552; a value echoed in any summary fails :564-573 (and the page dont_see :607-609); an environment name or count dropped from a summary fails :553-562; the support test fails on notification count (:378-384), mail count (:419) or a value in the mail body (:410-418). No zero-assertion, tautology, mock-dominated or circular-expected test exists in the S5 rows"
+        },
+        "TEST-9": {
+            "answer": "yes",
+            "locator": "tests/notifications.rs:333",
+            "expected": "Each port gets its class treatment: driving entry called in-process with capturing output; driven-external port a capturing fake; no test double inside domain code",
+            "observed": "The HTTP driving port is called in-process (app.post/delete/get) in both oracle files; the driven-external mail port gets the capturing fake mail::fake() (tests/notifications.rs:333) whose sent messages are asserted per field (:410-419); reads go through the public JourneyEvent/Notification models, not fakes; no test double lives in src/ domain or application code"
+        },
+        "TEST-11": {
+            "answer": "yes",
+            "locator": "docs/feature/secrets-redaction/architecture.md:2091",
+            "expected": "The verification selection carries every general-law row the change adds or reaches, built from the file system, each seen to fail on a deliberate violation and passing at close",
+            "observed": "architecture.md ### S5 (:2091) declares the verification commands cargo test --test history environment and cargo test --test notifications; the mechanically selected change since slice base is git diff 411270e9..d6f2100 -- tests/history.rs tests/notifications.rs (3 rustfmt hunks only, R6), so the selection is the two environment history tests plus the notifications support test; each was seen to fail on the deliberate violation at the pinned-previous 411270e9 (RED, published R2: assertions_failed on the missing promised kinds) and passes at the pinned HEAD d6f2100 (fresh runs R7/R9: 10/10 and 7/7, exit 0)"
+        },
+        "TEST-12": {
+            "answer": "yes",
+            "locator": "docs/feature/secrets-redaction/acceptance.md:1042",
+            "expected": "Every oracle observation maps to a declared obligation or boundary law and every obligation to at least one observation, wording matching the assertion and prerequisites asserted",
+            "observed": "acceptance.md ### S5 rows (:1042+) map each test to P4 (and T3 for the notifications row) with the same wording as the assertions: kinds with actor and time, names/counts only, never a value; prerequisites (admin actor) are exercised via acting_as(owner) with assert_redirect on every mutation and the actor asserted back on every stored event (:544-552); handoff.json acceptance/S5 :565 mirrors the rows"
+        },
+        "TEST-13": {
+            "answer": "yes",
+            "locator": "tests/history.rs:531",
+            "expected": "The oracle RED is for the right reason (semantic checkpoint, runner-derived assertions_failed, never import/fixture/startup), and no RED is fabricated at the new commit",
+            "observed": "The RED recorded in the published review at 411270e9 was runner-derived assertions_failed on the semantic checkpoint (the kinds assert_eq, then at tests/history.rs:528, now :531 after rustfmt): exit 101, compile finished and kiln-pg answered, 2 failed / 8 filtered out, no setup failure. At the pinned HEAD d6f2100 no RED is fabricated: the fresh declared-command runs exit 0 (R7/R9); the only RED anywhere is the historical one at 411270e9, cited not restamped (R6)"
+        },
+        "TEST-16": {
+            "answer": "not-judged",
+            "locator": "docs/feature/secrets-redaction/acceptance.md:1042",
+            "reason": "No timing receipt is supplied for this review (bundle default budgets: no statement/measurement; timing evidence only at half-budget/derogation). The only timing facts are single-run wall times from the declared command at the pinned HEAD (history 0.97s, notifications 0.52s, compile 0.45s), which are runner output, not a receipt of n runs with median/maximum/load, so the precondition (a supplied receipt) is absent."
+        },
+        "TEST-20": {
+            "answer": "yes",
+            "locator": "tests/history.rs:473",
+            "expected": "A domain reader can understand each scenario situation, action and outcome in business words using exactly the Request vocabulary",
+            "observed": "The doc comments and titles speak in business words: an admin creates an environment, adds, rotates and deletes one key, then retires the environment; each step lands in the repository history with its actor and time; entries carry names and counts only, never a value (:473-476, test title :478); the notifications support (:302-307) says environment changes notify the other participants and mail the summary with names only, never a value"
+        },
+        "PRD-ORC-1": {
+            "answer": "yes",
+            "locator": "docs/feature/secrets-redaction/handoff.json:1930",
+            "expected": "Every obligation is enumerated O1.. with the exact DESIGN id it cites, each stating its domain and check",
+            "observed": "handoff.json design/slices/S5 (:1930) enumerates the contract test T3 with its exact producer/consumer/contract/obligation ids (F197/F198, oracle tests/notifications.rs, command cargo test --test notifications); examination E4 is recorded met; no open quantifier is returned to DESIGN"
+        },
+        "PRD-ORC-2": {
+            "answer": "yes",
+            "locator": "tests/notifications.rs:309",
+            "expected": "Each cited obligation is covered once through declared commands; already-satisfied obligations preserved",
+            "observed": "T3 is covered exactly once, by tests/notifications.rs:309 environment_change_notifications_and_mails_carry_names_only_never_a_value run via the declared command cargo test --test notifications (GREEN 7/7 at the pinned HEAD, R9); the S5 rows in acceptance.md add no second coverage of T3, and the pre-existing history/notifications tests are preserved untouched (the 411270e9..HEAD delta is rustfmt-only, R6)"
+        },
+        "PRD-ORC-3": {
+            "answer": "not-judged",
+            "locator": "docs/feature/secrets-redaction/architecture.md:2091",
+            "reason": "The S5 slice design record declares no laws (architecture.md ### S5 :2091 shows None for laws/properties; the bundle records properties: None and Arch tests: None), so the precondition (the design declares laws) is absent; there is no DESIGN law row for S5 that would require a generated property, and none is missing against a declared row."
+        },
+        "PRD-ORC-6": {
+            "answer": "yes",
+            "locator": "tests/history.rs:478",
+            "expected": "File, test and step titles and payload words use user behaviour only: no process id, production symbol, error-code constant, path or argv",
+            "observed": "Titles and payloads are user-behaviour words: managing_an_environment_key_by_key_leaves_a_complete_audit_trail (:478), environment_changes_record_history_without_secret_values (:390), production/DEPLOY_HOST/canary-token-9f8e7d6c are fixture values posted through the public form (:490-517), not process ids, symbols, error codes, paths or argv"
+        },
+        "PRD-ORC-8": {
+            "answer": "yes",
+            "locator": "docs/feature/secrets-redaction/acceptance.md:1042",
+            "expected": "NotTested used only where neither the public port nor a DESIGN-declared locator observes the obligation",
+            "observed": "NotTested appears in no S5 row (all 3 rows in acceptance.md ### S5 :1042+ are disposition Tested), so it is absent for every construction restriction and error-code identity; the asserted statuses are public-port outcomes (assert_redirect, assert_ok, stored rows, mail fake)"
+        },
+        "PRD-ORC-10": {
+            "answer": "yes",
+            "locator": "tests/history.rs:1",
+            "expected": "The author wrote only the named oracle and support files: no production code, no production target or import as support, no examiner-specific runner/selector/verbose mode",
+            "observed": "The S5 delta touches only the declared Oracle tests/history.rs and Supports tests/notifications.rs (git diff 411270e9..HEAD --stat for these paths: +11/-3 rustfmt; no src/ bytes); the verification commands are the plain declared ones (cargo test --test history --test notifications) with no examiner-specific runner, value selector or verbose mode"
+        },
+        "PRD-ORC-11": {
+            "answer": "yes",
+            "locator": "tests/common/mod.rs:461",
+            "expected": "Test bodies call only helpers of the feature DSL; retained helpers extended; DSL never duplicated",
+            "observed": "Bodies call the laravel testing prelude DSL (app.post/get/delete, acting_as, form, assert_redirect/ok/see/dont_see), the public create! macro, and only the retained common helpers (seed_repository at tests/common/mod.rs:461); no replacement helper and no duplicated DSL appears in the S5 rows"
+        },
+        "PRD-ORC-13": {
+            "answer": "not-judged",
+            "locator": "docs/feature/secrets-redaction/acceptance.md:1042",
+            "reason": "S5 declares no no-retry, recovery or discovery promise: the slice covers P4 only (acceptance.md ### S5 rows all covers P4; the bundle records journey: None), and its one dependency interaction is the existing record_journey notify/mail action, which introduces no retry, recovery or discovery behavior whose per-invocation assertion this question requires, so there is no such promise to judge against."
+        },
+        "PRD-ORC-14": {
+            "answer": "yes",
+            "locator": "tests/notifications.rs:309",
+            "expected": "No incidental smoke, code, output or shape-only test deleted/kept wrongly; each explicit stimulus and assertion kept once across the oracle; no property repeating a finite stimulus",
+            "observed": "The S5 oracle keeps exactly two history tests with distinct declared stimuli (full key-by-key trail :478; two-variable create, per-key post, retire :390) plus one support test (:309); each assertion is its row declared expected (kinds, actor, names/counts, no value), no undeclared smoke or shape-only test exists, and no property repeats a finite stimulus"
+        },
+        "PRD-ORC-15": {
+            "answer": "yes",
+            "locator": "tests/history.rs:490",
+            "expected": "Before any oracle edit, undeclared primary-chain fields, operations, fixture facts and expected results were rejected or named",
+            "observed": "Every element the S5 oracle drives is declared: POST/DELETE /repositories/{id}/environments with fields name/variables and DELETE form name (routes src/routes/web.rs:92-93, handler environments.rs store/destroy), POST .../environments/key/add|set|delete with name/key/value (:94-98, handler :245-401), GET /repositories/{id}/history?kind=admin; the fixture secret:API_TOKEN=... rides the declared secret:-prefix heuristic; expected kinds/actor/time/names-counts-only are the declared P4 expected"
+        },
+        "OBL-ORACLE-1": {
+            "answer": "yes",
+            "locator": "tests/history.rs:478",
+            "expected": "Every test reaches the system only through its public port or the DESIGN-declared locator",
+            "observed": "All S5 entry points are the public HTTP driving port in-process: app.post/app.delete on the environment routes and app.get on the history page (tests/history.rs:394-517,:589; tests/notifications.rs:336-372,:423); reads use the public JourneyEvent/Notification models; no internal module or private function is used"
+        },
+        "OBL-ORACLE-2": {
+            "answer": "yes",
+            "locator": "docs/feature/secrets-redaction/acceptance.md:1042",
+            "expected": "NotTested absent for every construction restriction and error-code identity",
+            "observed": "No NotTested exists in any S5 acceptance row (:1042+), so it is absent for every construction restriction and error-code identity; the asserted statuses are the public port success outcomes, not error-code identities"
+        }
+    },
+    "findings": [],
+    "notes": [],
+    "observations": [
+        {
+            "id": "R5",
+            "text": "O1 re-approval identity at HEAD fda1a8cd35d74c0f5d11a4c5e3d0aa097c4b1253: the S5 oracle tests/history.rs (22245 bytes) and support tests/notifications.rs (13206 bytes) are byte-identical to their HEAD blobs (git status lists neither as modified; the other worktree modifications under docs/feature/secrets-redaction/ and tests/secrets.rs are outside the declared Oracle/Supports paths of slice S5 and were left untouched by this review). The only commit since the pinned approval 411270e9364cbd3bf08c99d853baee9ac42d1d66 that touches the S5 oracle/support files is d979e8d \"style: rustfmt oracle tests, collapse nested if in build_pipeline\" — exactly the change that made the whole-candidate close refuse with OracleChanged on S5 (runs/review.oracle.S5.json still pins 411270e9 with prefix lengths 22210/13164, now 22245/13206).",
+            "commit": "d6f2100f6f0ea72ab8b347a11d9244f8449531b2",
+            "clean": true,
+            "content": "d3f4f231e58f013ee77f4acc89ecfe4ae28ff9763a63df8df53ca70776679ac6"
+        },
+        {
+            "id": "R6",
+            "text": "O2 reuse comparison justifying reuse of the published evidence at the new commit: git diff 411270e9..HEAD -- tests/history.rs tests/notifications.rs is 3 hunks, +11/-3, pure rustfmt line-splits plus trailing commas (saved to /tmp/s5-reor-delta.diff; verified both files byte-identical after stripping whitespace and commas: cmp of `tr -d '[:space:],'` streams over git show 411270e9 vs git show HEAD -> identical). The published runs/review.oracle.S5.json (commit 411270e9, outcome accepted, observations R1-R4) therefore still describes the reviewed semantics: its R2 records the semantic RED of the declared command (docker wrapper, cargo test --test history environment -- --test-threads=1, exit 101, assertions_failed at tests/history.rs:423 and :528 on the missing promised kinds environment.key.rotated / environment.retired, 8 filtered out, compile and kiln-pg healthy — never an import/fixture/startup failure) and its R3 records the GREEN support run (cargo test --test notifications -- --test-threads=1, exit 0, 7 passed). No old output is restamped as a new execution: fresh runs at HEAD fda1a8c are recorded in R7 below.",
+            "commit": "d6f2100f6f0ea72ab8b347a11d9244f8449531b2",
+            "clean": true,
+            "content": "d3f4f231e58f013ee77f4acc89ecfe4ae28ff9763a63df8df53ca70776679ac6"
+        },
+        {
+            "id": "R7",
+            "text": "O3 fresh GREEN run at HEAD fda1a8cd35d74c0f5d11a4c5e3d0aa097c4b1253 (declared verification command, executed twice with warm kiln-target-199/kiln-cargo-199 volumes), argv: docker run --rm -v /home/user/work/kiln/lanes/secrets-redaction:/app -w /app -v kiln-target-199:/app/target -v kiln-cargo-199:/usr/local/cargo/registry -e CARGO_BUILD_BUILD_DIR=/app/target -e DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln -e APP_KEY=base64:0gYMiS3v+8MYjuFj/N8ypXzagXBMJ05RbwLkt6IqAh8= -e CARGO_TERM_COLOR=never -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=* --network container:kiln-pg rust:1.99-bookworm cargo test --test history --test notifications -- --test-threads=1 -> exit 0 (EXIT=0 on the captured rerun). stdout: Finished test profile in 0.45s; Running tests/history.rs: running 10 tests, all ok incl. environment_changes_record_history_without_secret_values and managing_an_environment_key_by_key_leaves_a_complete_audit_trail, test result: ok. 10 passed; 0 failed; 0 ignored; 0 filtered out; finished in 1.17s; Running tests/notifications.rs: running 7 tests, all ok incl. environment_change_notifications_and_mails_carry_names_only_never_a_value, test result: ok. 7 passed; 0 failed; finished in 0.59s. Full logs: /tmp/reor-S5-test-run.log and /tmp/reor-S5-run2.log. This is the expected post-craft GREEN: the RED recorded at the pinned 411270e9 (missing promised kinds) is now satisfied because the implementation landed (see R8).",
+            "commit": "d6f2100f6f0ea72ab8b347a11d9244f8449531b2",
+            "clean": true,
+            "content": "d3f4f231e58f013ee77f4acc89ecfe4ae28ff9763a63df8df53ca70776679ac6"
+        },
+        {
+            "id": "R8",
+            "text": "O4 source-state map at HEAD (read-only authority src/http/handlers/environments.rs, unchanged in bytes relevant to S5 semantics by the rustfmt commit): store records environment.added (environments.rs:275-277), destroy records environment.retired (:497-499), and the per-key endpoints record environment.key.added (:317-319) / environment.key.rotated (:364-366) / environment.key.deleted (:399-401), all through actions::record_journey with names/counts-only summaries and the actor passed (:265). KIND_GROUPS (src/models/journey_event.rs:37, the environment. prefix at :51) routes these kinds into the admin history group, so the history page needs no change; record_event masks every summary centrally with Redactor::for_repository before persisting and before notifying/mailing (src/actions/record_journey.rs:48-52, K5 defense in depth). Public driving ports are the HTTP routes src/routes/web.rs:92-98 (POST/DELETE /repositories/{repository}/environments and POST .../environments/key/add|set|delete); the oracle drives exactly these in-process plus GET /repositories/{id}/history?kind=admin.",
+            "commit": "d6f2100f6f0ea72ab8b347a11d9244f8449531b2",
+            "clean": true,
+            "content": "d3f4f231e58f013ee77f4acc89ecfe4ae28ff9763a63df8df53ca70776679ac6"
+        },
+        {
+            "id": "R9",
+            "text": "O5 HEAD advanced during this re-approval: the lane moved from fda1a8cd35d74c0f5d11a4c5e3d0aa097c4b1253 to d6f2100f6f0ea72ab8b347a11d9244f8449531b2 (concurrent commit \"test: S4 rework oracle — console command masked at insert, before any job runs (RED)\", which touches tests/secrets.rs +47 only). The S5 oracle/support bytes are unchanged by it: git diff fda1a8c..d6f2100 -- tests/history.rs tests/notifications.rs is empty (both still 22245 / 13206 bytes, unmodified in the worktree), so the reuse comparison in R6 (411270e9..HEAD, 3 rustfmt hunks) still holds exactly at d6f2100. The declared verification command was therefore re-executed at the pinned HEAD d6f2100, argv: docker run --rm -v /home/user/work/kiln/lanes/secrets-redaction:/app -w /app -v kiln-target-199:/app/target -v kiln-cargo-199:/usr/local/cargo/registry -e CARGO_BUILD_BUILD_DIR=/app/target -e DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln -e APP_KEY=base64:0gYMiS3v+8MYjuFj/N8ypXzagXBMJ05RbwLkt6IqAh8= -e CARGO_TERM_COLOR=never -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=* --network container:kiln-pg rust:1.99-bookworm cargo test --test history --test notifications -- --test-threads=1 -> exit 0 (EXIT=0). stdout: Running tests/history.rs: 10 passed, 0 failed (incl. both environment audit-trail tests), finished in 0.97s; Running tests/notifications.rs: 7 passed, 0 failed (incl. environment_change_notifications_and_mails_carry_names_only_never_a_value), finished in 0.52s. Log: /tmp/reor-S5-run-at-d6f2100.log. GREEN at the commit this approval pins.",
+            "commit": "d6f2100f6f0ea72ab8b347a11d9244f8449531b2",
+            "clean": true,
+            "content": "d3f4f231e58f013ee77f4acc89ecfe4ae28ff9763a63df8df53ca70776679ac6"
+        }
+    ],
+    "commit": "d6f2100f6f0ea72ab8b347a11d9244f8449531b2",
+    "outcome": "accepted",
+    "diagnostic": "S5 oracle re-approved at current lane HEAD d6f2100f6f0ea72ab8b347a11d9244f8449531b2 (re-approval because the earlier approval pinned 411270e9364cbd3bf08c99d853baee9ac42d1d66 and d979e8d rustfmt-ed the oracle/support files afterwards, so the whole-candidate close refused with OracleChanged on S5). Reuse comparison recorded (R6): git diff 411270e9..HEAD over tests/history.rs + tests/notifications.rs is 3 hunks, +11/-3, pure rustfmt line-splits plus trailing commas (files byte-identical modulo whitespace and commas), so the published review.oracle.S5.json evidence at 411270e9 (semantic RED: cargo test --test history environment exit 101, assertions_failed on the missing promised kinds; GREEN support: notifications 7/7) still describes the reviewed bytes; nothing was restamped. Fresh runs at the pinned HEAD via the declared docker wrapper (rust:1.99-bookworm, container kiln-pg, warm kiln-target-199/kiln-cargo-199): cargo test --test history --test notifications -- --test-threads=1 -> exit 0, history 10 passed / 0 failed (incl. managing_an_environment_key_by_key_leaves_a_complete_audit_trail and environment_changes_record_history_without_secret_values), notifications 7 passed / 0 failed (incl. environment_change_notifications_and_mails_carry_names_only_never_a_value); executed at fda1a8c and re-executed at d6f2100 after the lane HEAD advanced (d6f2100 touches tests/secrets.rs only; the S5 oracle/support bytes are unchanged, R9). Source map (R8): environments.rs records environment.added / environment.key.added|rotated|deleted / environment.retired via record_journey, KIND_GROUPS routes the environment. prefix into the admin history group, record_journey masks every summary centrally (K5). All 23 printed questions answered: 20 yes, 3 not-judged with reasons (TEST-16: no timing receipt supplied; PRD-ORC-3: S5 design declares no laws; PRD-ORC-13: P4 declares no no-retry/recovery/discovery promise). Observations R5-R9 carry argv/exit/stdout and provenance. No findings. Verdict derived by nwdes from the answers.",
+    "content": "d3f4f231e58f013ee77f4acc89ecfe4ae28ff9763a63df8df53ca70776679ac6",
+    "prefix": {
+        "tests/history.rs": {
+            "length": 22245,
+            "digest": "c6c8948fd71c6debef1bc692a076a0fe456866a102dd0c621b41f916c3491aad"
+        },
+        "tests/notifications.rs": {
+            "length": 13206,
+            "digest": "01e86cab9ee9c21dfc13ce2a9fafdac719672c0f62cedef1ac3a1a5aba4d0dee"
+        }
+    }
+}

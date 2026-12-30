@@ -5,8 +5,8 @@ use laravel::testing::prelude::*;
 
 use app::models::{
     AgentRun, AgentStatus, Build, BuildStatus, ChangeRequest, ChangeRequestApproval, ChangeRequestReviewRequest,
-    ChangeRequestState, Issue, IssueComment, IssueState, Membership, Notification, Repository, ReviewDecision, Role,
-    User,
+    ChangeRequestState, Issue, IssueComment, IssueState, JourneyEvent, Membership, Notification, Repository,
+    ReviewDecision, Role, User,
 };
 use app::support::NotificationPreferences;
 
@@ -972,6 +972,139 @@ async fn the_dashboard_renders_the_home_surface(app: Application) -> laravel::Re
     .await?;
 
     app.get("/").acting_as(&owner).await.assert_ok();
+
+    Ok(())
+}
+
+/// Environment changes notify the other participants and mail them the
+/// event summary: every one of the create / add / rotate / delete / retire
+/// steps arrives with its actor and time, and neither the stored
+/// notification, the rendered notifications page, nor the mail ever
+/// carries a secret value.
+#[laravel::test]
+async fn environment_change_notifications_and_mails_carry_names_only_never_a_value(
+    app: Application,
+) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let owner = repository.user().first_or_fail().await?;
+
+    let member = create!(User {
+        name: "Abigail".to_owned(),
+        email: "abigail@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    // An admin member: repository-level events (environment.*) notify the
+    // owner and the admins, never every reader (issue #14 targeting).
+    create!(Membership {
+        repository_id: repository.id,
+        user_id: member.id,
+        role: Role::Admin,
+    })
+    .await?;
+
+    const SECRET_VALUE: &str = "canary-token-9f8e7d6c";
+    const FIRST_HOST: &str = "host-one.example";
+    const SECOND_HOST: &str = "host-two.example";
+
+    let mails = mail::fake();
+
+    // The producer side: an admin creates the environment, adds, rotates and
+    // deletes one key, then retires the environment.
+    app.post(format!("/repositories/{}/environments", repository.id))
+        .acting_as(&owner)
+        .form([
+            ("name", "production"),
+            ("variables", &format!("secret:API_TOKEN={SECRET_VALUE}")),
+        ])
+        .await
+        .assert_redirect();
+
+    app.post(format!("/repositories/{}/environments/key/add", repository.id))
+        .acting_as(&owner)
+        .form([("name", "production"), ("key", "DEPLOY_HOST"), ("value", FIRST_HOST)])
+        .await
+        .assert_redirect();
+
+    app.post(format!("/repositories/{}/environments/key/set", repository.id))
+        .acting_as(&owner)
+        .form([("name", "production"), ("key", "DEPLOY_HOST"), ("value", SECOND_HOST)])
+        .await
+        .assert_redirect();
+
+    app.post(format!("/repositories/{}/environments/key/delete", repository.id))
+        .acting_as(&owner)
+        .form([("name", "production"), ("key", "DEPLOY_HOST")])
+        .await
+        .assert_redirect();
+
+    app.delete(format!("/repositories/{}/environments", repository.id))
+        .acting_as(&owner)
+        .form([("name", "production")])
+        .await
+        .assert_redirect();
+
+    // Each of the five changes notifies the admin member: the notification is
+    // sourced from a stored event that carries the actor and the time.
+    let notifications = Notification::query()
+        .filter(Notification::user_id.eq(member.id))
+        .order_by(Notification::id.asc())
+        .get()
+        .await?;
+
+    assert_eq!(
+        notifications.len(),
+        5,
+        "every environment change notifies the admin member (5 mutations, {} notifications)",
+        notifications.len()
+    );
+
+    for notification in &notifications {
+        let event = JourneyEvent::find(notification.journey_event_id)
+            .await?
+            .expect("each notification is sourced from a stored history event");
+
+        assert_eq!(
+            event.user_id,
+            Some(owner.id),
+            "the notified event carries its actor: {}",
+            event.summary
+        );
+        assert!(
+            event.summary.contains("production"),
+            "the notified summary names the environment: {}",
+            event.summary
+        );
+        for value in [SECRET_VALUE, FIRST_HOST, SECOND_HOST] {
+            assert!(
+                !event.summary.contains(value),
+                "a value leaked into the notified event: {value} in {}",
+                event.summary
+            );
+        }
+    }
+
+    // The mails are queued on the queue — to the member, one per event,
+    // each linking the event's target, never carrying a value.
+    mails.assert_queued_where::<app::mail::NotificationMail>(|message| {
+        message.has_to("abigail@example.com")
+            && message.mailable().summary.contains("production")
+            && message.mailable().url.is_some()
+            && !message.mailable().summary.contains(SECRET_VALUE)
+            && !message.mailable().summary.contains(FIRST_HOST)
+            && !message.mailable().summary.contains(SECOND_HOST)
+    });
+    mails.assert_queued_times::<app::mail::NotificationMail>(5);
+
+    // The rendered notifications page never shows a value either.
+    app.get("/notifications")
+        .acting_as(&member)
+        .await
+        .assert_ok()
+        .assert_dont_see(SECRET_VALUE)
+        .assert_dont_see(FIRST_HOST)
+        .assert_dont_see(SECOND_HOST);
 
     Ok(())
 }

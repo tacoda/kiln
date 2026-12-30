@@ -1721,6 +1721,111 @@ steps = [{ run = "echo custom=$ENV_CUSTOM visible=$ENV_VISIBLE" }]
     Ok(())
 }
 
+/// T5 (contract, producer job_envs, consumer job step child processes): the
+/// variables of a named environment reach only the child processes of the
+/// job that names it — a sibling job's steps see none of them, and no stored
+/// log row of the run carries a secret value.
+#[laravel::test]
+async fn environment_values_reach_only_the_steps_of_the_job_that_names_the_environment(
+    app: Application,
+) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let owner = repository.user().first_or_fail().await?;
+
+    // One environment holding a plain value and a secret value.
+    app.post(format!("/repositories/{}/environments", repository.id))
+        .acting_as(&owner)
+        .form([
+            ("name", "staging"),
+            ("variables", "secret:CUSTOM=hidden-value-1234\nVISIBLE=shown"),
+        ])
+        .await
+        .assert_redirect();
+
+    // Two jobs: one names the environment, the sibling names none.
+    common::seed_branch_with_files(
+        &repository,
+        "main",
+        &[(
+            ".kiln/workflows/ci.toml",
+            r#"name = "CI"
+on = "push"
+
+[jobs.build]
+environment_vars = "staging"
+steps = [{ run = "echo custom=$ENV_CUSTOM visible=$ENV_VISIBLE" }]
+
+[jobs.audit]
+needs = ["build"]
+steps = [{ run = "echo other-sees=[$ENV_CUSTOM][$ENV_VISIBLE]" }]
+"#,
+        )],
+    )
+    .await?;
+
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+        branches: Vec::new(),
+    })
+    .await;
+
+    let build = Build::query()
+        .filter(Build::repository_id.eq(repository.id))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(build.status, BuildStatus::Succeeded);
+
+    let steps = BuildStep::query()
+        .filter(BuildStep::build_id.eq(build.id))
+        .get()
+        .await?;
+
+    // The job that names the environment: its step's child process received
+    // both values — the plain one verbatim, the secret echoed then masked.
+    let named = steps
+        .iter()
+        .find(|step| step.name == "build / echo custom=$ENV_CUSTOM visible=$ENV_VISIBLE")
+        .expect("the build job's step ran");
+    let named_output = named.output.clone().unwrap_or_default();
+
+    assert!(
+        named_output.contains("visible=shown"),
+        "the named job's step saw its ENV_* value: {named_output}"
+    );
+    assert!(
+        named_output.contains("custom=[redacted]"),
+        "the named job's step received the secret value, masked in the log: {named_output}"
+    );
+
+    // The sibling job names no environment: its child process saw none of the
+    // values, so the brackets echo empty — not even a masked form.
+    let sibling = steps
+        .iter()
+        .find(|step| step.name == "audit / echo other-sees=[$ENV_CUSTOM][$ENV_VISIBLE]")
+        .expect("the audit job's step ran");
+
+    assert_eq!(
+        sibling.output.as_deref(),
+        Some("other-sees=[][]\n"),
+        "the sibling job's steps received none of the environment's values: {:?}",
+        sibling.output
+    );
+
+    // No stored log row of the run carries the raw secret value.
+    for step in &steps {
+        let output = step.output.clone().unwrap_or_default();
+        assert!(
+            !output.contains("hidden-value-1234"),
+            "a raw secret value leaked into the stored log of step {}: {output}",
+            step.name
+        );
+    }
+
+    Ok(())
+}
+
 #[laravel::test]
 async fn an_agent_step_can_name_its_model(_app: Application) -> laravel::Result<()> {
     let workflow = definition::parse(
@@ -2482,6 +2587,136 @@ async fn pausing_requires_write_and_a_real_workflow_path(app: Application) -> la
         .await?;
 
     assert_eq!(rows, 1, "one pause row per repository + path");
+
+    Ok(())
+}
+
+/// T2 (build-step surface, repository-wide list): a firing masks a secret
+/// held by an environment the job never names — the repository's secret
+/// list covers every execution context, and the stored step output plus the
+/// run page show the mask, never the raw value.
+#[laravel::test]
+async fn masking_covers_a_secret_held_by_another_environment_of_the_repository(
+    app: Application,
+) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let owner = repository.user().first_or_fail().await?;
+
+    // The secret lives in an environment this job's steps never receive.
+    app.post(format!("/repositories/{}/environments", repository.id))
+        .acting_as(&owner)
+        .form([
+            ("name", "other"),
+            ("variables", "secret:DEPLOY_TOKEN=canary-token-9f8e7d6c"),
+        ])
+        .await
+        .assert_redirect();
+
+    common::seed_branch_with_files(
+        &repository,
+        "main",
+        &[
+            ("canary.txt", "marker canary-token-9f8e7d6c\n"),
+            (
+                ".kiln/workflows/ci.toml",
+                "name = \"CI\"\non = \"push\"\n\n[jobs.build]\nsteps = [{ run = \"cat canary.txt\" }]\n",
+            ),
+        ],
+    )
+    .await?;
+
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+        branches: Vec::new(),
+    })
+    .await;
+
+    let build = Build::query()
+        .filter(Build::repository_id.eq(repository.id))
+        .first_or_fail()
+        .await?;
+    assert_eq!(build.status, BuildStatus::Succeeded);
+
+    let step = BuildStep::query()
+        .filter(BuildStep::build_id.eq(build.id))
+        .first_or_fail()
+        .await?;
+    let output = step.output.clone().unwrap_or_default();
+
+    assert!(
+        output.contains("marker"),
+        "the non-secret text survives in the stored step output: {output}"
+    );
+    assert!(
+        output.contains("[redacted]"),
+        "the secret is masked in the stored step output: {output}"
+    );
+    assert!(
+        !output.contains("canary-token-9f8e7d6c"),
+        "the raw secret is absent from the stored step output: {output}"
+    );
+
+    app.get(format!("/builds/{}", build.id))
+        .acting_as(&owner)
+        .await
+        .assert_ok()
+        .assert_dont_see("canary-token-9f8e7d6c");
+
+    Ok(())
+}
+
+/// K4 (build-step surface, short value): a secret value shorter than four
+/// bytes is never a mask needle in a build step either — the step output
+/// keeps the echoed text instead of blanketing it.
+#[laravel::test]
+async fn masking_ignores_a_secret_shorter_than_four_bytes_in_a_build_step(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let owner = repository.user().first_or_fail().await?;
+
+    app.post(format!("/repositories/{}/environments", repository.id))
+        .acting_as(&owner)
+        .form([("name", "staging"), ("variables", "secret:TINY=abc")])
+        .await
+        .assert_redirect();
+
+    common::seed_branch_with_files(
+        &repository,
+        "main",
+        &[(
+            ".kiln/workflows/ci.toml",
+            "name = \"CI\"\non = \"push\"\n\n[jobs.build]\nenvironment_vars = \"staging\"\nsteps = [{ run = \"echo $ENV_TINY and ordinary words\" }]\n",
+        )],
+    )
+    .await?;
+
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+        branches: Vec::new(),
+    })
+    .await;
+
+    let build = Build::query()
+        .filter(Build::repository_id.eq(repository.id))
+        .first_or_fail()
+        .await?;
+    assert_eq!(build.status, BuildStatus::Succeeded);
+
+    let step = BuildStep::query()
+        .filter(BuildStep::build_id.eq(build.id))
+        .first_or_fail()
+        .await?;
+    let output = step.output.clone().unwrap_or_default();
+
+    assert!(
+        output.contains("abc and ordinary words"),
+        "a three-byte secret value is never a mask needle, so the text survives: {output}"
+    );
+    assert!(
+        !output.contains("[redacted]"),
+        "no blanket masking happened in the step output: {output}"
+    );
 
     Ok(())
 }

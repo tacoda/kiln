@@ -19,6 +19,7 @@ import {
 
 type BuilderProps = {
     repository: { id: number; name: string };
+    can_admin: boolean;
     mode: 'new' | 'edit';
     path?: string;
     initialRaw?: string;
@@ -47,6 +48,7 @@ const newInputRow = (): InputRow => ({
 /// the raw buffer holds edits the form hasn't parsed back.
 export function WorkflowBuilder({
     repository,
+    can_admin,
     mode,
     path,
     initialRaw,
@@ -519,17 +521,21 @@ export function WorkflowBuilder({
                                                         className={`mt-1 w-full ${field}`}
                                                     />
                                                 </label>
-                                                <label>
-                                                    <span className={label}>environment (deploy gate, optional)</span>
-                                                    <input
-                                                        value={job.environment}
-                                                        onChange={(event) =>
-                                                            updateJob(jobIndex, { environment: event.target.value })
-                                                        }
-                                                        placeholder="production"
-                                                        className={`mt-1 w-full ${field}`}
-                                                    />
-                                                </label>
+                                                {can_admin && (
+                                                    <label>
+                                                        <span className={label}>
+                                                            environment (deploy gate, optional)
+                                                        </span>
+                                                        <input
+                                                            value={job.environment}
+                                                            onChange={(event) =>
+                                                                updateJob(jobIndex, { environment: event.target.value })
+                                                            }
+                                                            placeholder="production"
+                                                            className={`mt-1 w-full ${field}`}
+                                                        />
+                                                    </label>
+                                                )}
                                                 <label>
                                                     <span className={label}>
                                                         environment variables (no gate, optional)

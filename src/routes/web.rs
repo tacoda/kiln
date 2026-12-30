@@ -116,6 +116,12 @@ pub fn routes(route: &mut Router) {
         route.post("/repositories/{repository}/mirror-syncs", mirror_syncs::store);
         route.post("/repositories/{repository}/environments", environments::store);
         route.delete("/repositories/{repository}/environments", environments::destroy);
+        route.post("/repositories/{repository}/environments/key/add", environments::key_add);
+        route.post("/repositories/{repository}/environments/key/set", environments::key_set);
+        route.post(
+            "/repositories/{repository}/environments/key/delete",
+            environments::key_delete,
+        );
         route.post("/repositories/{repository}/workflow-runs", workflow_runs::store);
         route.get("/repositories/{repository}/workflows/new", workflow_builder::new);
         route.get(

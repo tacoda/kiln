@@ -44,7 +44,10 @@ pub use console_run::{ConsoleRun, ConsoleRunFactory};
 pub use deploy_approval::{DeployApproval, DeployApprovalFactory};
 pub use deployment::{Deployment, DeploymentFactory};
 pub use diff_comment::{DiffComment, DiffCommentFactory};
-pub use environment::{Environment, EnvironmentFactory};
+pub use environment::{
+    Environment, EnvironmentFactory, EnvironmentSummary, KeySummary, MergeOutcome, VARIABLE_NAME_MAX_CHARS,
+    VariableName,
+};
 pub use instance_setting::InstanceSetting;
 pub use invite::{Invite, InviteConsumed, InviteStatus};
 pub use issue::{Issue, IssueFactory, IssueState};

@@ -15,7 +15,7 @@ use crate::events::BuildUpdated;
 use crate::mail::BuildFailed;
 use crate::models::{AgentRun, AgentStatus, Build, BuildArtifact, BuildOutput, BuildStatus, BuildStep, StepStatus};
 use crate::services;
-use crate::support::{build_dir, repository_dir};
+use crate::support::{Redactor, build_dir, repository_dir};
 use crate::workflows::AgentSession;
 use crate::workflows::definition::{JobPlan, StepKind, StepPlan};
 
@@ -202,10 +202,12 @@ impl BuildPipeline {
 
         // The clone's output streams to the live log either way; a step row
         // is recorded only for a legacy command run (see `prepare`).
+        let redactor = self.redactor().await?;
+
         if self.jobs.is_empty() {
-            self.stream("fetch source", &mut process, &[]).await?;
+            self.stream("fetch source", &mut process, &redactor).await?;
         } else {
-            self.stream_live("fetch source", &mut process).await?;
+            self.stream_live("fetch source", &mut process, &redactor).await?;
         }
 
         let result = process.wait().await?;
@@ -304,9 +306,9 @@ impl BuildPipeline {
         for segment in segments(job) {
             match segment {
                 Segment::Steps { name, steps } => {
-                    let (envs, secrets) = self.job_envs(job).await?;
-
-                    run.step(name, self.run_steps(&steps, llm, &envs, &secrets)).await?;
+                    // The environment and the redactor are resolved inside the
+                    // step: a workflow's queries belong inside a `run.step`.
+                    run.step(name, self.run_segment(job, &steps, llm)).await?;
                 }
                 Segment::Gate { step, message, role } => {
                     run.step(step.name.clone(), self.open_person_gate(&step.name, &message, &role))
@@ -437,43 +439,58 @@ impl BuildPipeline {
     }
 
     async fn run_job(&self, job: &JobPlan, llm: &Section<Llm>) -> laravel::Result<()> {
-        let (envs, secrets) = self.job_envs(job).await?;
+        let (envs, redactor) = self.job_envs(job).await?;
 
-        self.run_steps(&job.steps, llm, &envs, &secrets).await?;
+        self.run_steps(&job.steps, llm, &envs, &redactor).await?;
 
         self.collect_job_results(job).await
+    }
+
+    /// One gated job's segment of steps, run as one workflow step: the
+    /// job's environment and redactor resolve first, then its steps.
+    async fn run_segment(
+        &self,
+        job: &JobPlan,
+        steps: &[crate::workflows::definition::StepPlan],
+        llm: &Section<Llm>,
+    ) -> laravel::Result<()> {
+        let (envs, redactor) = self.job_envs(job).await?;
+
+        self.run_steps(steps, llm, &envs, &redactor).await
     }
 
     /// The process environment a job's `run` steps carry: the manual run's
     /// inputs as `INPUT_*`, the named environment's variables as `ENV_*`
     /// (for a deploy job or a job that names `environment_vars`), and the
-    /// outputs of the jobs it needs. Returns the values to mask as well.
-    async fn job_envs(&self, job: &JobPlan) -> laravel::Result<(Vec<(String, String)>, Vec<String>)> {
+    /// outputs of the jobs it needs. Returns the redactor masking the
+    /// repository's whole secret list, so a secret held by any environment
+    /// of the repository is masked even in a job that never names it.
+    async fn job_envs(&self, job: &JobPlan) -> laravel::Result<(Vec<(String, String)>, Redactor)> {
         let mut envs = self.input_env();
         let mut secrets = Vec::new();
 
+        let build = Build::find_or_fail(self.build_id).await?;
+        let repository = build.repository().first_or_fail().await?;
+
         let environment = job.environment.as_ref().or(job.environment_vars.as_ref());
 
-        if let Some(environment) = environment {
-            let build = Build::find_or_fail(self.build_id).await?;
-
-            if let Some(target) = crate::models::Environment::query()
+        if let Some(environment) = environment
+            && let Some(target) = crate::models::Environment::query()
                 .filter(
                     crate::models::Environment::repository_id.eq(build.repository_id)
                         & crate::models::Environment::name.eq(environment),
                 )
                 .first()
                 .await?
-            {
-                for (name, value, secret) in target.entries() {
-                    let key = format!("ENV_{}", name.to_ascii_uppercase().replace(['-', '.'], "_"));
+        {
+            for (name, value, secret) in target.entries() {
+                let key = format!("ENV_{}", name.to_ascii_uppercase().replace(['-', '.'], "_"));
 
-                    if secret {
-                        secrets.push(value.clone());
-                    }
-
-                    envs.push((key, value));
+                if secret {
+                    secrets.push(value.clone());
                 }
+
+                envs.push((key, value));
             }
         }
 
@@ -485,9 +502,13 @@ impl BuildPipeline {
             envs.push((name, value));
         }
 
-        secrets.sort_by_key(|secret| std::cmp::Reverse(secret.len()));
+        // The repository-wide secret list feeds the redactor; the job's own
+        // secret values are folded in as well.
+        let mut values = Redactor::secret_values(&repository).await?;
 
-        Ok((envs, secrets))
+        values.extend(secrets);
+
+        Ok((envs, Redactor::new(values)))
     }
 
     async fn needs_envs(&self, job: &JobPlan) -> laravel::Result<Vec<(String, String)>> {
@@ -555,10 +576,10 @@ impl BuildPipeline {
         steps: &[crate::workflows::definition::StepPlan],
         llm: &Section<Llm>,
         envs: &[(String, String)],
-        secrets: &[String],
+        redactor: &Redactor,
     ) -> laravel::Result<()> {
         for step in steps {
-            self.run_step(step, llm, envs, secrets).await?;
+            self.run_step(step, llm, envs, redactor).await?;
         }
 
         Ok(())
@@ -569,10 +590,13 @@ impl BuildPipeline {
         step: &crate::workflows::definition::StepPlan,
         llm: &Section<Llm>,
         envs: &[(String, String)],
-        secrets: &[String],
+        redactor: &Redactor,
     ) -> laravel::Result<()> {
         match &step.kind {
-            StepKind::Run(command) => self.run_named_command(&step.name, command.clone(), envs, secrets).await,
+            StepKind::Run(command) => {
+                self.run_named_command(&step.name, command.clone(), envs, redactor)
+                    .await
+            }
             StepKind::Agent {
                 prompt,
                 required,
@@ -695,9 +719,13 @@ impl BuildPipeline {
     async fn mark_step(&self, name: &str, status: StepStatus, output: &str) -> laravel::Result<()> {
         let mut step = step_row(self.build_id, name).await?;
 
+        // Step output is stored masked: a summary can carry an error string
+        // or an agent result, and neither may hold a raw secret.
+        let masked = self.redactor().await?.mask(output);
+
         update!(step {
             status,
-            output: Some(output.to_owned()),
+            output: Some(masked),
             started_at: Some(laravel::now()),
             finished_at: Some(laravel::now()),
         })
@@ -711,7 +739,7 @@ impl BuildPipeline {
         name: &str,
         command: String,
         envs: &[(String, String)],
-        secrets: &[String],
+        redactor: &Redactor,
     ) -> laravel::Result<()> {
         let mut step = step_row(self.build_id, name).await?;
 
@@ -731,12 +759,12 @@ impl BuildPipeline {
             .envs(envs.iter().cloned())
             .start()?;
 
-        self.stream(name, &mut process, secrets).await?;
+        self.stream(name, &mut process, redactor).await?;
 
         let result = match process.wait().await {
             Ok(result) => result,
             Err(error) => {
-                self.fail_step(name, &error).await?;
+                self.fail_step(name, &error, redactor).await?;
 
                 return Err(error);
             }
@@ -760,6 +788,8 @@ impl BuildPipeline {
         })
         .await?;
 
+        let redactor = self.redactor().await?;
+
         // The command comes from the repository's owner, so `sh -c` is trusted
         // here; pass user input as separate arguments instead. The shell does
         // not inherit the application's environment.
@@ -770,12 +800,12 @@ impl BuildPipeline {
             .envs(self.input_env())
             .start()?;
 
-        self.stream(&name, &mut process, &[]).await?;
+        self.stream(&name, &mut process, &redactor).await?;
 
         let result = match process.wait().await {
             Ok(result) => result,
             Err(error) => {
-                self.fail_step(&name, &error).await?;
+                self.fail_step(&name, &error, &redactor).await?;
 
                 return Err(error);
             }
@@ -826,11 +856,22 @@ impl BuildPipeline {
         Ok(())
     }
 
-    async fn stream(&self, step_name: &str, process: &mut RunningProcess, secrets: &[String]) -> laravel::Result<()> {
+    /// The redactor for this build's repository: every secret value any
+    /// execution context of the repository holds.
+    async fn redactor(&self) -> laravel::Result<Redactor> {
+        let build = Build::find_or_fail(self.build_id).await?;
+        let repository = build.repository().first_or_fail().await?;
+
+        Redactor::for_repository(&repository).await
+    }
+
+    async fn stream(&self, step_name: &str, process: &mut RunningProcess, redactor: &Redactor) -> laravel::Result<()> {
         let mut chunks = process.chunks();
 
         while let Some(chunk) = chunks.next().await {
-            let text = mask_secrets(&chunk.text(), secrets);
+            // The stream is masked before it is broadcast and before it is
+            // appended to the step's stored output.
+            let text = redactor.mask(&chunk.text());
 
             // Log streaming is best effort: a Reverb outage slows the
             // dashboard down, but the build itself must keep going.
@@ -851,11 +892,16 @@ impl BuildPipeline {
     /// step row: plumbing (a workflow run's fetch) is not one of the run's
     /// steps. The output is still drained, so the process cannot block on a
     /// full pipe.
-    async fn stream_live(&self, step_name: &str, process: &mut RunningProcess) -> laravel::Result<()> {
+    async fn stream_live(
+        &self,
+        step_name: &str,
+        process: &mut RunningProcess,
+        redactor: &Redactor,
+    ) -> laravel::Result<()> {
         let mut chunks = process.chunks();
 
         while let Some(chunk) = chunks.next().await {
-            let text = chunk.text();
+            let text = redactor.mask(&chunk.text());
 
             // Log streaming is best effort: a Reverb outage slows the
             // dashboard down, but the build itself must keep going.
@@ -885,12 +931,12 @@ impl BuildPipeline {
         Ok(())
     }
 
-    async fn fail_step(&self, step_name: &str, error: &laravel::Error) -> laravel::Result<()> {
+    async fn fail_step(&self, step_name: &str, error: &laravel::Error, redactor: &Redactor) -> laravel::Result<()> {
         let mut step = step_row(self.build_id, step_name).await?;
 
         update!(step {
             status: StepStatus::Failed,
-            output: Some(format!("kiln: the command did not finish: {error}")),
+            output: Some(redactor.mask(&format!("kiln: the command did not finish: {error}"))),
             finished_at: Some(laravel::now()),
         })
         .await?;
@@ -1025,18 +1071,6 @@ fn env_part(value: &str) -> String {
             }
         })
         .collect()
-}
-
-fn mask_secrets(text: &str, secrets: &[String]) -> String {
-    let mut masked = text.to_owned();
-
-    for secret in secrets {
-        if !secret.is_empty() {
-            masked = masked.replace(secret, "[redacted]");
-        }
-    }
-
-    masked
 }
 
 fn truncate_tail(output: &mut String, max_chars: usize) {

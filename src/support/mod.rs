@@ -4,6 +4,7 @@ mod code_plan;
 mod git;
 mod git_token;
 pub mod notification_preferences;
+mod redaction;
 mod refusal;
 mod shell;
 mod worktree;
@@ -13,6 +14,7 @@ pub use agent_config::{
 };
 pub use artifacts as artifact_store;
 pub use notification_preferences::{NotificationCategory, NotificationPreferences};
+pub use redaction::{REDACTED, Redactor};
 pub use refusal::{Refusal, VersionConflict, refused, version_conflict};
 pub use shell::shell;
 

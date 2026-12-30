@@ -10,7 +10,7 @@ use crate::config::llm::Llm;
 use crate::events::AgentSessionAppended;
 use crate::models::{AgentRun, AgentSessionLine, AgentStatus, Issue, IssueComment, User};
 use crate::services::{self, llm};
-use crate::support::AgentConfig;
+use crate::support::{AgentConfig, Redactor};
 
 const MAX_EXCHANGES: usize = 12;
 const TOOL_OUTPUT_LIMIT: usize = 4_000;
@@ -38,11 +38,17 @@ impl AgentSession {
     }
 
     async fn failed(self, error: &laravel::Error) -> laravel::Result<()> {
-        let mut agent_run = AgentRun::find_or_fail(self.agent_run_id).await?;
+        let agent_run = AgentRun::find_or_fail(self.agent_run_id).await?;
+
+        // The stored failure message is masked like every other text surface.
+        let repository = agent_run.repository().first_or_fail().await?;
+        let redactor = Redactor::for_repository(&repository).await?;
+
+        let mut agent_run = agent_run;
 
         update!(agent_run {
             status: AgentStatus::Failed,
-            result: Some(error.to_string()),
+            result: Some(redactor.mask(&error.to_string())),
             finished_at: Some(laravel::now()),
         })
         .await?;
@@ -84,6 +90,10 @@ impl AgentSession {
 
         let owner = agent_run.user().first_or_fail().await?;
         let repository = agent_run.repository().first_or_fail().await?;
+
+        // Every session line is masked before it is stored or broadcast, so a
+        // secret echoed by a tool result or the answer never lands raw.
+        let redactor = Redactor::for_repository(&repository).await?;
 
         update!(agent_run {
             status: AgentStatus::Running,
@@ -176,14 +186,17 @@ impl AgentSession {
 
             messages.push(json!({ "role": "assistant", "content": blocks }));
 
-            self.record(&mut seq, "assistant", &blocks).await?;
+            self.record(&mut seq, "assistant", &blocks, &redactor).await?;
 
             if stop == "end_turn" {
                 let result = blocks.iter().filter_map(llm::block_text).collect::<Vec<_>>().join("\n");
 
                 let mut agent_run = AgentRun::find_or_fail(self.agent_run_id).await?;
 
-                update!(agent_run { result: Some(result) }).await?;
+                update!(agent_run {
+                    result: Some(redactor.mask(&result))
+                })
+                .await?;
 
                 return Ok(());
             }
@@ -210,7 +223,7 @@ impl AgentSession {
 
             messages.push(json!({ "role": "user", "content": results }));
 
-            self.record(&mut seq, "tool", &results).await?;
+            self.record(&mut seq, "tool", &results, &redactor).await?;
         }
 
         Err(laravel::Error::msg(
@@ -516,8 +529,9 @@ impl AgentSession {
         Ok(())
     }
 
-    async fn record(&self, seq: &mut i64, role: &str, blocks: &[Value]) -> laravel::Result<()> {
-        let content = serde_json::to_string(blocks)?;
+    async fn record(&self, seq: &mut i64, role: &str, blocks: &[Value], redactor: &Redactor) -> laravel::Result<()> {
+        // The line is masked before insert and before broadcast.
+        let content = redactor.mask(&serde_json::to_string(blocks)?);
 
         *seq += 1;
 

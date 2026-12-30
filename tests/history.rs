@@ -383,8 +383,9 @@ async fn member_actions_record_history(app: Application) -> laravel::Result<()> 
     Ok(())
 }
 
-/// Environment (secret) changes record the name and the variable count —
-/// never a value.
+/// Environment (secret) changes record their own history events — the
+/// creation, the per-key change on an existing environment, the retire —
+/// with names and counts only, never a value.
 #[laravel::test]
 async fn environment_changes_record_history_without_secret_values(app: Application) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
@@ -421,10 +422,16 @@ async fn environment_changes_record_history_without_secret_values(app: Applicati
 
     assert_eq!(
         kinds,
-        vec!["environment.added", "environment.updated", "environment.removed"]
+        vec!["environment.added", "environment.key.rotated", "environment.retired"]
     );
 
     for event in &events {
+        assert_eq!(
+            event.user_id,
+            Some(owner.id),
+            "every environment event carries its actor: {}",
+            event.summary
+        );
         assert!(
             event.summary.contains("production"),
             "summary names the environment: {}",
@@ -442,8 +449,16 @@ async fn environment_changes_record_history_without_secret_values(app: Applicati
         );
     }
 
-    assert!(events[0].summary.contains("2 variables"));
-    assert!(events[1].summary.contains("1 variables"));
+    assert!(
+        events[0].summary.contains("2 variables"),
+        "the creation names the posted variable count: {}",
+        events[0].summary
+    );
+    assert!(
+        events[1].summary.contains("API_KEY"),
+        "the per-key change names the key: {}",
+        events[1].summary
+    );
 
     // The page itself never shows a secret value either.
     app.get(format!("/repositories/{}/history?kind=admin", repository.id))
@@ -451,6 +466,147 @@ async fn environment_changes_record_history_without_secret_values(app: Applicati
         .await
         .assert_ok()
         .assert_dont_see("hunter2");
+
+    Ok(())
+}
+
+/// An admin who creates an environment, adds, rotates and deletes one key,
+/// and then retires the environment leaves a complete audit trail: every
+/// step lands in the repository history with its actor and its time, and
+/// the entries carry names and counts only — never a value.
+#[laravel::test]
+async fn managing_an_environment_key_by_key_leaves_a_complete_audit_trail(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let owner = repository.user().first_or_fail().await?;
+
+    const SECRET_VALUE: &str = "canary-token-9f8e7d6c";
+    const FIRST_HOST: &str = "host-one.example";
+    const SECOND_HOST: &str = "host-two.example";
+
+    // When: the admin creates the environment holding a secret, then adds,
+    // rotates and deletes one key, then retires the environment.
+    app.post(format!("/repositories/{}/environments", repository.id))
+        .acting_as(&owner)
+        .form([
+            ("name", "production"),
+            ("variables", &format!("secret:API_TOKEN={SECRET_VALUE}")),
+        ])
+        .await
+        .assert_redirect();
+
+    app.post(format!("/repositories/{}/environments/key/add", repository.id))
+        .acting_as(&owner)
+        .form([("name", "production"), ("key", "DEPLOY_HOST"), ("value", FIRST_HOST)])
+        .await
+        .assert_redirect();
+
+    app.post(format!("/repositories/{}/environments/key/set", repository.id))
+        .acting_as(&owner)
+        .form([("name", "production"), ("key", "DEPLOY_HOST"), ("value", SECOND_HOST)])
+        .await
+        .assert_redirect();
+
+    app.post(format!("/repositories/{}/environments/key/delete", repository.id))
+        .acting_as(&owner)
+        .form([("name", "production"), ("key", "DEPLOY_HOST")])
+        .await
+        .assert_redirect();
+
+    app.delete(format!("/repositories/{}/environments", repository.id))
+        .acting_as(&owner)
+        .form([("name", "production")])
+        .await
+        .assert_redirect();
+
+    // Then: each step is recorded, in order, and every event carries its
+    // actor.
+    let events = JourneyEvent::query()
+        .filter(JourneyEvent::repository_id.eq(repository.id))
+        .order_by(JourneyEvent::id.asc())
+        .get()
+        .await?;
+
+    let kinds: Vec<&str> = events.iter().map(|event| event.kind.as_str()).collect();
+
+    assert_eq!(
+        kinds,
+        vec![
+            "environment.added",
+            "environment.key.added",
+            "environment.key.rotated",
+            "environment.key.deleted",
+            "environment.retired",
+        ],
+        "creating, adding, rotating, deleting and retiring each leave their own history event"
+    );
+
+    for event in &events {
+        assert_eq!(
+            event.user_id,
+            Some(owner.id),
+            "every event carries its actor: {}",
+            event.summary
+        );
+    }
+
+    // The entries carry names and counts only — never a value.
+    assert!(
+        events[0].summary.contains("production"),
+        "the creation names the environment: {}",
+        events[0].summary
+    );
+    assert!(
+        events[0].summary.contains("1 variables"),
+        "the creation names the posted variable count: {}",
+        events[0].summary
+    );
+    for event in &events[1..] {
+        assert!(
+            event.summary.contains("DEPLOY_HOST"),
+            "the key events name the key: {}",
+            event.summary
+        );
+        assert!(
+            event.summary.contains("production"),
+            "the key events name the environment: {}",
+            event.summary
+        );
+    }
+    for event in &events {
+        for value in [SECRET_VALUE, FIRST_HOST, SECOND_HOST] {
+            assert!(
+                !event.summary.contains(value),
+                "a value leaked into the history summary: {value} in {}",
+                event.summary
+            );
+        }
+    }
+
+    // And the history page shows every event with its kind, actor and
+    // time — and never a value.
+    let response = app
+        .get(format!("/repositories/{}/history?kind=admin", repository.id))
+        .acting_as(&owner)
+        .await;
+    let page = response.assert_ok();
+
+    for kind in [
+        "environment.added",
+        "environment.key.added",
+        "environment.key.rotated",
+        "environment.key.deleted",
+        "environment.retired",
+    ] {
+        page.assert_see(kind);
+    }
+    page.assert_see("Taylor");
+    for event in &events {
+        let stamp = serde_json::json!(event.created_at).to_string();
+        page.assert_see(&stamp);
+    }
+    page.assert_dont_see(SECRET_VALUE);
+    page.assert_dont_see(FIRST_HOST);
+    page.assert_dont_see(SECOND_HOST);
 
     Ok(())
 }

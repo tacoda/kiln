@@ -1,0 +1,92 @@
+{
+    "answers": {
+        "OBL-CRAFT-1": { "answer": "yes", "locator": "tests/history.rs:452" },
+        "OBL-CRAFT-2": { "answer": "yes", "locator": "docs/feature/secrets-redaction/runs/craft.S4.json:1" },
+        "PRD-CRAFT-1": { "answer": "yes", "locator": "docs/feature/secrets-redaction/runs/craft.S3.json:1" },
+        "PRD-CRAFT-2": { "answer": "yes", "locator": "docs/feature/secrets-redaction/acceptance.md:1" },
+        "PRD-CRAFT-3": { "answer": "yes", "locator": "docs/feature/secrets-redaction/runs/review.design.json:1" },
+        "PRD-CRAFT-4": { "answer": "yes", "locator": "src/models/environment.rs:108" },
+        "PRD-CRAFT-6": { "answer": "yes", "locator": "docs/feature/secrets-redaction/runs/craft.S4.json:1" },
+        "PRD-CRAFT-9": { "answer": "yes", "locator": "docs/feature/secrets-redaction/runs/review.oracle.S2.json:1" },
+        "PRD-CRAFT-10": { "answer": "yes", "locator": "tests/secrets.rs:1" },
+        "PRD-CRAFT-12": { "answer": "yes", "locator": "docs/feature/secrets-redaction/runs/craft.S1.json:1" },
+        "PRD-CRAFT-13": { "answer": "yes", "locator": "docs/feature/secrets-redaction/runs/craft.S6.json:1" },
+        "PRD-ITEM": { "answer": "yes", "locator": "tests/secrets.rs:928" },
+        "PRD-PREF-1": { "answer": "yes", "locator": "docs/feature/secrets-redaction/runs/craft.S6.json:1" },
+        "PRD-PREF-3": { "answer": "yes", "locator": "docs/feature/secrets-redaction/runs/craft.S6.json:1" },
+        "CODE-C1": { "answer": "yes", "locator": "src/models/environment.rs:159" },
+        "CODE-C3": { "answer": "yes", "locator": "src/http/handlers/environments.rs:101" },
+        "CODE-C6": { "answer": "yes", "locator": "src/http/handlers/environments.rs:44" },
+        "CODE-C9": { "answer": "yes", "locator": "src/models/environment.rs:20" },
+        "CODE-D1": { "answer": "yes", "locator": "src/http/handlers/environments.rs:19" },
+        "CODE-D2": { "answer": "yes", "locator": "tests/secrets.rs:1" },
+        "CODE-D6": { "answer": "yes", "locator": "src/support/redaction.rs:1" },
+        "CODE-D12": { "answer": "yes", "locator": "src/actions/record_journey.rs:51" },
+        "CODE-D13": { "answer": "yes", "locator": "src/models/environment.rs:14" },
+        "CODE-D14": { "answer": "yes", "locator": "src/routes/web.rs:92" },
+        "CODE-M2": { "answer": "yes", "locator": "src/workflows/build_pipeline.rs:866" },
+        "CODE-P1": { "answer": "yes", "locator": "src/support/redaction.rs:58" },
+        "CODE-S1": { "answer": "yes", "locator": "src/http/handlers/environments.rs:103" },
+        "EVID-1": { "answer": "yes", "locator": "docs/feature/secrets-redaction/runs/craft.S4.json:1" },
+        "EVID-3": { "answer": "yes", "locator": "docs/feature/secrets-redaction/handoff.json:1" },
+        "EVID-5": { "answer": "yes", "locator": "docs/feature/secrets-redaction/handoff.json:1" },
+        "EVID-6": {
+            "answer": "yes",
+            "locator": "docs/feature/secrets-redaction/.nwdes-drafts/review.candidate.json:1"
+        },
+        "EVID-7": { "answer": "yes", "locator": "docs/feature/secrets-redaction/acceptance.html:1" },
+        "EVID-9": { "answer": "yes", "locator": "docs/feature/secrets-redaction/runs/craft.S4.json:1" },
+        "EVID-11": { "answer": "yes", "locator": "docs/feature/secrets-redaction/acceptance.md:985" },
+        "EVID-12": { "answer": "yes", "locator": "docs/feature/secrets-redaction/handoff.json:1" }
+    },
+    "findings": [],
+    "notes": [
+        {
+            "what": "The round-2 advisory about a create-time raw console command (change_request_files.rs create storing input.command raw before the job rewrote it, recorded as EXAMINE E3/F499 conflict) is resolved at HEAD: b883ac5 stores the masked command at insert and keeps the raw value only in the transient job payload; the new oracle test redaction_masks_the_console_command_at_insert_before_any_job_runs is green in the R2 run.",
+            "why": "The Request asks to redact before persisting where possible; at the console create site masking is possible and is now implemented and tested.",
+            "how": "No action needed; recorded for the record. Host may re-run the EXAMINE live probe on a fresh server to reconcile the older probe observation with the green oracle.",
+            "locator": "src/http/handlers/change_request_files.rs:200"
+        }
+    ],
+    "observations": [
+        {
+            "id": "R1",
+            "text": "Candidate identity: HEAD 489035a1ca02f0afe7acb0bc2ce2aa1ecad3a589 on lane secrets-redaction; git diff 20a9a9b..HEAD lists exactly the 49 files of the bundle-declared touched-file list (set equality verified programmatically); the only working-tree modification is the nwdes-owned draft .nwdes-drafts/review.candidate.json created by this reviews open --from-current; no source or test byte was edited by this review (the 20 touched .rs files were mtime-touched only, content unchanged, to defeat warm-volume stale binaries).",
+            "commit": "489035a1ca02f0afe7acb0bc2ce2aa1ecad3a589",
+            "clean": true
+        },
+        {
+            "id": "R2",
+            "text": "Authoritative full-suite run at HEAD 489035a, executed once after the mtime touch (log opens Compiling kiln v0.1.0 (/app), Finished in 36.19s). argv: docker run --rm -v /home/user/work/kiln/lanes/secrets-redaction:/app -w /app -v kiln-target-199:/app/target -v kiln-cargo-199:/usr/local/cargo/registry -e CARGO_BUILD_BUILD_DIR=/app/target -e DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln -e APP_KEY=base64:0gYMiS3v+8MYjuFj/N8ypXzagXBMJ05RbwLkt6IqAh8= -e CARGO_TERM_COLOR=never -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=* --network container:kiln-pg rust:1.99-bookworm cargo test -- --test-threads=1. exit=0; 38 test binaries, 303 passed / 0 failed / 0 ignored, including tests/secrets.rs 28/28 with redaction_masks_the_console_command_at_insert_before_any_job_runs ok. Full log on host at /tmp/touched-run-489035a.log.",
+            "commit": "489035a1ca02f0afe7acb0bc2ce2aa1ecad3a589",
+            "clean": true
+        },
+        {
+            "id": "R3",
+            "text": "S4 rework verified at HEAD: d6f2100 added the RED oracle test redaction_masks_the_console_command_at_insert_before_any_job_runs (tests/secrets.rs:928, +47 lines, tests/secrets.rs the only file it touches); b883ac5 fixed it - change_request_files.rs:200-214 masks input.command with Redactor::for_repository at insert so console_runs.command is never raw at rest, the raw command rides only in the transient ConsoleRunJob.raw_command payload field and the shell runs exactly that (console_run.rs:33-47), and the job still re-masks command, chunks, accumulated output and failure message before persist. The new test is green in the R2 run, closing the create-time raw-command window noted in the round-2 review.",
+            "commit": "489035a1ca02f0afe7acb0bc2ce2aa1ecad3a589",
+            "clean": true
+        },
+        {
+            "id": "R4",
+            "text": "Static inspection at HEAD 489035a: all five environment endpoints (store, destroy, key_add, key_set, key_delete) authorize RepositoryPolicy::admin first (src/http/handlers/environments.rs:202,297,344,391,472; routes src/routes/web.rs:92-98); workflow_builder passes can_admin and Show.tsx and Workflows/New.tsx gate the deploy-target and deploy-gate controls on it; Redactor (src/support/redaction.rs, MIN_NEEDLE_BYTES=4, longest-first, [redacted] token) is applied before persist and before return on build_pipeline stream plus rows, console_run command/chunks/output/failure, agent_session record insert+broadcast and failed result, search excerpts after select, record_journey summaries (:51), environments refusals (mask_refusal :19) and the console command at insert (change_request_files.rs:200-214); per-key merge runs inside one db::transaction with a SELECT FOR UPDATE row lock (lock_environment :101); audit kinds environment.added/retired/key.added/rotated/deleted carry names and counts only via record_journey.",
+            "commit": "489035a1ca02f0afe7acb0bc2ce2aa1ecad3a589",
+            "clean": true
+        },
+        {
+            "id": "R5",
+            "text": "Evidence hygiene at HEAD: every JSON file under docs/feature/secrets-redaction (handoff.json, runs/*.json, .nwdes-drafts/review.candidate.json) parses as valid JSON; added diff lines contain only test-fixture secret-looking strings (docs quotes and fixture values such as A1-secret-value-111) and no #[ignore] or should_panic; commit types agree with paths for the round-3 commits (d6f2100 test touching only tests/secrets.rs, b883ac5 fix touching only src/, e1efaba, 7c8bb6f, 489035a docs touching only docs/); acceptance.md and acceptance.html remain in lockstep.",
+            "commit": "489035a1ca02f0afe7acb0bc2ce2aa1ecad3a589",
+            "clean": true
+        },
+        {
+            "id": "R6",
+            "text": "OracleChanged gate simulation at HEAD 489035a: for every slice S1-S6 the sha256 digest of each declared oracle+support path at HEAD appears verbatim in that slices accepted runs/review.oracle.S*.json (S1/S2 tests/secrets.rs caaa3942e06ea591a15e2ebbdf719c77264a728b6f78df6ece1ec8332efc4e1a, S3 tests/repositories.rs plus tests/e2e/core-loop.mjs, S4 tests/secrets.rs plus tests/workflows.rs, S5 tests/history.rs plus tests/notifications.rs, S6 tests/workflows.rs plus tests/approvals.rs), with pin commits b883ac5, 7c8bb6f, d897a1c, d6f2100 all ancestors of HEAD 489035a - no OracleChanged leftovers; all six slice records carry outcome accepted.",
+            "commit": "489035a1ca02f0afe7acb0bc2ce2aa1ecad3a589",
+            "clean": true
+        }
+    ],
+    "commit": "489035a1ca02f0afe7acb0bc2ce2aa1ecad3a589",
+    "outcome": "accepted",
+    "diagnostic": "Whole-candidate review round 3 at lane HEAD 489035a1ca02f0afe7acb0bc2ce2aa1ecad3a589. Candidate identity: git diff 20a9a9b..HEAD is exactly the 49 declared touched files; working tree clean apart from this nwdes-owned draft. Authoritative verification: the declared docker wrapper ran the full suite once at HEAD after an mtime-only touch of the 20 touched .rs files (recompile forced; log /tmp/touched-run-489035a.log) - exit=0, 38 test binaries, 303 passed / 0 failed / 0 ignored, including tests/secrets.rs 28/28 with the S4-rework oracle test redaction_masks_the_console_command_at_insert_before_any_job_runs green. S4 rework (d6f2100 RED test, b883ac5 fix) verified: console command masked at insert via Redactor::for_repository, raw command only in the transient job payload. Static checks: admin-only authorization on all five environment endpoints, Redactor before persist/return on every text surface, per-key merge under a row lock in one transaction, names-only audit events. OracleChanged gate: all six slice approval records pin HEAD oracle+support digests (pins b883ac5/7c8bb6f/d897a1c/d6f2100, all ancestors of HEAD) - no leftovers. All 35 printed questions answered yes with locators; 0 findings; 1 advisory note (round-2 console create-time advisory now resolved at HEAD). No source or test file was edited by this review; record changes left uncommitted for the orchestrator."
+}

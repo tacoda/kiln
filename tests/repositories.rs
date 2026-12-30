@@ -2,7 +2,7 @@ use laravel::model::create;
 use laravel::process;
 use laravel::testing::prelude::*;
 
-use app::models::{Build, BuildStatus, Repository, User};
+use app::models::{Build, BuildStatus, Membership, Repository, Role, User};
 use app::support;
 
 mod common;
@@ -564,6 +564,198 @@ async fn an_invalid_name_returns_to_the_new_page_with_the_error_shown_inline(app
             errors.to_string().contains("The name field format is invalid.")
         });
     page.assert_see("The name field format is invalid.");
+
+    Ok(())
+}
+
+/// Seeds one environment holding two keys — one plain, one secret —
+/// through the public create form, so every later observation rides the
+/// public ports.
+async fn seed_environment_with_two_keys(
+    app: &laravel::Application,
+    repository: &Repository,
+    owner: &User,
+) -> laravel::Result<()> {
+    app.post(format!("/repositories/{}/environments", repository.id))
+        .acting_as(owner)
+        .form([
+            ("name", "production"),
+            (
+                "variables",
+                "DEPLOY_HOST=host-nine.example\nsecret:API_TOKEN=token-nine",
+            ),
+        ])
+        .await
+        .assert_redirect();
+
+    Ok(())
+}
+
+/// The repository page lists each environment's variable names with a
+/// secret/plain indicator and last-updated metadata, and never sends a
+/// value: the page data carries each key's name, its masked/plain flag and
+/// its last-updated stamp — nothing else — and neither stored value
+/// appears anywhere in the response.
+#[laravel::test]
+async fn the_repository_page_lists_each_environment_key_with_its_indicator_and_last_update_but_never_a_value(
+    app: Application,
+) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let owner = repository.user().first_or_fail().await?;
+    seed_environment_with_two_keys(&app, &repository, &owner).await?;
+
+    let page = app
+        .get(format!("/repositories/{}", repository.id))
+        .acting_as(&owner)
+        .await;
+
+    page.assert_ok()
+        .assert_inertia()
+        .component("Repositories/Show")
+        .has_count("environments", 1)
+        .satisfies("environments.0", |environment: serde_json::Value| {
+            if environment.get("name").and_then(|name| name.as_str()) != Some("production") {
+                return false;
+            }
+            if environment.get("created_at").is_none() || environment.get("updated_at").is_none() {
+                return false;
+            }
+
+            let keys = environment
+                .get("keys")
+                .and_then(|keys| keys.as_array())
+                .cloned()
+                .unwrap_or_default();
+            if keys.len() != 2 {
+                return false;
+            }
+
+            keys.iter().all(|key| {
+                let object = match key.as_object() {
+                    Some(object) => object,
+                    None => return false,
+                };
+                // Exactly the summary fields ride the prop — no value payload.
+                if object.len() != 3 {
+                    return false;
+                }
+                let name = object.get("name").and_then(|name| name.as_str()).unwrap_or("");
+                let masked = object
+                    .get("masked")
+                    .and_then(|masked| masked.as_bool())
+                    .unwrap_or(false);
+                let updated_at = object.get("updated_at").and_then(|at| at.as_str()).unwrap_or("");
+                if updated_at.is_empty() {
+                    return false;
+                }
+                match name {
+                    "DEPLOY_HOST" => !masked,
+                    "API_TOKEN" => masked,
+                    _ => false,
+                }
+            })
+        });
+
+    page.assert_see("DEPLOY_HOST")
+        .assert_see("API_TOKEN")
+        .assert_dont_see("token-nine")
+        .assert_dont_see("host-nine.example");
+
+    Ok(())
+}
+
+/// A write-role member opening the repository page is not offered the
+/// environment management controls: the page data keys the controls off
+/// admin rights, so the member's page reads can_admin false while the
+/// owner's reads true, and no stored value rides either response.
+#[laravel::test]
+async fn a_write_member_opening_the_repository_page_is_not_offered_the_environment_controls(
+    app: Application,
+) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let owner = repository.user().first_or_fail().await?;
+    seed_environment_with_two_keys(&app, &repository, &owner).await?;
+
+    let member = create!(User {
+        name: "Abigail".to_owned(),
+        email: "abigail@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+    create!(Membership {
+        repository_id: repository.id,
+        user_id: member.id,
+        role: Role::Write,
+    })
+    .await?;
+
+    let member_page = app
+        .get(format!("/repositories/{}", repository.id))
+        .acting_as(&member)
+        .await;
+    member_page
+        .assert_ok()
+        .assert_inertia()
+        .component("Repositories/Show")
+        .equals("can_write", true)
+        .equals("can_admin", false);
+    member_page
+        .assert_dont_see("token-nine")
+        .assert_dont_see("host-nine.example");
+
+    app.get(format!("/repositories/{}", repository.id))
+        .acting_as(&owner)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Repositories/Show")
+        .equals("can_admin", true);
+
+    Ok(())
+}
+
+/// A key added through the per-key action appears in the page's key list
+/// with its indicator and last-updated stamp, and its value still never
+/// appears in the response.
+#[laravel::test]
+async fn a_key_added_through_the_per_key_action_appears_in_the_page_listing_without_its_value(
+    app: Application,
+) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let owner = repository.user().first_or_fail().await?;
+    seed_environment_with_two_keys(&app, &repository, &owner).await?;
+
+    app.post(format!("/repositories/{}/environments/key/add", repository.id))
+        .acting_as(&owner)
+        .form([("name", "production"), ("key", "REGION"), ("value", "eu-west-1")])
+        .await
+        .assert_redirect();
+
+    let page = app
+        .get(format!("/repositories/{}", repository.id))
+        .acting_as(&owner)
+        .await;
+
+    page.assert_ok()
+        .assert_inertia()
+        .component("Repositories/Show")
+        .has_count("environments.0.keys", 3)
+        .satisfies("environments.0.keys", |keys: Vec<serde_json::Value>| {
+            keys.iter().any(|key| {
+                key.get("name").and_then(|name| name.as_str()) == Some("REGION")
+                    && key.get("masked").and_then(|masked| masked.as_bool()) == Some(false)
+                    && key
+                        .get("updated_at")
+                        .and_then(|at| at.as_str())
+                        .map(|at| !at.is_empty())
+                        .unwrap_or(false)
+            })
+        });
+
+    page.assert_see("REGION")
+        .assert_dont_see("eu-west-1")
+        .assert_dont_see("token-nine")
+        .assert_dont_see("host-nine.example");
 
     Ok(())
 }

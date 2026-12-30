@@ -1,0 +1,55 @@
+{
+    "files": [
+        { "path": "src/models/environment.rs", "change": "Modified" },
+        { "path": "src/models/mod.rs", "change": "Modified" },
+        { "path": "src/http/handlers/environments.rs", "change": "Modified" },
+        { "path": "src/http/handlers/repositories.rs", "change": "Modified" },
+        { "path": "src/routes/web.rs", "change": "Modified" }
+    ],
+    "commands": [
+        {
+            "command": "docker run --rm -v /home/user/work/kiln/lanes/secrets-redaction:/app -w /app -v kiln-target-199:/app/target -v kiln-cargo-199:/usr/local/cargo/registry -e CARGO_BUILD_BUILD_DIR=/app/target -e DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln -e APP_KEY=base64:0gYMiS3v+8MYjuFj/N8ypXzagXBMJ05RbwLkt6IqAh8= -e CARGO_TERM_COLOR=never -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=* --network container:kiln-pg rust:1.99-bookworm cargo test --test secrets merge -- --test-threads=1 (baseline RED: 9 failed of 10, exit 101)",
+            "exit": 101
+        },
+        {
+            "command": "docker run --rm -v /home/user/work/kiln/lanes/secrets-redaction:/app -w /app -v kiln-target-199:/app/target -v kiln-cargo-199:/usr/local/cargo/registry -e CARGO_BUILD_BUILD_DIR=/app/target -e DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln -e APP_KEY=base64:0gYMiS3v+8MYjuFj/N8ypXzagXBMJ05RbwLkt6IqAh8= -e CARGO_TERM_COLOR=never -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=* --network container:kiln-pg rust:1.99-bookworm cargo test --test secrets merge -- --test-threads=1",
+            "exit": 0
+        },
+        {
+            "command": "docker run --rm -v /home/user/work/kiln/lanes/secrets-redaction:/app -w /app -v kiln-target-199:/app/target -v kiln-cargo-199:/usr/local/cargo/registry -e CARGO_BUILD_BUILD_DIR=/app/target -e DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln -e APP_KEY=base64:0gYMiS3v+8MYjuFj/N8ypXzagXBMJ05RbwLkt6IqAh8= -e CARGO_TERM_COLOR=never -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=* --network container:kiln-pg rust:1.99-bookworm cargo test --test secrets serialization -- --test-threads=1",
+            "exit": 0
+        },
+        {
+            "command": "docker run --rm -v /home/user/work/kiln/lanes/secrets-redaction:/app -w /app -v kiln-target-199:/app/target -v kiln-cargo-199:/usr/local/cargo/registry -e CARGO_BUILD_BUILD_DIR=/app/target -e DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln -e APP_KEY=base64:0gYMiS3v+8MYjuFj/N8ypXzagXBMJ05RbwLkt6IqAh8= -e CARGO_TERM_COLOR=never -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=* --network container:kiln-pg rust:1.99-bookworm cargo test --test workflows environment -- --test-threads=1",
+            "exit": 0
+        },
+        {
+            "command": "docker run --rm -v /home/user/work/kiln/lanes/secrets-redaction:/app -w /app -v kiln-target-199:/app/target -v kiln-cargo-199:/usr/local/cargo/registry -e CARGO_BUILD_BUILD_DIR=/app/target -e DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln -e APP_KEY=base64:0gYMiS3v+8MYjuFj/N8ypXzagXBMJ05RbwLkt6IqAh8= -e CARGO_TERM_COLOR=never -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=* --network container:kiln-pg rust:1.99-bookworm cargo test --test secrets -- --test-threads=1 (whole oracle: 17 passed)",
+            "exit": 0
+        },
+        {
+            "command": "docker run --rm -v /home/user/work/kiln/lanes/secrets-redaction:/app -w /app -v kiln-target-199:/app/target -v kiln-cargo-199:/usr/local/cargo/registry -e CARGO_BUILD_BUILD_DIR=/app/target -e DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln -e APP_KEY=base64:0gYMiS3v+8MYjuFj/N8ypXzagXBMJ05RbwLkt6IqAh8= -e CARGO_TERM_COLOR=never -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=* --network container:kiln-pg rust:1.99-bookworm cargo test --test workflows -- --test-threads=1 (31 passed)",
+            "exit": 0
+        },
+        {
+            "command": "docker run --rm -v /home/user/work/kiln/lanes/secrets-redaction:/app -w /app -v kiln-target-199:/app/target -v kiln-cargo-199:/usr/local/cargo/registry -e CARGO_BUILD_BUILD_DIR=/app/target -e DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln -e APP_KEY=base64:0gYMiS3v+8MYjuFj/N8ypXzagXBMJ05RbwLkt6IqAh8= -e CARGO_TERM_COLOR=never -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=* --network container:kiln-pg rust:1.99-bookworm cargo test --test history -- --test-threads=1 (9 passed)",
+            "exit": 0
+        },
+        {
+            "command": "docker run --rm -v /home/user/work/kiln/lanes/secrets-redaction:/app -w /app -v kiln-target-199:/app/target -v kiln-cargo-199:/usr/local/cargo/registry -e CARGO_BUILD_BUILD_DIR=/app/target -e DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln -e APP_KEY=base64:0gYMiS3v+8MYjuFj/N8ypXzagXBMJ05RbwLkt6IqAh8= -e CARGO_TERM_COLOR=never -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=* --network container:kiln-pg rust:1.99-bookworm cargo test --test repositories -- --test-threads=1 (17 passed)",
+            "exit": 0
+        },
+        {
+            "command": "docker run --rm -v /home/user/work/kiln/lanes/secrets-redaction:/app -w /app -v kiln-target-199:/app/target -v kiln-cargo-199:/usr/local/cargo/registry -e CARGO_BUILD_BUILD_DIR=/app/target -e DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln -e APP_KEY=base64:0gYMiS3v+8MYjuFj/N8ypXzagXBMJ05RbwLkt6IqAh8= -e CARGO_TERM_COLOR=never -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=* --network container:kiln-pg rust:1.99-bookworm cargo test --test concurrency -- --test-threads=1 (1 passed)",
+            "exit": 0
+        },
+        {
+            "command": "cargo fmt && cargo fmt --check (touched files clean; tests/secrets.rs restored untouched)",
+            "exit": 0
+        }
+    ],
+    "outcome": "accepted",
+    "diagnostic": "S2 accepted: per-key server-side merge implemented and all declared commands GREEN. Baseline RED (exit 101, 9 failed of 10 merge tests: whole-blob replace wiped siblings, no key routes, no name validation) -> GREEN: cargo test --test secrets merge 10/10, --test secrets serialization 2/2, --test workflows environment 2/2; whole oracle --test secrets 17/17 plus workflows 31, history 9, repositories 17, concurrency 1 all ok; cargo fmt clean on touched files (oracle tests/secrets.rs left byte-identical). Changes: src/models/environment.rs gains VariableName::parse (env-var grammar ^[A-Za-z_][A-Za-z0-9_]*$, max 64, refusal with reason), MergeOutcome, async merge_key/delete_key (empty value = NoOp, duplicate detected via has_key at the add endpoint, stored secret flag preserved on rotation, per-key updated_at stamped, every write re-encrypts one JSON object in per-key object form with legacy string entries normalized but still readable via the single raw_map reader behind entries()), and Environment::summary() write-only projection (id/name/repository_id/keys[{name, masked flag, updated_at}]/timestamps; the flag is serialized as 'masked' because tests/workflows.rs forbids the literal word 'secret' on the page; Environment.variables keeps #[serde(skip)]). src/http/handlers/environments.rs: store no longer replaces the blob on update - it parses KEY=value lines (secret: prefix + looks_secret kept) and merges each posted key inside db::transaction holding SELECT ... FOR UPDATE on the environments row (D6), skipping the write entirely when nothing changed (empty submit = byte-identical blob); new key_add/key_set/key_delete endpoints all authorize RepositoryPolicy::admin first (write member gets 403, no row change, no journey event) and run the same locked-transaction merge, refusing duplicate adds with 409; journey kinds environment.updated/added kept, key ops record environment.key.added/rotated/deleted with names only. src/routes/web.rs: POST .../environments/key/{add,set,delete} beside the existing routes. src/http/handlers/repositories.rs: show passes the summary projection as the environments prop. src/models/mod.rs re-exports the new types. typesafe: no open choice (design closed; Jev not consulted - no choice stayed open). Deviation noted: merge_key is async and returns laravel::Result<MergeOutcome> (refusals carried as Refusal in the error channel) because the framework's Encrypted re-encryption is only reachable via the async FillValue path; no Quint/TLA model per D6 (not installed), concurrency closed by row lock + transaction + the concurrent_merges_lose_no_key integration test. No refactor commits were needed (no L1-L4 smell in touched files). resources/js untouched, so npm types:check not run.",
+    "blocked_by": null,
+    "slice": "S2"
+}

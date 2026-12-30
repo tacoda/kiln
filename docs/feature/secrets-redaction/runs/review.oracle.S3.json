@@ -1,0 +1,186 @@
+{
+    "answers": {
+        "TEST-1": {
+            "answer": "yes",
+            "locator": "docs/feature/secrets-redaction/acceptance.md:536",
+            "expected": "Every outcome of the Request through the slice public promise P2 has at least one scenario that fails if the promise is violated; no producer-only reduction\n",
+            "observed": "handoff acceptance/S3 has 4 rows, all disposition Tested, covering P2: page listing with indicator+last-update+no value (F360-F363 -> tests/repositories.rs:600), non-admin not offered controls (F364-F367 -> :672), per-key add appears without its value with obligation L1 (F368-F371 -> :721), and the browser row over the per-key actions (F372-F375 -> tests/e2e/core-loop.mjs:41-145); the public oracle stimulus/expected/falsifier is realized by exactly these rows; P2 merge-safety outcomes stay covered by the in-force S2 rows in tests/secrets.rs. The re-approval delta is byte-identical to /tmp/reor-S3.diff (formatting-only), so the row-to-test mapping of the published approval is unchanged at HEAD d897a1c.\n"
+        },
+        "TEST-2": {
+            "answer": "yes",
+            "locator": "tests/repositories.rs:600",
+            "expected": "Each declared failure mode has its own test whose assertion differs from every other mode; refusals assert what stays unchanged\n",
+            "observed": "The declared falsifier names three modes, each with a distinct assertion set: value-in-response and missing-indicator (row1: exact three-field key objects :639, per-name masked flag :643-653, non-empty updated_at :647-648, keys.len()==2 :629, dont_see both stored values :661-662); non-admin controls (row2: equals can_write true + can_admin false for the write member :700-701, can_admin true for the owner :712, dont_see values :703-704); per-key UI actions (e2e row: whole-blob textarea gone, key/* forms present, write-only empty rotate inputs, rotate/delete keep siblings, core-loop.mjs:56-145)\n"
+        },
+        "TEST-3": {
+            "answer": "yes",
+            "locator": "tests/repositories.rs:5",
+            "expected": "Every test reaches the system only through a public driving port or a DESIGN-declared locator, importing no private module, at most one composition-root helper building only DESIGN-named members\n",
+            "observed": "Imports are laravel::process, laravel::testing::prelude, public app::models (Build, BuildStatus, Membership, Repository, Role, User) and app::support (:1-6); mod common is the single retained composition-root helper (tests/common/mod.rs seed_repository); entry is exclusively the public HTTP driving port in-process (app.post :579,:728; app.get :607,:692,:706,:734) plus the public create! macro for User/Membership (:679,:685); the e2e support drives a real browser over HTTP (core-loop.mjs:14-16); no private module is imported\n"
+        },
+        "TEST-4": {
+            "answer": "yes",
+            "locator": "tests/repositories.rs:613",
+            "expected": "Every Then asserts an observable outcome at its declared port (return value, public state change, captured output), never a private field, call count, shape-only or is-not-None check\n",
+            "observed": "Thens assert on the captured HTTP response at the public page-data port: assert_inertia component plus has_count/satisfies/equals over the environments and can_admin props (:613-662,:699-712,:741-758) and assert_see/assert_dont_see over the whole response body for key names vs stored values (:659-662,:703-704,:755-758); the e2e Then asserts rendered DOM text, form presence and input values (core-loop.mjs:76-145); no private field, call count or is-not-None assertion appears\n"
+        },
+        "TEST-5": {
+            "answer": "yes",
+            "locator": "tests/repositories.rs:616",
+            "expected": "By reading, each assertion fails if the unit returns a plausible wrong value, takes the wrong branch, or accepts a forbidden variant; no theater (zero assertion, tautology, mock-dominated, circular expected)\n",
+            "observed": "Row1 fails on a raw-model prop (extra variables field breaks the exact three-field key check :639), on a flipped or missing indicator (:643-653), on empty updated_at (:647-648), on a missing sibling key (:629), and on any leaked value via dont_see (:661-662); row2 fails if can_admin is flipped (:700-701,:712); row3 fails if the added key is absent, mis-flagged or its value leaks (:742-753,:755-758); the e2e fails on a pre-filled rotate input (:110), a rendered value (:97,:119,:145) or a vanished sibling (:122,:143); every test has concrete port assertions, none tautological\n"
+        },
+        "TEST-9": {
+            "answer": "yes",
+            "locator": "tests/repositories.rs:607",
+            "expected": "Each port gets its class treatment: driving entry called in-process with a capturing output port; driven-internal port the real adapter (declared adapter-integration) or a rejecting in-memory fake; driven-external a capturing fake; no test double inside domain or application code\n",
+            "observed": "The driving HTTP entry is called in-process through the laravel test client with captured responses (app.get/app.post + assert_*); the driven-internal persistence port runs the real postgres adapter provisioned by the declared docker command (DATABASE_URL, --network container:kiln-pg) — no in-memory fake; the e2e support drives the real server through a real browser (capturing DOM); no test double exists in src/\n"
+        },
+        "TEST-11": {
+            "answer": "yes",
+            "locator": "docs/feature/secrets-redaction/architecture.md:1655",
+            "expected": "The verification selection carries every general-law row the change adds or reaches, built from the file system with no hand list, each seen to fail on a deliberate violation\n",
+            "observed": "The S3 slice declares Laws: None (architecture.md:1655-1656) and adds no law row; it reaches only obligation L1 via row3, whose law coverage lives in the in-force S2 oracle (tests/secrets.rs) and was seen RED-then-GREEN at its own review; the S3 selection was built mechanically from the file system (git diff 9cf30b2..HEAD -- tests/ = tests/repositories.rs +194, tests/e2e/core-loop.mjs +107 within the seven changed test files) and run with the declared commands fresh at HEAD d897a1c: cargo test --test repositories exit 0 (20 passed/0 failed, 1.72s, --test-threads=1) and npm run types:check exit 0 (observations R7/R8)\n"
+        },
+        "TEST-12": {
+            "answer": "yes",
+            "locator": "docs/feature/secrets-redaction/acceptance.md:536",
+            "expected": "Every oracle observation maps to at least one declared obligation or boundary law and every obligation to at least one observation, row wording matching its assertion, prerequisites asserted\n",
+            "observed": "handoff acceptance/S3 maps 4 rows to promise P2 with row3 additionally to law L1 (design law L1 enumerated at architecture.md:274-278); each row expected text matches its test assertions (F361 vs :613-662, F365 vs :699-712, F369 vs :741-758, F373 vs core-loop.mjs:41-145); prerequisites are asserted (seed create redirect :579-588, component Repositories/Show :614); P2 and L1 each have observations and no S3 obligation lacks one\n"
+        },
+        "TEST-13": {
+            "answer": "yes",
+            "locator": "tests/repositories.rs:600",
+            "expected": "The oracle is RED for the right reason (semantic checkpoint reached; runner-derived observed, assertions_failed, zero setup_failed; default reporter) and no RED fabricated\n",
+            "observed": "Fresh declared docker run at HEAD d897a1c (--test-threads=1, rust:1.99-bookworm, --network container:kiln-pg): exit 0, \"test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.72s\", default reporter, zero setup/fixture/startup failures — the semantic checkpoint (the three S3 page-contract rows) is reached and GREEN, runner-derived observed, no import or startup failure. No RED is fabricated or restamped: the original RED evidence (e2e on the then-unbuilt whole-blob UI at 68bdf364, published record observation R4) stays in git history; the S3 UI has since been built (62d86a4, DeployTargets at Show.tsx:1119+ with key/add|set|delete forms) and runs/craft.S3.json records the e2e deploy-target steps passing live, so at this HEAD the oracle is GREEN for the right reason.\n"
+        },
+        "TEST-16": {
+            "answer": "yes",
+            "locator": "tests/repositories.rs:600",
+            "expected": "Each test meets its class budget on the receipt (runs, median, maximum); no over-budget test was authored instead of rejected with expected time and risk/value\n",
+            "observed": "Timing receipt from the fresh declared docker run at HEAD (--test-threads=1): \"test result: ok. 20 passed; 0 failed; ... finished in 1.72s\", build Finished in 0.16s; the three S3 tests are in-process HTTP feature tests against real postgres within the 1.72s suite total, far under any class budget; no over-budget test exists in the delta and none was authored instead of rejected; npm run types:check exit 0\n"
+        },
+        "TEST-20": {
+            "answer": "yes",
+            "locator": "tests/repositories.rs:600",
+            "expected": "A domain reader can understand each scenario concrete situation, action and outcome in business words, using exactly the terms of any vocabulary the Request names\n",
+            "observed": "Titles name the user situation and outcome in Request words: the_repository_page_lists_each_environment_key_with_its_indicator_and_last_update_but_never_a_value (:600), a_write_member_opening_the_repository_page_is_not_offered_the_environment_controls (:672), a_key_added_through_the_per_key_action_appears_in_the_page_listing_without_its_value (:721); e2e steps: deploy targets list each key with its indicator and last update, and manage keys one at a time (core-loop.mjs:41), rotating or editing one key from the page keeps the others (:100), deleting one key from the page removes only that key (:126) — repository page, deploy target, key, indicator, rotate/delete, write member\n"
+        },
+        "PRD-ORC-1": {
+            "answer": "yes",
+            "locator": "docs/feature/secrets-redaction/architecture.md:1655",
+            "expected": "Every obligation enumerated with the exact DESIGN id it cites, each stating its domain and check; no open quantifier naming neither returned to DESIGN\n",
+            "observed": "S3 cites exactly one obligation id, L1 (handoff acceptance/S3 row3 disposition obligations [L1]); L1 is enumerated in the design with exact id L1, kind Invariant, layer Domain, owner src/models/environment.rs, statement and falsifier (architecture.md:274-278); the S3 slice declares no arch/contract obligations (architecture.md S3 None), so no open quantifier is returned to DESIGN\n"
+        },
+        "PRD-ORC-2": {
+            "answer": "yes",
+            "locator": "docs/feature/secrets-redaction/handoff.json:1",
+            "expected": "Each cited shared or own obligation covered once through declared commands; already-satisfied obligations preserved; nothing carried only by a reviewer suggestion or agent artifact\n",
+            "observed": "design.slices.S3 declares verification [npm run types:check, cargo test --test repositories]; both were run fresh at HEAD d897a1c (exit 0 and exit 0 / 20 passed) covering the 4 S3 rows including the L1 row (tests/repositories.rs:721); L1 merge-law coverage remains in the already-satisfied S2 rows (tests/secrets.rs) and is preserved untouched; P2 is covered by the 4 S3 rows plus the S2 rows; no obligation is carried only by a reviewer suggestion or agent artifact\n"
+        },
+        "PRD-ORC-3": {
+            "answer": "not-judged",
+            "locator": "docs/feature/secrets-redaction/architecture.md:1655",
+            "reason": "The S3 design record declares no laws and no properties for this slice (architecture.md:1655-1656 Laws: None; handoff properties: None; the S3 oracle adds no property test), so there is no DESIGN law row on this slice to check as a generated property; the shared law L1 belongs to the S2 slice whose oracle (tests/secrets.rs) carries it — the route's authority (a slice-level law declaration) is absent, not the answer being hard\n"
+        },
+        "PRD-ORC-6": {
+            "answer": "yes",
+            "locator": "tests/e2e/core-loop.mjs:41",
+            "expected": "File, test and step titles and payload words use user behaviour only — no process id, production symbol, error-code constant, path or argv\n",
+            "observed": "Oracle file tests/repositories.rs and e2e support tests/e2e/core-loop.mjs; all three test titles and all e2e step titles plus the thrown messages are user-behaviour phrases (deploy target, key, indicator, last update, rotate, delete, whole-blob editor, write-only); no process id, production symbol, error-code constant, path or argv appears in titles or payload words\n"
+        },
+        "PRD-ORC-8": {
+            "answer": "yes",
+            "locator": "docs/feature/secrets-redaction/acceptance.md:536",
+            "expected": "NotTested used only where neither the public port nor a DESIGN-declared locator observes the obligation, never for a construction restriction or error-code identity\n",
+            "observed": "All 4 S3 acceptance rows are disposition Tested — NotTested appears nowhere in the S3 slice, so it is nowhere used for a construction restriction or error-code identity; the declared observation lacuna (page data cannot see rendered pixels, F367) is recorded as a still_passes_if note closed by the browser row F375, not NotTested\n"
+        },
+        "PRD-ORC-10": {
+            "answer": "yes",
+            "locator": "tests/repositories.rs:1",
+            "expected": "The author wrote only the named oracle and support files — no production code, no production target or import used as support, no examiner-specific runner, value selector or verbose mode\n",
+            "observed": "The re-approval delta at HEAD d897a1c is byte-identical to /tmp/reor-S3.diff (verified: git diff 68bdf364..HEAD -- tests/repositories.rs tests/e2e/core-loop.mjs): only the named oracle tests/repositories.rs and support tests/e2e/core-loop.mjs, formatting-only; the S3 author delta vs slice base 9cf30b2 under tests/ adds only those two files; imports are public app::models plus the laravel testing prelude — no production target or import used as support; the verification commands are the plain declared ones (cargo test --test repositories -- --test-threads=1, npm run types:check) with no examiner-specific runner, value selector or verbose mode\n"
+        },
+        "PRD-ORC-11": {
+            "answer": "yes",
+            "locator": "tests/repositories.rs:574",
+            "expected": "Test bodies call only helpers of the feature DSL (retained helpers extended, a replacement given a specific diagnostic reason, the DSL never duplicated)\n",
+            "observed": "Bodies call the laravel testing prelude DSL (app.get/post, acting_as, form, assert_ok, assert_inertia, component, has_count, satisfies, equals, assert_see, assert_dont_see, assert_redirect), the public create! macro (:679,:685), the retained common::seed_repository helper, and one local helper seed_environment_with_two_keys (:574-593) that itself drives only the public create form — a retained-helper extension, not a DSL duplication; the e2e body uses the shared tests/e2e/lib.mjs DSL (launchBrowser, step)\n"
+        },
+        "PRD-ORC-13": {
+            "answer": "not-judged",
+            "locator": "P2",
+            "reason": "No no-retry, recovery or discovery promise is declared for S3: P2 is the per-key write-only page/listing contract and the S3 delta introduces no queue, mail or external dependency interaction to assert per invocation — the only shared-state claim (concurrent per-key posts) belongs to S2 and is closed there by the row-lock transaction plus concurrent_merges_lose_no_key (tests/secrets.rs); the route's required authority (a declared no-retry/recovery/discovery promise) is absent\n"
+        },
+        "PRD-ORC-14": {
+            "answer": "yes",
+            "locator": "tests/repositories.rs:721",
+            "expected": "No incidental smoke, code, output or shape-only test; each explicit stimulus and assertion kept once across the oracle; no property repeating a finite stimulus or prefix\n",
+            "observed": "The S3 delta adds exactly 3 rust tests + 1 e2e step-group, each with a distinct declared stimulus and assertion set kept once (listing :600, non-admin props :672, per-key add listing :721, browser per-key actions core-loop.mjs:41-145); the repeated no-value scan is each row's own declared expected (F361/F365/F369 all state no value appears), not an undeclared smoke; no property or prefix repetition exists\n"
+        },
+        "PRD-ORC-15": {
+            "answer": "yes",
+            "locator": "tests/repositories.rs:574",
+            "expected": "Before any oracle edit, undeclared primary-chain fields, operations, fixture facts and expected results were rejected or named\n",
+            "observed": "Every element the oracle drives is declared: POST /repositories/{id}/environments with name/variables (environments::store), POST .../environments/key/add with name/key/value (D3; src/routes/web.rs), GET /repositories/{id} rendering Repositories/Show, the summary key shape {name, masked, updated_at} (D4/K1; src/models/environment.rs:59), can_admin/can_write props (src/http/handlers/repositories.rs:213,:349); the seed fixture rides the public create form with DEPLOY_HOST and secret:API_TOKEN under the declared secret:-prefix rule (K3, looks_secret); the re-approval delta changes none of these declarations — no undeclared field, operation, fixture fact or expected result\n"
+        },
+        "OBL-ORACLE-1": {
+            "answer": "yes",
+            "locator": "tests/repositories.rs:607",
+            "expected": "Every test reaches the system only through its public port or the DESIGN-declared locator\n",
+            "observed": "All S3 entry points are the public HTTP driving port: app.post :579 (seed create) and :728 (per-key add), app.get :607,:692,:706,:734 (page reads) in-process; the e2e support enters through the live HTTP server in a real browser; no internal module, private function or DESIGN-declared internal locator is used by the S3 rows\n"
+        },
+        "OBL-ORACLE-2": {
+            "answer": "yes",
+            "locator": "docs/feature/secrets-redaction/acceptance.md:536",
+            "expected": "NotTested absent for every construction restriction and error-code identity\n",
+            "observed": "NotTested appears in no S3 row (all 4 rows Tested), so it is absent for every construction restriction and error-code identity; the asserted statuses are the public port success outcomes (assert_ok, assert_redirect), not error-code identities\n"
+        }
+    },
+    "findings": [],
+    "notes": [],
+    "observations": [
+        {
+            "id": "R6",
+            "text": "Re-approval identity: S3 oracle re-reviewed at HEAD d897a1c177a33e0b87e2af2082cd8e40b0042798 (worktree clean apart from nwdes-owned .nwdes-drafts/). Re-approval trigger: the whole-candidate review was refused on OracleChanged because the shared oracle files changed after this slice's original approval (published record runs/review.oracle.S3.json, review commit 68bdf364b855feecdd623a6d8dbffaacf1e329c8, outcome accepted). Reuse comparison at this HEAD: git diff 68bdf364..HEAD -- tests/repositories.rs tests/e2e/core-loop.mjs is byte-identical to /tmp/reor-S3.diff (verified with diff(1), empty) — a formatting-only rustfmt delta from d979e8d (multi-line form! arrays and closures re-wrapped; zero semantic change; line numbers of the S3 rows shift by a few lines: seed helper now tests/repositories.rs:574, rows at :600, :672, :721, e2e deploy-target step group at tests/e2e/core-loop.mjs:41-145). Mechanical selection of tests changed since slice base 9cf30b2 (git diff 9cf30b2..HEAD --stat -- tests/): seven test files; the S3 selection is tests/repositories.rs (+194) and tests/e2e/core-loop.mjs (+107).",
+            "commit": "d897a1c177a33e0b87e2af2082cd8e40b0042798",
+            "clean": true,
+            "content": "f2b60da910bd8f79a1072fda1075b6b16dd22beace7204f54b334c017d5b426a"
+        },
+        {
+            "id": "R7",
+            "text": "Declared docker command run fresh at HEAD d897a1c (argv: docker run --rm -v /home/user/work/kiln/lanes/secrets-redaction:/app -w /app -v kiln-target-199:/app/target -v kiln-cargo-199:/usr/local/cargo/registry -e CARGO_BUILD_BUILD_DIR=/app/target -e DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln -e APP_KEY=base64:0gYMiS3v+8MYjuFj/N8ypXzagXBMJ05RbwLkt6IqAh8= -e CARGO_TERM_COLOR=never -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=* --network container:kiln-pg rust:1.99-bookworm cargo test --test repositories -- --test-threads=1): exit 0, stdout tail \"Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s / Running tests/repositories.rs ... / running 20 tests ... test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.72s\". All three S3 rows GREEN by name: the_repository_page_lists_each_environment_key_with_its_indicator_and_last_update_but_never_a_value ... ok, a_write_member_opening_the_repository_page_is_not_offered_the_environment_controls ... ok, a_key_added_through_the_per_key_action_appears_in_the_page_listing_without_its_value ... ok. Runner-derived, default reporter, zero setup/fixture/startup failures, --test-threads=1 honored.",
+            "commit": "d897a1c177a33e0b87e2af2082cd8e40b0042798",
+            "clean": true,
+            "content": "f2b60da910bd8f79a1072fda1075b6b16dd22beace7204f54b334c017d5b426a"
+        },
+        {
+            "id": "R8",
+            "text": "Second declared command run fresh at HEAD d897a1c in the lane checkout (argv: npm run types:check, i.e. tsc --noEmit): exit 0, no diagnostics — matches the acceptance rows' \"npm run types:check exit 0\" claim.",
+            "commit": "d897a1c177a33e0b87e2af2082cd8e40b0042798",
+            "clean": true,
+            "content": "f2b60da910bd8f79a1072fda1075b6b16dd22beace7204f54b334c017d5b426a"
+        },
+        {
+            "id": "R9",
+            "text": "Relevant production/read-only bytes at HEAD d897a1c (read-only for this slice): src/models/environment.rs:59 KeySummary{name,masked,updated_at}, :88 variables keeps #[serde(skip)], :220 summary(); src/http/handlers/repositories.rs:213 computes can_admin, :349 passes it as a page prop; src/routes/web.rs wires POST .../environments/key/add|set|delete to RepositoryPolicy::admin-authorized handlers. The S3 UI target is now BUILT: resources/js/pages/Repositories/Show.tsx:636-638 renders the deploy-targets section through a dedicated DeployTargets component (:1119) with per-key forms posting to /environments/key/add (:1215), /key/set (:1165) and /key/delete (:1197) (commit 62d86a4; runs/craft.S3.json records the e2e deploy-target steps passing live). The original S3 RED evidence (e2e failing on the whole-blob textarea at 68bdf364, observation R4 of the published record) stays in git history and is NOT restamped as a new execution; the fresh execution at this HEAD is the GREEN declared-command run in the previous observation.",
+            "commit": "d897a1c177a33e0b87e2af2082cd8e40b0042798",
+            "clean": true,
+            "content": "f2b60da910bd8f79a1072fda1075b6b16dd22beace7204f54b334c017d5b426a"
+        }
+    ],
+    "commit": "d897a1c177a33e0b87e2af2082cd8e40b0042798",
+    "outcome": "accepted",
+    "diagnostic": "S3 oracle re-approved at HEAD d897a1c177a33e0b87e2af2082cd8e40b0042798 (worktree clean apart from nwdes-owned drafts). Trigger: whole-candidate review refused on OracleChanged — the shared oracle files changed after this slice's original approval (published at review commit 68bdf364, outcome accepted). Reuse comparison recorded: git diff 68bdf364..HEAD -- tests/repositories.rs tests/e2e/core-loop.mjs is byte-identical to /tmp/reor-S3.diff — a formatting-only rustfmt delta (d979e8d), zero semantic change; only line numbers shifted (S3 rows now tests/repositories.rs:600/:672/:721, e2e step group core-loop.mjs:41-145). Fresh declared docker command at HEAD (rust:1.99-bookworm, --network container:kiln-pg, cargo test --test repositories -- --test-threads=1): exit 0, \"test result: ok. 20 passed; 0 failed; 0 ignored ... finished in 1.72s\", all three S3 rows GREEN by name, default reporter, zero setup failures; second declared command npm run types:check: exit 0. All 23 printed questions answered: 21 yes, 2 not-judged with reasons (PRD-ORC-3 — S3 declares no laws/properties, architecture.md:1655; PRD-ORC-13 — P2 declares no no-retry/recovery/discovery promise). TEST-13: no RED fabricated or restamped — the original RED evidence (e2e on the then-unbuilt UI at 68bdf364) stays in git history; the S3 UI has since been built (62d86a4) and the fresh run at this HEAD is GREEN for the right reason. Observations R6-R9 carry the argv/exit/stdout evidence and the reuse justification. Verdict derived: accepted — the S3 oracle bytes at HEAD are approved.\n",
+    "content": "f2b60da910bd8f79a1072fda1075b6b16dd22beace7204f54b334c017d5b426a",
+    "prefix": {
+        "tests/repositories.rs": {
+            "length": 24906,
+            "digest": "df4237aec92683c5dc10607501fb4cfd16221a584355872c72f4604a6bba8a93"
+        },
+        "tests/e2e/core-loop.mjs": {
+            "length": 15142,
+            "digest": "1ec87fcdd5b295104e40d8275d366c12e8ab8d6927cba6b42d5e6f0ec49ceb8a"
+        }
+    }
+}
