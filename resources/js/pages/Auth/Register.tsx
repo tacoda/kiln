@@ -7,9 +7,14 @@ import { KilnMark } from '../../components/kiln_mark';
 type Props = {
     registration_mode: string;
     registration_refusal: string | null;
+    invite: string | null;
 };
 
-export default function Register({ registration_refusal }: Props) {
+export default function Register({ registration_refusal, invite }: Props) {
+    // A flashed invite link lands here as ?invite=...; the form carries the
+    // same token so the registration consumes it.
+    const action = invite ? `/register?invite=${encodeURIComponent(invite)}` : '/register';
+
     return (
         <main className="flex min-h-screen items-center justify-center bg-kiln-bg text-kiln-text">
             <div className="w-80 space-y-6">
@@ -25,7 +30,7 @@ export default function Register({ registration_refusal }: Props) {
                     <>
                         <p className="text-center text-sm text-kiln-dim">Create your account.</p>
 
-                        <Form action="/register" method="post" className="space-y-3">
+                        <Form action={action} method="post" className="space-y-3">
                             {({ errors, processing }) => (
                                 <>
                                     <FormField

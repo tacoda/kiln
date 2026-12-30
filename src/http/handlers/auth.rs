@@ -9,27 +9,69 @@ use laravel::rate_limit::{self, Limit};
 use laravel::validation::{InvalidInput, ValidRequest};
 
 use crate::http::handlers::dashboard;
-use crate::models::{InstanceSetting, User};
+use crate::models::{InstanceSetting, Invite, InviteConsumed, User};
 
 #[laravel::auth::page(login)]
 pub async fn show_login() -> Page {
     inertia::render("Auth/Login", props! {})
 }
 
-pub async fn show_register(request: Request) -> laravel::Result<Page> {
+/// The `?invite=` query parameter both register routes carry (F317/F318): the
+/// plain invite token from a flashed `/register?invite=kiln_invite_...` link.
+#[laravel::query]
+pub struct RegisterQuery {
+    invite: Option<String>,
+}
+
+/// The non-empty invite token of a request, if it carries one.
+fn invite_token(query: &RegisterQuery) -> Option<String> {
+    query.invite.clone().filter(|token| !token.trim().is_empty())
+}
+
+/// What an invite token contributes to the registration decision (D5): a
+/// valid invite authorizes registration in any mode, anything else — used,
+/// revoked, expired, or bound to another email — refuses as invite-invalid.
+/// Without a registering email (on the register page itself) only the
+/// invite's own state decides, not its email binding.
+async fn invite_state(token: &str, email: Option<&str>) -> laravel::Result<InviteState> {
+    let Some(invite) = Invite::find_by_token(token).await? else {
+        return Ok(InviteState::Invalid);
+    };
+
+    let valid = match email {
+        Some(email) => invite.is_valid_for(email),
+        None => invite.is_open(),
+    };
+
+    Ok(if valid {
+        InviteState::Valid
+    } else {
+        InviteState::Invalid
+    })
+}
+
+pub async fn show_register(query: Query<RegisterQuery>, request: Request) -> laravel::Result<Page> {
     let settings = InstanceSetting::current().await?;
+
+    let invite = invite_token(&query);
+
+    let state = match &invite {
+        Some(token) => Some(invite_state(token, None).await?),
+        None => None,
+    };
 
     // A refused registration attempt leaves its decision label in the
     // session, so the page it redirects back to can show it; without an
     // invite, a closed or invite-only instance refuses every visit of the
     // register page, while open mode keeps the form (the domain allowlist is
-    // decided per submitted email, in `register`).
+    // decided per submitted email, in `register`). An invite token decides
+    // per token: valid shows the form in any mode, invalid shows
+    // invite-invalid.
     let attempted: Option<String> = request.session()?.pull("registration_refusal");
     let refusal = attempted.or_else(|| {
-        match registration_decision(&settings.registration_mode, &settings.allowed_domains.0, None, None) {
-            RegistrationDecision::Allow => None,
-            decision => Some(decision.label().to_owned()),
-        }
+        registration_decision(&settings.registration_mode, &settings.allowed_domains.0, state, None)
+            .refusal()
+            .map(|label| label.to_owned())
     });
 
     Ok(inertia::render(
@@ -37,6 +79,7 @@ pub async fn show_register(request: Request) -> laravel::Result<Page> {
         props! {
             registration_mode => settings.registration_mode,
             registration_refusal => refusal,
+            invite,
         },
     ))
 }
@@ -167,8 +210,21 @@ pub struct NewUser {
     password: Password,
 }
 
-pub async fn register(auth: Auth<User>, input: ValidRequest<NewUser>) -> laravel::Result<Redirect> {
+pub async fn register(
+    auth: Auth<User>,
+    query: Query<RegisterQuery>,
+    input: ValidRequest<NewUser>,
+) -> laravel::Result<Redirect> {
     let settings = InstanceSetting::current().await?;
+
+    // The invite token rides the query string of GET+POST /register; a valid
+    // invite authorizes any mode, an invalid one refuses as invite-invalid
+    // (D5/L3).
+    let invite = invite_token(&query);
+    let state = match &invite {
+        Some(token) => Some(invite_state(token, Some(&input.email)).await?),
+        None => None,
+    };
 
     // The registration policy is decided before any write, so a refused
     // attempt creates no account; it redirects back with the decision label
@@ -177,7 +233,7 @@ pub async fn register(auth: Auth<User>, input: ValidRequest<NewUser>) -> laravel
     let decision = registration_decision(
         &settings.registration_mode,
         &settings.allowed_domains.0,
-        None,
+        state,
         Some(&input.email),
     );
 
@@ -186,7 +242,12 @@ pub async fn register(auth: Auth<User>, input: ValidRequest<NewUser>) -> laravel
         return Ok(Redirect::back().with_errors(InvalidInput::new().with("registration", label)));
     }
 
-    let user = db::transaction(async |tx| {
+    let invite_row = match &invite {
+        Some(token) => Invite::find_by_token(token).await?,
+        None => None,
+    };
+
+    let registration = db::transaction(async |tx| {
         let mut user = create!(User {
             name: &input.name,
             email: &input.email,
@@ -197,9 +258,30 @@ pub async fn register(auth: Auth<User>, input: ValidRequest<NewUser>) -> laravel
 
         bootstrap_admin(tx, &mut user).await?;
 
+        // D6/L1: the invite is consumed by one atomic conditional UPDATE in
+        // the same transaction as the account creation, so one invite never
+        // authorizes two accounts — not even under two racing registrations.
+        if let Some(invite) = &invite_row {
+            if !invite.consume(tx, user.id).await? {
+                return Err(InviteConsumed.into());
+            }
+        }
+
         Ok(user)
     })
-    .await?;
+    .await;
+
+    let user = match registration {
+        Ok(user) => user,
+        // A racing registration consumed the invite first: roll back (the
+        // transaction already did) and refuse with the invite-invalid label.
+        Err(error) if error.downcast_ref::<InviteConsumed>().is_some() => {
+            let label = RegistrationDecision::RefuseInviteInvalid.label();
+            input.request().session()?.put("registration_refusal", label);
+            return Ok(Redirect::back().with_errors(InvalidInput::new().with("registration", label)));
+        }
+        Err(error) => return Err(error),
+    };
 
     auth.login(&user).remember(true).await?;
 

@@ -2,11 +2,12 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    agent_plugins, agent_runs, agent_skills, auth, branches, build_agent_fixes, build_cancels, build_deploy_approvals,
-    builds, change_request_agent_runs, change_request_approvals, change_request_closes, change_request_diffs,
-    change_request_files, change_request_lands, change_request_plans, change_request_rebases, change_requests, code,
-    commits, dashboard, environments, history, issue_change_requests, issue_comments, issues, members, mirror_syncs,
-    mirrors, notifications, repositories, repository_settings, search, settings, workflow_builder, workflow_runs,
+    admin, agent_plugins, agent_runs, agent_skills, auth, branches, build_agent_fixes, build_cancels,
+    build_deploy_approvals, builds, change_request_agent_runs, change_request_approvals, change_request_closes,
+    change_request_diffs, change_request_files, change_request_lands, change_request_plans, change_request_rebases,
+    change_requests, code, commits, dashboard, environments, history, issue_change_requests, issue_comments, issues,
+    members, mirror_syncs, mirrors, notifications, repositories, repository_settings, search, settings,
+    workflow_builder, workflow_runs,
 };
 
 pub fn routes(route: &mut Router) {
@@ -138,6 +139,9 @@ pub fn routes(route: &mut Router) {
         );
 
         route.get("/settings", settings::show);
+        route.get("/admin", admin::show);
+        route.post("/admin/invites", admin::store);
+        route.post("/admin/invites/{invite}/revoke", admin::revoke);
         route.get("/notifications", notifications::index);
         route.post("/notifications/read-all", notifications::read_all);
         route.post("/settings/password", settings::update_password);
