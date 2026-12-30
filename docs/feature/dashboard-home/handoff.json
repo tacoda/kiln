@@ -1,1000 +1,874 @@
 {
-"acceptance": {
-"S1": [
-{
-"covers": [
-"P1"
-],
-"disposition": {
-"kind": "Tested",
-"still_passes_if": "F113",
-"test": "the_new_repository_page_renders_for_a_signed_in_user",
-"test_path": "tests/repositories.rs"
-},
-"expected": "F111",
-"stimulus": "F110",
-"user_result": "F112"
-},
-{
-"covers": [
-"P1"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"L1/F56"
-],
-"test": "users_create_repositories_from_the_new_page_without_commands",
-"test_path": "tests/repositories.rs"
-},
-"expected": "F115",
-"stimulus": "F114",
-"user_result": "F116"
-},
-{
-"covers": [
-"P1"
-],
-"disposition": {
-"kind": "Tested",
-"test": "a_create_with_the_starter_workflow_off_seeds_only_the_readme",
-"test_path": "tests/repositories.rs"
-},
-"expected": "F118",
-"stimulus": "F117",
-"user_result": "F119"
-},
-{
-"covers": [
-"P1"
-],
-"disposition": {
-"kind": "Tested",
-"test": "an_import_from_the_new_page_needs_no_commands",
-"test_path": "tests/repositories.rs"
-},
-"expected": "F121",
-"stimulus": "F120",
-"user_result": "F122"
-},
-{
-"covers": [
-"P1"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"L1/F55"
-],
-"test": "a_failed_create_leaves_no_row_and_no_directory",
-"test_path": "tests/repositories.rs"
-},
-"expected": "F124",
-"stimulus": "F123",
-"user_result": "F125"
-},
-{
-"covers": [
-"P1"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"L1/F54"
-],
-"test": "a_failed_import_leaves_nothing_behind",
-"test_path": "tests/repositories.rs"
-},
-"expected": "F124",
-"stimulus": "F126",
-"user_result": "F127"
-},
-{
-"covers": [
-"P1"
-],
-"disposition": {
-"kind": "Tested",
-"test": "a_duplicate_repository_name_is_refused_with_an_inline_error",
-"test_path": "tests/repositories.rs"
-},
-"expected": "F129",
-"stimulus": "F128",
-"user_result": "F130"
-},
-{
-"covers": [
-"P1"
-],
-"disposition": {
-"kind": "Tested",
-"test": "create a repository from the new page, without build commands",
-"test_path": "tests/e2e/core-loop.mjs"
-},
-"expected": "F132",
-"stimulus": "F131",
-"user_result": "F133"
-},
-{
-"covers": [
-"P1"
-],
-"disposition": {
-"kind": "Tested",
-"test": "a_duplicate_name_returns_to_the_new_page_with_the_error_shown_inline",
-"test_path": "tests/repositories.rs"
-},
-"expected": "F175",
-"stimulus": "F174",
-"user_result": "F176"
-},
-{
-"covers": [
-"P1"
-],
-"disposition": {
-"kind": "Tested",
-"test": "an_invalid_name_returns_to_the_new_page_with_the_error_shown_inline",
-"test_path": "tests/repositories.rs"
-},
-"expected": "F178",
-"stimulus": "F177",
-"user_result": "F179"
-}
-],
-"S2": [
-{
-"covers": [
-"P2"
-],
-"disposition": {
-"kind": "Tested",
-"test": "a_returning_user_sees_open_changes_then_repositories_then_unread_notifications_in_that_order",
-"test_path": "tests/dashboard.rs"
-},
-"expected": "F135",
-"stimulus": "F134",
-"user_result": "F136"
-},
-{
-"covers": [
-"P2"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"L2/F59"
-],
-"test": "the_home_lists_open_changes_with_their_latest_check_state_and_repositories_with_open_change_counts_for_an_owner_and_a_member",
-"test_path": "tests/dashboard.rs"
-},
-"expected": "F138",
-"stimulus": "F137",
-"user_result": "F139"
-},
-{
-"covers": [
-"P2"
-],
-"disposition": {
-"kind": "Tested",
-"test": "a_new_user_gets_the_home_with_empty_sections_and_no_journey_feed",
-"test_path": "tests/dashboard.rs"
-},
-"expected": "F141",
-"stimulus": "F140",
-"user_result": "F142"
-},
-{
-"covers": [
-"P2"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"L2/F60"
-],
-"test": "the_home_carries_no_journey_feed_while_the_journey_record_itself_is_kept",
-"test_path": "tests/dashboard.rs"
-},
-"expected": "F144",
-"stimulus": "F143",
-"user_result": "F145"
-},
-{
-"covers": [
-"P2"
-],
-"disposition": {
-"kind": "Tested",
-"still_passes_if": "F149",
-"test": "unread_notifications_are_listed_most_recent_first_each_linked_to_its_target_when_one_exists",
-"test_path": "tests/dashboard.rs"
-},
-"expected": "F147",
-"stimulus": "F146",
-"user_result": "F148"
-}
-]
-},
-"counters": {
-"C": 1,
-"D": 10,
-"E": 8,
-"F": 185,
-"K": 6,
-"L": 2,
-"P": 2,
-"S": 2,
-"Y": 1
-},
-"design": {
-"paradigm": "object_oriented",
-"shared": {
-"agreement": [
-{
-"contract": "Dashboard Inertia props (repositories, change_requests, notifications, journey)",
-"decision": "Migrated",
-"locator": "src/http/handlers/dashboard.rs -> resources/js/pages/Dashboard.tsx",
-"party": "Producer",
-"reason": "F38"
-},
-{
-"contract": "Dashboard Inertia props (repositories, change_requests, notifications, journey)",
-"decision": "Migrated",
-"locator": "resources/js/pages/Dashboard.tsx",
-"party": "Consumer",
-"reason": "F39"
-},
-{
-"contract": "POST /repositories form fields (NewRepository input)",
-"decision": "Migrated",
-"locator": "resources/js/pages/Repositories/New.tsx -> src/http/handlers/repositories.rs",
-"party": "Producer",
-"reason": "F40"
-},
-{
-"contract": "POST /repositories form fields (NewRepository input)",
-"decision": "Migrated",
-"locator": "src/http/handlers/repositories.rs",
-"party": "Consumer",
-"reason": "F41"
-},
-{
-"contract": "palette shared prop shape {repositories, change_requests, runs}",
-"decision": "UnchangedCompatible",
-"locator": "src/http/middleware/handle_inertia_requests.rs -> resources/js/components/command_palette.tsx",
-"party": "Consumer",
-"reason": "F42"
-}
-],
-"boundaries": {
-"dependency_direction": "F50",
-"driven_ports": [
-"F47",
-"F48",
-"F49"
-],
-"driving_port": "F46"
-},
-"claims": [
-{
-"admitted_input": "F64",
-"bypass": "F66",
-"constructor": "support::create_repository + support::seed_repository (or git clone for import)",
-"consumer": "dashboard::show, change_requests handlers, branches::summaries",
-"harm": "F63",
-"id": "C1",
-"owner": "src/http/handlers/repositories.rs::store with src/support/git.rs::seed_repository",
-"proposition": "F62",
-"public_observation": "F65"
-}
-],
-"closure": [
-{
-"axis": "Safety",
-"basis": "F70",
-"design": "Pass",
-"runtime": "DesignedNotBuilt",
-"subject": "F69"
-},
-{
-"axis": "PublicReachability",
-"basis": "F72",
-"design": "Pass",
-"runtime": "DesignedNotBuilt",
-"subject": "F71"
-}
-],
-"constraints": [
-{
-"id": "K1",
-"text": "F17"
-},
-{
-"id": "K2",
-"text": "F18"
-},
-{
-"id": "K3",
-"text": "F19"
-},
-{
-"id": "K4",
-"text": "F20"
-},
-{
-"id": "K5",
-"text": "F21"
-},
-{
-"id": "K6",
-"text": "F22"
-}
-],
-"decisions": [
-{
-"id": "D1",
-"slices": [
-"S1"
-],
-"text": "F7"
-},
-{
-"id": "D2",
-"slices": [
-"S1"
-],
-"text": "F8"
-},
-{
-"id": "D3",
-"slices": [
-"S1"
-],
-"text": "F9"
-},
-{
-"id": "D4",
-"slices": [
-"S1"
-],
-"text": "F10"
-},
-{
-"id": "D5",
-"slices": [
-"S1"
-],
-"text": "F11"
-},
-{
-"id": "D6",
-"slices": [
-"S1",
-"S2"
-],
-"text": "F12"
-},
-{
-"id": "D7",
-"slices": [
-"S2"
-],
-"text": "F13"
-},
-{
-"id": "D8",
-"slices": [
-"S2"
-],
-"text": "F14"
-},
-{
-"id": "D9",
-"slices": [
-"S2"
-],
-"text": "F15"
-},
-{
-"id": "D10",
-"slices": [
-"S2"
-],
-"text": "F16"
-}
-],
-"impact": [
-{
-"decision": "Changed",
-"kind": "route",
-"locator": "src/routes/web.rs:19",
-"reason": "F30"
-},
-{
-"decision": "Changed",
-"kind": "handler",
-"locator": "src/http/handlers/dashboard.rs",
-"reason": "F31"
-},
-{
-"decision": "Changed",
-"kind": "handler-and-input",
-"locator": "src/http/handlers/repositories.rs",
-"reason": "F32"
-},
-{
-"decision": "Changed",
-"kind": "adapter",
-"locator": "src/support/git.rs:127",
-"reason": "F33"
-},
-{
-"decision": "Changed",
-"kind": "page",
-"locator": "resources/js/pages/Dashboard.tsx",
-"reason": "F34"
-},
-{
-"decision": "Changed",
-"kind": "page",
-"locator": "resources/js/pages/Repositories/New.tsx",
-"reason": "F35"
-},
-{
-"decision": "Changed",
-"kind": "component",
-"locator": "resources/js/components/command_palette.tsx:67",
-"reason": "F36"
-},
-{
-"decision": "Changed",
-"kind": "tests",
-"locator": "tests/repositories.rs",
-"reason": "F37"
-}
-],
-"laws": [
-{
-"id": "L1",
-"kind": "Invariant",
-"layer": "Infrastructure",
-"owner": "src/http/handlers/repositories.rs::store with src/support/git.rs",
-"statement": "F53",
-"treatment": {
-"cases": [
-"F54",
-"F55",
-"F56"
-],
-"kind": "Finite",
-"reason": "F57"
-}
-},
-{
-"id": "L2",
-"kind": "Invariant",
-"layer": "Application",
-"owner": "src/http/handlers/dashboard.rs",
-"statement": "F58",
-"treatment": {
-"cases": [
-"F59",
-"F60"
-],
-"kind": "Finite",
-"reason": "F61"
-}
-}
-],
-"not_applicable": [
-{
-"analysis": "architectural_tests",
-"reason": "F43"
-},
-{
-"analysis": "contract_tests",
-"reason": "F44"
-},
-{
-"analysis": "prefactoring",
-"reason": "F45"
-}
-],
-"observations": [
-{
-"cannot_distinguish": "F52",
-"description": "F51",
-"result_type": "Inertia page props (component + props JSON)"
-}
-],
-"reuse": [
-{
-"decision": "Extend",
-"locator": "src/support/git.rs:127",
-"reason": "F23",
-"symbol": "seed_repository"
-},
-{
-"decision": "Extend",
-"locator": "src/http/handlers/repositories.rs:14",
-"reason": "F24",
-"symbol": "NewRepository"
-},
-{
-"decision": "Extend",
-"locator": "src/http/handlers/repositories.rs:36",
-"reason": "F25",
-"symbol": "store"
-},
-{
-"decision": "Reuse",
-"locator": "src/http/middleware/handle_inertia_requests.rs:36",
-"reason": "F26",
-"symbol": "palette"
-},
-{
-"decision": "Reuse",
-"locator": "src/http/handlers/branches.rs:47",
-"reason": "F27",
-"symbol": "summaries"
-},
-{
-"decision": "Reuse",
-"locator": "resources/js/components/empty_state.tsx:7",
-"reason": "F28",
-"symbol": "EmptyState"
-},
-{
-"decision": "Reuse",
-"locator": "src/support/refusal.rs:16",
-"reason": "F29",
-"symbol": "refused"
-}
-],
-"risks": [
-{
-"allowed": "F75",
-"forbidden": "F76",
-"id": "Y1",
-"kind": "Stressor",
-"owner": "src/http/handlers/repositories.rs",
-"preserved": "F74",
-"residue": "F77",
-"source": "F73"
-}
-],
-"states": [
-{
-"kind": "Admitted",
-"owner": "src/jobs/after_push.rs:180",
-"state": "F67"
-},
-{
-"kind": "Excluded",
-"owner": "resources/js/pages/Repositories/New.tsx",
-"state": "F68"
-}
-]
-},
-"slices": {
-"S1": {
-"oracle": "tests/repositories.rs",
-"public_oracle": {
-"expected": "F86",
-"falsifier": "F87",
-"promises": [
-"P1"
-],
-"stimulus": "F85"
-},
-"supports": [
-"tests/common/mod.rs",
-"tests/e2e/core-loop.mjs"
-],
-"targets": [
-{
-"change": "Create",
-"path": "resources/js/pages/Repositories/New.tsx",
-"reason": "F78"
-},
-{
-"change": "Extend",
-"path": "src/routes/web.rs",
-"reason": "F79"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/repositories.rs",
-"reason": "F80"
-},
-{
-"change": "Extend",
-"path": "src/support/git.rs",
-"reason": "F81"
-},
-{
-"change": "Extend",
-"path": "resources/js/components/command_palette.tsx",
-"reason": "F82"
-},
-{
-"change": "Extend",
-"path": "tests/repositories.rs",
-"reason": "F83"
-},
-{
-"change": "Extend",
-"path": "tests/e2e/core-loop.mjs",
-"reason": "F84"
-}
-],
-"verification": [
-"cargo test --test repositories",
-"node tests/e2e/core-loop.mjs"
-]
-},
-"S2": {
-"oracle": "tests/dashboard.rs",
-"public_oracle": {
-"expected": "F92",
-"falsifier": "F93",
-"promises": [
-"P2"
-],
-"stimulus": "F91"
-},
-"supports": [
-"tests/common/mod.rs",
-"tests/notifications.rs"
-],
-"targets": [
-{
-"change": "Extend",
-"path": "src/http/handlers/dashboard.rs",
-"reason": "F88"
-},
-{
-"change": "Extend",
-"path": "resources/js/pages/Dashboard.tsx",
-"reason": "F89"
-},
-{
-"change": "Create",
-"path": "tests/dashboard.rs",
-"reason": "F90"
-}
-],
-"verification": [
-"cargo test --test dashboard",
-"npm run types:check"
-]
-}
-}
-},
-"examination": {
-"E1": {
-"observations": [
-"F184",
-"F185"
-],
-"verdict": "met"
-},
-"E2": {
-"observations": [
-"F180"
-],
-"verdict": "met"
-},
-"E3": {
-"observations": [
-"F181"
-],
-"verdict": "met"
-},
-"E4": {
-"observations": [
-"F182"
-],
-"verdict": "met"
-},
-"E5": {
-"observations": [
-"F183"
-],
-"verdict": "met"
-},
-"E6": {
-"observations": [
-"F183"
-],
-"verdict": "met"
-},
-"E7": {
-"observations": [
-"F183"
-],
-"verdict": "met"
-},
-"E8": {
-"observations": [
-"F182",
-"F183"
-],
-"verdict": "met"
-}
-},
-"expectations": {
-"rows": [
-{
-"id": "E1",
-"lacuna": "F95",
-"promises": [
-"P1"
-],
-"text": "F94"
-},
-{
-"id": "E2",
-"lacuna": "F97",
-"promises": [
-"P1"
-],
-"text": "F96"
-},
-{
-"id": "E3",
-"lacuna": "F99",
-"promises": [
-"P1"
-],
-"text": "F98"
-},
-{
-"id": "E4",
-"lacuna": "F101",
-"promises": [
-"P2"
-],
-"text": "F100"
-},
-{
-"id": "E5",
-"lacuna": "F103",
-"promises": [
-"P2"
-],
-"text": "F102"
-},
-{
-"id": "E6",
-"lacuna": "F105",
-"promises": [
-"P2"
-],
-"text": "F104"
-},
-{
-"id": "E7",
-"lacuna": "F107",
-"promises": [
-"P2"
-],
-"text": "F106"
-},
-{
-"id": "E8",
-"lacuna": "F109",
-"promises": [
-"P2"
-],
-"text": "F108"
-}
-]
-},
-"facts": {
-"F1": "## Outcome\n\n`/` is a returning user's home — repositories, open change requests, and unread notifications first — and repository creation is a focused page instead of a seven-field form embedded in a feed.\n\n## Why now\n\nPlan decisions 2, 3 and R11 are still unshipped: the Dashboard renders a cross-repo journey feed and an inline create form that teaches the legacy `commands` field before the repository list. Review findings U-04, PM finding 2 and 6 all point here. The home screen is the first thing a GitHub/Entire user sees.\n\n## Requirements\n\n- Home (`/`): keep the shell; replace the body with:\n  1. A clear heading and one primary \"New repository\" action (link to the new page). Empty state for a new user explains the three-step loop (open a change request, commit in the browser, land on passing evidence) and offers \"New repository\" / \"Try a sample repository\".\n  2. Open change requests across readable repositories: title, repository, branch, state, latest check state, link. Empty state with next action.\n  3. Repositories: name, description, open-change count, link. Empty state with next action.\n  4. Unread notifications (most recent few): link to notifications, each item linked to its target when available (the notification issue adds the target; render a link if present now).\n- Remove the cross-repo journey feed from the Dashboard. The event record moves to the repository History tab (separate issue). Remove the journey prop from the handler.\n- New repository page: route `GET /repositories/new`, reachable from the Dashboard button, palette, and empty states. Form:\n  - Create: name, description (optional), and an optional checkbox \"Add a starter CI workflow\" (default on) that seeds `.kiln/workflows/ci.toml` with a clear, editable starter job (a harmless shell step is fine). No legacy per-line `commands` field and no inline mirror fields.\n  - Import: a second tab/section \"Import from an existing URL\" (public URL; private credentials are a separate issue) preserving current import behaviour and cleanup.\n  - Server keeps accepting the create request with the same or updated fields; the UI must no longer send or advertise `commands` or mirror fields. Existing repositories with stored `commands` keep working internally until the legacy fallback is retired.\n- Repository creation still seeds a first commit (README + optional starter workflow) and cleans up on failure. Validate name uniqueness/format and surface errors inline.\n- Update the command palette destination for \"create a repository\" and any \"New repository\" links.\n- Tests: Dashboard props/order no longer include journey; new page renders and creates a seeded repo; import path still works through the new page; failure cleanup; update the browser E2E to create from the new page.\n\n## Acceptance criteria\n\n- [ ] Dashboard shows open changes, repositories, unread notifications; no journey feed; repository list is above the fold on a normal desktop viewport.\n- [ ] `/repositories/new` exists with Create and Import, no mirror/commands fields; seeds README + optional starter workflow; cleanup on failure.\n- [ ] All links/empties/palette point to the new flow.\n- [ ] Feature tests and E2E pass.\n\n## Out of scope\n\nRepository settings/edit/delete/mirror configuration (separate issue), sample repository generation (separate issue), remote import credentials (separate issue).\n\n## Dependencies\n\nRecommended after `#2` (interface system). The onboarding sample repo builds on this page.",
-"F10": "Repository name validation adds unique(Repository::name) to the existing regex \\A[\\w.-]+\\z and max_length(255) rules; failures surface inline through the Inertia form errors on Repositories/New",
-"F100": "On /, the user sees the dashboard shell with a heading and exactly one primary 'New repository' action leading to /repositories/new; a user with nothing yet sees an empty state explaining the three-step loop (open a change request, commit in the browser, land on passing evidence).",
-"F101": "The oracle checks the page payload and section order; it does not see that there is exactly one visually primary action, or how the three-step-loop empty state actually reads on screen.",
-"F102": "Open change requests across the user's readable repositories appear next, each with title, repository, branch, state, latest check state and a link that leads to that change request.",
-"F103": "The oracle verifies each open change request's fields in the payload; it does not see that every row renders readably or that its link leads to the change request in the rendered page.",
-"F104": "Then the repositories section lists each repository with name, description, open-change count and a link to the repository.",
-"F105": "The oracle checks the repositories payload fields; it does not see the rendered open-change count per repository or that each entry links to its repository on screen.",
-"F106": "Finally, the most recent unread notifications appear, each linked to its target when one exists.",
-"F107": "The oracle checks the notification target data in the payload; it does not see that each unread notification renders as a working link to its target on screen.",
-"F108": "The cross-repo journey feed is gone from the dashboard home — no feed on screen and none of its data behind the page.",
-"F109": "The oracle asserts the feed's data is absent from the page payload; it does not see the visual absence of the journey feed on the rendered home page.",
-"F11": "Creation stays transactional with cleanup on failure as today: repository row plus optional mirror row in one db transaction, then create/seed on disk, and on any failure remove the repository directory, delete the row, and refuse with support::refused (409) naming the failing step",
-"F110": "A signed-in user opens the dedicated new-repository page from the home screen",
-"F111": "The page renders at its own address as a focused create-and-import page, and no legacy per-line build-commands field is offered anywhere on it",
-"F112": "The user gets one clear page for creating or importing a repository instead of a long form embedded in the home feed",
-"F113": "The page could render while the import section stays invisible; the browser end-to-end row covers the rendered sections",
-"F114": "A signed-in user submits the new page create form with a name and description, leaving the starter-workflow box at its default, and sends no build commands",
-"F115": "The create is accepted and redirects to the new repository, whose first commit on the trunk holds the README plus the starter CI workflow file",
-"F116": "The user lands on a ready repository with a first commit and an editable starter CI workflow, without ever typing build commands",
-"F117": "A signed-in user submits the create form with the starter-workflow box unchecked",
-"F118": "The create is accepted and its first commit on the trunk holds only the README, with no workflow file seeded",
-"F119": "The user can start a bare repository that begins with just a README",
-"F12": "The command palette destination create a repository (resources/js/components/command_palette.tsx) and every New repository link and empty state point to /repositories/new, replacing /#new-repository",
-"F120": "A signed-in user submits the import section of the new page with a name and a public repository URL, and no build commands",
-"F121": "The import is accepted, the remote history is cloned into a repository directory, and the import is recorded on the repository history",
-"F122": "The user brings an existing public repository into the kiln from the same focused page, without entering build commands",
-"F123": "A signed-in user submits the create form and the seeded first commit fails",
-"F124": "The request is refused with a conflict and neither a repository row nor a repository directory remains",
-"F125": "The user sees a clear failure and their home still lists no half-created repository",
-"F126": "A signed-in user submits the import section with a URL that cannot be cloned",
-"F127": "The user sees the failed import refused and nothing left behind",
-"F128": "A signed-in user submits the create form with a repository name that already exists",
-"F129": "The form returns with an inline error on the name field and no second repository is stored",
-"F13": "dashboard::show drops the journey query and the journey prop; the Dashboard body order is heading + one primary New repository action (link to /repositories/new) plus the three-step-loop empty state, then open change requests, then repositories, then unread notifications",
-"F130": "The user sees the name conflict explained right on the form",
-"F131": "In a browser, a signed-in user opens the command palette, chooses the create-a-repository entry, and submits the create form on the page it leads to",
-"F132": "The palette entry leads to the new repository page, which shows the create form with the starter-workflow box checked by default and an import field, and no commands field; submitting creates the repository",
-"F133": "The user creates a repository from the focused page reached through the palette, with no legacy commands field anywhere",
-"F134": "A signed-in member of a repository that holds an open change request with a firing and an unread notification visits the home page",
-"F135": "The home page renders its sections in body order: open changes, then repositories, then unread notifications",
-"F136": "The returning user lands on a home whose open changes come first, then their repositories, then their unread notifications",
-"F137": "A signed-in user who owns one repository and is a member of another visits the home page; both readable repositories hold open changes, one change has an older failed firing and a newer passing one, another change is already decided, and a repository the user cannot read holds a change of its own",
-"F138": "The home lists exactly the open changes of the readable repositories, each with title, repository, branch, state, a link to the change, and its newest check state; and each readable repository with name, description, open-change count, and a link; decided changes and unreadable repositories stay off",
-"F139": "The user sees every open change across their repositories with its latest check state and a link to it, and every repository with its open-change count",
-"F14": "Each open change request on the dashboard carries title, repository, branch, state, a link, and its latest check state (newest Build on its head_branch, same query shape as branches::summaries); each repository carries name, description, link, and an open-change count",
-"F140": "A brand-new signed-in user with no repositories, no open changes, and no notifications visits the home page",
-"F141": "The home page renders with the open-changes, repositories, and unread-notifications sections present but empty, and with no journey feed in the page payload",
-"F142": "The new user gets the empty home that explains the three-step loop and offers a new repository, with no journey feed behind it",
-"F143": "A signed-in user whose repository has a recorded journey event visits the home page",
-"F144": "The page payload carries no journey feed and none of its entries, while the journey event itself is still recorded",
-"F145": "The user no longer sees the cross-repository journey feed on the home, and the record behind it is kept",
-"F146": "A signed-in member with three unread notifications — one about a change request, one about a build, one about nothing in particular — plus one already-read notification visits the home page",
-"F147": "The three unread notifications appear most recent first, each linked to its target when one exists — the change request or the build — and the already-read one stays off",
-"F148": "The user sees their most recent unread notifications, each leading to what it is about",
-"F149": "A notification without a target could serialize its link as an explicit null instead of omitting it",
-"F15": "Unread notifications are the most recent few with a link to /notifications; each item links to its target when the underlying journey event carries change_request_id (/change-requests/{id}) or build_id (/builds/{id}), rendered only when present",
-"F16": "The journey event record itself is untouched: actions::record_journey keeps writing it and it moves to the repository History tab in a separate issue; only the dashboard feed and prop are removed",
-"F17": "Home (/) keeps the existing shell/layout; only the body is replaced; sections are capped (10 open change requests, 10 notifications) so the repository list sits above the fold on a normal desktop viewport",
-"F174": "A signed-in user submits the create form on /repositories/new with a repository name that is already taken (examine finding E2)",
-"F175": "The browser is sent back to /repositories/new and the re-rendered page's errors prop carries the name field's uniqueness message, so the form shows the error inline next to the name field",
-"F176": "Observed: the follow-up GET /repositories/new carrying the POST response cookies renders props.errors.name with 'The name has already been taken.' and the message appears in the page body",
-"F177": "A signed-in user submits the create form on /repositories/new with a name that is not a simple slug, 'bad name!' (examine finding E2, format-invalid case)",
-"F178": "The browser is sent back to /repositories/new and the re-rendered page's errors prop carries the name field's format-invalid message, so the form shows the error inline next to the name field",
-"F179": "Observed: the follow-up GET /repositories/new carrying the POST response cookies renders props.errors.name with 'The name field format is invalid.' and the message appears in the page body",
-"F18": "Out of scope: repository settings/edit/delete/mirror configuration, sample repository generation, remote import credentials; the new page does not advertise mirror fields and import stays public-URL-only (regex https?://)",
-"F180": "E2 probe (real Chrome, rework candidate): after creating repo 'probe1-repo-<stamp>' (landed on /repositories/2), resubmitting the SAME name on /repositories/new kept URL at /repositories/new, showed [role=alert] 'The name has already been taken.', set input[name=name] aria-invalid=\"true\", and created no new row on / (repo link count stayed 1) and no new storage/repos directory. Invalid name 'bad name!!' showed [role=alert] 'The name field format is invalid.' with aria-invalid=\"true\" and likewise no row/directory. A failed import (import_url=https://invalid.invalid/x/y.git) stayed on /repositories/new with an inline alert and left no new repository on / and no new storage/repos directory.",
-"F181": "E3 probe (real Chrome + git ls-tree on the seeded bare repo): creating with the starter-CI checkbox ON landed on /repositories/3 and its first commit (HEAD) contains exactly [.kiln/workflows/ci.toml, README.md]; the ci.toml is a clear editable starter job (name=\"CI\", on push/change_request, comment 'Edit this file to run your real checks', jobs.build with a replaceable echo step). Creating with the checkbox OFF landed on /repositories/4 whose first commit contains only [README.md]. The repository page itself references the workflow. No page errors.",
-"F182": "E4/E8 probe on GET / as a fresh signed-in user (real Chrome): h1 'dashboard' with subtitle; exactly one PRIMARY 'New repository' action (ember button-styled <a href=/repositories/new>) beside the heading — the only other 'New repository' link is a small non-primary inline link inside the empty state, which reads 'Three steps and your work lands on passing evidence: 1 Open a change request 2 Commit in the browser 3 Land on passing evidence'. No 'journey' anywhere in the visible page text; page props (Inertia data-page) have keys change_requests/repositories/notifications only, no journey prop/feed.",
-"F183": "E5/E6/E7/E8 probe on GET / as a signed-in user owning a repo with an OPEN change request whose fired build succeeded (real Chrome, full UI loop: create repo -> open CR -> worktree edit -> commit & fire checks -> build 'succeeded'): OPEN CHANGE REQUESTS row renders '#1 <title> <repo> · change/1 | open | succeeded' (title, repository, branch, state, latest check state) and its link lands on /change-requests/2. REPOSITORIES row renders '<name> <description> 1 open change' with link /repositories/5 (name, description, open-change count, link). NOTIFICATIONS shows unread items ('firing passed', 'firing started') each rendered as a working link to its target (/builds/2). Sections render in order heading -> open change requests -> repositories -> notifications. No 'journey' in visible text; props carry no journey feed/prop — the only 'journey' string in the raw HTML is the nested journey_event descriptor inside each notification item, not a feed. No page errors.",
-"F184": "Declared e2e suite (npm run test:e2e, real Chrome via CHROME_PATH, BASE_URL=http://127.0.0.1:8000) ran once against the rework candidate on a fresh DB (kiln_examine2) with own serve/queue/reverb on 127.0.0.1:8000: exit 0, kept output line '✓ core loop passed: <forwarded>/repositories/1 · change request 1' (register -> palette -> create repo on /repositories/new without commands -> open CR -> worktree edit -> commit & fire checks -> build succeeded -> land).",
-"F185": "E1 probe (real Chrome, signed-in user on GET /repositories/new): input[name=name] present (1), description field present (1), input[name=starter_ci] present (1) and CHECKED by default with label 'Add a starter CI workflow', zero [name=commands] inputs and no name=\"commands\" anywhere in the page HTML, input[name=import_url] present (1) in a visible Import section alongside a visible Create section. No page errors.",
-"F19": "Existing repositories with stored commands keep working: the commands column and the legacy fallback in src/jobs/after_push.rs (start_legacy_run) stay until a separate retirement issue",
-"F2": "A returning user lands on a home that shows their repositories, open changes and unread notifications, and creates or imports a repository from a focused /repositories/new page",
-"F20": "The server keeps accepting the create request with the same or updated fields; the UI must no longer send or advertise commands or mirror fields for create",
-"F21": "Import preserves current behaviour and cleanup: bare git clone into the storage repos dir, configure_repository, record the repository.imported journey event, and on failure remove the directory, delete the row, and refuse",
-"F22": "Repository creation still seeds a first commit (README + optional starter workflow) and cleans up on failure; name uniqueness and format are validated and errors surface inline",
-"F23": "extend with a starter-workflow seed path (fixed .kiln/workflows/ci.toml when starter_ci is on and commands is empty) while keeping the commands-generated path for legacy callers",
-"F24": "make commands optional, add starter_ci, keep mirror/import fields accepted for compatibility; no second input struct",
-"F25": "the create-vs-import branch and cleanup already exist; add the starter-CI seed branch and the new() page handler in the same module",
-"F26": "the readable-repository scoping (owner plus memberships) is reused by the dashboard query; no second scoping rule is introduced",
-"F27": "the latest-Build-per-branch query shape is reused for the latest check state on dashboard change requests",
-"F28": "existing page components (EmptyState, FormField, Button, Tabs) are reused; Repositories/New is modeled on resources/js/pages/Workflows/New.tsx",
-"F29": "the 409 refusal with an actionable message is the existing create-failure surface, kept for import and seed failures",
-"F3": "A signed-in user creates a repository from the dedicated /repositories/new page — name, optional description, and an optional \"Add a starter CI workflow\" checkbox (default on) that seeds .kiln/workflows/ci.toml with a clear editable starter job — or imports an existing public URL, with no legacy per-line commands field in the UI; creation seeds a first commit (README + optional starter workflow), validates the name, surfaces errors inline, and cleans up on failure.",
-"F30": "add GET /repositories/new before /repositories/{repository} so the static segment wins",
-"F31": "remove the journey query and prop; add open-change counts, latest check state, and notification target links",
-"F32": "add the new() page handler; NewRepository gains starter_ci and optional commands; store branches to the starter-CI seed",
-"F33": "seed_repository gains the starter-workflow variant; create_repository/configure_repository/install_trunk_hook unchanged",
-"F34": "body replaced: heading + New repository action, open change requests, repositories, notifications; journey section and inline create form removed",
-"F35": "new focused Create/Import page for repository creation (file created by S1)",
-"F36": "create-a-repository destination href becomes /repositories/new",
-"F37": "create/import go through the new page and the no-commands contract; add dashboard prop assertions (tests/dashboard.rs) and update tests/e2e/core-loop.mjs to create from /repositories/new",
-"F38": "journey prop removed; open-change counts, latest check state, and notification target links added; page updated in the same diff",
-"F39": "Dashboard.tsx drops the journey section and renders the new props; no other consumer of the journey prop exists",
-"F4": "The dashboard home (/) keeps its shell and shows, in order: a heading with one primary \"New repository\" action plus an empty state explaining the three-step loop; open change requests across readable repositories with title, repository, branch, state, latest check state and a link; repositories with name, description, open-change count and a link; and the most recent unread notifications, each linked to its target when one exists. The cross-repo journey feed and its prop are gone.",
-"F40": "the create form sends name, description, starter_ci only; no commands or mirror fields; the old Dashboard inline form is removed",
-"F41": "store keeps accepting legacy commands/mirror fields as optional; empty commands plus starter_ci seeds the starter ci.toml",
-"F42": "the shared prop shape is unchanged; only the static create-a-repository destination href inside the component changes",
-"F43": "no structural linter or existing general law in this repo is violated by the change; dependency direction (handlers -> models/support, git/Inertia adapters at the edge) is unchanged, so no new architecture check is added",
-"F44": "all touched contracts (Dashboard Inertia props, POST /repositories form fields) live in one deployable and change in the same commit, covered by the primary oracle; the persisted schema is unchanged (commands column stays for the legacy fallback), so no contract test",
-"F45": "size M: prefactoring is advice; touched files keep the resource-oriented handler/model layout AGENTS.md declares and no behaviour-preserving move is needed before the change",
-"F46": "Web routes in src/routes/web.rs: GET / (dashboard::show), GET /repositories/new (repositories::new), POST /repositories (repositories::store)",
-"F47": "models layer src/models (typed queries, create!, policies)",
-"F48": "git/filesystem adapter src/support/git.rs via laravel Process (git CLI)",
-"F49": "Inertia render port (pages under resources/js/pages)",
-"F5": "GET /repositories/new renders a focused page with Create (name, optional description, starter-CI checkbox default on) and Import sections, no commands/mirror advertised for create; POST /repositories accepts the create without commands, seeds README + optional starter .kiln/workflows/ci.toml, cleans up on failure; import path and failure cleanup still work; palette and links point to /repositories/new",
-"F50": "handlers depend inward on models and support ports; git and Inertia adapters sit at the edge and translate failures into Refusal/Redirect; no handler shells out to git directly — all git goes through src/support/git.rs",
-"F51": "GET / as a signed-in user renders the Dashboard Inertia page; the props payload is asserted in feature tests",
-"F52": "rendered HTML alone cannot distinguish an absent journey prop from an empty journey list, so the oracle asserts on the props payload, not on visible text",
-"F53": "A repository creation either leaves a repository row, a bare repository directory, and a trunk commit, or leaves none of them — a failed create cleans up after itself",
-"F54": "failed import: 409, no row, no directory (tests/repositories.rs)",
-"F55": "failed seed: 409, no row, no directory",
-"F56": "happy create: row + directory + head_sha(main) Some + starter ci.toml when starter_ci on",
-"F57": "finite failure classes are covered by named feature-test cases; the happy path is asserted on the seeded trunk",
-"F58": "The dashboard lists exactly the open change requests of the user's readable repositories, each with the newest Build on its head branch, and each repository with its open-change count",
-"F59": "dashboard shows open CRs with latest check state and repos with counts for owner plus member",
-"F6": "GET / renders heading + primary New repository action, empty state with the three-step loop, open change requests with latest check state, repositories with open-change counts, unread notifications with target links, and no journey feed or journey prop",
-"F60": "dashboard shows no journey prop",
-"F61": "finite fixture cases over owner/member/membership setups in tests/dashboard.rs",
-"F62": "After POST /repositories succeeds, the repository has a seeded trunk: a first commit with README.md and, when starter_ci is on, .kiln/workflows/ci.toml",
-"F63": "a repository without a trunk commit breaks the change-request flow and its dashboard link",
-"F64": "NewRepository form: name, optional description, starter_ci, optional import_url",
-"F65": "support::head_sha(id, main) is Some and support::workflow_files(id, main) contains ci.toml when starter_ci is on, asserted in tests/repositories.rs",
-"F66": "a hard process kill between row insert and seed can strand a row without a trunk: cleanup runs on the returned-error path only, no watchdog; accepted residue, owner repositories::store",
-"F67": "Repository.commands may be non-empty for repositories created before this change; the legacy fallback in src/jobs/after_push.rs still runs them",
-"F68": "The create UI sending a per-line commands field or inline mirror fields for a new repository",
-"F69": "repository creation cleanup on failure",
-"F7": "GET /repositories/new is registered in src/routes/web.rs before GET /repositories/{repository} so the static segment wins over the {repository} binding; it renders the new Inertia component Repositories/New",
-"F70": "the cleanup path (remove directory, delete row, refused 409) exists in repositories::store and is kept; runtime observation owed by the failed-import and failed-seed cases in tests/repositories.rs at RED/GREEN",
-"F71": "GET /repositories/new",
-"F72": "the route is registered before the {repository} binding and the palette, Dashboard button, and empty states all link to it; buildable once S1 lands",
-"F73": "the git clone or seed process fails or is killed mid-create",
-"F74": "other repositories and other users' creates are unaffected: per-repository directory, row+mirror in one db transaction",
-"F75": "a 409 refusal naming the failing step, with the repository row and directory removed",
-"F76": "a half-created repository visible on the dashboard or pushable over http",
-"F77": "a hard kill between insert and cleanup can strand a row without a trunk; no watchdog exists today, accepted for size M",
-"F78": "focused Create/Import page for the new route",
-"F79": "register GET /repositories/new before /repositories/{repository}",
-"F8": "Repositories/New has a Create section (name, optional description, starter_ci checkbox default on) and an Import section (name + public import_url); both post to POST /repositories; the create UI never sends or advertises the legacy per-line commands field or inline mirror fields",
-"F80": "new() page handler; NewRepository gains starter_ci with optional commands; store seeds starter CI and keeps cleanup",
-"F81": "seed_repository gains the starter .kiln/workflows/ci.toml path",
-"F82": "create-a-repository destination becomes /repositories/new",
-"F83": "create without commands, new page renders, import through the new page, failure cleanup",
-"F84": "browser E2E creates the repository from /repositories/new",
-"F85": "GET /repositories/new as a signed-in user; then POST /repositories with name, description, starter_ci on (no commands field); then POST /repositories with name + import_url",
-"F86": "the page renders Create and Import sections with no commands or mirror fields advertised; create redirects to /repositories/{id} with a trunk commit holding README.md and .kiln/workflows/ci.toml; import clones, configures, and records repository.imported; a failed create or import returns 409 and leaves no row and no directory; the palette and all New repository links point to /repositories/new",
-"F87": "a create succeeds without a trunk commit or without the starter ci.toml when starter_ci is on, the form sends or advertises commands, or a failed create leaves a row or directory behind",
-"F88": "drop the journey query/prop; add open-change counts, latest check state per open CR, notification target links",
-"F89": "body replaced with heading + New repository action, open CRs, repositories, notifications; journey section and inline create form removed",
-"F9": "The NewRepository input in src/http/handlers/repositories.rs keeps accepting legacy commands/mirror fields as optional for compatibility and adds starter_ci (default true); when commands is absent or empty and starter_ci is on, the seed writes a fixed editable starter .kiln/workflows/ci.toml (name CI, on push+change_request, one harmless echo step) instead of generating steps from commands; starter_ci off seeds README only",
-"F90": "feature tests asserting Dashboard props/order and the absent journey prop",
-"F91": "GET / as a signed-in user who owns or is a member of repositories holding an open change request with a build and an unread notification",
-"F92": "the Dashboard renders heading + one primary New repository action, the three-step-loop empty state for a new user, open change requests with title/repository/branch/state/latest check state/link, repositories with name/description/open-change count/link, and unread notifications with target links; the props payload has no journey prop",
-"F93": "a journey prop or journey feed is present, a section is missing or out of order, or an open change request lacks its latest check state",
-"F94": "On /repositories/new, a signed-in user sees a Create section with a name field, an optional description field and an 'Add a starter CI workflow' checkbox that is on by default, with no legacy per-line commands field anywhere on the page; a separate Import section on the same page offers importing an existing public repository URL.",
-"F95": "The oracle checks that the POST payload omits commands/mirror fields and that the handler renders Create/Import sections, but it does not see the checkbox's rendered default-on state or whether any commands-like input is actually visible on the page.",
-"F96": "An invalid or duplicate repository name is reported inline on the form, and a failed create or import leaves no half-created repository behind in the user's lists.",
-"F97": "The oracle observes the 409 response and the absence of a stored row/directory at the API layer; it does not see the inline in-form error message the user reads or the absence of the failed repository in the rendered lists.",
-"F98": "Creating from that page lands the user on the new repository whose first commit contains a README, and — when the checkbox is on — a starter CI workflow already set up and ready to edit; with the checkbox off, just the README.",
-"F99": "The oracle asserts the seeded first commit's contents; it does not see that a person browsing the new repository finds a clear, editable starter CI job, nor the visible post-create landing the user experiences."
-},
-"product": {
-"promises": [
-{
-"id": "P1",
-"kind": "Outcome",
-"text": "F3"
-},
-{
-"id": "P2",
-"kind": "Outcome",
-"text": "F4"
-}
-],
-"slices": [
-{
-"id": "S1",
-"observation": "F5",
-"promises": [
-"P1"
-]
-},
-{
-"id": "S2",
-"observation": "F6",
-"promises": [
-"P2"
-]
-}
-]
-},
-"request": "F1",
-"schema": "nwdes.handoff",
-"scope": {
-"id": "dashboard-home",
-"kind": "Feature"
-},
-"version": 4,
-"work": {
-"size": "M",
-"value": "F2"
-}
+    "acceptance": {
+        "S1": [
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "still_passes_if": "F113",
+                    "test": "the_new_repository_page_renders_for_a_signed_in_user",
+                    "test_path": "tests/repositories.rs"
+                },
+                "expected": "F111",
+                "stimulus": "F110",
+                "user_result": "F112"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L1/F56"],
+                    "test": "users_create_repositories_from_the_new_page_without_commands",
+                    "test_path": "tests/repositories.rs"
+                },
+                "expected": "F115",
+                "stimulus": "F114",
+                "user_result": "F116"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "a_create_with_the_starter_workflow_off_seeds_only_the_readme",
+                    "test_path": "tests/repositories.rs"
+                },
+                "expected": "F118",
+                "stimulus": "F117",
+                "user_result": "F119"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "an_import_from_the_new_page_needs_no_commands",
+                    "test_path": "tests/repositories.rs"
+                },
+                "expected": "F121",
+                "stimulus": "F120",
+                "user_result": "F122"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L1/F55"],
+                    "test": "a_failed_create_leaves_no_row_and_no_directory",
+                    "test_path": "tests/repositories.rs"
+                },
+                "expected": "F124",
+                "stimulus": "F123",
+                "user_result": "F125"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L1/F54"],
+                    "test": "a_failed_import_leaves_nothing_behind",
+                    "test_path": "tests/repositories.rs"
+                },
+                "expected": "F124",
+                "stimulus": "F126",
+                "user_result": "F127"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "a_duplicate_repository_name_is_refused_with_an_inline_error",
+                    "test_path": "tests/repositories.rs"
+                },
+                "expected": "F129",
+                "stimulus": "F128",
+                "user_result": "F130"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "create a repository from the new page, without build commands",
+                    "test_path": "tests/e2e/core-loop.mjs"
+                },
+                "expected": "F132",
+                "stimulus": "F131",
+                "user_result": "F133"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "a_duplicate_name_returns_to_the_new_page_with_the_error_shown_inline",
+                    "test_path": "tests/repositories.rs"
+                },
+                "expected": "F175",
+                "stimulus": "F174",
+                "user_result": "F176"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "an_invalid_name_returns_to_the_new_page_with_the_error_shown_inline",
+                    "test_path": "tests/repositories.rs"
+                },
+                "expected": "F178",
+                "stimulus": "F177",
+                "user_result": "F179"
+            }
+        ],
+        "S2": [
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "a_returning_user_sees_open_changes_then_repositories_then_unread_notifications_in_that_order",
+                    "test_path": "tests/dashboard.rs"
+                },
+                "expected": "F135",
+                "stimulus": "F134",
+                "user_result": "F136"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L2/F59"],
+                    "test": "the_home_lists_open_changes_with_their_latest_check_state_and_repositories_with_open_change_counts_for_an_owner_and_a_member",
+                    "test_path": "tests/dashboard.rs"
+                },
+                "expected": "F138",
+                "stimulus": "F137",
+                "user_result": "F139"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "a_new_user_gets_the_home_with_empty_sections_and_no_journey_feed",
+                    "test_path": "tests/dashboard.rs"
+                },
+                "expected": "F141",
+                "stimulus": "F140",
+                "user_result": "F142"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L2/F60"],
+                    "test": "the_home_carries_no_journey_feed_while_the_journey_record_itself_is_kept",
+                    "test_path": "tests/dashboard.rs"
+                },
+                "expected": "F144",
+                "stimulus": "F143",
+                "user_result": "F145"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "still_passes_if": "F149",
+                    "test": "unread_notifications_are_listed_most_recent_first_each_linked_to_its_target_when_one_exists",
+                    "test_path": "tests/dashboard.rs"
+                },
+                "expected": "F147",
+                "stimulus": "F146",
+                "user_result": "F148"
+            }
+        ]
+    },
+    "counters": {
+        "C": 1,
+        "D": 10,
+        "E": 8,
+        "F": 185,
+        "K": 6,
+        "L": 2,
+        "P": 2,
+        "S": 2,
+        "Y": 1
+    },
+    "design": {
+        "paradigm": "object_oriented",
+        "shared": {
+            "agreement": [
+                {
+                    "contract": "Dashboard Inertia props (repositories, change_requests, notifications, journey)",
+                    "decision": "Migrated",
+                    "locator": "src/http/handlers/dashboard.rs -> resources/js/pages/Dashboard.tsx",
+                    "party": "Producer",
+                    "reason": "F38"
+                },
+                {
+                    "contract": "Dashboard Inertia props (repositories, change_requests, notifications, journey)",
+                    "decision": "Migrated",
+                    "locator": "resources/js/pages/Dashboard.tsx",
+                    "party": "Consumer",
+                    "reason": "F39"
+                },
+                {
+                    "contract": "POST /repositories form fields (NewRepository input)",
+                    "decision": "Migrated",
+                    "locator": "resources/js/pages/Repositories/New.tsx -> src/http/handlers/repositories.rs",
+                    "party": "Producer",
+                    "reason": "F40"
+                },
+                {
+                    "contract": "POST /repositories form fields (NewRepository input)",
+                    "decision": "Migrated",
+                    "locator": "src/http/handlers/repositories.rs",
+                    "party": "Consumer",
+                    "reason": "F41"
+                },
+                {
+                    "contract": "palette shared prop shape {repositories, change_requests, runs}",
+                    "decision": "UnchangedCompatible",
+                    "locator": "src/http/middleware/handle_inertia_requests.rs -> resources/js/components/command_palette.tsx",
+                    "party": "Consumer",
+                    "reason": "F42"
+                }
+            ],
+            "boundaries": {
+                "dependency_direction": "F50",
+                "driven_ports": ["F47", "F48", "F49"],
+                "driving_port": "F46"
+            },
+            "claims": [
+                {
+                    "admitted_input": "F64",
+                    "bypass": "F66",
+                    "constructor": "support::create_repository + support::seed_repository (or git clone for import)",
+                    "consumer": "dashboard::show, change_requests handlers, branches::summaries",
+                    "harm": "F63",
+                    "id": "C1",
+                    "owner": "src/http/handlers/repositories.rs::store with src/support/git.rs::seed_repository",
+                    "proposition": "F62",
+                    "public_observation": "F65"
+                }
+            ],
+            "closure": [
+                {
+                    "axis": "Safety",
+                    "basis": "F70",
+                    "design": "Pass",
+                    "runtime": "DesignedNotBuilt",
+                    "subject": "F69"
+                },
+                {
+                    "axis": "PublicReachability",
+                    "basis": "F72",
+                    "design": "Pass",
+                    "runtime": "DesignedNotBuilt",
+                    "subject": "F71"
+                }
+            ],
+            "constraints": [
+                {
+                    "id": "K1",
+                    "text": "F17"
+                },
+                {
+                    "id": "K2",
+                    "text": "F18"
+                },
+                {
+                    "id": "K3",
+                    "text": "F19"
+                },
+                {
+                    "id": "K4",
+                    "text": "F20"
+                },
+                {
+                    "id": "K5",
+                    "text": "F21"
+                },
+                {
+                    "id": "K6",
+                    "text": "F22"
+                }
+            ],
+            "decisions": [
+                {
+                    "id": "D1",
+                    "slices": ["S1"],
+                    "text": "F7"
+                },
+                {
+                    "id": "D2",
+                    "slices": ["S1"],
+                    "text": "F8"
+                },
+                {
+                    "id": "D3",
+                    "slices": ["S1"],
+                    "text": "F9"
+                },
+                {
+                    "id": "D4",
+                    "slices": ["S1"],
+                    "text": "F10"
+                },
+                {
+                    "id": "D5",
+                    "slices": ["S1"],
+                    "text": "F11"
+                },
+                {
+                    "id": "D6",
+                    "slices": ["S1", "S2"],
+                    "text": "F12"
+                },
+                {
+                    "id": "D7",
+                    "slices": ["S2"],
+                    "text": "F13"
+                },
+                {
+                    "id": "D8",
+                    "slices": ["S2"],
+                    "text": "F14"
+                },
+                {
+                    "id": "D9",
+                    "slices": ["S2"],
+                    "text": "F15"
+                },
+                {
+                    "id": "D10",
+                    "slices": ["S2"],
+                    "text": "F16"
+                }
+            ],
+            "impact": [
+                {
+                    "decision": "Changed",
+                    "kind": "route",
+                    "locator": "src/routes/web.rs:19",
+                    "reason": "F30"
+                },
+                {
+                    "decision": "Changed",
+                    "kind": "handler",
+                    "locator": "src/http/handlers/dashboard.rs",
+                    "reason": "F31"
+                },
+                {
+                    "decision": "Changed",
+                    "kind": "handler-and-input",
+                    "locator": "src/http/handlers/repositories.rs",
+                    "reason": "F32"
+                },
+                {
+                    "decision": "Changed",
+                    "kind": "adapter",
+                    "locator": "src/support/git.rs:127",
+                    "reason": "F33"
+                },
+                {
+                    "decision": "Changed",
+                    "kind": "page",
+                    "locator": "resources/js/pages/Dashboard.tsx",
+                    "reason": "F34"
+                },
+                {
+                    "decision": "Changed",
+                    "kind": "page",
+                    "locator": "resources/js/pages/Repositories/New.tsx",
+                    "reason": "F35"
+                },
+                {
+                    "decision": "Changed",
+                    "kind": "component",
+                    "locator": "resources/js/components/command_palette.tsx:67",
+                    "reason": "F36"
+                },
+                {
+                    "decision": "Changed",
+                    "kind": "tests",
+                    "locator": "tests/repositories.rs",
+                    "reason": "F37"
+                }
+            ],
+            "laws": [
+                {
+                    "id": "L1",
+                    "kind": "Invariant",
+                    "layer": "Infrastructure",
+                    "owner": "src/http/handlers/repositories.rs::store with src/support/git.rs",
+                    "statement": "F53",
+                    "treatment": {
+                        "cases": ["F54", "F55", "F56"],
+                        "kind": "Finite",
+                        "reason": "F57"
+                    }
+                },
+                {
+                    "id": "L2",
+                    "kind": "Invariant",
+                    "layer": "Application",
+                    "owner": "src/http/handlers/dashboard.rs",
+                    "statement": "F58",
+                    "treatment": {
+                        "cases": ["F59", "F60"],
+                        "kind": "Finite",
+                        "reason": "F61"
+                    }
+                }
+            ],
+            "not_applicable": [
+                {
+                    "analysis": "architectural_tests",
+                    "reason": "F43"
+                },
+                {
+                    "analysis": "contract_tests",
+                    "reason": "F44"
+                },
+                {
+                    "analysis": "prefactoring",
+                    "reason": "F45"
+                }
+            ],
+            "observations": [
+                {
+                    "cannot_distinguish": "F52",
+                    "description": "F51",
+                    "result_type": "Inertia page props (component + props JSON)"
+                }
+            ],
+            "reuse": [
+                {
+                    "decision": "Extend",
+                    "locator": "src/support/git.rs:127",
+                    "reason": "F23",
+                    "symbol": "seed_repository"
+                },
+                {
+                    "decision": "Extend",
+                    "locator": "src/http/handlers/repositories.rs:14",
+                    "reason": "F24",
+                    "symbol": "NewRepository"
+                },
+                {
+                    "decision": "Extend",
+                    "locator": "src/http/handlers/repositories.rs:36",
+                    "reason": "F25",
+                    "symbol": "store"
+                },
+                {
+                    "decision": "Reuse",
+                    "locator": "src/http/middleware/handle_inertia_requests.rs:36",
+                    "reason": "F26",
+                    "symbol": "palette"
+                },
+                {
+                    "decision": "Reuse",
+                    "locator": "src/http/handlers/branches.rs:47",
+                    "reason": "F27",
+                    "symbol": "summaries"
+                },
+                {
+                    "decision": "Reuse",
+                    "locator": "resources/js/components/empty_state.tsx:7",
+                    "reason": "F28",
+                    "symbol": "EmptyState"
+                },
+                {
+                    "decision": "Reuse",
+                    "locator": "src/support/refusal.rs:16",
+                    "reason": "F29",
+                    "symbol": "refused"
+                }
+            ],
+            "risks": [
+                {
+                    "allowed": "F75",
+                    "forbidden": "F76",
+                    "id": "Y1",
+                    "kind": "Stressor",
+                    "owner": "src/http/handlers/repositories.rs",
+                    "preserved": "F74",
+                    "residue": "F77",
+                    "source": "F73"
+                }
+            ],
+            "states": [
+                {
+                    "kind": "Admitted",
+                    "owner": "src/jobs/after_push.rs:180",
+                    "state": "F67"
+                },
+                {
+                    "kind": "Excluded",
+                    "owner": "resources/js/pages/Repositories/New.tsx",
+                    "state": "F68"
+                }
+            ]
+        },
+        "slices": {
+            "S1": {
+                "oracle": "tests/repositories.rs",
+                "public_oracle": {
+                    "expected": "F86",
+                    "falsifier": "F87",
+                    "promises": ["P1"],
+                    "stimulus": "F85"
+                },
+                "supports": ["tests/common/mod.rs", "tests/e2e/core-loop.mjs"],
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "resources/js/pages/Repositories/New.tsx",
+                        "reason": "F78"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/routes/web.rs",
+                        "reason": "F79"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/repositories.rs",
+                        "reason": "F80"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/git.rs",
+                        "reason": "F81"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/components/command_palette.tsx",
+                        "reason": "F82"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/repositories.rs",
+                        "reason": "F83"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/e2e/core-loop.mjs",
+                        "reason": "F84"
+                    }
+                ],
+                "verification": ["cargo test --test repositories", "node tests/e2e/core-loop.mjs"]
+            },
+            "S2": {
+                "oracle": "tests/dashboard.rs",
+                "public_oracle": {
+                    "expected": "F92",
+                    "falsifier": "F93",
+                    "promises": ["P2"],
+                    "stimulus": "F91"
+                },
+                "supports": ["tests/common/mod.rs", "tests/notifications.rs"],
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/dashboard.rs",
+                        "reason": "F88"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Dashboard.tsx",
+                        "reason": "F89"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "tests/dashboard.rs",
+                        "reason": "F90"
+                    }
+                ],
+                "verification": ["cargo test --test dashboard", "npm run types:check"]
+            }
+        }
+    },
+    "examination": {
+        "E1": {
+            "observations": ["F184", "F185"],
+            "verdict": "met"
+        },
+        "E2": {
+            "observations": ["F180"],
+            "verdict": "met"
+        },
+        "E3": {
+            "observations": ["F181"],
+            "verdict": "met"
+        },
+        "E4": {
+            "observations": ["F182"],
+            "verdict": "met"
+        },
+        "E5": {
+            "observations": ["F183"],
+            "verdict": "met"
+        },
+        "E6": {
+            "observations": ["F183"],
+            "verdict": "met"
+        },
+        "E7": {
+            "observations": ["F183"],
+            "verdict": "met"
+        },
+        "E8": {
+            "observations": ["F182", "F183"],
+            "verdict": "met"
+        }
+    },
+    "expectations": {
+        "rows": [
+            {
+                "id": "E1",
+                "lacuna": "F95",
+                "promises": ["P1"],
+                "text": "F94"
+            },
+            {
+                "id": "E2",
+                "lacuna": "F97",
+                "promises": ["P1"],
+                "text": "F96"
+            },
+            {
+                "id": "E3",
+                "lacuna": "F99",
+                "promises": ["P1"],
+                "text": "F98"
+            },
+            {
+                "id": "E4",
+                "lacuna": "F101",
+                "promises": ["P2"],
+                "text": "F100"
+            },
+            {
+                "id": "E5",
+                "lacuna": "F103",
+                "promises": ["P2"],
+                "text": "F102"
+            },
+            {
+                "id": "E6",
+                "lacuna": "F105",
+                "promises": ["P2"],
+                "text": "F104"
+            },
+            {
+                "id": "E7",
+                "lacuna": "F107",
+                "promises": ["P2"],
+                "text": "F106"
+            },
+            {
+                "id": "E8",
+                "lacuna": "F109",
+                "promises": ["P2"],
+                "text": "F108"
+            }
+        ]
+    },
+    "facts": {
+        "F1": "## Outcome\n\n`/` is a returning user's home — repositories, open change requests, and unread notifications first — and repository creation is a focused page instead of a seven-field form embedded in a feed.\n\n## Why now\n\nPlan decisions 2, 3 and R11 are still unshipped: the Dashboard renders a cross-repo journey feed and an inline create form that teaches the legacy `commands` field before the repository list. Review findings U-04, PM finding 2 and 6 all point here. The home screen is the first thing a GitHub/Entire user sees.\n\n## Requirements\n\n- Home (`/`): keep the shell; replace the body with:\n  1. A clear heading and one primary \"New repository\" action (link to the new page). Empty state for a new user explains the three-step loop (open a change request, commit in the browser, land on passing evidence) and offers \"New repository\" / \"Try a sample repository\".\n  2. Open change requests across readable repositories: title, repository, branch, state, latest check state, link. Empty state with next action.\n  3. Repositories: name, description, open-change count, link. Empty state with next action.\n  4. Unread notifications (most recent few): link to notifications, each item linked to its target when available (the notification issue adds the target; render a link if present now).\n- Remove the cross-repo journey feed from the Dashboard. The event record moves to the repository History tab (separate issue). Remove the journey prop from the handler.\n- New repository page: route `GET /repositories/new`, reachable from the Dashboard button, palette, and empty states. Form:\n  - Create: name, description (optional), and an optional checkbox \"Add a starter CI workflow\" (default on) that seeds `.kiln/workflows/ci.toml` with a clear, editable starter job (a harmless shell step is fine). No legacy per-line `commands` field and no inline mirror fields.\n  - Import: a second tab/section \"Import from an existing URL\" (public URL; private credentials are a separate issue) preserving current import behaviour and cleanup.\n  - Server keeps accepting the create request with the same or updated fields; the UI must no longer send or advertise `commands` or mirror fields. Existing repositories with stored `commands` keep working internally until the legacy fallback is retired.\n- Repository creation still seeds a first commit (README + optional starter workflow) and cleans up on failure. Validate name uniqueness/format and surface errors inline.\n- Update the command palette destination for \"create a repository\" and any \"New repository\" links.\n- Tests: Dashboard props/order no longer include journey; new page renders and creates a seeded repo; import path still works through the new page; failure cleanup; update the browser E2E to create from the new page.\n\n## Acceptance criteria\n\n- [ ] Dashboard shows open changes, repositories, unread notifications; no journey feed; repository list is above the fold on a normal desktop viewport.\n- [ ] `/repositories/new` exists with Create and Import, no mirror/commands fields; seeds README + optional starter workflow; cleanup on failure.\n- [ ] All links/empties/palette point to the new flow.\n- [ ] Feature tests and E2E pass.\n\n## Out of scope\n\nRepository settings/edit/delete/mirror configuration (separate issue), sample repository generation (separate issue), remote import credentials (separate issue).\n\n## Dependencies\n\nRecommended after `#2` (interface system). The onboarding sample repo builds on this page.",
+        "F10": "Repository name validation adds unique(Repository::name) to the existing regex \\A[\\w.-]+\\z and max_length(255) rules; failures surface inline through the Inertia form errors on Repositories/New",
+        "F100": "On /, the user sees the dashboard shell with a heading and exactly one primary 'New repository' action leading to /repositories/new; a user with nothing yet sees an empty state explaining the three-step loop (open a change request, commit in the browser, land on passing evidence).",
+        "F101": "The oracle checks the page payload and section order; it does not see that there is exactly one visually primary action, or how the three-step-loop empty state actually reads on screen.",
+        "F102": "Open change requests across the user's readable repositories appear next, each with title, repository, branch, state, latest check state and a link that leads to that change request.",
+        "F103": "The oracle verifies each open change request's fields in the payload; it does not see that every row renders readably or that its link leads to the change request in the rendered page.",
+        "F104": "Then the repositories section lists each repository with name, description, open-change count and a link to the repository.",
+        "F105": "The oracle checks the repositories payload fields; it does not see the rendered open-change count per repository or that each entry links to its repository on screen.",
+        "F106": "Finally, the most recent unread notifications appear, each linked to its target when one exists.",
+        "F107": "The oracle checks the notification target data in the payload; it does not see that each unread notification renders as a working link to its target on screen.",
+        "F108": "The cross-repo journey feed is gone from the dashboard home — no feed on screen and none of its data behind the page.",
+        "F109": "The oracle asserts the feed's data is absent from the page payload; it does not see the visual absence of the journey feed on the rendered home page.",
+        "F11": "Creation stays transactional with cleanup on failure as today: repository row plus optional mirror row in one db transaction, then create/seed on disk, and on any failure remove the repository directory, delete the row, and refuse with support::refused (409) naming the failing step",
+        "F110": "A signed-in user opens the dedicated new-repository page from the home screen",
+        "F111": "The page renders at its own address as a focused create-and-import page, and no legacy per-line build-commands field is offered anywhere on it",
+        "F112": "The user gets one clear page for creating or importing a repository instead of a long form embedded in the home feed",
+        "F113": "The page could render while the import section stays invisible; the browser end-to-end row covers the rendered sections",
+        "F114": "A signed-in user submits the new page create form with a name and description, leaving the starter-workflow box at its default, and sends no build commands",
+        "F115": "The create is accepted and redirects to the new repository, whose first commit on the trunk holds the README plus the starter CI workflow file",
+        "F116": "The user lands on a ready repository with a first commit and an editable starter CI workflow, without ever typing build commands",
+        "F117": "A signed-in user submits the create form with the starter-workflow box unchecked",
+        "F118": "The create is accepted and its first commit on the trunk holds only the README, with no workflow file seeded",
+        "F119": "The user can start a bare repository that begins with just a README",
+        "F12": "The command palette destination create a repository (resources/js/components/command_palette.tsx) and every New repository link and empty state point to /repositories/new, replacing /#new-repository",
+        "F120": "A signed-in user submits the import section of the new page with a name and a public repository URL, and no build commands",
+        "F121": "The import is accepted, the remote history is cloned into a repository directory, and the import is recorded on the repository history",
+        "F122": "The user brings an existing public repository into the kiln from the same focused page, without entering build commands",
+        "F123": "A signed-in user submits the create form and the seeded first commit fails",
+        "F124": "The request is refused with a conflict and neither a repository row nor a repository directory remains",
+        "F125": "The user sees a clear failure and their home still lists no half-created repository",
+        "F126": "A signed-in user submits the import section with a URL that cannot be cloned",
+        "F127": "The user sees the failed import refused and nothing left behind",
+        "F128": "A signed-in user submits the create form with a repository name that already exists",
+        "F129": "The form returns with an inline error on the name field and no second repository is stored",
+        "F13": "dashboard::show drops the journey query and the journey prop; the Dashboard body order is heading + one primary New repository action (link to /repositories/new) plus the three-step-loop empty state, then open change requests, then repositories, then unread notifications",
+        "F130": "The user sees the name conflict explained right on the form",
+        "F131": "In a browser, a signed-in user opens the command palette, chooses the create-a-repository entry, and submits the create form on the page it leads to",
+        "F132": "The palette entry leads to the new repository page, which shows the create form with the starter-workflow box checked by default and an import field, and no commands field; submitting creates the repository",
+        "F133": "The user creates a repository from the focused page reached through the palette, with no legacy commands field anywhere",
+        "F134": "A signed-in member of a repository that holds an open change request with a firing and an unread notification visits the home page",
+        "F135": "The home page renders its sections in body order: open changes, then repositories, then unread notifications",
+        "F136": "The returning user lands on a home whose open changes come first, then their repositories, then their unread notifications",
+        "F137": "A signed-in user who owns one repository and is a member of another visits the home page; both readable repositories hold open changes, one change has an older failed firing and a newer passing one, another change is already decided, and a repository the user cannot read holds a change of its own",
+        "F138": "The home lists exactly the open changes of the readable repositories, each with title, repository, branch, state, a link to the change, and its newest check state; and each readable repository with name, description, open-change count, and a link; decided changes and unreadable repositories stay off",
+        "F139": "The user sees every open change across their repositories with its latest check state and a link to it, and every repository with its open-change count",
+        "F14": "Each open change request on the dashboard carries title, repository, branch, state, a link, and its latest check state (newest Build on its head_branch, same query shape as branches::summaries); each repository carries name, description, link, and an open-change count",
+        "F140": "A brand-new signed-in user with no repositories, no open changes, and no notifications visits the home page",
+        "F141": "The home page renders with the open-changes, repositories, and unread-notifications sections present but empty, and with no journey feed in the page payload",
+        "F142": "The new user gets the empty home that explains the three-step loop and offers a new repository, with no journey feed behind it",
+        "F143": "A signed-in user whose repository has a recorded journey event visits the home page",
+        "F144": "The page payload carries no journey feed and none of its entries, while the journey event itself is still recorded",
+        "F145": "The user no longer sees the cross-repository journey feed on the home, and the record behind it is kept",
+        "F146": "A signed-in member with three unread notifications — one about a change request, one about a build, one about nothing in particular — plus one already-read notification visits the home page",
+        "F147": "The three unread notifications appear most recent first, each linked to its target when one exists — the change request or the build — and the already-read one stays off",
+        "F148": "The user sees their most recent unread notifications, each leading to what it is about",
+        "F149": "A notification without a target could serialize its link as an explicit null instead of omitting it",
+        "F15": "Unread notifications are the most recent few with a link to /notifications; each item links to its target when the underlying journey event carries change_request_id (/change-requests/{id}) or build_id (/builds/{id}), rendered only when present",
+        "F16": "The journey event record itself is untouched: actions::record_journey keeps writing it and it moves to the repository History tab in a separate issue; only the dashboard feed and prop are removed",
+        "F17": "Home (/) keeps the existing shell/layout; only the body is replaced; sections are capped (10 open change requests, 10 notifications) so the repository list sits above the fold on a normal desktop viewport",
+        "F174": "A signed-in user submits the create form on /repositories/new with a repository name that is already taken (examine finding E2)",
+        "F175": "The browser is sent back to /repositories/new and the re-rendered page's errors prop carries the name field's uniqueness message, so the form shows the error inline next to the name field",
+        "F176": "Observed: the follow-up GET /repositories/new carrying the POST response cookies renders props.errors.name with 'The name has already been taken.' and the message appears in the page body",
+        "F177": "A signed-in user submits the create form on /repositories/new with a name that is not a simple slug, 'bad name!' (examine finding E2, format-invalid case)",
+        "F178": "The browser is sent back to /repositories/new and the re-rendered page's errors prop carries the name field's format-invalid message, so the form shows the error inline next to the name field",
+        "F179": "Observed: the follow-up GET /repositories/new carrying the POST response cookies renders props.errors.name with 'The name field format is invalid.' and the message appears in the page body",
+        "F18": "Out of scope: repository settings/edit/delete/mirror configuration, sample repository generation, remote import credentials; the new page does not advertise mirror fields and import stays public-URL-only (regex https?://)",
+        "F180": "E2 probe (real Chrome, rework candidate): after creating repo 'probe1-repo-<stamp>' (landed on /repositories/2), resubmitting the SAME name on /repositories/new kept URL at /repositories/new, showed [role=alert] 'The name has already been taken.', set input[name=name] aria-invalid=\"true\", and created no new row on / (repo link count stayed 1) and no new storage/repos directory. Invalid name 'bad name!!' showed [role=alert] 'The name field format is invalid.' with aria-invalid=\"true\" and likewise no row/directory. A failed import (import_url=https://invalid.invalid/x/y.git) stayed on /repositories/new with an inline alert and left no new repository on / and no new storage/repos directory.",
+        "F181": "E3 probe (real Chrome + git ls-tree on the seeded bare repo): creating with the starter-CI checkbox ON landed on /repositories/3 and its first commit (HEAD) contains exactly [.kiln/workflows/ci.toml, README.md]; the ci.toml is a clear editable starter job (name=\"CI\", on push/change_request, comment 'Edit this file to run your real checks', jobs.build with a replaceable echo step). Creating with the checkbox OFF landed on /repositories/4 whose first commit contains only [README.md]. The repository page itself references the workflow. No page errors.",
+        "F182": "E4/E8 probe on GET / as a fresh signed-in user (real Chrome): h1 'dashboard' with subtitle; exactly one PRIMARY 'New repository' action (ember button-styled <a href=/repositories/new>) beside the heading — the only other 'New repository' link is a small non-primary inline link inside the empty state, which reads 'Three steps and your work lands on passing evidence: 1 Open a change request 2 Commit in the browser 3 Land on passing evidence'. No 'journey' anywhere in the visible page text; page props (Inertia data-page) have keys change_requests/repositories/notifications only, no journey prop/feed.",
+        "F183": "E5/E6/E7/E8 probe on GET / as a signed-in user owning a repo with an OPEN change request whose fired build succeeded (real Chrome, full UI loop: create repo -> open CR -> worktree edit -> commit & fire checks -> build 'succeeded'): OPEN CHANGE REQUESTS row renders '#1 <title> <repo> · change/1 | open | succeeded' (title, repository, branch, state, latest check state) and its link lands on /change-requests/2. REPOSITORIES row renders '<name> <description> 1 open change' with link /repositories/5 (name, description, open-change count, link). NOTIFICATIONS shows unread items ('firing passed', 'firing started') each rendered as a working link to its target (/builds/2). Sections render in order heading -> open change requests -> repositories -> notifications. No 'journey' in visible text; props carry no journey feed/prop — the only 'journey' string in the raw HTML is the nested journey_event descriptor inside each notification item, not a feed. No page errors.",
+        "F184": "Declared e2e suite (npm run test:e2e, real Chrome via CHROME_PATH, BASE_URL=http://127.0.0.1:8000) ran once against the rework candidate on a fresh DB (kiln_examine2) with own serve/queue/reverb on 127.0.0.1:8000: exit 0, kept output line '✓ core loop passed: <forwarded>/repositories/1 · change request 1' (register -> palette -> create repo on /repositories/new without commands -> open CR -> worktree edit -> commit & fire checks -> build succeeded -> land).",
+        "F185": "E1 probe (real Chrome, signed-in user on GET /repositories/new): input[name=name] present (1), description field present (1), input[name=starter_ci] present (1) and CHECKED by default with label 'Add a starter CI workflow', zero [name=commands] inputs and no name=\"commands\" anywhere in the page HTML, input[name=import_url] present (1) in a visible Import section alongside a visible Create section. No page errors.",
+        "F19": "Existing repositories with stored commands keep working: the commands column and the legacy fallback in src/jobs/after_push.rs (start_legacy_run) stay until a separate retirement issue",
+        "F2": "A returning user lands on a home that shows their repositories, open changes and unread notifications, and creates or imports a repository from a focused /repositories/new page",
+        "F20": "The server keeps accepting the create request with the same or updated fields; the UI must no longer send or advertise commands or mirror fields for create",
+        "F21": "Import preserves current behaviour and cleanup: bare git clone into the storage repos dir, configure_repository, record the repository.imported journey event, and on failure remove the directory, delete the row, and refuse",
+        "F22": "Repository creation still seeds a first commit (README + optional starter workflow) and cleans up on failure; name uniqueness and format are validated and errors surface inline",
+        "F23": "extend with a starter-workflow seed path (fixed .kiln/workflows/ci.toml when starter_ci is on and commands is empty) while keeping the commands-generated path for legacy callers",
+        "F24": "make commands optional, add starter_ci, keep mirror/import fields accepted for compatibility; no second input struct",
+        "F25": "the create-vs-import branch and cleanup already exist; add the starter-CI seed branch and the new() page handler in the same module",
+        "F26": "the readable-repository scoping (owner plus memberships) is reused by the dashboard query; no second scoping rule is introduced",
+        "F27": "the latest-Build-per-branch query shape is reused for the latest check state on dashboard change requests",
+        "F28": "existing page components (EmptyState, FormField, Button, Tabs) are reused; Repositories/New is modeled on resources/js/pages/Workflows/New.tsx",
+        "F29": "the 409 refusal with an actionable message is the existing create-failure surface, kept for import and seed failures",
+        "F3": "A signed-in user creates a repository from the dedicated /repositories/new page — name, optional description, and an optional \"Add a starter CI workflow\" checkbox (default on) that seeds .kiln/workflows/ci.toml with a clear editable starter job — or imports an existing public URL, with no legacy per-line commands field in the UI; creation seeds a first commit (README + optional starter workflow), validates the name, surfaces errors inline, and cleans up on failure.",
+        "F30": "add GET /repositories/new before /repositories/{repository} so the static segment wins",
+        "F31": "remove the journey query and prop; add open-change counts, latest check state, and notification target links",
+        "F32": "add the new() page handler; NewRepository gains starter_ci and optional commands; store branches to the starter-CI seed",
+        "F33": "seed_repository gains the starter-workflow variant; create_repository/configure_repository/install_trunk_hook unchanged",
+        "F34": "body replaced: heading + New repository action, open change requests, repositories, notifications; journey section and inline create form removed",
+        "F35": "new focused Create/Import page for repository creation (file created by S1)",
+        "F36": "create-a-repository destination href becomes /repositories/new",
+        "F37": "create/import go through the new page and the no-commands contract; add dashboard prop assertions (tests/dashboard.rs) and update tests/e2e/core-loop.mjs to create from /repositories/new",
+        "F38": "journey prop removed; open-change counts, latest check state, and notification target links added; page updated in the same diff",
+        "F39": "Dashboard.tsx drops the journey section and renders the new props; no other consumer of the journey prop exists",
+        "F4": "The dashboard home (/) keeps its shell and shows, in order: a heading with one primary \"New repository\" action plus an empty state explaining the three-step loop; open change requests across readable repositories with title, repository, branch, state, latest check state and a link; repositories with name, description, open-change count and a link; and the most recent unread notifications, each linked to its target when one exists. The cross-repo journey feed and its prop are gone.",
+        "F40": "the create form sends name, description, starter_ci only; no commands or mirror fields; the old Dashboard inline form is removed",
+        "F41": "store keeps accepting legacy commands/mirror fields as optional; empty commands plus starter_ci seeds the starter ci.toml",
+        "F42": "the shared prop shape is unchanged; only the static create-a-repository destination href inside the component changes",
+        "F43": "no structural linter or existing general law in this repo is violated by the change; dependency direction (handlers -> models/support, git/Inertia adapters at the edge) is unchanged, so no new architecture check is added",
+        "F44": "all touched contracts (Dashboard Inertia props, POST /repositories form fields) live in one deployable and change in the same commit, covered by the primary oracle; the persisted schema is unchanged (commands column stays for the legacy fallback), so no contract test",
+        "F45": "size M: prefactoring is advice; touched files keep the resource-oriented handler/model layout AGENTS.md declares and no behaviour-preserving move is needed before the change",
+        "F46": "Web routes in src/routes/web.rs: GET / (dashboard::show), GET /repositories/new (repositories::new), POST /repositories (repositories::store)",
+        "F47": "models layer src/models (typed queries, create!, policies)",
+        "F48": "git/filesystem adapter src/support/git.rs via laravel Process (git CLI)",
+        "F49": "Inertia render port (pages under resources/js/pages)",
+        "F5": "GET /repositories/new renders a focused page with Create (name, optional description, starter-CI checkbox default on) and Import sections, no commands/mirror advertised for create; POST /repositories accepts the create without commands, seeds README + optional starter .kiln/workflows/ci.toml, cleans up on failure; import path and failure cleanup still work; palette and links point to /repositories/new",
+        "F50": "handlers depend inward on models and support ports; git and Inertia adapters sit at the edge and translate failures into Refusal/Redirect; no handler shells out to git directly — all git goes through src/support/git.rs",
+        "F51": "GET / as a signed-in user renders the Dashboard Inertia page; the props payload is asserted in feature tests",
+        "F52": "rendered HTML alone cannot distinguish an absent journey prop from an empty journey list, so the oracle asserts on the props payload, not on visible text",
+        "F53": "A repository creation either leaves a repository row, a bare repository directory, and a trunk commit, or leaves none of them — a failed create cleans up after itself",
+        "F54": "failed import: 409, no row, no directory (tests/repositories.rs)",
+        "F55": "failed seed: 409, no row, no directory",
+        "F56": "happy create: row + directory + head_sha(main) Some + starter ci.toml when starter_ci on",
+        "F57": "finite failure classes are covered by named feature-test cases; the happy path is asserted on the seeded trunk",
+        "F58": "The dashboard lists exactly the open change requests of the user's readable repositories, each with the newest Build on its head branch, and each repository with its open-change count",
+        "F59": "dashboard shows open CRs with latest check state and repos with counts for owner plus member",
+        "F6": "GET / renders heading + primary New repository action, empty state with the three-step loop, open change requests with latest check state, repositories with open-change counts, unread notifications with target links, and no journey feed or journey prop",
+        "F60": "dashboard shows no journey prop",
+        "F61": "finite fixture cases over owner/member/membership setups in tests/dashboard.rs",
+        "F62": "After POST /repositories succeeds, the repository has a seeded trunk: a first commit with README.md and, when starter_ci is on, .kiln/workflows/ci.toml",
+        "F63": "a repository without a trunk commit breaks the change-request flow and its dashboard link",
+        "F64": "NewRepository form: name, optional description, starter_ci, optional import_url",
+        "F65": "support::head_sha(id, main) is Some and support::workflow_files(id, main) contains ci.toml when starter_ci is on, asserted in tests/repositories.rs",
+        "F66": "a hard process kill between row insert and seed can strand a row without a trunk: cleanup runs on the returned-error path only, no watchdog; accepted residue, owner repositories::store",
+        "F67": "Repository.commands may be non-empty for repositories created before this change; the legacy fallback in src/jobs/after_push.rs still runs them",
+        "F68": "The create UI sending a per-line commands field or inline mirror fields for a new repository",
+        "F69": "repository creation cleanup on failure",
+        "F7": "GET /repositories/new is registered in src/routes/web.rs before GET /repositories/{repository} so the static segment wins over the {repository} binding; it renders the new Inertia component Repositories/New",
+        "F70": "the cleanup path (remove directory, delete row, refused 409) exists in repositories::store and is kept; runtime observation owed by the failed-import and failed-seed cases in tests/repositories.rs at RED/GREEN",
+        "F71": "GET /repositories/new",
+        "F72": "the route is registered before the {repository} binding and the palette, Dashboard button, and empty states all link to it; buildable once S1 lands",
+        "F73": "the git clone or seed process fails or is killed mid-create",
+        "F74": "other repositories and other users' creates are unaffected: per-repository directory, row+mirror in one db transaction",
+        "F75": "a 409 refusal naming the failing step, with the repository row and directory removed",
+        "F76": "a half-created repository visible on the dashboard or pushable over http",
+        "F77": "a hard kill between insert and cleanup can strand a row without a trunk; no watchdog exists today, accepted for size M",
+        "F78": "focused Create/Import page for the new route",
+        "F79": "register GET /repositories/new before /repositories/{repository}",
+        "F8": "Repositories/New has a Create section (name, optional description, starter_ci checkbox default on) and an Import section (name + public import_url); both post to POST /repositories; the create UI never sends or advertises the legacy per-line commands field or inline mirror fields",
+        "F80": "new() page handler; NewRepository gains starter_ci with optional commands; store seeds starter CI and keeps cleanup",
+        "F81": "seed_repository gains the starter .kiln/workflows/ci.toml path",
+        "F82": "create-a-repository destination becomes /repositories/new",
+        "F83": "create without commands, new page renders, import through the new page, failure cleanup",
+        "F84": "browser E2E creates the repository from /repositories/new",
+        "F85": "GET /repositories/new as a signed-in user; then POST /repositories with name, description, starter_ci on (no commands field); then POST /repositories with name + import_url",
+        "F86": "the page renders Create and Import sections with no commands or mirror fields advertised; create redirects to /repositories/{id} with a trunk commit holding README.md and .kiln/workflows/ci.toml; import clones, configures, and records repository.imported; a failed create or import returns 409 and leaves no row and no directory; the palette and all New repository links point to /repositories/new",
+        "F87": "a create succeeds without a trunk commit or without the starter ci.toml when starter_ci is on, the form sends or advertises commands, or a failed create leaves a row or directory behind",
+        "F88": "drop the journey query/prop; add open-change counts, latest check state per open CR, notification target links",
+        "F89": "body replaced with heading + New repository action, open CRs, repositories, notifications; journey section and inline create form removed",
+        "F9": "The NewRepository input in src/http/handlers/repositories.rs keeps accepting legacy commands/mirror fields as optional for compatibility and adds starter_ci (default true); when commands is absent or empty and starter_ci is on, the seed writes a fixed editable starter .kiln/workflows/ci.toml (name CI, on push+change_request, one harmless echo step) instead of generating steps from commands; starter_ci off seeds README only",
+        "F90": "feature tests asserting Dashboard props/order and the absent journey prop",
+        "F91": "GET / as a signed-in user who owns or is a member of repositories holding an open change request with a build and an unread notification",
+        "F92": "the Dashboard renders heading + one primary New repository action, the three-step-loop empty state for a new user, open change requests with title/repository/branch/state/latest check state/link, repositories with name/description/open-change count/link, and unread notifications with target links; the props payload has no journey prop",
+        "F93": "a journey prop or journey feed is present, a section is missing or out of order, or an open change request lacks its latest check state",
+        "F94": "On /repositories/new, a signed-in user sees a Create section with a name field, an optional description field and an 'Add a starter CI workflow' checkbox that is on by default, with no legacy per-line commands field anywhere on the page; a separate Import section on the same page offers importing an existing public repository URL.",
+        "F95": "The oracle checks that the POST payload omits commands/mirror fields and that the handler renders Create/Import sections, but it does not see the checkbox's rendered default-on state or whether any commands-like input is actually visible on the page.",
+        "F96": "An invalid or duplicate repository name is reported inline on the form, and a failed create or import leaves no half-created repository behind in the user's lists.",
+        "F97": "The oracle observes the 409 response and the absence of a stored row/directory at the API layer; it does not see the inline in-form error message the user reads or the absence of the failed repository in the rendered lists.",
+        "F98": "Creating from that page lands the user on the new repository whose first commit contains a README, and — when the checkbox is on — a starter CI workflow already set up and ready to edit; with the checkbox off, just the README.",
+        "F99": "The oracle asserts the seeded first commit's contents; it does not see that a person browsing the new repository finds a clear, editable starter CI job, nor the visible post-create landing the user experiences."
+    },
+    "product": {
+        "promises": [
+            {
+                "id": "P1",
+                "kind": "Outcome",
+                "text": "F3"
+            },
+            {
+                "id": "P2",
+                "kind": "Outcome",
+                "text": "F4"
+            }
+        ],
+        "slices": [
+            {
+                "id": "S1",
+                "observation": "F5",
+                "promises": ["P1"]
+            },
+            {
+                "id": "S2",
+                "observation": "F6",
+                "promises": ["P2"]
+            }
+        ]
+    },
+    "request": "F1",
+    "schema": "nwdes.handoff",
+    "scope": {
+        "id": "dashboard-home",
+        "kind": "Feature"
+    },
+    "version": 4,
+    "work": {
+        "size": "M",
+        "value": "F2"
+    }
 }

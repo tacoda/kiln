@@ -1,1 +1,162 @@
-{"answers": {"TEST-1": {"answer": "yes", "locator": "docs/feature/dashboard-home/acceptance.md:246", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "TEST-2": {"answer": "yes", "locator": "docs/feature/dashboard-home/architecture.md:379", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "TEST-3": {"answer": "yes", "locator": "src/routes/web.rs:14", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "TEST-4": {"answer": "yes", "locator": "tests/dashboard.rs:173", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "TEST-5": {"answer": "yes", "locator": "tests/dashboard.rs:109", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "TEST-9": {"answer": "yes", "locator": "tests/dashboard.rs:76", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "TEST-11": {"answer": "yes", "locator": "docs/feature/dashboard-home/architecture.md:443", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "TEST-12": {"answer": "yes", "locator": "docs/feature/dashboard-home/acceptance.md:246", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "TEST-13": {"answer": "yes", "locator": "tests/dashboard.rs:294", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "TEST-16": {"answer": "yes", "locator": "tests/dashboard.rs:73", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "TEST-20": {"answer": "yes", "locator": "tests/dashboard.rs:73", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "PRD-ORC-1": {"answer": "yes", "locator": "docs/feature/dashboard-home/handoff.json:140", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "PRD-ORC-2": {"answer": "yes", "locator": "tests/dashboard.rs:117", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "PRD-ORC-3": {"answer": "yes", "locator": "docs/feature/dashboard-home/architecture.md:443", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "PRD-ORC-6": {"answer": "yes", "locator": "tests/dashboard.rs:73", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "PRD-ORC-8": {"answer": "yes", "locator": "docs/feature/dashboard-home/acceptance.md:562", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "PRD-ORC-10": {"answer": "yes", "locator": "tests/dashboard.rs:1", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "PRD-ORC-11": {"answer": "yes", "locator": "tests/common/mod.rs:10", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "PRD-ORC-13": {"answer": "yes", "locator": "docs/feature/dashboard-home/architecture.md:379", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "PRD-ORC-14": {"answer": "yes", "locator": "tests/dashboard.rs:73", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "PRD-ORC-15": {"answer": "yes", "locator": "docs/feature/dashboard-home/architecture.md:58", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "OBL-ORACLE-1": {"answer": "yes", "locator": "src/routes/web.rs:14", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}, "OBL-ORACLE-2": {"answer": "yes", "locator": "docs/feature/dashboard-home/acceptance.md:562", "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"}}, "findings": [], "notes": [], "observations": [{"id": "R9", "text": "O1 RE-APPROVAL DELTA at HEAD 71979d885fea97161c5b5e5ee11202f386cda550 (lane/dashboard-home): git diff f3803a4..HEAD -- tests/dashboard.rs = exactly 4 changed lines, Ok(create!(...).await?) -> create!(...).await in the open_change and firing helpers (tests/dashboard.rs:38,48,61); sha256(tests/dashboard.rs) = 6a6a77f1aa407cced24e8c5fa99e9f8045f9c72991e2774ee288cf73587b36e3. Supports byte-identical to the f3803a4 approval: tests/common/mod.rs e594c4ac..., tests/notifications.rs b4157b04.... No assertion, stimulus, fixture, test case, skip or expected value changed.", "commit": "71979d885fea97161c5b5e5ee11202f386cda550", "clean": true, "content": "e2f6900f1566a0180a110f68cdafc7f5948fd8249182df9efc4c5058e0892bf4"}, {"id": "R10", "text": "O2 RE-RUN at current bytes (HEAD 71979d8): DATABASE_URL=postgres://postgres:password@172.18.0.2:5432/laravel cargo test --ignore-rust-version --test dashboard -- --test-threads=1 => exit 0, 5 passed 0 failed; full suite cargo test --ignore-rust-version -- --test-threads=1 => exit 0, 143 passed 0 failed (candidate observation R2).", "commit": "71979d885fea97161c5b5e5ee11202f386cda550", "clean": true, "content": "e2f6900f1566a0180a110f68cdafc7f5948fd8249182df9efc4c5058e0892bf4"}, {"id": "R11", "text": "O3 EQUIVALENCE: create!(...) expands to laravel::Result; Ok(create!(...).await?) and create!(...).await propagate the same Err and return the same Ok - helper signature and every assertion unchanged (macro-generated, not clippy-linted); clippy --all-targets -- -D warnings exit 0 and cargo fmt --check exit 0 at HEAD (candidate R3). Oracle still drives the real port GET / (src/routes/web.rs:14) via the laravel test app and asserts Inertia props + response text.", "commit": "71979d885fea97161c5b5e5ee11202f386cda550", "clean": true, "content": "e2f6900f1566a0180a110f68cdafc7f5948fd8249182df9efc4c5058e0892bf4"}], "commit": "71979d885fea97161c5b5e5ee11202f386cda550", "outcome": "accepted", "diagnostic": "accepted: S2 oracle re-approved at HEAD 71979d885fea97161c5b5e5ee11202f386cda550. Delta since the f3803a4 approval is exactly 4 lines in tests/dashboard.rs (Ok(create!(...).await?) -> create!(...).await in the open_change/firing helpers), behavior-identical (O3); new sha256 6a6a77f1aa407cced24e8c5fa99e9f8045f9c72991e2774ee288cf73587b36e3; supports tests/common/mod.rs and tests/notifications.rs byte-identical to the approved prefix. Oracle re-run at current bytes: cargo test --test dashboard exit 0, 5 passed 0 failed (O2); full suite green 143/0 (candidate R2). All 23 binding oracle questions yes; 0 findings.", "content": "e2f6900f1566a0180a110f68cdafc7f5948fd8249182df9efc4c5058e0892bf4", "prefix": {"tests/dashboard.rs": {"length": 15107, "digest": "6a6a77f1aa407cced24e8c5fa99e9f8045f9c72991e2774ee288cf73587b36e3"}, "tests/common/mod.rs": {"length": 7723, "digest": "e594c4ac62077a5e322fd5540c2cf3b3fbd112799a9e539eb8ec72bf7f14e32e"}, "tests/notifications.rs": {"length": 5576, "digest": "b4157b0467d5ba6c4d9a695ce9997d871542393af540b4345b563d89cc5bb969"}}}
+{
+    "answers": {
+        "TEST-1": {
+            "answer": "yes",
+            "locator": "docs/feature/dashboard-home/acceptance.md:246",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "TEST-2": {
+            "answer": "yes",
+            "locator": "docs/feature/dashboard-home/architecture.md:379",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "TEST-3": {
+            "answer": "yes",
+            "locator": "src/routes/web.rs:14",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "TEST-4": {
+            "answer": "yes",
+            "locator": "tests/dashboard.rs:173",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "TEST-5": {
+            "answer": "yes",
+            "locator": "tests/dashboard.rs:109",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "TEST-9": {
+            "answer": "yes",
+            "locator": "tests/dashboard.rs:76",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "TEST-11": {
+            "answer": "yes",
+            "locator": "docs/feature/dashboard-home/architecture.md:443",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "TEST-12": {
+            "answer": "yes",
+            "locator": "docs/feature/dashboard-home/acceptance.md:246",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "TEST-13": {
+            "answer": "yes",
+            "locator": "tests/dashboard.rs:294",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "TEST-16": {
+            "answer": "yes",
+            "locator": "tests/dashboard.rs:73",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "TEST-20": {
+            "answer": "yes",
+            "locator": "tests/dashboard.rs:73",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "PRD-ORC-1": {
+            "answer": "yes",
+            "locator": "docs/feature/dashboard-home/handoff.json:140",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "PRD-ORC-2": {
+            "answer": "yes",
+            "locator": "tests/dashboard.rs:117",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "PRD-ORC-3": {
+            "answer": "yes",
+            "locator": "docs/feature/dashboard-home/architecture.md:443",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "PRD-ORC-6": {
+            "answer": "yes",
+            "locator": "tests/dashboard.rs:73",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "PRD-ORC-8": {
+            "answer": "yes",
+            "locator": "docs/feature/dashboard-home/acceptance.md:562",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "PRD-ORC-10": {
+            "answer": "yes",
+            "locator": "tests/dashboard.rs:1",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "PRD-ORC-11": {
+            "answer": "yes",
+            "locator": "tests/common/mod.rs:10",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "PRD-ORC-13": {
+            "answer": "yes",
+            "locator": "docs/feature/dashboard-home/architecture.md:379",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "PRD-ORC-14": {
+            "answer": "yes",
+            "locator": "tests/dashboard.rs:73",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "PRD-ORC-15": {
+            "answer": "yes",
+            "locator": "docs/feature/dashboard-home/architecture.md:58",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "OBL-ORACLE-1": {
+            "answer": "yes",
+            "locator": "src/routes/web.rs:14",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        },
+        "OBL-ORACLE-2": {
+            "answer": "yes",
+            "locator": "docs/feature/dashboard-home/acceptance.md:562",
+            "observed": "unchanged by the re-approval delta (O1): only the behavior-identical Ok-wrap in two helpers differs from the approved bytes (O3); supports byte-identical; oracle re-runs green at HEAD, 5 passed 0 failed (O2)"
+        }
+    },
+    "findings": [],
+    "notes": [],
+    "observations": [
+        {
+            "id": "R9",
+            "text": "O1 RE-APPROVAL DELTA at HEAD 71979d885fea97161c5b5e5ee11202f386cda550 (lane/dashboard-home): git diff f3803a4..HEAD -- tests/dashboard.rs = exactly 4 changed lines, Ok(create!(...).await?) -> create!(...).await in the open_change and firing helpers (tests/dashboard.rs:38,48,61); sha256(tests/dashboard.rs) = 6a6a77f1aa407cced24e8c5fa99e9f8045f9c72991e2774ee288cf73587b36e3. Supports byte-identical to the f3803a4 approval: tests/common/mod.rs e594c4ac..., tests/notifications.rs b4157b04.... No assertion, stimulus, fixture, test case, skip or expected value changed.",
+            "commit": "71979d885fea97161c5b5e5ee11202f386cda550",
+            "clean": true,
+            "content": "e2f6900f1566a0180a110f68cdafc7f5948fd8249182df9efc4c5058e0892bf4"
+        },
+        {
+            "id": "R10",
+            "text": "O2 RE-RUN at current bytes (HEAD 71979d8): DATABASE_URL=postgres://postgres:password@172.18.0.2:5432/laravel cargo test --ignore-rust-version --test dashboard -- --test-threads=1 => exit 0, 5 passed 0 failed; full suite cargo test --ignore-rust-version -- --test-threads=1 => exit 0, 143 passed 0 failed (candidate observation R2).",
+            "commit": "71979d885fea97161c5b5e5ee11202f386cda550",
+            "clean": true,
+            "content": "e2f6900f1566a0180a110f68cdafc7f5948fd8249182df9efc4c5058e0892bf4"
+        },
+        {
+            "id": "R11",
+            "text": "O3 EQUIVALENCE: create!(...) expands to laravel::Result; Ok(create!(...).await?) and create!(...).await propagate the same Err and return the same Ok - helper signature and every assertion unchanged (macro-generated, not clippy-linted); clippy --all-targets -- -D warnings exit 0 and cargo fmt --check exit 0 at HEAD (candidate R3). Oracle still drives the real port GET / (src/routes/web.rs:14) via the laravel test app and asserts Inertia props + response text.",
+            "commit": "71979d885fea97161c5b5e5ee11202f386cda550",
+            "clean": true,
+            "content": "e2f6900f1566a0180a110f68cdafc7f5948fd8249182df9efc4c5058e0892bf4"
+        }
+    ],
+    "commit": "71979d885fea97161c5b5e5ee11202f386cda550",
+    "outcome": "accepted",
+    "diagnostic": "accepted: S2 oracle re-approved at HEAD 71979d885fea97161c5b5e5ee11202f386cda550. Delta since the f3803a4 approval is exactly 4 lines in tests/dashboard.rs (Ok(create!(...).await?) -> create!(...).await in the open_change/firing helpers), behavior-identical (O3); new sha256 6a6a77f1aa407cced24e8c5fa99e9f8045f9c72991e2774ee288cf73587b36e3; supports tests/common/mod.rs and tests/notifications.rs byte-identical to the approved prefix. Oracle re-run at current bytes: cargo test --test dashboard exit 0, 5 passed 0 failed (O2); full suite green 143/0 (candidate R2). All 23 binding oracle questions yes; 0 findings.",
+    "content": "e2f6900f1566a0180a110f68cdafc7f5948fd8249182df9efc4c5058e0892bf4",
+    "prefix": {
+        "tests/dashboard.rs": {
+            "length": 15107,
+            "digest": "6a6a77f1aa407cced24e8c5fa99e9f8045f9c72991e2774ee288cf73587b36e3"
+        },
+        "tests/common/mod.rs": {
+            "length": 7723,
+            "digest": "e594c4ac62077a5e322fd5540c2cf3b3fbd112799a9e539eb8ec72bf7f14e32e"
+        },
+        "tests/notifications.rs": {
+            "length": 5576,
+            "digest": "b4157b0467d5ba6c4d9a695ce9997d871542393af540b4345b563d89cc5bb969"
+        }
+    }
+}
