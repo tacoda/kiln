@@ -1,4 +1,5 @@
 use laravel::foundation::ApplicationBuilder;
+use laravel::http::IntoResponse;
 use laravel::{Application, inertia, model};
 
 use crate::http::middleware::{EnsureActiveAccount, HandleInertiaRequests};
@@ -46,12 +47,17 @@ pub fn configure() -> ApplicationBuilder {
             errors.render(|refusal: &support::Refusal, request, status| {
                 let inertia = request.inertia()?;
 
-                if request.method() != &laravel::http::Method::GET && request.header("x-inertia").is_some() {
+                if request.method() != laravel::http::Method::GET && request.header("x-inertia").is_some() {
                     inertia.flash("error", refusal.to_string());
 
                     // The entered input is flashed too, so the page the user
                     // lands back on can restore it.
-                    return Some(laravel::http::Redirect::back().status(303).with_input(request).into_response());
+                    return Some(
+                        laravel::http::Redirect::back()
+                            .status(303)
+                            .with_input(request)
+                            .into_response(),
+                    );
                 }
 
                 // The default error page shows a 4xx's status phrase; a refusal
