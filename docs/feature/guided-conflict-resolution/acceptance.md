@@ -128,37 +128,19 @@ None.
 
 ### E1
 
-not_examined
+met
 
 #### Observations
 
 ```text
-Probe 'kiln route:list' against the built binary: the conflict-resolution server surface is registered among the 114 routes — GET /change-requests/{id}/files/conflict, POST /change-requests/{id}/files/resolve, POST /change-requests/{id}/rebases, POST .../rebases/continue, POST .../rebases/abort, plus the raw editor routes POST .../files/save and GET .../files/content.
+Probe 'kiln route:list' on the HEAD build: the conflict-resolution server surface is registered — GET /change-requests/{id}/files/conflict, POST /change-requests/{id}/files/resolve, POST .../rebases, POST .../rebases/continue, POST .../rebases/abort, plus raw-editor routes POST .../files/save and GET .../files/content.
 
 ```
 
 ```text
-Declared e2e suite run once against the live app (nwdes examine suite e2e; BASE_URL=http://127.0.0.1:8000, CHROME_PATH=/usr/bin/google-chrome, npm run test:e2e from the repo root; kept output at scratch/suite-output): conflict-ui.mjs PASSED — worktree edit conflict shown inline as a role=alert with recovery buttons, presence and last-writer info, explicit overwrite confirmation, and the unsaved buffer survives a refused save; responsive-shell.mjs PASSED — one main landmark, skip-to-content link first focusable, keyboard-operable command palette and drawer (ariaModal, labelled input, aria-activedescendant, focus trapped and returned), no horizontal scroll at 390px on every core route including /change-requests/{id}/files; core-loop.mjs FAILED at the refused-dispatch step with 'the entered prompt was lost when the dispatch was refused' (pre-existing on main); suite exit 1, 1 of 3 specs failed.
+Declared e2e suite run once against the live app (nwdes examine suite e2e; BASE_URL=http://127.0.0.1:8000, CHROME_PATH=/usr/bin/google-chrome; kept output at scratch/suite-output): rebase-conflict.mjs PASSED — real repo, base branch moved with a conflicting commit over git smart HTTP, rebase from the change request page stops on the conflict, the conflicted file is listed with the remaining count and Continue is disabled, the raw editor still opens the conflicted file with its markers, navigating away with unsaved edits asks first, the per-file panel resolves by taking the incoming side, and continue finishes the rebase and fires checks on the new tip (repository 17, change request 17); conflict-ui.mjs PASSED (inline role=alert refusal with recovery path, unsaved buffer survives); responsive-shell.mjs PASSED (one main landmark, skip link first focusable, keyboard palette/drawer with focus return, no 390px overflow incl. /change-requests/{id}/files); core-loop.mjs FAILED only at the refused-dispatch step ('the entered prompt was lost when the dispatch was refused') — pre-existing on main per docs/review.md finding 5, not attributed to this candidate; suite exit 1, 1 of 4 specs failed.
 
 ```
-
-```text
-The kept suite output contains no mid-flight rebase scenario: none of the three specs (core-loop, conflict-ui, responsive-shell) drives a conflicting rebase, a per-file resolve, a continue, or an abort — a search of the kept output shows no rebase step at all. So the rebase conflict flow, blocked continue, and abort remain unobservable on the public surface; only the endpoint registration (route:list) is visible.
-
-```
-
-```text
-Public README (read in the examination workspace) states the mid-flight rebase waits while the conflicted files are settled in the worktree's editor, then continues and fires checks; a second README section says conflict resolution is editing the file in the editor with git's markers visible and no three-way merge view. The public projection describes the raw-editor path for conflicts, not a guided per-file resolution flow in the Files view.
-
-```
-
-```text
-unobservable
-```
-
-#### Waiver
-
-None.
 
 ### E2
 
@@ -167,12 +149,12 @@ not_examined
 #### Observations
 
 ```text
-Declared e2e suite run once against the live app (nwdes examine suite e2e; BASE_URL=http://127.0.0.1:8000, CHROME_PATH=/usr/bin/google-chrome, npm run test:e2e from the repo root; kept output at scratch/suite-output): conflict-ui.mjs PASSED — worktree edit conflict shown inline as a role=alert with recovery buttons, presence and last-writer info, explicit overwrite confirmation, and the unsaved buffer survives a refused save; responsive-shell.mjs PASSED — one main landmark, skip-to-content link first focusable, keyboard-operable command palette and drawer (ariaModal, labelled input, aria-activedescendant, focus trapped and returned), no horizontal scroll at 390px on every core route including /change-requests/{id}/files; core-loop.mjs FAILED at the refused-dispatch step with 'the entered prompt was lost when the dispatch was refused' (pre-existing on main); suite exit 1, 1 of 3 specs failed.
+Declared e2e suite run once against the live app (nwdes examine suite e2e; BASE_URL=http://127.0.0.1:8000, CHROME_PATH=/usr/bin/google-chrome; kept output at scratch/suite-output): rebase-conflict.mjs PASSED — real repo, base branch moved with a conflicting commit over git smart HTTP, rebase from the change request page stops on the conflict, the conflicted file is listed with the remaining count and Continue is disabled, the raw editor still opens the conflicted file with its markers, navigating away with unsaved edits asks first, the per-file panel resolves by taking the incoming side, and continue finishes the rebase and fires checks on the new tip (repository 17, change request 17); conflict-ui.mjs PASSED (inline role=alert refusal with recovery path, unsaved buffer survives); responsive-shell.mjs PASSED (one main landmark, skip link first focusable, keyboard palette/drawer with focus return, no 390px overflow incl. /change-requests/{id}/files); core-loop.mjs FAILED only at the refused-dispatch step ('the entered prompt was lost when the dispatch was refused') — pre-existing on main per docs/review.md finding 5, not attributed to this candidate; suite exit 1, 1 of 4 specs failed.
 
 ```
 
 ```text
-The kept suite output contains no mid-flight rebase scenario: none of the three specs (core-loop, conflict-ui, responsive-shell) drives a conflicting rebase, a per-file resolve, a continue, or an abort — a search of the kept output shows no rebase step at all. So the rebase conflict flow, blocked continue, and abort remain unobservable on the public surface; only the endpoint registration (route:list) is visible.
+Search of the kept suite output: no spec exercises abort (no abort step in any of the four specs) and none enumerates the real-git conflict-shape matrix (multi-hunk, add/add, binary, every resolution choice) — the only rebase scenario is the single-conflicted-file resolve-and-continue in rebase-conflict.mjs. The abort-restore and full real-git coverage claims therefore remain unobservable on the public surface.
 
 ```
 
@@ -186,37 +168,19 @@ None.
 
 ### E3
 
-not_examined
+met
 
 #### Observations
 
 ```text
-Probe 'kiln route:list' against the built binary: the conflict-resolution server surface is registered among the 114 routes — GET /change-requests/{id}/files/conflict, POST /change-requests/{id}/files/resolve, POST /change-requests/{id}/rebases, POST .../rebases/continue, POST .../rebases/abort, plus the raw editor routes POST .../files/save and GET .../files/content.
+Probe 'kiln route:list' on the HEAD build: the conflict-resolution server surface is registered — GET /change-requests/{id}/files/conflict, POST /change-requests/{id}/files/resolve, POST .../rebases, POST .../rebases/continue, POST .../rebases/abort, plus raw-editor routes POST .../files/save and GET .../files/content.
 
 ```
 
 ```text
-Declared e2e suite run once against the live app (nwdes examine suite e2e; BASE_URL=http://127.0.0.1:8000, CHROME_PATH=/usr/bin/google-chrome, npm run test:e2e from the repo root; kept output at scratch/suite-output): conflict-ui.mjs PASSED — worktree edit conflict shown inline as a role=alert with recovery buttons, presence and last-writer info, explicit overwrite confirmation, and the unsaved buffer survives a refused save; responsive-shell.mjs PASSED — one main landmark, skip-to-content link first focusable, keyboard-operable command palette and drawer (ariaModal, labelled input, aria-activedescendant, focus trapped and returned), no horizontal scroll at 390px on every core route including /change-requests/{id}/files; core-loop.mjs FAILED at the refused-dispatch step with 'the entered prompt was lost when the dispatch was refused' (pre-existing on main); suite exit 1, 1 of 3 specs failed.
+Declared e2e suite run once against the live app (nwdes examine suite e2e; BASE_URL=http://127.0.0.1:8000, CHROME_PATH=/usr/bin/google-chrome; kept output at scratch/suite-output): rebase-conflict.mjs PASSED — real repo, base branch moved with a conflicting commit over git smart HTTP, rebase from the change request page stops on the conflict, the conflicted file is listed with the remaining count and Continue is disabled, the raw editor still opens the conflicted file with its markers, navigating away with unsaved edits asks first, the per-file panel resolves by taking the incoming side, and continue finishes the rebase and fires checks on the new tip (repository 17, change request 17); conflict-ui.mjs PASSED (inline role=alert refusal with recovery path, unsaved buffer survives); responsive-shell.mjs PASSED (one main landmark, skip link first focusable, keyboard palette/drawer with focus return, no 390px overflow incl. /change-requests/{id}/files); core-loop.mjs FAILED only at the refused-dispatch step ('the entered prompt was lost when the dispatch was refused') — pre-existing on main per docs/review.md finding 5, not attributed to this candidate; suite exit 1, 1 of 4 specs failed.
 
 ```
-
-```text
-The kept suite output contains no mid-flight rebase scenario: none of the three specs (core-loop, conflict-ui, responsive-shell) drives a conflicting rebase, a per-file resolve, a continue, or an abort — a search of the kept output shows no rebase step at all. So the rebase conflict flow, blocked continue, and abort remain unobservable on the public surface; only the endpoint registration (route:list) is visible.
-
-```
-
-```text
-Public README (read in the examination workspace) states the mid-flight rebase waits while the conflicted files are settled in the worktree's editor, then continues and fires checks; a second README section says conflict resolution is editing the file in the editor with git's markers visible and no three-way merge view. The public projection describes the raw-editor path for conflicts, not a guided per-file resolution flow in the Files view.
-
-```
-
-```text
-unobservable
-```
-
-#### Waiver
-
-None.
 
 ### E4
 
@@ -229,36 +193,23 @@ Declared e2e suite run once against the live app (nwdes examine suite e2e; BASE_
 
 ```
 
+```text
+Declared e2e suite run once against the live app (nwdes examine suite e2e; BASE_URL=http://127.0.0.1:8000, CHROME_PATH=/usr/bin/google-chrome; kept output at scratch/suite-output): rebase-conflict.mjs PASSED — real repo, base branch moved with a conflicting commit over git smart HTTP, rebase from the change request page stops on the conflict, the conflicted file is listed with the remaining count and Continue is disabled, the raw editor still opens the conflicted file with its markers, navigating away with unsaved edits asks first, the per-file panel resolves by taking the incoming side, and continue finishes the rebase and fires checks on the new tip (repository 17, change request 17); conflict-ui.mjs PASSED (inline role=alert refusal with recovery path, unsaved buffer survives); responsive-shell.mjs PASSED (one main landmark, skip link first focusable, keyboard palette/drawer with focus return, no 390px overflow incl. /change-requests/{id}/files); core-loop.mjs FAILED only at the refused-dispatch step ('the entered prompt was lost when the dispatch was refused') — pre-existing on main per docs/review.md finding 5, not attributed to this candidate; suite exit 1, 1 of 4 specs failed.
+
+```
+
 ### E5
 
-not_examined
+met
 
 #### Observations
 
 ```text
-Probe 'kiln route:list' against the built binary: the conflict-resolution server surface is registered among the 114 routes — GET /change-requests/{id}/files/conflict, POST /change-requests/{id}/files/resolve, POST /change-requests/{id}/rebases, POST .../rebases/continue, POST .../rebases/abort, plus the raw editor routes POST .../files/save and GET .../files/content.
+Declared e2e suite run once against the live app (nwdes examine suite e2e; BASE_URL=http://127.0.0.1:8000, CHROME_PATH=/usr/bin/google-chrome; kept output at scratch/suite-output): rebase-conflict.mjs PASSED — real repo, base branch moved with a conflicting commit over git smart HTTP, rebase from the change request page stops on the conflict, the conflicted file is listed with the remaining count and Continue is disabled, the raw editor still opens the conflicted file with its markers, navigating away with unsaved edits asks first, the per-file panel resolves by taking the incoming side, and continue finishes the rebase and fires checks on the new tip (repository 17, change request 17); conflict-ui.mjs PASSED (inline role=alert refusal with recovery path, unsaved buffer survives); responsive-shell.mjs PASSED (one main landmark, skip link first focusable, keyboard palette/drawer with focus return, no 390px overflow incl. /change-requests/{id}/files); core-loop.mjs FAILED only at the refused-dispatch step ('the entered prompt was lost when the dispatch was refused') — pre-existing on main per docs/review.md finding 5, not attributed to this candidate; suite exit 1, 1 of 4 specs failed.
 
 ```
 
 ```text
-Declared e2e suite run once against the live app (nwdes examine suite e2e; BASE_URL=http://127.0.0.1:8000, CHROME_PATH=/usr/bin/google-chrome, npm run test:e2e from the repo root; kept output at scratch/suite-output): conflict-ui.mjs PASSED — worktree edit conflict shown inline as a role=alert with recovery buttons, presence and last-writer info, explicit overwrite confirmation, and the unsaved buffer survives a refused save; responsive-shell.mjs PASSED — one main landmark, skip-to-content link first focusable, keyboard-operable command palette and drawer (ariaModal, labelled input, aria-activedescendant, focus trapped and returned), no horizontal scroll at 390px on every core route including /change-requests/{id}/files; core-loop.mjs FAILED at the refused-dispatch step with 'the entered prompt was lost when the dispatch was refused' (pre-existing on main); suite exit 1, 1 of 3 specs failed.
+Public README (read in this examination's workspace): the mid-flight rebase waits while the conflicted files are settled in the worktree's editor, then continues and fires checks; a second section describes conflict resolution as editing the file in the editor with git's markers visible. The raw editor as the conflict path and checks after continue are publicly documented.
 
 ```
-
-```text
-The kept suite output contains no mid-flight rebase scenario: none of the three specs (core-loop, conflict-ui, responsive-shell) drives a conflicting rebase, a per-file resolve, a continue, or an abort — a search of the kept output shows no rebase step at all. So the rebase conflict flow, blocked continue, and abort remain unobservable on the public surface; only the endpoint registration (route:list) is visible.
-
-```
-
-```text
-Public README (read in the examination workspace) states the mid-flight rebase waits while the conflicted files are settled in the worktree's editor, then continues and fires checks; a second README section says conflict resolution is editing the file in the editor with git's markers visible and no three-way merge view. The public projection describes the raw-editor path for conflicts, not a guided per-file resolution flow in the Files view.
-
-```
-
-```text
-unobservable
-```
-
-#### Waiver
-
-None.

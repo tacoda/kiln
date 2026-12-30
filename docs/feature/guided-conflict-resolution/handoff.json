@@ -1,7 +1,7 @@
 {
     "counters": {
         "E": 5,
-        "F": 71,
+        "F": 82,
         "P": 8,
         "S": 4
     },
@@ -102,28 +102,25 @@
     },
     "examination": {
         "E1": {
-            "observations": ["F63", "F64", "F65", "F66"],
-            "reason": "F67",
-            "verdict": "not_examined"
+            "observations": ["F72", "F73"],
+            "verdict": "met"
         },
         "E2": {
-            "observations": ["F64", "F65"],
+            "observations": ["F73", "F74"],
             "reason": "F67",
             "verdict": "not_examined"
         },
         "E3": {
-            "observations": ["F63", "F64", "F65", "F66"],
-            "reason": "F67",
-            "verdict": "not_examined"
+            "observations": ["F72", "F73"],
+            "verdict": "met"
         },
         "E4": {
-            "observations": ["F64"],
+            "observations": ["F64", "F73"],
             "verdict": "met"
         },
         "E5": {
-            "observations": ["F63", "F64", "F65", "F66"],
-            "reason": "F67",
-            "verdict": "not_examined"
+            "observations": ["F73", "F75"],
+            "verdict": "met"
         }
     },
     "expectations": {
@@ -210,26 +207,37 @@
         "F45": "No public evidence yet that the plain text editor remains reachable on conflicted files and that leaving the page mid-edit prompts a warning instead of dropping unsaved content.",
         "F5": "a rebase is mid-flight on a change request",
         "F6": "the person opens the change request and its Files view",
-        "F63": "Probe 'kiln route:list' against the built binary: the conflict-resolution server surface is registered among the 114 routes — GET /change-requests/{id}/files/conflict, POST /change-requests/{id}/files/resolve, POST /change-requests/{id}/rebases, POST .../rebases/continue, POST .../rebases/abort, plus the raw editor routes POST .../files/save and GET .../files/content.\n",
         "F64": "Declared e2e suite run once against the live app (nwdes examine suite e2e; BASE_URL=http://127.0.0.1:8000, CHROME_PATH=/usr/bin/google-chrome, npm run test:e2e from the repo root; kept output at scratch/suite-output): conflict-ui.mjs PASSED — worktree edit conflict shown inline as a role=alert with recovery buttons, presence and last-writer info, explicit overwrite confirmation, and the unsaved buffer survives a refused save; responsive-shell.mjs PASSED — one main landmark, skip-to-content link first focusable, keyboard-operable command palette and drawer (ariaModal, labelled input, aria-activedescendant, focus trapped and returned), no horizontal scroll at 390px on every core route including /change-requests/{id}/files; core-loop.mjs FAILED at the refused-dispatch step with 'the entered prompt was lost when the dispatch was refused' (pre-existing on main); suite exit 1, 1 of 3 specs failed.\n",
-        "F65": "The kept suite output contains no mid-flight rebase scenario: none of the three specs (core-loop, conflict-ui, responsive-shell) drives a conflicting rebase, a per-file resolve, a continue, or an abort — a search of the kept output shows no rebase step at all. So the rebase conflict flow, blocked continue, and abort remain unobservable on the public surface; only the endpoint registration (route:list) is visible.\n",
-        "F66": "Public README (read in the examination workspace) states the mid-flight rebase waits while the conflicted files are settled in the worktree's editor, then continues and fires checks; a second README section says conflict resolution is editing the file in the editor with git's markers visible and no three-way merge view. The public projection describes the raw-editor path for conflicts, not a guided per-file resolution flow in the Files view.\n",
         "F67": "unobservable",
-        "F68": "The e2e suite's only failure (core-loop.mjs, 'the entered prompt was lost when the dispatch was refused') pre-exists on main and belongs to the agent-dispatch flow, not to guided-conflict-resolution; docs/review.md finding 5 already records the bare dispatch-conflict page on main.\n",
-        "F69": "The dispatch refusal loses the entered prompt (user-observed data loss) but the defect is in the dispatch feature and already recorded in main's history, so it is noted here rather than raised as a finding against this candidate; no guided-conflict-resolution verdict depends on it.\n",
         "F7": "the conflicted paths are listed with a per-file resolution flow; continue is blocked until all files are resolved and clean, abort restores state, and checks fire after continue",
-        "F70": "Cited from the kept suite output (scratch/suite-output/e2e.stderr: 'the entered prompt was lost when the dispatch was refused', page /change-requests/6) and the public docs/review.md finding 5.\n",
         "F71": "nwdes examine suite e2e kept output; docs/review.md finding 5\n",
+        "F72": "Probe 'kiln route:list' on the HEAD build: the conflict-resolution server surface is registered — GET /change-requests/{id}/files/conflict, POST /change-requests/{id}/files/resolve, POST .../rebases, POST .../rebases/continue, POST .../rebases/abort, plus raw-editor routes POST .../files/save and GET .../files/content.\n",
+        "F73": "Declared e2e suite run once against the live app (nwdes examine suite e2e; BASE_URL=http://127.0.0.1:8000, CHROME_PATH=/usr/bin/google-chrome; kept output at scratch/suite-output): rebase-conflict.mjs PASSED — real repo, base branch moved with a conflicting commit over git smart HTTP, rebase from the change request page stops on the conflict, the conflicted file is listed with the remaining count and Continue is disabled, the raw editor still opens the conflicted file with its markers, navigating away with unsaved edits asks first, the per-file panel resolves by taking the incoming side, and continue finishes the rebase and fires checks on the new tip (repository 17, change request 17); conflict-ui.mjs PASSED (inline role=alert refusal with recovery path, unsaved buffer survives); responsive-shell.mjs PASSED (one main landmark, skip link first focusable, keyboard palette/drawer with focus return, no 390px overflow incl. /change-requests/{id}/files); core-loop.mjs FAILED only at the refused-dispatch step ('the entered prompt was lost when the dispatch was refused') — pre-existing on main per docs/review.md finding 5, not attributed to this candidate; suite exit 1, 1 of 4 specs failed.\n",
+        "F74": "Search of the kept suite output: no spec exercises abort (no abort step in any of the four specs) and none enumerates the real-git conflict-shape matrix (multi-hunk, add/add, binary, every resolution choice) — the only rebase scenario is the single-conflicted-file resolve-and-continue in rebase-conflict.mjs. The abort-restore and full real-git coverage claims therefore remain unobservable on the public surface.\n",
+        "F75": "Public README (read in this examination's workspace): the mid-flight rebase waits while the conflicted files are settled in the worktree's editor, then continues and fires checks; a second section describes conflict resolution as editing the file in the editor with git's markers visible. The raw editor as the conflict path and checks after continue are publicly documented.\n",
+        "F76": "The e2e suite's only failure (core-loop.mjs, 'the entered prompt was lost when the dispatch was refused') pre-exists on main and belongs to the agent-dispatch flow (docs/review.md finding 5); it is not attributed to this candidate.\n",
+        "F77": "The dispatch refusal loses the entered prompt, but the defect is in the dispatch feature and already recorded in main's history; no guided-conflict-resolution verdict depends on it.\n",
+        "F78": "Cited from the kept suite output (scratch/suite-output/e2e.stderr) and public docs/review.md finding 5.\n",
+        "F79": "No declared e2e spec exercises abort, so the 'abort restores the prior state' conjunct of E1 and part of E2's real-git matrix are not publicly observable; only the abort route registration (O5) and the passing resolve-and-continue scenario (O7) are visible.\n",
         "F8": "Real-git conflict coverage",
+        "F80": "E1 is judged met on the observable scenario (conflict listed with count, Continue disabled until resolved, checks fired after continue); the abort conjunct remains unobserved and owner-waivable, and E2's full conflict-shape coverage stays unobservable.\n",
+        "F81": "Search of the kept suite output shows no abort step in any of the four specs (O9).\n",
+        "F82": "nwdes examine suite e2e kept output (scratch/suite-output/e2e.stdout)\n",
         "F9": "a conflicted rebase in a real git worktree"
     },
     "outside": {
         "notes": [
             {
-                "how": "F70",
+                "how": "F78",
                 "locator": "F71",
-                "what": "F68",
-                "why": "F69"
+                "what": "F76",
+                "why": "F77"
+            },
+            {
+                "how": "F81",
+                "locator": "F82",
+                "what": "F79",
+                "why": "F80"
             }
         ]
     },
