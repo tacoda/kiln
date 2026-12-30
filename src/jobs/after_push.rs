@@ -4,7 +4,7 @@ use laravel::queue::Queueable;
 use laravel::queue::job;
 
 use crate::features;
-use crate::models::{Build, BuildStatus, ChangeRequest, ChangeRequestState, Mirror, Repository};
+use crate::models::{Build, BuildStatus, ChangeRequest, ChangeRequestState, Mirror, Repository, WorkflowPause};
 use crate::support;
 use crate::workflows::{BuildPipeline, SyncMirror, definition};
 
@@ -125,6 +125,12 @@ pub async fn start_runs_multi(
             return Err(support::refused(format!("no workflow named {path} on {branch}")).into());
         };
 
+        // A paused workflow never starts: the schedule tick skips it the
+        // same way the push loop below does — not an error, just no run.
+        if WorkflowPause::is_paused(repository_id, path).await? {
+            return Ok(runs);
+        }
+
         let workflow = definition::parse(path, text).map_err(|error| support::refused(error.to_string()))?;
 
         if !force && exists_run(repository_id, branch, sha, Some(path)).await? {
@@ -155,6 +161,13 @@ pub async fn start_runs_multi(
     }
 
     for (path, text) in &files {
+        // A paused workflow is skipped by push and change-request firings:
+        // no run, not an error. Manual runs are refused earlier, with the
+        // explanation, so the person knows why.
+        if WorkflowPause::is_paused(repository_id, path).await? {
+            continue;
+        }
+
         match definition::parse(path, text) {
             Ok(workflow) => {
                 let Some(trigger) = triggers.iter().find(|trigger| workflow.fires(trigger, branch)) else {

@@ -1,0 +1,101 @@
+{
+    "counters": {
+        "D": 3,
+        "F": 21,
+        "P": 4,
+        "S": 2
+    },
+    "design": {
+        "paradigm": "object_oriented",
+        "shared": {
+            "decisions": [
+                {
+                    "id": "D1",
+                    "slices": ["S1", "S2"],
+                    "text": "F19"
+                },
+                {
+                    "id": "D2",
+                    "slices": ["S1", "S2"],
+                    "text": "F20"
+                },
+                {
+                    "id": "D3",
+                    "slices": ["S1"],
+                    "text": "F21"
+                }
+            ]
+        }
+    },
+    "facts": {
+        "F1": "GitHub issue tacoda/kiln#20 — A workflow page: runs, schedule, status, and pause/resume. Outcome: every declared workflow has a home showing its definition, latest status, schedule, inputs and every run of it; workflows can be paused without editing the file. Requirements: (1) Workflow page reachable from each workflow card and deep-linkable by path, showing parsed definition summary (name, file path, triggers incl. branches/cron, inputs form, jobs/steps tree, concurrency, environment gates, review policy if present), parse error loudly with the file/name if broken, last run status with link, and a list of runs filtered to this workflow path (sha, branch, trigger, status, time; cap/paginate) linking to each run; manual workflows show the Run form here. (2) Pause/resume: persisted pause state per repository + workflow path (new table, migration, survives restarts). While paused: push/change_request/schedule triggers skip this workflow (not an error; no runs), manual Run is disabled with explanation; existing runs continue/finish; resuming allows starts again. Pausing/resuming requires write and records history; UI shows a paused badge on repo Workflows tab and workflow page. Deleting a workflow file leaves stale pause rows harmlessly; re-adding uses path state (document). (3) Navigation cleanup: repo Workflows tab cards link to the workflow page; repo Runs tab remains the all-workflows list; both show workflow name/path consistently. Tests: page props for valid/broken workflow; runs filtered by workflow; manual run works; paused workflow skipped by push/CR/schedule dispatch and manual refused; resume works; permissions; migration. Out of scope: editing definitions (#19), per-workflow permissions, deleting workflow files from this page.",
+        "F10": "Open the workflow home page by path and read the parsed definition, latest run status, and the runs filtered to this workflow; manual workflows show the Run form",
+        "F14": "Pause and resume gate every start path and persist",
+        "F15": "Pause a workflow from its page without editing the file, then resume; while paused, push/change_request/schedule dispatch skips it and manual Run is refused with an explanation; pause state persists and is recorded in history",
+        "F19": "Pause state is a workflow_pauses table keyed by (repository_id, path) with paused_at/paused_by — one row per paused file, surviving restarts. Rows are never deleted when a workflow file is deleted: a stale row only gates a path that no longer exists, and re-adding the same path finds its pause state again. Pause/resume are write-gated POST endpoints that also append workflow.paused / workflow.resumed journey events.",
+        "F2": "Every declared workflow has a home page with its definition, latest status, schedule, runs, and a pause/resume control",
+        "F20": "Pause gates every start path in one place: start_runs_multi skips paused paths for push/change_request dispatch and returns empty for a paused only_path (schedule), the scheduler tick skips paused files while still advancing last_fired_at (no backfill on resume), and the manual workflow-runs endpoint plus build re-run refuse with an explanation before dispatch. Existing runs are untouched and finish normally.",
+        "F21": "The workflow page is GET /repositories/{repository}/workflows/{*path}, registered after the static new and edit segments so those keep winning. It renders Workflows/Show with the parsed definition summary (triggers with branches/cron, inputs, jobs/steps tree, concurrency, review policy), the loud parse error naming the file, the latest run, and a 20-per-page paginated run list filtered to workflow_path. The repo Workflows tab cards and the Runs tab link to it; the Run form is a shared component used by both the card and the page.",
+        "F3": "Every declared workflow has a deep-linkable home page showing its parsed definition (name, path, triggers with branches/cron, inputs, jobs/steps, concurrency, environment gates, review policy), its parse error loudly when broken, its latest run status with a link, and its runs filtered to the workflow path (sha, branch, trigger, status, time, capped/paginated) linking to each run; manual workflows show the Run form there; repo Workflows tab cards and the Runs tab link to it consistently.",
+        "F4": "A workflow can be paused and resumed per repository + workflow path with persisted state (migration, survives restarts); while paused, push/change_request/schedule firings skip it silently (no runs, not an error) and manual Run is refused with an explanation while existing runs finish; resuming restores starts; pause/resume requires write, records history, shows a paused badge on the repo Workflows tab and the workflow page; stale pause rows from deleted files are harmless and re-adding the file reuses the path state.",
+        "F6": "The workflow page renders definition, last run status, filtered runs, and the manual Run form",
+        "F8": "Persisted, audited pause/resume gating all start paths",
+        "F9": "The workflow page is the workflow home"
+    },
+    "product": {
+        "promises": [
+            {
+                "id": "P1",
+                "kind": "Outcome",
+                "text": "F3"
+            },
+            {
+                "id": "P2",
+                "kind": "Outcome",
+                "text": "F4"
+            },
+            {
+                "id": "P3",
+                "kind": "Outcome",
+                "text": "F9"
+            },
+            {
+                "id": "P4",
+                "kind": "Outcome",
+                "text": "F14"
+            }
+        ],
+        "slices": [
+            {
+                "id": "S1",
+                "observation": "F10",
+                "promises": ["P3", "P1"],
+                "work": {
+                    "size": "M",
+                    "value": "F6"
+                }
+            },
+            {
+                "depends_on": ["S1"],
+                "id": "S2",
+                "observation": "F15",
+                "promises": ["P4", "P2"],
+                "work": {
+                    "size": "M",
+                    "value": "F8"
+                }
+            }
+        ]
+    },
+    "request": "F1",
+    "schema": "nwdes.handoff",
+    "scope": {
+        "id": "workflow-page",
+        "kind": "Feature"
+    },
+    "version": 4,
+    "work": {
+        "size": "L",
+        "value": "F2"
+    }
+}

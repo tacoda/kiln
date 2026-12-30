@@ -8,7 +8,7 @@ use crate::http::handlers::{
     change_request_presence, change_request_rebases, change_request_reviews, change_requests, code, commits, dashboard,
     environments, history, issue_change_requests, issue_comments, issues, members, mirror_syncs, mirrors,
     notifications, repositories, repository_settings, sample_repository, search, settings, workflow_builder,
-    workflow_runs,
+    workflow_pauses, workflow_runs, workflows,
 };
 
 pub fn routes(route: &mut Router) {
@@ -123,6 +123,12 @@ pub fn routes(route: &mut Router) {
             workflow_builder::edit,
         );
         route.post("/repositories/{repository}/workflows", workflow_builder::store);
+        // The workflow page is deep-linkable by file path; the wildcard is
+        // registered after the static "new" and "edit/..." segments so those
+        // keep winning.
+        route.get("/repositories/{repository}/workflows/{*path}", workflows::show);
+        route.post("/repositories/{repository}/workflows/pause", workflow_pauses::pause);
+        route.post("/repositories/{repository}/workflows/resume", workflow_pauses::resume);
 
         route.get("/builds/{build}", builds::show);
         route.get("/builds/{build}/artifacts/{build_artifact}", builds::artifact);

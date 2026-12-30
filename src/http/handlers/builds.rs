@@ -6,7 +6,7 @@ use serde_json::json;
 use crate::events::BuildUpdated;
 use crate::models::{
     AgentRun, Build, BuildArtifact, BuildOutput, BuildPolicy, BuildStatus, DeployApproval, JourneyEvent, Repository,
-    RepositoryPolicy, User,
+    RepositoryPolicy, User, WorkflowPause,
 };
 
 pub async fn show(user: Authenticated<User>, build: Build) -> laravel::Result<Page> {
@@ -176,6 +176,15 @@ pub async fn re_run(user: Authenticated<User>, build: Build) -> laravel::Result<
     let inputs = build.inputs.clone().map(|laravel::db::Json(inputs)| inputs);
 
     if let Some(path) = &build.workflow_path {
+        // A re-run is a new manual start: a paused workflow refuses it with
+        // the reason rather than silently starting nothing.
+        if WorkflowPause::is_paused(repository.id, path).await? {
+            return Err(crate::support::refused(format!(
+                "{path} is paused — resume it on its workflow page to run it again"
+            ))
+            .into());
+        }
+
         let runs = crate::jobs::start_runs(
             repository.id,
             &build.branch,

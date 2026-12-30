@@ -20,7 +20,7 @@ pub async fn new(user: Authenticated<User>, repository: Repository) -> laravel::
 /// included.
 #[derive(Deserialize)]
 pub struct WorkflowPathParams {
-    path: String,
+    pub path: String,
 }
 
 /// The only paths the builder writes: `.kiln/workflows/<safe-name>.toml`.

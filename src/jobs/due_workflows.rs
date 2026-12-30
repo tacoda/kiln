@@ -1,6 +1,6 @@
 use laravel::model::create;
 
-use crate::models::{Repository, WorkflowSchedule};
+use crate::models::{Repository, WorkflowPause, WorkflowSchedule};
 use crate::support;
 use crate::workflows::definition;
 
@@ -50,6 +50,17 @@ pub async fn fire_due_workflows() -> laravel::Result<()> {
             };
 
             let last_fired_at = schedule.last_fired_at.unwrap_or(now.timestamp());
+
+            // A paused workflow doesn't fire, and its memory still advances:
+            // resuming doesn't backfill the ticks that passed while paused.
+            if WorkflowPause::is_paused(repository.id, &path).await? {
+                laravel::model::update!(schedule {
+                    last_fired_at: now.timestamp(),
+                })
+                .await?;
+
+                continue;
+            }
 
             if !crons
                 .iter()
