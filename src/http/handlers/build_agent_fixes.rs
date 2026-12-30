@@ -14,6 +14,7 @@ pub async fn store(user: Authenticated<User>, build: Build, llm: Section<Llm>) -
     let repository = build.repository().first_or_fail().await?;
 
     user.authorize(RepositoryPolicy::write, &repository).await?;
+    repository.ensure_writable()?;
 
     if build.status != BuildStatus::Failed {
         return Err(crate::support::refused("this firing already passed; there is nothing to heal").into());

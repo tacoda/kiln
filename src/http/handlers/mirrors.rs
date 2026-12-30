@@ -11,7 +11,7 @@ use crate::support;
 pub struct NewMirror {
     #[validate(required, one_of("github", "gitlab", "bitbucket", "gitea"))]
     forge: String,
-    #[validate(required, regex(r"\A[\w.-]+/[\w.-]+\z"))]
+    #[validate(required, regex(r"\A[\w.-]+/[\w.-]+/[\w.-]+\z"))]
     remote: String,
     /// An empty token on an existing mirror keeps the stored one, so the
     /// form never has to reveal it to replace the rest.
@@ -66,11 +66,12 @@ pub async fn store(
                 .await?;
             }
 
+            // Editing keeps the current enabled state; the enable/disable
+            // actions own that flag.
             update!(mirror {
                 forge,
                 remote: &input.remote,
                 branch: &branch,
-                enabled: true,
             })
             .await?;
 

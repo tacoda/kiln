@@ -46,6 +46,8 @@ pub async fn store(
         _ => user.authorize(RepositoryPolicy::write, &repository).await?,
     }
 
+    repository.ensure_writable()?;
+
     let value = if input.decision == "approved" {
         "approved".to_owned()
     } else {

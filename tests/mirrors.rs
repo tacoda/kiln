@@ -72,7 +72,7 @@ async fn creating_a_repository_creates_its_mirror(app: Application) -> laravel::
             ("name", "kiln-demo"),
             ("commands", "echo hi"),
             ("mirror_forge", "github"),
-            ("mirror_remote", "tacoda/kiln-demo"),
+            ("mirror_remote", "github.com/tacoda/kiln-demo"),
             ("mirror_token", "secret-token"),
         ])
         .await
@@ -87,7 +87,7 @@ async fn creating_a_repository_creates_its_mirror(app: Application) -> laravel::
         .unwrap();
 
     assert_eq!(mirror.forge, Forge::Github);
-    assert_eq!(mirror.remote, "tacoda/kiln-demo");
+    assert_eq!(mirror.remote, "github.com/tacoda/kiln-demo");
     assert_eq!(&*mirror.token, "secret-token");
 
     // A repo created without mirror settings stays local.

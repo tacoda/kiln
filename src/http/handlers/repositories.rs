@@ -26,7 +26,7 @@ pub struct NewRepository {
     /// Mirror settings; leave the forge empty for a repo that stays local.
     #[validate(one_of("github", "gitlab", "bitbucket", "gitea"))]
     mirror_forge: Option<String>,
-    #[validate(regex(r"\A[\w.-]+/[\w.-]+\z"))]
+    #[validate(regex(r"\A[\w.-]+/[\w.-]+/[\w.-]+\z"))]
     mirror_remote: Option<String>,
     mirror_token: Option<String>,
     /// The synced branch; empty means the default branch.

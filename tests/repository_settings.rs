@@ -135,6 +135,48 @@ async fn renames_validate_format_and_uniqueness(app: Application) -> laravel::Re
 }
 
 #[laravel::test]
+async fn an_admin_member_can_change_settings(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let admin = member(&repository, "Aaron", Role::Admin).await?;
+
+    app.post(format!("/repositories/{}/settings", repository.id))
+        .acting_as(&admin)
+        .form([("description", "set by an admin member")])
+        .await
+        .assert_redirect();
+
+    let repository = Repository::find_or_fail(repository.id).await?;
+    assert_eq!(repository.description.as_deref(), Some("set by an admin member"));
+
+    // But a non-admin still cannot enable mirrors or trigger syncs.
+    let writer = member(&repository, "Wanda", Role::Write).await?;
+
+    create!(Mirror {
+        repository: &repository,
+        forge: Forge::Github,
+        remote: "github.com/acme/widgets".to_owned(),
+        branch: "main".to_owned(),
+        token: "secret-token".to_owned(),
+        enabled: false,
+        last_error: None,
+    })
+    .await?;
+
+    app.post(format!("/repositories/{}/mirrors/enable", repository.id))
+        .acting_as(&writer)
+        .await
+        .assert_status(403);
+
+    app.post(format!("/repositories/{}/mirror-syncs", repository.id))
+        .acting_as(&writer)
+        .await
+        .assert_status(403);
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn admin_actions_require_admin(app: Application) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 
@@ -178,7 +220,11 @@ async fn admin_actions_require_admin(app: Application) -> laravel::Result<()> {
 
         app.post(format!("/repositories/{}/mirrors", repository.id))
             .acting_as(actor)
-            .form([("forge", "github"), ("remote", "acme/widgets"), ("token", "t")])
+            .form([
+                ("forge", "github"),
+                ("remote", "github.com/acme/widgets"),
+                ("token", "t"),
+            ])
             .await
             .assert_status(403);
 
@@ -275,6 +321,29 @@ async fn archived_repositories_are_read_only(app: Application) -> laravel::Resul
     app.post(format!("/repositories/{}/branches", repository.id))
         .acting_as(&owner)
         .form([("name", "while-archived"), ("start", "main")])
+        .await
+        .assert_status(409);
+
+    // Landing, closing, and editing the change are refused too.
+    app.post(format!("/change-requests/{}/lands", change_request.id))
+        .acting_as(&owner)
+        .await
+        .assert_status(409);
+
+    app.post(format!("/change-requests/{}/closes", change_request.id))
+        .acting_as(&owner)
+        .await
+        .assert_status(409);
+
+    app.post(format!("/change-requests/{}/files/save", change_request.id))
+        .acting_as(&owner)
+        .form([("path", "README.md"), ("content", "nope")])
+        .await
+        .assert_status(409);
+
+    // Sync now is refused as well.
+    app.post(format!("/repositories/{}/mirror-syncs", repository.id))
+        .acting_as(&owner)
         .await
         .assert_status(409);
 
@@ -434,7 +503,7 @@ async fn delete_requires_the_name_and_removes_rows_and_storage(app: Application)
     create!(Mirror {
         repository: &repository,
         forge: Forge::Github,
-        remote: "acme/widgets".to_owned(),
+        remote: "github.com/acme/widgets".to_owned(),
         branch: "main".to_owned(),
         token: "secret-token".to_owned(),
         enabled: true,
@@ -454,6 +523,26 @@ async fn delete_requires_the_name_and_removes_rows_and_storage(app: Application)
 
     let build_dir = support::build_dir(build.id);
     tokio::fs::create_dir_all(&build_dir).await?;
+
+    let artifact_dir = support::artifact_store::root(build.id);
+    tokio::fs::create_dir_all(&artifact_dir).await?;
+
+    // A change request with its worktree and merge directories on disk.
+    app.post(format!("/repositories/{}/change-requests", repository.id))
+        .acting_as(&owner)
+        .form([("title", "Some change")])
+        .await
+        .assert_redirect();
+
+    let change_request =
+        app::models::ChangeRequest::first_where(app::models::ChangeRequest::repository_id.eq(repository.id))
+            .await?
+            .unwrap();
+
+    let worktree_dir = support::worktree_dir(change_request.id);
+    let merge_dir = support::merge_dir(change_request.id);
+    tokio::fs::create_dir_all(&worktree_dir).await?;
+    tokio::fs::create_dir_all(&merge_dir).await?;
 
     let repository_dir = support::repository_dir(repository.id);
 
@@ -509,6 +598,9 @@ async fn delete_requires_the_name_and_removes_rows_and_storage(app: Application)
     );
     assert!(tokio::fs::metadata(&repository_dir).await.is_err());
     assert!(tokio::fs::metadata(&build_dir).await.is_err());
+    assert!(tokio::fs::metadata(&artifact_dir).await.is_err());
+    assert!(tokio::fs::metadata(&worktree_dir).await.is_err());
+    assert!(tokio::fs::metadata(&merge_dir).await.is_err());
 
     Ok(())
 }
@@ -531,7 +623,7 @@ async fn mirrors_are_managed_from_settings_with_the_real_default_branch(app: App
         .acting_as(&owner)
         .form([
             ("forge", "github"),
-            ("remote", "acme/widgets"),
+            ("remote", "github.com/acme/widgets"),
             ("token", "secret-token"),
         ])
         .await
@@ -542,10 +634,27 @@ async fn mirrors_are_managed_from_settings_with_the_real_default_branch(app: App
         .unwrap();
 
     assert_eq!(mirror.forge, Forge::Github);
-    assert_eq!(mirror.remote, "acme/widgets");
+    assert_eq!(mirror.remote, "github.com/acme/widgets");
     assert_eq!(mirror.branch, "release", "not the literal 'main'");
     assert!(mirror.enabled);
     assert_eq!(&*mirror.token, "secret-token");
+
+    // A mirror synced from the old default follows a default-branch change.
+    app.post(format!("/repositories/{}/settings", repository.id))
+        .acting_as(&owner)
+        .form([("default_branch", "main")])
+        .await
+        .assert_redirect();
+
+    let mirror = Mirror::find_or_fail(mirror.id).await?;
+    assert_eq!(mirror.branch, "main", "the mirror followed the new default");
+
+    // Back to release for the rest of the test.
+    app.post(format!("/repositories/{}/settings", repository.id))
+        .acting_as(&owner)
+        .form([("default_branch", "release")])
+        .await
+        .assert_redirect();
 
     // The page never serializes the token.
     app.get(format!("/repositories/{}", repository.id))
@@ -559,7 +668,7 @@ async fn mirrors_are_managed_from_settings_with_the_real_default_branch(app: App
         .acting_as(&owner)
         .form([
             ("forge", "gitlab"),
-            ("remote", "gitlab.acme/widgets"),
+            ("remote", "gitlab.com/acme/widgets"),
             ("branch", "main"),
             ("token", ""),
         ])
@@ -568,7 +677,7 @@ async fn mirrors_are_managed_from_settings_with_the_real_default_branch(app: App
 
     let mirror = Mirror::find_or_fail(mirror.id).await?;
     assert_eq!(mirror.forge, Forge::Gitlab);
-    assert_eq!(mirror.remote, "gitlab.acme/widgets");
+    assert_eq!(mirror.remote, "gitlab.com/acme/widgets");
     assert_eq!(mirror.branch, "main");
     assert_eq!(&*mirror.token, "secret-token", "an empty token keeps the stored one");
 
@@ -577,7 +686,7 @@ async fn mirrors_are_managed_from_settings_with_the_real_default_branch(app: App
         .acting_as(&owner)
         .form([
             ("forge", "gitlab"),
-            ("remote", "gitlab.acme/widgets"),
+            ("remote", "gitlab.com/acme/widgets"),
             ("token", "rotated-token"),
         ])
         .await
@@ -618,7 +727,7 @@ async fn sync_now_starts_a_sync_and_the_workflow_records_status_and_failure(app:
     let mirror = create!(Mirror {
         repository: &repository,
         forge: Forge::Github,
-        remote: "acme/widgets".to_owned(),
+        remote: "github.com/acme/widgets".to_owned(),
         branch: "main".to_owned(),
         token: "secret-token".to_owned(),
         enabled: true,
