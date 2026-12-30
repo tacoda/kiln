@@ -1,1 +1,52 @@
-{"answers": {"OBL-CRAFT-1": {"answer": "yes", "locator": "tests/history.rs:17"}, "OBL-CRAFT-2": {"answer": "yes", "locator": "tests/history.rs:17"}, "PRD-CRAFT-1": {"answer": "yes", "locator": "tests/history.rs:1"}, "PRD-CRAFT-2": {"answer": "yes", "locator": "docs/feature/history/handoff.json:1"}, "PRD-CRAFT-3": {"answer": "yes", "locator": "docs/feature/history/architecture.md:1"}, "PRD-CRAFT-4": {"answer": "yes", "locator": "src/http/handlers/history.rs:21"}, "PRD-CRAFT-6": {"answer": "yes", "locator": "docs/feature/history/runs/craft.S2.json:1"}, "PRD-CRAFT-9": {"answer": "yes", "locator": "docs/feature/history/acceptance.md:1"}, "PRD-CRAFT-10": {"answer": "yes", "locator": "tests/history.rs:1"}, "PRD-CRAFT-12": {"answer": "yes", "locator": "docs/feature/history/runs/craft.S1.json:1"}, "PRD-CRAFT-13": {"answer": "yes", "locator": "docs/feature/history/runs/craft.S2.json:1"}, "PRD-ITEM": {"answer": "yes", "locator": "docs/feature/history/handoff.json:1"}, "PRD-PREF-1": {"answer": "yes", "locator": "docs/feature/history/architecture.md:1"}, "PRD-PREF-3": {"answer": "yes", "locator": "docs/feature/history/architecture.md:1"}, "CODE-C1": {"answer": "yes", "locator": "src/http/handlers/history.rs:11"}, "CODE-C3": {"answer": "yes", "locator": "src/workflows/sync_mirror.rs:62"}, "CODE-C6": {"answer": "yes", "locator": "src/http/handlers/history.rs:58"}, "CODE-C9": {"answer": "yes", "locator": "src/http/handlers/history.rs:1"}, "CODE-D1": {"answer": "yes", "locator": "src/routes/web.rs:17"}, "CODE-D2": {"answer": "yes", "locator": "tests/history.rs:241"}, "CODE-D6": {"answer": "yes", "locator": "src/models/journey_event.rs:37"}, "CODE-D12": {"answer": "yes", "locator": "src/routes/web.rs:17"}, "CODE-D13": {"answer": "yes", "locator": "src/http/handlers/history.rs:11"}, "CODE-D14": {"answer": "yes", "locator": "src/actions/record_journey.rs:40"}, "CODE-M2": {"answer": "yes", "locator": "resources/js/components/kind_labels.ts:1"}, "CODE-P1": {"answer": "yes", "locator": "src/http/handlers/history.rs:21"}, "CODE-S1": {"answer": "yes", "locator": "src/http/handlers/history.rs:11"}, "EVID-1": {"answer": "yes", "locator": "docs/feature/history/runs/craft.S2.json:1"}, "EVID-3": {"answer": "yes", "locator": "tests/history.rs:1"}, "EVID-5": {"answer": "yes", "locator": "docs/feature/history/runs/craft.S1.json:1"}, "EVID-6": {"answer": "yes", "locator": "src/http/handlers/history.rs:1"}, "EVID-7": {"answer": "yes", "locator": "docs/feature/history/brief.md:1"}, "EVID-9": {"answer": "yes", "locator": "src/routes/web.rs:17"}, "EVID-11": {"answer": "yes", "locator": "docs/feature/history/brief.md:1"}, "EVID-12": {"answer": "yes", "locator": "docs/feature/history/handoff.json:1"}}, "findings": [], "notes": [], "observations": [{"id": "R1", "text": "Whole-candidate review evidence, reviewed commit 0aedb98d3fe1238ae5b0bd6a9adc617117d5f681 (lane head), feature base 031b51555ced2dbbd6e2d846b54ae7bde33c4910.\nCandidate diff: git diff 031b515..HEAD (6947 lines, ~/.cache/nwdes/history/candidate.diff).\nRuns executed on 0aedb98 (host, lane worktree):\n1. DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel cargo test -- --test-threads=1 -> EXIT=0; 29 suites ok; 140 passed, 0 failed (log /tmp/full-test-0aedb98.log). History suite: 9 passed.\n2. DATABASE_URL=... cargo test --test history -- --test-threads=1 -> EXIT=0; 9 passed, 0 failed.\n3. cargo clippy --all-targets -- -D warnings -> EXIT=0, zero warnings/errors (log /tmp/clippy-0aedb98.log).\n4. cargo fmt --check -> EXIT=0.\n5. npm run check -> pass: 89 files formatted, no warnings/lint/type errors in 44 files.\n6. npm run types:check (tsc --noEmit) -> pass.\n", "commit": "0aedb98d3fe1238ae5b0bd6a9adc617117d5f681", "clean": true}], "commit": "0aedb98d3fe1238ae5b0bd6a9adc617117d5f681", "outcome": "accepted", "diagnostic": "All 35 questions answered yes with locators; observation R1 records full suite (140 passed/0 failed, EXIT=0), clippy -D warnings clean, fmt clean, npm check + types:check pass on reviewed commit 0aedb98. No findings, no notes. Candidate accepted."}
+{
+    "answers": {
+        "OBL-CRAFT-1": { "answer": "yes", "locator": "tests/history.rs:17" },
+        "OBL-CRAFT-2": { "answer": "yes", "locator": "tests/history.rs:17" },
+        "PRD-CRAFT-1": { "answer": "yes", "locator": "tests/history.rs:1" },
+        "PRD-CRAFT-2": { "answer": "yes", "locator": "docs/feature/history/handoff.json:1" },
+        "PRD-CRAFT-3": { "answer": "yes", "locator": "docs/feature/history/architecture.md:1" },
+        "PRD-CRAFT-4": { "answer": "yes", "locator": "src/http/handlers/history.rs:21" },
+        "PRD-CRAFT-6": { "answer": "yes", "locator": "docs/feature/history/runs/craft.S2.json:1" },
+        "PRD-CRAFT-9": { "answer": "yes", "locator": "docs/feature/history/acceptance.md:1" },
+        "PRD-CRAFT-10": { "answer": "yes", "locator": "tests/history.rs:1" },
+        "PRD-CRAFT-12": { "answer": "yes", "locator": "docs/feature/history/runs/craft.S1.json:1" },
+        "PRD-CRAFT-13": { "answer": "yes", "locator": "docs/feature/history/runs/craft.S2.json:1" },
+        "PRD-ITEM": { "answer": "yes", "locator": "docs/feature/history/handoff.json:1" },
+        "PRD-PREF-1": { "answer": "yes", "locator": "docs/feature/history/architecture.md:1" },
+        "PRD-PREF-3": { "answer": "yes", "locator": "docs/feature/history/architecture.md:1" },
+        "CODE-C1": { "answer": "yes", "locator": "src/http/handlers/history.rs:11" },
+        "CODE-C3": { "answer": "yes", "locator": "src/workflows/sync_mirror.rs:62" },
+        "CODE-C6": { "answer": "yes", "locator": "src/http/handlers/history.rs:58" },
+        "CODE-C9": { "answer": "yes", "locator": "src/http/handlers/history.rs:1" },
+        "CODE-D1": { "answer": "yes", "locator": "src/routes/web.rs:17" },
+        "CODE-D2": { "answer": "yes", "locator": "tests/history.rs:241" },
+        "CODE-D6": { "answer": "yes", "locator": "src/models/journey_event.rs:37" },
+        "CODE-D12": { "answer": "yes", "locator": "src/routes/web.rs:17" },
+        "CODE-D13": { "answer": "yes", "locator": "src/http/handlers/history.rs:11" },
+        "CODE-D14": { "answer": "yes", "locator": "src/actions/record_journey.rs:40" },
+        "CODE-M2": { "answer": "yes", "locator": "resources/js/components/kind_labels.ts:1" },
+        "CODE-P1": { "answer": "yes", "locator": "src/http/handlers/history.rs:21" },
+        "CODE-S1": { "answer": "yes", "locator": "src/http/handlers/history.rs:11" },
+        "EVID-1": { "answer": "yes", "locator": "docs/feature/history/runs/craft.S2.json:1" },
+        "EVID-3": { "answer": "yes", "locator": "tests/history.rs:1" },
+        "EVID-5": { "answer": "yes", "locator": "docs/feature/history/runs/craft.S1.json:1" },
+        "EVID-6": { "answer": "yes", "locator": "src/http/handlers/history.rs:1" },
+        "EVID-7": { "answer": "yes", "locator": "docs/feature/history/brief.md:1" },
+        "EVID-9": { "answer": "yes", "locator": "src/routes/web.rs:17" },
+        "EVID-11": { "answer": "yes", "locator": "docs/feature/history/brief.md:1" },
+        "EVID-12": { "answer": "yes", "locator": "docs/feature/history/handoff.json:1" }
+    },
+    "findings": [],
+    "notes": [],
+    "observations": [
+        {
+            "id": "R1",
+            "text": "Whole-candidate review evidence, reviewed commit 0aedb98d3fe1238ae5b0bd6a9adc617117d5f681 (lane head), feature base 031b51555ced2dbbd6e2d846b54ae7bde33c4910.\nCandidate diff: git diff 031b515..HEAD (6947 lines, ~/.cache/nwdes/history/candidate.diff).\nRuns executed on 0aedb98 (host, lane worktree):\n1. DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel cargo test -- --test-threads=1 -> EXIT=0; 29 suites ok; 140 passed, 0 failed (log /tmp/full-test-0aedb98.log). History suite: 9 passed.\n2. DATABASE_URL=... cargo test --test history -- --test-threads=1 -> EXIT=0; 9 passed, 0 failed.\n3. cargo clippy --all-targets -- -D warnings -> EXIT=0, zero warnings/errors (log /tmp/clippy-0aedb98.log).\n4. cargo fmt --check -> EXIT=0.\n5. npm run check -> pass: 89 files formatted, no warnings/lint/type errors in 44 files.\n6. npm run types:check (tsc --noEmit) -> pass.\n",
+            "commit": "0aedb98d3fe1238ae5b0bd6a9adc617117d5f681",
+            "clean": true
+        }
+    ],
+    "commit": "0aedb98d3fe1238ae5b0bd6a9adc617117d5f681",
+    "outcome": "accepted",
+    "diagnostic": "All 35 questions answered yes with locators; observation R1 records full suite (140 passed/0 failed, EXIT=0), clippy -D warnings clean, fmt clean, npm check + types:check pass on reviewed commit 0aedb98. No findings, no notes. Candidate accepted."
+}
