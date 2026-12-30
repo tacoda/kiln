@@ -4,27 +4,28 @@ import { Button } from '../components/button';
 import { FormField } from '../components/form_field';
 import { KilnMark } from '../components/kiln_mark';
 
-type SessionHit = {
-    agent_run_id: number;
-    prompt: string;
-    excerpt: string;
-    repository: string;
-};
-
-type LogHit = {
-    build_id: number;
-    name: string;
-    excerpt: string;
-    repository: string;
-};
-
-type ConsoleHit = {
-    console_run_id: number;
-    change_request_id: number;
-    command: string;
+type Excerpt = {
     excerpt_before: string;
     excerpt_match: string;
     excerpt_after: string;
+};
+
+type SessionHit = Excerpt & {
+    agent_run_id: number;
+    prompt: string;
+    repository: string;
+};
+
+type LogHit = Excerpt & {
+    build_id: number;
+    name: string;
+    repository: string;
+};
+
+type ConsoleHit = Excerpt & {
+    console_run_id: number;
+    change_request_id: number;
+    command: string;
     repository: string;
 };
 
@@ -95,7 +96,11 @@ export default function Search({ q, session_hits, log_hits, console_hits }: Prop
                                     </span>
                                 </div>
                                 <p className="mt-1 truncate font-mono text-xs text-kiln-dim">{hit.prompt}</p>
-                                <p className="mt-1 break-words font-mono text-xs text-kiln-muted">{hit.excerpt}</p>
+                                <Excerpt
+                                    before={hit.excerpt_before}
+                                    match={hit.excerpt_match}
+                                    after={hit.excerpt_after}
+                                />
                             </li>
                         ))}
                     </ul>
@@ -122,7 +127,11 @@ export default function Search({ q, session_hits, log_hits, console_hits }: Prop
                                         {hit.repository}
                                     </span>
                                 </div>
-                                <p className="mt-1 break-words font-mono text-xs text-kiln-muted">{hit.excerpt}</p>
+                                <Excerpt
+                                    before={hit.excerpt_before}
+                                    match={hit.excerpt_match}
+                                    after={hit.excerpt_after}
+                                />
                             </li>
                         ))}
                     </ul>
