@@ -5,6 +5,7 @@ use serde::Serialize;
 use serde_json::json;
 
 use crate::models::{Membership, Repository, User};
+use crate::support::Redactor;
 
 /// Chars of context kept on each side of the match in an excerpt.
 const EXCERPT_SIDE: i32 = 80;
@@ -387,6 +388,43 @@ pub async fn show(user: Authenticated<User>, query: Query<SearchQuery>) -> larav
         "logs": pagination_block(&needle, repository_param.as_deref(), &r#type, page, log_count),
         "console": pagination_block(&needle, repository_param.as_deref(), &r#type, page, console_count),
     });
+
+    // Defense in depth on top of redact-before-persist: excerpts (and the
+    // console command) are re-masked after the select, so even a row stored
+    // before redaction existed never returns a raw secret.
+    let repositories = Repository::query()
+        .filter(Repository::id.is_in(repository_ids.clone()))
+        .get()
+        .await?;
+    let redactor = Redactor::for_repositories(&repositories).await?;
+
+    let session_hits = session_hits
+        .into_iter()
+        .map(|mut hit| {
+            hit.excerpt = redactor.mask(&hit.excerpt);
+
+            hit
+        })
+        .collect::<Vec<_>>();
+
+    let log_hits = log_hits
+        .into_iter()
+        .map(|mut hit| {
+            hit.excerpt = redactor.mask(&hit.excerpt);
+
+            hit
+        })
+        .collect::<Vec<_>>();
+
+    let console_hits = console_hits
+        .into_iter()
+        .map(|mut hit| {
+            hit.command = redactor.mask(&hit.command);
+            hit.excerpt = redactor.mask(&hit.excerpt);
+
+            hit
+        })
+        .collect::<Vec<_>>();
 
     Ok(inertia::render(
         "Search",

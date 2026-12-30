@@ -4,7 +4,7 @@ use laravel::model::{create, update};
 use crate::actions::notify;
 use crate::mail::NotificationMail;
 use crate::models::{AgentRun, Build, ChangeRequest, Issue, JourneyEvent, Notification, Repository, User};
-use crate::support::NotificationCategory;
+use crate::support::{NotificationCategory, Redactor};
 
 /// The work an event concerns: any of the change, run, agent session, or
 /// issue it links to.
@@ -46,6 +46,12 @@ pub async fn record_event(
     targets: EventTargets<'_>,
     actor: Option<&User>,
 ) -> laravel::Result<JourneyEvent> {
+    // The summary is masked centrally as defense in depth (K5): a history or
+    // notification entry never carries a secret value, even when a caller
+    // interpolated one into its text.
+    let redactor = Redactor::for_repository(repository).await?;
+    let summary = redactor.mask(summary);
+
     let event = create!(JourneyEvent {
         repository,
         change_request_id: targets.change_request.map(|cr| cr.id),
@@ -54,7 +60,7 @@ pub async fn record_event(
         issue_id: targets.issue.map(|i| i.id),
         user_id: actor.map(|u| u.id),
         kind: kind.to_owned(),
-        summary: summary.to_owned(),
+        summary: summary.clone(),
     })
     .await?;
 
