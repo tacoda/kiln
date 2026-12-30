@@ -1,1 +1,79 @@
-{"answers": {"PRD-DES-1": {"answer": "yes", "locator": "docs/product/architecture/ADR-005.md:1"}, "PRD-DES-2": {"answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:842"}, "PRD-DES-3": {"answer": "yes", "locator": "docs/feature/secrets-redaction/brief.md:134"}, "PRD-DES-4": {"answer": "yes", "locator": "docs/product/architecture/ADR-001.md:2"}, "PRD-DES-5": {"answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:524"}, "PRD-DES-6": {"answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:276"}, "PRD-DES-7": {"answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:148"}, "PRD-DES-8": {"answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:890"}, "PRD-DES-9": {"answer": "yes", "locator": "docs/product/architecture/ADR-008.md:11"}, "PRD-DES-10": {"answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:654"}, "PRD-DES-11": {"answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:74"}, "PRD-DES-12": {"answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:9"}, "PRD-DES-13": {"answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:1815"}, "PRD-DES-14": {"answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:1232"}, "PRD-DES-15": {"answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:1355"}, "PRD-DES-16": {"answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:846"}, "PRD-DES-17": {"answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:3"}, "ARCH-4": {"answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:154"}, "ARCH-7": {"answer": "yes", "locator": "docs/feature/secrets-redaction/handoff.json:1"}}, "findings": [], "notes": [{"what": "Stored secret value length has no bound in K1-K8; only the L1 test generator bounds values to <=64 bytes", "why": "PRD-DES-11 asks constraints to state the range or the absence of a bound for stored/validated inputs; the value input's unbounded length is currently implicit, so the generator bound could be misread as a validation bound", "how": "Add one K row stating that stored value length is unbounded (or impose and label a bound) when the design is next revised", "locator": "docs/feature/secrets-redaction/architecture.md:276"}, {"what": "The new file src/support/redaction.rs is named in D2 and the S4 prefactoring move but appears in S4's target list only via the src/support/mod.rs Extend entry", "why": "PRD-DES-16 has targets alone authorize Create/Extend; the Create of redaction.rs is currently authorized only by the prefactoring move record, not by a Create target row", "how": "Add src/support/redaction.rs as a Create target in S4 so the target list alone authorizes the new file", "locator": "docs/feature/secrets-redaction/architecture.md:1693"}, {"what": "A git access token pasted by a user into a console command after creation is not maskable (Y4 residue, owner-accepted); binary build artifacts are documented as not practically redactable (Unknown state)", "why": "These are declared residual limits of Redactor::for_repository, not defects: the token is stored only as SHA-256 and the one-time creation response is the only raw display", "how": "No action; keep the documented limits visible in Y4 and the artifact state", "locator": "docs/feature/secrets-redaction/architecture.md:808"}], "observations": [{"id": "R1", "text": "Delta is a clean addition: ADDED design + ADDED product, AFFECTED S1-S6 (delta: 'ADDED design / ADDED product / AFFECTED S1..S6'). Single commit ddcac08 added docs/feature/secrets-redaction/* and ADR-005..008; ADR-001..004 are untouched and still Proposed, so no prior design records exist to retain, renumber or supersede.", "commit": "ddcac089268a27c81ccd110608d6a808619f90e9", "clean": true}, {"id": "R2", "text": "Design-cited code locators verified against the current tree: src/http/handlers/environments.rs:59,118 authorize RepositoryPolicy::write (the pre-change defect the design removes), src/workflows/build_pipeline.rs:1028 mask_secrets with :488 longest-first sort and :831 stream mask, src/models/journey_event.rs:51 KIND_GROUPS 'environment.' prefix, src/support/git_token.rs SHA-256-only token storage, src/http/handlers/search.rs:87-122 ILIKE excerpts over agent_session_lines/build_steps/console_runs output. The design's 'today' claims match the code.", "commit": "ddcac089268a27c81ccd110608d6a808619f90e9", "clean": true}, {"id": "R3", "text": "Concurrency is closed without a formal model by explicit, justified choice: ADR-008 and D6 record that quint/TLA+ are not installed on this platform (java only), nothing is recorded as model-PASS, and the read-decrypt-merge-encrypt race is closed by a SELECT FOR UPDATE row lock inside one transaction plus a two-concurrent-posts integration test (risk Y1, tests/secrets.rs).", "commit": "ddcac089268a27c81ccd110608d6a808619f90e9", "clean": true}, {"id": "R4", "text": "The four new ADRs 005-008 are Proposed with complete Context/Decision/Alternatives/Consequences bodies and map onto shared decisions D1-D9 (005=D1/D3/D4/K6 admin+per-key write-only merge, 006=D2/D7/D8 shared Redactor, 007=D5 journey audit, 008=D6 lock+transaction); every shared decision names its governed slices and no slice copies a shared record (each slice's Records > Decisions is None).", "commit": "ddcac089268a27c81ccd110608d6a808619f90e9", "clean": true}, {"id": "R5", "text": "Laws L1-L4 and all four closure axes carry Evidence: None / runtime DesignedNotBuilt: the design is not built yet, no run receipts exist and none are claimed; the pure laws are Broad property tests with declared seeded generators, shrinking and falsifiers.", "commit": "ddcac089268a27c81ccd110608d6a808619f90e9", "clean": true}], "commit": "ddcac089268a27c81ccd110608d6a808619f90e9", "outcome": "accepted", "diagnostic": "Design review of the secrets-redaction delta (ADDED design + ADDED product, AFFECTED S1-S6) complete. All 19 binding questions answered yes with locators (PRD-DES-1..17, ARCH-4, ARCH-7): the four Proposed ADRs 005-008 map 1:1 onto shared decisions D1-D9 with governed slices and no copied records; slices S1-S6 match the product slices exactly, each owning targets, verification, supports, public oracle and agreement/contract obligations (T2/T3/T5/T8 feed real producers to real consumers); laws L1-L4 declare generators, bounds, shrinking, falsifiers and both round trips for the blob representation change; invariants/claims fill harm, input, constructor, consumer, observation at checker strength; concurrency is closed by row lock + one transaction with no false model-PASS claim (ADR-008/D6); paradigm object_oriented stated per the Request; dependencies point inward with adapters only behind handlers/actions/jobs. 5 observations (R1-R5), 3 non-blocking notes (unbounded stored value length implicit; redaction.rs not a Create target row; Y4/artifact documented residuals), 0 findings — no danger-floor defect in the design. Evidence gap (not a defect): laws and closure carry Evidence: None / DesignedNotBuilt; no run receipts exist yet and none are claimed."}
+{
+    "answers": {
+        "PRD-DES-1": { "answer": "yes", "locator": "docs/product/architecture/ADR-005.md:1" },
+        "PRD-DES-2": { "answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:842" },
+        "PRD-DES-3": { "answer": "yes", "locator": "docs/feature/secrets-redaction/brief.md:134" },
+        "PRD-DES-4": { "answer": "yes", "locator": "docs/product/architecture/ADR-001.md:2" },
+        "PRD-DES-5": { "answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:524" },
+        "PRD-DES-6": { "answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:276" },
+        "PRD-DES-7": { "answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:148" },
+        "PRD-DES-8": { "answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:890" },
+        "PRD-DES-9": { "answer": "yes", "locator": "docs/product/architecture/ADR-008.md:11" },
+        "PRD-DES-10": { "answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:654" },
+        "PRD-DES-11": { "answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:74" },
+        "PRD-DES-12": { "answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:9" },
+        "PRD-DES-13": { "answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:1815" },
+        "PRD-DES-14": { "answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:1232" },
+        "PRD-DES-15": { "answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:1355" },
+        "PRD-DES-16": { "answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:846" },
+        "PRD-DES-17": { "answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:3" },
+        "ARCH-4": { "answer": "yes", "locator": "docs/feature/secrets-redaction/architecture.md:154" },
+        "ARCH-7": { "answer": "yes", "locator": "docs/feature/secrets-redaction/handoff.json:1" }
+    },
+    "findings": [],
+    "notes": [
+        {
+            "what": "Stored secret value length has no bound in K1-K8; only the L1 test generator bounds values to <=64 bytes",
+            "why": "PRD-DES-11 asks constraints to state the range or the absence of a bound for stored/validated inputs; the value input's unbounded length is currently implicit, so the generator bound could be misread as a validation bound",
+            "how": "Add one K row stating that stored value length is unbounded (or impose and label a bound) when the design is next revised",
+            "locator": "docs/feature/secrets-redaction/architecture.md:276"
+        },
+        {
+            "what": "The new file src/support/redaction.rs is named in D2 and the S4 prefactoring move but appears in S4's target list only via the src/support/mod.rs Extend entry",
+            "why": "PRD-DES-16 has targets alone authorize Create/Extend; the Create of redaction.rs is currently authorized only by the prefactoring move record, not by a Create target row",
+            "how": "Add src/support/redaction.rs as a Create target in S4 so the target list alone authorizes the new file",
+            "locator": "docs/feature/secrets-redaction/architecture.md:1693"
+        },
+        {
+            "what": "A git access token pasted by a user into a console command after creation is not maskable (Y4 residue, owner-accepted); binary build artifacts are documented as not practically redactable (Unknown state)",
+            "why": "These are declared residual limits of Redactor::for_repository, not defects: the token is stored only as SHA-256 and the one-time creation response is the only raw display",
+            "how": "No action; keep the documented limits visible in Y4 and the artifact state",
+            "locator": "docs/feature/secrets-redaction/architecture.md:808"
+        }
+    ],
+    "observations": [
+        {
+            "id": "R1",
+            "text": "Delta is a clean addition: ADDED design + ADDED product, AFFECTED S1-S6 (delta: 'ADDED design / ADDED product / AFFECTED S1..S6'). Single commit ddcac08 added docs/feature/secrets-redaction/* and ADR-005..008; ADR-001..004 are untouched and still Proposed, so no prior design records exist to retain, renumber or supersede.",
+            "commit": "ddcac089268a27c81ccd110608d6a808619f90e9",
+            "clean": true
+        },
+        {
+            "id": "R2",
+            "text": "Design-cited code locators verified against the current tree: src/http/handlers/environments.rs:59,118 authorize RepositoryPolicy::write (the pre-change defect the design removes), src/workflows/build_pipeline.rs:1028 mask_secrets with :488 longest-first sort and :831 stream mask, src/models/journey_event.rs:51 KIND_GROUPS 'environment.' prefix, src/support/git_token.rs SHA-256-only token storage, src/http/handlers/search.rs:87-122 ILIKE excerpts over agent_session_lines/build_steps/console_runs output. The design's 'today' claims match the code.",
+            "commit": "ddcac089268a27c81ccd110608d6a808619f90e9",
+            "clean": true
+        },
+        {
+            "id": "R3",
+            "text": "Concurrency is closed without a formal model by explicit, justified choice: ADR-008 and D6 record that quint/TLA+ are not installed on this platform (java only), nothing is recorded as model-PASS, and the read-decrypt-merge-encrypt race is closed by a SELECT FOR UPDATE row lock inside one transaction plus a two-concurrent-posts integration test (risk Y1, tests/secrets.rs).",
+            "commit": "ddcac089268a27c81ccd110608d6a808619f90e9",
+            "clean": true
+        },
+        {
+            "id": "R4",
+            "text": "The four new ADRs 005-008 are Proposed with complete Context/Decision/Alternatives/Consequences bodies and map onto shared decisions D1-D9 (005=D1/D3/D4/K6 admin+per-key write-only merge, 006=D2/D7/D8 shared Redactor, 007=D5 journey audit, 008=D6 lock+transaction); every shared decision names its governed slices and no slice copies a shared record (each slice's Records > Decisions is None).",
+            "commit": "ddcac089268a27c81ccd110608d6a808619f90e9",
+            "clean": true
+        },
+        {
+            "id": "R5",
+            "text": "Laws L1-L4 and all four closure axes carry Evidence: None / runtime DesignedNotBuilt: the design is not built yet, no run receipts exist and none are claimed; the pure laws are Broad property tests with declared seeded generators, shrinking and falsifiers.",
+            "commit": "ddcac089268a27c81ccd110608d6a808619f90e9",
+            "clean": true
+        }
+    ],
+    "commit": "ddcac089268a27c81ccd110608d6a808619f90e9",
+    "outcome": "accepted",
+    "diagnostic": "Design review of the secrets-redaction delta (ADDED design + ADDED product, AFFECTED S1-S6) complete. All 19 binding questions answered yes with locators (PRD-DES-1..17, ARCH-4, ARCH-7): the four Proposed ADRs 005-008 map 1:1 onto shared decisions D1-D9 with governed slices and no copied records; slices S1-S6 match the product slices exactly, each owning targets, verification, supports, public oracle and agreement/contract obligations (T2/T3/T5/T8 feed real producers to real consumers); laws L1-L4 declare generators, bounds, shrinking, falsifiers and both round trips for the blob representation change; invariants/claims fill harm, input, constructor, consumer, observation at checker strength; concurrency is closed by row lock + one transaction with no false model-PASS claim (ADR-008/D6); paradigm object_oriented stated per the Request; dependencies point inward with adapters only behind handlers/actions/jobs. 5 observations (R1-R5), 3 non-blocking notes (unbounded stored value length implicit; redaction.rs not a Create target row; Y4/artifact documented residuals), 0 findings — no danger-floor defect in the design. Evidence gap (not a defect): laws and closure carry Evidence: None / DesignedNotBuilt; no run receipts exist yet and none are claimed."
+}

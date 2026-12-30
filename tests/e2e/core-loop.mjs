@@ -76,10 +76,20 @@ try {
     const targets = page.locator('section').filter({ hasText: 'deploy targets' }).first();
     await targets.getByText('DEPLOY_HOST', { exact: true }).waitFor({ timeout: 10_000 });
     await targets.getByText('API_TOKEN', { exact: true }).waitFor({ timeout: 10_000 });
-    if ((await targets.locator('span').filter({ hasText: /secret|plain|masked/i }).count()) < 2) {
+    if (
+        (await targets
+            .locator('span')
+            .filter({ hasText: /secret|plain|masked/i })
+            .count()) < 2
+    ) {
         throw new Error('each listed key must carry its secret/plain indicator');
     }
-    if ((await targets.locator('span, time').filter({ hasText: /\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}/ }).count()) < 2) {
+    if (
+        (await targets
+            .locator('span, time')
+            .filter({ hasText: /\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}/ })
+            .count()) < 2
+    ) {
         throw new Error('each listed key must carry its last-updated metadata');
     }
     let bodyText = await page.locator('body').innerText();
