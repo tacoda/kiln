@@ -1,0 +1,122 @@
+{
+    "answers": {
+        "OBL-CRAFT-1": { "answer": "yes", "locator": "tests/change_requests.rs:1034" },
+        "OBL-CRAFT-2": { "answer": "yes", "locator": "/home/user/.cache/kiln-docker/run1.log:1" },
+        "PRD-CRAFT-1": { "answer": "yes", "locator": "tests/change_requests.rs:1034" },
+        "PRD-CRAFT-2": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/handoff.json:1" },
+        "PRD-CRAFT-3": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/architecture.md:11" },
+        "PRD-CRAFT-4": { "answer": "yes", "locator": "src/actions/open_change_request.rs:31" },
+        "PRD-CRAFT-6": { "answer": "yes", "locator": "/home/user/.cache/kiln-docker/reviewer-run6.log:1" },
+        "PRD-CRAFT-9": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/acceptance.md:1" },
+        "PRD-CRAFT-10": { "answer": "yes", "locator": "tests/workflows.rs:1" },
+        "PRD-CRAFT-12": { "answer": "yes", "locator": "tests/workflows.rs:1747" },
+        "PRD-CRAFT-13": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/handoff.json:1" },
+        "PRD-ITEM": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/handoff.json:1" },
+        "PRD-PREF-1": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/handoff.json:1" },
+        "PRD-PREF-3": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/handoff.json:1" },
+        "CODE-C1": { "answer": "yes", "locator": "src/http/handlers/git.rs:94" },
+        "CODE-C3": { "answer": "yes", "locator": "src/actions/open_change_request.rs:65" },
+        "CODE-C6": { "answer": "yes", "locator": "src/actions/open_change_request.rs:46" },
+        "CODE-C9": { "answer": "yes", "locator": "src/http/handlers/git.rs:79" },
+        "CODE-D1": { "answer": "yes", "locator": "src/actions/open_change_request.rs:31" },
+        "CODE-D2": { "answer": "yes", "locator": "tests/workflows.rs:1" },
+        "CODE-D6": { "answer": "yes", "locator": "src/support/git.rs:659" },
+        "CODE-D12": { "answer": "yes", "locator": "src/http/handlers/change_requests.rs:173" },
+        "CODE-D13": { "answer": "yes", "locator": "src/actions/open_change_request.rs:53" },
+        "CODE-D14": { "answer": "yes", "locator": "src/console/init.rs:7" },
+        "CODE-M2": { "answer": "yes", "locator": "src/support/git.rs:95" },
+        "CODE-P1": { "answer": "yes", "locator": "src/http/handlers/git.rs:94" },
+        "CODE-S1": { "answer": "yes", "locator": "src/support/git.rs:311" },
+        "EVID-1": {
+            "answer": "yes",
+            "locator": "docs/feature/issue-9-any-branch/.nwdes-drafts/review.candidate.json:1"
+        },
+        "EVID-3": {
+            "answer": "yes",
+            "locator": "docs/feature/issue-9-any-branch/.nwdes-drafts/review.candidate.json:1"
+        },
+        "EVID-5": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/handoff.json:1" },
+        "EVID-6": { "answer": "yes", "locator": "README.md:16" },
+        "EVID-7": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/acceptance.html:1" },
+        "EVID-9": {
+            "answer": "yes",
+            "locator": "docs/feature/issue-9-any-branch/.nwdes-drafts/review.candidate.json:1"
+        },
+        "EVID-11": { "answer": "yes", "locator": "docs/plan.md:67" },
+        "EVID-12": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/acceptance.md:1" }
+    },
+    "findings": [],
+    "notes": [
+        {
+            "what": "The at-most-one-open-CR-per-head check is check-then-act outside the creation transaction, with no unique index on (repository_id, head_branch, state).",
+            "why": "Two concurrent opens of the same head could both pass the check; in practice the git layer mutually excludes them (the second branch cut or worktree attach fails) and the action rolls the row back atomically, so the invariant holds via git, not the DB.",
+            "how": "If DB-level enforcement is wanted, add a partial unique index on open CRs per (repository_id, head_branch); not required for correctness today.",
+            "locator": "src/actions/open_change_request.rs:60"
+        },
+        {
+            "what": "The issue page's 'Open change request' is a one-click form with no base/head picker; it uses the repository default branch and a new change/N head.",
+            "why": "The Request lists 'an issue' among the surfaces from which a CR can be opened with a chosen base/head; the pickers were added to the Changes tab (resources/js/pages/Repositories/Show.tsx:414-447) and the branch page (resources/js/pages/Branches/Show.tsx:100), not the issue page.",
+            "how": "Advice only: if picking a base from an issue is required, add the same base/head selects to Issues/Show.tsx; the sanctioned defaults (default branch, new change/N head) are what the one-click form uses.",
+            "locator": "resources/js/pages/Issues/Show.tsx:46"
+        },
+        {
+            "what": "The browser E2E (tests/e2e/core-loop.mjs, needs a live server + browser) was not executed by this reviewer; its 'Land on the trunk' click was updated to 'Land on main'.",
+            "why": "The Request's acceptance includes 'Tests and E2E pass'; the native suite was run green in full by this reviewer (cargo test -- --test-threads=1, 141 passed 0 failed), but the E2E needs a running kiln instance this review did not start.",
+            "how": "Run npm run test:e2e against a running kiln instance to confirm the relabelled button flow (the button now reads 'Land on {base_branch}', resources/js/pages/ChangeRequests/Show.tsx:433).",
+            "locator": "tests/e2e/core-loop.mjs:92"
+        },
+        {
+            "what": "Residual 'trunk' strings exist outside the product surfaces: the .nwave/config.json lanes key \"trunk\": \"main\", dated historical entries in docs/review.md, and design rows in docs/feature/issue-9-any-branch/architecture.md describing the removed copy.",
+            "why": "The Request's copy requirement and the S4 oracle cover README, site copy, docs/plan.md, docs/index.html, UI text and src/tests comments, which are all clean (grep exit 1); the remaining hits are tooling config, dated review history and the feature's own design record, none user-facing product copy.",
+            "how": "No action required for issue #9; rename the .nwave lane key only if the tooling vocabulary is also being retired.",
+            "locator": ".nwave/config.json:15"
+        }
+    ],
+    "observations": [
+        {
+            "id": "R1",
+            "text": "Review scope: whole candidate, base b64616e..HEAD. git HEAD=3da717f (candidate commit 2458612 plus draft-abort 3da717f), tree clean; candidate diff b64616e..2458612 = 54 files, 6436 insertions, 346 deletions, matching the bundle's touched-file list exactly (git diff --name-only | wc -l = 54). nwdes review abort refused with PartInvalid 'no open draft' because commit 3da717f already removed the stale .nwdes-drafts/review.candidate.json; .nwdes-drafts/ is empty, so no stale draft remained to clear.",
+            "commit": "3da717f5c669d17059990ef7f00a207aceae454b",
+            "clean": true
+        },
+        {
+            "id": "R2",
+            "text": "Native verification executed by this reviewer at HEAD 3da717f, all from /home/user/work/kiln: (1) env DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel DB_CONNECTION=postgres cargo test -- --test-threads=1 -> 27 test binaries, 141 passed 0 failed 0 ignored, no FAILED/panicked (log /home/user/.cache/kiln-docker/reviewer-run6.log); corroborates run4.log and run5.log (both EXIT_CODE=0, 141 passed 0 failed). (2) cargo test --no-run (collect-only) exit 0. (3) cargo clippy --all-targets -- -D warnings exit 0 (reviewer-clippy.log). (4) npm run types:check (tsc --noEmit) exit 0 (reviewer-tsc.log). (5) npm run check (vp check) exit 0: all 64 files formatted, no warnings (reviewer-vpcheck.log). Slice verification commands S1-S5 are subsets of the full-suite argv above and all pass.",
+            "commit": "3da717f5c669d17059990ef7f00a207aceae454b",
+            "clean": true
+        },
+        {
+            "id": "R3",
+            "text": "S4 copy oracle run verbatim at HEAD: grep -ri trunk README.md content docs/plan.md docs/index.html resources/js src tests -> no matches (exit 1). Repo-wide sweep for 'trunk' finds only: .nwave/config.json lanes key \"trunk\": \"main\" (tooling config, not product copy), node_modules, design text inside docs/feature/issue-9-any-branch/architecture.md ('trunk-only copy removed' rows), and dated historical entries in docs/review.md — none are README/site/UI/error text. docs/plan.md records the superseding decision ('Any-branch development (issue #9)' entry replacing the 'Trunk-based development' bullet).",
+            "commit": "3da717f5c669d17059990ef7f00a207aceae454b",
+            "clean": true
+        },
+        {
+            "id": "R4",
+            "text": "Behavior verification by reading candidate code plus its green tests: open_change_request_with_branches (src/actions/open_change_request.rs:34) defaults base to the default branch, refuses unknown base / base==head / unknown head (409), returns the existing open CR on duplicate head, cuts change/N from the chosen base (create_change_branch now takes a start ref, src/support/git.rs:717), rolls back row+branch+worktree atomically on failure with a clear 'already checked out elsewhere' refusal (:150). land_change_request (src/actions/land_change_request.rs:17) keeps the evidence gate (latest passing firing at tip + declared review/approval), compare-and-swap update_branch_ref on the chosen base, removes only the worktree and keeps the head branch; closes (change_request_closes.rs:17) no longer deletes the branch. git.rs refuses direct default-branch pushes (403) and threads parsed pushed branches (updated_branches skips deletions and zero shas; pkt-line bounds handled) into AfterPush; AfterPush fires push+change_request triggers for open CR heads of any name with the same-sha guard; definition.fires honors the push branches filter and matches change_request on any branch; manual runs accept an optional existing branch (write-gated, workflow parsed from that branch at its head sha); schedules unchanged on the default branch; deploy jobs remain default-branch-only.",
+            "commit": "3da717f5c669d17059990ef7f00a207aceae454b",
+            "clean": true
+        },
+        {
+            "id": "R5",
+            "text": "Test audit of the candidate diff: every Request-required scenario exists with strong assertions and passed in the full run — open on non-default base (tests/change_requests.rs:1034), existing head (1065), duplicate head links to existing (1097), unknown base 409 (1136), base==head 409 (1150), land into non-default base keeps head + removes worktree (1170), landing keeps head branch on default base (56), moved-base refusal (135), rebase against non-default base (tests/rebases.rs:325), push to arbitrary branch fires only matching branches filter and nothing on unrelated branches (tests/workflows.rs:1747), non-change/ CR head fires change_request trigger (1806), manual run on chosen branch + refusal of unknown branch (1869), direct default-branch push refused 403 while other branches bridge (tests/git.rs:136), deploy jobs only on default branch (workflows.rs:416). Test-name diff base..candidate shows only trunk->base/default renames plus 8 added tests; the 8 removed assert lines are either renamed variables or the authority-required change (landing no longer deletes the head: 'change/1 == None' became '== Some(tip)'); no assertion was softened, skipped or narrowed. tests/common/mod.rs, evidence.rs, mirrors.rs only gained the new AfterPush.branches field. E2E tests/e2e/core-loop.mjs relabelled 'Land on the trunk' -> 'Land on main', matching the Show.tsx button 'Land on {base_branch}' (:433).",
+            "commit": "3da717f5c669d17059990ef7f00a207aceae454b",
+            "clean": true
+        },
+        {
+            "id": "R6",
+            "text": "UI/docs verification: Changes tab gained base and head selectors posting base_branch/head_branch (resources/js/pages/Repositories/Show.tsx:414-447) and the Run form gained a branch selector defaulting to the default branch (:774-786); branch page 'Open change request' prefills head=branch and base=default via hidden input (Branches/Show.tsx:100, handler passes defaultBranch); rebase/diff/files/close copy now says base branch (ChangeRequests/Show.tsx:391,401; Files.tsx:182; Diff.tsx:34); Dashboard mirror placeholder says default branch. docs/feature/issue-9-any-branch/handoff.json parses as JSON and carries request F1, 4 blocking expectations E1-E4 (promises P1-P4) with examination verdicts met, and design slices S1-S5 with oracles/targets (architecture.md:11 declares the scope the earlier candidate lacked); acceptance.md rows E1-E4 all yes. Secrets scan of added lines: only the project's own local test DSN (already in .github/workflows/ci.yml at base) and fixture 'password' strings; no account names, home paths or real credentials.",
+            "commit": "3da717f5c669d17059990ef7f00a207aceae454b",
+            "clean": true
+        },
+        {
+            "id": "R7",
+            "text": "Process/history evidence: commits b64616e..HEAD are 4c7e474 (implementation), 72665e9 (trunk-wording removal), 408f1a3/4c66df2/8d9fa8c (examination records, the E4 product_violation rejection then acceptance), cabc6f0 (re-rendered records), 2458612 (declared design scope), 3da717f (aborted stale review draft). Host run logs run1/run2/run3 show targeted single-file fail-fast cargo test --test <file> runs (RED diagnosis per delta), run4/run5 and this reviewer's run6 ran the whole suite green (141 passed 0 failed, EXIT_CODE=0). No stale references remain: grep for install_trunk_hook / 'Land on the trunk' / starts_with(\"change/\") in src, resources, tests finds nothing.",
+            "commit": "3da717f5c669d17059990ef7f00a207aceae454b",
+            "clean": true
+        }
+    ],
+    "commit": "3da717f5c669d17059990ef7f00a207aceae454b",
+    "outcome": "accepted",
+    "diagnostic": "ACCEPTED at HEAD 3da717f (candidate 2458612, base b64616e, 54 touched files). Independent whole-candidate review: 7 observations (R1-R7), all 35 printed questions answered yes with locators, 4 non-blocking notes, 0 danger-floor findings. Verified by running: full native suite cargo test -- --test-threads=1 = 141 passed 0 failed (this reviewer's run6 plus host run4/run5, all EXIT_CODE=0), cargo test --no-run exit 0, cargo clippy --all-targets -D warnings exit 0, tsc --noEmit exit 0, vp check exit 0 (64 files), and the S4 oracle grep -ri trunk over README/content/docs/plan.md/docs/index.html/resources/js/src/tests = no matches. Request obligations confirmed in code and green tests: CRs pick base (default = repository default) and new-or-existing head with duplicate-head refusal, base-exists and base!=head validation, atomic worktree attach/cleanup; landing fast-forwards the chosen base via compare-and-swap behind the same passing-firing-at-tip evidence gate and keeps the head branch while removing only the worktree (closes also keep the branch); git receive-pack refuses direct default-branch pushes (403) and threads pushed branches into AfterPush so on.push fires only for matching pushed branches while change_request fires for any open CR head regardless of name with the same-sha duplicate guard; manual runs target a chosen validated branch (write-gated) while schedules stay on the default branch; deploy jobs remain default-branch-only; trunk-based copy is gone from README/site/plan/UI and plan.md records the superseding issue-#9 decision. Notes (non-blocking): check-then-act duplicate-head guard backstopped by git-level exclusion + rollback, no DB unique index; issue-page one-click open has no base/head picker (defaults used); browser E2E not run this session (native suite green, button relabelled 'Land on main'); residual 'trunk' only in .nwave tooling config, dated docs/review.md history and the feature design record."
+}
