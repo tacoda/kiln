@@ -224,13 +224,280 @@
 "stimulus": "F430",
 "user_result": "F432"
 }
+],
+"S4": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"test": "an_admin_creates_an_invite_and_sees_the_link_exactly_once",
+"test_path": "tests/admin.rs"
+},
+"expected": "F435",
+"stimulus": "F434",
+"user_result": "F436"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F440",
+"test": "a_non_admin_cannot_reach_the_invite_routes",
+"test_path": "tests/admin.rs"
+},
+"expected": "F438",
+"stimulus": "F437",
+"user_result": "F439"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"T2"
+],
+"test": "an_admin_revokes_an_invite_and_it_is_listed_as_revoked",
+"test_path": "tests/admin.rs"
+},
+"expected": "F442",
+"stimulus": "F441",
+"user_result": "F443"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "a_used_invite_is_listed_as_used_and_names_the_account_it_created",
+"test_path": "tests/admin.rs"
+},
+"expected": "F445",
+"stimulus": "F444",
+"user_result": "F446"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "an_expired_invite_is_listed_as_expired",
+"test_path": "tests/admin.rs"
+},
+"expected": "F448",
+"stimulus": "F447",
+"user_result": "F449"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F96"
+],
+"still_passes_if": "F453",
+"test": "two_concurrent_registrations_with_one_invite_create_exactly_one_account",
+"test_path": "tests/admin.rs"
+},
+"expected": "F451",
+"stimulus": "F450",
+"user_result": "F452"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F111"
+],
+"test": "invite_only_registration_with_a_valid_invite_creates_the_account",
+"test_path": "tests/auth.rs"
+},
+"expected": "F455",
+"stimulus": "F454",
+"user_result": "F456"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F113"
+],
+"still_passes_if": "F459",
+"test": "closed_registration_with_a_valid_invite_creates_the_account",
+"test_path": "tests/auth.rs"
+},
+"expected": "F423",
+"stimulus": "F457",
+"user_result": "F458"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"test": "a_valid_invite_allows_registration_even_outside_the_domain_allowlist",
+"test_path": "tests/auth.rs"
+},
+"expected": "F461",
+"stimulus": "F460",
+"user_result": "F462"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F114"
+],
+"still_passes_if": "F466",
+"test": "registering_with_an_unknown_invite_token_is_refused_with_a_clear_message",
+"test_path": "tests/auth.rs"
+},
+"expected": "F464",
+"stimulus": "F463",
+"user_result": "F465"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F96",
+"L3/F114"
+],
+"test": "registering_twice_with_one_invite_creates_only_the_first_account",
+"test_path": "tests/auth.rs"
+},
+"expected": "F468",
+"stimulus": "F467",
+"user_result": "F469"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F96",
+"L3/F114"
+],
+"test": "registering_with_a_revoked_invite_is_refused_with_a_clear_message",
+"test_path": "tests/auth.rs"
+},
+"expected": "F471",
+"stimulus": "F470",
+"user_result": "F472"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F96",
+"L3/F114"
+],
+"test": "registering_with_an_expired_invite_is_refused_with_a_clear_message",
+"test_path": "tests/auth.rs"
+},
+"expected": "F471",
+"stimulus": "F473",
+"user_result": "F474"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F115"
+],
+"test": "an_email_bound_invite_refuses_a_mismatched_email",
+"test_path": "tests/auth.rs"
+},
+"expected": "F471",
+"stimulus": "F475",
+"user_result": "F476"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F116"
+],
+"test": "an_email_bound_invite_allows_the_matching_email",
+"test_path": "tests/auth.rs"
+},
+"expected": "F455",
+"stimulus": "F477",
+"user_result": "F478"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F114"
+],
+"test": "the_register_page_reports_an_invalid_invite_token",
+"test_path": "tests/auth.rs"
+},
+"expected": "F480",
+"stimulus": "F479",
+"user_result": "F481"
+}
 ]
 },
 "counters": {
 "C": 4,
 "D": 11,
 "E": 6,
-"F": 433,
+"F": 481,
 "K": 8,
 "L": 5,
 "P": 6,
@@ -2400,11 +2667,59 @@
 "F431": "The admin can still reach invite creation while closed mode refuses public registrations",
 "F432": "Not observable yet: invite creation has no public port in this slice - the admin invite endpoint is declared to land with the invite and admin-page work, so no stimulus from the register boundary can reach it",
 "F433": "Invite creation is not exposed on any public port yet (no /admin invite route exists), so neither the public registration boundary nor a declared locator can observe it; the closed-mode refusal half of the promise is covered by the Tested rows",
+"F434": "An instance admin creates an invite bound to the email jess@example.com with a one-hour expiry from the admin invite form",
+"F435": "The creation redirects, the full register link is flashed once and shown on the first admin page load but not on a reload, the invite is listed as pending for its email, only the token's SHA-256 hash is stored and never the plain link, and one audit row records the creation",
+"F436": "An admin can create a single-use invite and see its link exactly once, with only the hash at rest and the action audited. Status: authored oracle, observed RED (the admin invite route does not exist yet: the create request is answered 404 and no link is flashed) on cargo test --test admin invite -- --test-threads=1",
+"F437": "A signed-in non-admin visits the admin page and tries to create and to revoke an invite",
+"F438": "Every one of those requests is answered 403 and nothing changes: no new invite, no revocation, no audit row for the non-admin",
+"F439": "Only admins can reach the invite routes. Status: authored oracle, observed RED (the invite routes do not exist yet: the requests are answered 404 instead of 403) on cargo test --test admin invite -- --test-threads=1",
 "F44": "New forward-only migration file: adds users.is_admin + users.disabled_at, creates instance_settings, invites, audit_events, backfills oldest user as admin. No existing migration edited.",
+"F440": "A signed-out visitor is redirected to the login page instead of receiving 403; this row only covers signed-in non-admins",
+"F441": "An instance admin revokes an existing invite from the admin page",
+"F442": "The revocation redirects, the invite is marked revoked, the admin page lists it as revoked, and one audit row records the revocation",
+"F443": "An admin can revoke an invite and see it listed as revoked, with the action audited. Status: authored oracle, observed RED (the revoke route does not exist yet: 404) on cargo test --test admin invite -- --test-threads=1",
+"F444": "An account registers through a valid invite, and the admin then opens the admin page",
+"F445": "The registration succeeds and signs the person in, the invite is listed as used, and it names exactly the one account that registered through it",
+"F446": "A used invite is listed as used and points at the single account it created. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test admin invite -- --test-threads=1",
+"F447": "An invite with a one-hour expiry passes its expiry, and the admin opens the admin page",
+"F448": "The invite is listed as expired",
+"F449": "An expired invite is listed as expired. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test admin invite -- --test-threads=1",
 "F45": "Adds is_admin, disabled_at fields and UserPolicy::admin; secrets keep serde(skip); factory unchanged (defaults cover new columns).",
+"F450": "Two people submit the public registration form at the same time carrying the same valid invite token, then a third person tries the same token afterwards",
+"F451": "Exactly one of the two racing registrations creates an account and consumes the invite (the invite names exactly that account), and the later attempt with the same token is refused with the invite-invalid message and creates nothing",
+"F452": "One invite authorizes at most one registration, even under two concurrent registrations. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test admin invite -- --test-threads=1",
+"F453": "In the race the losing registration is refused with a generic error instead of the invite-invalid message; only the post-race attempt checks the message",
+"F454": "The instance is set to invite-only registration; an admin creates a valid invite and a person submits the public registration form carrying that invite link",
+"F455": "The registration is allowed: the account is created, the person lands signed in on the dashboard, and the invite is consumed",
+"F456": "Invite-only mode accepts a valid invite. Status: authored oracle, observed RED (no invite can be created yet: the admin invite route is 404) on cargo test --test auth invite -- --test-threads=1",
+"F457": "The instance is set to closed registration; an admin creates a valid invite and a person submits the public registration form carrying that invite link",
+"F458": "Closed mode still accepts a valid invite, so an admin can add people to a closed instance. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1",
+"F459": "Closed mode accepts the valid invite but also accepts registrations without any invite; the no-invite closed refusal is covered by the separate registration-policy row",
 "F46": "Re-exports the three new models (instance_setting, invite, audit_event).",
+"F460": "The instance keeps a domain allowlist of example.com; an admin creates a valid general invite and a person registers with an email at another domain carrying that invite",
+"F461": "The registration is allowed: the account is created and the person lands signed in; the domain allowlist does not apply to invite registrations",
+"F462": "A valid invite authorizes any email in any mode; the domain allowlist applies only to open-mode registrations without an invite. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1",
+"F463": "A person submits the public registration form carrying an invite token that was never issued",
+"F464": "The registration is refused with the invite-invalid message shown on the register page; no account is created and the requester stays signed out",
+"F465": "An unknown invite token is refused with a clear invite-invalid message. Status: authored oracle, observed RED (the register port ignores the invite token and accepts the registration, redirecting to the dashboard) on cargo test --test auth invite -- --test-threads=1",
+"F466": "An unknown token is refused but a used, revoked, or expired token would be accepted; those states have their own rows",
+"F467": "A person registers through a valid invite, then a second person submits the public registration form carrying the same invite link",
+"F468": "The first registration creates the account and consumes the invite; the second is refused with the invite-invalid message, creates no account, stays signed out, and the invite still names only the first account",
+"F469": "A consumed invite cannot authorize a second registration. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1",
 "F47": "New model: singleton instance settings (registration_mode, allowed_domains) with current() and admin update; default open/empty domains.",
+"F470": "An admin revokes a valid invite, then a person submits the public registration form carrying that invite link",
+"F471": "The registration is refused with the invite-invalid message shown on the register page; no account is created, the requester stays signed out, and the refusal does not consume the invite",
+"F472": "A revoked invite no longer authorizes registration. Status: authored oracle, observed RED (the revoke and invite routes do not exist yet: 404) on cargo test --test auth invite -- --test-threads=1",
+"F473": "A one-hour invite passes its expiry, then a person submits the public registration form carrying that invite link",
+"F474": "An expired invite no longer authorizes registration. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1",
+"F475": "An admin creates an invite bound to jess@example.com, and a person submits the public registration form carrying that link but with a different email",
+"F476": "An email-bound invite refuses a mismatched email. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1",
+"F477": "An admin creates an invite bound to jess@example.com, and a person registers with exactly that email carrying the invite link",
+"F478": "An email-bound invite allows its matching email. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1",
+"F479": "A person opens the public register page carrying an invite token that was never issued",
 "F48": "New model: invite lifecycle (issue with hash, validate by hash, atomic consume, revoke, derived state pending/used/revoked/expired).",
+"F480": "The register page itself shows the invite-invalid message",
+"F481": "The register page reports an invalid invite token on sight. Status: authored oracle, observed RED (the register page ignores the invite token and renders the form without any message) on cargo test --test auth invite -- --test-threads=1",
 "F49": "New model: instance audit rows written in the same transaction as each admin action.",
 "F5": "An instance admin manages accounts and access from an admin page (list users and repositories; promote/demote admin with a last-admin guard; disable/enable users so they cannot log in or use tokens; reset a user's password; revoke git tokens), with admin-only server-side authorization (403 for non-admins) and audited actions",
 "F50": "login refuses disabled users; show_register/register enforce registration policy + invite validation/consumption + first-user-admin bootstrap; Register page gets mode/invite props.",

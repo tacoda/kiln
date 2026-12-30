@@ -88,6 +88,132 @@ pub async fn set_registration_policy(mode: &str, allowed_domains: &[&str]) -> la
     Ok(())
 }
 
+/// Creates an instance-admin account as fixture state, like a seeded
+/// account; every stimulus and result still goes through the public ports.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn create_admin(email: &str) -> laravel::Result<app::models::User> {
+    let mut user = create!(app::models::User {
+        name: "Admin".to_owned(),
+        email: email.to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    laravel::model::update!(user { is_admin: true }).await?;
+
+    Ok(user)
+}
+
+/// Creates an invite through the public admin port — an optional email the
+/// invite is bound to and an expiry in hours — and returns the response, so
+/// a test can read the one-shot link flash and chain assertions on it.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn create_invite(
+    app: &laravel::Application,
+    admin: &app::models::User,
+    email: Option<&str>,
+    expires_in_hours: u64,
+) -> laravel::testing::TestResponse {
+    let mut fields = vec![("expires_in_hours".to_owned(), expires_in_hours.to_string())];
+
+    if let Some(email) = email {
+        fields.push(("email".to_owned(), email.to_owned()));
+    }
+
+    app.post("/admin/invites").acting_as(admin).form(fields).await
+}
+
+/// Reads the one-shot invite link flashed by an invite-create response and
+/// returns the invite token it carries, the part after `invite=`.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub fn invite_token_from(create_response: &laravel::testing::TestResponse) -> String {
+    let mut link = String::new();
+
+    create_response.assert_session_where("invite_link", |value: String| {
+        link = value.clone();
+        value.starts_with("/register?invite=kiln_invite_")
+    });
+
+    link.trim_start_matches("/register?invite=").to_owned()
+}
+
+/// Posts a registration attempt through the public register port carrying an
+/// invite token, from the register page that carries the same token, and
+/// returns the response for chaining assertions.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn attempt_registration_with_invite(
+    app: &laravel::Application,
+    invite: &str,
+    name: &str,
+    email: &str,
+    password: &str,
+) -> laravel::testing::TestResponse {
+    let page = format!("/register?invite={invite}");
+
+    app.post(&page)
+        .form([("name", name), ("email", email), ("password", password)])
+        .from(&page)
+        .await
+}
+
+/// Revokes an invite through the public admin port and returns the response.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn revoke_invite(
+    app: &laravel::Application,
+    admin: &app::models::User,
+    invite_id: u64,
+) -> laravel::testing::TestResponse {
+    app.post(format!("/admin/invites/{invite_id}/revoke"))
+        .acting_as(admin)
+        .await
+}
+
+/// The id of the most recently created invite row.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn latest_invite_id() -> laravel::Result<u64> {
+    let id = laravel::db::default_connection()?
+        .query("SELECT id FROM invites ORDER BY id DESC LIMIT 1")
+        .scalar::<i64>()
+        .await?;
+
+    Ok(id.unwrap_or(0) as u64)
+}
+
+/// One invite row's consumption: the account that used it, and whether it is
+/// used at all.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn invite_consumption(invite_id: u64) -> laravel::Result<(Option<u64>, bool)> {
+    let db = laravel::db::default_connection()?;
+
+    let used_by = db
+        .query("SELECT used_by FROM invites WHERE id = $1")
+        .bind(invite_id as i64)
+        .scalar::<Option<i64>>()
+        .await?
+        .flatten()
+        .map(|id| id as u64);
+
+    let used = db
+        .query("SELECT used_at IS NOT NULL FROM invites WHERE id = $1")
+        .bind(invite_id as i64)
+        .scalar::<bool>()
+        .await?
+        .unwrap_or(false);
+
+    Ok((used_by, used))
+}
+
+/// Whether an invite row is revoked.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn invite_is_revoked(invite_id: u64) -> laravel::Result<bool> {
+    Ok(laravel::db::default_connection()?
+        .query("SELECT revoked_at IS NOT NULL FROM invites WHERE id = $1")
+        .bind(invite_id as i64)
+        .scalar::<bool>()
+        .await?
+        .unwrap_or(false))
+}
+
 /// Creates a repository row plus its bare git directory with a `main` branch
 /// holding one commit. Returns the repository and the commit's SHA.
 pub async fn seed_repository(user_name: &str, name: &str) -> laravel::Result<(Repository, String)> {

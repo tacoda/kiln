@@ -440,6 +440,485 @@ Invite creation is not exposed on any public port yet (no /admin invite route ex
 
 the invite slice that adds the admin invite\-creation port
 
+### S4
+
+##### Covers
+
+P5
+
+```text
+An instance admin creates an invite bound to the email jess@example.com with a one-hour expiry from the admin invite form
+```
+
+```text
+The creation redirects, the full register link is flashed once and shown on the first admin page load but not on a reload, the invite is listed as pending for its email, only the token's SHA-256 hash is stored and never the plain link, and one audit row records the creation
+```
+
+```text
+An admin can create a single-use invite and see its link exactly once, with only the hash at rest and the action audited. Status: authored oracle, observed RED (the admin invite route does not exist yet: the create request is answered 404 and no link is flashed) on cargo test --test admin invite -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+an\_admin\_creates\_an\_invite\_and\_sees\_the\_link\_exactly\_once
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+A signed-in non-admin visits the admin page and tries to create and to revoke an invite
+```
+
+```text
+Every one of those requests is answered 403 and nothing changes: no new invite, no revocation, no audit row for the non-admin
+```
+
+```text
+Only admins can reach the invite routes. Status: authored oracle, observed RED (the invite routes do not exist yet: the requests are answered 404 instead of 403) on cargo test --test admin invite -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+a\_non\_admin\_cannot\_reach\_the\_invite\_routes
+
+```text
+A signed-out visitor is redirected to the login page instead of receiving 403; this row only covers signed-in non-admins
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+An instance admin revokes an existing invite from the admin page
+```
+
+```text
+The revocation redirects, the invite is marked revoked, the admin page lists it as revoked, and one audit row records the revocation
+```
+
+```text
+An admin can revoke an invite and see it listed as revoked, with the action audited. Status: authored oracle, observed RED (the revoke route does not exist yet: 404) on cargo test --test admin invite -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+an\_admin\_revokes\_an\_invite\_and\_it\_is\_listed\_as\_revoked
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P5
+
+```text
+An account registers through a valid invite, and the admin then opens the admin page
+```
+
+```text
+The registration succeeds and signs the person in, the invite is listed as used, and it names exactly the one account that registered through it
+```
+
+```text
+A used invite is listed as used and points at the single account it created. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test admin invite -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+a\_used\_invite\_is\_listed\_as\_used\_and\_names\_the\_account\_it\_created
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+An invite with a one-hour expiry passes its expiry, and the admin opens the admin page
+```
+
+```text
+The invite is listed as expired
+```
+
+```text
+An expired invite is listed as expired. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test admin invite -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+an\_expired\_invite\_is\_listed\_as\_expired
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+Two people submit the public registration form at the same time carrying the same valid invite token, then a third person tries the same token afterwards
+```
+
+```text
+Exactly one of the two racing registrations creates an account and consumes the invite (the invite names exactly that account), and the later attempt with the same token is refused with the invite-invalid message and creates nothing
+```
+
+```text
+One invite authorizes at most one registration, even under two concurrent registrations. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test admin invite -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+two\_concurrent\_registrations\_with\_one\_invite\_create\_exactly\_one\_account
+
+```text
+In the race the losing registration is refused with a generic error instead of the invite-invalid message; only the post-race attempt checks the message
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P5
+
+```text
+The instance is set to invite-only registration; an admin creates a valid invite and a person submits the public registration form carrying that invite link
+```
+
+```text
+The registration is allowed: the account is created, the person lands signed in on the dashboard, and the invite is consumed
+```
+
+```text
+Invite-only mode accepts a valid invite. Status: authored oracle, observed RED (no invite can be created yet: the admin invite route is 404) on cargo test --test auth invite -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/auth\.rs
+
+invite\_only\_registration\_with\_a\_valid\_invite\_creates\_the\_account
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+The instance is set to closed registration; an admin creates a valid invite and a person submits the public registration form carrying that invite link
+```
+
+```text
+The registration is allowed: the account is created and the person lands signed in on the dashboard
+```
+
+```text
+Closed mode still accepts a valid invite, so an admin can add people to a closed instance. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/auth\.rs
+
+closed\_registration\_with\_a\_valid\_invite\_creates\_the\_account
+
+```text
+Closed mode accepts the valid invite but also accepts registrations without any invite; the no-invite closed refusal is covered by the separate registration-policy row
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+The instance keeps a domain allowlist of example.com; an admin creates a valid general invite and a person registers with an email at another domain carrying that invite
+```
+
+```text
+The registration is allowed: the account is created and the person lands signed in; the domain allowlist does not apply to invite registrations
+```
+
+```text
+A valid invite authorizes any email in any mode; the domain allowlist applies only to open-mode registrations without an invite. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/auth\.rs
+
+a\_valid\_invite\_allows\_registration\_even\_outside\_the\_domain\_allowlist
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+A person submits the public registration form carrying an invite token that was never issued
+```
+
+```text
+The registration is refused with the invite-invalid message shown on the register page; no account is created and the requester stays signed out
+```
+
+```text
+An unknown invite token is refused with a clear invite-invalid message. Status: authored oracle, observed RED (the register port ignores the invite token and accepts the registration, redirecting to the dashboard) on cargo test --test auth invite -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/auth\.rs
+
+registering\_with\_an\_unknown\_invite\_token\_is\_refused\_with\_a\_clear\_message
+
+```text
+An unknown token is refused but a used, revoked, or expired token would be accepted; those states have their own rows
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+A person registers through a valid invite, then a second person submits the public registration form carrying the same invite link
+```
+
+```text
+The first registration creates the account and consumes the invite; the second is refused with the invite-invalid message, creates no account, stays signed out, and the invite still names only the first account
+```
+
+```text
+A consumed invite cannot authorize a second registration. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/auth\.rs
+
+registering\_twice\_with\_one\_invite\_creates\_only\_the\_first\_account
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P5
+
+```text
+An admin revokes a valid invite, then a person submits the public registration form carrying that invite link
+```
+
+```text
+The registration is refused with the invite-invalid message shown on the register page; no account is created, the requester stays signed out, and the refusal does not consume the invite
+```
+
+```text
+A revoked invite no longer authorizes registration. Status: authored oracle, observed RED (the revoke and invite routes do not exist yet: 404) on cargo test --test auth invite -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/auth\.rs
+
+registering\_with\_a\_revoked\_invite\_is\_refused\_with\_a\_clear\_message
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P5
+
+```text
+A one-hour invite passes its expiry, then a person submits the public registration form carrying that invite link
+```
+
+```text
+The registration is refused with the invite-invalid message shown on the register page; no account is created, the requester stays signed out, and the refusal does not consume the invite
+```
+
+```text
+An expired invite no longer authorizes registration. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/auth\.rs
+
+registering\_with\_an\_expired\_invite\_is\_refused\_with\_a\_clear\_message
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P5
+
+```text
+An admin creates an invite bound to jess@example.com, and a person submits the public registration form carrying that link but with a different email
+```
+
+```text
+The registration is refused with the invite-invalid message shown on the register page; no account is created, the requester stays signed out, and the refusal does not consume the invite
+```
+
+```text
+An email-bound invite refuses a mismatched email. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/auth\.rs
+
+an\_email\_bound\_invite\_refuses\_a\_mismatched\_email
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+An admin creates an invite bound to jess@example.com, and a person registers with exactly that email carrying the invite link
+```
+
+```text
+The registration is allowed: the account is created, the person lands signed in on the dashboard, and the invite is consumed
+```
+
+```text
+An email-bound invite allows its matching email. Status: authored oracle, observed RED (no invite can be created yet: 404) on cargo test --test auth invite -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/auth\.rs
+
+an\_email\_bound\_invite\_allows\_the\_matching\_email
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+A person opens the public register page carrying an invite token that was never issued
+```
+
+```text
+The register page itself shows the invite-invalid message
+```
+
+```text
+The register page reports an invalid invite token on sight. Status: authored oracle, observed RED (the register page ignores the invite token and renders the form without any message) on cargo test --test auth invite -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/auth\.rs
+
+the\_register\_page\_reports\_an\_invalid\_invite\_token
+
+None.
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
