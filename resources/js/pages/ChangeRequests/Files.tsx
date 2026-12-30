@@ -1,18 +1,25 @@
-import { Form, Link, router } from '@inertiajs/react';
+import { Form, Link, router, usePage } from '@inertiajs/react';
 import ReactCodeMirror from '@uiw/react-codemirror';
 import { EditorView } from '@codemirror/view';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useEcho } from '@laravel/echo-react';
 
+import { Alert } from '../../components/alert';
 import { Button } from '../../components/button';
 import { ChangeRequestTabs } from '../../components/change_request_tabs';
 import { ConfirmDialog } from '../../components/confirm_dialog';
-import { ConfirmForm } from '../../components/confirm_form';
 import { FormField } from '../../components/form_field';
 import { KilnMark } from '../../components/kiln_mark';
 import { ScrollX } from '../../components/scroll_x';
+import type { SharedProps } from '../../types';
 
 type WorktreeFile = { path: string; size: number; is_text: boolean };
+
+type Viewer = { id: number; name: string; last_seen_at: string };
+
+type LastWriter = { writer: string; at: string; version: string | null };
+
+type Conflict = { path: string; message: string; current_version: string | null };
 
 type Props = {
     change_request: { id: number; number: number; title: string; head_branch: string; state: string };
@@ -26,6 +33,8 @@ type Props = {
     console_runs: ConsoleRun[];
     can_write: boolean;
     worktree_missing: boolean;
+    presence: Viewer[];
+    last_writers: Record<string, LastWriter>;
 };
 
 type ConsoleRun = {
@@ -45,6 +54,39 @@ const kilnTheme = EditorView.theme({
     '&.cm-focused': { outline: 'none' },
 });
 
+// Reads the CSRF token from the XSRF-TOKEN cookie for plain fetch posts.
+function csrfToken(): string {
+    const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/);
+    return match ? decodeURIComponent(match[1]) : '';
+}
+
+async function postJson(url: string, payload: Record<string, unknown>) {
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            'X-XSRF-TOKEN': csrfToken(),
+        },
+        body: JSON.stringify(payload),
+    });
+
+    let body: Record<string, any> | null = null;
+
+    try {
+        body = await response.json();
+    } catch {
+        body = null;
+    }
+
+    return { status: response.status, ok: response.ok, body };
+}
+
+function formatTime(at: string): string {
+    const date = new Date(at);
+    return Number.isNaN(date.getTime()) ? at : date.toLocaleString();
+}
+
 export default function Files({
     change_request,
     repository,
@@ -56,14 +98,29 @@ export default function Files({
     console_runs,
     can_write,
     worktree_missing,
+    presence,
+    last_writers,
 }: Props) {
+    const me = usePage<SharedProps>().props.auth.user;
     const [path, setPath] = useState<string | null>(selected);
     const [content, setContent] = useState('');
+    const [version, setVersion] = useState<string | null>(null);
     const [dirty, setDirty] = useState(false);
     const [binary, setBinary] = useState(false);
     const [loading, setLoading] = useState(false);
     const [loadError, setLoadError] = useState<string | null>(null);
     const [retry, setRetry] = useState(0);
+    // The stale-write conflict: set when the server refuses a save because the
+    // file changed on disk since it was opened. The dirty buffer stays
+    // intact until the person picks reload or overwrite.
+    const [conflict, setConflict] = useState<Conflict | null>(null);
+    const [conflictedPaths, setConflictedPaths] = useState<string[]>([]);
+    const [overwriteFor, setOverwriteFor] = useState<string | null>(null);
+    const [actionError, setActionError] = useState<string | null>(null);
+    const [saving, setSaving] = useState(false);
+    const [renameTo, setRenameTo] = useState(path ?? '');
+    const [newPathInput, setNewPathInput] = useState('');
+    const [confirmDelete, setConfirmDelete] = useState(false);
     // Unsaved-guard dialogs: switching files in-app, and leaving via a tab or
     // link, both ask before discarding the dirty buffer (beforeunload covers
     // full page unloads).
@@ -71,6 +128,56 @@ export default function Files({
     const [confirmLeave, setConfirmLeave] = useState<string | null>(null);
     const allowNavigation = useRef(false);
     const [consoleRefreshFailed, setConsoleRefreshFailed] = useState(false);
+
+    // Presence: heartbeat every 10s and poll the viewer list; a failed
+    // heartbeat or poll is graceful — the viewer just expires server-side.
+    const [viewers, setViewers] = useState<Viewer[]>(presence);
+
+    useEffect(() => setViewers(presence), [presence]);
+
+    useEffect(() => {
+        let cancelled = false;
+
+        const tick = async () => {
+            try {
+                await fetch(`/change-requests/${change_request.id}/files/presence`, {
+                    method: 'POST',
+                    headers: { Accept: 'application/json', 'X-XSRF-TOKEN': csrfToken() },
+                });
+            } catch {
+                // A failed heartbeat just lets the viewer expire.
+            }
+
+            if (cancelled) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/change-requests/${change_request.id}/files/presence`, {
+                    headers: { Accept: 'application/json', 'X-XSRF-TOKEN': csrfToken() },
+                });
+
+                if (response.ok) {
+                    const data = (await response.json()) as { viewers?: Viewer[] };
+
+                    if (!cancelled) {
+                        setViewers(data.viewers ?? []);
+                    }
+                }
+            } catch {
+                // Keep the last known viewers.
+            }
+        };
+
+        void tick();
+
+        const timer = setInterval(() => void tick(), 10_000);
+
+        return () => {
+            cancelled = true;
+            clearInterval(timer);
+        };
+    }, [change_request.id]);
 
     const selectedFile = files.find((file) => file.path === path);
 
@@ -87,10 +194,12 @@ export default function Files({
         return [...grouped.entries()].sort(([left], [right]) => left.localeCompare(right));
     }, [files]);
 
-    // Load the selected file's contents from the content endpoint.
+    // Load the selected file's contents from the content endpoint, keeping
+    // the content version the save guard checks against.
     useEffect(() => {
         if (!path) {
             setContent('');
+            setVersion(null);
             setBinary(false);
             return;
         }
@@ -98,6 +207,7 @@ export default function Files({
         if (selectedFile && (!selectedFile.is_text || selectedFile.size >= 1_000_000)) {
             setBinary(true);
             setContent('');
+            setVersion(null);
             return;
         }
 
@@ -113,13 +223,19 @@ export default function Files({
 
                 return response.json();
             })
-            .then((data: { content: string }) => setContent(data.content))
+            .then((data: { content: string; version: string | null }) => {
+                setContent(data.content);
+                setVersion(data.version);
+            })
             .catch((error: Error) => {
                 setContent('');
+                setVersion(null);
                 setLoadError(error.message);
             })
             .finally(() => setLoading(false));
     }, [path, files, retry]);
+
+    useEffect(() => setRenameTo(path ?? ''), [path]);
 
     // The console's live output: the run the page was opened for streams in
     // over the channel; when it finishes, the stored rows replace the tail.
@@ -160,8 +276,8 @@ export default function Files({
         }
 
         return router.on('before', (event) => {
-            // The guard covers navigation only: form posts (save, commit, rebase
-            // continue) are not leaving the page, so they must not be blocked.
+            // The guard covers navigation only: the fetch-based file actions
+            // below are not leaving the page, so they must not be blocked.
             if (allowNavigation.current || event.detail.visit.method !== 'get') {
                 return;
             }
@@ -173,6 +289,236 @@ export default function Files({
 
     const isChanged = (file: WorktreeFile) => changed.some((line) => line.endsWith(file.path));
     const isConflicted = (file: WorktreeFile) => conflicts.includes(file.path);
+    const isStale = (file: WorktreeFile) => conflictedPaths.includes(file.path);
+
+    const filesUrl = (target: string | null) =>
+        `/change-requests/${change_request.id}/files${target ? `?path=${target.replaceAll('/', '%2F')}` : ''}`;
+
+    // Visits the files page in place so the tree, changed list, presence and
+    // last-writer props refresh without losing the editor's state.
+    const refreshFiles = (target: string | null) => {
+        allowNavigation.current = true;
+        router.visit(filesUrl(target), {
+            preserveState: true,
+            preserveScroll: true,
+            onFinish: () => {
+                allowNavigation.current = false;
+            },
+        });
+    };
+
+    const markStale = (target: string) => {
+        setConflictedPaths((paths) => (paths.includes(target) ? paths : [...paths, target]));
+    };
+
+    const clearStale = (target: string) => {
+        setConflictedPaths((paths) => paths.filter((candidate) => candidate !== target));
+    };
+
+    // Reload latest: discard the local buffer and load the current on-disk
+    // content at its current version.
+    const reloadLatest = () => {
+        setConflict(null);
+        setActionError(null);
+        setDirty(false);
+        setRetry((current) => current + 1);
+    };
+
+    const save = async () => {
+        if (!path || binary || !dirty || saving) {
+            return;
+        }
+
+        setSaving(true);
+        setActionError(null);
+
+        try {
+            const { status, ok, body } = await postJson(`/change-requests/${change_request.id}/files/save`, {
+                path,
+                content,
+                version,
+            });
+
+            if (ok && body?.saved) {
+                setVersion(typeof body.version === 'string' ? body.version : null);
+                setDirty(false);
+                setConflict(null);
+                clearStale(path);
+                refreshFiles(path);
+            } else if (status === 409 && body?.conflict) {
+                setConflict({
+                    path: typeof body.path === 'string' ? body.path : path,
+                    message: String(body.message ?? 'the file changed on disk'),
+                    current_version: typeof body.current_version === 'string' ? body.current_version : null,
+                });
+                markStale(path);
+            } else {
+                setActionError(String(body?.message ?? `save failed (${status})`));
+            }
+        } catch {
+            setActionError('save failed — the request did not reach the server');
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    // Overwrite with my version: the explicit second confirmation sends the
+    // current version from the refusal, replacing the newer on-disk content.
+    const overwrite = async () => {
+        if (!path || !conflict) {
+            return;
+        }
+
+        setSaving(true);
+        setOverwriteFor(null);
+
+        try {
+            const { status, ok, body } = await postJson(`/change-requests/${change_request.id}/files/save`, {
+                path,
+                content,
+                version: conflict.current_version,
+            });
+
+            if (ok && body?.saved) {
+                setVersion(typeof body.version === 'string' ? body.version : null);
+                setDirty(false);
+                setConflict(null);
+                clearStale(path);
+                refreshFiles(path);
+            } else if (status === 409 && body?.conflict) {
+                // It changed again between the refusal and the overwrite.
+                setConflict({
+                    path,
+                    message: String(body.message ?? 'the file changed on disk again'),
+                    current_version: typeof body.current_version === 'string' ? body.current_version : null,
+                });
+            } else {
+                setActionError(String(body?.message ?? `overwrite failed (${status})`));
+            }
+        } catch {
+            setActionError('overwrite failed — the request did not reach the server');
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const rename = async () => {
+        if (!path || !renameTo || renameTo === path || saving) {
+            return;
+        }
+
+        setSaving(true);
+        setActionError(null);
+
+        try {
+            const { status, ok, body } = await postJson(`/change-requests/${change_request.id}/files/rename`, {
+                path,
+                new_path: renameTo,
+                version,
+            });
+
+            if (ok && body?.renamed) {
+                const target = String(body.path);
+                clearStale(path);
+                setConflict(null);
+                setDirty(false);
+                setPath(target);
+                setVersion(typeof body.version === 'string' ? body.version : null);
+                refreshFiles(target);
+            } else if (status === 409 && body?.conflict) {
+                markStale(path);
+                setActionError(String(body.message ?? 'the file changed on disk'));
+            } else {
+                setActionError(String(body?.message ?? `rename failed (${status})`));
+            }
+        } catch {
+            setActionError('rename failed — the request did not reach the server');
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const removeFile = async () => {
+        if (!path || saving) {
+            return;
+        }
+
+        setSaving(true);
+        setConfirmDelete(false);
+        setActionError(null);
+
+        try {
+            const { status, ok, body } = await postJson(`/change-requests/${change_request.id}/files/delete`, {
+                path,
+                version,
+            });
+
+            if (ok && body?.deleted) {
+                clearStale(path);
+                setConflict(null);
+                setPath(null);
+                setContent('');
+                setVersion(null);
+                setDirty(false);
+                refreshFiles(null);
+            } else if (status === 409 && body?.conflict) {
+                markStale(path);
+                setActionError(String(body.message ?? 'the file changed on disk'));
+            } else {
+                setActionError(String(body?.message ?? `delete failed (${status})`));
+            }
+        } catch {
+            setActionError('delete failed — the request did not reach the server');
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const createFile = async () => {
+        if (!newPathInput || saving) {
+            return;
+        }
+
+        setSaving(true);
+        setActionError(null);
+
+        try {
+            const { status, ok, body } = await postJson(`/change-requests/${change_request.id}/files/new`, {
+                path: newPathInput,
+            });
+
+            if (ok && body?.created) {
+                const target = String(body.path);
+                setNewPathInput('');
+                setConflict(null);
+                setDirty(false);
+                setPath(target);
+                setVersion(typeof body.version === 'string' ? body.version : null);
+                refreshFiles(target);
+            } else if (status === 409) {
+                setActionError(String(body?.message ?? 'that path already exists'));
+            } else {
+                setActionError(String(body?.message ?? `create failed (${status})`));
+            }
+        } catch {
+            setActionError('create failed — the request did not reach the server');
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const switchTo = (target: string) => {
+        if (dirty && target !== path) {
+            setConfirmSwitch(target);
+            return;
+        }
+
+        setConflict(null);
+        setPath(target);
+        setDirty(false);
+    };
+
+    const lastWriter = path ? last_writers[path] : undefined;
 
     return (
         <div className="mx-auto min-h-screen max-w-6xl bg-kiln-bg px-6 py-10 text-kiln-text">
@@ -191,6 +537,12 @@ export default function Files({
                     {repository.name} · {change_request.head_branch}
                 </p>
             </div>
+            {viewers.length > 0 && (
+                <p className="mt-1 font-mono text-xs text-kiln-muted" aria-live="polite">
+                    viewing:{' '}
+                    {viewers.map((viewer) => (viewer.id === me?.id ? `${viewer.name} (you)` : viewer.name)).join(', ')}
+                </p>
+            )}
 
             <ChangeRequestTabs changeRequestId={change_request.id} active="files" />
 
@@ -256,6 +608,19 @@ export default function Files({
                 </section>
             )}
 
+            {actionError && (
+                <div className="mt-4">
+                    <Alert tone="danger" title="refused">
+                        <p className="text-sm">{actionError}</p>
+                        <div className="mt-2">
+                            <Button variant="secondary" className="px-3 py-1 font-mono text-xs" onClick={reloadLatest}>
+                                Reload latest
+                            </Button>
+                        </div>
+                    </Alert>
+                </div>
+            )}
+
             <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-[240px_1fr]">
                 {/* The file tree */}
                 <aside className="min-w-0 rounded-lg border border-kiln-border bg-kiln-surface p-3">
@@ -275,15 +640,12 @@ export default function Files({
                                                 <button
                                                     type="button"
                                                     title={file.path}
-                                                    onClick={() => {
-                                                        if (dirty && file.path !== path) {
-                                                            setConfirmSwitch(file.path);
-                                                            return;
-                                                        }
-
-                                                        setPath(file.path);
-                                                        setDirty(false);
-                                                    }}
+                                                    aria-label={
+                                                        isStale(file)
+                                                            ? `${name} — changed on disk since it was opened`
+                                                            : name
+                                                    }
+                                                    onClick={() => switchTo(file.path)}
                                                     className={`w-full truncate rounded px-2 py-1 text-left font-mono text-xs ${
                                                         path === file.path
                                                             ? 'bg-kiln-surface2 text-ember-bright'
@@ -292,6 +654,10 @@ export default function Files({
                                                 >
                                                     {isConflicted(file) ? (
                                                         <span className="mr-1 text-kiln-danger">●</span>
+                                                    ) : isStale(file) ? (
+                                                        <span className="mr-1 text-kiln-danger" aria-hidden="true">
+                                                            ▲
+                                                        </span>
                                                     ) : (
                                                         isChanged(file) && <span className="mr-1 text-ember">●</span>
                                                     )}
@@ -307,75 +673,60 @@ export default function Files({
 
                     {path && can_write && change_request.state === 'open' && !worktree_missing && (
                         <div className="mt-3 space-y-2 border-t border-kiln-border pt-3">
-                            <Form
-                                key={`rename-${path}`}
-                                action={`/change-requests/${change_request.id}/files/rename`}
-                                method="post"
-                                className="space-y-1"
-                            >
-                                {({ processing, errors }) => (
-                                    <>
-                                        <input type="hidden" name="path" value={path} />
-                                        <FormField
-                                            name="new_path"
-                                            label="New path"
-                                            defaultValue={path}
-                                            className="[&_input]:rounded [&_input]:border-kiln-border [&_input]:bg-kiln-surface2 [&_input]:px-2 [&_input]:py-1 [&_input]:font-mono [&_input]:text-xs"
-                                        />
-                                        {errors.new_path && (
-                                            <p className="text-xs text-kiln-danger">{errors.new_path}</p>
-                                        )}
-                                        <Button
-                                            type="submit"
-                                            processing={processing}
-                                            variant="secondary"
-                                            className="px-2 py-1 font-mono text-xs"
-                                        >
-                                            rename
-                                        </Button>
-                                    </>
-                                )}
-                            </Form>
+                            <div className="space-y-1">
+                                <FormField
+                                    name="new_path"
+                                    label="New path"
+                                    value={renameTo}
+                                    onChange={(event) => setRenameTo(event.target.value)}
+                                    className="[&_input]:rounded [&_input]:border-kiln-border [&_input]:bg-kiln-surface2 [&_input]:px-2 [&_input]:py-1 [&_input]:font-mono [&_input]:text-xs"
+                                />
+                                <Button
+                                    variant="secondary"
+                                    className="px-2 py-1 font-mono text-xs"
+                                    onClick={rename}
+                                    disabled={saving || !renameTo || renameTo === path}
+                                >
+                                    rename
+                                </Button>
+                            </div>
 
-                            <ConfirmForm
-                                action={`/change-requests/${change_request.id}/files/delete`}
-                                title={`Delete ${path}?`}
-                                body="Removes the file from the worktree on the next commit; the file stays in git history. This cannot be undone."
-                                confirmLabel="delete file"
-                                label="delete file"
+                            <Button
                                 variant="ghost"
-                                buttonClassName="font-mono text-xs"
+                                className="font-mono text-xs"
+                                onClick={() => setConfirmDelete(true)}
+                                disabled={saving}
                             >
-                                <input type="hidden" name="path" value={path} />
-                            </ConfirmForm>
+                                delete file
+                            </Button>
                         </div>
                     )}
 
-                    <Form
-                        action={`/change-requests/${change_request.id}/files/new`}
-                        method="post"
-                        className="mt-3 flex gap-1"
-                    >
-                        {({ processing }) => (
-                            <>
-                                <FormField
-                                    name="path"
-                                    label="New file path"
-                                    placeholder="new/file.txt"
-                                    className="min-w-0 flex-1 [&_input]:rounded [&_input]:border-kiln-border [&_input]:bg-kiln-surface2 [&_input]:px-2 [&_input]:py-1 [&_input]:font-mono [&_input]:text-xs"
-                                />
-                                <Button
-                                    type="submit"
-                                    processing={processing}
-                                    variant="secondary"
-                                    aria-label="new file"
-                                    className="px-2 py-1 text-xs"
-                                >
-                                    +
-                                </Button>
-                            </>
-                        )}
-                    </Form>
+                    <div className="mt-3 flex gap-1">
+                        <FormField
+                            name="path"
+                            label="New file path"
+                            placeholder="new/file.txt"
+                            value={newPathInput}
+                            onChange={(event) => setNewPathInput(event.target.value)}
+                            onKeyDown={(event) => {
+                                if (event.key === 'Enter') {
+                                    event.preventDefault();
+                                    void createFile();
+                                }
+                            }}
+                            className="min-w-0 flex-1 [&_input]:rounded [&_input]:border-kiln-border [&_input]:bg-kiln-surface2 [&_input]:px-2 [&_input]:py-1 [&_input]:font-mono [&_input]:text-xs"
+                        />
+                        <Button
+                            variant="secondary"
+                            aria-label="new file"
+                            className="px-2 py-1 text-xs"
+                            onClick={() => void createFile()}
+                            disabled={saving || !newPathInput}
+                        >
+                            +
+                        </Button>
+                    </div>
                 </aside>
 
                 {/* The editor */}
@@ -384,7 +735,14 @@ export default function Files({
                         <span className="min-w-0 truncate font-mono text-xs text-kiln-dim">
                             {path ?? 'no file selected'}
                         </span>
-                        {dirty && <span className="shrink-0 font-mono text-xs text-ember">unsaved</span>}
+                        <span className="flex shrink-0 items-center gap-2 font-mono text-xs">
+                            {lastWriter && (
+                                <span className="text-kiln-muted">
+                                    last edited by {lastWriter.writer} at {formatTime(lastWriter.at)}
+                                </span>
+                            )}
+                            {dirty && <span className="text-ember">unsaved</span>}
+                        </span>
                     </header>
 
                     {path && !binary ? (
@@ -426,29 +784,44 @@ export default function Files({
                         <div className="p-6 font-mono text-xs text-kiln-muted">pick a file from the tree</div>
                     )}
 
-                    {/* Save: writes to the worktree; commit is separate and explicit. A
-                        successful save clears the unsaved indicator. */}
-                    <Form
-                        action={`/change-requests/${change_request.id}/files/save`}
-                        method="post"
-                        className="border-t border-kiln-border px-4 py-3"
-                        onSuccess={() => setDirty(false)}
-                    >
-                        {({ processing }) => (
-                            <>
-                                <input type="hidden" name="path" value={path ?? ''} />
-                                <input type="hidden" name="content" value={content} />
-                                <Button
-                                    type="submit"
-                                    processing={processing}
-                                    disabled={!path || binary || !dirty}
-                                    className="px-3 py-1.5 font-mono text-xs font-medium"
-                                >
-                                    Save to worktree
-                                </Button>
-                            </>
+                    {/* Save: writes to the worktree with the version the editor
+                        loaded; a stale version is refused inline and the dirty
+                        buffer survives until reload or overwrite. Commit is a
+                        separate, explicit action. */}
+                    <div className="border-t border-kiln-border px-4 py-3">
+                        {conflict && conflict.path === path && (
+                            <Alert tone="danger" title="changed on disk" className="mb-3">
+                                <p className="text-sm">{conflict.message}</p>
+                                <p className="mt-1 font-mono text-xs text-kiln-dim">
+                                    current version: {conflict.current_version ?? 'gone'}
+                                </p>
+                                <div className="mt-2 flex flex-wrap gap-2">
+                                    <Button
+                                        variant="secondary"
+                                        className="px-3 py-1 font-mono text-xs"
+                                        onClick={reloadLatest}
+                                    >
+                                        Reload latest
+                                    </Button>
+                                    <Button
+                                        variant="secondary"
+                                        className="px-3 py-1 font-mono text-xs"
+                                        onClick={() => setOverwriteFor(conflict.path)}
+                                    >
+                                        Overwrite with my version
+                                    </Button>
+                                </div>
+                            </Alert>
                         )}
-                    </Form>
+                        <Button
+                            onClick={() => void save()}
+                            processing={saving}
+                            disabled={!path || binary || !dirty || saving}
+                            className="px-3 py-1.5 font-mono text-xs font-medium"
+                        >
+                            Save to worktree
+                        </Button>
+                    </div>
                 </section>
             </div>
 
@@ -563,6 +936,7 @@ export default function Files({
                     setConfirmSwitch(null);
 
                     if (target) {
+                        setConflict(null);
                         setPath(target);
                         setDirty(false);
                     }
@@ -590,6 +964,26 @@ export default function Files({
                     }
                 }}
                 onCancel={() => setConfirmLeave(null)}
+            />
+            <ConfirmDialog
+                open={overwriteFor !== null}
+                title={`Overwrite ${overwriteFor ?? ''}?`}
+                body="Your version replaces the current content on disk. The newer change is lost from the worktree — it stays in git history if it was committed."
+                confirmLabel="overwrite with my version"
+                cancelLabel="keep the current version"
+                danger
+                onConfirm={() => void overwrite()}
+                onCancel={() => setOverwriteFor(null)}
+            />
+            <ConfirmDialog
+                open={confirmDelete}
+                title={`Delete ${path ?? ''}?`}
+                body="Removes the file from the worktree on the next commit; the file stays in git history. This cannot be undone."
+                confirmLabel="delete file"
+                cancelLabel="keep the file"
+                danger
+                onConfirm={() => void removeFile()}
+                onCancel={() => setConfirmDelete(false)}
             />
         </div>
     );
