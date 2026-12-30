@@ -1,549 +1,460 @@
 {
-"counters": {
-"E": 12,
-"F": 74,
-"P": 8,
-"S": 4
-},
-"design": {
-"paradigm": "object_oriented",
-"slices": {
-"S1": {
-"oracle": "tests/review_policy.rs",
-"public_oracle": {
-"expected": "F14",
-"falsifier": "F15",
-"promises": [
-"P5"
-],
-"stimulus": "F13"
-},
-"targets": [
-{
-"change": "Create",
-"path": "tests/review_policy.rs"
-},
-{
-"change": "Extend",
-"path": "src/workflows/definition.rs"
-},
-{
-"change": "Extend",
-"path": "src/workflows/declared_review.rs"
-},
-{
-"change": "Extend",
-"path": "src/actions/land_change_request.rs"
-}
-],
-"verification": [
-"cargo test --test review_policy -- --test-threads=1"
-]
-},
-"S2": {
-"oracle": "tests/review_requests.rs",
-"public_oracle": {
-"expected": "F19",
-"falsifier": "F20",
-"promises": [
-"P6"
-],
-"stimulus": "F18"
-},
-"targets": [
-{
-"change": "Create",
-"path": "database/migrations/2026_12_13_000000_create_change_request_review_requests_table.rs"
-},
-{
-"change": "Create",
-"path": "src/models/change_request_review_request.rs"
-},
-{
-"change": "Create",
-"path": "src/http/handlers/change_request_reviews.rs"
-},
-{
-"change": "Create",
-"path": "tests/review_requests.rs"
-},
-{
-"change": "Extend",
-"path": "src/routes/web.rs"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/change_requests.rs"
-},
-{
-"change": "Extend",
-"path": "src/actions/record_journey.rs"
-}
-],
-"verification": [
-"cargo test --test review_requests -- --test-threads=1"
-]
-},
-"S3": {
-"oracle": "tests/review_decisions.rs",
-"public_oracle": {
-"expected": "F24",
-"falsifier": "F25",
-"promises": [
-"P7"
-],
-"stimulus": "F23"
-},
-"targets": [
-{
-"change": "Create",
-"path": "database/migrations/2026_12_13_000001_extend_change_request_approvals_with_decisions.rs"
-},
-{
-"change": "Create",
-"path": "src/http/handlers/change_request_decisions.rs"
-},
-{
-"change": "Create",
-"path": "tests/review_decisions.rs"
-},
-{
-"change": "Extend",
-"path": "src/models/change_request_approval.rs"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/change_request_approvals.rs"
-},
-{
-"change": "Extend",
-"path": "src/actions/land_change_request.rs"
-},
-{
-"change": "Extend",
-"path": "src/routes/web.rs"
-}
-],
-"verification": [
-"cargo test --test review_decisions -- --test-threads=1"
-]
-},
-"S4": {
-"oracle": "tests/review_requests.rs",
-"public_oracle": {
-"expected": "F29",
-"falsifier": "F30",
-"promises": [
-"P8"
-],
-"stimulus": "F28"
-},
-"targets": [
-{
-"change": "Extend",
-"path": "resources/js/pages/ChangeRequests/Show.tsx"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/change_requests.rs"
-},
-{
-"change": "Extend",
-"path": "README.md"
-}
-],
-"verification": [
-"npm run types:check"
-]
-}
-}
-},
-"examination": {
-"E1": {
-"observations": [
-"F55",
-"F56"
-],
-"verdict": "met"
-},
-"E10": {
-"observations": [
-"F64",
-"F59",
-"F65"
-],
-"verdict": "met"
-},
-"E11": {
-"observations": [
-"F64",
-"F59"
-],
-"verdict": "met"
-},
-"E12": {
-"observations": [
-"F66"
-],
-"verdict": "met"
-},
-"E2": {
-"observations": [
-"F56"
-],
-"verdict": "met"
-},
-"E3": {
-"observations": [
-"F57"
-],
-"verdict": "met"
-},
-"E4": {
-"observations": [
-"F58"
-],
-"verdict": "met"
-},
-"E5": {
-"observations": [
-"F59"
-],
-"verdict": "met"
-},
-"E6": {
-"observations": [
-"F60"
-],
-"verdict": "met"
-},
-"E7": {
-"observations": [
-"F61",
-"F62"
-],
-"verdict": "met"
-},
-"E8": {
-"observations": [
-"F62"
-],
-"verdict": "met"
-},
-"E9": {
-"observations": [
-"F63"
-],
-"verdict": "met"
-}
-},
-"expectations": {
-"rows": [
-{
-"blocking": "yes",
-"id": "E1",
-"isolated": "yes",
-"lacuna": "F32",
-"promises": [
-"P1",
-"P6"
-],
-"text": "F31"
-},
-{
-"blocking": "yes",
-"id": "E2",
-"isolated": "yes",
-"lacuna": "F34",
-"promises": [
-"P1",
-"P6"
-],
-"text": "F33"
-},
-{
-"blocking": "yes",
-"id": "E3",
-"isolated": "no",
-"lacuna": "F36",
-"promises": [
-"P1",
-"P6"
-],
-"text": "F35"
-},
-{
-"blocking": "yes",
-"id": "E4",
-"isolated": "yes",
-"lacuna": "F38",
-"promises": [
-"P2",
-"P7"
-],
-"text": "F37"
-},
-{
-"blocking": "yes",
-"id": "E5",
-"isolated": "no",
-"lacuna": "F40",
-"promises": [
-"P2",
-"P7"
-],
-"text": "F39"
-},
-{
-"blocking": "yes",
-"id": "E6",
-"isolated": "yes",
-"lacuna": "F42",
-"promises": [
-"P2",
-"P7"
-],
-"text": "F41"
-},
-{
-"blocking": "yes",
-"id": "E7",
-"isolated": "yes",
-"lacuna": "F44",
-"promises": [
-"P3",
-"P5"
-],
-"text": "F43"
-},
-{
-"blocking": "yes",
-"id": "E8",
-"isolated": "yes",
-"lacuna": "F46",
-"promises": [
-"P3",
-"P5"
-],
-"text": "F45"
-},
-{
-"blocking": "yes",
-"id": "E9",
-"isolated": "yes",
-"lacuna": "F48",
-"promises": [
-"P3",
-"P5"
-],
-"text": "F47"
-},
-{
-"blocking": "yes",
-"id": "E10",
-"isolated": "no",
-"lacuna": "F50",
-"promises": [
-"P4",
-"P8"
-],
-"text": "F49"
-},
-{
-"blocking": "yes",
-"id": "E11",
-"isolated": "no",
-"lacuna": "F52",
-"promises": [
-"P4",
-"P8"
-],
-"text": "F51"
-},
-{
-"blocking": "yes",
-"id": "E12",
-"isolated": "yes",
-"lacuna": "F54",
-"promises": [
-"P4",
-"P8"
-],
-"text": "F53"
-}
-]
-},
-"facts": {
-"F1": "GitHub issue tacoda/kiln#15 — Review requests and review decisions on exact evidence. A change request can be sent to named reviewers; each reviewer can approve or request changes with a note at the current tip; landing reads explicit, current review evidence and explains any missing requirement. Nobody can merge work with stale or self-approval. Requirements: (1) explicit [review] table in workflow TOML (approvals = N >= 1 non-author human approvals at current tip, agent = true|false) — strict parser, documented; absent table preserves current behaviour (kiln/agent step anywhere implies declared review satisfied by agent report or one human approval); present table is authoritative; landing enforces latest passing firing at tip + required current approvals + no unresolved request-changes at tip + agent policy. (2) request review on an open CR from write members to one or more write-capable members (not the author); reviewers recorded, notified with a link, displayed with state (requested/approved/changes requested/stale); re-request after new commits; withdraw/cancel. (3) decisions from the CR page: approve (counted, one per reviewer per tip, new tip makes stale), request-changes (requires note, recorded with sha, blocks landing at that tip, resolved by reviewer or new tip); author cannot self-approve; read role cannot decide; server enforces. (4) Land action shows exact missing requirements as text with links/next actions; landing refusal inline on the CR page. (5) case file shows requested reviewers, approvals, changes-requested notes, staleness, review requirement. Tests: notifications to named reviewers only, approve counts, changes-requested blocks, new commit stales decisions, self-review blocked, required count 2 needs two distinct non-author approvals, explicit policy vs legacy fallback, landing refusal messages, read/write permissions.",
-"F11": "P3",
-"F12": "A workflow file declares [review] with approvals = N and agent = true|false; the strict parser validates it and landing enforces it authoritatively (legacy kiln/agent fallback preserved when absent)",
-"F13": "POST /change-requests/{id}/lands with .kiln/workflows/ci.toml declaring [review] approvals = 2",
-"F14": "Landing refused naming approvals 0 of 2 until two distinct non-author approvals at the tip; an agent report on the passing firing fills one slot when agent = true",
-"F15": "A workflow with an unknown [review] key parses fine, or landing succeeds with fewer than N current approvals",
-"F16": "P1",
-"F17": "A write member requests review from named write-capable members (never the author); requests are recorded, the named reviewers are notified with a link, and the page shows each reviewer's state (requested, approved, changes requested, stale); re-request after a new tip, withdraw/cancel",
-"F18": "POST /change-requests/{id}/reviews with reviewer_ids = [r1, r2]",
-"F19": "Two review request rows exist, only r1 and r2 received a notification linking the change request, the CR page lists both as requested; withdrawing removes the row",
-"F2": "Explicit, evidence-bound review on every change request: named reviewers, sha-bound decisions, and a landing that names exactly what is missing",
-"F20": "The author or a read-only member is accepted as reviewer, or a non-requested member is notified",
-"F21": "P2",
-"F22": "Reviewers record sha-bound decisions at the current tip: approve (counted once per reviewer per tip) and request-changes (requires a note, blocks landing at that tip until resolved by the reviewer or a new tip); the author cannot self-approve and read roles cannot decide",
-"F23": "POST /change-requests/{id}/decisions with decision = changes_requested and a note at the tip",
-"F24": "The decision is recorded with the tip sha and shown in the case file and history; landing at that tip is refused naming the changes-requested; a new tip stales it",
-"F25": "Request-changes without a note is accepted, the author's self-approval counts, or landing succeeds at a tip with unresolved changes-requested",
-"F26": "P4",
-"F27": "The change request page shows the review policy, requested reviewers with states, decisions with notes and staleness, and the exact landing blockers as text with next actions",
-"F28": "GET /change-requests/{id} with a pending review request and a stale approval",
-"F29": "The evidence area lists the reviewers with states, the stale approval is marked, and the Land button names each missing requirement",
-"F3": "A change request can be sent to named write-capable reviewers (never the author); they are notified with a link and shown with state: requested, approved, changes requested, stale; requests can be re-sent after a new tip and withdrawn",
-"F30": "The page hides the requested reviewers or shows Land as available while a blocker is missing",
-"F31": "A change request can be sent for review only to named members with write capability, and never to the author of the change request.",
-"F32": "The oracle does not see the exact refusal wording when the author or a non-write-capable member is named; it sees only that the request is refused.",
-"F33": "Each named reviewer is notified with a link to the change request, and the change request shows each reviewer with a state: requested, approved, changes requested, or stale.",
-"F34": "The oracle does not see the notification channel or delivery timing beyond the link being sent, nor how each state is visually marked.",
-"F35": "A review request can be re-sent after a new tip arrives, and an outstanding request can be withdrawn.",
-"F36": "The oracle does not see what happens to decisions already recorded at an older tip when a request is re-sent or withdrawn.",
-"F37": "A reviewer can approve on the current tip; the approval counts once per reviewer per tip and is bound to that exact tip.",
-"F38": "The oracle does not see how a repeated approval at the same tip is presented to the reviewer beyond not counting a second time.",
-"F39": "Requesting changes requires a note; it blocks landing at that tip until the reviewer resolves it or a new tip arrives.",
-"F4": "Reviewers decide on the current tip: approve counts once per reviewer per tip and is sha-bound, request-changes requires a note and blocks landing at that tip until the reviewer resolves it or a new tip arrives; the author can never self-approve and read roles cannot decide",
-"F40": "The oracle does not see the exact wording of the landing block beyond that the unresolved changes-requested is named.",
-"F41": "The author can never approve their own change request, and members with only read access can never record a review decision.",
-"F42": "The oracle does not see the exact refusal responses for a self-approval attempt or a read-only attempt beyond that both are refused.",
-"F43": "A workflow TOML file can declare an explicit [review] policy: approvals = N with N at least 1, meaning that many distinct non-author human approvals at the current tip, and agent = true or false for whether an agent report on the passing firing may satisfy one approval.",
-"F44": "The oracle does not see what an agent report must contain to satisfy a slot, nor how multiple workflow files declaring [review] are combined.",
-"F45": "The [review] policy parser rejects unknown keys and invalid values instead of silently ignoring them.",
-"F46": "The oracle does not see the exact parse error text beyond that an invalid declaration is rejected.",
-"F47": "When no workflow file declares a [review] policy, the legacy kiln/agent declared-review behaviour is preserved unchanged.",
-"F48": "The oracle does not see the internals of the legacy behaviour; it sees only that outcomes are unchanged when no [review] table is declared.",
-"F49": "Landing enforces the review policy authoritatively: a latest passing firing at the tip, the required approvals current at that tip, no unresolved changes-requested at that tip, and the agent policy.",
-"F5": "Workflow TOML can declare an explicit [review] policy — approvals = N (>=1) distinct non-author human approvals at the current tip and agent = true|false for whether an agent report on the passing firing may satisfy one approval; the strict parser rejects unknown keys and bad values, and when no file declares it the legacy kiln/agent declared-review behaviour is preserved unchanged",
-"F50": "The oracle does not see enforcement of non-review landing requirements beyond the passing firing, only the review requirements named in the promise.",
-"F51": "The Land action and the inline refusal on the change request page name the exact missing requirements and the next actions to satisfy them.",
-"F52": "The oracle does not see the exact message layout or link targets beyond each missing requirement and next action being named.",
-"F53": "The change request case file shows the requested reviewers, their decisions, the notes, and staleness.",
-"F54": "The oracle does not see decisions recorded at superseded tips beyond their staleness being shown.",
-"F55": "E1: POST /change-requests/1/reviews with reviewer_ids=[author id 1] and with [read-only member id 3] each returned 200 but created NO review_requests row (rows only ever contained write member id 2); the reader attempting POST reviews got 403 'This action is unauthorized.'; the CR page 'REQUEST REVIEW FROM' control lists only write members with the note 'the author is never listed.' No notification was sent to author or reader for the request.",
-"F56": "E2: after POST reviews {reviewer_ids:[2]}, the reviewer's /notifications page shows 'review requested — Author Anna requested your review of change request #1 — /change-requests/1' (link to the CR); the read-only member's notifications contain no review-request entry. The CR page shows 'Reviewer Bob — requested', 'requested by Author Anna', a withdraw control, and states approved/changes_requested/stale appear as decisions land (observed later).",
-"F57": "E3: DELETE /change-requests/1/reviews/1 returned 200 and review_requests became [] (withdrawn). After a new worktree commit (new tip bcb0e5d), POST reviews {reviewer_ids:[2]} created a fresh row {id:2, reviewer_id:2, state:'requested', sha:'bcb0e5d...'} bound to the new tip.",
-"F58": "E4: reviewer POST /change-requests/1/approvals created exactly one approval row {user_id:2, sha:dae629d (current tip), decision:'approved', note:null}; repeating the same POST left approvals at one row — counted once per reviewer per tip and sha-bound.",
-"F59": "E5: POST decisions {decision:'changes_requested'} without note -> 422 'The note field is required.'; with note 'please fix the heading' -> row {decision:'changes_requested', note, sha:tip} and review_request state 'changes_requested'. landing_blockers then = ['Reviewer Bob requested changes at dae629d: \"please fix the heading\" — they must approve the current commit or push a new one']; POST lands at that tip left the CR open (refused). After a new tip, the CR page shows the same decision marked 'stale', and POST lands at the new tip succeeded (state 'merged').",
-"F6": "Landing enforces the policy authoritatively — latest passing firing at tip, required approvals current at tip, no unresolved changes-requested at tip, agent policy — and the Land action plus inline refusal name the exact missing requirements with next actions; the case file shows reviewers, decisions, notes and staleness",
-"F60": "E6: author POST /change-requests/1/approvals returned 200 but created no approval row for the author (approvals contained only the reviewer's row); the CR page shows the Approve button disabled for the author with 'author cannot approve their own change, or the run already passed and you approved'. Read-only member POST approvals -> 403 'This action is unauthorized.'; POST decisions -> 403 as well (earlier 422 on invalid payload from a read-only session was the validation layer; the authorized check refuses read roles).",
-"F61": "E7: saving '[review] approvals = 2 agent = true' into .kiln/workflows/ci.toml and committing produced review_policy={approvals:2, agent:true}, review_required=true, and the CR page evidence area reads 'review policy: approvals 2 at the current tip — an agent report on the passing firing may satisfy one'. A second CR with approvals=1 agent=true parsed as {approvals:1, agent:true}.",
-"F62": "E8: strict parser observed on committed firings: [review] with unknown key bogus_key -> firing failed, build output \".kiln/workflows/ci.toml: TOML parse error ... unknown field bogus_key, expected approvals or agent\" (file named); approvals = 0 -> failed with \".kiln/workflows/ci.toml: [review] approvals must be an integer >= 1\"; approvals = \"two\" -> failed \"invalid type: string two, expected u64\"; agent = \"yes\" -> failed \"invalid type: string yes, expected a boolean\". A valid [review] (approvals=1 agent=false) parsed and the firing succeeded. None of the invalid declarations were silently ignored.",
-"F63": "E9: with no [review] table anywhere (starter CI on CR#1, and CR#9 after removing the inherited [review] block), review_policy=null and review_required=false, and landing succeeded on a passing firing alone with no approvals: POST lands -> state merged for both CR#1 (tip2, after the stale changes-requested) and CR#9. Legacy no-[review] behaviour is unchanged.",
-"F64": "E10/E11: with [review] approvals=2, landing_blockers named exactly what is missing with next actions: \"approvals 0 of 2 at 83fa3f0 — 2 distinct non-author write members must approve the current commit\" and \"the agent review has not reported on firing 6\"; after one approval \"approvals 1 of 2 ...\"; POST lands in those states left the CR open (refused). The Land button is disabled with the blocker text rendered beside it, and the EVIDENCE area lists each blocker with a next action. With agent=false and two distinct non-author approvals at the tip, blockers cleared and POST lands -> state merged (CR 6). A failed latest firing also blocks: Land disabled with \"run 4 failed\".",
-"F65": "Agent-policy observation: with agent=true the agent report is enforced as required, not merely optional. A CR with approvals=1 agent=true and one current human approval, and a CR with approvals=2 agent=true and two current human approvals, both stayed open after POST lands with the sole blocker \"the agent review has not reported on firing 18 / firing 20\". With agent=false the same human approvals landed (CR 6). The page copy says an agent report may satisfy one slot; the oracle cannot produce an agent report (no LLM provider connected) to test the satisfying direction.",
-"F66": "E12: the CR case file (page + props) shows requested reviewers with states (\"Reviewer Bob — requested\"/\"changes_requested\", requested by, withdraw), decisions with note and sha (\"requested changes at dae629d: please fix the heading\"), the stale marker on superseded-tip decisions (\"... stale\" after the new tip), the review policy line, and landing blockers with next actions (\"they must approve the current commit or push a new one\").",
-"F67": "With [review] agent=true, landing requires an agent report on the passing firing even when approvals=N human approvals are all current at the tip (observed O15: approvals=1 with 1 human and approvals=2 with 2 humans both stayed open on the sole blocker \"the agent review has not reported on firing N\"; with agent=false the same approvals landed).",
-"F68": "The promise/page copy says an agent report \"may satisfy one approval\", i.e. optional substitution; the observed enforcement treats it as mandatory when agent=true, so N human approvals alone do not land.",
-"F69": "Either treat agent=true as \"agent report may fill one slot\" (land with N humans when no report), or change the documented wording/page copy to \"an agent report on the passing firing is required to fill one slot\".",
-"F70": "CR pages /change-requests/3, /11, /12 landing_blockers; docs/feature/review-requests/brief.md P3; README.md [review] paragraph; observation O15",
-"F71": "API-level silent no-ops: POST /change-requests/{id}/reviews with only author or read-only ids returns 200 and creates no row (no messaged refusal), and the author POST approvals returns 200 without recording (the UI disables both controls with explanations).",
-"F72": "EXA-2 asks every reachable refusal to say what failed, why, and how to fix; at the HTTP layer these two guards are silent no-ops (though they hold: no row, no notification).",
-"F73": "Return a 4xx with a message naming the invalid reviewer/role, or a flash message, so API callers see the refusal.",
-"F74": "POST /change-requests/1/reviews and /approvals; observation O4, O9, O14"
-},
-"outside": {
-"notes": [
-{
-"how": "F69",
-"locator": "F70",
-"what": "F67",
-"why": "F68"
-},
-{
-"how": "F73",
-"locator": "F74",
-"what": "F71",
-"why": "F72"
-}
-]
-},
-"product": {
-"promises": [
-{
-"id": "P1",
-"kind": "Outcome",
-"text": "F3"
-},
-{
-"id": "P2",
-"kind": "Outcome",
-"text": "F4"
-},
-{
-"id": "P3",
-"kind": "Outcome",
-"text": "F5"
-},
-{
-"id": "P4",
-"kind": "Outcome",
-"text": "F6"
-},
-{
-"id": "P5",
-"kind": "Outcome",
-"text": "F11"
-},
-{
-"id": "P6",
-"kind": "Outcome",
-"text": "F16"
-},
-{
-"id": "P7",
-"kind": "Outcome",
-"text": "F21"
-},
-{
-"id": "P8",
-"kind": "Outcome",
-"text": "F26"
-}
-],
-"slices": [
-{
-"id": "S1",
-"observation": "F12",
-"promises": [
-"P5"
-]
-},
-{
-"id": "S2",
-"observation": "F17",
-"promises": [
-"P6"
-]
-},
-{
-"id": "S3",
-"observation": "F22",
-"promises": [
-"P7"
-]
-},
-{
-"id": "S4",
-"observation": "F27",
-"promises": [
-"P8"
-]
-}
-]
-},
-"request": "F1",
-"schema": "nwdes.handoff",
-"scope": {
-"id": "review-requests",
-"kind": "Feature"
-},
-"version": 4,
-"work": {
-"size": "L",
-"value": "F2"
-}
+    "counters": {
+        "E": 12,
+        "F": 74,
+        "P": 8,
+        "S": 4
+    },
+    "design": {
+        "paradigm": "object_oriented",
+        "slices": {
+            "S1": {
+                "oracle": "tests/review_policy.rs",
+                "public_oracle": {
+                    "expected": "F14",
+                    "falsifier": "F15",
+                    "promises": ["P5"],
+                    "stimulus": "F13"
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "tests/review_policy.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/workflows/definition.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/workflows/declared_review.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/actions/land_change_request.rs"
+                    }
+                ],
+                "verification": ["cargo test --test review_policy -- --test-threads=1"]
+            },
+            "S2": {
+                "oracle": "tests/review_requests.rs",
+                "public_oracle": {
+                    "expected": "F19",
+                    "falsifier": "F20",
+                    "promises": ["P6"],
+                    "stimulus": "F18"
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "database/migrations/2026_12_13_000000_create_change_request_review_requests_table.rs"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "src/models/change_request_review_request.rs"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "src/http/handlers/change_request_reviews.rs"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "tests/review_requests.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/routes/web.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/change_requests.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/actions/record_journey.rs"
+                    }
+                ],
+                "verification": ["cargo test --test review_requests -- --test-threads=1"]
+            },
+            "S3": {
+                "oracle": "tests/review_decisions.rs",
+                "public_oracle": {
+                    "expected": "F24",
+                    "falsifier": "F25",
+                    "promises": ["P7"],
+                    "stimulus": "F23"
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "database/migrations/2026_12_13_000001_extend_change_request_approvals_with_decisions.rs"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "src/http/handlers/change_request_decisions.rs"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "tests/review_decisions.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/models/change_request_approval.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/change_request_approvals.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/actions/land_change_request.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/routes/web.rs"
+                    }
+                ],
+                "verification": ["cargo test --test review_decisions -- --test-threads=1"]
+            },
+            "S4": {
+                "oracle": "tests/review_requests.rs",
+                "public_oracle": {
+                    "expected": "F29",
+                    "falsifier": "F30",
+                    "promises": ["P8"],
+                    "stimulus": "F28"
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/ChangeRequests/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/change_requests.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "README.md"
+                    }
+                ],
+                "verification": ["npm run types:check"]
+            }
+        }
+    },
+    "examination": {
+        "E1": {
+            "observations": ["F55", "F56"],
+            "verdict": "met"
+        },
+        "E10": {
+            "observations": ["F64", "F59", "F65"],
+            "verdict": "met"
+        },
+        "E11": {
+            "observations": ["F64", "F59"],
+            "verdict": "met"
+        },
+        "E12": {
+            "observations": ["F66"],
+            "verdict": "met"
+        },
+        "E2": {
+            "observations": ["F56"],
+            "verdict": "met"
+        },
+        "E3": {
+            "observations": ["F57"],
+            "verdict": "met"
+        },
+        "E4": {
+            "observations": ["F58"],
+            "verdict": "met"
+        },
+        "E5": {
+            "observations": ["F59"],
+            "verdict": "met"
+        },
+        "E6": {
+            "observations": ["F60"],
+            "verdict": "met"
+        },
+        "E7": {
+            "observations": ["F61", "F62"],
+            "verdict": "met"
+        },
+        "E8": {
+            "observations": ["F62"],
+            "verdict": "met"
+        },
+        "E9": {
+            "observations": ["F63"],
+            "verdict": "met"
+        }
+    },
+    "expectations": {
+        "rows": [
+            {
+                "blocking": "yes",
+                "id": "E1",
+                "isolated": "yes",
+                "lacuna": "F32",
+                "promises": ["P1", "P6"],
+                "text": "F31"
+            },
+            {
+                "blocking": "yes",
+                "id": "E2",
+                "isolated": "yes",
+                "lacuna": "F34",
+                "promises": ["P1", "P6"],
+                "text": "F33"
+            },
+            {
+                "blocking": "yes",
+                "id": "E3",
+                "isolated": "no",
+                "lacuna": "F36",
+                "promises": ["P1", "P6"],
+                "text": "F35"
+            },
+            {
+                "blocking": "yes",
+                "id": "E4",
+                "isolated": "yes",
+                "lacuna": "F38",
+                "promises": ["P2", "P7"],
+                "text": "F37"
+            },
+            {
+                "blocking": "yes",
+                "id": "E5",
+                "isolated": "no",
+                "lacuna": "F40",
+                "promises": ["P2", "P7"],
+                "text": "F39"
+            },
+            {
+                "blocking": "yes",
+                "id": "E6",
+                "isolated": "yes",
+                "lacuna": "F42",
+                "promises": ["P2", "P7"],
+                "text": "F41"
+            },
+            {
+                "blocking": "yes",
+                "id": "E7",
+                "isolated": "yes",
+                "lacuna": "F44",
+                "promises": ["P3", "P5"],
+                "text": "F43"
+            },
+            {
+                "blocking": "yes",
+                "id": "E8",
+                "isolated": "yes",
+                "lacuna": "F46",
+                "promises": ["P3", "P5"],
+                "text": "F45"
+            },
+            {
+                "blocking": "yes",
+                "id": "E9",
+                "isolated": "yes",
+                "lacuna": "F48",
+                "promises": ["P3", "P5"],
+                "text": "F47"
+            },
+            {
+                "blocking": "yes",
+                "id": "E10",
+                "isolated": "no",
+                "lacuna": "F50",
+                "promises": ["P4", "P8"],
+                "text": "F49"
+            },
+            {
+                "blocking": "yes",
+                "id": "E11",
+                "isolated": "no",
+                "lacuna": "F52",
+                "promises": ["P4", "P8"],
+                "text": "F51"
+            },
+            {
+                "blocking": "yes",
+                "id": "E12",
+                "isolated": "yes",
+                "lacuna": "F54",
+                "promises": ["P4", "P8"],
+                "text": "F53"
+            }
+        ]
+    },
+    "facts": {
+        "F1": "GitHub issue tacoda/kiln#15 — Review requests and review decisions on exact evidence. A change request can be sent to named reviewers; each reviewer can approve or request changes with a note at the current tip; landing reads explicit, current review evidence and explains any missing requirement. Nobody can merge work with stale or self-approval. Requirements: (1) explicit [review] table in workflow TOML (approvals = N >= 1 non-author human approvals at current tip, agent = true|false) — strict parser, documented; absent table preserves current behaviour (kiln/agent step anywhere implies declared review satisfied by agent report or one human approval); present table is authoritative; landing enforces latest passing firing at tip + required current approvals + no unresolved request-changes at tip + agent policy. (2) request review on an open CR from write members to one or more write-capable members (not the author); reviewers recorded, notified with a link, displayed with state (requested/approved/changes requested/stale); re-request after new commits; withdraw/cancel. (3) decisions from the CR page: approve (counted, one per reviewer per tip, new tip makes stale), request-changes (requires note, recorded with sha, blocks landing at that tip, resolved by reviewer or new tip); author cannot self-approve; read role cannot decide; server enforces. (4) Land action shows exact missing requirements as text with links/next actions; landing refusal inline on the CR page. (5) case file shows requested reviewers, approvals, changes-requested notes, staleness, review requirement. Tests: notifications to named reviewers only, approve counts, changes-requested blocks, new commit stales decisions, self-review blocked, required count 2 needs two distinct non-author approvals, explicit policy vs legacy fallback, landing refusal messages, read/write permissions.",
+        "F11": "P3",
+        "F12": "A workflow file declares [review] with approvals = N and agent = true|false; the strict parser validates it and landing enforces it authoritatively (legacy kiln/agent fallback preserved when absent)",
+        "F13": "POST /change-requests/{id}/lands with .kiln/workflows/ci.toml declaring [review] approvals = 2",
+        "F14": "Landing refused naming approvals 0 of 2 until two distinct non-author approvals at the tip; an agent report on the passing firing fills one slot when agent = true",
+        "F15": "A workflow with an unknown [review] key parses fine, or landing succeeds with fewer than N current approvals",
+        "F16": "P1",
+        "F17": "A write member requests review from named write-capable members (never the author); requests are recorded, the named reviewers are notified with a link, and the page shows each reviewer's state (requested, approved, changes requested, stale); re-request after a new tip, withdraw/cancel",
+        "F18": "POST /change-requests/{id}/reviews with reviewer_ids = [r1, r2]",
+        "F19": "Two review request rows exist, only r1 and r2 received a notification linking the change request, the CR page lists both as requested; withdrawing removes the row",
+        "F2": "Explicit, evidence-bound review on every change request: named reviewers, sha-bound decisions, and a landing that names exactly what is missing",
+        "F20": "The author or a read-only member is accepted as reviewer, or a non-requested member is notified",
+        "F21": "P2",
+        "F22": "Reviewers record sha-bound decisions at the current tip: approve (counted once per reviewer per tip) and request-changes (requires a note, blocks landing at that tip until resolved by the reviewer or a new tip); the author cannot self-approve and read roles cannot decide",
+        "F23": "POST /change-requests/{id}/decisions with decision = changes_requested and a note at the tip",
+        "F24": "The decision is recorded with the tip sha and shown in the case file and history; landing at that tip is refused naming the changes-requested; a new tip stales it",
+        "F25": "Request-changes without a note is accepted, the author's self-approval counts, or landing succeeds at a tip with unresolved changes-requested",
+        "F26": "P4",
+        "F27": "The change request page shows the review policy, requested reviewers with states, decisions with notes and staleness, and the exact landing blockers as text with next actions",
+        "F28": "GET /change-requests/{id} with a pending review request and a stale approval",
+        "F29": "The evidence area lists the reviewers with states, the stale approval is marked, and the Land button names each missing requirement",
+        "F3": "A change request can be sent to named write-capable reviewers (never the author); they are notified with a link and shown with state: requested, approved, changes requested, stale; requests can be re-sent after a new tip and withdrawn",
+        "F30": "The page hides the requested reviewers or shows Land as available while a blocker is missing",
+        "F31": "A change request can be sent for review only to named members with write capability, and never to the author of the change request.",
+        "F32": "The oracle does not see the exact refusal wording when the author or a non-write-capable member is named; it sees only that the request is refused.",
+        "F33": "Each named reviewer is notified with a link to the change request, and the change request shows each reviewer with a state: requested, approved, changes requested, or stale.",
+        "F34": "The oracle does not see the notification channel or delivery timing beyond the link being sent, nor how each state is visually marked.",
+        "F35": "A review request can be re-sent after a new tip arrives, and an outstanding request can be withdrawn.",
+        "F36": "The oracle does not see what happens to decisions already recorded at an older tip when a request is re-sent or withdrawn.",
+        "F37": "A reviewer can approve on the current tip; the approval counts once per reviewer per tip and is bound to that exact tip.",
+        "F38": "The oracle does not see how a repeated approval at the same tip is presented to the reviewer beyond not counting a second time.",
+        "F39": "Requesting changes requires a note; it blocks landing at that tip until the reviewer resolves it or a new tip arrives.",
+        "F4": "Reviewers decide on the current tip: approve counts once per reviewer per tip and is sha-bound, request-changes requires a note and blocks landing at that tip until the reviewer resolves it or a new tip arrives; the author can never self-approve and read roles cannot decide",
+        "F40": "The oracle does not see the exact wording of the landing block beyond that the unresolved changes-requested is named.",
+        "F41": "The author can never approve their own change request, and members with only read access can never record a review decision.",
+        "F42": "The oracle does not see the exact refusal responses for a self-approval attempt or a read-only attempt beyond that both are refused.",
+        "F43": "A workflow TOML file can declare an explicit [review] policy: approvals = N with N at least 1, meaning that many distinct non-author human approvals at the current tip, and agent = true or false for whether an agent report on the passing firing may satisfy one approval.",
+        "F44": "The oracle does not see what an agent report must contain to satisfy a slot, nor how multiple workflow files declaring [review] are combined.",
+        "F45": "The [review] policy parser rejects unknown keys and invalid values instead of silently ignoring them.",
+        "F46": "The oracle does not see the exact parse error text beyond that an invalid declaration is rejected.",
+        "F47": "When no workflow file declares a [review] policy, the legacy kiln/agent declared-review behaviour is preserved unchanged.",
+        "F48": "The oracle does not see the internals of the legacy behaviour; it sees only that outcomes are unchanged when no [review] table is declared.",
+        "F49": "Landing enforces the review policy authoritatively: a latest passing firing at the tip, the required approvals current at that tip, no unresolved changes-requested at that tip, and the agent policy.",
+        "F5": "Workflow TOML can declare an explicit [review] policy — approvals = N (>=1) distinct non-author human approvals at the current tip and agent = true|false for whether an agent report on the passing firing may satisfy one approval; the strict parser rejects unknown keys and bad values, and when no file declares it the legacy kiln/agent declared-review behaviour is preserved unchanged",
+        "F50": "The oracle does not see enforcement of non-review landing requirements beyond the passing firing, only the review requirements named in the promise.",
+        "F51": "The Land action and the inline refusal on the change request page name the exact missing requirements and the next actions to satisfy them.",
+        "F52": "The oracle does not see the exact message layout or link targets beyond each missing requirement and next action being named.",
+        "F53": "The change request case file shows the requested reviewers, their decisions, the notes, and staleness.",
+        "F54": "The oracle does not see decisions recorded at superseded tips beyond their staleness being shown.",
+        "F55": "E1: POST /change-requests/1/reviews with reviewer_ids=[author id 1] and with [read-only member id 3] each returned 200 but created NO review_requests row (rows only ever contained write member id 2); the reader attempting POST reviews got 403 'This action is unauthorized.'; the CR page 'REQUEST REVIEW FROM' control lists only write members with the note 'the author is never listed.' No notification was sent to author or reader for the request.",
+        "F56": "E2: after POST reviews {reviewer_ids:[2]}, the reviewer's /notifications page shows 'review requested — Author Anna requested your review of change request #1 — /change-requests/1' (link to the CR); the read-only member's notifications contain no review-request entry. The CR page shows 'Reviewer Bob — requested', 'requested by Author Anna', a withdraw control, and states approved/changes_requested/stale appear as decisions land (observed later).",
+        "F57": "E3: DELETE /change-requests/1/reviews/1 returned 200 and review_requests became [] (withdrawn). After a new worktree commit (new tip bcb0e5d), POST reviews {reviewer_ids:[2]} created a fresh row {id:2, reviewer_id:2, state:'requested', sha:'bcb0e5d...'} bound to the new tip.",
+        "F58": "E4: reviewer POST /change-requests/1/approvals created exactly one approval row {user_id:2, sha:dae629d (current tip), decision:'approved', note:null}; repeating the same POST left approvals at one row — counted once per reviewer per tip and sha-bound.",
+        "F59": "E5: POST decisions {decision:'changes_requested'} without note -> 422 'The note field is required.'; with note 'please fix the heading' -> row {decision:'changes_requested', note, sha:tip} and review_request state 'changes_requested'. landing_blockers then = ['Reviewer Bob requested changes at dae629d: \"please fix the heading\" — they must approve the current commit or push a new one']; POST lands at that tip left the CR open (refused). After a new tip, the CR page shows the same decision marked 'stale', and POST lands at the new tip succeeded (state 'merged').",
+        "F6": "Landing enforces the policy authoritatively — latest passing firing at tip, required approvals current at tip, no unresolved changes-requested at tip, agent policy — and the Land action plus inline refusal name the exact missing requirements with next actions; the case file shows reviewers, decisions, notes and staleness",
+        "F60": "E6: author POST /change-requests/1/approvals returned 200 but created no approval row for the author (approvals contained only the reviewer's row); the CR page shows the Approve button disabled for the author with 'author cannot approve their own change, or the run already passed and you approved'. Read-only member POST approvals -> 403 'This action is unauthorized.'; POST decisions -> 403 as well (earlier 422 on invalid payload from a read-only session was the validation layer; the authorized check refuses read roles).",
+        "F61": "E7: saving '[review] approvals = 2 agent = true' into .kiln/workflows/ci.toml and committing produced review_policy={approvals:2, agent:true}, review_required=true, and the CR page evidence area reads 'review policy: approvals 2 at the current tip — an agent report on the passing firing may satisfy one'. A second CR with approvals=1 agent=true parsed as {approvals:1, agent:true}.",
+        "F62": "E8: strict parser observed on committed firings: [review] with unknown key bogus_key -> firing failed, build output \".kiln/workflows/ci.toml: TOML parse error ... unknown field bogus_key, expected approvals or agent\" (file named); approvals = 0 -> failed with \".kiln/workflows/ci.toml: [review] approvals must be an integer >= 1\"; approvals = \"two\" -> failed \"invalid type: string two, expected u64\"; agent = \"yes\" -> failed \"invalid type: string yes, expected a boolean\". A valid [review] (approvals=1 agent=false) parsed and the firing succeeded. None of the invalid declarations were silently ignored.",
+        "F63": "E9: with no [review] table anywhere (starter CI on CR#1, and CR#9 after removing the inherited [review] block), review_policy=null and review_required=false, and landing succeeded on a passing firing alone with no approvals: POST lands -> state merged for both CR#1 (tip2, after the stale changes-requested) and CR#9. Legacy no-[review] behaviour is unchanged.",
+        "F64": "E10/E11: with [review] approvals=2, landing_blockers named exactly what is missing with next actions: \"approvals 0 of 2 at 83fa3f0 — 2 distinct non-author write members must approve the current commit\" and \"the agent review has not reported on firing 6\"; after one approval \"approvals 1 of 2 ...\"; POST lands in those states left the CR open (refused). The Land button is disabled with the blocker text rendered beside it, and the EVIDENCE area lists each blocker with a next action. With agent=false and two distinct non-author approvals at the tip, blockers cleared and POST lands -> state merged (CR 6). A failed latest firing also blocks: Land disabled with \"run 4 failed\".",
+        "F65": "Agent-policy observation: with agent=true the agent report is enforced as required, not merely optional. A CR with approvals=1 agent=true and one current human approval, and a CR with approvals=2 agent=true and two current human approvals, both stayed open after POST lands with the sole blocker \"the agent review has not reported on firing 18 / firing 20\". With agent=false the same human approvals landed (CR 6). The page copy says an agent report may satisfy one slot; the oracle cannot produce an agent report (no LLM provider connected) to test the satisfying direction.",
+        "F66": "E12: the CR case file (page + props) shows requested reviewers with states (\"Reviewer Bob — requested\"/\"changes_requested\", requested by, withdraw), decisions with note and sha (\"requested changes at dae629d: please fix the heading\"), the stale marker on superseded-tip decisions (\"... stale\" after the new tip), the review policy line, and landing blockers with next actions (\"they must approve the current commit or push a new one\").",
+        "F67": "With [review] agent=true, landing requires an agent report on the passing firing even when approvals=N human approvals are all current at the tip (observed O15: approvals=1 with 1 human and approvals=2 with 2 humans both stayed open on the sole blocker \"the agent review has not reported on firing N\"; with agent=false the same approvals landed).",
+        "F68": "The promise/page copy says an agent report \"may satisfy one approval\", i.e. optional substitution; the observed enforcement treats it as mandatory when agent=true, so N human approvals alone do not land.",
+        "F69": "Either treat agent=true as \"agent report may fill one slot\" (land with N humans when no report), or change the documented wording/page copy to \"an agent report on the passing firing is required to fill one slot\".",
+        "F70": "CR pages /change-requests/3, /11, /12 landing_blockers; docs/feature/review-requests/brief.md P3; README.md [review] paragraph; observation O15",
+        "F71": "API-level silent no-ops: POST /change-requests/{id}/reviews with only author or read-only ids returns 200 and creates no row (no messaged refusal), and the author POST approvals returns 200 without recording (the UI disables both controls with explanations).",
+        "F72": "EXA-2 asks every reachable refusal to say what failed, why, and how to fix; at the HTTP layer these two guards are silent no-ops (though they hold: no row, no notification).",
+        "F73": "Return a 4xx with a message naming the invalid reviewer/role, or a flash message, so API callers see the refusal.",
+        "F74": "POST /change-requests/1/reviews and /approvals; observation O4, O9, O14"
+    },
+    "outside": {
+        "notes": [
+            {
+                "how": "F69",
+                "locator": "F70",
+                "what": "F67",
+                "why": "F68"
+            },
+            {
+                "how": "F73",
+                "locator": "F74",
+                "what": "F71",
+                "why": "F72"
+            }
+        ]
+    },
+    "product": {
+        "promises": [
+            {
+                "id": "P1",
+                "kind": "Outcome",
+                "text": "F3"
+            },
+            {
+                "id": "P2",
+                "kind": "Outcome",
+                "text": "F4"
+            },
+            {
+                "id": "P3",
+                "kind": "Outcome",
+                "text": "F5"
+            },
+            {
+                "id": "P4",
+                "kind": "Outcome",
+                "text": "F6"
+            },
+            {
+                "id": "P5",
+                "kind": "Outcome",
+                "text": "F11"
+            },
+            {
+                "id": "P6",
+                "kind": "Outcome",
+                "text": "F16"
+            },
+            {
+                "id": "P7",
+                "kind": "Outcome",
+                "text": "F21"
+            },
+            {
+                "id": "P8",
+                "kind": "Outcome",
+                "text": "F26"
+            }
+        ],
+        "slices": [
+            {
+                "id": "S1",
+                "observation": "F12",
+                "promises": ["P5"]
+            },
+            {
+                "id": "S2",
+                "observation": "F17",
+                "promises": ["P6"]
+            },
+            {
+                "id": "S3",
+                "observation": "F22",
+                "promises": ["P7"]
+            },
+            {
+                "id": "S4",
+                "observation": "F27",
+                "promises": ["P8"]
+            }
+        ]
+    },
+    "request": "F1",
+    "schema": "nwdes.handoff",
+    "scope": {
+        "id": "review-requests",
+        "kind": "Feature"
+    },
+    "version": 4,
+    "work": {
+        "size": "L",
+        "value": "F2"
+    }
 }
