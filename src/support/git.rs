@@ -35,9 +35,27 @@ pub fn merge_dir(change_request_id: u64) -> String {
 /// same directory.
 static REPOSITORY_CREATION: Mutex<()> = Mutex::const_new(());
 
-pub async fn create_repository(repository_id: u64) -> laravel::Result<()> {
+/// Runs `work` while holding the repository-creation mutex, so concurrent
+/// creators — web requests and tests alike — serialize on one lock. A creator
+/// that needs several locked steps (bare repo, seed commit, hook) runs them
+/// inside one call; the mutex is not reentrant.
+pub async fn with_repository_creation<F, Fut, T>(work: F) -> laravel::Result<T>
+where
+    F: FnOnce() -> Fut,
+    Fut: std::future::Future<Output = laravel::Result<T>>,
+{
     let _guard = REPOSITORY_CREATION.lock().await;
 
+    work().await
+}
+
+pub async fn create_repository(repository_id: u64) -> laravel::Result<()> {
+    with_repository_creation(|| create_repository_locked(repository_id)).await
+}
+
+/// The bare-repository creation itself, without taking the mutex: callers
+/// already holding it via [`with_repository_creation`] use this directly.
+pub(crate) async fn create_repository_locked(repository_id: u64) -> laravel::Result<()> {
     let dir = repository_dir(repository_id);
 
     tokio::fs::remove_dir_all(&dir).await.ok();
@@ -252,6 +270,13 @@ pub async fn seed_repository(
     }
 
     commit_files_to_default_branch(repository_id, &files, &format!("Initialize {name}")).await
+}
+
+/// Seeds a sample repository's default branch with exactly `files` (the
+/// sample action's `SAMPLE_FILES`), through the same one commit path as
+/// [`seed_repository`].
+pub async fn seed_sample_repository(repository_id: u64, files: &[(&str, &str)]) -> laravel::Result<()> {
+    commit_files_to_default_branch(repository_id, files, "Seed the sample repository").await
 }
 
 pub async fn default_branch(repository_id: u64) -> laravel::Result<String> {

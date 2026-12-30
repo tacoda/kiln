@@ -30,6 +30,18 @@ pub struct Repository {
 }
 
 impl Repository {
+    /// Whether `name` is a sample repository's name: `sample` or
+    /// `sample-<digits>`. The single owner of the rule — the sample action and
+    /// the page handlers read it instead of re-deriving the pattern.
+    pub fn is_sample(name: &str) -> bool {
+        if name == "sample" {
+            return true;
+        }
+
+        name.strip_prefix("sample-")
+            .is_some_and(|rest| !rest.is_empty() && rest.chars().all(|digit| digit.is_ascii_digit()))
+    }
+
     /// Archived repositories are read-only: change requests, runs, agent
     /// dispatch, discussion, branch writes, and pushes all refuse them.
     pub fn ensure_writable(&self) -> laravel::Result<()> {
