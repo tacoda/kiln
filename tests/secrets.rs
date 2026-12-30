@@ -921,6 +921,53 @@ async fn redaction_masks_a_known_secret_echoed_through_a_console_command(app: Ap
     Ok(())
 }
 
+/// T2 (console insert-time): the console POST stores the command already
+/// masked on the console run row at insert — before any job runs — so the
+/// raw value is never at rest in the row, and the files page never shows it.
+#[laravel::test]
+async fn redaction_masks_the_console_command_at_insert_before_any_job_runs(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let owner = repository.user().first_or_fail().await?;
+    seed_canary_environment(&app, &repository, &owner).await?;
+
+    let change_request = open_change_request(&app, &repository, &owner).await?;
+
+    // The queue is faked, so the console job is recorded but never runs: the
+    // stored row read below is exactly what the POST handler inserted.
+    let queue = laravel::queue::fake();
+
+    let command = format!("echo {CANARY_SECRET}");
+    app.post(format!("/change-requests/{}/files/console", change_request.id))
+        .acting_as(&owner)
+        .form([("command", command.as_str())])
+        .await
+        .assert_redirect();
+
+    queue.assert_pushed::<app::jobs::ConsoleRunJob>();
+
+    let run = ConsoleRun::first_where(ConsoleRun::change_request_id.eq(change_request.id))
+        .await?
+        .expect("the console run is stored");
+    assert!(
+        !run.command.contains(CANARY_SECRET),
+        "the raw secret is absent from the stored command before any job runs: {}",
+        run.command
+    );
+    assert!(
+        run.command.contains("[redacted]"),
+        "the stored command is masked at insert time: {}",
+        run.command
+    );
+
+    app.get(format!("/change-requests/{}/files", change_request.id))
+        .acting_as(&owner)
+        .await
+        .assert_ok()
+        .assert_dont_see(CANARY_SECRET);
+
+    Ok(())
+}
+
 /// T2 (agent surface): a known secret echoed through an agent tool result is
 /// masked in every stored session line and in the stored run result, and
 /// never reaches the session page.
