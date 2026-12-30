@@ -1,32 +1,352 @@
 {
 "counters": {
-"F": 10,
-"P": 4,
+"D": 2,
+"F": 50,
+"P": 6,
 "S": 4
+},
+"design": {
+"paradigm": "procedural",
+"shared": {
+"decisions": [
+{
+"id": "D1",
+"text": "F11"
+},
+{
+"id": "D2",
+"text": "F12"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "tests/agents.rs",
+"public_oracle": {
+"expected": "F34",
+"falsifier": "F35",
+"promises": [
+"P1",
+"P4"
+],
+"stimulus": "F33"
+},
+"records": {
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F16"
+},
+{
+"analysis": "reuse",
+"reason": "F17"
+},
+{
+"analysis": "impact",
+"reason": "F18"
+},
+{
+"analysis": "agreement",
+"reason": "F19"
+},
+{
+"analysis": "architectural_tests",
+"reason": "F20"
+},
+{
+"analysis": "contract_tests",
+"reason": "F21"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "src/workflows/agent_session.rs"
+},
+{
+"change": "Extend",
+"path": "src/support/git.rs"
+},
+{
+"change": "Extend",
+"path": "src/support/mod.rs"
+},
+{
+"change": "Extend",
+"path": "src/workflows/build_pipeline.rs"
+},
+{
+"change": "Extend",
+"path": "src/workflows/mod.rs"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/AgentRuns/Show.tsx"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/Builds/Show.tsx"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/ChangeRequests/Show.tsx"
+},
+{
+"change": "Extend",
+"path": "tests/agents.rs"
+}
+],
+"verification": [
+"cargo test --test agents -- --test-threads=1"
+]
+},
+"S2": {
+"oracle": "tests/agents.rs",
+"public_oracle": {
+"expected": "F39",
+"falsifier": "F40",
+"promises": [
+"P2"
+],
+"stimulus": "F38"
+},
+"records": {
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F16"
+},
+{
+"analysis": "reuse",
+"reason": "F17"
+},
+{
+"analysis": "impact",
+"reason": "F18"
+},
+{
+"analysis": "agreement",
+"reason": "F19"
+},
+{
+"analysis": "architectural_tests",
+"reason": "F20"
+},
+{
+"analysis": "contract_tests",
+"reason": "F21"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "src/models/agent_run.rs"
+},
+{
+"change": "Extend",
+"path": "src/workflows/agent_session.rs"
+},
+{
+"change": "Extend",
+"path": "src/workflows/build_pipeline.rs"
+},
+{
+"change": "Extend",
+"path": "tests/agents.rs"
+}
+],
+"verification": [
+"cargo test --test agents -- --test-threads=1"
+]
+},
+"S3": {
+"oracle": "tests/agents.rs",
+"public_oracle": {
+"expected": "F44",
+"falsifier": "F45",
+"promises": [
+"P5",
+"P3"
+],
+"stimulus": "F43"
+},
+"records": {
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F16"
+},
+{
+"analysis": "reuse",
+"reason": "F17"
+},
+{
+"analysis": "impact",
+"reason": "F18"
+},
+{
+"analysis": "agreement",
+"reason": "F19"
+},
+{
+"analysis": "architectural_tests",
+"reason": "F20"
+},
+{
+"analysis": "contract_tests",
+"reason": "F21"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "src/http/handlers/build_cancels.rs"
+},
+{
+"change": "Extend",
+"path": "src/workflows/agent_session.rs"
+},
+{
+"change": "Extend",
+"path": "src/workflows/build_pipeline.rs"
+},
+{
+"change": "Extend",
+"path": "tests/agents.rs"
+}
+],
+"verification": [
+"cargo test --test agents -- --test-threads=1"
+]
+},
+"S4": {
+"oracle": "tests/agents.rs",
+"public_oracle": {
+"expected": "F49",
+"falsifier": "F50",
+"promises": [
+"P6",
+"P3",
+"P4"
+],
+"stimulus": "F48"
+},
+"records": {
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F16"
+},
+{
+"analysis": "reuse",
+"reason": "F17"
+},
+{
+"analysis": "impact",
+"reason": "F18"
+},
+{
+"analysis": "agreement",
+"reason": "F19"
+},
+{
+"analysis": "architectural_tests",
+"reason": "F20"
+},
+{
+"analysis": "contract_tests",
+"reason": "F21"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "src/http/handlers/agent_run_cancels.rs"
+},
+{
+"change": "Extend",
+"path": "src/http/handlers/mod.rs"
+},
+{
+"change": "Extend",
+"path": "src/routes/web.rs"
+},
+{
+"change": "Extend",
+"path": "src/http/handlers/agent_runs.rs"
+},
+{
+"change": "Extend",
+"path": "src/http/handlers/builds.rs"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/AgentRuns/Index.tsx"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/AgentRuns/Show.tsx"
+},
+{
+"change": "Extend",
+"path": "tests/agents.rs"
+}
+],
+"verification": [
+"cargo test --test agents -- --test-threads=1"
+]
+}
+}
 },
 "facts": {
 "F1": "GitHub issue tacoda/kiln#21: Agent steps and duty agents: terminal outcomes, no empty change requests. An agent step only succeeds when the session finished successfully; a duty agent opens a change request only when it actually changed files; cancelling a run stops its running agent; runs and change requests link both ways.",
-"F10": "A standalone agent session page has a cancel action for users with write permission; agent run lists filter by cancelled and the cancelled state is styled with StatusBadge across session, build and CR pages",
+"F11": "Duty work isolation: a duty agent (file=true) never opens a CR up front; it runs on temp branch kiln/agent-{run_id} with worktree under storage/agent-worktrees/{id}, both cut from the default branch, and files only on real changes.",
+"F12": "Cooperative cancellation: cancellation is a DB flag the agent loop polls between LLM turns, before each tool call, and every 250ms while a command runs; run_command child processes are stopped on cancel; AgentStatus::Cancelled is terminal and never overwritten.",
+"F16": "No prefactoring move was declared or needed; the change extends existing modules in place and the whole suite stayed green throughout, so no before/after preservation evidence applies.",
+"F17": "No existing shared module was reused or generalized; helpers (duty_branch/duty_worktree_dir) are new and used only by the duty path.",
+"F18": "No other feature or module consumes the changed behavior; existing callers of agent_session/build_pipeline keep their signatures.",
+"F19": "No product/design agreement row applies to this slice beyond the recorded promises.",
 "F2": "Duty agents never leave empty CRs (temp branch/worktree cleaned on no-change/failure), agent steps record true terminal outcomes (success/failure/timeout/cancel), cancelling a build or a standalone session cooperatively stops the agent loop and frees queue state, and run/session/CR pages link both ways with cancelled states styled.",
-"F3": "A duty agent (kiln/agent step with file=true) opens a change request only when it actually changed files; a run with no changes or a failure removes its temp branch and worktree, opens no change request, and the step output states the reason.",
-"F4": "An agent step stays running until a terminal status and records success, failure, timeout or cancellation with its reason on the step; required-step semantics are unchanged.",
+"F20": "Behavior is covered through the driving HTTP/workflow ports in tests/agents.rs; no separate architectural test layer exists in this repo.",
+"F21": "The HTTP contract is exercised end-to-end via route tests in tests/agents.rs (cancel endpoints, page props); no separate contract-test harness exists.",
+"F31": "Duty agents open a CR only when they changed files",
+"F32": "A duty agent files a CR only on real changes and cleans up otherwise",
+"F33": "kiln/agent step with file=true",
+"F34": "CR filed from temp branch on changes; no CR and cleanup otherwise, reason in step output",
+"F35": "empty CR or leaked temp branch/worktree",
+"F36": "Agent steps record true terminal outcomes",
+"F37": "Agent steps reach terminal statuses with reasons",
+"F38": "failing, timing-out or cancelled agent step",
+"F39": "step and run record Failed/Cancelled with reason",
+"F40": "stuck Running/Pending without reason",
+"F41": "Cancelling a build stops its running agents",
+"F42": "Build cancel stops in-flight agent sessions",
+"F43": "POST /builds/{id}/cancels during an agent session",
+"F44": "session Cancelled, child processes stopped, lock/queue freed",
+"F45": "session keeps running or lock held",
+"F46": "Standalone cancel action and both-way links with cancelled styling",
+"F47": "Standalone session cancel action and two-way links with cancelled styling",
+"F48": "POST /agent-runs/{id}/cancels and the session/build/CR pages",
+"F49": "writers cancel running sessions (409 when terminal); pages link both ways; StatusBadge styles cancelled",
 "F5": "Cancelling a build cancels its in-flight agent sessions (the agent loop checks between LLM turns and tool calls, child processes are terminated, the run is recorded cancelled and locks/queue are freed); a standalone agent session has a cancel action for writers; no session stays running.",
-"F6": "Build, agent-session and change-request pages link to each other in both directions, and the cancelled state is styled with the shared StatusBadge components.",
-"F7": "A duty agent that changes files files its work as a change request from a temp branch cut from the default branch, with commit, fired checks and two-way links between the run page and the CR; a duty agent with no changes or a failure cleans up its temp branch/worktree and opens no CR, stating the reason in the step output",
-"F8": "An agent step runs until a terminal status; success, failure, timeout and cancellation are recorded with their reason on the step and the run, and required-step semantics stay",
-"F9": "Cancelling a build cooperatively stops its in-flight agent sessions between LLM turns, tool calls and running commands (child processes terminated), records cancelled, and frees the lock/queue"
+"F50": "non-writer cancel, terminal cancel, missing link or styling",
+"F6": "Build, agent-session and change-request pages link to each other in both directions, and the cancelled state is styled with the shared StatusBadge components."
 },
 "product": {
 "promises": [
 {
 "id": "P1",
 "kind": "Outcome",
-"text": "F3"
+"text": "F31"
 },
 {
 "id": "P2",
 "kind": "Outcome",
-"text": "F4"
+"text": "F36"
 },
 {
 "id": "P3",
@@ -37,12 +357,22 @@
 "id": "P4",
 "kind": "Outcome",
 "text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F41"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F46"
 }
 ],
 "slices": [
 {
 "id": "S1",
-"observation": "F7",
+"observation": "F32",
 "promises": [
 "P1",
 "P4"
@@ -50,22 +380,24 @@
 },
 {
 "id": "S2",
-"observation": "F8",
+"observation": "F37",
 "promises": [
 "P2"
 ]
 },
 {
 "id": "S3",
-"observation": "F9",
+"observation": "F42",
 "promises": [
+"P5",
 "P3"
 ]
 },
 {
 "id": "S4",
-"observation": "F10",
+"observation": "F47",
 "promises": [
+"P6",
 "P3",
 "P4"
 ]
