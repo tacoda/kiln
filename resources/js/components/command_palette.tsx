@@ -60,7 +60,7 @@ export function CommandPalette() {
 
         return [
             { label: 'home', hint: 'the dashboard', href: '/' },
-            { label: 'search the logs', hint: 'sessions, firing logs, the console', href: '/search' },
+            { label: 'search the logs', hint: 'sessions, run logs, the console', href: '/search' },
             { label: 'sessions', hint: "every agent session's transcript", href: '/sessions' },
             { label: 'notifications', hint: 'what the kiln is telling you', href: '/notifications' },
             { label: 'settings', hint: 'providers, agents, git token', href: '/settings' },

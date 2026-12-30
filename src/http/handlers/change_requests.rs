@@ -36,6 +36,8 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
 
     let repository = change_request.repository().first_or_fail().await?;
 
+    let author = change_request.author().first_or_fail().await?;
+
     let trunk = support::default_branch(repository.id).await?;
 
     // CI is either the legacy build commands or workflow files on the trunk.
@@ -144,6 +146,8 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
         "ChangeRequests/Show",
         props! {
             change_request,
+            repository,
+            author,
             issue,
             discussion,
             diff_comments,

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useEcho } from '@laravel/echo-react';
 
 import { Button } from '../../components/button';
+import { ChangeRequestTabs } from '../../components/change_request_tabs';
 import { FormField } from '../../components/form_field';
 import { KilnMark } from '../../components/kiln_mark';
 
@@ -155,6 +156,8 @@ export default function Files({
                     {repository.name} · {change_request.head_branch}
                 </p>
             </div>
+
+            <ChangeRequestTabs changeRequestId={change_request.id} active="files" />
 
             {worktree_missing && (
                 <section className="mt-4 rounded-lg border border-ember/40 bg-kiln-surface p-4">

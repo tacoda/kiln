@@ -2,7 +2,7 @@ import { Form } from '@inertiajs/react';
 
 import { Button } from '../../components/button';
 import { EmptyState } from '../../components/empty_state';
-import { KIND_LABELS } from '../../components/kind_labels';
+import { kindLabel } from '../../components/kind_labels';
 
 type NotificationItem = {
     id: number;
@@ -13,7 +13,7 @@ type NotificationItem = {
 type Props = { notifications: NotificationItem[] };
 
 /// The notifications list: everything the kiln addressed to you, sourced
-/// from the journey log. Marking all read is explicit.
+/// from the history log. Marking all read is explicit.
 export default function NotificationsIndex({ notifications }: Props) {
     const unread = notifications.filter((notification) => !notification.read_at).length;
 
@@ -37,7 +37,7 @@ export default function NotificationsIndex({ notifications }: Props) {
                 )}
             </div>
             <p className="mt-1 text-sm text-kiln-muted">
-                What happened while you were away — every entry comes from the journey.
+                What happened while you were away — every entry comes from the history.
             </p>
 
             {notifications.length === 0 && (
@@ -53,7 +53,7 @@ export default function NotificationsIndex({ notifications }: Props) {
                         }`}
                     >
                         <span className="font-mono text-xs text-ember-bright">
-                            {KIND_LABELS[notification.journey_event.kind] ?? notification.journey_event.kind}
+                            {kindLabel(notification.journey_event.kind)}
                         </span>
                         <span className={`text-sm ${notification.read_at ? 'text-kiln-dim' : 'text-kiln-text'}`}>
                             {notification.journey_event.summary}

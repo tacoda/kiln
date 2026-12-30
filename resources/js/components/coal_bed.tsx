@@ -23,7 +23,7 @@ export function CoalBed({ embers }: { embers: Ember[] }) {
     if (embers.length === 0) {
         return (
             <div className="rounded-lg border border-kiln-border bg-kiln-surface px-4 py-3 font-mono text-xs text-kiln-muted">
-                a cold kiln — no firings yet
+                a cold kiln — no runs yet
             </div>
         );
     }
@@ -42,8 +42,8 @@ export function CoalBed({ embers }: { embers: Ember[] }) {
                             key={ember.id}
                             role="listitem"
                             href={`/builds/${ember.id}`}
-                            title={`firing #${ember.id} — ${ember.status}`}
-                            aria-label={`firing #${ember.id}, ${ember.status}: ${ember.title}`}
+                            title={`run #${ember.id} — ${ember.status}`}
+                            aria-label={`run #${ember.id}, ${ember.status}: ${ember.title}`}
                             className="group relative flex flex-col items-center justify-end rounded focus-visible:outline-2"
                             style={{ minWidth: size + 10 }}
                         >

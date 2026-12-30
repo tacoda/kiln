@@ -3,7 +3,7 @@ import { Form, Link } from '@inertiajs/react';
 import { Button } from '../components/button';
 import { EmptyState } from '../components/empty_state';
 import { FormField } from '../components/form_field';
-import { KIND_LABELS } from '../components/kind_labels';
+import { kindLabel } from '../components/kind_labels';
 
 type Repository = {
     id: number;
@@ -89,7 +89,7 @@ export default function Dashboard({ repositories, change_requests, notifications
                     {notifications.map((notification) => (
                         <li key={notification.id} className="flex items-baseline gap-2 border-l-2 border-ember/50 pl-3">
                             <span className="font-mono text-xs text-ember-bright">
-                                {KIND_LABELS[notification.journey_event.kind] ?? notification.journey_event.kind}
+                                {kindLabel(notification.journey_event.kind)}
                             </span>
                             <span className="text-sm text-kiln-dim">{notification.journey_event.summary}</span>
                             <span className="ml-auto font-mono text-xs text-kiln-muted">
@@ -101,13 +101,13 @@ export default function Dashboard({ repositories, change_requests, notifications
             </section>
 
             <section className="mt-8">
-                <h2 className="mb-3 font-mono text-xs uppercase tracking-wider text-kiln-muted">journey</h2>
+                <h2 className="mb-3 font-mono text-xs uppercase tracking-wider text-kiln-muted">history</h2>
                 <p className="-mt-2 mb-3 text-sm text-kiln-muted">
                     Everything that happens to your changes, as it happens.
                 </p>
 
                 {journey.length === 0 && (
-                    <EmptyState hint="Nothing on the journey yet — open a change request to get one firing.">
+                    <EmptyState hint="Nothing in the history yet — open a change request to get a run.">
                         <Link
                             href="#new-repository"
                             className="rounded-md bg-ember px-4 py-2 text-xs font-medium text-kiln-bg hover:bg-ember-bright"
@@ -121,9 +121,7 @@ export default function Dashboard({ repositories, change_requests, notifications
                         <li key={event.id} className="relative py-1">
                             <span className="absolute -left-[23px] top-3 h-1.5 w-1.5 rounded-full bg-ember" />
                             <p className="text-sm text-kiln-dim">
-                                <span className="font-mono text-xs text-ember-bright">
-                                    {KIND_LABELS[event.kind] ?? event.kind}
-                                </span>{' '}
+                                <span className="font-mono text-xs text-ember-bright">{kindLabel(event.kind)}</span>{' '}
                                 {event.summary}
                             </p>
                             <p className="font-mono text-xs text-kiln-muted">
@@ -162,7 +160,7 @@ export default function Dashboard({ repositories, change_requests, notifications
                                 label="Build commands"
                                 rows={3}
                                 placeholder={'One build command per line, e.g.\nmake build\nmake test'}
-                                hint="Each line runs on every commit; the first failure fails the firing."
+                                hint="Each line runs on every commit; the first failure fails the run."
                                 error={errors.commands}
                             />
                             <FormField

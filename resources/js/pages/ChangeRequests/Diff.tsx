@@ -2,6 +2,7 @@ import { Form, Link } from '@inertiajs/react';
 import { useState } from 'react';
 
 import { FormField } from '../../components/form_field';
+import { ChangeRequestTabs } from '../../components/change_request_tabs';
 import { KilnMark } from '../../components/kiln_mark';
 
 type DiffLine = { kind: string; text: string; number: number | null };
@@ -57,6 +58,8 @@ export default function Diff({ change_request, repository, files, comments, can_
                     {files.length === 1 ? 'file' : 'files'}
                 </p>
             </div>
+
+            <ChangeRequestTabs changeRequestId={change_request.id} active="diff" />
 
             {files.length === 0 ? (
                 <p className="mt-6 rounded-lg border border-kiln-border bg-kiln-surface p-6 font-mono text-xs text-kiln-muted">
