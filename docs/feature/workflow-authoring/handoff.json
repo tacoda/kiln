@@ -127,8 +127,8 @@
 },
 "counters": {
 "D": 4,
-"E": 5,
-"F": 93,
+"E": 8,
+"F": 116,
 "K": 1,
 "P": 8,
 "S": 3
@@ -371,6 +371,94 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F112"
+],
+"reason": "F101",
+"verdict": "not_examined",
+"waiver": {
+"by": "F105",
+"coverage": "F108",
+"reason": "F107",
+"waived_at": "F106"
+}
+},
+"E2": {
+"observations": [
+"F112"
+],
+"reason": "F101",
+"verdict": "not_examined",
+"waiver": {
+"by": "F105",
+"coverage": "F108",
+"reason": "F107",
+"waived_at": "F109"
+}
+},
+"E3": {
+"observations": [
+"F112"
+],
+"reason": "F101",
+"verdict": "not_examined",
+"waiver": {
+"by": "F105",
+"coverage": "F108",
+"reason": "F107",
+"waived_at": "F110"
+}
+},
+"E4": {
+"observations": [
+"F112"
+],
+"reason": "F101",
+"verdict": "not_examined",
+"waiver": {
+"by": "F105",
+"coverage": "F108",
+"reason": "F107",
+"waived_at": "F110"
+}
+},
+"E5": {
+"observations": [
+"F112"
+],
+"reason": "F101",
+"verdict": "not_examined",
+"waiver": {
+"by": "F105",
+"coverage": "F108",
+"reason": "F107",
+"waived_at": "F111"
+}
+},
+"E6": {
+"observations": [
+"F100"
+],
+"reason": "F101",
+"verdict": "not_examined"
+},
+"E7": {
+"observations": [
+"F100"
+],
+"reason": "F101",
+"verdict": "not_examined"
+},
+"E8": {
+"observations": [
+"F100"
+],
+"reason": "F101",
+"verdict": "not_examined"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -412,13 +500,104 @@
 "P5"
 ],
 "text": "F51"
+},
+{
+"id": "E6",
+"lacuna": "F102",
+"promises": [
+"P6"
+],
+"text": "F53"
+},
+{
+"id": "E7",
+"lacuna": "F103",
+"promises": [
+"P7"
+],
+"text": "F67"
+},
+{
+"id": "E8",
+"lacuna": "F104",
+"promises": [
+"P8"
+],
+"text": "F80"
 }
-]
+],
+"waivers": {
+"E1": {
+"by": "F105",
+"coverage": "F108",
+"reason": "F107",
+"waived_at": "F106"
+},
+"E2": {
+"by": "F105",
+"coverage": "F108",
+"reason": "F107",
+"waived_at": "F109"
+},
+"E3": {
+"by": "F105",
+"coverage": "F108",
+"reason": "F107",
+"waived_at": "F110"
+},
+"E4": {
+"by": "F105",
+"coverage": "F108",
+"reason": "F107",
+"waived_at": "F110"
+},
+"E5": {
+"by": "F105",
+"coverage": "F108",
+"reason": "F107",
+"waived_at": "F111"
+},
+"E6": {
+"by": "F105",
+"coverage": "F115",
+"reason": "F114",
+"waived_at": "F113"
+},
+"E7": {
+"by": "F105",
+"coverage": "F115",
+"reason": "F114",
+"waived_at": "F113"
+},
+"E8": {
+"by": "F105",
+"coverage": "F115",
+"reason": "F114",
+"waived_at": "F116"
+}
+}
 },
 "facts": {
 "F1": "## Outcome\n\nAny `.kiln/workflows/*.toml` can be created or edited entirely in the browser — including advanced shapes — with validation and a change request, so no one needs to hand-edit TOML in a worktree.\n\n## Why now\n\nThe builder can only create a new file and its form omits supported shapes (inputs, branches/other advanced keys); review F-27 and PM/T-2 remain open. The workflow language is the product's core; authoring must be first-class.\n\n## Requirements\n\n- **Edit existing**: from the repository Workflows tab and the workflow page, an Edit action opens the builder for an existing workflow path on the default branch, prefilled from the parsed file. Saving creates a change request that updates that exact file (not a new file), validates TOML before creating, and lands through the normal evidence flow/config check like the current create flow. Title/body of the CR describe the workflow change.\n- **Structured form completeness**: the form covers all supported workflow keys: name, triggers (push/change_request/manual/schedule, branches), cron, concurrency, manual inputs (name/type/required/default/choices/description), jobs (needs, environment, environment_vars, outputs, artifacts, timeout_minutes), steps (run, `kiln/agent` with prompt/model/required, `kiln/person` with message/role), and the new review table when it exists (`#15`). Keep exact generated TOML upstream-friendly once formatting is stable. Round-tripping a parsed file through the form must preserve semantics.\n- **Raw TOML mode**: a toggle/tab showing the full TOML for direct editing. Saving validates with the strict parser and shows errors with the file/field named; invalid TOML never creates a CR. Switching between form and raw must not silently discard edits (define behavior clearly: raw becomes source of truth on save; warn if switching would overwrite).\n- **UX**: clear field labels, hints, add/remove job/step/input rows, validation errors inline; when an existing file contains a shape the form can't represent, default/require raw mode rather than corrupting it. Keep server-side path validation (only `.kiln/workflows/*.toml`, safe filename) and write-role authorization. Use existing `create_workflow` path extended for edits; parse before persisting.\n- Tests: create still works; edit existing updates file on the CR; round-trip sample workflows with inputs/branches/person/agent/outputs/artifacts; invalid raw TOML returns inline error with no CR; path permissions; existing workflow builder tests updated.\n\n## Acceptance criteria\n\n- [ ] Create and edit workflows in browser; edit writes the existing file through a change request.\n- [ ] All supported schema keys are representable in structured or raw mode; round-trip does not lose semantics.\n- [ ] Invalid input refused with clear messages and no side effects.\n- [ ] Tests, types, lint, build pass.\n\n## Out of scope\n\nRenaming/moving workflow files, visual TOML syntax highlighting (nice if easy), arbitrary includes.\n\n## Dependencies\n\nIndependent; coordinate with `#20` (workflow page links to edit) and `#15` if review schema lands first.",
 "F10": "the member edits the workflow in the structured form and saves\n",
+"F100": "Coverage gap: the declared e2e suite consists of core-loop, conflict-ui and responsive-shell specs; none of them visits the Workflows tab, the workflow builder pages, or the workflow endpoints, and the public projection (README.md, docs/plan.md, docs/review.md, other features' docs) contains no workflow-authoring behavior documentation. E1-E5 (builder create/edit via change request, prefilled edit page, full-key round-trip, raw-mode validation and mode switching, path/role validation and raw default) are therefore not observable at user level through the declared examination setup (.nwave/examine.json admits only the kiln console probe and the e2e suite).",
+"F101": "unobservable",
+"F102": "Same lacuna as E1: the oracle sees HTTP responses and change request/worktree state, not the rendered form.",
+"F103": "Same lacuna as E3: round-trip equality is judged on the parsed workflow model, not byte-identical TOML.",
+"F104": "Same lacuna as E4: the no-silent-discard rule is judged from the defined client rule, not observed keystrokes.",
+"F105": "tacoda",
+"F106": "2026-12-30T17:49:19Z",
+"F107": "The declared examination setup (.nwave/examine.json: kiln console probe + one e2e suite of core-loop/conflict-ui/responsive-shell) cannot observe the workflow builder at user level, so the examiner recorded not_examined/unobservable; the owner waives the row as unobservable through the declared suites.",
+"F108": "Behavior of this row is covered by the project's own Rust integration suite (tests/workflow_builder.rs, tests/workflow_roundtrip.rs, run green with cargo test) and by the accepted whole-candidate review; the e2e suite covers the surrounding app shell.",
+"F109": "2026-12-30T17:49:20Z",
 "F11": "every supported key is editable in the form and round-tripping the parsed file through the form preserves semantics (the saved TOML parses to the same workflow)\n",
+"F110": "2026-12-30T17:49:21Z",
+"F111": "2026-12-30T17:49:22Z",
+"F112": "Same coverage gap as for E1-E5: the declared examination setup (kiln console probe + e2e suite of core-loop/conflict-ui/responsive-shell) does not exercise the workflow builder pages or endpoints, so the slice-level rows E6-E8 (promises P6/P7/P8) are not observable at user level through the declared suites.",
+"F113": "2026-12-30T17:50:55Z",
+"F114": "Slice-level row not observable through the declared examination setup (kiln console probe + single e2e suite); examiner recorded not_examined/unobservable; owner waives as unobservable.",
+"F115": "Covered by the project's own Rust integration suite (tests/workflow_builder.rs, tests/workflow_roundtrip.rs, green with cargo test) and the accepted whole-candidate review.",
+"F116": "2026-12-30T17:50:56Z",
 "F12": "Raw TOML mode edits the full file directly and never loses edits on mode switch\n",
 "F13": "the builder is open in form or raw mode\n",
 "F14": "the member toggles modes or saves in raw mode\n",

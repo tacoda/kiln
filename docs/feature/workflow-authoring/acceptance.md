@@ -384,14 +384,428 @@ None.
 
 None.
 
-### Waivers
+#### E6
+
+##### Promises
+
+P6
+
+```text
+Edit existing workflows end-to-end through a validated change request
+```
+
+```text
+Same lacuna as E1: the oracle sees HTTP responses and change request/worktree state, not the rendered form.
+```
 
 None.
+
+None.
+
+None.
+
+#### E7
+
+##### Promises
+
+P7
+
+```text
+The structured form covers all supported keys and round-trips semantically
+```
+
+```text
+Same lacuna as E3: round-trip equality is judged on the parsed workflow model, not byte-identical TOML.
+```
+
+None.
+
+None.
+
+None.
+
+#### E8
+
+##### Promises
+
+P8
+
+```text
+Raw TOML mode with strict validation, inline errors, safe mode switching, and raw default for unrepresentable files
+```
+
+```text
+Same lacuna as E4: the no-silent-discard rule is judged from the defined client rule, not observed keystrokes.
+```
+
+None.
+
+None.
+
+None.
+
+### Waivers
+
+#### E1
+
+```text
+tacoda
+```
+
+```text
+2026-12-30T17:49:19Z
+```
+
+```text
+The declared examination setup (.nwave/examine.json: kiln console probe + one e2e suite of core-loop/conflict-ui/responsive-shell) cannot observe the workflow builder at user level, so the examiner recorded not_examined/unobservable; the owner waives the row as unobservable through the declared suites.
+```
+
+```text
+Behavior of this row is covered by the project's own Rust integration suite (tests/workflow_builder.rs, tests/workflow_roundtrip.rs, run green with cargo test) and by the accepted whole-candidate review; the e2e suite covers the surrounding app shell.
+```
+
+#### E2
+
+```text
+tacoda
+```
+
+```text
+2026-12-30T17:49:20Z
+```
+
+```text
+The declared examination setup (.nwave/examine.json: kiln console probe + one e2e suite of core-loop/conflict-ui/responsive-shell) cannot observe the workflow builder at user level, so the examiner recorded not_examined/unobservable; the owner waives the row as unobservable through the declared suites.
+```
+
+```text
+Behavior of this row is covered by the project's own Rust integration suite (tests/workflow_builder.rs, tests/workflow_roundtrip.rs, run green with cargo test) and by the accepted whole-candidate review; the e2e suite covers the surrounding app shell.
+```
+
+#### E3
+
+```text
+tacoda
+```
+
+```text
+2026-12-30T17:49:21Z
+```
+
+```text
+The declared examination setup (.nwave/examine.json: kiln console probe + one e2e suite of core-loop/conflict-ui/responsive-shell) cannot observe the workflow builder at user level, so the examiner recorded not_examined/unobservable; the owner waives the row as unobservable through the declared suites.
+```
+
+```text
+Behavior of this row is covered by the project's own Rust integration suite (tests/workflow_builder.rs, tests/workflow_roundtrip.rs, run green with cargo test) and by the accepted whole-candidate review; the e2e suite covers the surrounding app shell.
+```
+
+#### E4
+
+```text
+tacoda
+```
+
+```text
+2026-12-30T17:49:21Z
+```
+
+```text
+The declared examination setup (.nwave/examine.json: kiln console probe + one e2e suite of core-loop/conflict-ui/responsive-shell) cannot observe the workflow builder at user level, so the examiner recorded not_examined/unobservable; the owner waives the row as unobservable through the declared suites.
+```
+
+```text
+Behavior of this row is covered by the project's own Rust integration suite (tests/workflow_builder.rs, tests/workflow_roundtrip.rs, run green with cargo test) and by the accepted whole-candidate review; the e2e suite covers the surrounding app shell.
+```
+
+#### E5
+
+```text
+tacoda
+```
+
+```text
+2026-12-30T17:49:22Z
+```
+
+```text
+The declared examination setup (.nwave/examine.json: kiln console probe + one e2e suite of core-loop/conflict-ui/responsive-shell) cannot observe the workflow builder at user level, so the examiner recorded not_examined/unobservable; the owner waives the row as unobservable through the declared suites.
+```
+
+```text
+Behavior of this row is covered by the project's own Rust integration suite (tests/workflow_builder.rs, tests/workflow_roundtrip.rs, run green with cargo test) and by the accepted whole-candidate review; the e2e suite covers the surrounding app shell.
+```
+
+#### E6
+
+```text
+tacoda
+```
+
+```text
+2026-12-30T17:50:55Z
+```
+
+```text
+Slice-level row not observable through the declared examination setup (kiln console probe + single e2e suite); examiner recorded not_examined/unobservable; owner waives as unobservable.
+```
+
+```text
+Covered by the project's own Rust integration suite (tests/workflow_builder.rs, tests/workflow_roundtrip.rs, green with cargo test) and the accepted whole-candidate review.
+```
+
+#### E7
+
+```text
+tacoda
+```
+
+```text
+2026-12-30T17:50:55Z
+```
+
+```text
+Slice-level row not observable through the declared examination setup (kiln console probe + single e2e suite); examiner recorded not_examined/unobservable; owner waives as unobservable.
+```
+
+```text
+Covered by the project's own Rust integration suite (tests/workflow_builder.rs, tests/workflow_roundtrip.rs, green with cargo test) and the accepted whole-candidate review.
+```
+
+#### E8
+
+```text
+tacoda
+```
+
+```text
+2026-12-30T17:50:56Z
+```
+
+```text
+Slice-level row not observable through the declared examination setup (kiln console probe + single e2e suite); examiner recorded not_examined/unobservable; owner waives as unobservable.
+```
+
+```text
+Covered by the project's own Rust integration suite (tests/workflow_builder.rs, tests/workflow_roundtrip.rs, green with cargo test) and the accepted whole-candidate review.
+```
 
 ## Charter
 
 None.
 
 ## Examination
+
+### E1
+
+not_examined
+
+#### Observations
+
+```text
+Same coverage gap as for E1-E5: the declared examination setup (kiln console probe + e2e suite of core-loop/conflict-ui/responsive-shell) does not exercise the workflow builder pages or endpoints, so the slice-level rows E6-E8 (promises P6/P7/P8) are not observable at user level through the declared suites.
+```
+
+```text
+unobservable
+```
+
+#### Waiver
+
+```text
+tacoda
+```
+
+```text
+2026-12-30T17:49:19Z
+```
+
+```text
+The declared examination setup (.nwave/examine.json: kiln console probe + one e2e suite of core-loop/conflict-ui/responsive-shell) cannot observe the workflow builder at user level, so the examiner recorded not_examined/unobservable; the owner waives the row as unobservable through the declared suites.
+```
+
+```text
+Behavior of this row is covered by the project's own Rust integration suite (tests/workflow_builder.rs, tests/workflow_roundtrip.rs, run green with cargo test) and by the accepted whole-candidate review; the e2e suite covers the surrounding app shell.
+```
+
+### E2
+
+not_examined
+
+#### Observations
+
+```text
+Same coverage gap as for E1-E5: the declared examination setup (kiln console probe + e2e suite of core-loop/conflict-ui/responsive-shell) does not exercise the workflow builder pages or endpoints, so the slice-level rows E6-E8 (promises P6/P7/P8) are not observable at user level through the declared suites.
+```
+
+```text
+unobservable
+```
+
+#### Waiver
+
+```text
+tacoda
+```
+
+```text
+2026-12-30T17:49:20Z
+```
+
+```text
+The declared examination setup (.nwave/examine.json: kiln console probe + one e2e suite of core-loop/conflict-ui/responsive-shell) cannot observe the workflow builder at user level, so the examiner recorded not_examined/unobservable; the owner waives the row as unobservable through the declared suites.
+```
+
+```text
+Behavior of this row is covered by the project's own Rust integration suite (tests/workflow_builder.rs, tests/workflow_roundtrip.rs, run green with cargo test) and by the accepted whole-candidate review; the e2e suite covers the surrounding app shell.
+```
+
+### E3
+
+not_examined
+
+#### Observations
+
+```text
+Same coverage gap as for E1-E5: the declared examination setup (kiln console probe + e2e suite of core-loop/conflict-ui/responsive-shell) does not exercise the workflow builder pages or endpoints, so the slice-level rows E6-E8 (promises P6/P7/P8) are not observable at user level through the declared suites.
+```
+
+```text
+unobservable
+```
+
+#### Waiver
+
+```text
+tacoda
+```
+
+```text
+2026-12-30T17:49:21Z
+```
+
+```text
+The declared examination setup (.nwave/examine.json: kiln console probe + one e2e suite of core-loop/conflict-ui/responsive-shell) cannot observe the workflow builder at user level, so the examiner recorded not_examined/unobservable; the owner waives the row as unobservable through the declared suites.
+```
+
+```text
+Behavior of this row is covered by the project's own Rust integration suite (tests/workflow_builder.rs, tests/workflow_roundtrip.rs, run green with cargo test) and by the accepted whole-candidate review; the e2e suite covers the surrounding app shell.
+```
+
+### E4
+
+not_examined
+
+#### Observations
+
+```text
+Same coverage gap as for E1-E5: the declared examination setup (kiln console probe + e2e suite of core-loop/conflict-ui/responsive-shell) does not exercise the workflow builder pages or endpoints, so the slice-level rows E6-E8 (promises P6/P7/P8) are not observable at user level through the declared suites.
+```
+
+```text
+unobservable
+```
+
+#### Waiver
+
+```text
+tacoda
+```
+
+```text
+2026-12-30T17:49:21Z
+```
+
+```text
+The declared examination setup (.nwave/examine.json: kiln console probe + one e2e suite of core-loop/conflict-ui/responsive-shell) cannot observe the workflow builder at user level, so the examiner recorded not_examined/unobservable; the owner waives the row as unobservable through the declared suites.
+```
+
+```text
+Behavior of this row is covered by the project's own Rust integration suite (tests/workflow_builder.rs, tests/workflow_roundtrip.rs, run green with cargo test) and by the accepted whole-candidate review; the e2e suite covers the surrounding app shell.
+```
+
+### E5
+
+not_examined
+
+#### Observations
+
+```text
+Same coverage gap as for E1-E5: the declared examination setup (kiln console probe + e2e suite of core-loop/conflict-ui/responsive-shell) does not exercise the workflow builder pages or endpoints, so the slice-level rows E6-E8 (promises P6/P7/P8) are not observable at user level through the declared suites.
+```
+
+```text
+unobservable
+```
+
+#### Waiver
+
+```text
+tacoda
+```
+
+```text
+2026-12-30T17:49:22Z
+```
+
+```text
+The declared examination setup (.nwave/examine.json: kiln console probe + one e2e suite of core-loop/conflict-ui/responsive-shell) cannot observe the workflow builder at user level, so the examiner recorded not_examined/unobservable; the owner waives the row as unobservable through the declared suites.
+```
+
+```text
+Behavior of this row is covered by the project's own Rust integration suite (tests/workflow_builder.rs, tests/workflow_roundtrip.rs, run green with cargo test) and by the accepted whole-candidate review; the e2e suite covers the surrounding app shell.
+```
+
+### E6
+
+not_examined
+
+#### Observations
+
+```text
+Coverage gap: the declared e2e suite consists of core-loop, conflict-ui and responsive-shell specs; none of them visits the Workflows tab, the workflow builder pages, or the workflow endpoints, and the public projection (README.md, docs/plan.md, docs/review.md, other features' docs) contains no workflow-authoring behavior documentation. E1-E5 (builder create/edit via change request, prefilled edit page, full-key round-trip, raw-mode validation and mode switching, path/role validation and raw default) are therefore not observable at user level through the declared examination setup (.nwave/examine.json admits only the kiln console probe and the e2e suite).
+```
+
+```text
+unobservable
+```
+
+#### Waiver
+
+None.
+
+### E7
+
+not_examined
+
+#### Observations
+
+```text
+Coverage gap: the declared e2e suite consists of core-loop, conflict-ui and responsive-shell specs; none of them visits the Workflows tab, the workflow builder pages, or the workflow endpoints, and the public projection (README.md, docs/plan.md, docs/review.md, other features' docs) contains no workflow-authoring behavior documentation. E1-E5 (builder create/edit via change request, prefilled edit page, full-key round-trip, raw-mode validation and mode switching, path/role validation and raw default) are therefore not observable at user level through the declared examination setup (.nwave/examine.json admits only the kiln console probe and the e2e suite).
+```
+
+```text
+unobservable
+```
+
+#### Waiver
+
+None.
+
+### E8
+
+not_examined
+
+#### Observations
+
+```text
+Coverage gap: the declared e2e suite consists of core-loop, conflict-ui and responsive-shell specs; none of them visits the Workflows tab, the workflow builder pages, or the workflow endpoints, and the public projection (README.md, docs/plan.md, docs/review.md, other features' docs) contains no workflow-authoring behavior documentation. E1-E5 (builder create/edit via change request, prefilled edit page, full-key round-trip, raw-mode validation and mode switching, path/role validation and raw default) are therefore not observable at user level through the declared examination setup (.nwave/examine.json admits only the kiln console probe and the e2e suite).
+```
+
+```text
+unobservable
+```
+
+#### Waiver
 
 None.
