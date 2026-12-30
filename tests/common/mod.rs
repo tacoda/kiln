@@ -54,6 +54,40 @@ pub async fn register_user(
         .await
 }
 
+/// Posts a registration attempt from the register page, so a refusal can
+/// redirect back to it, and returns the response for chaining assertions.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn attempt_registration(
+    app: &laravel::Application,
+    name: &str,
+    email: &str,
+    password: &str,
+) -> laravel::testing::TestResponse {
+    app.post("/register")
+        .form([("name", name), ("email", email), ("password", password)])
+        .from("/register")
+        .await
+}
+
+/// Sets the instance registration policy (mode and allowed email domains) in
+/// the settings row. The admin endpoint that edits this row lands with the
+/// admin page, so until then the row is fixture state like a seeded account;
+/// every stimulus and result still goes through the public registration port.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn set_registration_policy(mode: &str, allowed_domains: &[&str]) -> laravel::Result<()> {
+    let domains = allowed_domains.iter().map(|domain| (*domain).to_owned()).collect::<Vec<_>>();
+    let domains_json = serde_json::to_string(&domains).map_err(|error| laravel::Error::msg(error.to_string()))?;
+
+    laravel::db::default_connection()?
+        .query("UPDATE instance_settings SET registration_mode = $1, allowed_domains = $2::json, updated_at = NOW()")
+        .bind(mode)
+        .bind(domains_json)
+        .statement()
+        .await?;
+
+    Ok(())
+}
+
 /// Creates a repository row plus its bare git directory with a `main` branch
 /// holding one commit. Returns the repository and the commit's SHA.
 pub async fn seed_repository(user_name: &str, name: &str) -> laravel::Result<(Repository, String)> {

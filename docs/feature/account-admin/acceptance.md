@@ -257,6 +257,189 @@ A guest can change a password without signing in
 
 None.
 
+### S3
+
+##### Covers
+
+P4
+
+```text
+On a fresh instance left at its default settings, a person submits the public registration form with a name, an email address, and a valid password
+```
+
+```text
+Registration is allowed: the account is created and the person lands signed in on the dashboard, with no policy message
+```
+
+```text
+Anyone can register on a fresh instance until an admin changes the policy; default open mode keeps the existing behavior. Status: authored oracle, observed GREEN (the retained open-mode test passes unchanged)
+```
+
+##### Disposition
+
+Tested
+
+tests\/auth\.rs
+
+users\_register\_and\_land\_on\_the\_dashboard
+
+```text
+Registration is allowed in every mode regardless of the stored policy - this single default-mode case cannot tell
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+An admin sets the instance registration mode to closed; a person then submits the public registration form with a name, an email, and a valid password
+```
+
+```text
+The registration is refused with the registration-closed message shown on the register page; no account is created and the requester stays signed out
+```
+
+```text
+Closed mode refuses registration with a clear message and creates no account. Status: authored oracle, observed RED (the registration run redirected to the dashboard instead of refusing - the register handler does not enforce the stored mode yet)
+```
+
+##### Disposition
+
+Tested
+
+tests\/auth\.rs
+
+closed\_registration\_refuses\_new\_accounts\_with\_a\_clear\_message
+
+```text
+Closed mode accepts the registration and signs the requester in
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+An admin sets the instance registration mode to invite-only; a person submits the public registration form without an invite
+```
+
+```text
+The registration is refused with the invite-required message shown on the register page; no account is created and the requester stays signed out
+```
+
+```text
+Invite-only mode without an invite refuses registration with a clear message and creates no account. Status: authored oracle, observed RED (the registration run redirected to the dashboard instead of refusing - the stored mode is not enforced yet)
+```
+
+##### Disposition
+
+Tested
+
+tests\/auth\.rs
+
+invite\_only\_registration\_without\_an\_invite\_is\_refused\_with\_a\_clear\_message
+
+```text
+Invite-only mode without an invite accepts the registration
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+An admin keeps registration open and sets the allowed email domains to example.com; a person submits the public registration form with an email at example.com
+```
+
+```text
+The registration is allowed: the account is created and the person lands signed in on the dashboard
+```
+
+```text
+Open mode with a domain allowlist accepts a listed domain, creates the account, and signs the person in. Status: authored oracle, observed GREEN (the allow case passes; the sibling refusal case stays RED until the policy is enforced)
+```
+
+##### Disposition
+
+Tested
+
+tests\/auth\.rs
+
+open\_registration\_with\_a\_domain\_allowlist\_accepts\_a\_listed\_domain
+
+```text
+The domain allowlist is also enforced in closed or invite mode - this single open-mode case cannot tell
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+An admin keeps registration open and sets the allowed email domains to example.com; a person submits the public registration form with an email at another domain
+```
+
+```text
+The registration is refused with the domain-not-allowed message shown on the register page; no account is created and the requester stays signed out
+```
+
+```text
+Open mode with a domain allowlist refuses an email outside the list with a clear message and creates no account. Status: authored oracle, observed RED (the registration run redirected to the dashboard instead of refusing - the domain allowlist is not enforced yet)
+```
+
+##### Disposition
+
+Tested
+
+tests\/auth\.rs
+
+open\_registration\_with\_a\_domain\_allowlist\_refuses\_an\_email\_outside\_the\_list
+
+```text
+A non-listed email domain is accepted in open mode
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+An admin on a closed instance tries to create an invite link for a colleague
+```
+
+```text
+The admin can still reach invite creation while closed mode refuses public registrations
+```
+
+```text
+Not observable yet: invite creation has no public port in this slice - the admin invite endpoint is declared to land with the invite and admin-page work, so no stimulus from the register boundary can reach it
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Invite creation is not exposed on any public port yet (no /admin invite route exists), so neither the public registration boundary nor a declared locator can observe it; the closed-mode refusal half of the promise is covered by the Tested rows
+```
+
+the invite slice that adds the admin invite\-creation port
+
 ## Expectations
 
 ### Rows

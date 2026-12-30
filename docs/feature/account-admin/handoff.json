@@ -124,13 +124,113 @@
 "stimulus": "F406",
 "user_result": "F408"
 }
+],
+"S3": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F107"
+],
+"still_passes_if": "F413",
+"test": "users_register_and_land_on_the_dashboard",
+"test_path": "tests/auth.rs"
+},
+"expected": "F411",
+"stimulus": "F410",
+"user_result": "F412"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F112"
+],
+"still_passes_if": "F417",
+"test": "closed_registration_refuses_new_accounts_with_a_clear_message",
+"test_path": "tests/auth.rs"
+},
+"expected": "F415",
+"stimulus": "F414",
+"user_result": "F416"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F110"
+],
+"still_passes_if": "F421",
+"test": "invite_only_registration_without_an_invite_is_refused_with_a_clear_message",
+"test_path": "tests/auth.rs"
+},
+"expected": "F419",
+"stimulus": "F418",
+"user_result": "F420"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F108"
+],
+"still_passes_if": "F425",
+"test": "open_registration_with_a_domain_allowlist_accepts_a_listed_domain",
+"test_path": "tests/auth.rs"
+},
+"expected": "F423",
+"stimulus": "F422",
+"user_result": "F424"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F109"
+],
+"still_passes_if": "F429",
+"test": "open_registration_with_a_domain_allowlist_refuses_an_email_outside_the_list",
+"test_path": "tests/auth.rs"
+},
+"expected": "F427",
+"stimulus": "F426",
+"user_result": "F428"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "the invite slice that adds the admin invite-creation port",
+"reason": "F433"
+},
+"expected": "F431",
+"stimulus": "F430",
+"user_result": "F432"
+}
 ]
 },
 "counters": {
 "C": 4,
 "D": 11,
 "E": 6,
-"F": 409,
+"F": 433,
 "K": 8,
 "L": 5,
 "P": 6,
@@ -2274,8 +2374,32 @@
 "F408": "The password change is only reachable for a signed-in user; a guest is redirected away and nothing changes. Status: authored oracle, observed RED (the password-change run failed at the business assertion - the settings password endpoint is not implemented yet)",
 "F409": "A guest can change a password without signing in",
 "F41": "The framework Auth<User> extractor and its update_password capability (documented in laravel-rust-0.1.6 authentication.md#changing-a-password) are reused for the password change; the per-session password-hash fingerprint revokes other sessions automatically.",
+"F410": "On a fresh instance left at its default settings, a person submits the public registration form with a name, an email address, and a valid password",
+"F411": "Registration is allowed: the account is created and the person lands signed in on the dashboard, with no policy message",
+"F412": "Anyone can register on a fresh instance until an admin changes the policy; default open mode keeps the existing behavior. Status: authored oracle, observed GREEN (the retained open-mode test passes unchanged)",
+"F413": "Registration is allowed in every mode regardless of the stored policy - this single default-mode case cannot tell",
+"F414": "An admin sets the instance registration mode to closed; a person then submits the public registration form with a name, an email, and a valid password",
+"F415": "The registration is refused with the registration-closed message shown on the register page; no account is created and the requester stays signed out",
+"F416": "Closed mode refuses registration with a clear message and creates no account. Status: authored oracle, observed RED (the registration run redirected to the dashboard instead of refusing - the register handler does not enforce the stored mode yet)",
+"F417": "Closed mode accepts the registration and signs the requester in",
+"F418": "An admin sets the instance registration mode to invite-only; a person submits the public registration form without an invite",
+"F419": "The registration is refused with the invite-required message shown on the register page; no account is created and the requester stays signed out",
 "F42": "Shared auth.user prop already serializes the whole User (secrets skipped); is_admin flows to the shell for the admin-only link with no producer change.",
+"F420": "Invite-only mode without an invite refuses registration with a clear message and creates no account. Status: authored oracle, observed RED (the registration run redirected to the dashboard instead of refusing - the stored mode is not enforced yet)",
+"F421": "Invite-only mode without an invite accepts the registration",
+"F422": "An admin keeps registration open and sets the allowed email domains to example.com; a person submits the public registration form with an email at example.com",
+"F423": "The registration is allowed: the account is created and the person lands signed in on the dashboard",
+"F424": "Open mode with a domain allowlist accepts a listed domain, creates the account, and signs the person in. Status: authored oracle, observed GREEN (the allow case passes; the sibling refusal case stays RED until the policy is enforced)",
+"F425": "The domain allowlist is also enforced in closed or invite mode - this single open-mode case cannot tell",
+"F426": "An admin keeps registration open and sets the allowed email domains to example.com; a person submits the public registration form with an email at another domain",
+"F427": "The registration is refused with the domain-not-allowed message shown on the register page; no account is created and the requester stays signed out",
+"F428": "Open mode with a domain allowlist refuses an email outside the list with a clear message and creates no account. Status: authored oracle, observed RED (the registration run redirected to the dashboard instead of refusing - the domain allowlist is not enforced yet)",
+"F429": "A non-listed email domain is accepted in open mode",
 "F43": "Token issue/hash pattern is reused for invite tokens (SHA-256 at rest, plain shown once); authenticate and authenticate_bearer gain the disabled-user refusal so git.rs:115 and api.rs:15 need no change.",
+"F430": "An admin on a closed instance tries to create an invite link for a colleague",
+"F431": "The admin can still reach invite creation while closed mode refuses public registrations",
+"F432": "Not observable yet: invite creation has no public port in this slice - the admin invite endpoint is declared to land with the invite and admin-page work, so no stimulus from the register boundary can reach it",
+"F433": "Invite creation is not exposed on any public port yet (no /admin invite route exists), so neither the public registration boundary nor a declared locator can observe it; the closed-mode refusal half of the promise is covered by the Tested rows",
 "F44": "New forward-only migration file: adds users.is_admin + users.disabled_at, creates instance_settings, invites, audit_events, backfills oldest user as admin. No existing migration edited.",
 "F45": "Adds is_admin, disabled_at fields and UserPolicy::admin; secrets keep serde(skip); factory unchanged (defaults cover new columns).",
 "F46": "Re-exports the three new models (instance_setting, invite, audit_event).",
