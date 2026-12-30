@@ -18,6 +18,19 @@ type Build = {
 type Issue = { id: number; number: number; title: string; state: string };
 type ChangeRequest = { id: number; number: number; title: string; state: string; head_branch: string };
 
+type Branch = {
+    name: string;
+    is_default: boolean;
+    sha: string;
+    subject: string;
+    author: string;
+    date: number;
+    ahead: number;
+    behind: number;
+    latest_run: { id: number; status: string } | null;
+    change_requests: { id: number; number: number; state: string; title: string }[];
+};
+
 type WorkflowInput = {
     name: string;
     type: string;
@@ -70,9 +83,11 @@ type Props = {
     can_write: boolean;
     has_ci: boolean;
     clone_url: string;
+    trunk: string;
+    branches: Branch[];
 };
 
-const TABS = ['runs', 'workflows', 'deploy', 'issues', 'change requests', 'members', 'mirror'] as const;
+const TABS = ['branches', 'runs', 'workflows', 'deploy', 'issues', 'change requests', 'members', 'mirror'] as const;
 
 export default function Show({
     repository,
@@ -88,6 +103,8 @@ export default function Show({
     can_write,
     has_ci,
     clone_url,
+    trunk,
+    branches,
 }: Props) {
     const initialTab = new URLSearchParams(window.location.search).get('tab');
 
@@ -96,6 +113,8 @@ export default function Show({
             ? (initialTab as (typeof TABS)[number])
             : 'change requests',
     );
+
+    const [branchFilter, setBranchFilter] = useState('');
 
     return (
         <div className="mx-auto max-w-3xl">
@@ -138,6 +157,126 @@ export default function Show({
             </nav>
 
             <section className="py-5">
+                {tab === 'branches' && (
+                    <>
+                        {can_write && (
+                            <Form
+                                action={`/repositories/${repository.id}/branches`}
+                                method="post"
+                                className="mb-4 flex flex-wrap items-end gap-2"
+                            >
+                                {({ processing, errors }) => (
+                                    <>
+                                        <label className="flex-1">
+                                            <span className="font-mono text-[10px] text-kiln-muted">branch name</span>
+                                            <input
+                                                name="name"
+                                                placeholder="feature/my-thing"
+                                                className="mt-1 w-full rounded border border-kiln-border bg-kiln-surface2 px-2 py-1 font-mono text-xs"
+                                            />
+                                        </label>
+                                        <label>
+                                            <span className="font-mono text-[10px] text-kiln-muted">start point</span>
+                                            <select
+                                                name="start"
+                                                defaultValue={trunk}
+                                                className="mt-1 rounded border border-kiln-border bg-kiln-surface2 px-2 py-1 font-mono text-xs"
+                                            >
+                                                {branches.map((branch) => (
+                                                    <option key={branch.name} value={branch.name}>
+                                                        {branch.name}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </label>
+                                        <button
+                                            type="submit"
+                                            disabled={processing}
+                                            className="rounded-md bg-amber-500 px-3 py-1.5 font-mono text-xs font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-40"
+                                        >
+                                            create branch
+                                        </button>
+                                        {errors.name && <p className="w-full text-xs text-red-400">{errors.name}</p>}
+                                        {errors.start && <p className="w-full text-xs text-red-400">{errors.start}</p>}
+                                    </>
+                                )}
+                            </Form>
+                        )}
+                        {branches.length > 1 && (
+                            <input
+                                value={branchFilter}
+                                onChange={(event) => setBranchFilter(event.target.value)}
+                                placeholder="filter branches"
+                                className="mb-3 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 font-mono text-xs"
+                            />
+                        )}
+                        {branches.length === 0 ? (
+                            <EmptyState hint="No branches yet — this repository has no commits." />
+                        ) : (
+                            <ul className="space-y-1">
+                                {branches
+                                    .filter((branch) => branch.name.includes(branchFilter))
+                                    .map((branch) => (
+                                        <li
+                                            key={branch.name}
+                                            className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-kiln-border px-3 py-2"
+                                        >
+                                            <Link
+                                                href={`/repositories/${repository.id}/branches/${encodeURIComponent(branch.name)}`}
+                                                className="font-mono text-sm text-amber-300 hover:underline"
+                                            >
+                                                {branch.name}
+                                            </Link>
+                                            {branch.is_default && (
+                                                <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-amber-300">
+                                                    default
+                                                </span>
+                                            )}
+                                            <span className="text-sm text-zinc-300">{branch.subject}</span>
+                                            <span className="font-mono text-xs text-zinc-600">
+                                                {branch.sha.slice(0, 7)}
+                                            </span>
+                                            <span className="font-mono text-xs text-zinc-500">{branch.author}</span>
+                                            <span className="font-mono text-xs text-zinc-600">
+                                                {new Date(branch.date * 1000).toLocaleString()}
+                                            </span>
+                                            <span className="font-mono text-xs text-zinc-500">
+                                                +{branch.ahead}/-{branch.behind}
+                                            </span>
+                                            {branch.latest_run && <StatusBadge status={branch.latest_run.status} />}
+                                            {branch.change_requests.map((change_request) => (
+                                                <Link
+                                                    key={change_request.id}
+                                                    href={`/change-requests/${change_request.id}`}
+                                                    className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-zinc-400 hover:text-amber-300"
+                                                >
+                                                    #{change_request.number} {change_request.state}
+                                                </Link>
+                                            ))}
+                                            {can_write && !branch.is_default && (
+                                                <Form
+                                                    action={`/repositories/${repository.id}/branches/${encodeURIComponent(branch.name)}`}
+                                                    method="delete"
+                                                    className="ml-auto"
+                                                >
+                                                    {({ processing }) => (
+                                                        <button
+                                                            type="submit"
+                                                            disabled={processing}
+                                                            className="font-mono text-xs text-zinc-500 hover:text-red-400 disabled:opacity-40"
+                                                        >
+                                                            delete
+                                                        </button>
+                                                    )}
+                                                </Form>
+                                            )}
+                                        </li>
+                                    ))}
+                            </ul>
+                        )}
+                    </>
+                )}
+
                 {tab === 'runs' &&
                     (builds.length === 0 ? (
                         <EmptyState hint="No runs yet — push to the trunk, or run a workflow by hand." />

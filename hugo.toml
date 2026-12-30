@@ -5,11 +5,11 @@ disableKinds = ["taxonomy", "term", "RSS", "sitemap", "robotsTXT"]
 disableHugoGeneratorInject = true
 
 [module]
-  [[module.imports]]
-    path = "github.com/tacoda/tacoda-hugo-theme"
+[[module.imports]]
+path = "github.com/tacoda/tacoda-hugo-theme"
 
 [params]
-  style = "plexus"
+style = "plexus"
 
 [security]
-  allowContent = ['^text/html$']
+allowContent = ['^text/html$']

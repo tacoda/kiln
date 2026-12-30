@@ -117,6 +117,12 @@ pub async fn diff(change_request: &ChangeRequest) -> laravel::Result<Vec<DiffFil
         .output()
         .to_string();
 
+    Ok(parse_diff(&output))
+}
+
+/// Parses `git diff` text into files and lines. Shared by the worktree diff
+/// and the branch diff against a base ref.
+pub fn parse_diff(output: &str) -> Vec<DiffFile> {
     let mut files = Vec::<DiffFile>::new();
 
     // The new side's line counter, restarted by every hunk header.
@@ -188,7 +194,7 @@ pub async fn diff(change_request: &ChangeRequest) -> laravel::Result<Vec<DiffFil
         });
     }
 
-    Ok(files)
+    files
 }
 
 /// Rebases the change branch onto the trunk. On a conflict the rebase

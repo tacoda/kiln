@@ -1,0 +1,1065 @@
+{
+    "acceptance": {
+        "S1": [
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T3"],
+                    "test": "the_branches_tab_lists_every_branch_with_progress_runs_and_cr_links",
+                    "test_path": "tests/branches.rs"
+                },
+                "expected": "F92",
+                "stimulus": "F91",
+                "user_result": "F93"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T4"],
+                    "test": "read_members_see_branches_but_cannot_mutate",
+                    "test_path": "tests/branches.rs"
+                },
+                "expected": "F95",
+                "stimulus": "F94",
+                "user_result": "F96"
+            }
+        ],
+        "S2": [
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T5"],
+                    "test": "branch_detail_shows_commits_files_diff_runs_and_change_requests",
+                    "test_path": "tests/branches.rs"
+                },
+                "expected": "F98",
+                "stimulus": "F97",
+                "user_result": "F99"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T6"],
+                    "test": "slash_named_branches_round_trip_through_urls",
+                    "test_path": "tests/branches.rs"
+                },
+                "expected": "F101",
+                "stimulus": "F100",
+                "user_result": "F102"
+            }
+        ],
+        "S3": [
+            {
+                "covers": ["P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T7"],
+                    "test": "write_members_create_branches_and_invalid_names_are_refused",
+                    "test_path": "tests/branches.rs"
+                },
+                "expected": "F104",
+                "stimulus": "F103",
+                "user_result": "F105"
+            },
+            {
+                "covers": ["P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T8"],
+                    "test": "branch_name_validation_matches_git_check_ref_format",
+                    "test_path": "tests/branches.rs"
+                },
+                "expected": "F107",
+                "stimulus": "F106",
+                "user_result": "F108"
+            }
+        ],
+        "S4": [
+            {
+                "covers": ["P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T9"],
+                    "test": "delete_branch_guards_default_open_cr_and_unmerged_commits",
+                    "test_path": "tests/branches.rs"
+                },
+                "expected": "F110",
+                "stimulus": "F109",
+                "user_result": "F111"
+            },
+            {
+                "covers": ["P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T10"],
+                    "test": "deleting_a_branch_removes_its_attached_worktree",
+                    "test_path": "tests/branches.rs"
+                },
+                "expected": "F113",
+                "stimulus": "F112",
+                "user_result": "F114"
+            }
+        ],
+        "S5": [
+            {
+                "covers": ["P4"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T11"],
+                    "test": "read_members_see_branches_but_cannot_mutate",
+                    "test_path": "tests/branches.rs"
+                },
+                "expected": "F116",
+                "stimulus": "F115",
+                "user_result": "F117"
+            },
+            {
+                "covers": ["P4"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T12"],
+                    "test": "a_branch_deleted_between_list_and_click_is_a_clean_refusal",
+                    "test_path": "tests/branches.rs"
+                },
+                "expected": "F119",
+                "stimulus": "F118",
+                "user_result": "F120"
+            },
+            {
+                "covers": ["P4"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T1"],
+                    "test": "the_branches_tab_lists_every_branch_with_progress_runs_and_cr_links",
+                    "test_path": "tests/branches.rs"
+                },
+                "expected": "F122",
+                "stimulus": "F121",
+                "user_result": "F123"
+            },
+            {
+                "covers": ["P4"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T2"],
+                    "test": "read_members_see_branches_but_cannot_mutate",
+                    "test_path": "tests/branches.rs"
+                },
+                "expected": "F125",
+                "stimulus": "F124",
+                "user_result": "F126"
+            }
+        ]
+    },
+    "counters": {
+        "D": 6,
+        "E": 4,
+        "F": 128,
+        "P": 4,
+        "S": 5,
+        "T": 12
+    },
+    "design": {
+        "paradigm": "object_oriented",
+        "shared": {
+            "agreement": [
+                {
+                    "contract": "branches prop JSON shape (name, default, sha, subject, author, date, ahead, behind, latest run, CR links) consumed by Repositories/Show and Branches/Show",
+                    "decision": "Migrated",
+                    "locator": "src/http/handlers/repositories.rs, src/http/handlers/branches.rs",
+                    "party": "Producer",
+                    "reason": "F26"
+                }
+            ],
+            "architectural_tests": [
+                {
+                    "command": "cargo test --test branches",
+                    "id": "T1",
+                    "obligation": "F27",
+                    "oracle": "tests/branches.rs"
+                }
+            ],
+            "contract_tests": [
+                {
+                    "command": "cargo test --test branches",
+                    "consumer": "resources/js pages",
+                    "contract": "web routes -> handlers -> JSON/Inertia props",
+                    "id": "T2",
+                    "obligation": "F28",
+                    "observation": "F29",
+                    "oracle": "tests/branches.rs",
+                    "producer": "src/http/handlers/branches.rs"
+                }
+            ],
+            "decisions": [
+                {
+                    "id": "D1",
+                    "slices": ["S1", "S2", "S3", "S4", "S5"],
+                    "text": "F17"
+                },
+                {
+                    "id": "D2",
+                    "slices": ["S1", "S2", "S3", "S4", "S5"],
+                    "text": "F18"
+                },
+                {
+                    "id": "D3",
+                    "slices": ["S3"],
+                    "text": "F19"
+                },
+                {
+                    "id": "D4",
+                    "slices": ["S4"],
+                    "text": "F20"
+                },
+                {
+                    "id": "D5",
+                    "slices": ["S1", "S2", "S3", "S4", "S5"],
+                    "text": "F21"
+                },
+                {
+                    "id": "D6",
+                    "slices": ["S2", "S5"],
+                    "text": "F22"
+                }
+            ],
+            "impact": [
+                {
+                    "decision": "Changed",
+                    "kind": "route table",
+                    "locator": "src/routes/web.rs",
+                    "reason": "F23"
+                },
+                {
+                    "decision": "Changed",
+                    "kind": "repository page props",
+                    "locator": "src/http/handlers/repositories.rs + resources/js/pages/Repositories/Show.tsx",
+                    "reason": "F24"
+                },
+                {
+                    "decision": "Changed",
+                    "kind": "diff parser",
+                    "locator": "src/support/worktree.rs",
+                    "reason": "F25"
+                }
+            ]
+        },
+        "slices": {
+            "S1": {
+                "oracle": "tests/branches.rs",
+                "public_oracle": {
+                    "expected": "F31",
+                    "falsifier": "F32",
+                    "promises": ["P1"],
+                    "stimulus": "F30"
+                },
+                "records": {
+                    "agreement": [
+                        {
+                            "contract": "branches data/props contract between handlers and Inertia pages",
+                            "decision": "Migrated",
+                            "locator": "src/http/handlers/branches.rs",
+                            "party": "Producer",
+                            "reason": "F40"
+                        }
+                    ],
+                    "architectural_tests": [
+                        {
+                            "command": "cargo test --test branches",
+                            "id": "T3",
+                            "obligation": "F42",
+                            "oracle": "tests/branches.rs"
+                        }
+                    ],
+                    "contract_tests": [
+                        {
+                            "command": "cargo test --test branches",
+                            "consumer": "resources/js pages",
+                            "contract": "web routes -> handlers -> props",
+                            "id": "T4",
+                            "obligation": "F43",
+                            "observation": "F29",
+                            "oracle": "tests/branches.rs",
+                            "producer": "src/http/handlers/branches.rs"
+                        }
+                    ],
+                    "impact": [
+                        {
+                            "decision": "Changed",
+                            "kind": "code target",
+                            "locator": "src/http/handlers/branches.rs",
+                            "reason": "F39"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "code target",
+                            "locator": "src/support/git.rs",
+                            "reason": "F39"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "code target",
+                            "locator": "src/routes/web.rs",
+                            "reason": "F39"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "code target",
+                            "locator": "src/http/handlers/repositories.rs",
+                            "reason": "F39"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "code target",
+                            "locator": "resources/js/pages/Repositories/Show.tsx",
+                            "reason": "F39"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "code target",
+                            "locator": "tests/branches.rs",
+                            "reason": "F39"
+                        }
+                    ],
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F41"
+                        }
+                    ],
+                    "reuse": [
+                        {
+                            "decision": "Extend",
+                            "locator": "src/support/git.rs:45",
+                            "reason": "F33",
+                            "symbol": "Process::new"
+                        },
+                        {
+                            "decision": "Reuse",
+                            "locator": "src/routes/web.rs:14",
+                            "reason": "F34",
+                            "symbol": "route.get"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "src/http/handlers/repositories.rs:261",
+                            "reason": "F35",
+                            "symbol": "inertia::render"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "resources/js/pages/Repositories/Show.tsx:90",
+                            "reason": "F36",
+                            "symbol": "const TABS"
+                        },
+                        {
+                            "decision": "CreateNew",
+                            "locator": "src/http/handlers/branches.rs:88",
+                            "reason": "F37",
+                            "symbol": "pub async fn show"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "tests/branches.rs:46",
+                            "reason": "F38",
+                            "symbol": "async fn"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "src/http/handlers/branches.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/git.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/routes/web.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/repositories.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Repositories/Show.tsx"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "tests/branches.rs"
+                    }
+                ],
+                "verification": ["cargo test --test branches"]
+            },
+            "S2": {
+                "oracle": "tests/branches.rs",
+                "prefactoring": {
+                    "existing_oracle": "tests/diffs.rs",
+                    "move": "F47",
+                    "preserved": "F48",
+                    "verification": ["cargo test --test diffs"]
+                },
+                "public_oracle": {
+                    "expected": "F45",
+                    "falsifier": "F46",
+                    "promises": ["P2"],
+                    "stimulus": "F44"
+                },
+                "records": {
+                    "agreement": [
+                        {
+                            "contract": "branches data/props contract between handlers and Inertia pages",
+                            "decision": "Migrated",
+                            "locator": "src/http/handlers/branches.rs",
+                            "party": "Producer",
+                            "reason": "F40"
+                        }
+                    ],
+                    "architectural_tests": [
+                        {
+                            "command": "cargo test --test branches",
+                            "id": "T5",
+                            "obligation": "F53",
+                            "oracle": "tests/branches.rs"
+                        }
+                    ],
+                    "contract_tests": [
+                        {
+                            "command": "cargo test --test branches",
+                            "consumer": "resources/js pages",
+                            "contract": "web routes -> handlers -> props",
+                            "id": "T6",
+                            "obligation": "F54",
+                            "observation": "F55",
+                            "oracle": "tests/branches.rs",
+                            "producer": "src/http/handlers/branches.rs"
+                        }
+                    ],
+                    "impact": [
+                        {
+                            "decision": "Changed",
+                            "kind": "code target",
+                            "locator": "resources/js/pages/Branches/Show.tsx",
+                            "reason": "F52"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "code target",
+                            "locator": "src/http/handlers/branches.rs",
+                            "reason": "F52"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "code target",
+                            "locator": "src/support/worktree.rs",
+                            "reason": "F52"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "code target",
+                            "locator": "tests/branches.rs",
+                            "reason": "F52"
+                        }
+                    ],
+                    "reuse": [
+                        {
+                            "decision": "Extend",
+                            "locator": "src/support/worktree.rs:125",
+                            "reason": "F49",
+                            "symbol": "pub fn parse_diff"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "src/http/handlers/branches.rs:88",
+                            "reason": "F50",
+                            "symbol": "pub async fn show"
+                        },
+                        {
+                            "decision": "CreateNew",
+                            "locator": "resources/js/pages/Branches/Show.tsx:40",
+                            "reason": "F51",
+                            "symbol": "export default function Show"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "tests/branches.rs:46",
+                            "reason": "F38",
+                            "symbol": "async fn"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "resources/js/pages/Branches/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/branches.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/worktree.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/branches.rs"
+                    }
+                ],
+                "verification": ["cargo test --test branches"]
+            },
+            "S3": {
+                "oracle": "tests/branches.rs",
+                "public_oracle": {
+                    "expected": "F57",
+                    "falsifier": "F58",
+                    "promises": ["P3"],
+                    "stimulus": "F56"
+                },
+                "records": {
+                    "agreement": [
+                        {
+                            "contract": "branches data/props contract between handlers and Inertia pages",
+                            "decision": "Migrated",
+                            "locator": "src/http/handlers/branches.rs",
+                            "party": "Producer",
+                            "reason": "F40"
+                        }
+                    ],
+                    "architectural_tests": [
+                        {
+                            "command": "cargo test --test branches",
+                            "id": "T7",
+                            "obligation": "F61",
+                            "oracle": "tests/branches.rs"
+                        }
+                    ],
+                    "contract_tests": [
+                        {
+                            "command": "cargo test --test branches",
+                            "consumer": "resources/js pages",
+                            "contract": "web routes -> handlers -> props",
+                            "id": "T8",
+                            "obligation": "F62",
+                            "observation": "F63",
+                            "oracle": "tests/branches.rs",
+                            "producer": "src/http/handlers/branches.rs"
+                        }
+                    ],
+                    "impact": [
+                        {
+                            "decision": "Changed",
+                            "kind": "code target",
+                            "locator": "src/http/handlers/branches.rs",
+                            "reason": "F60"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "code target",
+                            "locator": "tests/branches.rs",
+                            "reason": "F60"
+                        }
+                    ],
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F41"
+                        }
+                    ],
+                    "reuse": [
+                        {
+                            "decision": "Reuse",
+                            "locator": "src/http/handlers/branches.rs:26",
+                            "reason": "F59",
+                            "symbol": "Valid"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "tests/branches.rs:46",
+                            "reason": "F38",
+                            "symbol": "async fn"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/branches.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/branches.rs"
+                    }
+                ],
+                "verification": ["cargo test --test branches"]
+            },
+            "S4": {
+                "oracle": "tests/branches.rs",
+                "public_oracle": {
+                    "expected": "F65",
+                    "falsifier": "F66",
+                    "promises": ["P3"],
+                    "stimulus": "F64"
+                },
+                "records": {
+                    "agreement": [
+                        {
+                            "contract": "branches data/props contract between handlers and Inertia pages",
+                            "decision": "Migrated",
+                            "locator": "src/http/handlers/branches.rs",
+                            "party": "Producer",
+                            "reason": "F40"
+                        }
+                    ],
+                    "architectural_tests": [
+                        {
+                            "command": "cargo test --test branches",
+                            "id": "T9",
+                            "obligation": "F70",
+                            "oracle": "tests/branches.rs"
+                        }
+                    ],
+                    "contract_tests": [
+                        {
+                            "command": "cargo test --test branches",
+                            "consumer": "resources/js pages",
+                            "contract": "web routes -> handlers -> props",
+                            "id": "T10",
+                            "obligation": "F71",
+                            "observation": "F72",
+                            "oracle": "tests/branches.rs",
+                            "producer": "src/http/handlers/branches.rs"
+                        }
+                    ],
+                    "impact": [
+                        {
+                            "decision": "Changed",
+                            "kind": "code target",
+                            "locator": "src/http/handlers/branches.rs",
+                            "reason": "F69"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "code target",
+                            "locator": "tests/branches.rs",
+                            "reason": "F69"
+                        }
+                    ],
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F41"
+                        }
+                    ],
+                    "reuse": [
+                        {
+                            "decision": "Reuse",
+                            "locator": "src/support/refusal.rs:13",
+                            "reason": "F67",
+                            "symbol": "pub fn refused"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "src/http/handlers/branches.rs:171",
+                            "reason": "F68",
+                            "symbol": "pub async fn destroy"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "tests/branches.rs:46",
+                            "reason": "F38",
+                            "symbol": "async fn"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/branches.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/branches.rs"
+                    }
+                ],
+                "verification": ["cargo test --test branches"]
+            },
+            "S5": {
+                "oracle": "tests/branches.rs",
+                "public_oracle": {
+                    "expected": "F74",
+                    "falsifier": "F75",
+                    "promises": ["P4"],
+                    "stimulus": "F73"
+                },
+                "records": {
+                    "agreement": [
+                        {
+                            "contract": "branches data/props contract between handlers and Inertia pages",
+                            "decision": "Migrated",
+                            "locator": "src/http/handlers/branches.rs",
+                            "party": "Producer",
+                            "reason": "F40"
+                        }
+                    ],
+                    "architectural_tests": [
+                        {
+                            "command": "cargo test --test branches",
+                            "id": "T11",
+                            "obligation": "F80",
+                            "oracle": "tests/branches.rs"
+                        }
+                    ],
+                    "contract_tests": [
+                        {
+                            "command": "cargo test --test branches",
+                            "consumer": "resources/js pages",
+                            "contract": "web routes -> handlers -> props",
+                            "id": "T12",
+                            "obligation": "F81",
+                            "observation": "F82",
+                            "oracle": "tests/branches.rs",
+                            "producer": "src/http/handlers/branches.rs"
+                        }
+                    ],
+                    "impact": [
+                        {
+                            "decision": "Changed",
+                            "kind": "code target",
+                            "locator": "tests/branches.rs",
+                            "reason": "F79"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "code target",
+                            "locator": "resources/js/pages/Branches/Show.tsx",
+                            "reason": "F79"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "code target",
+                            "locator": "resources/js/pages/Repositories/Show.tsx",
+                            "reason": "F79"
+                        }
+                    ],
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F41"
+                        }
+                    ],
+                    "reuse": [
+                        {
+                            "decision": "Reuse",
+                            "locator": "src/models/repository.rs:30",
+                            "reason": "F76",
+                            "symbol": "pub struct RepositoryPolicy"
+                        },
+                        {
+                            "decision": "Reuse",
+                            "locator": "resources/js/pages/Repositories/Show.tsx:90",
+                            "reason": "F77",
+                            "symbol": "const TABS"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "resources/js/pages/Branches/Show.tsx:40",
+                            "reason": "F78",
+                            "symbol": "export default function Show"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "tests/branches.rs:46",
+                            "reason": "F38",
+                            "symbol": "async fn"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "tests/branches.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Branches/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Repositories/Show.tsx"
+                    }
+                ],
+                "verification": ["cargo test --test branches && npm run types:check"]
+            }
+        }
+    },
+    "examination": {
+        "E1": {
+            "observations": ["F127", "F128"],
+            "verdict": "met"
+        },
+        "E2": {
+            "observations": ["F127", "F128"],
+            "verdict": "met"
+        },
+        "E3": {
+            "observations": ["F127", "F128"],
+            "verdict": "met"
+        },
+        "E4": {
+            "observations": ["F127", "F128"],
+            "verdict": "met"
+        }
+    },
+    "expectations": {
+        "rows": [
+            {
+                "id": "E1",
+                "lacuna": "F84",
+                "promises": ["P1"],
+                "text": "F83"
+            },
+            {
+                "id": "E2",
+                "lacuna": "F86",
+                "promises": ["P2"],
+                "text": "F85"
+            },
+            {
+                "id": "E3",
+                "lacuna": "F88",
+                "promises": ["P3"],
+                "text": "F87"
+            },
+            {
+                "id": "E4",
+                "lacuna": "F90",
+                "promises": ["P4"],
+                "text": "F89"
+            }
+        ]
+    },
+    "facts": {
+        "F1": "GitHub issue tacoda/kiln#8: Branches are first-class — add a Branches surface to the repository page: list every refs/heads/* branch with default badge, head SHA+subject, author, date, ahead/behind vs default branch, latest run status, and CR links; a deep-linkable branch detail view (URL-encoded names incl. slashes) with commits not in the default branch, files at the head ref, diff vs default (reuse diff parser, handle missing merge base), runs, CRs, and checkout/fetch instructions; an action to open a CR prefilled with head=this branch, base=default; write-member create branch (git ref-rule validation, duplicate refusal, safe arg arrays, history event) and delete branch (refuse default, refuse open-CR head, unmerged-commits confirmation, worktree cleanup, lease/safe delete, history); read members see no mutation actions; empty-repo empty state; branch names always passed as args never shell-interpolated; missing branch handled gracefully. Tests with real git repos covering list data, detail, create validation/duplicate, delete guards, slash names, permissions, empty repo.",
+        "F10": "One branch is inspectable end to end",
+        "F100": "Open a branch's detail page by a link with a slash-containing, URL-encoded name",
+        "F101": "The page opens for that exact branch",
+        "F102": "Slash-named branches are reachable",
+        "F103": "Submit the create-branch form with a valid name and start point, then invalid names and a duplicate",
+        "F104": "The branch is created at the start point; invalid names and duplicates are refused with clear messages; the creation is in the history",
+        "F105": "A person can start a new branch from the UI safely",
+        "F106": "Try branch names git itself would refuse",
+        "F107": "Each is refused with a message naming the rule",
+        "F108": "Invalid names never reach git",
+        "F109": "Submit the delete action on the default branch, on a branch with an open change request, and on an unmerged branch with and without the confirming count",
+        "F11": "Write members create branches with git ref-rule validation and duplicate refusal, recording history",
+        "F110": "The protected branches are refused; unmerged deletion needs the count; the ref is deleted with a lease; history records it",
+        "F111": "A person cannot delete protected branches or lose work silently",
+        "F112": "Delete a branch that has an attached worktree, and race a stale lease",
+        "F113": "The worktree is removed with the branch; a stale lease refuses and the branch survives",
+        "F114": "A concurrent push is never silently dropped",
+        "F115": "Open the Branches tab and a branch page as a read-only member, and attempt create and delete",
+        "F116": "The data renders with no mutation actions; attempts get 403",
+        "F117": "Read access is genuinely read-only",
+        "F118": "Open the Branches tab on an empty repository, and open a branch that was just deleted",
+        "F119": "The empty repository lists no branches honestly; the missing branch is a clean refusal, not an error page",
+        "F12": "A new branch exists from the UI",
+        "F120": "The surface stays honest at the edges",
+        "F121": "Open the Branches surface end to end over HTTP on a real repository",
+        "F122": "List, detail, create, delete, and permissions behave together against real git state",
+        "F123": "The whole surface works as one",
+        "F124": "Call the branches routes as the browser would",
+        "F125": "Auth, policy, and refusal statuses match the page contract",
+        "F126": "The HTTP contract holds",
+        "F127": "Public brief and acceptance documents read in the examine workspace: the brief carries request, promises P1-P4 and slices S1-S5; the acceptance brief carries Tested rows per slice.",
+        "F128": "Probe: kiln route:list --path=branches shows GET /repositories/{repository}/branches/{*branch}, POST /repositories/{repository}/branches, DELETE .../branches/{*branch}; --path=branch-change-requests shows the open-CR POST. The declared command runs in the scratch workspace.",
+        "F13": "Write members delete branches safely: default and open-CR heads refused, unmerged commits need confirmation, worktree removed, lease delete, history recorded",
+        "F14": "A branch can be removed without losing work silently",
+        "F15": "Read members see no mutation actions; empty repo, slash names, and deleted-between-list-and-click handled cleanly",
+        "F16": "The surface is safe for every membership role",
+        "F17": "Routes: GET /repositories/{repository}/branches/{*branch} for detail (wildcard param captures slash-containing names, percent-decoded), POST /repositories/{repository}/branches for create, DELETE /repositories/{repository}/branches/{*branch} for delete; the Branches list lives as a tab on Repositories/Show (?tab=branches) reading from repositories::show",
+        "F18": "All git access stays in src/support/git.rs using Process::new arg arrays (never shell strings); new helpers: list_branches (for-each-ref), ahead/behind (rev-list --left-right --count), commits not in base (rev-list base..branch with author/date/subject), files at ref (ls-tree), diff vs base (merge-base..branch parsed by the existing diff parser generalized to a ref range), merge-base returning Option",
+        "F19": "Branch-name validation implements git check-ref-format rules in Rust: reject empty, '@', control chars, space, '~', '^', ':', '?', '*', '[', backslash, '..', '@{', leading/trailing '/', trailing '.lock', leading '-', any component starting with '.'",
+        "F2": "In-progress work is visible and manageable as branches in the kiln UI",
+        "F20": "Delete guards: refuse default branch; refuse when an open ChangeRequest has head_branch = branch (409 telling the user to close/land first); count commits not merged into default and require confirm naming the count; remove an attached worktree on the branch; delete with lease via git update-ref -d refs/heads/<branch> <sha>; record journey events branch.created / branch.deleted",
+        "F21": "Permissions: RepositoryPolicy::view gates list/detail; RepositoryPolicy::write gates create/delete and the open-CR action; can_write prop flows to the branches UI; read members get data but no action forms",
+        "F22": "Edge cases: branch deleted between list and click gets a clean 409 refusal; empty repository shows an honest empty state; diff against default with missing merge base diffs against the empty tree",
+        "F23": "Three new routes under /repositories/{repository}/branches",
+        "F24": "Branches tab needs the branch list passed from show; Show.tsx gains a branches section",
+        "F25": "Generalize the git-diff text parser to parse an arbitrary diff (branch range), not only the worktree diff",
+        "F26": "Handlers produce the props the Inertia pages consume; shape fixed once, both sides",
+        "F27": "Branch list/detail/create/delete/permissions behave end to end over HTTP against a real git repo",
+        "F28": "HTTP contract of the branches routes: auth required, view/write policy enforced, 409 refusals carry messages",
+        "F29": "S1",
+        "F3": "The Branches tab lists every branch (default first) with head SHA and subject, author, date, commits ahead/behind the default branch, latest run status, and links to its change requests, with search when there are many",
+        "F30": "GET the repository page with tab=branches",
+        "F31": "branches list",
+        "F32": "missing branch",
+        "F33": "Branch helpers extend the existing Process arg-array git helpers",
+        "F34": "Branches routes register the same way",
+        "F35": "repositories::show gains the branches prop in the same render call",
+        "F36": "Add a branches tab to the existing tab list",
+        "F37": "New handler file follows the resource-handler pattern",
+        "F38": "branches tests follow the HTTP feature-test pattern (tests/change_requests.rs)",
+        "F39": "Slice S1 creates or extends this file",
+        "F4": "Each branch has a deep-linkable detail view (URL-encoded names with slashes) showing commits not in the default branch, files at the head ref, the diff against the default branch, runs, change requests, checkout/fetch instructions, and an open-change-request action prefilled head=branch base=default",
+        "F40": "Handler props shape fixed for the pages in this slice",
+        "F41": "No existing code moves before this slice; S2 owns the single parse_diff extraction",
+        "F42": "Slice S1 behavior holds end to end over HTTP against a real git repository",
+        "F43": "HTTP contract of the branches routes in slice S1: auth, policy, refusals",
+        "F44": "GET /repositories/{id}/branches/{url-encoded name} for a branch ahead of the default",
+        "F45": "commits not in default, files at head, diff vs default, runs, CRs, checkout instructions, open-CR prefill",
+        "F46": "a 500 on a valid branch, or a wrong diff range",
+        "F47": "Extract the git-diff text parser out of worktree::diff into a parse_diff(text) function; worktree::diff calls it",
+        "F48": "worktree::diff output unchanged for existing change-request diffs (existing diff tests stay green)",
+        "F49": "Branch diff reuses the extracted parser",
+        "F5": "Write members can create a branch from any branch or commit start point with git ref-rule validation and clear duplicate refusal, and can safely delete a branch: default refused, open-CR head refused, unmerged commits require explicit confirmation, attached worktree removed, delete uses a lease, and both record history",
+        "F50": "Detail action extends the handler created by S1",
+        "F51": "New page follows the Inertia page pattern",
+        "F52": "Slice S2 creates or extends this file",
+        "F53": "Slice S2 behavior holds end to end over HTTP against a real git repository",
+        "F54": "HTTP contract of the branches routes in slice S2: auth, policy, refusals",
+        "F55": "S2",
+        "F56": "POST /repositories/{id}/branches as a write member",
+        "F57": "ref created at the start point; invalid/duplicate refused 409; history event",
+        "F58": "an invalid name accepted, or a duplicate created",
+        "F59": "Typed input validation follows the NewChangeRequest pattern",
+        "F6": "Read-only members see the branch list and detail with no create/delete/CR actions; empty repositories show an honest empty state; branch names with slashes round-trip through URLs; a branch deleted between list and click is refused cleanly; names are always passed as git arguments, never shell-interpolated",
+        "F60": "Slice S3 creates or extends this file",
+        "F61": "Slice S3 behavior holds end to end over HTTP against a real git repository",
+        "F62": "HTTP contract of the branches routes in slice S3: auth, policy, refusals",
+        "F63": "S3",
+        "F64": "DELETE /repositories/{id}/branches/{branch} as a write member under each guard",
+        "F65": "default and open-CR refused; unmerged needs the count; lease delete; worktree removed; history",
+        "F66": "default branch deleted, open-CR branch deleted, or a concurrent push dropped",
+        "F67": "Delete guards use the existing 409 Refusal",
+        "F68": "Delete action extends the branches handler",
+        "F69": "Slice S4 creates or extends this file",
+        "F7": "Branches tab lists every branch with default badge, head SHA+subject, author, date, ahead/behind, latest run, CR links, and search",
+        "F70": "Slice S4 behavior holds end to end over HTTP against a real git repository",
+        "F71": "HTTP contract of the branches routes in slice S4: auth, policy, refusals",
+        "F72": "S4",
+        "F73": "read member, empty repo, slash-named branch, branch deleted between list and click",
+        "F74": "read member sees data with can_write=false and gets 403 on mutations; empty list; slash names round-trip; missing branch is a 409",
+        "F75": "a read member mutating, or a 500 on a missing branch",
+        "F76": "view/write policy already encodes membership roles",
+        "F77": "Read members see the tab; actions stay behind can_write",
+        "F78": "Detail page gates forms on can_write",
+        "F79": "Slice S5 creates or extends this file",
+        "F8": "Branches surface is browsable on the repository page",
+        "F80": "Slice S5 behavior holds end to end over HTTP against a real git repository",
+        "F81": "HTTP contract of the branches routes in slice S5: auth, policy, refusals",
+        "F82": "S5",
+        "F83": "A person browsing a repository sees a Branches tab listing every branch, the default one first, each with its latest commit, its author and date, how far ahead or behind the default branch it is, its latest check result, and links to its change requests",
+        "F84": "the oracle exercises the data through the page props; the pixel rendering of the tab is not probed",
+        "F85": "A person can open any branch's own page from its link, including names with slashes, and sees the commits the default branch lacks, the files at its tip, the diff against the default branch, its runs, its change requests, copyable checkout commands, and an action to open a change request from that branch",
+        "F86": "the oracle checks page props and redirects, not rendered pixels",
+        "F87": "A person with write access can create a branch from any start point, with invalid or duplicate names refused with a clear reason, and can delete a branch safely: the default branch and branches with an open change request cannot be deleted, deleting unmerged work asks for the commit count first, and both actions appear in the repository's history",
+        "F88": "concurrent-push races are exercised at the git layer, not under real network concurrency",
+        "F89": "A person with read access sees the branch list and detail pages but no create, delete, or open-change-request actions; an empty repository says it has no branches; a branch deleted in the meantime is refused cleanly instead of erroring",
+        "F9": "Branch detail view deep-linked by URL-encoded name: commits not in default, files at head ref, diff vs default, runs, CRs, checkout instructions, open-CR prefill",
+        "F90": "the empty state is asserted as an empty list, not as wording",
+        "F91": "Open the repository page's Branches tab on a repository with a default branch and one feature branch",
+        "F92": "Every branch is listed, default first, with head commit, author, date, ahead/behind counts, latest run, and change-request links",
+        "F93": "A person sees all branches and their progress at a glance",
+        "F94": "Open the Branches tab as a read-only member",
+        "F95": "The list renders and mutation attempts are refused with 403",
+        "F96": "A read-only person still sees the work",
+        "F97": "Open a branch's detail page for a branch with commits ahead of the default",
+        "F98": "The page shows commits not in the default branch, files at the head, the diff against the default, runs, change requests, and checkout commands",
+        "F99": "A person can inspect one branch end to end"
+    },
+    "product": {
+        "promises": [
+            {
+                "id": "P1",
+                "kind": "Outcome",
+                "text": "F3"
+            },
+            {
+                "id": "P2",
+                "kind": "Outcome",
+                "text": "F4"
+            },
+            {
+                "id": "P3",
+                "kind": "Outcome",
+                "text": "F5"
+            },
+            {
+                "id": "P4",
+                "kind": "Outcome",
+                "text": "F6"
+            }
+        ],
+        "slices": [
+            {
+                "id": "S1",
+                "observation": "F7",
+                "promises": ["P1"],
+                "work": {
+                    "size": "M",
+                    "value": "F8"
+                }
+            },
+            {
+                "depends_on": ["S1"],
+                "id": "S2",
+                "observation": "F9",
+                "promises": ["P2"],
+                "work": {
+                    "size": "M",
+                    "value": "F10"
+                }
+            },
+            {
+                "depends_on": ["S1"],
+                "id": "S3",
+                "observation": "F11",
+                "promises": ["P3"],
+                "work": {
+                    "size": "M",
+                    "value": "F12"
+                }
+            },
+            {
+                "depends_on": ["S3"],
+                "id": "S4",
+                "observation": "F13",
+                "promises": ["P3"],
+                "work": {
+                    "size": "M",
+                    "value": "F14"
+                }
+            },
+            {
+                "depends_on": ["S2"],
+                "id": "S5",
+                "observation": "F15",
+                "promises": ["P4"],
+                "work": {
+                    "size": "S",
+                    "value": "F16"
+                }
+            }
+        ]
+    },
+    "request": "F1",
+    "schema": "nwdes.handoff",
+    "scope": {
+        "id": "branches",
+        "kind": "Feature"
+    },
+    "version": 4,
+    "work": {
+        "size": "L",
+        "value": "F2"
+    }
+}

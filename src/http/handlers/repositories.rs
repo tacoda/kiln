@@ -240,6 +240,10 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
 
     let clone_url = format!("{}/git/{}", laravel::config::config().app.url, repository.id);
 
+    // The Branches tab reads the branch list: every ref with its head,
+    // progress against the trunk, latest run, and change requests.
+    let branches = crate::http::handlers::branches::summaries(&repository).await?;
+
     // The deploy story: the repository's targets, and what is live where.
     let environments = crate::models::Environment::query()
         .filter(crate::models::Environment::repository_id.eq(repository.id))
@@ -270,6 +274,8 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
             can_admin,
             has_ci,
             clone_url,
+            trunk,
+            branches,
         },
     ))
 }

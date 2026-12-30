@@ -1,0 +1,64 @@
+{
+    "answers": {
+        "OBL-CRAFT-1": { "answer": "yes", "locator": "tests/branches.rs:45" },
+        "OBL-CRAFT-2": { "answer": "yes", "locator": "tests/branches.rs:45" },
+        "PRD-CRAFT-1": { "answer": "yes", "locator": "tests/branches.rs:45" },
+        "PRD-CRAFT-2": { "answer": "yes", "locator": "docs/feature/branches/handoff.json:1" },
+        "PRD-CRAFT-3": { "answer": "yes", "locator": "docs/feature/branches/handoff.json:1" },
+        "PRD-CRAFT-4": { "answer": "yes", "locator": "src/http/handlers/branches.rs:88" },
+        "PRD-CRAFT-6": { "answer": "yes", "locator": "docs/feature/branches/runs/craft.S1.json:1" },
+        "PRD-CRAFT-9": { "answer": "yes", "locator": "docs/feature/branches/runs/craft.S1.json:1" },
+        "PRD-CRAFT-10": { "answer": "yes", "locator": "tests/branches.rs:45" },
+        "PRD-CRAFT-12": { "answer": "yes", "locator": "tests/branches.rs:45" },
+        "PRD-CRAFT-13": { "answer": "yes", "locator": "docs/feature/branches/runs/craft.S2.json:1" },
+        "PRD-ITEM": { "answer": "yes", "locator": "docs/feature/branches/handoff.json:1" },
+        "PRD-PREF-1": { "answer": "yes", "locator": "src/support/worktree.rs:125" },
+        "PRD-PREF-3": { "answer": "yes", "locator": "tests/diffs.rs:1" },
+        "CODE-C1": { "answer": "yes", "locator": "src/support/git.rs:676" },
+        "CODE-C3": { "answer": "yes", "locator": "src/support/git.rs:751" },
+        "CODE-C6": { "answer": "yes", "locator": "src/support/git.rs:676" },
+        "CODE-C9": { "answer": "yes", "locator": "src/support/git.rs:676" },
+        "CODE-D1": { "answer": "yes", "locator": "src/http/handlers/branches.rs:88" },
+        "CODE-D2": { "answer": "yes", "locator": "src/routes/web.rs:25" },
+        "CODE-D6": { "answer": "yes", "locator": "src/support/git.rs:45" },
+        "CODE-D12": { "answer": "yes", "locator": "src/routes/web.rs:25" },
+        "CODE-D13": { "answer": "yes", "locator": "src/support/git.rs:676" },
+        "CODE-D14": { "answer": "yes", "locator": "src/support/git.rs:676" },
+        "CODE-M2": { "answer": "yes", "locator": "src/http/handlers/branches.rs:1" },
+        "CODE-P1": { "answer": "yes", "locator": "src/support/git.rs:407" },
+        "CODE-S1": { "answer": "yes", "locator": "src/support/git.rs:717" },
+        "EVID-1": { "answer": "yes", "locator": "docs/feature/branches/runs/craft.S1.json:1" },
+        "EVID-3": { "answer": "yes", "locator": "docs/feature/branches/handoff.json:1" },
+        "EVID-5": { "answer": "yes", "locator": "docs/feature/branches/runs/craft.S1.json:1" },
+        "EVID-6": { "answer": "yes", "locator": "src/http/handlers/branches.rs:1" },
+        "EVID-7": { "answer": "yes", "locator": "docs/feature/branches/handoff.json:1" },
+        "EVID-9": { "answer": "yes", "locator": "src/http/handlers/branches.rs:1" },
+        "EVID-11": { "answer": "yes", "locator": "docs/feature/branches/brief.md:1" },
+        "EVID-12": { "answer": "yes", "locator": "docs/feature/branches/handoff.json:1" }
+    },
+    "findings": [],
+    "notes": [],
+    "observations": [
+        {
+            "id": "R1",
+            "text": "HEAD 9c7bc4af9126a038381493c2e39f712568dfadf8. cargo test --test branches -- --test-threads=1 -> exit 0, 12 passed 0 failed (branches oracle green at reviewed commit).",
+            "commit": "9c7bc4af9126a038381493c2e39f712568dfadf8",
+            "clean": true
+        },
+        {
+            "id": "R2",
+            "text": "cargo clippy --all-targets -> exit 0, 0 warnings; cargo fmt --check -> exit 0; npm run types:check -> exit 0 at 9c7bc4af9126a038381493c2e39f712568dfadf8.",
+            "commit": "9c7bc4af9126a038381493c2e39f712568dfadf8",
+            "clean": true
+        },
+        {
+            "id": "R3",
+            "text": "Full suite cargo test -- --test-threads=1 at 9c7bc4af9126a038381493c2e39f712568dfadf8: all 27 test binaries report ok (see host run /tmp/full-test2.log); run re-executed once after formatting commits.",
+            "commit": "9c7bc4af9126a038381493c2e39f712568dfadf8",
+            "clean": true
+        }
+    ],
+    "commit": "9c7bc4af9126a038381493c2e39f712568dfadf8",
+    "outcome": "accepted",
+    "diagnostic": "Whole candidate reviewed at HEAD 9c7bc4a: all 34 printed questions answered yes with locators; observations R1-R3 record green oracle (12/12 branches tests), clippy, fmt, types:check, and the full suite"
+}
