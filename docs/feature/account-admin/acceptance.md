@@ -1854,4 +1854,78 @@ None.
 
 ## Examination
 
+### E1
+
+met
+
+#### Observations
+
+```text
+E1 password change (live server, two sessions for taylor@example.com): POST /settings/password with wrong current password -> 302 back to /settings and inline error errors.current_password='The password is incorrect.'; old password still signs in (302 to /) and the attempted new password is rejected (302 to /login, 'These credentials do not match our records.'). Short new password -> errors.password='The password field must be at least 8 characters.'; mismatched confirmation -> errors.password='The password field confirmation does not match.'; valid current+new+confirmation -> 302 redirect, current session still GET /settings=200, second session GET /settings=302 to /login (guest), old password refused, new password signs in (302 to /).
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+E2 fresh install: on a fresh migrated DB, POST /register taylor@example.com then abigail@example.com both 302; GET /admin as taylor = 200 and lists users [{taylor, is_admin:true},{abigail, is_admin:false}] - exactly one admin, the first registered; GET /admin as abigail = 403.
+```
+
+```text
+E2 migration: DB kiln_examine_pre prepared with 3 pre-existing users (ids 1,2,3, no is_admin/disabled_at columns, account_admin migration row removed, instance_settings/invites/audit_events dropped); 'kiln migrate --force' via nwdes examine probe ran '2026_12_12_000000_account_admin_tables' (1 migration ran; migrate:status shows ran batch 2); afterwards login u1/u2/u3 works and GET /admin: u1 (lowest id/oldest) = 200 with user list showing exactly one admin (u1 is_admin:true, u2/u3 false), u2 and u3 = 403.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+E3 authorization: a signed-in non-admin (fred) got 403 on GET /admin and on POST /admin/invites, /admin/invites/{existing}/revoke, /admin/users/1/{promote,demote,disable,enable,reset-password,revoke-tokens} and /admin/settings; after all attempts registration_mode, user flags and audit count were unchanged.
+```
+
+```text
+E3 admin actions: promote/demote flip is_admin and redirect to /admin; demote and disable of the sole admin are refused with errors.admin='the last instance admin cannot be demoted' / '...cannot be disabled' and no state change or audit row; disable user -> POST /login refused with errors.login='account-disabled', existing session GET /settings=302 /login, and the user's git token gets 401 on /git/1/info/refs for every auth scheme (before disable the owner token got 200, non-member 403); enable -> login works again (302 to /); reset-password -> temp_password flash shown once (null on reload), temp password signs in, original password rejected; revoke-tokens -> git 401; every successful action appended exactly one audit_events row (count grew 1 per action; entries carry action/actor_email/target_email/summary, e.g. admin.user.tokens_revoked); admin page lists users, repositories (created repo id 1 'demo'), invites and audit_events.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+E4 registration policy: POST /admin/settings stores registration_mode and allowed_domains[] (observed mode=open domains=['example.com']); mode=closed -> POST /register 302 back to /register and GET /register shows registration_refusal='registration-closed'; mode=invite without invite -> 'invite-required'; mode=open with allowlist [example.com]: evil@other.org -> 302 back with registration_refusal/errors 'domain-not-allowed', good@example.com -> 302 to / and authenticated; while mode=closed an admin could still POST /admin/invites and received an invite link flash.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+E5 invites: POST /admin/invites (email-bound, 1h) -> 302 and invite_link flash '/register?invite=kiln_invite_...' shown exactly once (null on reload); wrong token, expired (expires_at backdated), revoked, mismatched email, and second use of a consumed invite all -> 302 back with registration_refusal/errors 'invite-invalid' and no account created; first valid use -> 302 to /, session authenticated as the invited email, invite row status 'used' with used_by_email; a valid invite also worked while mode=closed; the admin invite list shows pending/used/expired/revoked states; POST /admin/invites/{id}/revoke -> 302 and status 'revoked'.
+```
+
+### E6
+
+not_examined
+
+#### Observations
+
+```text
+E6 settings values: POST /settings/llm with provider=anthropic, base_url=https://llm.example.com/v1, model=kiln-test-model, api_key=sk-secret-abc123 -> 302; GET /settings props then show llm_provider='anthropic', llm_base_url='https://llm.example.com/v1', llm_model='kiln-test-model', llm_api_key_set=true, and the api key value appears nowhere in the page HTML or props; POST /settings/tokens mints a git token shown once in props (git_token) with only has_git_token=true on reload; the /settings page props carry all five sections' data (email, git token state, llm_*, agent_tools/agent_skills/agent_plugins, mcp_servers_text). The served shell contains no script tags (no built frontend bundle is served by kiln serve in this workspace), so the client-rendered anchored section nav could not be observed.
+```
+
+```text
+unobservable
+```
+
+#### Waiver
+
 None.
