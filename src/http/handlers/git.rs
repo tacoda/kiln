@@ -27,6 +27,10 @@ pub async fn info_refs(
             .query()
             .is_some_and(|query| query.contains("service=git-receive-pack"));
 
+    if push && repository.archived {
+        return Ok(archived_refusal());
+    }
+
     let user = match authorize(&repository, &request, push).await? {
         Some(user) => user,
         None => return Ok(challenge()),
@@ -41,6 +45,12 @@ pub async fn service(
     request: Request,
 ) -> laravel::Result<Response> {
     let push = path.ends_with("git-receive-pack");
+
+    // An archived repository is read-only: receive-pack is refused with
+    // the reason, before any credentials are checked.
+    if push && repository.archived {
+        return Ok(archived_refusal());
+    }
 
     // A push changes the repository's history, so it needs a token held by
     // a user with write access.
@@ -275,6 +285,13 @@ fn challenge() -> laravel::http::Response {
     laravel::http::Response::new("")
         .with_status(401)
         .with_header("WWW-Authenticate", r#"Basic realm="kiln", charset="UTF-8""#)
+}
+
+/// An archived repository refuses pushes with the reason, the same way the
+/// trunk refusal reads.
+fn archived_refusal() -> laravel::http::Response {
+    laravel::http::Response::new("kiln: this repository is archived and read-only — unarchive it to push again.\n")
+        .with_status(403)
 }
 
 fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {

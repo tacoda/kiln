@@ -63,6 +63,7 @@ pub async fn store(
     let repository = change_request.repository().first_or_fail().await?;
 
     user.authorize(RepositoryPolicy::write, &repository).await?;
+    repository.ensure_writable()?;
 
     create!(DiffComment {
         change_request: &change_request,

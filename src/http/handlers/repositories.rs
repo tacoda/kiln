@@ -1,7 +1,7 @@
 use laravel::db;
 use laravel::db::Json;
 use laravel::inertia::{self, Page, props};
-use laravel::model::create;
+use laravel::model::{create, update};
 use laravel::prelude::*;
 use laravel::process::Process;
 use laravel::time::ToSpan;
@@ -53,6 +53,7 @@ pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>
     // exists without the mirror its owner asked for.
     let repository = db::transaction(async |_| {
         let repository = create!(Repository {
+            archived: false,
             user: &*user,
             name: &input.name,
             description: &input.description,
@@ -62,6 +63,7 @@ pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>
 
         if let Some(forge) = forge {
             create!(Mirror {
+                last_error: None,
                 repository: &repository,
                 forge,
                 remote: input.mirror_remote.as_deref().unwrap_or_default(),
@@ -163,6 +165,28 @@ pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>
 
     support::install_default_branch_hook(repository.id).await?;
 
+    // The synced branch defaults to the repository's actual default branch
+    // (an import's trunk, not a hardcoded name), readable now that the bare
+    // repository exists.
+    let mirror_branch_given = input
+        .mirror_branch
+        .as_deref()
+        .map(str::trim)
+        .filter(|branch| !branch.is_empty())
+        .is_some();
+
+    if forge.is_some()
+        && !mirror_branch_given
+        && let Some(mut mirror) = Mirror::query()
+            .filter(Mirror::repository_id.eq(repository.id))
+            .first()
+            .await?
+    {
+        let branch = support::default_branch(repository.id).await?;
+
+        update!(mirror { branch: &branch }).await?;
+    }
+
     Ok(redirect!(crate::http::handlers::repositories::show, &repository))
 }
 
@@ -257,6 +281,13 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
     // progress against the default branch, latest run, and change requests.
     let branches = crate::http::handlers::branches::summaries(&repository).await?;
 
+    // The mirror row, for the Settings and Mirror tabs. The token is
+    // encrypted and skipped by serialization, so it never reaches the page.
+    let mirror = Mirror::query()
+        .filter(Mirror::repository_id.eq(repository.id))
+        .first()
+        .await?;
+
     // The deploy story: the repository's targets, and what is live where.
     let environments = crate::models::Environment::query()
         .filter(crate::models::Environment::repository_id.eq(repository.id))
@@ -289,6 +320,7 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
             clone_url,
             default_branch,
             branches,
+            mirror,
         },
     ))
 }

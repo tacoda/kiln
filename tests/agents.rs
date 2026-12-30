@@ -39,6 +39,7 @@ async fn dispatching_requires_a_connected_provider(app: Application) -> laravel:
     .await?;
 
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),
@@ -74,6 +75,7 @@ async fn an_agent_reads_the_source_and_files_an_issue(app: Application) -> larav
     .await?;
 
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),
@@ -183,6 +185,7 @@ async fn the_sessions_page_lists_the_sessions_the_viewer_can_read(app: Applicati
     .await?;
 
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),
@@ -213,6 +216,7 @@ async fn the_sessions_page_lists_the_sessions_the_viewer_can_read(app: Applicati
     .await?;
 
     let strangers_repository = create!(Repository {
+        archived: false,
         user: &stranger,
         name: "quiet-repo",
         commands: (laravel::db::Json(Vec::new())),
@@ -260,6 +264,7 @@ async fn enabled_skills_are_injected_into_the_agent_context(app: Application) ->
     .await?;
 
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),
@@ -348,6 +353,7 @@ async fn an_agent_plugin_shapes_the_agents_context_and_tools(app: Application) -
     .await?;
 
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),
@@ -461,6 +467,7 @@ async fn the_search_reaches_the_logs_the_viewer_can_read(app: Application) -> la
     .await?;
 
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),

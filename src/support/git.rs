@@ -224,6 +224,23 @@ pub async fn default_branch(repository_id: u64) -> laravel::Result<String> {
     Ok(result.output().trim().to_owned())
 }
 
+/// Points HEAD at an existing branch, making it the default. The trunk
+/// hook and the HTTP push guard both read HEAD at push time, so default-
+/// branch protection follows the change without touching the hook.
+pub async fn set_default_branch(repository_id: u64, branch: &str) -> laravel::Result<()> {
+    if !branch_exists(repository_id, branch).await? {
+        return Err(super::refused(format!("the branch '{branch}' does not exist in this repository")).into());
+    }
+
+    Process::new(["git", "symbolic-ref", "HEAD", &format!("refs/heads/{branch}")])
+        .path(repository_dir(repository_id))
+        .run()
+        .await?
+        .ensure_successful()?;
+
+    Ok(())
+}
+
 pub async fn head_sha(repository_id: u64, branch: &str) -> laravel::Result<Option<String>> {
     match Process::new(["git", "rev-parse", branch])
         .path(repository_dir(repository_id))

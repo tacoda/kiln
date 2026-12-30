@@ -29,6 +29,7 @@ pub mod mirror_syncs;
 pub mod mirrors;
 pub mod notifications;
 pub mod repositories;
+pub mod repository_settings;
 pub mod search;
 pub mod settings;
 pub mod workflow_builder;

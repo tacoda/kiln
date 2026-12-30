@@ -163,6 +163,7 @@ pub async fn store(
     Valid(input): Valid<NewBranch>,
 ) -> laravel::Result<Redirect> {
     user.authorize(RepositoryPolicy::write, &repository).await?;
+    repository.ensure_writable()?;
 
     support::create_branch(repository.id, &input.name, &input.start).await?;
 
@@ -194,6 +195,7 @@ pub async fn destroy(
     Valid(input): Valid<DeleteBranch>,
 ) -> laravel::Result<Redirect> {
     user.authorize(RepositoryPolicy::write, &repository).await?;
+    repository.ensure_writable()?;
 
     let branch = params.branch;
 
@@ -279,6 +281,7 @@ pub async fn store_change_request(
     Valid(input): Valid<NewBranchChangeRequest>,
 ) -> laravel::Result<Redirect> {
     user.authorize(RepositoryPolicy::write, &repository).await?;
+    repository.ensure_writable()?;
 
     let branch = input.branch;
 

@@ -26,6 +26,8 @@ pub struct Mirror {
     pub token: Encrypted<String>,
     pub enabled: bool,
     pub last_synced_at: Option<Timestamp>,
+    /// The last failed sync's error, shown inline; cleared by a success.
+    pub last_error: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
@@ -105,6 +107,7 @@ pub struct MirrorFactory;
 impl MirrorFactory {
     fn definition(fake: &mut Faker) -> impl IntoCreate<Mirror> {
         create!(Mirror {
+            last_error: None,
             repository_id: 1,
             forge: Forge::Github,
             remote: format!("{}/{}", fake.word(), fake.word()),

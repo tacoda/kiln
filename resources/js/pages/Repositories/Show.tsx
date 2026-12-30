@@ -63,6 +63,8 @@ type Member = {
 
 type Owner = { name: string; email: string };
 
+type SharedProps = { auth: { user: { id: number; name: string; email: string } | null } };
+
 type Deployment = {
     id: number;
     environment: string;
@@ -72,8 +74,17 @@ type Deployment = {
     created_at: string;
 };
 
+type Mirror = {
+    forge: string;
+    remote: string;
+    branch: string;
+    enabled: boolean;
+    last_synced_at: string | null;
+    last_error: string | null;
+};
+
 type Props = {
-    repository: { id: number; name: string; description: string | null };
+    repository: { id: number; user_id: number; name: string; description: string | null; archived: boolean };
     workflows: Workflow[];
     environments: Environment[];
     deployments: Deployment[];
@@ -88,14 +99,18 @@ type Props = {
     clone_url: string;
     default_branch: string;
     branches: Branch[];
+    mirror: Mirror | null;
 };
 
 // Repository tabs use the shared vocabulary and live in the URL as
 // ?tab=changes, ?tab=issues, ?tab=runs, ?tab=workflows, ?tab=deploys,
 // ?tab=members (plus branches and mirror, which exist as surfaces).
-// History is its own page; the default is `changes` until a code browser
-// lands (#7).
-const PAGE_TABS = REPOSITORY_TABS.filter((tab) => tab.key !== 'history');
+// History is its own page; Settings joins the page tabs for admins. The
+// default is `changes` until a code browser lands (#7).
+const PAGE_TABS = [
+    ...REPOSITORY_TABS.filter((tab) => tab.key !== 'history'),
+    { key: 'settings', label: 'Settings' },
+];
 const DEFAULT_TAB = 'changes';
 
 export default function Show({
@@ -114,20 +129,33 @@ export default function Show({
     clone_url,
     default_branch,
     branches,
+    mirror,
 }: Props) {
     // The tab lives in the URL, so it is linkable, deep links work, and
     // reload/back/forward preserve it. Read from the Inertia page URL so the
     // component re-renders on history navigation.
     const pageUrl = usePage().url;
     const param = new URLSearchParams(pageUrl.split('?')[1] ?? '').get('tab');
-    const tab = PAGE_TABS.some((t) => t.key === param) ? (param as string) : DEFAULT_TAB;
+    // The Settings tab is admin-only; for everyone else it is absent.
+    const tabs = can_admin ? PAGE_TABS : PAGE_TABS.filter((t) => t.key !== 'settings');
+    const tab = tabs.some((t) => t.key === param) ? (param as string) : DEFAULT_TAB;
+
+    const { auth } = usePage<SharedProps>().props;
+    const isOwner = auth.user?.id === repository.user_id;
 
     const [branchFilter, setBranchFilter] = useState('');
+    const [confirmDelete, setConfirmDelete] = useState('');
 
     return (
         <div className="mx-auto max-w-3xl">
             <h1 className="font-mono text-2xl text-ember-bright">{repository.name}</h1>
             {repository.description && <p className="mt-1 text-sm text-kiln-dim">{repository.description}</p>}
+
+            {repository.archived && (
+                <p className="mt-3 rounded-md border border-kiln-border-bright bg-kiln-surface2 px-3 py-2 font-mono text-xs text-ember-bright">
+                    archived — this repository is read-only. Unarchive it in Settings to make changes.
+                </p>
+            )}
 
             <div className="mt-6">
                 <CopyBox label="Clone" value={`git clone ${clone_url}`} />
@@ -147,7 +175,7 @@ export default function Show({
                 />
             </div>
 
-            <RepositoryTabs repositoryId={repository.id} active={tab} className="mt-8" />
+            <RepositoryTabs repositoryId={repository.id} active={tab} tabs={tabs} className="mt-8" />
 
             <section className="py-5">
                 {tab === 'branches' && (
@@ -696,17 +724,369 @@ export default function Show({
                 )}
 
                 {tab === 'mirror' && (
-                    <Form action={`/repositories/${repository.id}/mirror-syncs`} method="post">
-                        {({ processing }) => (
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="rounded-md border border-kiln-border-bright px-3 py-1.5 font-mono text-xs text-kiln-dim hover:border-ember"
-                            >
-                                Sync mirror now
-                            </button>
+                    <>
+                        {!mirror ? (
+                            <EmptyState hint="No mirror — configure one in Settings to keep a second forge in sync." />
+                        ) : (
+                            <ul className="space-y-1">
+                                <li className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-kiln-border px-3 py-2 text-sm">
+                                    <span className="font-mono text-ember-bright">{mirror.forge}</span>
+                                    <span className="font-mono text-xs text-kiln-dim">{mirror.remote}</span>
+                                    <span className="font-mono text-xs text-kiln-muted">branch {mirror.branch}</span>
+                                    <span
+                                        className={`rounded px-1.5 py-0.5 font-mono text-xs ${mirror.enabled ? 'bg-kiln-surface2 text-ember-bright' : 'bg-kiln-surface2 text-kiln-muted'}`}
+                                    >
+                                        {mirror.enabled ? 'enabled' : 'disabled'}
+                                    </span>
+                                </li>
+                                <li className="rounded-md border border-kiln-border px-3 py-2 font-mono text-xs text-kiln-muted">
+                                    {mirror.last_error ? (
+                                        <span className="text-kiln-danger">last sync failed: {mirror.last_error}</span>
+                                    ) : mirror.last_synced_at ? (
+                                        <>last synced {new Date(mirror.last_synced_at).toLocaleString()}</>
+                                    ) : (
+                                        <>never synced</>
+                                    )}
+                                </li>
+                            </ul>
                         )}
-                    </Form>
+                        {mirror?.enabled && (
+                            <Form action={`/repositories/${repository.id}/mirror-syncs`} method="post" className="mt-3">
+                                {({ processing }) => (
+                                    <button
+                                        type="submit"
+                                        disabled={processing}
+                                        className="rounded-md border border-kiln-border-bright px-3 py-1.5 font-mono text-xs text-kiln-dim hover:border-ember"
+                                    >
+                                        Sync mirror now
+                                    </button>
+                                )}
+                            </Form>
+                        )}
+                    </>
+                )}
+
+                {tab === 'settings' && can_admin && (
+                    <>
+                        <section className="mb-8">
+                            <h3 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">general</h3>
+                            <Form
+                                action={`/repositories/${repository.id}/settings`}
+                                method="post"
+                                className="mt-3 space-y-2"
+                            >
+                                {({ processing, errors }) => (
+                                    <>
+                                        <FormField
+                                            name="name"
+                                            label="Name"
+                                            defaultValue={repository.name}
+                                            className="[&_input]:font-mono"
+                                        />
+                                        <FormField
+                                            as="textarea"
+                                            name="description"
+                                            label="Description"
+                                            rows={2}
+                                            defaultValue={repository.description ?? ''}
+                                        />
+                                        <Button type="submit" processing={processing} className="px-3 py-1.5 text-xs">
+                                            save
+                                        </Button>
+                                        {errors.name && <p className="text-xs text-kiln-danger">{errors.name}</p>}
+                                    </>
+                                )}
+                            </Form>
+                        </section>
+
+                        <section className="mb-8">
+                            <h3 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">
+                                default branch
+                            </h3>
+                            <Form
+                                action={`/repositories/${repository.id}/settings`}
+                                method="post"
+                                className="mt-3 flex flex-wrap items-end gap-2"
+                            >
+                                {({ processing, errors }) => (
+                                    <>
+                                        <label className="flex-1">
+                                            <span className="font-mono text-[10px] text-kiln-muted">
+                                                default branch
+                                            </span>
+                                            <select
+                                                name="default_branch"
+                                                defaultValue={default_branch}
+                                                className="mt-1 w-full rounded border border-kiln-border bg-kiln-surface2 px-2 py-1 font-mono text-xs"
+                                            >
+                                                {branches.map((branch) => (
+                                                    <option key={branch.name} value={branch.name}>
+                                                        {branch.name}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </label>
+                                        <Button type="submit" processing={processing} className="px-3 py-1.5 text-xs">
+                                            change default
+                                        </Button>
+                                        {errors.default_branch && (
+                                            <p className="w-full text-xs text-kiln-danger">{errors.default_branch}</p>
+                                        )}
+                                    </>
+                                )}
+                            </Form>
+                            <p className="mt-2 font-mono text-[10px] text-kiln-muted">
+                                changing the default branch changes where change requests land and which branch mirrors
+                                sync by default. Direct pushes to the new default stay blocked.
+                            </p>
+                        </section>
+
+                        <section className="mb-8">
+                            <h3 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">mirror</h3>
+                            {mirror && (
+                                <ul className="mt-3 space-y-1">
+                                    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-kiln-border px-3 py-2 text-sm">
+                                        <span className="font-mono text-ember-bright">{mirror.forge}</span>
+                                        <span className="font-mono text-xs text-kiln-dim">{mirror.remote}</span>
+                                        <span className="font-mono text-xs text-kiln-muted">
+                                            branch {mirror.branch}
+                                        </span>
+                                        <span
+                                            className={`rounded px-1.5 py-0.5 font-mono text-xs ${mirror.enabled ? 'bg-kiln-surface2 text-ember-bright' : 'bg-kiln-surface2 text-kiln-muted'}`}
+                                        >
+                                            {mirror.enabled ? 'enabled' : 'disabled'}
+                                        </span>
+                                    </li>
+                                    <li className="rounded-md border border-kiln-border px-3 py-2 font-mono text-xs text-kiln-muted">
+                                        {mirror.last_error ? (
+                                            <span className="text-kiln-danger">
+                                                last sync failed: {mirror.last_error}
+                                            </span>
+                                        ) : mirror.last_synced_at ? (
+                                            <>last synced {new Date(mirror.last_synced_at).toLocaleString()}</>
+                                        ) : (
+                                            <>never synced</>
+                                        )}
+                                    </li>
+                                </ul>
+                            )}
+                            <Form
+                                action={`/repositories/${repository.id}/mirrors`}
+                                method="post"
+                                className="mt-3 space-y-2"
+                            >
+                                {({ processing, errors }) => (
+                                    <>
+                                        <label>
+                                            <span className="font-mono text-[10px] text-kiln-muted">forge</span>
+                                            <select
+                                                name="forge"
+                                                defaultValue={mirror?.forge ?? 'github'}
+                                                className="mt-1 rounded border border-kiln-border bg-kiln-surface2 px-2 py-1 font-mono text-xs"
+                                            >
+                                                <option value="github">github</option>
+                                                <option value="gitlab">gitlab</option>
+                                                <option value="bitbucket">bitbucket</option>
+                                                <option value="gitea">gitea</option>
+                                            </select>
+                                        </label>
+                                        <FormField
+                                            name="remote"
+                                            label="Remote (host/owner/repo)"
+                                            defaultValue={mirror?.remote ?? ''}
+                                            placeholder="github.com/acme/widgets"
+                                            className="[&_input]:font-mono"
+                                        />
+                                        <FormField
+                                            name="branch"
+                                            label="Branch"
+                                            defaultValue={mirror?.branch ?? ''}
+                                            placeholder={`defaults to ${default_branch}`}
+                                            className="[&_input]:font-mono"
+                                        />
+                                        <FormField
+                                            name="token"
+                                            type="password"
+                                            label="Token"
+                                            placeholder={mirror ? 'leave empty to keep the stored token' : 'required'}
+                                            className="[&_input]:font-mono"
+                                        />
+                                        <Button type="submit" processing={processing} className="px-3 py-1.5 text-xs">
+                                            {mirror ? 'save mirror' : 'create mirror'}
+                                        </Button>
+                                        {errors.forge && <p className="text-xs text-kiln-danger">{errors.forge}</p>}
+                                        {errors.remote && <p className="text-xs text-kiln-danger">{errors.remote}</p>}
+                                        {errors.token && <p className="text-xs text-kiln-danger">{errors.token}</p>}
+                                    </>
+                                )}
+                            </Form>
+                            {mirror && (
+                                <div className="mt-2 flex gap-2">
+                                    {mirror.enabled ? (
+                                        <Form action={`/repositories/${repository.id}/mirrors`} method="delete">
+                                            {({ processing }) => (
+                                                <Button
+                                                    type="submit"
+                                                    variant="ghost"
+                                                    processing={processing}
+                                                    className="px-3 py-1.5 text-xs"
+                                                >
+                                                    disable mirror
+                                                </Button>
+                                            )}
+                                        </Form>
+                                    ) : (
+                                        <Form action={`/repositories/${repository.id}/mirrors/enable`} method="post">
+                                            {({ processing }) => (
+                                                <Button
+                                                    type="submit"
+                                                    variant="secondary"
+                                                    processing={processing}
+                                                    className="px-3 py-1.5 text-xs"
+                                                >
+                                                    enable mirror
+                                                </Button>
+                                            )}
+                                        </Form>
+                                    )}
+                                </div>
+                            )}
+                        </section>
+
+                        <section className="mb-8">
+                            <h3 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">danger zone</h3>
+
+                            <div className="mt-3">
+                                {repository.archived ? (
+                                    <Form action={`/repositories/${repository.id}/unarchive`} method="post">
+                                        {({ processing }) => (
+                                            <Button
+                                                type="submit"
+                                                variant="secondary"
+                                                processing={processing}
+                                                className="px-3 py-1.5 text-xs"
+                                            >
+                                                unarchive repository
+                                            </Button>
+                                        )}
+                                    </Form>
+                                ) : (
+                                    <Form action={`/repositories/${repository.id}/archive`} method="post">
+                                        {({ processing }) => (
+                                            <Button
+                                                type="submit"
+                                                variant="secondary"
+                                                processing={processing}
+                                                className="px-3 py-1.5 text-xs"
+                                            >
+                                                archive repository
+                                            </Button>
+                                        )}
+                                    </Form>
+                                )}
+                                <p className="mt-1 font-mono text-[10px] text-kiln-muted">
+                                    archived repositories are read-only: no change requests, runs, agent dispatch,
+                                    comments, or pushes.
+                                </p>
+                            </div>
+
+                            <Form
+                                action={`/repositories/${repository.id}/transfer`}
+                                method="post"
+                                className="mt-4 flex flex-wrap items-end gap-2"
+                            >
+                                {({ processing, errors }) => (
+                                    <>
+                                        <label className="flex-1">
+                                            <span className="font-mono text-[10px] text-kiln-muted">
+                                                transfer ownership to (admin or write member)
+                                            </span>
+                                            <select
+                                                name="user_id"
+                                                className="mt-1 w-full rounded border border-kiln-border bg-kiln-surface2 px-2 py-1 font-mono text-xs"
+                                                disabled={!isOwner}
+                                            >
+                                                {members
+                                                    .filter(
+                                                        (member) => member.role === 'admin' || member.role === 'write',
+                                                    )
+                                                    .map((member) => (
+                                                        <option key={member.user_id} value={member.user_id}>
+                                                            {member.user.name} ({member.role})
+                                                        </option>
+                                                    ))}
+                                            </select>
+                                        </label>
+                                        <Button
+                                            type="submit"
+                                            variant="secondary"
+                                            processing={processing}
+                                            disabled={!isOwner}
+                                            className="px-3 py-1.5 text-xs"
+                                        >
+                                            transfer
+                                        </Button>
+                                        {errors.user_id && (
+                                            <p className="w-full text-xs text-kiln-danger">{errors.user_id}</p>
+                                        )}
+                                    </>
+                                )}
+                            </Form>
+
+                            {!isOwner && (
+                                <Form action={`/repositories/${repository.id}/leave`} method="post" className="mt-4">
+                                    {({ processing }) => (
+                                        <Button
+                                            type="submit"
+                                            variant="ghost"
+                                            processing={processing}
+                                            className="px-3 py-1.5 text-xs"
+                                        >
+                                            leave repository
+                                        </Button>
+                                    )}
+                                </Form>
+                            )}
+
+                            <Form
+                                action={`/repositories/${repository.id}/delete`}
+                                method="post"
+                                className="mt-4 flex flex-wrap items-end gap-2"
+                            >
+                                {({ processing, errors }) => (
+                                    <>
+                                        <label className="flex-1">
+                                            <span className="font-mono text-[10px] text-kiln-muted">
+                                                type {repository.name} to delete
+                                            </span>
+                                            <input
+                                                name="confirm"
+                                                value={confirmDelete}
+                                                onChange={(event) => setConfirmDelete(event.target.value)}
+                                                className="mt-1 w-full rounded border border-kiln-border bg-kiln-surface2 px-2 py-1 font-mono text-xs"
+                                            />
+                                        </label>
+                                        <Button
+                                            type="submit"
+                                            variant="danger"
+                                            processing={processing}
+                                            disabled={confirmDelete !== repository.name}
+                                            className="px-3 py-1.5 text-xs"
+                                        >
+                                            delete repository
+                                        </Button>
+                                        {errors.confirm && (
+                                            <p className="w-full text-xs text-kiln-danger">{errors.confirm}</p>
+                                        )}
+                                    </>
+                                )}
+                            </Form>
+                            <p className="mt-1 font-mono text-[10px] text-kiln-muted">
+                                deleting removes the repository, its storage, and all of its records. Runs still active
+                                block the deletion.
+                            </p>
+                        </section>
+                    </>
                 )}
             </section>
         </div>

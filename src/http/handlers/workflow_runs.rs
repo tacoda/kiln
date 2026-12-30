@@ -30,6 +30,7 @@ pub async fn store(
     Valid(input): Valid<NewRun>,
 ) -> laravel::Result<Redirect> {
     user.authorize(RepositoryPolicy::write, &repository).await?;
+    repository.ensure_writable()?;
 
     let default_branch = support::default_branch(repository.id).await?;
 

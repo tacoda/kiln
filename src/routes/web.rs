@@ -6,7 +6,7 @@ use crate::http::handlers::{
     builds, change_request_agent_runs, change_request_approvals, change_request_closes, change_request_diffs,
     change_request_files, change_request_lands, change_request_plans, change_request_rebases, change_requests,
     dashboard, environments, history, issue_change_requests, issue_comments, issues, members, mirror_syncs, mirrors,
-    notifications, repositories, search, settings, workflow_builder, workflow_runs,
+    notifications, repositories, repository_settings, search, settings, workflow_builder, workflow_runs,
 };
 
 pub fn routes(route: &mut Router) {
@@ -67,7 +67,14 @@ pub fn routes(route: &mut Router) {
 
         route.post("/repositories/{repository}/members", members::store);
         route.post("/repositories/{repository}/members/delete", members::destroy);
+        route.post("/repositories/{repository}/settings", repository_settings::update);
+        route.post("/repositories/{repository}/archive", repository_settings::archive);
+        route.post("/repositories/{repository}/unarchive", repository_settings::unarchive);
+        route.post("/repositories/{repository}/transfer", repository_settings::transfer);
+        route.post("/repositories/{repository}/leave", repository_settings::leave);
+        route.post("/repositories/{repository}/delete", repository_settings::destroy);
         route.post("/repositories/{repository}/mirrors", mirrors::store);
+        route.post("/repositories/{repository}/mirrors/enable", mirrors::enable);
         route.delete("/repositories/{repository}/mirrors", mirrors::destroy);
         route.post("/repositories/{repository}/mirror-syncs", mirror_syncs::store);
         route.post("/repositories/{repository}/environments", environments::store);
