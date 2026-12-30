@@ -36,7 +36,7 @@ pub use build_artifact::{BuildArtifact, BuildArtifactFactory};
 pub use build_output::{BuildOutput, BuildOutputFactory};
 pub use build_step::{BuildStep, BuildStepFactory, StepStatus};
 pub use change_request::{ChangeRequest, ChangeRequestFactory, ChangeRequestState};
-pub use change_request_approval::{ChangeRequestApproval, ChangeRequestApprovalFactory};
+pub use change_request_approval::{ChangeRequestApproval, ChangeRequestApprovalFactory, ReviewDecision};
 pub use change_request_review_request::{ChangeRequestReviewRequest, ChangeRequestReviewRequestFactory};
 pub use concurrency_lock::ConcurrencyLock;
 pub use console_run::{ConsoleRun, ConsoleRunFactory};

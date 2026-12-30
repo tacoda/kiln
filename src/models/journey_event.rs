@@ -44,6 +44,7 @@ pub const KIND_GROUPS: &[(&str, &str, &[&str])] = &[
         "Reviews",
         &[
             "change_request.approved",
+            "change_request.changes_requested",
             "change_request.review_requested",
             "change_request.review_withdrawn",
         ],

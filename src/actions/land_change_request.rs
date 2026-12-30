@@ -1,4 +1,5 @@
-use crate::models::{Build, BuildStatus, ChangeRequest, ChangeRequestState};
+use crate::actions::review_evidence;
+use crate::models::{ChangeRequest, ChangeRequestState};
 use crate::support;
 use crate::support::refused;
 
@@ -20,115 +21,17 @@ pub async fn land_change_request(pr: &ChangeRequest) -> laravel::Result<String> 
         .into());
     };
 
-    let passing = Build::query()
-        .filter(
-            Build::repository_id.eq(pr.repository_id)
-                & Build::branch.eq(&pr.head_branch)
-                & Build::status.eq(BuildStatus::Succeeded),
-        )
-        .order_by(Build::id.desc())
-        .first()
-        .await?;
+    let passing = review_evidence::latest_passing_firing(pr.repository_id, &pr.head_branch).await?;
 
     match passing {
         Some(firing) if firing.sha == tip => {
-            let review_policy = crate::workflows::declared_review::policy(pr.repository_id, &pr.head_branch).await?;
+            // The review evidence at the tip decides: an explicit [review]
+            // table or the legacy declared review, plus any unresolved
+            // request for changes at this commit. Every blocker is named.
+            let blockers = review_evidence::landing_blockers(pr, &tip, &firing).await?;
 
-            match review_policy.explicit {
-                // An explicit [review] table is authoritative: the landing
-                // needs its approvals at the tip, and its agent policy decides
-                // whether a succeeded agent report on the passing firing
-                // fills one approval slot.
-                Some((required, agent)) => {
-                    let approvals = crate::models::ChangeRequestApproval::query()
-                        .filter(crate::models::ChangeRequestApproval::change_request_id.eq(pr.id))
-                        .get()
-                        .await?;
-
-                    let mut approvers: Vec<u64> = approvals
-                        .iter()
-                        .filter(|approval| {
-                            approval.sha.as_deref() == Some(tip.as_str()) && approval.user_id != pr.user_id
-                        })
-                        .map(|approval| approval.user_id)
-                        .collect();
-
-                    approvers.sort_unstable();
-                    approvers.dedup();
-
-                    let count = approvers.len() as u64;
-
-                    let agent_filled = agent
-                        && crate::models::AgentRun::query()
-                            .filter(
-                                crate::models::AgentRun::build_id.eq(firing.id)
-                                    & crate::models::AgentRun::status.eq(crate::models::AgentStatus::Succeeded),
-                            )
-                            .first()
-                            .await?
-                            .is_some();
-
-                    let required_humans = required.saturating_sub(agent_filled as u64);
-
-                    let mut blockers = Vec::new();
-
-                    if count < required_humans {
-                        blockers.push(format!(
-                            "approvals {count} of {required} at {} — {required_humans} distinct non-author write members must approve the current commit",
-                            &tip[..7.min(tip.len())]
-                        ));
-                    }
-
-                    if agent && !agent_filled {
-                        blockers.push(format!("the agent review hasn't reported on firing #{}", firing.id));
-                    }
-
-                    if !blockers.is_empty() {
-                        return Err(refused(blockers.join("; ")).into());
-                    }
-                }
-                // Legacy fallback: when no file declares [review], a kiln/agent
-                // step anywhere implies the declared review, satisfied by an
-                // agent report on the passing firing or one human approval at
-                // the tip.
-                None if review_policy.legacy_declared => {
-                    // The review is done when an agent reported on the passing
-                    // firing, or when a person read the case file and approved.
-                    let reviewed = crate::models::AgentRun::query()
-                        .filter(
-                            crate::models::AgentRun::build_id.eq(firing.id)
-                                & crate::models::AgentRun::status.eq(crate::models::AgentStatus::Succeeded),
-                        )
-                        .first()
-                        .await?
-                        .is_some();
-
-                    let approvals = crate::models::ChangeRequestApproval::query()
-                        .filter(crate::models::ChangeRequestApproval::change_request_id.eq(pr.id))
-                        .get()
-                        .await?;
-
-                    let approved = approvals.iter().any(|approval| {
-                        approval.sha.as_deref() == Some(tip.as_str()) && approval.user_id != pr.user_id
-                    });
-
-                    if !reviewed && !approved {
-                        let message = if approvals.is_empty() {
-                            format!(
-                                "the declared review hasn't reported on firing #{} yet, and no person has approved",
-                                firing.id
-                            )
-                        } else {
-                            format!(
-                                "the approval is for an older commit — approve {} to satisfy the declared review",
-                                &tip[..7.min(tip.len())]
-                            )
-                        };
-
-                        return Err(refused(message).into());
-                    }
-                }
-                None => {}
+            if !blockers.is_empty() {
+                return Err(refused(blockers.join("; ")).into());
             }
         }
         Some(_) => {

@@ -12,6 +12,7 @@ pub mod builds;
 pub mod change_request_agent_runs;
 pub mod change_request_approvals;
 pub mod change_request_closes;
+pub mod change_request_decisions;
 pub mod change_request_diffs;
 pub mod change_request_files;
 pub mod change_request_lands;

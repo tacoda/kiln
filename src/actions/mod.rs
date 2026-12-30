@@ -7,6 +7,7 @@ pub mod install_agent_skill;
 pub mod land_change_request;
 pub mod open_change_request;
 pub mod record_journey;
+pub mod review_evidence;
 pub mod sample_repository;
 
 pub use build_status::report;

@@ -7,6 +7,7 @@ export const KIND_LABELS: Record<string, string> = {
     'branch.deleted': 'branch deleted',
     'change_request.agent_filed': 'agent filed findings',
     'change_request.approved': 'approved',
+    'change_request.changes_requested': 'changes requested',
     'change_request.closed': 'closed',
     'change_request.committed': 'committed',
     'change_request.landed': 'landed',

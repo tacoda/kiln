@@ -3,9 +3,10 @@ use laravel::prelude::*;
 use serde::Serialize;
 
 use crate::actions;
+use crate::actions::review_evidence;
 use crate::models::{
     AgentRun, AgentStatus, Build, BuildStatus, ChangeRequest, ChangeRequestApproval, ChangeRequestReviewRequest,
-    ChangeRequestState, Issue, IssueComment, JourneyEvent, Repository, RepositoryPolicy, Role, User,
+    ChangeRequestState, Issue, IssueComment, JourneyEvent, Repository, RepositoryPolicy, ReviewDecision, Role, User,
 };
 use crate::support;
 
@@ -25,22 +26,31 @@ struct WriteMember {
     name: String,
 }
 
-/// One review request's state at the tip: a current approval by the reviewer
+/// The explicit [review] policy the branch's workflow declares, as the page
+/// shows it: null when no file declares a table.
+#[derive(Serialize)]
+struct ReviewPolicyProp {
+    approvals: u64,
+    agent: bool,
+}
+
+/// One review request's state at the tip: the reviewer's current decision
 /// wins; otherwise the request is `requested` at the tip or `stale` behind it.
 fn review_request_state(
     request: &ChangeRequestReviewRequest,
     tip: Option<&str>,
     approvals: &[ChangeRequestApproval],
 ) -> &'static str {
-    if approvals
+    let decision_at_tip = approvals
         .iter()
-        .any(|approval| approval.user_id == request.reviewer_id && approval.sha.as_deref() == tip)
-    {
-        "approved"
-    } else if request.sha.as_deref() == tip {
-        "requested"
-    } else {
-        "stale"
+        .find(|approval| approval.user_id == request.reviewer_id && approval.sha.as_deref() == tip)
+        .map(|approval| approval.decision);
+
+    match decision_at_tip {
+        Some(ReviewDecision::Approved) => "approved",
+        Some(ReviewDecision::ChangesRequested) => "changes_requested",
+        None if request.sha.as_deref() == tip => "requested",
+        None => "stale",
     }
 }
 
@@ -250,6 +260,26 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
                 .any(|approval| approval.user_id == user.id && approval.sha.as_deref() == Some(tip))
         });
 
+    // Whether this reader may record a decision at all: a write member who is
+    // not the author, on an open change.
+    let can_decide = can_write && user.id != change_request.user_id && change_request.state == ChangeRequestState::Open;
+
+    // The exact reasons the change cannot land at the tip right now, computed
+    // with the same evidence the landing reads — the page shows them as text.
+    let landing_blockers = match (
+        head_tip.as_deref(),
+        review_evidence::latest_passing_firing(repository.id, &change_request.head_branch).await?,
+    ) {
+        (Some(tip), Some(firing)) if firing.sha == tip => {
+            review_evidence::landing_blockers(&change_request, tip, &firing).await?
+        }
+        _ => Vec::new(),
+    };
+
+    let review_policy_prop = review_policy
+        .explicit
+        .map(|(approvals, agent)| ReviewPolicyProp { approvals, agent });
+
     Ok(inertia::render(
         "ChangeRequests/Show",
         props! {
@@ -269,10 +299,13 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
             write_members,
             can_write,
             can_approve,
+            can_decide,
             can_request_review,
             approval_current,
             review_required,
             review_reported,
+            review_policy => review_policy_prop,
+            landing_blockers,
         },
     ))
 }
