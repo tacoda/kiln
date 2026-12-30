@@ -1,3 +1,4 @@
+use base64::Engine;
 use laravel::model::create;
 use laravel::process::Process;
 use laravel::testing::prelude::*;
@@ -212,6 +213,209 @@ pub async fn invite_is_revoked(invite_id: u64) -> laravel::Result<bool> {
         .scalar::<bool>()
         .await?
         .unwrap_or(false))
+}
+
+/// Builds the HTTP basic authorization header a git client sends with a kiln
+/// access token (the token rides the password field).
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub fn basic_header(token: &str) -> String {
+    format!(
+        "Basic {}",
+        base64::engine::general_purpose::STANDARD.encode(format!("taylor:{token}"))
+    )
+}
+
+/// Issues a git access token for a user as fixture state — like a seeded
+/// account — and returns the plain token plus its stored hash. Every
+/// stimulus and result still goes through the public git/API ports.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn issue_git_token_for(user: &app::models::User) -> laravel::Result<(String, String)> {
+    let (token, hash) = support::issue_git_token()?;
+
+    let mut user = user.clone();
+
+    laravel::model::update!(user { git_token_hash: &hash }).await?;
+
+    Ok((token, hash))
+}
+
+/// Posts one admin user action through the public admin port. Every admin
+/// action route lives under `/admin/users/{user}/...` inside the
+/// authenticated web group and is answered from the admin page.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+async fn admin_user_action(
+    app: &laravel::Application,
+    admin: &app::models::User,
+    user_id: u64,
+    action: &str,
+) -> laravel::testing::TestResponse {
+    app.post(format!("/admin/users/{user_id}/{action}"))
+        .acting_as(admin)
+        .from("/admin")
+        .await
+}
+
+/// Promotes a user to instance admin through the public admin port.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn promote_user(
+    app: &laravel::Application,
+    admin: &app::models::User,
+    user_id: u64,
+) -> laravel::testing::TestResponse {
+    admin_user_action(app, admin, user_id, "promote").await
+}
+
+/// Demotes an instance admin through the public admin port.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn demote_user(
+    app: &laravel::Application,
+    admin: &app::models::User,
+    user_id: u64,
+) -> laravel::testing::TestResponse {
+    admin_user_action(app, admin, user_id, "demote").await
+}
+
+/// Disables a user's account through the public admin port.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn disable_user(
+    app: &laravel::Application,
+    admin: &app::models::User,
+    user_id: u64,
+) -> laravel::testing::TestResponse {
+    admin_user_action(app, admin, user_id, "disable").await
+}
+
+/// Re-enables a disabled account through the public admin port.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn enable_user(
+    app: &laravel::Application,
+    admin: &app::models::User,
+    user_id: u64,
+) -> laravel::testing::TestResponse {
+    admin_user_action(app, admin, user_id, "enable").await
+}
+
+/// Resets a user's password to a fresh temporary password through the public
+/// admin port; the temporary password is flashed once on the admin page.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn reset_user_password(
+    app: &laravel::Application,
+    admin: &app::models::User,
+    user_id: u64,
+) -> laravel::testing::TestResponse {
+    admin_user_action(app, admin, user_id, "reset-password").await
+}
+
+/// Revokes a user's git access tokens through the public admin port.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn revoke_user_git_tokens(
+    app: &laravel::Application,
+    admin: &app::models::User,
+    user_id: u64,
+) -> laravel::testing::TestResponse {
+    admin_user_action(app, admin, user_id, "revoke-tokens").await
+}
+
+/// Updates the instance registration settings (mode and allowed email
+/// domains) through the public admin settings port.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn update_instance_settings(
+    app: &laravel::Application,
+    admin: &app::models::User,
+    registration_mode: &str,
+    allowed_domains: &[&str],
+) -> laravel::testing::TestResponse {
+    let mut fields = vec![("registration_mode".to_owned(), registration_mode.to_owned())];
+
+    for domain in allowed_domains {
+        fields.push(("allowed_domains[]".to_owned(), (*domain).to_owned()));
+    }
+
+    app.post("/admin/settings")
+        .acting_as(admin)
+        .from("/admin")
+        .form(fields)
+        .await
+}
+
+/// Reads the one-shot temporary password flashed by a password-reset
+/// response, so a test can assert it is shown once and works at login.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub fn temp_password_from(reset_response: &laravel::testing::TestResponse) -> String {
+    let mut temp_password = String::new();
+
+    reset_response.assert_session_where("temp_password", |value: String| {
+        temp_password = value.clone();
+        !value.is_empty()
+    });
+
+    temp_password
+}
+
+/// How many instance admins the users table holds.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn admin_count() -> laravel::Result<i64> {
+    Ok(laravel::db::default_connection()?
+        .query("SELECT COUNT(*) FROM users WHERE is_admin")
+        .scalar::<i64>()
+        .await?
+        .unwrap_or(0))
+}
+
+/// Whether the users table flags one account as instance admin.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn user_is_admin(user_id: u64) -> laravel::Result<bool> {
+    Ok(laravel::db::default_connection()?
+        .query("SELECT is_admin FROM users WHERE id = $1")
+        .bind(user_id as i64)
+        .scalar::<bool>()
+        .await?
+        .unwrap_or(false))
+}
+
+/// Whether the users table marks one account as disabled.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn user_is_disabled(user_id: u64) -> laravel::Result<bool> {
+    Ok(laravel::db::default_connection()?
+        .query("SELECT disabled_at IS NOT NULL FROM users WHERE id = $1")
+        .bind(user_id as i64)
+        .scalar::<bool>()
+        .await?
+        .unwrap_or(false))
+}
+
+/// The git token hash stored for one account, if any.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn git_token_hash_of(user_id: u64) -> laravel::Result<Option<String>> {
+    Ok(laravel::db::default_connection()?
+        .query("SELECT git_token_hash FROM users WHERE id = $1")
+        .bind(user_id as i64)
+        .scalar::<Option<String>>()
+        .await?
+        .flatten())
+}
+
+/// The stored password credential of one account, read only to assert the
+/// plain temporary password never sits at rest.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn stored_password_of(user_id: u64) -> laravel::Result<Option<String>> {
+    Ok(laravel::db::default_connection()?
+        .query("SELECT password FROM users WHERE id = $1")
+        .bind(user_id as i64)
+        .scalar::<Option<String>>()
+        .await?
+        .flatten())
+}
+
+/// How many session rows one account still has.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn session_count_for(user_id: u64) -> laravel::Result<i64> {
+    Ok(laravel::db::default_connection()?
+        .query("SELECT COUNT(*) FROM sessions WHERE user_id = $1")
+        .bind(user_id as i64)
+        .scalar::<i64>()
+        .await?
+        .unwrap_or(0))
 }
 
 /// Creates a repository row plus its bare git directory with a `main` branch

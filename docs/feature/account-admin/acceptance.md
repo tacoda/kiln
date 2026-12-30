@@ -919,6 +919,514 @@ None.
 ###### Obligations
 
 
+### S5
+
+##### Covers
+
+P3
+
+```text
+A signed-in non-admin tries every admin action on the admin page: promote, demote, disable, enable, reset password, and revoke git tokens for another account, plus the registration settings update
+```
+
+```text
+Every request is answered 403 Forbidden and nothing changes: no admin or disabled flag flips on any account, no audit entry is written for the non-admin, and the stored registration settings stay as they were
+```
+
+```text
+Only instance admins can perform admin actions. Status: authored oracle, observed RED (the admin action routes do not exist yet: the requests are answered 404 instead of 403) on cargo test --test admin a_non_admin -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+a\_non\_admin\_is\_refused\_on\_every\_admin\_action\_and\_settings\_route
+
+```text
+A signed-out visitor is redirected to the login page instead of receiving 403; this row covers only signed-in non-admins
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+An instance admin opens the admin page of an instance that has two accounts, one repository, and one pending invite created moments before
+```
+
+```text
+The page lists both accounts with their emails, the repository with its name and owner, the invite as pending, and the audit entry of the invite creation
+```
+
+```text
+The admin page lists users, repositories, invites, and the audit trail. Status: authored oracle, observed RED (the page lists only invites; the accounts, repository, and audit entries are missing) on cargo test --test admin the_admin_page -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+the\_admin\_page\_lists\_users\_repositories\_invites\_and\_the\_audit\_trail
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+An instance admin promotes a regular account from the admin page
+```
+
+```text
+The promotion succeeds, the account carries the admin flag, two admins exist, and exactly one audit entry records the promotion against that account
+```
+
+```text
+An admin can promote another account and the action is audited. Status: authored oracle, observed RED (the promote route does not exist yet: 404) on cargo test --test admin an_admin_promotes -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+an\_admin\_promotes\_a\_user\_to\_admin\_and\_the\_action\_is\_audited
+
+None.
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P3
+
+```text
+An instance admin demotes the other admin from the admin page while two admins exist
+```
+
+```text
+The demotion succeeds, the other account loses the admin flag, exactly one admin remains, and one audit entry records the demotion against that account
+```
+
+```text
+An admin can demote another admin while more than one admin exists, and the action is audited. Status: authored oracle, observed RED (the demote route does not exist yet: 404) on cargo test --test admin an_admin_demotes -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+an\_admin\_demotes\_another\_admin\_and\_the\_action\_is\_audited
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+The sole instance admin tries to demote their own account from the admin page
+```
+
+```text
+The demotion is refused with a message, the account stays admin, exactly one admin remains, and no demotion is audited
+```
+
+```text
+The last admin cannot be demoted. Status: authored oracle, observed RED (the demote route does not exist yet: 404 instead of the refusal) on cargo test --test admin demoting_the_sole_admin -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+demoting\_the\_sole\_admin\_is\_refused
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+After a refused demotion, the sole instance admin tries to disable their own account from the admin page
+```
+
+```text
+The disable is also refused with a message, the account stays admin and active, exactly one admin remains, and no admin action is audited
+```
+
+```text
+The last admin cannot be disabled either, even right after a refused demotion. Status: authored oracle, observed RED (the demote and disable routes do not exist yet: 404 instead of the refusals) on cargo test --test admin disabling_the_sole_admin -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+disabling\_the\_sole\_admin\_is\_refused\_even\_after\_a\_refused\_demote
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+An instance admin disables another account that is currently signed in from the admin page
+```
+
+```text
+The disable succeeds, the account is marked disabled, its session rows are deleted, the admin page lists it as disabled, and one audit entry records the disable against that account
+```
+
+```text
+An admin can disable an account; the account is marked, its sessions are removed, and the action is audited. Status: authored oracle, observed RED (the disable route does not exist yet: 404) on cargo test --test admin an_admin_disables -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+an\_admin\_disables\_a\_user\_and\_the\_action\_is\_audited
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+A disabled account submits the login form with its correct password
+```
+
+```text
+The login is refused with the account-disabled message and the person stays signed out
+```
+
+```text
+A disabled account cannot log in. Status: authored oracle, observed RED (the disable route does not exist yet, so the disable step is answered 404 and the login is not refused) on cargo test --test admin a_disabled_user_cannot_log_in -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+a\_disabled\_user\_cannot\_log\_in
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A disabled account reuses its old session cookie on the dashboard and then tries to mint a git access token with the same cookie
+```
+
+```text
+The next request redirects to the login page, the session row is gone, a further request with the same cookie is signed out, and no new token is minted
+```
+
+```text
+A disabled account old session is invalidated on its next request and cannot register new tokens. Status: authored oracle, observed RED (the disable route does not exist yet: 404) on cargo test --test admin a_disabled_users_old_session -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+a\_disabled\_users\_old\_session\_is\_invalidated\_on\_its\_next\_request
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A disabled account pushes to a repository with its git access token and fetches refs with the same token
+```
+
+```text
+Both git requests are answered 401 with the basic-auth challenge
+```
+
+```text
+A disabled account git token is refused on the git port. Status: authored oracle, observed RED (the disable route does not exist yet: 404, so the token still works) on cargo test --test admin a_disabled_users_git_push -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+a\_disabled\_users\_git\_push\_is\_challenged
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+A disabled account calls the JSON API with its bearer token, the same token the API accepted before the disable
+```
+
+```text
+The API answers 401
+```
+
+```text
+A disabled account bearer token is refused by the API. Status: authored oracle, observed RED (the disable route does not exist yet: 404, so the token is still accepted) on cargo test --test admin a_disabled_users_api_token -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+a\_disabled\_users\_api\_token\_is\_refused
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+An instance admin re-enables a disabled account from the admin page
+```
+
+```text
+The account is active again, the enable is audited against that account, and the person can log in with their password again
+```
+
+```text
+A re-enabled account can log in again and the enable is audited. Status: authored oracle, observed RED (the disable and enable routes do not exist yet: 404) on cargo test --test admin an_admin_reenables -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+an\_admin\_reenables\_a\_user\_and\_they\_can\_log\_in\_again
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+An instance admin resets another accounts password from the admin page
+```
+
+```text
+A temporary password is flashed once, shown on the first admin page load but not on a reload, only a hash is stored, the reset is audited, the temporary password signs the person in, and the old password no longer does
+```
+
+```text
+An admin can reset a password to a temporary one shown exactly once that works at login. Status: authored oracle, observed RED (the reset-password route does not exist yet: 404, no temporary password is flashed) on cargo test --test admin an_admin_resets -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+an\_admin\_resets\_a\_users\_password\_and\_the\_temporary\_password\_is\_shown\_once
+
+```text
+A reset that leaves the target accounts other sessions alive still passes this row; session revocation on reset is not part of this promise
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+An instance admin revokes another accounts git access tokens from the admin page, after the API accepted that token
+```
+
+```text
+The stored token hash is cleared, the revoke is audited against that account, and the old token gets 401 on the API and on a git push
+```
+
+```text
+An admin can revoke git tokens and the revoked token is refused everywhere. Status: authored oracle, observed RED (the revoke-tokens route does not exist yet: 404, the token still works) on cargo test --test admin an_admin_revokes -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+an\_admin\_revokes\_a\_users\_git\_tokens\_and\_the\_old\_token\_gets\_401
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+An instance admin sets the registration mode to closed with allowed domain example.com from the admin page
+```
+
+```text
+The stored settings row changes, the update is audited, and the public registration page now refuses a new registration with the closed message
+```
+
+```text
+An admin can change the registration policy from the admin page and it takes effect on registration. Status: authored oracle, observed RED (the settings route does not exist yet: 404, the stored mode stays open) on cargo test --test admin an_admin_updates_the_registration_settings -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+an\_admin\_updates\_the\_registration\_settings\_and\_they\_take\_effect
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Two admins concurrently demote each other through the admin page
+```
+
+```text
+At least one admin always remains; no sequence of admin actions can leave the instance with zero admins
+```
+
+```text
+Racing demotes cannot empty the admin set. Status: authored oracle, observed RED (the demote route does not exist yet: 404 on both racing requests) on cargo test --test admin racing_demotes -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+racing\_demotes\_cannot\_leave\_the\_instance\_without\_an\_admin
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+An admin and a non-admin each open the dashboard of an instance where the non-admin holds a git access token
+```
+
+```text
+Only the admin shell shows the admin link, and neither page contains the plain token or its stored hash
+```
+
+```text
+The admin link appears only for admins and no secret appears in the shared page props. Status: authored oracle, observed RED (the admin link is not rendered in the shell yet) on cargo test --test admin the_shell_shows_the_admin_link -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+the\_shell\_shows\_the\_admin\_link\_only\_to\_admins\_and\_never\_shows\_secrets
+
+None.
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

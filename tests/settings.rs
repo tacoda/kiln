@@ -15,22 +15,13 @@
 
 mod common;
 
-use base64::Engine;
 use laravel::model::create;
 use laravel::process;
 use laravel::testing::prelude::*;
 
 use app::models::{Membership, Repository, Role, User};
-use app::support::issue_git_token;
 
 const RECEIVE_PATH: &str = "git-receive-pack";
-
-fn basic_header(token: &str) -> String {
-    format!(
-        "Basic {}",
-        base64::engine::general_purpose::STANDARD.encode(format!("taylor:{token}"))
-    )
-}
 
 #[laravel::test]
 async fn the_settings_page_mints_a_token_once(app: Application) -> laravel::Result<()> {
@@ -120,7 +111,7 @@ async fn pushes_with_a_valid_token_land(app: Application) -> laravel::Result<()>
     })
     .await?;
 
-    let (token, _) = issue_git_token_for(&user).await?;
+    let (token, _) = common::issue_git_token_for(&user).await?;
 
     let _processes = process::fake().with(
         "git http-backend",
@@ -128,7 +119,7 @@ async fn pushes_with_a_valid_token_land(app: Application) -> laravel::Result<()>
     );
 
     app.post(format!("/git/{}/{}", repository.id, RECEIVE_PATH))
-        .header("authorization", basic_header(&token))
+        .header("authorization", common::basic_header(&token))
         .header("content-type", "application/x-git-receive-pack-request")
         .body("")
         .await
@@ -168,26 +159,16 @@ async fn pushes_with_a_read_only_token_get_rejected(app: Application) -> laravel
     })
     .await?;
 
-    let (token, _) = issue_git_token_for(&reader).await?;
+    let (token, _) = common::issue_git_token_for(&reader).await?;
 
     app.post(format!("/git/{}/{}", repository.id, RECEIVE_PATH))
-        .header("authorization", basic_header(&token))
+        .header("authorization", common::basic_header(&token))
         .header("content-type", "application/x-git-receive-pack-request")
         .body("")
         .await
         .assert_forbidden();
 
     Ok(())
-}
-
-async fn issue_git_token_for(user: &User) -> laravel::Result<(String, String)> {
-    let (token, hash) = issue_git_token()?;
-
-    let mut user = user.clone();
-
-    laravel::model::update!(user { git_token_hash: &hash }).await?;
-
-    Ok((token, hash))
 }
 
 #[laravel::test]

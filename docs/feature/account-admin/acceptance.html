@@ -967,6 +967,461 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S5</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A signed-in non-admin tries every admin action on the admin page: promote, demote, disable, enable, reset password, and revoke git tokens for another account, plus the registration settings update
+</code></pre>
+
+<pre><code>Every request is answered 403 Forbidden and nothing changes: no admin or disabled flag flips on any account, no audit entry is written for the non-admin, and the stored registration settings stay as they were
+</code></pre>
+
+<pre><code>Only instance admins can perform admin actions. Status: authored oracle, observed RED (the admin action routes do not exist yet: the requests are answered 404 instead of 403) on cargo test --test admin a_non_admin -- --test-threads=1
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/admin.rs</p>
+
+<p>a_non_admin_is_refused_on_every_admin_action_and_settings_route</p>
+
+<pre><code>A signed-out visitor is redirected to the login page instead of receiving 403; this row covers only signed-in non-admins
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An instance admin opens the admin page of an instance that has two accounts, one repository, and one pending invite created moments before
+</code></pre>
+
+<pre><code>The page lists both accounts with their emails, the repository with its name and owner, the invite as pending, and the audit entry of the invite creation
+</code></pre>
+
+<pre><code>The admin page lists users, repositories, invites, and the audit trail. Status: authored oracle, observed RED (the page lists only invites; the accounts, repository, and audit entries are missing) on cargo test --test admin the_admin_page -- --test-threads=1
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/admin.rs</p>
+
+<p>the_admin_page_lists_users_repositories_invites_and_the_audit_trail</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An instance admin promotes a regular account from the admin page
+</code></pre>
+
+<pre><code>The promotion succeeds, the account carries the admin flag, two admins exist, and exactly one audit entry records the promotion against that account
+</code></pre>
+
+<pre><code>An admin can promote another account and the action is audited. Status: authored oracle, observed RED (the promote route does not exist yet: 404) on cargo test --test admin an_admin_promotes -- --test-threads=1
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/admin.rs</p>
+
+<p>an_admin_promotes_a_user_to_admin_and_the_action_is_audited</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An instance admin demotes the other admin from the admin page while two admins exist
+</code></pre>
+
+<pre><code>The demotion succeeds, the other account loses the admin flag, exactly one admin remains, and one audit entry records the demotion against that account
+</code></pre>
+
+<pre><code>An admin can demote another admin while more than one admin exists, and the action is audited. Status: authored oracle, observed RED (the demote route does not exist yet: 404) on cargo test --test admin an_admin_demotes -- --test-threads=1
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/admin.rs</p>
+
+<p>an_admin_demotes_another_admin_and_the_action_is_audited</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The sole instance admin tries to demote their own account from the admin page
+</code></pre>
+
+<pre><code>The demotion is refused with a message, the account stays admin, exactly one admin remains, and no demotion is audited
+</code></pre>
+
+<pre><code>The last admin cannot be demoted. Status: authored oracle, observed RED (the demote route does not exist yet: 404 instead of the refusal) on cargo test --test admin demoting_the_sole_admin -- --test-threads=1
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/admin.rs</p>
+
+<p>demoting_the_sole_admin_is_refused</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>After a refused demotion, the sole instance admin tries to disable their own account from the admin page
+</code></pre>
+
+<pre><code>The disable is also refused with a message, the account stays admin and active, exactly one admin remains, and no admin action is audited
+</code></pre>
+
+<pre><code>The last admin cannot be disabled either, even right after a refused demotion. Status: authored oracle, observed RED (the demote and disable routes do not exist yet: 404 instead of the refusals) on cargo test --test admin disabling_the_sole_admin -- --test-threads=1
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/admin.rs</p>
+
+<p>disabling_the_sole_admin_is_refused_even_after_a_refused_demote</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An instance admin disables another account that is currently signed in from the admin page
+</code></pre>
+
+<pre><code>The disable succeeds, the account is marked disabled, its session rows are deleted, the admin page lists it as disabled, and one audit entry records the disable against that account
+</code></pre>
+
+<pre><code>An admin can disable an account; the account is marked, its sessions are removed, and the action is audited. Status: authored oracle, observed RED (the disable route does not exist yet: 404) on cargo test --test admin an_admin_disables -- --test-threads=1
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/admin.rs</p>
+
+<p>an_admin_disables_a_user_and_the_action_is_audited</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A disabled account submits the login form with its correct password
+</code></pre>
+
+<pre><code>The login is refused with the account-disabled message and the person stays signed out
+</code></pre>
+
+<pre><code>A disabled account cannot log in. Status: authored oracle, observed RED (the disable route does not exist yet, so the disable step is answered 404 and the login is not refused) on cargo test --test admin a_disabled_user_cannot_log_in -- --test-threads=1
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/admin.rs</p>
+
+<p>a_disabled_user_cannot_log_in</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A disabled account reuses its old session cookie on the dashboard and then tries to mint a git access token with the same cookie
+</code></pre>
+
+<pre><code>The next request redirects to the login page, the session row is gone, a further request with the same cookie is signed out, and no new token is minted
+</code></pre>
+
+<pre><code>A disabled account old session is invalidated on its next request and cannot register new tokens. Status: authored oracle, observed RED (the disable route does not exist yet: 404) on cargo test --test admin a_disabled_users_old_session -- --test-threads=1
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/admin.rs</p>
+
+<p>a_disabled_users_old_session_is_invalidated_on_its_next_request</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A disabled account pushes to a repository with its git access token and fetches refs with the same token
+</code></pre>
+
+<pre><code>Both git requests are answered 401 with the basic-auth challenge
+</code></pre>
+
+<pre><code>A disabled account git token is refused on the git port. Status: authored oracle, observed RED (the disable route does not exist yet: 404, so the token still works) on cargo test --test admin a_disabled_users_git_push -- --test-threads=1
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/admin.rs</p>
+
+<p>a_disabled_users_git_push_is_challenged</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A disabled account calls the JSON API with its bearer token, the same token the API accepted before the disable
+</code></pre>
+
+<pre><code>The API answers 401
+</code></pre>
+
+<pre><code>A disabled account bearer token is refused by the API. Status: authored oracle, observed RED (the disable route does not exist yet: 404, so the token is still accepted) on cargo test --test admin a_disabled_users_api_token -- --test-threads=1
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/admin.rs</p>
+
+<p>a_disabled_users_api_token_is_refused</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An instance admin re-enables a disabled account from the admin page
+</code></pre>
+
+<pre><code>The account is active again, the enable is audited against that account, and the person can log in with their password again
+</code></pre>
+
+<pre><code>A re-enabled account can log in again and the enable is audited. Status: authored oracle, observed RED (the disable and enable routes do not exist yet: 404) on cargo test --test admin an_admin_reenables -- --test-threads=1
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/admin.rs</p>
+
+<p>an_admin_reenables_a_user_and_they_can_log_in_again</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An instance admin resets another accounts password from the admin page
+</code></pre>
+
+<pre><code>A temporary password is flashed once, shown on the first admin page load but not on a reload, only a hash is stored, the reset is audited, the temporary password signs the person in, and the old password no longer does
+</code></pre>
+
+<pre><code>An admin can reset a password to a temporary one shown exactly once that works at login. Status: authored oracle, observed RED (the reset-password route does not exist yet: 404, no temporary password is flashed) on cargo test --test admin an_admin_resets -- --test-threads=1
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/admin.rs</p>
+
+<p>an_admin_resets_a_users_password_and_the_temporary_password_is_shown_once</p>
+
+<pre><code>A reset that leaves the target accounts other sessions alive still passes this row; session revocation on reset is not part of this promise
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An instance admin revokes another accounts git access tokens from the admin page, after the API accepted that token
+</code></pre>
+
+<pre><code>The stored token hash is cleared, the revoke is audited against that account, and the old token gets 401 on the API and on a git push
+</code></pre>
+
+<pre><code>An admin can revoke git tokens and the revoked token is refused everywhere. Status: authored oracle, observed RED (the revoke-tokens route does not exist yet: 404, the token still works) on cargo test --test admin an_admin_revokes -- --test-threads=1
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/admin.rs</p>
+
+<p>an_admin_revokes_a_users_git_tokens_and_the_old_token_gets_401</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An instance admin sets the registration mode to closed with allowed domain example.com from the admin page
+</code></pre>
+
+<pre><code>The stored settings row changes, the update is audited, and the public registration page now refuses a new registration with the closed message
+</code></pre>
+
+<pre><code>An admin can change the registration policy from the admin page and it takes effect on registration. Status: authored oracle, observed RED (the settings route does not exist yet: 404, the stored mode stays open) on cargo test --test admin an_admin_updates_the_registration_settings -- --test-threads=1
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/admin.rs</p>
+
+<p>an_admin_updates_the_registration_settings_and_they_take_effect</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Two admins concurrently demote each other through the admin page
+</code></pre>
+
+<pre><code>At least one admin always remains; no sequence of admin actions can leave the instance with zero admins
+</code></pre>
+
+<pre><code>Racing demotes cannot empty the admin set. Status: authored oracle, observed RED (the demote route does not exist yet: 404 on both racing requests) on cargo test --test admin racing_demotes -- --test-threads=1
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/admin.rs</p>
+
+<p>racing_demotes_cannot_leave_the_instance_without_an_admin</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An admin and a non-admin each open the dashboard of an instance where the non-admin holds a git access token
+</code></pre>
+
+<pre><code>Only the admin shell shows the admin link, and neither page contains the plain token or its stored hash
+</code></pre>
+
+<pre><code>The admin link appears only for admins and no secret appears in the shared page props. Status: authored oracle, observed RED (the admin link is not rendered in the shell yet) on cargo test --test admin the_shell_shows_the_admin_link -- --test-threads=1
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/admin.rs</p>
+
+<p>the_shell_shows_the_admin_link_only_to_admins_and_never_shows_secrets</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

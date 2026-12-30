@@ -491,13 +491,294 @@
 "stimulus": "F479",
 "user_result": "F481"
 }
+],
+"S5": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F485",
+"test": "a_non_admin_is_refused_on_every_admin_action_and_settings_route",
+"test_path": "tests/admin.rs"
+},
+"expected": "F483",
+"stimulus": "F482",
+"user_result": "F484"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "the_admin_page_lists_users_repositories_invites_and_the_audit_trail",
+"test_path": "tests/admin.rs"
+},
+"expected": "F487",
+"stimulus": "F486",
+"user_result": "F488"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"T2",
+"T5"
+],
+"test": "an_admin_promotes_a_user_to_admin_and_the_action_is_audited",
+"test_path": "tests/admin.rs"
+},
+"expected": "F490",
+"stimulus": "F489",
+"user_result": "F491"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"T2"
+],
+"test": "an_admin_demotes_another_admin_and_the_action_is_audited",
+"test_path": "tests/admin.rs"
+},
+"expected": "F493",
+"stimulus": "F492",
+"user_result": "F494"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"test": "demoting_the_sole_admin_is_refused",
+"test_path": "tests/admin.rs"
+},
+"expected": "F496",
+"stimulus": "F495",
+"user_result": "F497"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"test": "disabling_the_sole_admin_is_refused_even_after_a_refused_demote",
+"test_path": "tests/admin.rs"
+},
+"expected": "F499",
+"stimulus": "F498",
+"user_result": "F500"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"T2"
+],
+"test": "an_admin_disables_a_user_and_the_action_is_audited",
+"test_path": "tests/admin.rs"
+},
+"expected": "F502",
+"stimulus": "F501",
+"user_result": "F503"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"test": "a_disabled_user_cannot_log_in",
+"test_path": "tests/admin.rs"
+},
+"expected": "F505",
+"stimulus": "F504",
+"user_result": "F506"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"test": "a_disabled_users_old_session_is_invalidated_on_its_next_request",
+"test_path": "tests/admin.rs"
+},
+"expected": "F508",
+"stimulus": "F507",
+"user_result": "F509"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"T1"
+],
+"test": "a_disabled_users_git_push_is_challenged",
+"test_path": "tests/admin.rs"
+},
+"expected": "F511",
+"stimulus": "F510",
+"user_result": "F512"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"T1"
+],
+"test": "a_disabled_users_api_token_is_refused",
+"test_path": "tests/admin.rs"
+},
+"expected": "F514",
+"stimulus": "F513",
+"user_result": "F515"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"T2"
+],
+"test": "an_admin_reenables_a_user_and_they_can_log_in_again",
+"test_path": "tests/admin.rs"
+},
+"expected": "F517",
+"stimulus": "F516",
+"user_result": "F518"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F522",
+"test": "an_admin_resets_a_users_password_and_the_temporary_password_is_shown_once",
+"test_path": "tests/admin.rs"
+},
+"expected": "F520",
+"stimulus": "F519",
+"user_result": "F521"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1",
+"T2"
+],
+"test": "an_admin_revokes_a_users_git_tokens_and_the_old_token_gets_401",
+"test_path": "tests/admin.rs"
+},
+"expected": "F524",
+"stimulus": "F523",
+"user_result": "F525"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"test": "an_admin_updates_the_registration_settings_and_they_take_effect",
+"test_path": "tests/admin.rs"
+},
+"expected": "F527",
+"stimulus": "F526",
+"user_result": "F528"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"test": "racing_demotes_cannot_leave_the_instance_without_an_admin",
+"test_path": "tests/admin.rs"
+},
+"expected": "F530",
+"stimulus": "F529",
+"user_result": "F531"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"test": "the_shell_shows_the_admin_link_only_to_admins_and_never_shows_secrets",
+"test_path": "tests/admin.rs"
+},
+"expected": "F533",
+"stimulus": "F532",
+"user_result": "F534"
+}
 ]
 },
 "counters": {
 "C": 4,
 "D": 11,
 "E": 6,
-"F": 481,
+"F": 534,
 "K": 8,
 "L": 5,
 "P": 6,
@@ -2720,12 +3001,65 @@
 "F48": "New model: invite lifecycle (issue with hash, validate by hash, atomic consume, revoke, derived state pending/used/revoked/expired).",
 "F480": "The register page itself shows the invite-invalid message",
 "F481": "The register page reports an invalid invite token on sight. Status: authored oracle, observed RED (the register page ignores the invite token and renders the form without any message) on cargo test --test auth invite -- --test-threads=1",
+"F482": "A signed-in non-admin tries every admin action on the admin page: promote, demote, disable, enable, reset password, and revoke git tokens for another account, plus the registration settings update",
+"F483": "Every request is answered 403 Forbidden and nothing changes: no admin or disabled flag flips on any account, no audit entry is written for the non-admin, and the stored registration settings stay as they were",
+"F484": "Only instance admins can perform admin actions. Status: authored oracle, observed RED (the admin action routes do not exist yet: the requests are answered 404 instead of 403) on cargo test --test admin a_non_admin -- --test-threads=1",
+"F485": "A signed-out visitor is redirected to the login page instead of receiving 403; this row covers only signed-in non-admins",
+"F486": "An instance admin opens the admin page of an instance that has two accounts, one repository, and one pending invite created moments before",
+"F487": "The page lists both accounts with their emails, the repository with its name and owner, the invite as pending, and the audit entry of the invite creation",
+"F488": "The admin page lists users, repositories, invites, and the audit trail. Status: authored oracle, observed RED (the page lists only invites; the accounts, repository, and audit entries are missing) on cargo test --test admin the_admin_page -- --test-threads=1",
+"F489": "An instance admin promotes a regular account from the admin page",
 "F49": "New model: instance audit rows written in the same transaction as each admin action.",
+"F490": "The promotion succeeds, the account carries the admin flag, two admins exist, and exactly one audit entry records the promotion against that account",
+"F491": "An admin can promote another account and the action is audited. Status: authored oracle, observed RED (the promote route does not exist yet: 404) on cargo test --test admin an_admin_promotes -- --test-threads=1",
+"F492": "An instance admin demotes the other admin from the admin page while two admins exist",
+"F493": "The demotion succeeds, the other account loses the admin flag, exactly one admin remains, and one audit entry records the demotion against that account",
+"F494": "An admin can demote another admin while more than one admin exists, and the action is audited. Status: authored oracle, observed RED (the demote route does not exist yet: 404) on cargo test --test admin an_admin_demotes -- --test-threads=1",
+"F495": "The sole instance admin tries to demote their own account from the admin page",
+"F496": "The demotion is refused with a message, the account stays admin, exactly one admin remains, and no demotion is audited",
+"F497": "The last admin cannot be demoted. Status: authored oracle, observed RED (the demote route does not exist yet: 404 instead of the refusal) on cargo test --test admin demoting_the_sole_admin -- --test-threads=1",
+"F498": "After a refused demotion, the sole instance admin tries to disable their own account from the admin page",
+"F499": "The disable is also refused with a message, the account stays admin and active, exactly one admin remains, and no admin action is audited",
 "F5": "An instance admin manages accounts and access from an admin page (list users and repositories; promote/demote admin with a last-admin guard; disable/enable users so they cannot log in or use tokens; reset a user's password; revoke git tokens), with admin-only server-side authorization (403 for non-admins) and audited actions",
 "F50": "login refuses disabled users; show_register/register enforce registration policy + invite validation/consumption + first-user-admin bootstrap; Register page gets mode/invite props.",
+"F500": "The last admin cannot be disabled either, even right after a refused demotion. Status: authored oracle, observed RED (the demote and disable routes do not exist yet: 404 instead of the refusals) on cargo test --test admin disabling_the_sole_admin -- --test-threads=1",
+"F501": "An instance admin disables another account that is currently signed in from the admin page",
+"F502": "The disable succeeds, the account is marked disabled, its session rows are deleted, the admin page lists it as disabled, and one audit entry records the disable against that account",
+"F503": "An admin can disable an account; the account is marked, its sessions are removed, and the action is audited. Status: authored oracle, observed RED (the disable route does not exist yet: 404) on cargo test --test admin an_admin_disables -- --test-threads=1",
+"F504": "A disabled account submits the login form with its correct password",
+"F505": "The login is refused with the account-disabled message and the person stays signed out",
+"F506": "A disabled account cannot log in. Status: authored oracle, observed RED (the disable route does not exist yet, so the disable step is answered 404 and the login is not refused) on cargo test --test admin a_disabled_user_cannot_log_in -- --test-threads=1",
+"F507": "A disabled account reuses its old session cookie on the dashboard and then tries to mint a git access token with the same cookie",
+"F508": "The next request redirects to the login page, the session row is gone, a further request with the same cookie is signed out, and no new token is minted",
+"F509": "A disabled account old session is invalidated on its next request and cannot register new tokens. Status: authored oracle, observed RED (the disable route does not exist yet: 404) on cargo test --test admin a_disabled_users_old_session -- --test-threads=1",
 "F51": "Adds change-password action (current_password + registration rules + confirmed) and grouped Settings props; existing token/llm/agent actions unchanged.",
+"F510": "A disabled account pushes to a repository with its git access token and fetches refs with the same token",
+"F511": "Both git requests are answered 401 with the basic-auth challenge",
+"F512": "A disabled account git token is refused on the git port. Status: authored oracle, observed RED (the disable route does not exist yet: 404, so the token still works) on cargo test --test admin a_disabled_users_git_push -- --test-threads=1",
+"F513": "A disabled account calls the JSON API with its bearer token, the same token the API accepted before the disable",
+"F514": "The API answers 401",
+"F515": "A disabled account bearer token is refused by the API. Status: authored oracle, observed RED (the disable route does not exist yet: 404, so the token is still accepted) on cargo test --test admin a_disabled_users_api_token -- --test-threads=1",
+"F516": "An instance admin re-enables a disabled account from the admin page",
+"F517": "The account is active again, the enable is audited against that account, and the person can log in with their password again",
+"F518": "A re-enabled account can log in again and the enable is audited. Status: authored oracle, observed RED (the disable and enable routes do not exist yet: 404) on cargo test --test admin an_admin_reenables -- --test-threads=1",
+"F519": "An instance admin resets another accounts password from the admin page",
 "F52": "New handler module: /admin page (users + repositories lists, invite list, settings, audit) and admin actions (promote/demote/disable/enable/reset-password/revoke-tokens/create-invite/revoke-invite/update-settings), each authorize(UserPolicy::admin) + audit row.",
+"F520": "A temporary password is flashed once, shown on the first admin page load but not on a reload, only a hash is stored, the reset is audited, the temporary password signs the person in, and the old password no longer does",
+"F521": "An admin can reset a password to a temporary one shown exactly once that works at login. Status: authored oracle, observed RED (the reset-password route does not exist yet: 404, no temporary password is flashed) on cargo test --test admin an_admin_resets -- --test-threads=1",
+"F522": "A reset that leaves the target accounts other sessions alive still passes this row; session revocation on reset is not part of this promise",
+"F523": "An instance admin revokes another accounts git access tokens from the admin page, after the API accepted that token",
+"F524": "The stored token hash is cleared, the revoke is audited against that account, and the old token gets 401 on the API and on a git push",
+"F525": "An admin can revoke git tokens and the revoked token is refused everywhere. Status: authored oracle, observed RED (the revoke-tokens route does not exist yet: 404, the token still works) on cargo test --test admin an_admin_revokes -- --test-threads=1",
+"F526": "An instance admin sets the registration mode to closed with allowed domain example.com from the admin page",
+"F527": "The stored settings row changes, the update is audited, and the public registration page now refuses a new registration with the closed message",
+"F528": "An admin can change the registration policy from the admin page and it takes effect on registration. Status: authored oracle, observed RED (the settings route does not exist yet: 404, the stored mode stays open) on cargo test --test admin an_admin_updates_the_registration_settings -- --test-threads=1",
+"F529": "Two admins concurrently demote each other through the admin page",
 "F53": "Adds /admin GET + /admin/* POST actions inside the Authenticate group, /settings/password, and keeps /register public with policy enforcement in the handler.",
+"F530": "At least one admin always remains; no sequence of admin actions can leave the instance with zero admins",
+"F531": "Racing demotes cannot empty the admin set. Status: authored oracle, observed RED (the demote route does not exist yet: 404 on both racing requests) on cargo test --test admin racing_demotes -- --test-threads=1",
+"F532": "An admin and a non-admin each open the dashboard of an instance where the non-admin holds a git access token",
+"F533": "Only the admin shell shows the admin link, and neither page contains the plain token or its stored hash",
+"F534": "The admin link appears only for admins and no secret appears in the shared page props. Status: authored oracle, observed RED (the admin link is not rendered in the shell yet) on cargo test --test admin the_shell_shows_the_admin_link -- --test-threads=1",
 "F54": "authenticate/authenticate_bearer refuse disabled users (return None); issue/hash pattern reused by invite issuance in the invite model.",
 "F55": "New web middleware: when the session user is disabled, invalidate session, clear remember cookie via logout, redirect to /login with message; appended to the web group after Authenticate wiring in app.rs.",
 "F56": "Exports the new middleware.",
