@@ -1,0 +1,16 @@
+{
+    "files": [
+        { "path": "resources/js/pages/Builds/Show.tsx", "change": "Modified" },
+        { "path": "src/http/handlers/builds.rs", "change": "Modified" },
+        { "path": "src/http/handlers/build_deploy_approvals.rs", "change": "Modified" }
+    ],
+    "commands": [
+        { "command": "npm run types:check", "exit": 0 },
+        { "command": "npm run check", "exit": 0 },
+        { "command": "npm run build", "exit": 0 }
+    ],
+    "outcome": "accepted",
+    "diagnostic": "Implemented and verified slice S5 of the interface system (issue tacoda/kiln#2); types:check, check and build all exit 0.",
+    "blocked_by": null,
+    "slice": "S5"
+}

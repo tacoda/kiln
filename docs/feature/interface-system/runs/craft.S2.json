@@ -1,0 +1,22 @@
+{
+    "files": [
+        { "path": "resources/js/components/alert.tsx", "change": "Created" },
+        { "path": "resources/js/components/button.tsx", "change": "Created" },
+        { "path": "resources/js/components/card.tsx", "change": "Created" },
+        { "path": "resources/js/components/confirm_dialog.tsx", "change": "Created" },
+        { "path": "resources/js/components/form_field.tsx", "change": "Created" },
+        { "path": "resources/js/components/tabs.tsx", "change": "Created" },
+        { "path": "resources/js/components/status_badge.tsx", "change": "Modified" },
+        { "path": "resources/js/components/empty_state.tsx", "change": "Modified" },
+        { "path": "resources/js/components/copy_box.tsx", "change": "Modified" }
+    ],
+    "commands": [
+        { "command": "npm run types:check", "exit": 0 },
+        { "command": "npm run check", "exit": 0 },
+        { "command": "npm run build", "exit": 0 }
+    ],
+    "outcome": "accepted",
+    "diagnostic": "Implemented and verified slice S2 of the interface system (issue tacoda/kiln#2); types:check, check and build all exit 0.",
+    "blocked_by": null,
+    "slice": "S2"
+}

@@ -1,6 +1,7 @@
 import { Form, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
+import { Button } from '../components/button';
 import { CommandPalette } from '../components/command_palette';
 import { KilnMark } from '../components/kiln_mark';
 
@@ -12,62 +13,63 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     const { auth } = usePage<{ auth: { user: AuthUser } }>().props;
 
     return (
-        <div className="min-h-screen bg-zinc-950 text-zinc-200">
-            <aside className="fixed inset-y-0 left-0 flex w-56 flex-col border-r border-zinc-800 bg-zinc-900/60 px-4 py-6">
-                <Link href="/" className="flex items-center gap-2 font-mono text-lg text-amber-400">
-                    <KilnMark className="h-6 w-6 text-amber-500" />
+        <div className="min-h-screen bg-kiln-bg text-kiln-text">
+            <aside className="fixed inset-y-0 left-0 flex w-56 flex-col border-r border-kiln-border bg-kiln-surface/60 px-4 py-6">
+                <Link href="/" className="flex items-center gap-2 font-mono text-lg text-ember-bright">
+                    <KilnMark className="h-6 w-6 text-ember" />
                     kiln
                 </Link>
 
-                <nav className="mt-10 space-y-1 font-mono text-sm">
+                <nav aria-label="main" className="mt-10 space-y-1 font-mono text-sm">
                     <Link
                         href="/"
-                        className="block rounded-md px-3 py-2 text-zinc-300 hover:bg-zinc-800 hover:text-amber-300"
+                        className="block rounded-md px-3 py-2 text-kiln-dim hover:bg-kiln-surface2 hover:text-ember-bright"
                     >
                         home
                     </Link>
                     <Link
                         href="/notifications"
-                        className="block rounded-md px-3 py-2 text-zinc-300 hover:bg-zinc-800 hover:text-amber-300"
+                        className="block rounded-md px-3 py-2 text-kiln-dim hover:bg-kiln-surface2 hover:text-ember-bright"
                     >
                         notifications
                     </Link>
                     <Link
                         href="/sessions"
-                        className="block rounded-md px-3 py-2 text-zinc-300 hover:bg-zinc-800 hover:text-amber-300"
+                        className="block rounded-md px-3 py-2 text-kiln-dim hover:bg-kiln-surface2 hover:text-ember-bright"
                     >
                         sessions
                     </Link>
                     <Link
                         href="/search"
-                        className="block rounded-md px-3 py-2 text-zinc-300 hover:bg-zinc-800 hover:text-amber-300"
+                        className="block rounded-md px-3 py-2 text-kiln-dim hover:bg-kiln-surface2 hover:text-ember-bright"
                     >
                         search
                     </Link>
                     <Link
                         href="/settings"
-                        className="block rounded-md px-3 py-2 text-zinc-300 hover:bg-zinc-800 hover:text-amber-300"
+                        className="block rounded-md px-3 py-2 text-kiln-dim hover:bg-kiln-surface2 hover:text-ember-bright"
                     >
                         settings
                     </Link>
                 </nav>
 
-                <p className="mt-4 px-3 font-mono text-[10px] text-zinc-600">
-                    <kbd className="rounded border border-zinc-700 px-1">⌘K</kbd> to navigate anywhere
+                <p className="mt-4 px-3 font-mono text-[10px] text-kiln-muted">
+                    <kbd className="rounded border border-kiln-border-bright px-1">⌘K</kbd> to navigate anywhere
                 </p>
 
-                <div className="mt-auto border-t border-zinc-800 pt-4">
+                <div className="mt-auto border-t border-kiln-border pt-4">
                     {auth?.user && (
                         <>
-                            <p className="px-3 font-mono text-xs text-zinc-400">{auth.user.name}</p>
-                            <p className="px-3 font-mono text-xs text-zinc-600">{auth.user.email}</p>
+                            <p className="px-3 font-mono text-xs text-kiln-dim">{auth.user.name}</p>
+                            <p className="px-3 font-mono text-xs text-kiln-muted">{auth.user.email}</p>
                             <Form action="/logout" method="post" className="mt-2">
-                                <button
+                                <Button
                                     type="submit"
-                                    className="w-full rounded-md px-3 py-1.5 text-left font-mono text-xs text-zinc-500 hover:bg-zinc-800 hover:text-zinc-300"
+                                    variant="ghost"
+                                    className="w-full justify-start px-3 py-1.5 text-xs"
                                 >
                                     sign out
-                                </button>
+                                </Button>
                             </Form>
                         </>
                     )}

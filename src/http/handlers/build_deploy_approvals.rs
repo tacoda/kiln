@@ -70,5 +70,39 @@ pub async fn store(
         return Err(crate::support::refused("that gate is no longer waiting").into());
     }
 
+    // The decision rides the record: who decided, which role the gate asked
+    // for, and why.
+    let (kind, summary) = match input.decision.as_str() {
+        "approved" => (
+            "deploy.approved",
+            format!(
+                "{} approved deploy job `{}`{}",
+                user.name,
+                input.job,
+                approval
+                    .role
+                    .as_ref()
+                    .map(|role| format!(" (gate asks for role {role})"))
+                    .unwrap_or_default(),
+            ),
+        ),
+        _ => (
+            "deploy.rejected",
+            format!(
+                "{} rejected deploy job `{}`{} — {}",
+                user.name,
+                input.job,
+                approval
+                    .role
+                    .as_ref()
+                    .map(|role| format!(" (gate asks for role {role})"))
+                    .unwrap_or_default(),
+                input.reason.as_deref().unwrap_or("no reason given"),
+            ),
+        ),
+    };
+
+    crate::actions::record_journey(&repository, kind, &summary, None, Some(&build), None, Some(&user)).await?;
+
     Ok(redirect!(builds::show, &build))
 }

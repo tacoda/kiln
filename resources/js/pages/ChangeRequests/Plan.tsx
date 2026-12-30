@@ -148,7 +148,7 @@ export default function Plan({ change_request, repository, plan }: Props) {
     const fileName = (path: string) => path.split('/').pop() ?? path;
 
     return (
-        <main className="mx-auto min-h-screen max-w-6xl bg-kiln-bg px-6 py-10 text-kiln-text">
+        <div className="mx-auto min-h-screen max-w-6xl bg-kiln-bg px-6 py-10 text-kiln-text">
             <Link
                 href={`/change-requests/${change_request.id}`}
                 className="font-mono text-xs text-kiln-muted hover:text-kiln-text"
@@ -156,8 +156,8 @@ export default function Plan({ change_request, repository, plan }: Props) {
                 ← #{change_request.number} {change_request.title}
             </Link>
             <div className="mt-2 flex items-center justify-between">
-                <h1 className="flex items-center gap-2 font-mono text-xl text-amber-400">
-                    <KilnMark className="h-6 w-6 text-amber-500" />
+                <h1 className="flex items-center gap-2 font-mono text-xl text-ember-bright">
+                    <KilnMark className="h-6 w-6 text-ember" />
                     the floor plan
                 </h1>
                 <p className="font-mono text-xs text-kiln-muted">
@@ -184,7 +184,7 @@ export default function Plan({ change_request, repository, plan }: Props) {
                                                 href={`/change-requests/${change_request.id}/files?path=${encodeURIComponent(step)}`}
                                                 title={step}
                                                 className={`hover:bg-kiln-surface2 ${
-                                                    touched ? 'text-amber-300' : 'text-kiln-dim hover:text-kiln-text'
+                                                    touched ? 'text-ember-bright' : 'text-kiln-dim hover:text-kiln-text'
                                                 }`}
                                             >
                                                 {fileName(step)}
@@ -249,7 +249,7 @@ export default function Plan({ change_request, repository, plan }: Props) {
                                                         title={module.path}
                                                         className={`block truncate rounded px-2 py-1 font-mono text-xs hover:bg-kiln-surface2 ${
                                                             changed
-                                                                ? 'text-amber-300'
+                                                                ? 'text-ember-bright'
                                                                 : 'text-kiln-dim hover:text-kiln-text'
                                                         }`}
                                                     >
@@ -271,6 +271,6 @@ export default function Plan({ change_request, repository, plan }: Props) {
                 hover a module to trace its routes · glowing files are part of this change · click to open it in the
                 worktree
             </p>
-        </main>
+        </div>
     );
 }

@@ -153,6 +153,7 @@ export function CommandPalette() {
                             go(filtered[selected]);
                         }
                     }}
+                    aria-label="command palette"
                     placeholder="where to? — places, repositories, changes, runs"
                     className="w-full border-b border-kiln-border bg-transparent px-4 py-3 font-mono text-sm text-kiln-text outline-none placeholder:text-kiln-muted"
                 />
@@ -172,7 +173,7 @@ export function CommandPalette() {
                                     index === selected ? 'bg-kiln-surface2' : ''
                                 }`}
                             >
-                                <span className="font-mono text-sm text-amber-300">{destination.label}</span>
+                                <span className="font-mono text-sm text-ember-bright">{destination.label}</span>
                                 <span className="font-mono text-[10px] text-kiln-muted">{destination.hint}</span>
                             </button>
                         </li>

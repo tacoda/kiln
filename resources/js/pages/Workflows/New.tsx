@@ -1,6 +1,7 @@
 import { Form, Link } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 
+import { Button } from '../../components/button';
 import { KilnMark } from '../../components/kiln_mark';
 
 type Trigger = 'push' | 'change_request' | 'manual' | 'schedule';
@@ -181,7 +182,7 @@ export default function New({ repository }: { repository: { id: number; name: st
     const field = 'rounded border border-kiln-border bg-kiln-surface2 px-2 py-1 font-mono text-xs text-kiln-text';
 
     return (
-        <main className="mx-auto min-h-screen max-w-5xl bg-kiln-bg px-6 py-10 text-kiln-text">
+        <div className="mx-auto min-h-screen max-w-5xl bg-kiln-bg px-6 py-10 text-kiln-text">
             <Link
                 href={`/repositories/${repository.id}?tab=workflows`}
                 className="font-mono text-xs text-kiln-muted hover:text-kiln-text"
@@ -189,8 +190,8 @@ export default function New({ repository }: { repository: { id: number; name: st
                 ← {repository.name} · workflows
             </Link>
             <header className="mt-2 flex items-center gap-2">
-                <KilnMark className="h-6 w-6 text-amber-500" />
-                <h1 className="font-mono text-xl text-amber-400">new workflow</h1>
+                <KilnMark className="h-6 w-6 text-ember" />
+                <h1 className="font-mono text-xl text-ember-bright">new workflow</h1>
             </header>
             <p className="mt-1 text-sm text-kiln-dim">
                 This form writes <span className="font-mono text-kiln-text">{path}</span> through a change request. The
@@ -205,10 +206,14 @@ export default function New({ repository }: { repository: { id: number; name: st
                             <input type="hidden" name="toml" value={toml} />
 
                             <section className="rounded-lg border border-kiln-border bg-kiln-surface p-4">
-                                <label className="font-mono text-xs uppercase tracking-wider text-kiln-muted">
+                                <label
+                                    htmlFor="workflow-name"
+                                    className="font-mono text-xs uppercase tracking-wider text-kiln-muted"
+                                >
                                     workflow name
                                 </label>
                                 <input
+                                    id="workflow-name"
                                     value={name}
                                     onChange={(event) => setName(event.target.value)}
                                     placeholder="Nightly sweep"
@@ -240,7 +245,7 @@ export default function New({ repository }: { repository: { id: number; name: st
                                                 type="checkbox"
                                                 checked={triggers.includes(trigger)}
                                                 onChange={() => toggle(trigger)}
-                                                className="accent-amber-500"
+                                                className="accent-ember"
                                             />
                                             {trigger}
                                         </label>
@@ -273,7 +278,7 @@ export default function New({ repository }: { repository: { id: number; name: st
                                                 onClick={() =>
                                                     setJobs((current) => current.filter((_, i) => i !== jobIndex))
                                                 }
-                                                className="font-mono text-xs text-zinc-500 hover:text-red-400"
+                                                className="font-mono text-xs text-kiln-muted hover:text-kiln-danger"
                                             >
                                                 remove job
                                             </button>
@@ -376,6 +381,7 @@ export default function New({ repository }: { repository: { id: number; name: st
                                             >
                                                 <div className="flex items-center gap-2">
                                                     <select
+                                                        aria-label="step kind"
                                                         value={step.kind}
                                                         onChange={(event) =>
                                                             updateStep(jobIndex, stepIndex, {
@@ -399,11 +405,12 @@ export default function New({ repository }: { repository: { id: number; name: st
                                                                             required: event.target.checked,
                                                                         })
                                                                     }
-                                                                    className="accent-amber-500"
+                                                                    className="accent-ember"
                                                                 />
                                                                 required
                                                             </label>
                                                             <input
+                                                                aria-label="model (optional)"
                                                                 value={step.model}
                                                                 onChange={(event) =>
                                                                     updateStep(jobIndex, stepIndex, {
@@ -417,6 +424,7 @@ export default function New({ repository }: { repository: { id: number; name: st
                                                     )}
                                                     {step.kind === 'person' && (
                                                         <select
+                                                            aria-label="required role"
                                                             value={step.role}
                                                             onChange={(event) =>
                                                                 updateStep(jobIndex, stepIndex, {
@@ -438,13 +446,14 @@ export default function New({ repository }: { repository: { id: number; name: st
                                                                     steps: job.steps.filter((_, i) => i !== stepIndex),
                                                                 })
                                                             }
-                                                            className="ml-auto font-mono text-xs text-zinc-500 hover:text-red-400"
+                                                            className="ml-auto font-mono text-xs text-kiln-muted hover:text-kiln-danger"
                                                         >
                                                             remove
                                                         </button>
                                                     )}
                                                 </div>
                                                 <textarea
+                                                    aria-label="step command or prompt"
                                                     value={step.value}
                                                     onChange={(event) =>
                                                         updateStep(jobIndex, stepIndex, { value: event.target.value })
@@ -464,7 +473,7 @@ export default function New({ repository }: { repository: { id: number; name: st
                                         <button
                                             type="button"
                                             onClick={() => updateJob(jobIndex, { steps: [...job.steps, newStep()] })}
-                                            className="font-mono text-xs text-amber-300 hover:text-amber-200"
+                                            className="font-mono text-xs text-ember-bright hover:text-ember-bright"
                                         >
                                             + add step
                                         </button>
@@ -475,27 +484,28 @@ export default function New({ repository }: { repository: { id: number; name: st
                             <button
                                 type="button"
                                 onClick={() => setJobs((current) => [...current, newJob(current.length)])}
-                                className="font-mono text-xs text-amber-300 hover:text-amber-200"
+                                className="font-mono text-xs text-ember-bright hover:text-ember-bright"
                             >
                                 + add job
                             </button>
 
-                            {errors.name && <p className="text-xs text-red-400">{errors.name}</p>}
-                            {errors.toml && <p className="text-xs text-red-400">{errors.toml}</p>}
+                            {errors.name && <p className="text-xs text-kiln-danger">{errors.name}</p>}
+                            {errors.toml && <p className="text-xs text-kiln-danger">{errors.toml}</p>}
 
                             {!ready && (
-                                <p className="text-xs text-amber-400">
+                                <p className="text-xs text-ember-bright">
                                     Give every job a name and at least one non-empty step.
                                 </p>
                             )}
 
-                            <button
+                            <Button
                                 type="submit"
-                                disabled={processing || triggers.length === 0 || !ready}
-                                className="rounded-md bg-amber-500 px-4 py-2 font-mono text-xs font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-40"
+                                processing={processing}
+                                disabled={triggers.length === 0 || !ready}
+                                className="px-4 py-2 text-xs"
                             >
                                 Create workflow change request
-                            </button>
+                            </Button>
                         </>
                     )}
                 </Form>
@@ -507,6 +517,6 @@ export default function New({ repository }: { repository: { id: number; name: st
                     </pre>
                 </aside>
             </div>
-        </main>
+        </div>
     );
 }

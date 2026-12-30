@@ -1,7 +1,9 @@
 import { Form, Link } from '@inertiajs/react';
 
+import { Button } from '../../components/button';
 import { CopyBox } from '../../components/copy_box';
 import { EmptyState } from '../../components/empty_state';
+import { FormField } from '../../components/form_field';
 import { StatusBadge } from '../../components/status_badge';
 
 type Commit = { sha: string; subject: string; author: string; email: string; date: string };
@@ -30,9 +32,9 @@ type Props = {
 
 const lineClass = (kind: string) =>
     kind === 'add'
-        ? 'bg-emerald-950/50 text-emerald-200'
+        ? 'bg-kiln-success/10 text-kiln-success'
         : kind === 'del'
-          ? 'bg-rose-950/50 text-rose-200'
+          ? 'bg-kiln-danger/10 text-kiln-danger'
           : kind === 'hunk'
             ? 'text-kiln-muted'
             : 'text-kiln-dim';
@@ -65,20 +67,22 @@ export default function Show({
             </Link>
 
             <div className="mt-2 flex items-center gap-2">
-                <h1 className="font-mono text-2xl text-amber-400">{branch}</h1>
+                <h1 className="font-mono text-2xl text-ember-bright">{branch}</h1>
                 {is_default && (
-                    <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-amber-300">default</span>
+                    <span className="rounded bg-kiln-surface2 px-1.5 py-0.5 font-mono text-xs text-ember-bright">
+                        default
+                    </span>
                 )}
             </div>
 
             {head_commit && (
-                <p className="mt-1 font-mono text-xs text-zinc-500">
+                <p className="mt-1 font-mono text-xs text-kiln-muted">
                     {head_commit.sha.slice(0, 7)} {head_commit.subject} — {head_commit.author} ·{' '}
                     {new Date(head_commit.date).toLocaleString()}
                 </p>
             )}
 
-            <p className="mt-1 font-mono text-xs text-zinc-500">
+            <p className="mt-1 font-mono text-xs text-kiln-muted">
                 {ahead} ahead · {behind} behind {defaultBranch}
             </p>
 
@@ -97,19 +101,16 @@ export default function Show({
                         {({ processing, errors }) => (
                             <>
                                 <input type="hidden" name="branch" value={branch} />
-                                <input
+                                <FormField
                                     name="title"
+                                    label="change request title"
                                     placeholder={`Open a change request from ${branch}`}
-                                    className="flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm"
+                                    className="flex-1"
                                 />
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="rounded-md bg-amber-500 px-3 py-1.5 text-xs font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-50"
-                                >
+                                <Button type="submit" processing={processing}>
                                     open CR
-                                </button>
-                                {errors.title && <p className="w-full text-xs text-red-400">{errors.title}</p>}
+                                </Button>
+                                {errors.title && <p className="w-full text-xs text-kiln-danger">{errors.title}</p>}
                             </>
                         )}
                     </Form>
@@ -130,15 +131,11 @@ export default function Show({
                                             />
                                         </label>
                                     )}
-                                    <button
-                                        type="submit"
-                                        disabled={processing}
-                                        className="rounded-md border border-zinc-700 px-3 py-1.5 font-mono text-xs text-zinc-300 hover:border-red-500 hover:text-red-400 disabled:opacity-40"
-                                    >
+                                    <Button type="submit" variant="danger" processing={processing}>
                                         delete branch
-                                    </button>
+                                    </Button>
                                     {errors.confirm_ahead && (
-                                        <p className="text-xs text-red-400">{errors.confirm_ahead}</p>
+                                        <p className="text-xs text-kiln-danger">{errors.confirm_ahead}</p>
                                     )}
                                 </>
                             )}
@@ -157,10 +154,10 @@ export default function Show({
                     <ul className="space-y-1">
                         {commits.map((commit) => (
                             <li key={commit.sha} className="flex items-center gap-3 text-sm">
-                                <span className="font-mono text-xs text-zinc-600">{commit.sha.slice(0, 7)}</span>
-                                <span className="text-zinc-200">{commit.subject}</span>
-                                <span className="font-mono text-xs text-zinc-500">{commit.author}</span>
-                                <span className="font-mono text-xs text-zinc-600">
+                                <span className="font-mono text-xs text-kiln-muted">{commit.sha.slice(0, 7)}</span>
+                                <span className="text-kiln-text">{commit.subject}</span>
+                                <span className="font-mono text-xs text-kiln-muted">{commit.author}</span>
+                                <span className="font-mono text-xs text-kiln-muted">
                                     {new Date(commit.date).toLocaleString()}
                                 </span>
                             </li>
@@ -178,9 +175,9 @@ export default function Show({
                 ) : (
                     <ul className="space-y-1">
                         {files.map((file) => (
-                            <li key={file.path} className="flex items-center gap-3 font-mono text-xs text-zinc-300">
+                            <li key={file.path} className="flex items-center gap-3 font-mono text-xs text-kiln-dim">
                                 <span>{file.path}</span>
-                                {file.size != null && <span className="text-zinc-600">{file.size} B</span>}
+                                {file.size != null && <span className="text-kiln-muted">{file.size} B</span>}
                             </li>
                         ))}
                     </ul>
@@ -199,7 +196,7 @@ export default function Show({
                     <div className="space-y-4">
                         {diff.map((file) => (
                             <section key={file.path} className="overflow-hidden rounded-lg border border-kiln-border">
-                                <h4 className="border-b border-kiln-border bg-kiln-surface px-4 py-2 font-mono text-xs text-amber-300">
+                                <h4 className="border-b border-kiln-border bg-kiln-surface px-4 py-2 font-mono text-xs text-ember-bright">
                                     {file.path}
                                 </h4>
                                 <pre className="overflow-x-auto bg-kiln-bg p-0 font-mono text-xs leading-5">
@@ -223,10 +220,13 @@ export default function Show({
                     <ul className="space-y-1">
                         {runs.map((run) => (
                             <li key={run.id} className="flex items-center gap-3 text-sm">
-                                <Link href={`/builds/${run.id}`} className="font-mono text-amber-300 hover:underline">
+                                <Link
+                                    href={`/builds/${run.id}`}
+                                    className="font-mono text-ember-bright hover:underline"
+                                >
                                     run #{run.id}
                                 </Link>
-                                <span className="font-mono text-xs text-zinc-600">{run.sha.slice(0, 7)}</span>
+                                <span className="font-mono text-xs text-kiln-muted">{run.sha.slice(0, 7)}</span>
                                 <StatusBadge status={run.status} />
                             </li>
                         ))}
@@ -244,7 +244,7 @@ export default function Show({
                             <li key={change_request.id} className="flex items-center gap-2 text-sm">
                                 <Link
                                     href={`/change-requests/${change_request.id}`}
-                                    className="text-zinc-300 hover:underline"
+                                    className="text-kiln-dim hover:underline"
                                 >
                                     #{change_request.number} {change_request.title}
                                 </Link>

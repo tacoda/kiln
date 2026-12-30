@@ -8,4 +8,7 @@ export const KIND_LABELS: Record<string, string> = {
     'change_request.opened': 'opened',
     'change_request.committed': 'committed',
     'change_request.landed': 'landed',
+    'deploy.approved': 'deploy gate approved',
+    'deploy.rejected': 'deploy gate rejected',
+    'firing.cancelled': 'firing cancelled',
 };

@@ -1,5 +1,6 @@
 import { Form } from '@inertiajs/react';
 
+import { Button } from '../../components/button';
 import { EmptyState } from '../../components/empty_state';
 import { KIND_LABELS } from '../../components/kind_labels';
 
@@ -19,22 +20,23 @@ export default function NotificationsIndex({ notifications }: Props) {
     return (
         <div className="mx-auto max-w-3xl">
             <div className="flex items-center justify-between">
-                <h1 className="font-mono text-2xl text-amber-400">notifications</h1>
+                <h1 className="font-mono text-2xl text-ember-bright">notifications</h1>
                 {unread > 0 && (
                     <Form action="/notifications/read-all" method="post">
                         {({ processing }) => (
-                            <button
+                            <Button
                                 type="submit"
-                                disabled={processing}
-                                className="rounded-md border border-zinc-700 px-3 py-1.5 font-mono text-xs text-zinc-300 hover:border-zinc-500 disabled:opacity-50"
+                                variant="secondary"
+                                processing={processing}
+                                className="px-3 py-1.5 text-xs"
                             >
                                 mark all read ({unread})
-                            </button>
+                            </Button>
                         )}
                     </Form>
                 )}
             </div>
-            <p className="mt-1 text-sm text-zinc-500">
+            <p className="mt-1 text-sm text-kiln-muted">
                 What happened while you were away — every entry comes from the journey.
             </p>
 
@@ -47,16 +49,16 @@ export default function NotificationsIndex({ notifications }: Props) {
                     <li
                         key={notification.id}
                         className={`flex items-baseline gap-2 rounded-md border px-4 py-2.5 ${
-                            notification.read_at ? 'border-zinc-800' : 'border-amber-500/40 bg-amber-500/5'
+                            notification.read_at ? 'border-kiln-border' : 'border-ember/40 bg-ember/5'
                         }`}
                     >
-                        <span className="font-mono text-xs text-amber-400">
+                        <span className="font-mono text-xs text-ember-bright">
                             {KIND_LABELS[notification.journey_event.kind] ?? notification.journey_event.kind}
                         </span>
-                        <span className={`text-sm ${notification.read_at ? 'text-zinc-400' : 'text-zinc-200'}`}>
+                        <span className={`text-sm ${notification.read_at ? 'text-kiln-dim' : 'text-kiln-text'}`}>
                             {notification.journey_event.summary}
                         </span>
-                        <span className="ml-auto font-mono text-xs text-zinc-600">
+                        <span className="ml-auto font-mono text-xs text-kiln-muted">
                             {new Date(notification.journey_event.created_at).toLocaleString()}
                         </span>
                     </li>

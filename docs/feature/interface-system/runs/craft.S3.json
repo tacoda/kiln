@@ -1,0 +1,34 @@
+{
+    "files": [
+        { "path": "resources/js/layouts/app_layout.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Dashboard.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Repositories/Show.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/ChangeRequests/Show.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Builds/Show.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Settings.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Auth/Login.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Auth/Register.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Error.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Search.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Notifications/Index.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/AgentRuns/Index.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/AgentRuns/Show.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Issues/Index.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Issues/Show.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/ChangeRequests/Index.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/ChangeRequests/Files.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/ChangeRequests/Diff.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/ChangeRequests/Plan.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Workflows/New.tsx", "change": "Modified" },
+        { "path": "resources/js/components/command_palette.tsx", "change": "Modified" }
+    ],
+    "commands": [
+        { "command": "npm run types:check", "exit": 0 },
+        { "command": "npm run check", "exit": 0 },
+        { "command": "npm run build", "exit": 0 }
+    ],
+    "outcome": "accepted",
+    "diagnostic": "Implemented and verified slice S3 of the interface system (issue tacoda/kiln#2); types:check, check and build all exit 0.",
+    "blocked_by": null,
+    "slice": "S3"
+}

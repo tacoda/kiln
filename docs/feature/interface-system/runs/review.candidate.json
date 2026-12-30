@@ -1,0 +1,77 @@
+{
+    "answers": {
+        "OBL-CRAFT-1": { "answer": "yes", "locator": "tests/e2e/core-loop.mjs:1" },
+        "OBL-CRAFT-2": { "answer": "yes", "locator": "docs/feature/interface-system/runs/craft.S1.json:1" },
+        "PRD-CRAFT-1": { "answer": "yes", "locator": "docs/feature/interface-system/runs/craft.S1.json:1" },
+        "PRD-CRAFT-2": { "answer": "yes", "locator": "docs/feature/interface-system/handoff.json:1" },
+        "PRD-CRAFT-3": { "answer": "yes", "locator": "docs/feature/interface-system/architecture.md:5" },
+        "PRD-CRAFT-4": { "answer": "yes", "locator": "docs/feature/interface-system/architecture.md:5" },
+        "PRD-CRAFT-6": { "answer": "yes", "locator": "docs/feature/interface-system/runs/craft.S5.json:1" },
+        "PRD-CRAFT-9": { "answer": "yes", "locator": "docs/feature/interface-system/runs/craft.S5.json:1" },
+        "PRD-CRAFT-12": { "answer": "yes", "locator": "docs/feature/interface-system/runs/craft.S4.json:1" },
+        "PRD-CRAFT-13": { "answer": "yes", "locator": "docs/feature/interface-system/handoff.json:1" },
+        "PRD-ITEM": { "answer": "yes", "locator": "docs/feature/interface-system/runs/review.candidate.json:1" },
+        "PRD-PREF-1": { "answer": "yes", "locator": "docs/feature/interface-system/handoff.json:1" },
+        "PRD-PREF-3": { "answer": "yes", "locator": "docs/feature/interface-system/handoff.json:1" },
+        "CODE-C1": { "answer": "yes", "locator": "src/http/handlers/build_deploy_approvals.rs:14" },
+        "CODE-C3": { "answer": "yes", "locator": "src/http/handlers/build_deploy_approvals.rs:66" },
+        "CODE-C6": { "answer": "yes", "locator": "src/http/handlers/build_deploy_approvals.rs:70" },
+        "CODE-C9": { "answer": "yes", "locator": "src/http/handlers/build_deploy_approvals.rs:12" },
+        "CODE-D1": { "answer": "yes", "locator": "resources/js/pages/Builds/Show.tsx:7" },
+        "CODE-P1": { "answer": "yes", "locator": "src/http/handlers/builds.rs:45" },
+        "CODE-S1": { "answer": "yes", "locator": "src/http/handlers/build_deploy_approvals.rs:16" },
+        "EVID-1": { "answer": "yes", "locator": "docs/feature/interface-system/runs/review.candidate.json:1" },
+        "EVID-5": { "answer": "yes", "locator": "docs/feature/interface-system/handoff.json:1" },
+        "EVID-12": { "answer": "yes", "locator": "docs/feature/interface-system/runs/craft.S5.json:1" }
+    },
+    "findings": [],
+    "notes": [
+        {
+            "what": "Previous review at 4f4e524 REJECTED; all three findings now resolved",
+            "why": "Previous whole-candidate review (recorded at 4f4e524 in runs/review.candidate.json, now in git history) derived REJECTED from three no answers, owner implementation: (1) PRD-ITEM and (2) EVID-1 — npm run check exited 1 at HEAD because the five added run-record JSON files were single-line; resolved by b18583e (vp check --fix on the record files, recommitted; check now exits 0, observation R14). (3) CODE-D1 — Card/Panel/Alert primitives were imported by zero pages; resolved by c512546, which adopts Card for all Builds/Show sections and Alert for the heal notice and pending deploy-gate banner (observation R17). Additionally the previous review could not run npm run test:e2e (no server); now run at b18583e with a live server, exit 0, core loop passed (observation R16), plus two host runs. All three findings are resolved; the reassessment answers all printed questions again at b18583e.",
+            "how": "No further action: b18583e reformats the record JSON (check exit 0), c512546 adopts Card/Alert on the build page, e2e verified exit 0 at b18583e with a live server (observation R16)",
+            "locator": "docs/feature/interface-system/runs/review.candidate.json:1"
+        }
+    ],
+    "observations": [
+        {
+            "id": "R13",
+            "text": "Reassessment candidate identity: lane HEAD b18583e00a4c3ca9878a8cc5b48fafb6f6978c94 (branch lane/interface-system) vs feature base b16aded. Delta since the rejected review at 4f4e524: commit c512546 (feat: adopt Card and Alert primitives on the build page — only production file changed: resources/js/pages/Builds/Show.tsx, 22 insertions/28 deletions) and commit b18583e (chore: formatter-fixed nwdes record JSON + the published whole-candidate review record; docs/feature/** only, 11 files). Previous review (runs/review.candidate.json at 4f4e524) was REJECTED with three no answers: PRD-ITEM, EVID-1 (npm run check exit 1 on single-line record JSON) and CODE-D1 (Card/Panel/Alert imported by zero pages).\n",
+            "commit": "52d41e0b9765472982ba85a3f8418233ce9fdcea",
+            "clean": true
+        },
+        {
+            "id": "R14",
+            "text": "Gate run at reviewed commit b18583e (clean tree), argv \"npm run check\" (vp check): exit 0. stdout: \"pass: All 64 files are correctly formatted (492ms, 4 threads)\" and \"pass: Found no warnings, lint errors, or type errors in 40 files (627ms, 4 threads)\". This resolves the previous EVID-1/PRD-ITEM finding: the five single-line record files docs/feature/interface-system/runs/craft.S1-S5.json were reformatted by vp check --fix and committed in b18583e, so the declared verification command now exits 0 at HEAD.\n",
+            "commit": "52d41e0b9765472982ba85a3f8418233ce9fdcea",
+            "clean": true
+        },
+        {
+            "id": "R15",
+            "text": "Gate run at reviewed commit b18583e (clean tree), argv \"npm run types:check\" (tsc --noEmit): exit 0, no output. argv \"npm run build\" (vp build): exit 0, built in 805ms, chunk-size warning only. argv \"cargo check --quiet\": exit 0. All at HEAD b18583e.\n",
+            "commit": "52d41e0b9765472982ba85a3f8418233ce9fdcea",
+            "clean": true
+        },
+        {
+            "id": "R16",
+            "text": "Gate run at reviewed commit b18583e against the live server: argv \"CHROME_PATH=/usr/bin/google-chrome BASE_URL=http://127.0.0.1:8000 npm run test:e2e\" (node tests/e2e/core-loop.mjs): exit 0, output ends \"✓ core loop passed: http://127.0.0.1:8000/repositories/8 · change request 8\" after commit-and-fire, wait-for-firing and land steps. The host also reports two earlier exit-0 runs (one after the Card/Alert change). This resolves the e2e evidence gap noted in the previous review (observation R12 there: no server in the review environment).\n",
+            "commit": "52d41e0b9765472982ba85a3f8418233ce9fdcea",
+            "clean": true
+        },
+        {
+            "id": "R17",
+            "text": "Resolution of the previous CODE-D1 finding (Card/Panel/Alert unused): commit c512546 makes resources/js/pages/Builds/Show.tsx import Card (line 7) and Alert (line 5) and use them — Card with title for all page sections (job outputs, artifacts, sessions, cancel this run, run it again, dispatch an agent, deploy gate decisions) and Alert tone=\"warning\" for the \"let the kiln heal this\" notice and the \"awaiting a person's decision\" pending deploy-gate banner. grep confirms components/card and components/alert are now imported (Builds/Show.tsx); zero zinc-* classes remain in resources/ (grep exit 1, 0 matches). Button/FormField/Tabs/StatusBadge/EmptyState/ConfirmDialog remain in use across the other core pages as recorded in the previous review.\n",
+            "commit": "52d41e0b9765472982ba85a3f8418233ce9fdcea",
+            "clean": true
+        },
+        {
+            "id": "R18",
+            "text": "Gate re-run at current lane HEAD 52d41e0b9765472982ba85a3f8418233ce9fdcea (52d41e0 adds only .nwave/examine.json and .nwave/config.json examine.public — orchestrator EXAMINE declaration, no production code): npm run types:check exit 0; npm run build exit 0. npm run check at this HEAD reports exactly 1 formatting issue, in the untracked in-progress nwdes review draft docs/feature/interface-system/.nwdes-drafts/review.candidate.json — not in any tracked candidate file; with the draft absent (as at the earlier run: \"pass: All 64 files are correctly formatted\", \"pass: Found no warnings, lint errors, or type errors in 40 files\", exit 0) the tracked candidate at b18583e/52d41e0 passes. The published review record itself gets formatter-fixed when the orchestrator commits it, as happened for the previous round in b18583e.\n",
+            "commit": "52d41e0b9765472982ba85a3f8418233ce9fdcea",
+            "clean": true
+        }
+    ],
+    "commit": "52d41e0b9765472982ba85a3f8418233ce9fdcea",
+    "outcome": "accepted",
+    "diagnostic": "Reassessment of interface-system at lane HEAD 52d41e0b9765472982ba85a3f8418233ce9fdcea (feature base b16aded; production delta since the rejected review at 4f4e524 is exactly c512546's resources/js/pages/Builds/Show.tsx; b18583e reformats the nwdes record JSON and publishes the previous review record; 52d41e0 adds only the .nwave EXAMINE declaration). Previous whole-candidate review (recorded at 4f4e524) was REJECTED with three findings, all now resolved: (1)+(2) PRD-ITEM/EVID-1 — npm run check exited 1 on the single-line record JSON; b18583e ran vp check --fix and recommitted, and at the reviewed candidate npm run check now exits 0 (\"All 64 files are correctly formatted\", no warnings/lint/type errors — observation R14, re-run at HEAD R18 where the only flagged file is the untracked in-progress nwdes draft itself, not candidate bytes). (3) CODE-D1 — Card/Panel/Alert were imported by zero pages; c512546 adopts Card for every Builds/Show section and Alert for the heal notice and pending deploy-gate banner (observation R17, locator resources/js/pages/Builds/Show.tsx:5,7). The e2e gap is closed too: CHROME_PATH=/usr/bin/google-chrome BASE_URL=http://127.0.0.1:8000 npm run test:e2e exits 0, \"✓ core loop passed\" (observation R16, run by this reviewer against the live server, plus two host runs). Gates run by this reviewer: npm run check exit 0, npm run types:check exit 0, npm run build exit 0, cargo check exit 0, npm run test:e2e exit 0. Substance re-verified: zero zinc-* in resources/ (grep exit 1), kiln-token contrast all >= 4.5:1 (worst muted-on-surface2 5.20:1), CoalBed fix, one main per page, focus/reduced-motion/labels/aria wiring, Build page single-instrument + approver/role/reason + repo/CR links — unchanged from the previous review's observations, which remain in git history. All re-asked printed questions (23) answered yes; no danger-floor findings. Verdict: ACCEPTED."
+}
