@@ -143,6 +143,7 @@ async fn pushes_start_mirror_syncs(app: Application) -> laravel::Result<()> {
 
     app.job(AfterPush {
         repository_id: repository.id,
+        branches: Vec::new(),
     })
     .await
     .assert_succeeded();

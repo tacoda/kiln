@@ -32,7 +32,7 @@ pub async fn info_refs(
         None => return Ok(challenge()),
     };
 
-    bridge(repository, path, request, Some(user)).await
+    bridge(repository, path, request, Some(user), Vec::new()).await
 }
 
 pub async fn service(
@@ -49,26 +49,78 @@ pub async fn service(
         None => return Ok(challenge()),
     };
 
-    // The browser's landing updates the trunk ref directly; a git client may
-    // not push it. This is defense in depth beside the pre-receive hook.
-    if push && let Some(body) = request.content() {
-        let trunk = support::default_branch(repository.id).await?;
+    let repository_id = repository.id;
 
-        if updates_ref(body, &format!("refs/heads/{trunk}")) {
+    // The browser's landing updates the default branch ref directly; a git
+    // client may not push it. This is defense in depth beside the pre-receive
+    // hook. Other branches accept direct pushes from write members. The
+    // pushed refs are threaded into AfterPush so runs fire for exactly the
+    // pushed branches.
+    let mut pushed_branches = Vec::new();
+
+    if push && let Some(body) = request.content() {
+        let default_branch = support::default_branch(repository_id).await?;
+
+        if updates_ref(body, &format!("refs/heads/{default_branch}")) {
             return Ok(laravel::http::Response::new(format!(
-                "kiln: direct pushes to {trunk} are disabled — open a change request and land it with evidence.\n"
+                "kiln: direct pushes to {default_branch} (the default branch) are disabled — open a change request and land it with evidence.\n"
             ))
             .with_status(403));
         }
+
+        pushed_branches = updated_branches(body);
     }
 
-    bridge(repository, path, request, Some(user)).await
+    bridge(repository, path, request, Some(user), pushed_branches).await
 }
 
 /// Whether a git receive-pack request updates the named ref. Smart HTTP
 /// sends pkt-line command records before the pack; we only need the ref name.
 fn updates_ref(body: &[u8], refname: &str) -> bool {
     let needle = refname.as_bytes();
+
+    for payload in pkt_line_payloads(body) {
+        if payload.windows(needle.len()).any(|window| window == needle) {
+            return true;
+        }
+    }
+
+    false
+}
+
+/// The branch names (`refs/heads/...`) a receive-pack request updates, minus
+/// deletions (a zero new sha). Threaded into `AfterPush` so a push fires
+/// runs for exactly these branches.
+fn updated_branches(body: &[u8]) -> Vec<String> {
+    let mut branches = Vec::new();
+
+    for payload in pkt_line_payloads(body) {
+        // A command record is `<old> <new> <refname>` with optional
+        // capabilities after a NUL on the first record.
+        let line = payload.split(|byte| *byte == 0).next().unwrap_or(payload);
+        let Ok(line) = std::str::from_utf8(line) else { continue };
+
+        let mut fields = line.split_whitespace();
+
+        let (Some(_old), Some(new), Some(refname)) = (fields.next(), fields.next(), fields.next()) else {
+            continue;
+        };
+
+        if new.chars().all(|digit| digit == '0') {
+            continue;
+        }
+
+        if let Some(branch) = refname.strip_prefix("refs/heads/") {
+            branches.push(branch.to_owned());
+        }
+    }
+
+    branches
+}
+
+/// The pkt-line payloads of a smart-HTTP request body, in order.
+fn pkt_line_payloads(body: &[u8]) -> Vec<&[u8]> {
+    let mut payloads = Vec::new();
     let mut offset = 0;
 
     while offset + 4 <= body.len() {
@@ -79,24 +131,16 @@ fn updates_ref(body: &[u8], refname: &str) -> bool {
             break;
         };
 
-        if length == 0 {
+        if length == 0 || length < 4 || offset + length > body.len() {
             break;
         }
 
-        if length < 4 || offset + length > body.len() {
-            break;
-        }
-
-        let line = &body[offset + 4..offset + length];
-
-        if line.windows(needle.len()).any(|window| window == needle) {
-            return true;
-        }
+        payloads.push(&body[offset + 4..offset + length]);
 
         offset += length;
     }
 
-    false
+    payloads
 }
 
 /// Authenticates the request's git access token and checks it against the
@@ -130,6 +174,7 @@ async fn bridge(
     path: String,
     request: Request,
     user: Option<crate::models::User>,
+    pushed_branches: Vec<String>,
 ) -> laravel::Result<Response> {
     let method = request.method().as_str().to_owned();
 
@@ -169,6 +214,7 @@ async fn bridge(
     if method == "POST" && path.ends_with("git-receive-pack") {
         AfterPush {
             repository_id: repository.id,
+            branches: pushed_branches,
         }
         .dispatch()
         .await?;
@@ -237,10 +283,10 @@ fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
 
 #[cfg(test)]
 mod tests {
-    use super::updates_ref;
+    use super::{updated_branches, updates_ref};
 
     #[test]
-    fn finds_a_trunk_update_in_a_pkt_line() {
+    fn finds_a_default_branch_update_in_a_pkt_line() {
         let line = format!(
             "{} {} refs/heads/main\0 report-status\n",
             "a".repeat(40),
@@ -250,5 +296,18 @@ mod tests {
 
         assert!(updates_ref(body.as_bytes(), "refs/heads/main"));
         assert!(!updates_ref(body.as_bytes(), "refs/heads/change/1"));
+    }
+
+    #[test]
+    fn updated_branches_names_pushed_heads_and_skips_deletions() {
+        let push = format!(
+            "{} {} refs/heads/feature/x\0 report-status\n",
+            "a".repeat(40),
+            "b".repeat(40)
+        );
+        let delete = format!("{} {} refs/heads/old\n", "c".repeat(40), "0".repeat(40));
+        let body = format!("{:04x}{push}{:04x}{delete}0000", push.len() + 4, delete.len() + 4);
+
+        assert_eq!(updated_branches(body.as_bytes()), vec!["feature/x".to_owned()]);
     }
 }

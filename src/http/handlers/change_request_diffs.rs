@@ -6,7 +6,7 @@ use laravel::validation::Valid;
 use crate::models::{ChangeRequest, DiffComment, RepositoryPolicy, User};
 use crate::support;
 
-/// The diff: what this change touches, against the trunk, with the notes
+/// The diff: what this change touches, against the base branch, with the notes
 /// people left on its lines.
 pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> laravel::Result<Page> {
     let repository = change_request.repository().first_or_fail().await?;

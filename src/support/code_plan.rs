@@ -139,7 +139,7 @@ fn execution_paths(changed: &[String], edges: &[(String, String)]) -> Vec<Vec<St
     paths
 }
 
-/// What this change touches: everything different from the trunk, plus
+/// What this change touches: everything different from the base branch, plus
 /// whatever the worktree holds uncommitted.
 async fn changed_files(change_request: &ChangeRequest) -> laravel::Result<Vec<String>> {
     let worktree = worktree_dir(change_request.id);

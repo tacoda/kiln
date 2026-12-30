@@ -194,8 +194,8 @@ export default function Dashboard({ repositories, change_requests, notifications
                                     />
                                     <FormField
                                         name="mirror_branch"
-                                        label="Branch (defaults to the trunk)"
-                                        placeholder="Branch (defaults to the trunk)"
+                                        label="Branch (defaults to the default branch)"
+                                        placeholder="Branch (defaults to the default branch)"
                                         className="flex-1 "
                                     />
                                 </div>

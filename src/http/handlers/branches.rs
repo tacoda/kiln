@@ -39,6 +39,9 @@ pub struct NewBranchChangeRequest {
     #[validate(required, max_length(255))]
     title: String,
     body: Option<String>,
+    /// The base branch to land into; empty means the repository's default branch.
+    #[validate(max_length(255))]
+    base_branch: Option<String>,
 }
 
 /// The branches tab's data: every branch with its head, progress against the
@@ -268,8 +271,8 @@ pub async fn destroy(
     Ok(Redirect::to(format!("/repositories/{}?tab=branches", repository.id)))
 }
 
-/// Opens a change request with head = this branch and base = the default
-/// branch. Write members only.
+/// Opens a change request with head = this branch and base = the chosen base
+/// branch (the repository's default branch when empty). Write members only.
 pub async fn store_change_request(
     user: Authenticated<User>,
     repository: Repository,
@@ -286,8 +289,11 @@ pub async fn store_change_request(
         .into());
     }
 
+    let base_branch = input.base_branch.as_deref().map(str::trim).filter(|b| !b.is_empty());
+
     let change_request =
-        actions::open_change_request_on_branch(&repository, &user, &branch, &input.title, &input.body).await?;
+        actions::open_change_request_on_branch(&repository, &user, &branch, &input.title, &input.body, base_branch)
+            .await?;
 
     Ok(redirect!(crate::http::handlers::change_requests::show, &change_request))
 }

@@ -53,7 +53,9 @@ async fn creating_a_change_request_cuts_a_branch_from_the_trunk(app: Application
 }
 
 #[laravel::test]
-async fn a_passing_firing_lets_a_change_request_land(app: Application) -> laravel::Result<()> {
+async fn a_passing_firing_lets_a_change_request_land_and_keeps_the_head_branch(
+    app: Application,
+) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 
     let author = create!(app::models::User {
@@ -107,10 +109,11 @@ async fn a_passing_firing_lets_a_change_request_land(app: Application) -> larave
     assert_eq!(change_request.merge_commit_sha.as_deref(), Some(tip.as_str()));
     assert!(change_request.merged_at.is_some());
 
-    // The trunk fast-forwarded onto the exact commit that passed, and the
-    // change branch is gone.
-    assert_eq!(support::head_sha(repository.id, "main").await?, Some(tip));
-    assert_eq!(support::head_sha(repository.id, "change/1").await?, None);
+    // The base branch fast-forwarded onto the exact commit that passed; the
+    // head branch is kept (only the worktree is removed), so it stays visible
+    // with a link to the merged request.
+    assert_eq!(support::head_sha(repository.id, "main").await?, Some(tip.clone()));
+    assert_eq!(support::head_sha(repository.id, "change/1").await?, Some(tip.clone()));
     assert!(
         tokio::fs::metadata(support::worktree_dir(change_request.id))
             .await
@@ -1005,6 +1008,215 @@ async fn a_file_can_be_renamed_and_deleted_in_the_worktree(app: Application) -> 
 
     let files = app::support::worktree_files(&change_request).await?;
     assert!(!files.iter().any(|file| file.path == "docs/notes.txt"));
+
+    Ok(())
+}
+
+async fn seed_write_author(repository: &app::models::Repository) -> laravel::Result<app::models::User> {
+    let author = create!(app::models::User {
+        name: "Abigail".to_owned(),
+        email: "abigail@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    create!(app::models::Membership {
+        repository_id: repository.id,
+        user_id: author.id,
+        role: app::models::Role::Write,
+    })
+    .await?;
+
+    Ok(author)
+}
+
+#[laravel::test]
+async fn opening_a_change_request_on_a_non_default_base_cuts_the_head_from_that_base(
+    app: Application,
+) -> laravel::Result<()> {
+    let (repository, main_sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let author = seed_write_author(&repository).await?;
+
+    // A non-default base branch, one commit ahead of the default branch.
+    common::seed_branch(&repository, "release").await?;
+    let release_sha = support::head_sha(repository.id, "release").await?.unwrap();
+
+    app.post(format!("/repositories/{}/change-requests", repository.id))
+        .acting_as(&author)
+        .form([("title", "Land into release"), ("base_branch", "release")])
+        .await
+        .assert_redirect();
+
+    let change_request = ChangeRequest::first_where(ChangeRequest::repository_id.eq(repository.id))
+        .await?
+        .unwrap();
+
+    assert_eq!(change_request.base_branch, "release");
+    assert_eq!(change_request.head_branch, "change/1");
+
+    // The head was cut from the chosen base, not from the default branch.
+    assert_eq!(support::head_sha(repository.id, "change/1").await?, Some(release_sha));
+    assert_ne!(support::head_sha(repository.id, "change/1").await?, Some(main_sha));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn opening_a_change_request_with_an_existing_head_branch_uses_it(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let author = seed_write_author(&repository).await?;
+
+    common::seed_branch(&repository, "feature/x").await?;
+
+    app.post(format!("/repositories/{}/change-requests", repository.id))
+        .acting_as(&author)
+        .form([("title", "From an existing branch"), ("head_branch", "feature/x")])
+        .await
+        .assert_redirect();
+
+    let change_request = ChangeRequest::first_where(ChangeRequest::repository_id.eq(repository.id))
+        .await?
+        .unwrap();
+
+    assert_eq!(change_request.head_branch, "feature/x");
+    assert_eq!(change_request.base_branch, "main");
+    assert_eq!(change_request.state, ChangeRequestState::Open);
+
+    // The worktree is attached to the existing head, and no change/N branch was cut.
+    assert!(
+        tokio::fs::metadata(support::worktree_dir(change_request.id))
+            .await
+            .is_ok()
+    );
+    assert_eq!(support::head_sha(repository.id, "change/1").await?, None);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_duplicate_open_head_branch_links_to_the_existing_request(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let author = seed_write_author(&repository).await?;
+
+    common::seed_branch(&repository, "feature/x").await?;
+
+    app.post(format!("/repositories/{}/change-requests", repository.id))
+        .acting_as(&author)
+        .form([("title", "First"), ("head_branch", "feature/x")])
+        .await
+        .assert_redirect();
+
+    let first = ChangeRequest::first_where(ChangeRequest::repository_id.eq(repository.id))
+        .await?
+        .unwrap();
+
+    // A second open on the same head returns the existing request, not a new one.
+    app.post(format!("/repositories/{}/change-requests", repository.id))
+        .acting_as(&author)
+        .form([("title", "Duplicate"), ("head_branch", "feature/x")])
+        .await
+        .assert_redirect();
+
+    let open = ChangeRequest::query()
+        .filter(
+            ChangeRequest::repository_id.eq(repository.id)
+                & ChangeRequest::head_branch.eq("feature/x")
+                & ChangeRequest::state.eq(ChangeRequestState::Open),
+        )
+        .get()
+        .await?;
+
+    assert_eq!(open.len(), 1, "at most one open change request per head branch");
+    assert_eq!(open[0].id, first.id);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn opening_a_change_request_refuses_a_base_that_does_not_exist(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let author = seed_write_author(&repository).await?;
+
+    app.post(format!("/repositories/{}/change-requests", repository.id))
+        .acting_as(&author)
+        .form([("title", "Bad base"), ("base_branch", "nope")])
+        .await
+        .assert_status(409);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn opening_a_change_request_refuses_base_equal_to_head(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let author = seed_write_author(&repository).await?;
+
+    common::seed_branch(&repository, "feature/x").await?;
+
+    app.post(format!("/repositories/{}/change-requests", repository.id))
+        .acting_as(&author)
+        .form([
+            ("title", "Same"),
+            ("base_branch", "feature/x"),
+            ("head_branch", "feature/x"),
+        ])
+        .await
+        .assert_status(409);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn landing_into_a_non_default_base_keeps_the_head_branch_and_removes_the_worktree(
+    app: Application,
+) -> laravel::Result<()> {
+    let (repository, main_sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let author = seed_write_author(&repository).await?;
+
+    common::seed_branch(&repository, "release").await?;
+
+    app.post(format!("/repositories/{}/change-requests", repository.id))
+        .acting_as(&author)
+        .form([("title", "Land into release"), ("base_branch", "release")])
+        .await
+        .assert_redirect();
+
+    let change_request = ChangeRequest::first_where(ChangeRequest::repository_id.eq(repository.id))
+        .await?
+        .unwrap();
+    assert_eq!(change_request.base_branch, "release");
+
+    let tip = push_commit_onto_change_branch(&repository, &change_request).await?;
+
+    create!(Build {
+        repository: &repository,
+        branch: change_request.head_branch.clone(),
+        sha: tip.clone(),
+        status: BuildStatus::Succeeded,
+        trigger: "push".to_owned(),
+        inputs: None,
+    })
+    .await?;
+
+    app.post(format!("/change-requests/{}/lands", change_request.id))
+        .acting_as(&author)
+        .await
+        .assert_redirect();
+
+    let change_request = ChangeRequest::find_or_fail(change_request.id).await?;
+    assert_eq!(change_request.state, ChangeRequestState::Merged);
+
+    // The chosen base fast-forwarded onto the passing tip...
+    assert_eq!(support::head_sha(repository.id, "release").await?, Some(tip.clone()));
+    // ...the default branch was not touched...
+    assert_eq!(support::head_sha(repository.id, "main").await?, Some(main_sha));
+    // ...and the head branch is kept while the worktree is gone.
+    assert_eq!(support::head_sha(repository.id, "change/1").await?, Some(tip.clone()));
+    assert!(
+        tokio::fs::metadata(support::worktree_dir(change_request.id))
+            .await
+            .is_err()
+    );
 
     Ok(())
 }

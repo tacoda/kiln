@@ -115,7 +115,7 @@ try {
 
     step('land the change request');
     await page.goto(`${BASE}/change-requests/${changeRequestId}`);
-    await page.getByRole('button', { name: 'Land on the trunk' }).click();
+    await page.getByRole('button', { name: 'Land on main' }).click();
     await page.getByText('landed as').waitFor({ timeout: 30_000 });
 
     if (pageErrors.length > 0) {

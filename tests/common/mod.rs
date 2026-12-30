@@ -92,6 +92,7 @@ pub async fn seed_reviewed_change_request(
     // review skips with a recorded notice.
     app.job(app::jobs::AfterPush {
         repository_id: repository.id,
+        branches: Vec::new(),
     })
     .await;
 

@@ -29,7 +29,7 @@ pub struct NewRepository {
     #[validate(regex(r"\A[\w.-]+/[\w.-]+\z"))]
     mirror_remote: Option<String>,
     mirror_token: Option<String>,
-    /// The synced branch; empty means the trunk.
+    /// The synced branch; empty means the default branch.
     mirror_branch: Option<String>,
 }
 
@@ -85,7 +85,7 @@ pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>
 
     // An import clones the remote's history into a fresh directory. A new
     // repository is seeded with a first commit and a starter workflow, so a
-    // browser-only user can cut the first change request from a real trunk.
+    // browser-only user can cut the first change request from a real default branch.
     if let Some(url) = &import_url {
         tokio::fs::remove_dir_all(support::repository_dir(repository.id))
             .await
@@ -150,7 +150,7 @@ pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>
         }
     }
 
-    support::install_trunk_hook(repository.id).await?;
+    support::install_default_branch_hook(repository.id).await?;
 
     Ok(redirect!(crate::http::handlers::repositories::show, &repository))
 }
@@ -184,18 +184,20 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
 
     let owner = json!({ "name": owner.name, "email": owner.email });
 
-    let trunk = support::default_branch(repository.id).await?;
+    let default_branch = support::default_branch(repository.id).await?;
 
-    // CI is either the legacy build commands or workflow files on the trunk.
-    let has_ci =
-        !repository.commands.0.is_empty() || !crate::support::workflow_files(repository.id, &trunk).await?.is_empty();
+    // CI is either the legacy build commands or workflow files on the default branch.
+    let has_ci = !repository.commands.0.is_empty()
+        || !crate::support::workflow_files(repository.id, &default_branch)
+            .await?
+            .is_empty();
 
-    // The workflows the trunk declares, with their triggers and the inputs
-    // a manual run must carry. A file that doesn't parse shows its error —
-    // the same loud failure the firing would raise.
+    // The workflows the default branch declares, with their triggers and the
+    // inputs a manual run must carry. A file that doesn't parse shows its
+    // error — the same loud failure the firing would raise.
     let mut workflows = Vec::new();
 
-    for (path, text) in support::workflow_files(repository.id, &trunk).await? {
+    for (path, text) in support::workflow_files(repository.id, &default_branch).await? {
         match definition::parse(&path, &text) {
             Ok(workflow) => workflows.push(json!({
                 "path": path,
@@ -241,7 +243,7 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
     let clone_url = format!("{}/git/{}", laravel::config::config().app.url, repository.id);
 
     // The Branches tab reads the branch list: every ref with its head,
-    // progress against the trunk, latest run, and change requests.
+    // progress against the default branch, latest run, and change requests.
     let branches = crate::http::handlers::branches::summaries(&repository).await?;
 
     // The deploy story: the repository's targets, and what is live where.
@@ -274,7 +276,7 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
             can_admin,
             has_ci,
             clone_url,
-            trunk,
+            default_branch,
             branches,
         },
     ))

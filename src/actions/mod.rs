@@ -15,6 +15,6 @@ pub use install_agent_plugin::{install_agent_plugin, uninstall_agent_plugin};
 pub use install_agent_skill::{install_agent_skill, uninstall_agent_skill};
 pub use land_change_request::land_change_request;
 pub use land_change_request::mark_landed;
-pub use open_change_request::{open_change_request, open_change_request_on_branch};
+pub use open_change_request::{open_change_request, open_change_request_on_branch, open_change_request_with_branches};
 pub use record_journey::mark_read;
 pub use record_journey::record_journey;

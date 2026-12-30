@@ -26,7 +26,7 @@ browser. Nothing local is required.**
    appear on first mention per page. A pull request is a change request.
    Repositories are not called products.
 6. **Not a public forge.** kiln is a git-based change system. Mirrors stay
-   — they sync a configured branch to another forge (the trunk by default,
+   — they sync a configured branch to another forge (the default branch by default,
    configurable per mirror), and commit statuses are posted there. But the
    git endpoints are no longer a user surface: they exist for the agents
    and workflows running on the server. All human development is in the
@@ -36,8 +36,8 @@ browser. Nothing local is required.**
 
 Shipped and reviewed (docs/review.md): in-app accounts, per-repository
 branch sync to four forges, token-authenticated git endpoints for the
-server-side agents, trunk-based change requests cut from the default
-branch with attached worktrees, TOML workflows with deploy-approval
+server-side agents, change requests on any base branch with attached
+worktrees, TOML workflows with deploy-approval
 gates, agent dispatch with session replay, the MCP server, and the event
 log recording everything.
 
@@ -55,17 +55,21 @@ encodes:
   behavior specifications for the flows, tests under every change. The
   test suite is the specification: 48 tests and counting, run serially
   against isolated databases.
-- **CI.** Every commit fires checks — trunk pushes, change branches,
+- **CI.** Every commit fires checks — pushes to any branch, change branches,
   worktree commits alike. Nothing merges without a passing firing.
-- **CD — delivery, not deployment.** A passing change on the trunk is
-  deliverable by definition: the landing fast-forwards the trunk and the
+- **CD — delivery, not deployment.** A passing change on the base branch is
+  deliverable by definition: the landing fast-forwards the base branch and the
   change is done. Continuous deployment is just a particular
   configuration of the workflow — a deploy job with no gate — while
   production deploys default to a person's approval. Both are
-  configurations, not separate concepts.
-- **Trunk-based development.** Short-lived change branches cut from the
-  trunk, landed fast by fast-forward, deleted on landing. No long-lived
-  branches anywhere.
+  configurations, not separate concepts. Deploy jobs run from the default
+  branch.
+- **Any-branch development** (supersedes the earlier trunk-only model; issue #9).
+  Change requests base on any existing branch — the default branch by default —
+  and use a new `change/N` head cut from the base or an existing branch as the
+  head. Landing fast-forwards the chosen base and keeps the head branch; branches
+  are ordinary visible work-in-progress. The default branch stays protected from
+  direct pushes.
 - **Browser-first.** All development happens on the server, reached from
   the browser; cloning stays as the optional path.
 
@@ -283,7 +287,7 @@ the file named — and grows three shapes:
 
 - **Schedule**: `on` gains `"schedule"` with a cron table —
   `[on.schedule] cron = "0 3 * * *"` — fired by the scheduler kiln already
-  runs. A scheduled run works the trunk.
+  runs. A scheduled run works the default branch.
 - **Manual with inputs**: `"manual"` gains typed inputs declared in the
   file — `[inputs.<name>]` with `type` (string, number, boolean, choice),
   `default`, `required`, and `description`. The Run button renders the
@@ -390,7 +394,7 @@ leave their work behind: a nightly sweep that finds something has nowhere
 to put it.
 
 - A workflow can mark an agent step as filing its work: the agent works in
-  a worktree cut from the trunk, and when its session finishes with
+  a worktree cut from the base branch, and when its session finishes with
   changes there, kiln opens a change request from that worktree — branch,
   commits, and a discussion the session's findings land in — and the run's
   timeline links to it.
@@ -421,7 +425,7 @@ concepts and workflows deserve first-class, one-keystroke reach:
 - **Per-repository actions**: run a workflow by hand, open the worktree's
   console, watch what's live.
 - **Per-change-request actions**: read the diff, comment, rebase onto the
-  trunk, land, dispatch an agent.
+  base branch, land, dispatch an agent.
 - **Per-run actions**: re-run, dispatch an agent, follow the sessions it
   spawned.
 

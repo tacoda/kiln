@@ -1,4 +1,5 @@
 use laravel::model::create;
+use laravel::process;
 use laravel::testing::prelude::*;
 
 use app::models::{Membership, Repository, Role, User};
@@ -125,6 +126,68 @@ async fn the_git_bridge_refuses_a_stranger_without_membership(app: Application) 
 
     app.get(format!("/git/{}/info/refs?service=git-upload-pack", repository.id))
         .header("authorization", basic_header_for(&stranger_token))
+        .await
+        .assert_ok();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_direct_push_to_the_default_branch_is_refused_and_other_branches_accept_pushes(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = user_with_token("Taylor", "taylor@example.com").await?;
+
+    let repository = create!(Repository {
+        user: &user,
+        name: "kiln-demo",
+        commands: (laravel::db::Json(Vec::new())),
+    })
+    .await?;
+
+    support::create_repository(repository.id).await?;
+
+    create!(Membership {
+        repository_id: repository.id,
+        user_id: user.id,
+        role: Role::Write,
+    })
+    .await?;
+
+    // A receive-pack body updating the default branch's ref is refused (403)
+    // before git http-backend runs.
+    let line = format!(
+        "{} {} refs/heads/main\0 report-status\n",
+        "a".repeat(40),
+        "b".repeat(40)
+    );
+    let body = format!("{:04x}{line}0000", line.len() + 4);
+
+    // git is faked so the bridge never shells out; the default branch reads as
+    // "main" so only a refs/heads/main update is refused.
+    let _processes = process::fake()
+        .with("git symbolic-ref *", process::result().output("main\n"))
+        .with(
+            "git http-backend",
+            process::result().output("Status: 200 OK\r\nContent-Type: text/plain\r\n\r\nok"),
+        )
+        .with("git *", process::result().output(""));
+
+    app.post(format!("/git/{}/git-receive-pack", repository.id))
+        .header("authorization", basic_header())
+        .header("content-type", "application/x-git-receive-pack-request")
+        .body(body)
+        .await
+        .assert_forbidden();
+
+    // A push to any other branch is not refused by kiln; it bridges to git.
+    let other = format!("{} {} refs/heads/feature/x\n", "a".repeat(40), "b".repeat(40));
+    let body2 = format!("{:04x}{other}0000", other.len() + 4);
+
+    app.post(format!("/git/{}/git-receive-pack", repository.id))
+        .header("authorization", basic_header())
+        .header("content-type", "application/x-git-receive-pack-request")
+        .body(body2)
         .await
         .assert_ok();
 

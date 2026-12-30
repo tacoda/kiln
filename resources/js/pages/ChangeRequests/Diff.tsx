@@ -33,7 +33,7 @@ const lineClass = (kind: string) =>
             ? 'text-kiln-muted'
             : 'text-kiln-dim';
 
-/// The diff: what this change touches, file by file, against the trunk.
+/// The diff: what this change touches, file by file, against the base branch.
 export default function Diff({ change_request, repository, files, comments, can_write }: Props) {
     // The line a new note anchors to: the file and the new-side number.
     const [anchor, setAnchor] = useState<{ path: string; line: number } | null>(null);

@@ -88,19 +88,20 @@ pub async fn configure_repository(repository_id: u64) -> laravel::Result<()> {
     Ok(())
 }
 
-/// Installs the pre-receive hook that keeps the trunk readable only through
-/// the browser's landing flow. The web create/import path installs it; the
-/// low-level repository factory does not, so tests can seed refs directly.
-pub async fn install_trunk_hook(repository_id: u64) -> laravel::Result<()> {
+/// Installs the pre-receive hook that keeps the default branch readable only
+/// through the browser's landing flow. The web create/import path installs
+/// it; the low-level repository factory does not, so tests can seed refs
+/// directly. Other branches accept direct pushes from write members.
+pub async fn install_default_branch_hook(repository_id: u64) -> laravel::Result<()> {
     let path = std::path::Path::new(&repository_dir(repository_id)).join("hooks/pre-receive");
 
     tokio::fs::create_dir_all(path.parent().unwrap_or(std::path::Path::new("."))).await?;
 
     let script = r#"#!/bin/sh
-trunk=$(git symbolic-ref --short HEAD 2>/dev/null || echo main)
+default_branch=$(git symbolic-ref --short HEAD 2>/dev/null || echo main)
 while read old new ref; do
-  if [ "$ref" = "refs/heads/$trunk" ]; then
-    echo "kiln: direct pushes to $trunk are disabled — open a change request and land it with evidence." >&2
+  if [ "$ref" = "refs/heads/$default_branch" ]; then
+    echo "kiln: direct pushes to $default_branch (the default branch) are disabled — open a change request and land it with evidence." >&2
     exit 1
   fi
 done
@@ -123,7 +124,7 @@ exit 0
 
 /// Seeds a new repository with a first commit: a README and a starter
 /// workflow generated from the create form's commands. A browser-only user
-/// then has a trunk and a workflow to cut the first change request from.
+/// then has a default branch and a workflow to cut the first change request from.
 pub async fn seed_repository(
     repository_id: u64,
     name: &str,
@@ -234,10 +235,11 @@ pub async fn head_sha(repository_id: u64, branch: &str) -> laravel::Result<Optio
     }
 }
 
-/// Cuts a change branch from the trunk, so creating a change request never
-/// requires a pre-existing branch.
-pub async fn create_change_branch(repository_id: u64, branch: &str) -> laravel::Result<()> {
-    Process::new(["git", "branch", branch, "HEAD"])
+/// Cuts a change branch from `start` (a branch or commit, normally the
+/// chosen base branch), so creating a change request never requires a
+/// pre-existing branch and never assumes the default branch.
+pub async fn create_change_branch(repository_id: u64, branch: &str, start: &str) -> laravel::Result<()> {
+    Process::new(["git", "branch", branch, start])
         .path(repository_dir(repository_id))
         .run()
         .await?

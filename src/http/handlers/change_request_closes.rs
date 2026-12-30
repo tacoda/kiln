@@ -4,8 +4,9 @@ use laravel::prelude::*;
 use crate::models::{ChangeRequest, ChangeRequestState, RepositoryPolicy, User};
 use crate::support;
 
-/// Closes a change request without landing it: the worktree and branch are
-/// removed, the request is marked closed, and the decision is on the record.
+/// Closes a change request without landing it: the worktree is removed and
+/// the head branch is kept (deleting a branch is a separate action), the
+/// request is marked closed, and the decision is on the record.
 pub async fn store(user: Authenticated<User>, change_request: ChangeRequest) -> laravel::Result<Redirect> {
     let repository = change_request.repository().first_or_fail().await?;
 
@@ -16,7 +17,6 @@ pub async fn store(user: Authenticated<User>, change_request: ChangeRequest) -> 
     }
 
     support::remove_worktree(repository.id, change_request.id).await?;
-    let _ = support::delete_branch(repository.id, &change_request.head_branch).await;
 
     let mut change_request = change_request;
 

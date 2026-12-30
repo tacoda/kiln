@@ -246,7 +246,7 @@ export default function Show({
                                             disabled={processing || !landable}
                                             className="rounded-md bg-kiln-success px-3 py-1.5 text-xs font-medium text-kiln-bg hover:bg-kiln-success disabled:cursor-not-allowed disabled:opacity-40"
                                         >
-                                            Land on the trunk
+                                            Land on {change_request.base_branch}
                                         </button>
                                     )}
                                 </Form>
@@ -311,7 +311,7 @@ export default function Show({
                                             onClick={(event) => {
                                                 if (
                                                     !confirm(
-                                                        'Close this change request and remove its worktree and branch?',
+                                                        'Close this change request and remove its worktree? The branch stays.',
                                                     )
                                                 ) {
                                                     event.preventDefault();

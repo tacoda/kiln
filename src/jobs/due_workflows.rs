@@ -4,7 +4,7 @@ use crate::models::{Repository, WorkflowSchedule};
 use crate::support;
 use crate::workflows::definition;
 
-/// The scheduler's minute tick: walk the repositories, read each trunk's
+/// The scheduler's minute tick: walk the repositories, read each default branch's
 /// workflow files, and fire the schedules whose next occurrence after
 /// their last firing has already passed.
 pub async fn fire_due_workflows() -> laravel::Result<()> {

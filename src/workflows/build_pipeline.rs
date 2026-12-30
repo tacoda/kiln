@@ -593,7 +593,7 @@ impl BuildPipeline {
         };
 
         // A filing agent works in a change request's worktree cut from the
-        // trunk, so what it leaves behind lands as a change on the record.
+        // base branch, so what it leaves behind lands as a change on the record.
         let change_request = if file {
             let title = format!("duty: {}", prompt.chars().take(60).collect::<String>());
 

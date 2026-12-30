@@ -254,14 +254,27 @@ impl Input {
 }
 
 impl WorkflowFile {
-    /// Whether this file runs for the named firing kind on the branch:
-    /// a push or change request matches its `on` events, a scheduled run
-    /// matches a schedule trigger, a manual run matches `"manual"`.
+    /// Whether this file runs for the named firing kind on the branch: a
+    /// push fires its `push` trigger (honouring the `branches` filter), a
+    /// change request fires its `change_request`/`pull_request` trigger on
+    /// any branch (the caller decides which branches are open request heads),
+    /// a scheduled run matches a schedule trigger, a manual run matches
+    /// `"manual"`.
     pub fn fires(&self, trigger: &str, branch: &str) -> bool {
         match trigger {
             "schedule" => !self.schedules().is_empty(),
             "manual" => self.manual(),
-            _ => self.trigger.fires_on(branch),
+            "push" => self
+                .trigger
+                .named()
+                .into_iter()
+                .any(|(name, options)| name == "push" && trigger_fires(&name, branch, options)),
+            "change_request" | "pull_request" => self
+                .trigger
+                .named()
+                .into_iter()
+                .any(|(name, _)| name == "change_request" || name == "pull_request"),
+            _ => false,
         }
     }
 }
@@ -271,7 +284,9 @@ fn trigger_fires(trigger: &str, branch: &str, options: Option<&OnOptions>) -> bo
         "push" => options
             .and_then(|options| options.branches.as_ref())
             .is_none_or(|branches| branches.iter().any(|b| b == branch)),
-        "change_request" | "pull_request" => branch.starts_with("change/"),
+        // A change request's head branch fires the change_request trigger
+        // whatever the branch is named; the caller gates it to open requests.
+        "change_request" | "pull_request" => true,
         _ => false,
     }
 }
@@ -352,8 +367,8 @@ where
 pub struct JobPlan {
     pub name: String,
     pub needs: Vec<String>,
-    /// Deploy jobs (a job with an `environment:`) run only on the trunk,
-    /// after every CI job passed.
+    /// Deploy jobs (a job with an `environment:`) run only on the default
+    /// branch, after every CI job passed.
     pub deploy: bool,
     /// The environment's name: the target whose variables the deploy's
     /// steps receive.
@@ -380,7 +395,7 @@ pub enum StepKind {
         /// A model override for this step; the connection's model otherwise.
         model: Option<String>,
         /// Whether the agent's work files a change request: it works in a
-        /// worktree cut from the trunk, and what it leaves behind lands as
+        /// worktree cut from the base branch, and what it leaves behind lands as
         /// a change on the record.
         file: bool,
     },
@@ -395,7 +410,7 @@ pub enum StepKind {
 impl WorkflowFile {
     /// Turns the parsed jobs into an executable plan. Deploy jobs implicitly
     /// need every CI job when they don't declare `needs` themselves.
-    pub fn into_job_plans(self, is_trunk: bool) -> laravel::Result<Vec<JobPlan>> {
+    pub fn into_job_plans(self, is_default_branch: bool) -> laravel::Result<Vec<JobPlan>> {
         let ci_jobs: Vec<String> = self
             .jobs
             .iter()
@@ -408,8 +423,8 @@ impl WorkflowFile {
         for (name, job) in self.jobs {
             let deploy = job.environment.is_some();
 
-            // Deploy jobs only run on the trunk, after CI passed.
-            if deploy && !is_trunk {
+            // Deploy jobs only run on the default branch, after CI passed.
+            if deploy && !is_default_branch {
                 continue;
             }
 

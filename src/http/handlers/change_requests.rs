@@ -14,6 +14,13 @@ pub struct NewChangeRequest {
     #[validate(required, max_length(255))]
     title: String,
     body: Option<String>,
+    /// The base branch to land into; empty means the repository's default branch.
+    #[validate(max_length(255))]
+    base_branch: Option<String>,
+    /// An existing branch to use as the head; empty means a new `change/{number}`
+    /// branch cut from the base.
+    #[validate(max_length(255))]
+    head_branch: Option<String>,
 }
 
 pub async fn index(user: Authenticated<User>, repository: Repository) -> laravel::Result<Page> {
@@ -38,11 +45,13 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
 
     let author = change_request.author().first_or_fail().await?;
 
-    let trunk = support::default_branch(repository.id).await?;
+    let default_branch = support::default_branch(repository.id).await?;
 
-    // CI is either the legacy build commands or workflow files on the trunk.
-    let has_ci =
-        !repository.commands.0.is_empty() || !crate::support::workflow_files(repository.id, &trunk).await?.is_empty();
+    // CI is either the legacy build commands or workflow files on the default branch.
+    let has_ci = !repository.commands.0.is_empty()
+        || !crate::support::workflow_files(repository.id, &default_branch)
+            .await?
+            .is_empty();
 
     // The checks for this request: the firings of its change branch, newest
     // first, with their steps.
@@ -172,7 +181,19 @@ pub async fn store(
 ) -> laravel::Result<Redirect> {
     user.authorize(RepositoryPolicy::write, &repository).await?;
 
-    let change_request = actions::open_change_request(&repository, &user, &input.title, &input.body, None).await?;
+    let base_branch = input.base_branch.as_deref().map(str::trim).filter(|b| !b.is_empty());
+    let head_branch = input.head_branch.as_deref().map(str::trim).filter(|b| !b.is_empty());
+
+    let change_request = actions::open_change_request_with_branches(
+        &repository,
+        &user,
+        &input.title,
+        &input.body,
+        None,
+        base_branch,
+        head_branch,
+    )
+    .await?;
 
     Ok(redirect!(crate::http::handlers::change_requests::show, &change_request))
 }

@@ -1,7 +1,7 @@
 use crate::support;
 
 /// Whether the workflow files on a branch declare an agent review step —
-/// the evidence a landing must show before the trunk accepts the change.
+/// the evidence a landing must show before the base branch accepts the change.
 pub async fn declared(repository_id: u64, branch: &str) -> laravel::Result<bool> {
     for (path, contents) in support::workflow_files(repository_id, branch).await? {
         // A broken workflow fails its firing loudly on its own; here it

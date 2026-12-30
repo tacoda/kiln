@@ -266,3 +266,111 @@ async fn an_aborted_rebase_returns_the_branch(app: Application) -> laravel::Resu
 
     Ok(())
 }
+
+/// Moves an arbitrary branch by one commit (a non-conflicting file), so a
+/// change request based on it is no longer fast-forwardable.
+async fn push_commit_onto_branch(repository: &app::models::Repository, branch: &str) -> laravel::Result<()> {
+    let work = format!("{}-{}", common::work_dir(repository.id), branch.replace('/', "_"));
+
+    tokio::fs::remove_dir_all(&work).await.ok();
+    tokio::fs::create_dir_all(&work).await?;
+
+    Process::new(["git", "clone", &support::repository_dir(repository.id), "."])
+        .path(&work)
+        .run()
+        .await?
+        .ensure_successful()?;
+
+    Process::new(["git", "checkout", branch])
+        .path(&work)
+        .run()
+        .await?
+        .ensure_successful()?;
+
+    tokio::fs::write(format!("{work}/NOTES.md"), format!("{branch} moved\n")).await?;
+
+    Process::new(["git", "add", "-A"])
+        .path(&work)
+        .run()
+        .await?
+        .ensure_successful()?;
+
+    Process::new([
+        "git",
+        "-c",
+        "user.email=taylor@kiln.test",
+        "-c",
+        "user.name=Taylor",
+        "commit",
+        "-m",
+        "base moves",
+    ])
+    .path(&work)
+    .run()
+    .await?
+    .ensure_successful()?;
+
+    Process::new(["git", "push", "origin", branch])
+        .path(&work)
+        .run()
+        .await?
+        .ensure_successful()?;
+
+    tokio::fs::remove_dir_all(&work).await.ok();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_rebase_against_a_non_default_base_branch(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let author = create!(app::models::User {
+        name: "Abigail".to_owned(),
+        email: "abigail@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    create!(app::models::Membership {
+        repository_id: repository.id,
+        user_id: author.id,
+        role: app::models::Role::Write,
+    })
+    .await?;
+
+    common::seed_branch(&repository, "release").await?;
+
+    app.post(format!("/repositories/{}/change-requests", repository.id))
+        .acting_as(&author)
+        .form([("title", "Based on release"), ("base_branch", "release")])
+        .await
+        .assert_redirect();
+
+    let change_request = ChangeRequest::first_where(ChangeRequest::repository_id.eq(repository.id))
+        .await?
+        .unwrap();
+    assert_eq!(change_request.base_branch, "release");
+
+    // A non-conflicting change in the worktree.
+    support::write_worktree_file(&change_request, "docs/notes.md", "fresh\n").await?;
+    support::commit_worktree(&change_request, "the change").await?;
+
+    // The base branch (not the default branch) moves.
+    push_commit_onto_branch(&repository, "release").await?;
+
+    app.post(format!("/change-requests/{}/lands", change_request.id))
+        .acting_as(&author)
+        .await
+        .assert_status(409);
+
+    app.post(format!("/change-requests/{}/rebases", change_request.id))
+        .acting_as(&author)
+        .await
+        .assert_redirect();
+
+    let fast_forwardable = support::is_ancestor(repository.id, "release", &change_request.head_branch).await?;
+    assert!(fast_forwardable, "the branch sits on the moved non-default base branch");
+
+    Ok(())
+}

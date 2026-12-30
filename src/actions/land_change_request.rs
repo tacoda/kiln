@@ -2,11 +2,15 @@ use crate::models::{Build, BuildStatus, ChangeRequest, ChangeRequestState};
 use crate::support;
 use crate::support::refused;
 
-/// Lands a change request by fast-forwarding the trunk onto its branch tip.
+/// Lands a change request by fast-forwarding its base branch onto the head
+/// tip, then removing the worktree. The head branch is kept: the request
+/// becomes merged with its merge commit and the branch stays visible for
+/// reuse or later deletion.
 ///
-/// The request's latest firing must have passed *at that tip*, and the trunk
-/// must not have moved since the branch was cut — the fast-forward is the
-/// guarantee that the commit which ships is the commit that passed.
+/// The request's latest firing must have passed *at that tip*, and the
+/// base branch must not have moved since the branch was cut — the
+/// fast-forward is the guarantee that the commit which ships is the commit
+/// that passed. This works for any base branch, default or not.
 pub async fn land_change_request(pr: &ChangeRequest) -> laravel::Result<String> {
     let Some(tip) = support::head_sha(pr.repository_id, &pr.head_branch).await? else {
         return Err(refused(format!(
@@ -29,8 +33,8 @@ pub async fn land_change_request(pr: &ChangeRequest) -> laravel::Result<String> 
     match passing {
         Some(firing) if firing.sha == tip => {
             // Evidence before the decision: when the branch's workflow
-            // declares an agent review, the trunk accepts the change only
-            // after that review reported on the passing firing.
+            // declares an agent review, the base branch accepts the change
+            // only after that review reported on the passing firing.
             if crate::workflows::declared_review::declared(pr.repository_id, &pr.head_branch).await? {
                 // The review is done when an agent reported on the passing
                 // firing, or when a person read the case file and approved.
@@ -81,11 +85,11 @@ pub async fn land_change_request(pr: &ChangeRequest) -> laravel::Result<String> 
         }
     }
 
-    let trunk = support::head_sha(pr.repository_id, &pr.base_branch)
+    let base = support::head_sha(pr.repository_id, &pr.base_branch)
         .await?
         .unwrap_or_default();
 
-    if trunk == tip {
+    if base == tip {
         return Err(refused(format!("the commits are already on {}", pr.base_branch)).into());
     }
 
@@ -93,18 +97,17 @@ pub async fn land_change_request(pr: &ChangeRequest) -> laravel::Result<String> 
 
     if !fast_forwardable {
         return Err(refused(format!(
-            "the trunk moved since {} was cut: rebase it onto the trunk from the change request",
-            pr.head_branch
+            "the base branch '{}' moved since '{}' was cut: rebase it onto '{}' from the change request",
+            pr.base_branch, pr.head_branch, pr.base_branch
         ))
         .into());
     }
 
-    // Compare-and-swap: if another landing moved the trunk first, git
-    // refuses and the author sees the moved-trunk error on retry.
-    support::update_branch_ref(pr.repository_id, &pr.base_branch, &tip, &trunk).await?;
+    // Compare-and-swap: if another landing moved the base branch first, git
+    // refuses and the author sees the moved-base error on retry.
+    support::update_branch_ref(pr.repository_id, &pr.base_branch, &tip, &base).await?;
 
-    support::delete_branch(pr.repository_id, &pr.head_branch).await?;
-
+    // The head branch is kept after landing; only the worktree goes.
     support::remove_worktree(pr.repository_id, pr.id).await?;
 
     Ok(tip)
