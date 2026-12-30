@@ -84,4 +84,53 @@ None.
 
 ## Examination
 
+### E1
+
+not_examined
+
+#### Observations
+
+None.
+
+```text
+Landed-CR positive case unobservable within the declared commands: the e2e suite ran once and exited 1 before any change request landed and contains no commit-page CR-link step (O1), and no landed CR existed in the served app during examination; the method's three probing bash calls were spent and observed only the negative half - an unlinked commit's page honestly renders 'not from a landed change request' with props trace={linked:false} (O3). The linked-CR display (CR number/title/state, approvals, discussion link, agent sessions) was therefore never seen, so the row cannot be proven met; nothing observed shows it failing either.
+
+```
+
+#### Waiver
+
+None.
+
+### E2
+
+not_examined
+
+#### Observations
+
+None.
+
+```text
+Per-line blame data observed correct on ?trace=1 (author, date, short sha, subject per line, git blame on the selected ref; O4), but the row also requires every line to link to its commit trace and a concise commits-that-touched-the-file fallback for binary/oversized files: no commit URL/href exists in the blame props and the rendered anchors were not captured, the sample repo had a single text commit and no binary or oversized file, the e2e suite failed before covering any of this (O1), and the three-probe budget was exhausted - so the link and fallback parts are unproven, not disproven.
+
+```
+
+#### Waiver
+
+None.
+
+### E3
+
+not_examined
+
+#### Observations
+
+None.
+
+```text
+Observable safety effects hold - strangers get 403 and guests are redirected to /login (O5); five path-escape attempts are refused with HTTP 400/409 and no /etc/passwd content leaks; missing ref/sha get clean 409 refusals without hanging (O6) - but the row also claims read-only (repo byte-identical after tracing), timeout-bounded operations, blame never running on binary/oversized paths, and a real-git demonstration with a landed CR and blame across two commits: the suite landed no CR (O1), no binary/oversized file existed, the repo-storage hash could not be taken within the probe budget, and the real-git tests are not a declared suite - so those parts are unproven, not disproven.
+
+```
+
+#### Waiver
+
 None.

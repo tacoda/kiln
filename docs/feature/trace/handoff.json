@@ -2,7 +2,7 @@
 "counters": {
 "D": 2,
 "E": 3,
-"F": 48,
+"F": 59,
 "P": 7,
 "S": 4
 },
@@ -195,6 +195,20 @@
 }
 }
 },
+"examination": {
+"E1": {
+"reason": "F49",
+"verdict": "not_examined"
+},
+"E2": {
+"reason": "F50",
+"verdict": "not_examined"
+},
+"E3": {
+"reason": "F51",
+"verdict": "not_examined"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -258,8 +272,35 @@
 "F46": "The oracle does not see the blame view's visual polish, hover feel, or animation speed - only that the per-line data is correct, keyboard-reachable, and each line links to the right commit trace, with the fallback shown where blame cannot run.",
 "F47": "Trace views never modify the repository and never hang or expose anything outside it: they behave as read-only, path-safe, timeout-bounded git operations, demonstrated on a real git repository containing a landed change request, blame spanning two commits, and commits not linked to any change request.",
 "F48": "The oracle does not see the internal policy mechanism behind the views - only its observable effects: path-escape attempts are refused, oversized or slow operations time out instead of hanging, and the repository is left byte-identical after tracing.",
+"F49": "Landed-CR positive case unobservable within the declared commands: the e2e suite ran once and exited 1 before any change request landed and contains no commit-page CR-link step (O1), and no landed CR existed in the served app during examination; the method's three probing bash calls were spent and observed only the negative half - an unlinked commit's page honestly renders 'not from a landed change request' with props trace={linked:false} (O3). The linked-CR display (CR number/title/state, approvals, discussion link, agent sessions) was therefore never seen, so the row cannot be proven met; nothing observed shows it failing either.\n",
+"F50": "Per-line blame data observed correct on ?trace=1 (author, date, short sha, subject per line, git blame on the selected ref; O4), but the row also requires every line to link to its commit trace and a concise commits-that-touched-the-file fallback for binary/oversized files: no commit URL/href exists in the blame props and the rendered anchors were not captured, the sample repo had a single text commit and no binary or oversized file, the e2e suite failed before covering any of this (O1), and the three-probe budget was exhausted - so the link and fallback parts are unproven, not disproven.\n",
+"F51": "Observable safety effects hold - strangers get 403 and guests are redirected to /login (O5); five path-escape attempts are refused with HTTP 400/409 and no /etc/passwd content leaks; missing ref/sha get clean 409 refusals without hanging (O6) - but the row also claims read-only (repo byte-identical after tracing), timeout-bounded operations, blame never running on binary/oversized paths, and a real-git demonstration with a landed CR and blame across two commits: the suite landed no CR (O1), no binary/oversized file existed, the repo-storage hash could not be taken within the probe budget, and the real-git tests are not a declared suite - so those parts are unproven, not disproven.\n",
+"F52": "EXA-1 (changed verbs' public help): the only changed surface for feature trace is web routes, not CLI verbs; the admitted probe command 'kiln route:list' ran and listed the full web surface including commits::show / code::show / commits::index (O2), so no verb help was missing. EXA-2 (refusal copy): observed refusals return 400/403/409 HTML pages (O5, O6); the 403 page renders an unauthorized message, but the full copy of the 400/409 traversal and missing-ref pages was not captured before the probe budget was exhausted, so EXA-2 could not be fully answered - a note, not a finding.\n",
+"F53": "Standing requests EXA-1/EXA-2 must be answered or noted per the examine packet.",
+"F54": "Answered from recorded observations O2, O5, O6 and the suite output (O1); the unanswered part of EXA-2 is stated in the note itself.",
+"F55": "examination workspace /tmp/nwdes-examine-fycdgri_/scratch (findings.jsonl, suite-output)",
+"F56": "The declared e2e suite's two failures are outside the trace expectations: core-loop.mjs lost the entered prompt when the dispatch was refused (agent-dispatch UX on /change-requests/1) and responsive-shell.mjs timed out clicking the README.md file button on /change-requests/2/files with the console error 'You must pass your app key when you instantiate Pusher.' (O1). Neither failure touches the commit-page CR link, the ?trace=1 blame view, or trace-route safety; the same Pusher app-key pageerror also appears on otherwise-working pages during probing, so the files-page timeout looks environmental.\n",
+"F57": "The suite outcome must be judged against the fixed expectations; its failures needed scoping so they are not misattributed to trace.",
+"F58": "Compared the suite's failing steps (O1) against E1-E3; neither failure exercises a trace view.",
+"F59": "scratch/suite-output/e2e.stderr in the examination workspace",
 "F8": "A commit in the code browser resolves the change request that landed it: the commit page shows the linked CR summary, review/approval evidence, discussion link, and agent sessions, and says honestly when the commit is not from a landed CR",
 "F9": "The file viewer has an accessible Trace-lines blame view: per-line author, date, short sha and commit message from git blame on the selected ref, each line linking to its commit trace, with a concise commits-that-touched-this-file fallback for binary or oversized files"
+},
+"outside": {
+"notes": [
+{
+"how": "F54",
+"locator": "F55",
+"what": "F52",
+"why": "F53"
+},
+{
+"how": "F58",
+"locator": "F59",
+"what": "F56",
+"why": "F57"
+}
+]
 },
 "product": {
 "promises": [

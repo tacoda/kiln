@@ -232,6 +232,52 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Examination</h2>
 
+<h3>E1</h3>
+
+<p>not_examined</p>
+
+<h4>Observations</h4>
+
+<p>None.</p>
+
+<pre><code>Landed-CR positive case unobservable within the declared commands: the e2e suite ran once and exited 1 before any change request landed and contains no commit-page CR-link step (O1), and no landed CR existed in the served app during examination; the method&#x27;s three probing bash calls were spent and observed only the negative half - an unlinked commit&#x27;s page honestly renders &#x27;not from a landed change request&#x27; with props trace={linked:false} (O3). The linked-CR display (CR number/title/state, approvals, discussion link, agent sessions) was therefore never seen, so the row cannot be proven met; nothing observed shows it failing either.
+
+</code></pre>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E2</h3>
+
+<p>not_examined</p>
+
+<h4>Observations</h4>
+
+<p>None.</p>
+
+<pre><code>Per-line blame data observed correct on ?trace=1 (author, date, short sha, subject per line, git blame on the selected ref; O4), but the row also requires every line to link to its commit trace and a concise commits-that-touched-the-file fallback for binary/oversized files: no commit URL/href exists in the blame props and the rendered anchors were not captured, the sample repo had a single text commit and no binary or oversized file, the e2e suite failed before covering any of this (O1), and the three-probe budget was exhausted - so the link and fallback parts are unproven, not disproven.
+
+</code></pre>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E3</h3>
+
+<p>not_examined</p>
+
+<h4>Observations</h4>
+
+<p>None.</p>
+
+<pre><code>Observable safety effects hold - strangers get 403 and guests are redirected to /login (O5); five path-escape attempts are refused with HTTP 400/409 and no /etc/passwd content leaks; missing ref/sha get clean 409 refusals without hanging (O6) - but the row also claims read-only (repo byte-identical after tracing), timeout-bounded operations, blame never running on binary/oversized paths, and a real-git demonstration with a landed CR and blame across two commits: the suite landed no CR (O1), no binary/oversized file existed, the repo-storage hash could not be taken within the probe budget, and the real-git tests are not a declared suite - so those parts are unproven, not disproven.
+
+</code></pre>
+
+<h4>Waiver</h4>
+
 <p>None.</p>
 
 </body></html>
