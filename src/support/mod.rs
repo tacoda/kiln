@@ -40,8 +40,9 @@ pub use git::{
     worktree_dir,
 };
 pub use git_source::{
-    ImportUrl, clone_bare as clone_bare_import, credential_env, credential_helper_args, normalize_host,
-    parse_import_url, sanitize_error,
+    ImportUrl, clone_bare as clone_bare_import, clone_install, copy_dir_without_symlinks, credential_env,
+    credential_helper_args, ensure_install_dir_within_base, install_staging_dir, normalize_host, parse_import_url,
+    parse_install_source, sanitize_error,
 };
 pub use git_token::{
     authenticate as authenticate_git_token, authenticate_bearer as authenticate_api_token, hash as git_token_hash,

@@ -1,12 +1,21 @@
 use laravel::model::update;
-use laravel::process::Process;
 
-use crate::models::User;
-use crate::support::{AgentConfig, AgentPlugin};
+use crate::models::{GitSourceCredential, User};
+use crate::support::{self, AgentConfig, AgentPlugin};
 
 /// Installs an agent plugin for a user: a git URL is cloned, a local path is
 /// copied, into `storage/app/agent-plugins/{user}/{name}`. The package must
-/// contain a `kiln.agent-plugin.json` manifest.
+/// contain a `kiln.agent-plugin.json` manifest, and the package lives under
+/// its manifest name.
+///
+/// The clone or copy lands in a staging directory first; only a package that
+/// passes the install-dir containment check (K6) — on the staged clone and
+/// on the final dir after the manifest rename — moves into place, so a
+/// failed install leaves no directory and no agent_config entry (K7). A
+/// stored host credential reaches the git child only on an exact https host
+/// match, via the per-invocation helper on argv and the env-only token
+/// pair (K1, K3, K11), and clone failures are sanitized before they reach a
+/// person (K8).
 pub async fn install_agent_plugin(user: &User, source: &str) -> laravel::Result<AgentPlugin> {
     let dir_name = source
         .trim_end_matches('/')
@@ -24,77 +33,152 @@ pub async fn install_agent_plugin(user: &User, source: &str) -> laravel::Result<
         laravel::abort!(422, "couldn't derive a plugin name from {source}");
     }
 
-    let dir = laravel::config::config()
+    let user_base = laravel::config::config()
         .app
-        .storage_path(format!("agent-plugins/{}/{dir_name}", user.id))
+        .storage_path(format!("agent-plugins/{}", user.id))
         .display()
         .to_string();
 
-    tokio::fs::remove_dir_all(&dir).await.ok();
+    // K2: scheme sources are validated before any clone; a URL with embedded
+    // user:pass@ is refused here, before any git process runs.
+    let parsed = support::git_source::parse_install_source(source)?;
 
-    let is_git_url = source.starts_with("http://")
-        || source.starts_with("https://")
-        || source.starts_with("git@")
-        || source.ends_with(".git");
-
-    if is_git_url {
-        Process::new(["git", "clone", "--depth", "1", source, &dir])
-            .run()
+    // L1/K3/K11: a stored credential attaches only on an exact https host
+    // match; every other source clones with no credential env at all.
+    let credential = match &parsed {
+        Some(url) if url.scheme == "https" => GitSourceCredential::query()
+            .filter(GitSourceCredential::user_id.eq(user.id) & GitSourceCredential::host.eq(&url.host))
+            .first()
             .await?
-            .ensure_successful()
-            .map_err(|error| laravel::Error::msg(format!("couldn't clone the plugin from {source}: {error}")))?;
-    } else {
-        let source_dir = std::path::Path::new(source);
-
-        if !source_dir.is_dir() {
-            laravel::abort!(422, "{source} is neither a git URL nor a local directory");
-        }
-
-        copy_dir(source_dir, std::path::Path::new(&dir))?;
-    }
-
-    let manifest_path = format!("{dir}/kiln.agent-plugin.json");
-
-    let contents = match tokio::fs::read_to_string(&manifest_path).await {
-        Ok(contents) => contents,
-        Err(_) => {
-            tokio::fs::remove_dir_all(&dir).await.ok();
-
-            laravel::abort!(422, "the plugin at {source} has no kiln.agent-plugin.json");
-        }
+            .map(|credential| (credential.host.clone(), (*credential.token).clone())),
+        _ => None,
     };
 
-    let manifest: crate::support::PluginManifest = serde_json::from_str(&contents)
-        .map_err(|error| laravel::Error::msg(format!("bad kiln.agent-plugin.json in {source}: {error}")))?;
+    let is_git_url = parsed.is_some() || source.starts_with("git@") || source.ends_with(".git");
+    let scheme_url = parsed.is_some();
 
-    let plugin = AgentPlugin {
-        name: manifest.name.clone(),
-        version: manifest.version.clone(),
-        source: source.to_owned(),
-        enabled: true,
-    };
+    // K6: the base itself is created up front so the containment check can
+    // canonicalize it.
+    tokio::fs::create_dir_all(&user_base).await?;
 
-    // The package lives under its manifest name, not the source's directory.
-    let final_dir = plugin.dir(user.id);
+    let staging = format!("{user_base}/.{dir_name}.staging");
+    tokio::fs::remove_dir_all(&staging).await.ok();
 
-    if dir != final_dir {
+    let installed: laravel::Result<AgentPlugin> = async {
+        if is_git_url {
+            support::git_source::clone_install(
+                source,
+                &staging,
+                credential.as_ref().map(|(host, token)| (host.as_str(), token.as_str())),
+            )
+            .await
+            .map_err(|error| {
+                let message = format!("couldn't clone the plugin from {source}: {error}");
+
+                if scheme_url {
+                    // K8/L2: the refusal names the credential-free source and
+                    // carries no token (raw or percent-encoded) and no private IP.
+                    let secrets: Vec<&str> = credential
+                        .as_ref()
+                        .map(|(_, token)| token.as_str())
+                        .into_iter()
+                        .collect();
+
+                    laravel::Error::from(support::refused(support::git_source::sanitize_error(
+                        &message, &secrets,
+                    )))
+                } else {
+                    // A bare git@/path.git source keeps the plain 500.
+                    laravel::Error::msg(message)
+                }
+            })?;
+        } else {
+            let source_dir = std::path::Path::new(source);
+
+            if !source_dir.is_dir() {
+                laravel::abort!(422, "{source} is neither a git URL nor a local directory");
+            }
+
+            support::git_source::copy_dir_without_symlinks(source_dir, std::path::Path::new(&staging))?;
+        }
+
+        let manifest_path = format!("{staging}/kiln.agent-plugin.json");
+
+        let contents = match tokio::fs::read_to_string(&manifest_path).await {
+            Ok(contents) => contents,
+            Err(_) => laravel::abort!(422, "the plugin at {source} has no kiln.agent-plugin.json"),
+        };
+
+        let manifest: crate::support::PluginManifest = serde_json::from_str(&contents)
+            .map_err(|error| laravel::Error::msg(format!("bad kiln.agent-plugin.json in {source}: {error}")))?;
+
+        // K6: the manifest name names the final dir, so it must be a plain
+        // name — a `..` segment or a path separator refuses the install.
+        if manifest.name.is_empty()
+            || !manifest
+                .name
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+        {
+            laravel::abort!(
+                422,
+                "the plugin manifest name may only contain letters, digits, `-` and `_`"
+            );
+        }
+
+        let plugin = AgentPlugin {
+            name: manifest.name.clone(),
+            version: manifest.version.clone(),
+            source: source.to_owned(),
+            enabled: true,
+        };
+
+        // The package lives under its manifest name, not the source's
+        // directory; the rename target is containment-checked like any other
+        // install dir.
+        let final_dir = plugin.dir(user.id);
+
+        support::git_source::ensure_install_dir_within_base(
+            std::path::Path::new(&staging),
+            std::path::Path::new(&user_base),
+        )?;
+        support::git_source::ensure_install_dir_within_base(
+            std::path::Path::new(&final_dir),
+            std::path::Path::new(&user_base),
+        )?;
+
         tokio::fs::remove_dir_all(&final_dir).await.ok();
-        tokio::fs::rename(&dir, &final_dir).await?;
+        tokio::fs::rename(&staging, &final_dir).await?;
+
+        support::git_source::ensure_install_dir_within_base(
+            std::path::Path::new(&final_dir),
+            std::path::Path::new(&user_base),
+        )?;
+
+        let mut user = user.clone();
+
+        let mut config = AgentConfig::for_user(user.agent_config.as_ref());
+
+        config.plugins.retain(|plugin| plugin.name != manifest.name);
+        config.plugins.push(plugin.clone());
+
+        update!(user {
+            agent_config: Some(laravel::db::Json(config)),
+        })
+        .await?;
+
+        Ok(plugin)
+    }
+    .await;
+
+    if let Err(error) = installed {
+        // K7: a failed install leaves no staging directory behind.
+        tokio::fs::remove_dir_all(&staging).await.ok();
+
+        return Err(error);
     }
 
-    let mut user = user.clone();
-
-    let mut config = AgentConfig::for_user(user.agent_config.as_ref());
-
-    config.plugins.retain(|plugin| plugin.name != manifest.name);
-    config.plugins.push(plugin.clone());
-
-    update!(user {
-        agent_config: Some(laravel::db::Json(config)),
-    })
-    .await?;
-
-    Ok(plugin)
+    installed
 }
 
 /// Removes an installed agent plugin and its files.
@@ -115,23 +199,6 @@ pub async fn uninstall_agent_plugin(user: &User, name: &str) -> laravel::Result<
     .await?;
 
     tokio::fs::remove_dir_all(plugin.dir(user.id)).await.ok();
-
-    Ok(())
-}
-
-fn copy_dir(from: &std::path::Path, to: &std::path::Path) -> std::io::Result<()> {
-    std::fs::create_dir_all(to)?;
-
-    for entry in std::fs::read_dir(from)? {
-        let entry = entry?;
-        let to_path = to.join(entry.file_name());
-
-        if entry.file_type()?.is_dir() {
-            copy_dir(&entry.path(), &to_path)?;
-        } else {
-            std::fs::copy(entry.path(), to_path)?;
-        }
-    }
 
     Ok(())
 }

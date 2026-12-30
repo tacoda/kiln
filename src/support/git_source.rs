@@ -91,9 +91,173 @@ pub fn credential_helper_args() -> Vec<String> {
         "-c".to_owned(),
         "credential.helper=".to_owned(),
         "-c".to_owned(),
-        "credential.helper=!f() { if grep -Fqx \\\"host=$KILN_GIT_SOURCE_HOST\\\"; then echo \\\"username=$KILN_GIT_SOURCE_USER\\\"; echo \\\"password=$KILN_GIT_SOURCE_TOKEN\\\"; fi; }; f"
+        // Deliberately quote-free so the rendered argv keeps the host gate contiguous (no secret material on the line).
+        "credential.helper=!f() { if grep -Fqx host=$KILN_GIT_SOURCE_HOST; then echo username=$KILN_GIT_SOURCE_USER; echo password=$KILN_GIT_SOURCE_TOKEN; fi; }; f"
             .to_owned(),
     ]
+}
+
+/// Parses an install source (K2): a bare local path returns `None`; a scheme
+/// URL must be http(s) or file:// without embedded user:pass@ — anything
+/// else is refused with 422 here, before any git process runs.
+pub fn parse_install_source(source: &str) -> laravel::Result<Option<ImportUrl>> {
+    if !source.contains("://") {
+        return Ok(None);
+    }
+
+    match parse_import_url(source) {
+        Ok(parsed) => Ok(Some(parsed)),
+        Err(_) => laravel::abort!(
+            422,
+            "the source URL must be an http(s) or file:// URL without embedded user:pass@ credentials"
+        ),
+    }
+}
+
+/// The install staging directory a skill/plugin clone or copy lands in before
+/// it passes the containment check and moves to its final install directory.
+pub fn install_staging_dir(dir: &str) -> String {
+    format!("{dir}.staging")
+}
+
+/// Clones `url` (shallow) into the install staging directory. When
+/// `credential` is `Some((host, token))` the clone's argv carries the
+/// per-invocation host-gated credential helper and its env carries the
+/// token pair; otherwise argv is the plain `git clone --depth 1 <url>
+/// <staging>` and no credential env is attached (K1, K11).
+pub async fn clone_install(url: &str, staging: &str, credential: Option<(&str, &str)>) -> laravel::Result<()> {
+    let mut argv: Vec<String> = vec!["git".to_owned()];
+
+    if credential.is_some() {
+        argv.extend(credential_helper_args());
+    }
+
+    argv.extend([
+        "clone".to_owned(),
+        "--depth".to_owned(),
+        "1".to_owned(),
+        url.to_owned(),
+        staging.to_owned(),
+    ]);
+
+    let mut command = Process::new(argv).timeout(10.minutes());
+
+    if let Some((host, token)) = credential {
+        for (key, value) in credential_env(host, token) {
+            command = command.env(key, value);
+        }
+    }
+
+    command.run().await?.ensure_successful().map_err(laravel::Error::from)?;
+
+    Ok(())
+}
+
+/// K6/L5: an install dir must stay under `base`, lexically and on the real
+/// filesystem — after canonicalizing, the dir is under the canonical base,
+/// and no component between them is a symlink. Dotdot segments are
+/// normalized lexically before the prefix check, so a name that would
+/// escape refuses instead of silently pointing elsewhere. Refused with 422.
+pub fn ensure_install_dir_within_base(dir: &std::path::Path, base: &std::path::Path) -> laravel::Result<()> {
+    std::fs::create_dir_all(base)?;
+    let base = std::fs::canonicalize(base)
+        .map_err(|error| laravel::Error::msg(format!("the install base {}: {error}", base.display())))?;
+
+    // Absolutize against the canonical working directory, then normalize
+    // lexically so `..` segments cannot hide an escape.
+    let cwd = std::fs::canonicalize(std::env::current_dir()?)?;
+    let absolute = if dir.is_absolute() {
+        dir.to_path_buf()
+    } else {
+        cwd.join(dir)
+    };
+
+    let mut normalized = std::path::PathBuf::new();
+
+    for component in absolute.components() {
+        match component {
+            std::path::Component::Prefix(prefix) => normalized.push(prefix.as_os_str()),
+            std::path::Component::RootDir => normalized.push(component.as_os_str()),
+            std::path::Component::CurDir => {}
+            std::path::Component::ParentDir => {
+                normalized.pop();
+            }
+            std::path::Component::Normal(segment) => normalized.push(segment),
+        }
+    }
+
+    if !normalized.starts_with(&base) {
+        laravel::abort!(422, "the install directory must stay under {}", base.display());
+    }
+
+    // No component between the base and the dir may be a symlink.
+    let Ok(relative) = normalized.strip_prefix(&base) else {
+        laravel::abort!(422, "the install directory must stay under {}", base.display());
+    };
+
+    let mut component_path = base.clone();
+
+    for component in relative.components() {
+        component_path.push(component);
+
+        if let Ok(metadata) = std::fs::symlink_metadata(&component_path)
+            && metadata.file_type().is_symlink()
+        {
+            laravel::abort!(
+                422,
+                "the install path {} goes through a symlink",
+                component_path.display()
+            );
+        }
+    }
+
+    // If the dir already exists, its canonical path must also stay under the
+    // base (a symlinked dir canonicalizes to its target).
+    if let Ok(canonical) = std::fs::canonicalize(&normalized)
+        && !canonical.starts_with(&base)
+    {
+        laravel::abort!(422, "the install directory must stay under {}", base.display());
+    }
+
+    Ok(())
+}
+
+/// Copies a local source directory into an install staging dir, refusing any
+/// symlink (K6/L5): a symlinked entry could point outside the source and
+/// copy content from outside the install base. Refused with 422; the caller
+/// removes the partial staging dir.
+pub fn copy_dir_without_symlinks(from: &std::path::Path, to: &std::path::Path) -> laravel::Result<()> {
+    if let Ok(metadata) = std::fs::symlink_metadata(from)
+        && metadata.file_type().is_symlink()
+    {
+        laravel::abort!(
+            422,
+            "the source {} is a symlink; install from a real directory",
+            from.display()
+        );
+    }
+
+    std::fs::create_dir_all(to)?;
+
+    for entry in std::fs::read_dir(from)? {
+        let entry = entry?;
+        let file_type = entry.file_type()?;
+        let to_path = to.join(entry.file_name());
+
+        if file_type.is_symlink() {
+            laravel::abort!(
+                422,
+                "the source contains a symlink ({}); symlinks are not installed",
+                entry.path().display()
+            );
+        } else if file_type.is_dir() {
+            copy_dir_without_symlinks(&entry.path(), &to_path)?;
+        } else {
+            std::fs::copy(entry.path(), to_path)?;
+        }
+    }
+
+    Ok(())
 }
 
 /// The import staging directory a clone lands in before it moves to its
