@@ -26,9 +26,9 @@ type Trace = {
         merged_at: string | null;
         url: string;
     };
-    firing: { id: number; status: string; url: string } | null;
-    approvals: { id: number; sha: string | null; created_at: string; person: { name: string } | null }[];
-    agent_runs: { id: number; model: string; status: string; started_at: string | null; url: string }[];
+    firing?: { id: number; status: string; url: string } | null;
+    approvals?: { id: number; sha: string | null; created_at: string; person: { name: string } | null }[];
+    agent_runs?: { id: number; model: string; status: string; started_at: string | null; url: string }[];
 };
 
 type Props = {
@@ -40,6 +40,9 @@ type Props = {
 };
 
 export default function Show({ repository, commit, diff, is_merge, trace }: Props) {
+    const approvals = trace.approvals ?? [];
+    const agentRuns = trace.agent_runs ?? [];
+
     return (
         <div className="mx-auto max-w-3xl">
             <Link
@@ -100,7 +103,7 @@ export default function Show({ repository, commit, diff, is_merge, trace }: Prop
                 {trace.linked && trace.change_request ? (
                     <div className="rounded-lg border border-kiln-border bg-kiln-surface p-4">
                         <p className="text-sm text-kiln-text">
-                            {trace.role === 'landing commit' ? 'Landed by' : 'Carried in by'} change request{' '}
+                            Landed by change request{' '}
                             <Link
                                 href={trace.change_request.url}
                                 className="font-mono text-ember-bright hover:underline focus-visible:outline-2 focus-visible:outline-ember"
@@ -131,9 +134,9 @@ export default function Show({ repository, commit, diff, is_merge, trace }: Prop
                                 </>
                             )}
                         </p>
-                        {trace.approvals.length > 0 && (
+                        {approvals.length > 0 && (
                             <ul className="mt-2 space-y-1 text-sm text-kiln-dim">
-                                {trace.approvals.map((approval) => (
+                                {approvals.map((approval) => (
                                     <li key={approval.id}>
                                         ✓ {approval.person?.name ?? 'a reviewer'} approved
                                         {approval.sha ? ` at ${approval.sha.slice(0, 7)}` : ''}
@@ -144,9 +147,9 @@ export default function Show({ repository, commit, diff, is_merge, trace }: Prop
                                 ))}
                             </ul>
                         )}
-                        {trace.agent_runs.length > 0 && (
+                        {agentRuns.length > 0 && (
                             <ul className="mt-2 space-y-1 text-sm text-kiln-dim">
-                                {trace.agent_runs.map((run) => (
+                                {agentRuns.map((run) => (
                                     <li key={run.id}>
                                         agent session{' '}
                                         <Link

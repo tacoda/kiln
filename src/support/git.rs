@@ -1331,6 +1331,7 @@ pub async fn blame_at_ref(repository_id: u64, branch: &str, path: &str) -> larav
 
     let size = match Process::new(["git", "cat-file", "-s", &arg])
         .path(repository_dir(repository_id))
+        .timeout(30.seconds())
         .run()
         .await
     {
@@ -1351,6 +1352,7 @@ pub async fn blame_at_ref(repository_id: u64, branch: &str, path: &str) -> larav
 
     let bytes = Process::new(["git", "cat-file", "blob", &arg])
         .path(repository_dir(repository_id))
+        .timeout(30.seconds())
         .run()
         .await?
         .ensure_successful()?
@@ -1427,12 +1429,17 @@ pub async fn blame_at_ref(repository_id: u64, branch: &str, path: &str) -> larav
 
 /// Parses `git blame --porcelain` output into `(final line number, sha)` pairs.
 /// Each line record carries its own sha; parsing stops at the line cap and
-/// reports `truncated`.
+/// reports `truncated`. Content lines are tab-prefixed, so only lines that do
+/// not start with a tab can be record headers.
 fn parse_blame_porcelain(output: &str) -> (Vec<(u64, String)>, bool) {
     let mut pairs = Vec::new();
     let mut truncated = false;
 
     for line in output.lines() {
+        if line.starts_with('\t') {
+            continue;
+        }
+
         let fields: Vec<&str> = line.split_whitespace().collect();
 
         if fields.len() == 4 && fields[0].len() == 40 && fields[0].chars().all(|c| c.is_ascii_hexdigit()) {
@@ -1453,46 +1460,48 @@ fn parse_blame_porcelain(output: &str) -> (Vec<(u64, String)>, bool) {
 }
 
 /// The metadata of many commits at once — `(author, email, ISO date,
-/// subject)` per sha — from one `git show -s` call over the distinct shas.
+/// subject)` per sha — from `git show -s` calls over the distinct shas,
+/// chunked so the argv stays small on pathological blame outputs.
 async fn commit_metadata_many(
     repository_id: u64,
     shas: &[&str],
 ) -> laravel::Result<std::collections::HashMap<String, (String, String, String, String)>> {
     let mut map = std::collections::HashMap::new();
 
-    if shas.is_empty() {
-        return Ok(map);
-    }
+    for chunk in shas.chunks(500) {
+        let mut args: Vec<&str> = vec!["git", "show", "-s", "--format=%H%x00%an%x00%ae%x00%aI%x00%s"];
+        args.extend(chunk.iter().copied());
 
-    let mut args: Vec<&str> = vec!["git", "show", "-s", "--format=%H%x00%an%x00%ae%x00%aI%x00%s"];
-    args.extend(shas.iter().copied());
+        let Ok(result) = Process::new(args)
+            .path(repository_dir(repository_id))
+            .timeout(30.seconds())
+            .run()
+            .await
+        else {
+            continue;
+        };
 
-    let result = Process::new(args)
-        .path(repository_dir(repository_id))
-        .timeout(30.seconds())
-        .run()
-        .await?;
-
-    if !result.successful() {
-        return Ok(map);
-    }
-
-    for line in result.output().lines() {
-        let fields: Vec<&str> = line.split('\0').collect();
-
-        if fields.len() < 5 {
+        if !result.successful() {
             continue;
         }
 
-        map.insert(
-            fields[0].to_owned(),
-            (
-                fields[1].to_owned(),
-                fields[2].to_owned(),
-                fields[3].to_owned(),
-                fields[4].to_owned(),
-            ),
-        );
+        for line in result.output().lines() {
+            let fields: Vec<&str> = line.split('\0').collect();
+
+            if fields.len() < 5 {
+                continue;
+            }
+
+            map.insert(
+                fields[0].to_owned(),
+                (
+                    fields[1].to_owned(),
+                    fields[2].to_owned(),
+                    fields[3].to_owned(),
+                    fields[4].to_owned(),
+                ),
+            );
+        }
     }
 
     Ok(map)

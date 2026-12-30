@@ -1,1 +1,13 @@
-{"files": [{"path": "tests/trace.rs", "change": "Created"}, {"path": "src/http/handlers/commits.rs", "change": "Modified"}, {"path": "resources/js/pages/Commits/Show.tsx", "change": "Modified"}, {"path": "resources/js/pages/Commits/Index.tsx", "change": "Modified"}], "commands": [{"command": "cargo test --test trace -- --test-threads=1", "exit": 0}], "outcome": "accepted", "diagnostic": "Commit trace implemented and green: cargo test --test trace (4 passed) on a real git repo with a landed CR", "blocked_by": null, "slice": "S2"}
+{
+    "files": [
+        { "path": "tests/trace.rs", "change": "Created" },
+        { "path": "src/http/handlers/commits.rs", "change": "Modified" },
+        { "path": "resources/js/pages/Commits/Show.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Commits/Index.tsx", "change": "Modified" }
+    ],
+    "commands": [{ "command": "cargo test --test trace -- --test-threads=1", "exit": 0 }],
+    "outcome": "accepted",
+    "diagnostic": "Commit trace implemented and green: cargo test --test trace (4 passed) on a real git repo with a landed CR",
+    "blocked_by": null,
+    "slice": "S2"
+}
