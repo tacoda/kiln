@@ -13,7 +13,9 @@ use crate::workflows::definition;
 pub async fn new(user: Authenticated<User>, repository: Repository) -> laravel::Result<Page> {
     user.authorize(RepositoryPolicy::write, &repository).await?;
 
-    Ok(inertia::render("Workflows/New", props! { repository }))
+    let can_admin = user.can(RepositoryPolicy::admin, &repository).await?;
+
+    Ok(inertia::render("Workflows/New", props! { repository, can_admin }))
 }
 
 /// The wildcard route parameter carrying a workflow file path, slashes

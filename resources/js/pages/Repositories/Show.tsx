@@ -650,7 +650,7 @@ export default function Show({
                             )}
                         </section>
 
-                        {can_write && (
+                        {can_admin && (
                             <section>
                                 <h3 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">
                                     deploy targets

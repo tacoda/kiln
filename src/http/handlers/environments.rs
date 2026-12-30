@@ -56,7 +56,7 @@ pub async fn store(
     repository: Repository,
     Valid(input): Valid<NewEnvironment>,
 ) -> laravel::Result<Redirect> {
-    user.authorize(RepositoryPolicy::write, &repository).await?;
+    user.authorize(RepositoryPolicy::admin, &repository).await?;
 
     let variables = parse_variables(input.variables.as_deref())?;
 
@@ -115,7 +115,7 @@ pub async fn destroy(
     repository: Repository,
     Valid(input): Valid<EnvironmentName>,
 ) -> laravel::Result<Redirect> {
-    user.authorize(RepositoryPolicy::write, &repository).await?;
+    user.authorize(RepositoryPolicy::admin, &repository).await?;
 
     Environment::query()
         .filter(Environment::repository_id.eq(repository.id) & Environment::name.eq(&input.name))
