@@ -1,278 +1,240 @@
 {
-"counters": {
-"D": 3,
-"E": 2,
-"F": 35,
-"P": 4,
-"S": 2
-},
-"design": {
-"paradigm": "object_oriented",
-"shared": {
-"decisions": [
-{
-"id": "D1",
-"slices": [
-"S1",
-"S2"
-],
-"text": "F19"
-},
-{
-"id": "D2",
-"slices": [
-"S1",
-"S2"
-],
-"text": "F20"
-},
-{
-"id": "D3",
-"slices": [
-"S1"
-],
-"text": "F21"
-}
-]
-},
-"slices": {
-"S1": {
-"oracle": "tests/workflows.rs",
-"public_oracle": {
-"expected": "F23",
-"falsifier": "F24",
-"promises": [
-"P3",
-"P1"
-],
-"stimulus": "F22"
-},
-"targets": [
-{
-"change": "Create",
-"path": "src/http/handlers/workflows.rs"
-},
-{
-"change": "Create",
-"path": "resources/js/pages/Workflows/Show.tsx"
-},
-{
-"change": "Extend",
-"path": "src/routes/web.rs"
-},
-{
-"change": "Extend",
-"path": "resources/js/pages/Repositories/Show.tsx"
-},
-{
-"change": "Extend",
-"path": "tests/workflows.rs"
-}
-],
-"verification": [
-"cargo test --test workflows -- --test-threads=1 workflow_page"
-]
-},
-"S2": {
-"oracle": "tests/workflows.rs",
-"public_oracle": {
-"expected": "F26",
-"falsifier": "F27",
-"promises": [
-"P4",
-"P2"
-],
-"stimulus": "F25"
-},
-"targets": [
-{
-"change": "Create",
-"path": "database/migrations/2026_12_30_100000_create_workflow_pauses_table.rs"
-},
-{
-"change": "Create",
-"path": "src/models/workflow_pause.rs"
-},
-{
-"change": "Create",
-"path": "src/http/handlers/workflow_pauses.rs"
-},
-{
-"change": "Extend",
-"path": "src/models/mod.rs"
-},
-{
-"change": "Extend",
-"path": "src/jobs/after_push.rs"
-},
-{
-"change": "Extend",
-"path": "src/jobs/due_workflows.rs"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/workflow_runs.rs"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/workflows.rs"
-},
-{
-"change": "Extend",
-"path": "src/routes/web.rs"
-},
-{
-"change": "Extend",
-"path": "resources/js/pages/Workflows/Show.tsx"
-},
-{
-"change": "Extend",
-"path": "resources/js/pages/Repositories/Show.tsx"
-},
-{
-"change": "Extend",
-"path": "tests/workflows.rs"
-}
-],
-"verification": [
-"cargo test --test workflows -- --test-threads=1 workflow_pause"
-]
-}
-}
-},
-"examination": {
-"E1": {
-"observations": [
-"F32",
-"F33"
-],
-"reason": "F34",
-"verdict": "not_examined"
-},
-"E2": {
-"observations": [
-"F32",
-"F33"
-],
-"reason": "F35",
-"verdict": "not_examined"
-}
-},
-"expectations": {
-"rows": [
-{
-"blocking": "yes",
-"id": "E1",
-"lacuna": "F29",
-"promises": [
-"P1",
-"P3"
-],
-"text": "F28"
-},
-{
-"blocking": "yes",
-"id": "E2",
-"lacuna": "F31",
-"promises": [
-"P2",
-"P4"
-],
-"text": "F30"
-}
-]
-},
-"facts": {
-"F1": "GitHub issue tacoda/kiln#20 — A workflow page: runs, schedule, status, and pause/resume. Outcome: every declared workflow has a home showing its definition, latest status, schedule, inputs and every run of it; workflows can be paused without editing the file. Requirements: (1) Workflow page reachable from each workflow card and deep-linkable by path, showing parsed definition summary (name, file path, triggers incl. branches/cron, inputs form, jobs/steps tree, concurrency, environment gates, review policy if present), parse error loudly with the file/name if broken, last run status with link, and a list of runs filtered to this workflow path (sha, branch, trigger, status, time; cap/paginate) linking to each run; manual workflows show the Run form here. (2) Pause/resume: persisted pause state per repository + workflow path (new table, migration, survives restarts). While paused: push/change_request/schedule triggers skip this workflow (not an error; no runs), manual Run is disabled with explanation; existing runs continue/finish; resuming allows starts again. Pausing/resuming requires write and records history; UI shows a paused badge on repo Workflows tab and workflow page. Deleting a workflow file leaves stale pause rows harmlessly; re-adding uses path state (document). (3) Navigation cleanup: repo Workflows tab cards link to the workflow page; repo Runs tab remains the all-workflows list; both show workflow name/path consistently. Tests: page props for valid/broken workflow; runs filtered by workflow; manual run works; paused workflow skipped by push/CR/schedule dispatch and manual refused; resume works; permissions; migration. Out of scope: editing definitions (#19), per-workflow permissions, deleting workflow files from this page.",
-"F10": "Open the workflow home page by path and read the parsed definition, latest run status, and the runs filtered to this workflow; manual workflows show the Run form",
-"F14": "Pause and resume gate every start path and persist",
-"F15": "Pause a workflow from its page without editing the file, then resume; while paused, push/change_request/schedule dispatch skips it and manual Run is refused with an explanation; pause state persists and is recorded in history",
-"F19": "Pause state is a workflow_pauses table keyed by (repository_id, path) with paused_at/paused_by — one row per paused file, surviving restarts. Rows are never deleted when a workflow file is deleted: a stale row only gates a path that no longer exists, and re-adding the same path finds its pause state again. Pause/resume are write-gated POST endpoints that also append workflow.paused / workflow.resumed journey events.",
-"F2": "Every declared workflow has a home page with its definition, latest status, schedule, runs, and a pause/resume control",
-"F20": "Pause gates every start path in one place: start_runs_multi skips paused paths for push/change_request dispatch and returns empty for a paused only_path (schedule), the scheduler tick skips paused files while still advancing last_fired_at (no backfill on resume), and the manual workflow-runs endpoint plus build re-run refuse with an explanation before dispatch. Existing runs are untouched and finish normally.",
-"F21": "The workflow page is GET /repositories/{repository}/workflows/{*path}, registered after the static new and edit segments so those keep winning. It renders Workflows/Show with the parsed definition summary (triggers with branches/cron, inputs, jobs/steps tree, concurrency, review policy), the loud parse error naming the file, the latest run, and a 20-per-page paginated run list filtered to workflow_path. The repo Workflows tab cards and the Runs tab link to it; the Run form is a shared component used by both the card and the page.",
-"F22": "GET /repositories/{repository}/workflows/{path} as a repository member",
-"F23": "Page props carry the definition summary (or the parse error with file name), last run with link, and runs filtered to the workflow path; cards on the repo Workflows tab link here",
-"F24": "Definition missing, parse error hidden, runs not filtered, or no link from the card",
-"F25": "POST /repositories/{repository}/workflows/pause with path, then push/schedule/manual dispatch",
-"F26": "Paused workflow creates no runs on push, change_request, or schedule; manual run refused with explanation; resume restores starts; pause row persists; journey history records pause/resume; badge shows on repo tab and page",
-"F27": "Paused workflow still fires, manual run allowed while paused, state lost, or no history row",
-"F28": "A member opening /repositories/{repo}/workflows/{path} sees the workflow name or path, its triggers with branches/cron, inputs, jobs/steps tree, concurrency and review policy, the latest run with a link, and a run list containing only that workflow's runs (sha, branch, trigger, status, time) linking to each run; a broken file shows its parse error naming the file; a manual workflow shows the Run form; the repo Workflows tab cards and the Runs tab link to the page and show the same name/path.\n",
-"F29": "The examiner judges the page through its rendered props and public routes in this packet; pixel-level layout polish is out of view.\n",
-"F3": "Every declared workflow has a deep-linkable home page showing its parsed definition (name, path, triggers with branches/cron, inputs, jobs/steps, concurrency, environment gates, review policy), its parse error loudly when broken, its latest run status with a link, and its runs filtered to the workflow path (sha, branch, trigger, status, time, capped/paginated) linking to each run; manual workflows show the Run form there; repo Workflows tab cards and the Runs tab link to it consistently.",
-"F30": "A write member can pause a workflow from its page without editing the file and resume it later: while paused, a paused badge shows on the repo Workflows tab and the workflow page, push, change request, and schedule firings create no runs for it, and a manual run is refused with an explanation; existing runs finish; after resume, starts work again; the pause still holds after the server restarts; pause and resume appear in the repository history; deleting the workflow file leaves the pause harmless, and re-adding the same file finds it paused again.\n",
-"F31": "Restart survival is judged from the migration/table plus the dispatch gating tests, not from an actual process restart in this packet.\n",
-"F32": "Probe kiln --help (declared command, workspace scratch): exits 0 and prints the verb list (migrate, serve, cache, db, feature, key, kiln:init, make, migrate:fresh, reverb:start...) with one-line descriptions. Probe kiln serve --help: exits 0, documents --host/--port/-q/-v/-n. EXA-1 satisfied: public help of the candidate verbs runs and says what each does. No CLI verb was added or changed by this feature; serve/migrate help unchanged in shape.\n",
-"F33": "Declared suite e2e run once via nwdes examine suite (kept output in workspace scratch/suite-output, exit 1): 1 of 4 specs passed (conflict-ui), 3 failed - core-loop \"the entered prompt was lost when the dispatch was refused\", responsive-shell \"unread-notifications count of 2 (got 1)\", rebase-conflict git-over-http clone. Control: the same 3 specs were run directly against an unmodified main build (main @ 3bb7975, own database, port 8001) and failed identically, so these failures are pre-existing/environmental (no LLM provider, notifications seeding, git-over-http host) and none of them touches the workflow page. The declared e2e suite contains no workflow-page spec, so it does not cover expectations E1/E2; the public packet carries no rendered props or routes for the workflow page either.\n",
-"F34": "unobservable from this packet: the public projection carries no rendered props or public routes for /repositories/{repo}/workflows/{path}, and the only declared suite (e2e) has no workflow-page spec, so the examiner cannot observe the page from the user's point of view here. Port-level evidence for the same expectation lives in the cargo oracle (tests/workflows.rs workflow-page tests assert the page props), outside this packet.\n",
-"F35": "unobservable from this packet: no rendered pause/resume controls, badges, or dispatch gating are reachable from the public projection or the declared e2e suite, so the examiner cannot observe E2 from the user's point of view here. Port-level evidence lives in the cargo oracle (pause/resume gating tests in tests/workflows.rs), outside this packet.\n",
-"F4": "A workflow can be paused and resumed per repository + workflow path with persisted state (migration, survives restarts); while paused, push/change_request/schedule firings skip it silently (no runs, not an error) and manual Run is refused with an explanation while existing runs finish; resuming restores starts; pause/resume requires write, records history, shows a paused badge on the repo Workflows tab and the workflow page; stale pause rows from deleted files are harmless and re-adding the file reuses the path state.",
-"F6": "The workflow page renders definition, last run status, filtered runs, and the manual Run form",
-"F8": "Persisted, audited pause/resume gating all start paths",
-"F9": "The workflow page is the workflow home"
-},
-"product": {
-"promises": [
-{
-"id": "P1",
-"kind": "Outcome",
-"text": "F3"
-},
-{
-"id": "P2",
-"kind": "Outcome",
-"text": "F4"
-},
-{
-"id": "P3",
-"kind": "Outcome",
-"text": "F9"
-},
-{
-"id": "P4",
-"kind": "Outcome",
-"text": "F14"
-}
-],
-"slices": [
-{
-"id": "S1",
-"observation": "F10",
-"promises": [
-"P3",
-"P1"
-],
-"work": {
-"size": "M",
-"value": "F6"
-}
-},
-{
-"depends_on": [
-"S1"
-],
-"id": "S2",
-"observation": "F15",
-"promises": [
-"P4",
-"P2"
-],
-"work": {
-"size": "M",
-"value": "F8"
-}
-}
-]
-},
-"request": "F1",
-"schema": "nwdes.handoff",
-"scope": {
-"id": "workflow-page",
-"kind": "Feature"
-},
-"version": 4,
-"work": {
-"size": "L",
-"value": "F2"
-}
+    "counters": {
+        "D": 3,
+        "E": 2,
+        "F": 35,
+        "P": 4,
+        "S": 2
+    },
+    "design": {
+        "paradigm": "object_oriented",
+        "shared": {
+            "decisions": [
+                {
+                    "id": "D1",
+                    "slices": ["S1", "S2"],
+                    "text": "F19"
+                },
+                {
+                    "id": "D2",
+                    "slices": ["S1", "S2"],
+                    "text": "F20"
+                },
+                {
+                    "id": "D3",
+                    "slices": ["S1"],
+                    "text": "F21"
+                }
+            ]
+        },
+        "slices": {
+            "S1": {
+                "oracle": "tests/workflows.rs",
+                "public_oracle": {
+                    "expected": "F23",
+                    "falsifier": "F24",
+                    "promises": ["P3", "P1"],
+                    "stimulus": "F22"
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "src/http/handlers/workflows.rs"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "resources/js/pages/Workflows/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/routes/web.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Repositories/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/workflows.rs"
+                    }
+                ],
+                "verification": ["cargo test --test workflows -- --test-threads=1 workflow_page"]
+            },
+            "S2": {
+                "oracle": "tests/workflows.rs",
+                "public_oracle": {
+                    "expected": "F26",
+                    "falsifier": "F27",
+                    "promises": ["P4", "P2"],
+                    "stimulus": "F25"
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "database/migrations/2026_12_30_100000_create_workflow_pauses_table.rs"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "src/models/workflow_pause.rs"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "src/http/handlers/workflow_pauses.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/models/mod.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/jobs/after_push.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/jobs/due_workflows.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/workflow_runs.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/workflows.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/routes/web.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Workflows/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Repositories/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/workflows.rs"
+                    }
+                ],
+                "verification": ["cargo test --test workflows -- --test-threads=1 workflow_pause"]
+            }
+        }
+    },
+    "examination": {
+        "E1": {
+            "observations": ["F32", "F33"],
+            "reason": "F34",
+            "verdict": "not_examined"
+        },
+        "E2": {
+            "observations": ["F32", "F33"],
+            "reason": "F35",
+            "verdict": "not_examined"
+        }
+    },
+    "expectations": {
+        "rows": [
+            {
+                "blocking": "yes",
+                "id": "E1",
+                "lacuna": "F29",
+                "promises": ["P1", "P3"],
+                "text": "F28"
+            },
+            {
+                "blocking": "yes",
+                "id": "E2",
+                "lacuna": "F31",
+                "promises": ["P2", "P4"],
+                "text": "F30"
+            }
+        ]
+    },
+    "facts": {
+        "F1": "GitHub issue tacoda/kiln#20 — A workflow page: runs, schedule, status, and pause/resume. Outcome: every declared workflow has a home showing its definition, latest status, schedule, inputs and every run of it; workflows can be paused without editing the file. Requirements: (1) Workflow page reachable from each workflow card and deep-linkable by path, showing parsed definition summary (name, file path, triggers incl. branches/cron, inputs form, jobs/steps tree, concurrency, environment gates, review policy if present), parse error loudly with the file/name if broken, last run status with link, and a list of runs filtered to this workflow path (sha, branch, trigger, status, time; cap/paginate) linking to each run; manual workflows show the Run form here. (2) Pause/resume: persisted pause state per repository + workflow path (new table, migration, survives restarts). While paused: push/change_request/schedule triggers skip this workflow (not an error; no runs), manual Run is disabled with explanation; existing runs continue/finish; resuming allows starts again. Pausing/resuming requires write and records history; UI shows a paused badge on repo Workflows tab and workflow page. Deleting a workflow file leaves stale pause rows harmlessly; re-adding uses path state (document). (3) Navigation cleanup: repo Workflows tab cards link to the workflow page; repo Runs tab remains the all-workflows list; both show workflow name/path consistently. Tests: page props for valid/broken workflow; runs filtered by workflow; manual run works; paused workflow skipped by push/CR/schedule dispatch and manual refused; resume works; permissions; migration. Out of scope: editing definitions (#19), per-workflow permissions, deleting workflow files from this page.",
+        "F10": "Open the workflow home page by path and read the parsed definition, latest run status, and the runs filtered to this workflow; manual workflows show the Run form",
+        "F14": "Pause and resume gate every start path and persist",
+        "F15": "Pause a workflow from its page without editing the file, then resume; while paused, push/change_request/schedule dispatch skips it and manual Run is refused with an explanation; pause state persists and is recorded in history",
+        "F19": "Pause state is a workflow_pauses table keyed by (repository_id, path) with paused_at/paused_by — one row per paused file, surviving restarts. Rows are never deleted when a workflow file is deleted: a stale row only gates a path that no longer exists, and re-adding the same path finds its pause state again. Pause/resume are write-gated POST endpoints that also append workflow.paused / workflow.resumed journey events.",
+        "F2": "Every declared workflow has a home page with its definition, latest status, schedule, runs, and a pause/resume control",
+        "F20": "Pause gates every start path in one place: start_runs_multi skips paused paths for push/change_request dispatch and returns empty for a paused only_path (schedule), the scheduler tick skips paused files while still advancing last_fired_at (no backfill on resume), and the manual workflow-runs endpoint plus build re-run refuse with an explanation before dispatch. Existing runs are untouched and finish normally.",
+        "F21": "The workflow page is GET /repositories/{repository}/workflows/{*path}, registered after the static new and edit segments so those keep winning. It renders Workflows/Show with the parsed definition summary (triggers with branches/cron, inputs, jobs/steps tree, concurrency, review policy), the loud parse error naming the file, the latest run, and a 20-per-page paginated run list filtered to workflow_path. The repo Workflows tab cards and the Runs tab link to it; the Run form is a shared component used by both the card and the page.",
+        "F22": "GET /repositories/{repository}/workflows/{path} as a repository member",
+        "F23": "Page props carry the definition summary (or the parse error with file name), last run with link, and runs filtered to the workflow path; cards on the repo Workflows tab link here",
+        "F24": "Definition missing, parse error hidden, runs not filtered, or no link from the card",
+        "F25": "POST /repositories/{repository}/workflows/pause with path, then push/schedule/manual dispatch",
+        "F26": "Paused workflow creates no runs on push, change_request, or schedule; manual run refused with explanation; resume restores starts; pause row persists; journey history records pause/resume; badge shows on repo tab and page",
+        "F27": "Paused workflow still fires, manual run allowed while paused, state lost, or no history row",
+        "F28": "A member opening /repositories/{repo}/workflows/{path} sees the workflow name or path, its triggers with branches/cron, inputs, jobs/steps tree, concurrency and review policy, the latest run with a link, and a run list containing only that workflow's runs (sha, branch, trigger, status, time) linking to each run; a broken file shows its parse error naming the file; a manual workflow shows the Run form; the repo Workflows tab cards and the Runs tab link to the page and show the same name/path.\n",
+        "F29": "The examiner judges the page through its rendered props and public routes in this packet; pixel-level layout polish is out of view.\n",
+        "F3": "Every declared workflow has a deep-linkable home page showing its parsed definition (name, path, triggers with branches/cron, inputs, jobs/steps, concurrency, environment gates, review policy), its parse error loudly when broken, its latest run status with a link, and its runs filtered to the workflow path (sha, branch, trigger, status, time, capped/paginated) linking to each run; manual workflows show the Run form there; repo Workflows tab cards and the Runs tab link to it consistently.",
+        "F30": "A write member can pause a workflow from its page without editing the file and resume it later: while paused, a paused badge shows on the repo Workflows tab and the workflow page, push, change request, and schedule firings create no runs for it, and a manual run is refused with an explanation; existing runs finish; after resume, starts work again; the pause still holds after the server restarts; pause and resume appear in the repository history; deleting the workflow file leaves the pause harmless, and re-adding the same file finds it paused again.\n",
+        "F31": "Restart survival is judged from the migration/table plus the dispatch gating tests, not from an actual process restart in this packet.\n",
+        "F32": "Probe kiln --help (declared command, workspace scratch): exits 0 and prints the verb list (migrate, serve, cache, db, feature, key, kiln:init, make, migrate:fresh, reverb:start...) with one-line descriptions. Probe kiln serve --help: exits 0, documents --host/--port/-q/-v/-n. EXA-1 satisfied: public help of the candidate verbs runs and says what each does. No CLI verb was added or changed by this feature; serve/migrate help unchanged in shape.\n",
+        "F33": "Declared suite e2e run once via nwdes examine suite (kept output in workspace scratch/suite-output, exit 1): 1 of 4 specs passed (conflict-ui), 3 failed - core-loop \"the entered prompt was lost when the dispatch was refused\", responsive-shell \"unread-notifications count of 2 (got 1)\", rebase-conflict git-over-http clone. Control: the same 3 specs were run directly against an unmodified main build (main @ 3bb7975, own database, port 8001) and failed identically, so these failures are pre-existing/environmental (no LLM provider, notifications seeding, git-over-http host) and none of them touches the workflow page. The declared e2e suite contains no workflow-page spec, so it does not cover expectations E1/E2; the public packet carries no rendered props or routes for the workflow page either.\n",
+        "F34": "unobservable from this packet: the public projection carries no rendered props or public routes for /repositories/{repo}/workflows/{path}, and the only declared suite (e2e) has no workflow-page spec, so the examiner cannot observe the page from the user's point of view here. Port-level evidence for the same expectation lives in the cargo oracle (tests/workflows.rs workflow-page tests assert the page props), outside this packet.\n",
+        "F35": "unobservable from this packet: no rendered pause/resume controls, badges, or dispatch gating are reachable from the public projection or the declared e2e suite, so the examiner cannot observe E2 from the user's point of view here. Port-level evidence lives in the cargo oracle (pause/resume gating tests in tests/workflows.rs), outside this packet.\n",
+        "F4": "A workflow can be paused and resumed per repository + workflow path with persisted state (migration, survives restarts); while paused, push/change_request/schedule firings skip it silently (no runs, not an error) and manual Run is refused with an explanation while existing runs finish; resuming restores starts; pause/resume requires write, records history, shows a paused badge on the repo Workflows tab and the workflow page; stale pause rows from deleted files are harmless and re-adding the file reuses the path state.",
+        "F6": "The workflow page renders definition, last run status, filtered runs, and the manual Run form",
+        "F8": "Persisted, audited pause/resume gating all start paths",
+        "F9": "The workflow page is the workflow home"
+    },
+    "product": {
+        "promises": [
+            {
+                "id": "P1",
+                "kind": "Outcome",
+                "text": "F3"
+            },
+            {
+                "id": "P2",
+                "kind": "Outcome",
+                "text": "F4"
+            },
+            {
+                "id": "P3",
+                "kind": "Outcome",
+                "text": "F9"
+            },
+            {
+                "id": "P4",
+                "kind": "Outcome",
+                "text": "F14"
+            }
+        ],
+        "slices": [
+            {
+                "id": "S1",
+                "observation": "F10",
+                "promises": ["P3", "P1"],
+                "work": {
+                    "size": "M",
+                    "value": "F6"
+                }
+            },
+            {
+                "depends_on": ["S1"],
+                "id": "S2",
+                "observation": "F15",
+                "promises": ["P4", "P2"],
+                "work": {
+                    "size": "M",
+                    "value": "F8"
+                }
+            }
+        ]
+    },
+    "request": "F1",
+    "schema": "nwdes.handoff",
+    "scope": {
+        "id": "workflow-page",
+        "kind": "Feature"
+    },
+    "version": 4,
+    "work": {
+        "size": "L",
+        "value": "F2"
+    }
 }
