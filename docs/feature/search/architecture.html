@@ -1,1426 +1,1822 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><style>:root{
-  /* The font stack is inlined here because the nwdes renderer injects only
+<html>
+    <head>
+        <meta charset="utf-8" />
+        <style>
+            :root {
+                /* The font stack is inlined here because the nwdes renderer injects only
      this stylesheet; the nwave_ai page builder takes the same stack from
      manifest.json. Both carriers are pinned by tests. */
-  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
-  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
-  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
-  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
-  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
-  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
-    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
-    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
-    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
-    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
-  }
-}
-:root[data-theme="light"]{
-  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
-  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
-  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
-  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
-  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
-}
-:root[data-theme="dark"]{
-  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
-  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
-  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
-  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
-  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
-}
-*{box-sizing:border-box}
-body{
-  margin:0; background:var(--paper); color:var(--ink);
-  font-family:var(--nwave-font-stack);
-  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
-}
-.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
-  display:flex;flex-direction:column;gap:1.1rem}
-.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
-.brandbar-logo{height:1.9rem;width:auto;display:block}
-.provenance{
-  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
-  background:var(--accent-soft);border-left:3px solid var(--accent);
-  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
-}
-.provenance strong{color:var(--ink);font-weight:600}
-.provenance code{background:none;padding:0;color:var(--accent)}
-h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
-h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
-h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
-  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
-h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
-h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
-  letter-spacing:.07em;color:var(--muted)}
-p{margin:0;max-width:74ch}
-ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
-hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
-a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
-a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
-  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
-pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
-  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
-pre code{background:none;padding:0;font-size:inherit}
-blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
-  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
-.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
-table{border-collapse:collapse;width:100%;font-size:.83rem;
-  font-variant-numeric:tabular-nums}
-th{position:sticky;top:0;background:var(--panel);text-align:left;
-  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
-  color:var(--muted);font-weight:620;padding:.6rem .75rem;
-  border-bottom:1px solid var(--rule);white-space:nowrap}
-td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
-tbody tr:last-child td{border-bottom:0}
-.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
-  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
-  border:1px solid currentColor}
-.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
-.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
-.s-dsn{color:var(--dsn)}
-.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
-.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
-/* --- directory tree: connectors drawn with borders, not characters,
+                --nwave-font-stack: 'Lato', -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+                --paper: #131316;
+                --ink: #f2f2f2;
+                --muted: #a3a3a8;
+                --rule: #313135;
+                --panel: #181820;
+                --raised: #1f1f24;
+                --accent: #fbcf09;
+                --accent-soft: rgba(251, 207, 9, 0.14);
+                --ready: #0f766e;
+                --wip: #1d4ed8;
+                --done: #15803d;
+                --quar: #a16207;
+                --cont: #7e22ce;
+                --guard: #475569;
+                --dsn: #c2410c;
+                --keep: #15803d;
+                --simp: #1d4ed8;
+                --drop: #b91c1c;
+                --unk: #6b7280;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --paper: #131316;
+                    --ink: #f2f2f2;
+                    --muted: #a3a3a8;
+                    --rule: #313135;
+                    --panel: #181820;
+                    --raised: #1f1f24;
+                    --accent: #fbcf09;
+                    --accent-soft: rgba(251, 207, 9, 0.14);
+                    --ready: #5eead4;
+                    --wip: #93c5fd;
+                    --done: #86efac;
+                    --quar: #fcd34d;
+                    --cont: #d8b4fe;
+                    --guard: #94a3b8;
+                    --dsn: #fb923c;
+                    --keep: #86efac;
+                    --simp: #93c5fd;
+                    --drop: #fca5a5;
+                    --unk: #9ca3af;
+                }
+            }
+            :root[data-theme='light'] {
+                --paper: #131316;
+                --ink: #f2f2f2;
+                --muted: #a3a3a8;
+                --rule: #313135;
+                --panel: #181820;
+                --raised: #1f1f24;
+                --accent: #fbcf09;
+                --accent-soft: rgba(251, 207, 9, 0.14);
+                --ready: #0f766e;
+                --wip: #1d4ed8;
+                --done: #15803d;
+                --quar: #a16207;
+                --cont: #7e22ce;
+                --guard: #475569;
+                --dsn: #c2410c;
+                --keep: #15803d;
+                --simp: #1d4ed8;
+                --drop: #b91c1c;
+                --unk: #6b7280;
+            }
+            :root[data-theme='dark'] {
+                --paper: #131316;
+                --ink: #f2f2f2;
+                --muted: #a3a3a8;
+                --rule: #313135;
+                --panel: #181820;
+                --raised: #1f1f24;
+                --accent: #fbcf09;
+                --accent-soft: rgba(251, 207, 9, 0.14);
+                --ready: #5eead4;
+                --wip: #93c5fd;
+                --done: #86efac;
+                --quar: #fcd34d;
+                --cont: #d8b4fe;
+                --guard: #94a3b8;
+                --dsn: #fb923c;
+                --keep: #86efac;
+                --simp: #93c5fd;
+                --drop: #fca5a5;
+                --unk: #9ca3af;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: var(--paper);
+                color: var(--ink);
+                font-family: var(--nwave-font-stack);
+                font-size: 15px;
+                line-height: 1.62;
+                -webkit-font-smoothing: antialiased;
+            }
+            .wrap {
+                max-width: 1180px;
+                margin: 0 auto;
+                padding: 2.5rem 1.5rem 6rem;
+                display: flex;
+                flex-direction: column;
+                gap: 1.1rem;
+            }
+            .brandbar {
+                background: #131316;
+                border-radius: 4px;
+                padding: 0.7rem 1rem;
+                display: flex;
+                align-items: center;
+            }
+            .brandbar-logo {
+                height: 1.9rem;
+                width: auto;
+                display: block;
+            }
+            .provenance {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem 0.9rem;
+                align-items: baseline;
+                background: var(--accent-soft);
+                border-left: 3px solid var(--accent);
+                padding: 0.7rem 0.95rem;
+                border-radius: 0 4px 4px 0;
+                font-size: 0.8rem;
+                color: var(--muted);
+            }
+            .provenance strong {
+                color: var(--ink);
+                font-weight: 600;
+            }
+            .provenance code {
+                background: none;
+                padding: 0;
+                color: var(--accent);
+            }
+            h1,
+            h2,
+            h3,
+            h4 {
+                text-wrap: balance;
+                line-height: 1.22;
+                margin: 0;
+                font-weight: 640;
+            }
+            h1 {
+                font-size: 1.9rem;
+                letter-spacing: -0.018em;
+                margin-top: 0.6rem;
+            }
+            h2 {
+                font-size: 1.28rem;
+                letter-spacing: -0.01em;
+                margin-top: 2.2rem;
+                padding-bottom: 0.4rem;
+                border-bottom: 1px solid var(--rule);
+            }
+            h3 {
+                font-size: 1.02rem;
+                margin-top: 1.5rem;
+                color: var(--accent);
+            }
+            h4 {
+                font-size: 0.9rem;
+                margin-top: 1.1rem;
+                text-transform: uppercase;
+                letter-spacing: 0.07em;
+                color: var(--muted);
+            }
+            p {
+                margin: 0;
+                max-width: 74ch;
+            }
+            ul,
+            ol {
+                margin: 0;
+                padding-left: 1.3rem;
+                display: flex;
+                flex-direction: column;
+                gap: 0.35rem;
+                max-width: 74ch;
+            }
+            hr {
+                border: 0;
+                border-top: 1px solid var(--rule);
+                margin: 1.6rem 0;
+                width: 100%;
+            }
+            a {
+                color: var(--accent);
+                text-decoration-thickness: 1px;
+                text-underline-offset: 2px;
+            }
+            a:focus-visible,
+            summary:focus-visible {
+                outline: 2px solid var(--accent);
+                outline-offset: 2px;
+            }
+            code {
+                font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+                font-size: 0.86em;
+                background: var(--accent-soft);
+                padding: 0.1em 0.34em;
+                border-radius: 3px;
+            }
+            pre {
+                background: var(--panel);
+                border: 1px solid var(--rule);
+                border-radius: 5px;
+                padding: 1rem 1.1rem;
+                overflow-x: auto;
+                margin: 0;
+                font-size: 0.78rem;
+                line-height: 1.5;
+            }
+            pre code {
+                background: none;
+                padding: 0;
+                font-size: inherit;
+            }
+            blockquote {
+                margin: 0;
+                padding: 0.75rem 1rem;
+                background: var(--panel);
+                border-left: 3px solid var(--quar);
+                border-radius: 0 4px 4px 0;
+                color: var(--muted);
+                max-width: 74ch;
+            }
+            .tablewrap {
+                overflow-x: auto;
+                border: 1px solid var(--rule);
+                border-radius: 5px;
+                background: var(--panel);
+            }
+            table {
+                border-collapse: collapse;
+                width: 100%;
+                font-size: 0.83rem;
+                font-variant-numeric: tabular-nums;
+            }
+            th {
+                position: sticky;
+                top: 0;
+                background: var(--panel);
+                text-align: left;
+                font-size: 0.72rem;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                color: var(--muted);
+                font-weight: 620;
+                padding: 0.6rem 0.75rem;
+                border-bottom: 1px solid var(--rule);
+                white-space: nowrap;
+            }
+            td {
+                padding: 0.55rem 0.75rem;
+                border-bottom: 1px solid var(--rule);
+                vertical-align: top;
+            }
+            tbody tr:last-child td {
+                border-bottom: 0;
+            }
+            .chip {
+                display: inline-block;
+                padding: 0.12em 0.55em;
+                border-radius: 100px;
+                font-size: 0.7rem;
+                font-weight: 650;
+                letter-spacing: 0.03em;
+                white-space: nowrap;
+                border: 1px solid currentColor;
+            }
+            .s-ready {
+                color: var(--ready);
+            }
+            .s-wip {
+                color: var(--wip);
+            }
+            .s-done {
+                color: var(--done);
+            }
+            .s-quar {
+                color: var(--quar);
+            }
+            .s-cont {
+                color: var(--cont);
+            }
+            .s-guard {
+                color: var(--guard);
+            }
+            .s-dsn {
+                color: var(--dsn);
+            }
+            .v-keep {
+                color: var(--keep);
+            }
+            .v-simp {
+                color: var(--simp);
+            }
+            .v-drop {
+                color: var(--drop);
+            }
+            .v-unk {
+                color: var(--unk);
+            }
+            /* --- directory tree: connectors drawn with borders, not characters,
    so the chips stay aligned regardless of name length --- */
-.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
-  padding:.9rem 1.1rem;overflow-x:auto}
-ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
-  font-size:.83rem;line-height:1.5}
-ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
-ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
-ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
-  width:.82rem;border-top:1px solid var(--rule)}
-ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
-  top:.75rem;bottom:0;width:1px;background:var(--panel)}
-ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
-  padding-left:.95rem;border-radius:3px}
-ul.tree summary::-webkit-details-marker{display:none}
-ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
-  font-size:.7rem;transition:transform .12s ease}
-ul.tree details:not([open])>summary::before{content:"▸"}
-ul.tree summary:hover{background:var(--accent-soft)}
-ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
-  color:var(--accent);margin-right:.55rem;white-space:nowrap}
-.t-name{color:var(--ink);margin-right:.55rem}
-.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
-  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
-  margin-right:.35rem;white-space:nowrap}
-li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
-/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
-li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
-  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
-li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
-li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
-li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
-li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
-  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
-li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
-li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
-li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
-li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
-/* leaf with detail: closed by default, so the tree stays scannable
+            .treewrap {
+                border: 1px solid var(--rule);
+                border-radius: 5px;
+                background: var(--panel);
+                padding: 0.9rem 1.1rem;
+                overflow-x: auto;
+            }
+            ul.tree {
+                list-style: none;
+                margin: 0;
+                padding: 0;
+                display: block;
+                max-width: none;
+                font-size: 0.83rem;
+                line-height: 1.5;
+            }
+            ul.tree ul.tree {
+                margin-left: 0.62rem;
+                padding-left: 0.95rem;
+                border-left: 1px solid var(--rule);
+            }
+            ul.tree li {
+                position: relative;
+                padding: 0.16rem 0 0.16rem 0.95rem;
+                margin: 0;
+            }
+            ul.tree ul.tree > li::before {
+                content: '';
+                position: absolute;
+                left: -0.95rem;
+                top: 0.72rem;
+                width: 0.82rem;
+                border-top: 1px solid var(--rule);
+            }
+            ul.tree ul.tree > li:last-child::after {
+                content: '';
+                position: absolute;
+                left: -1.02rem;
+                top: 0.75rem;
+                bottom: 0;
+                width: 1px;
+                background: var(--panel);
+            }
+            ul.tree summary {
+                cursor: pointer;
+                list-style: none;
+                padding: 0.16rem 0;
+                margin-left: -0.95rem;
+                padding-left: 0.95rem;
+                border-radius: 3px;
+            }
+            ul.tree summary::-webkit-details-marker {
+                display: none;
+            }
+            ul.tree summary::before {
+                content: '▾';
+                position: absolute;
+                left: -0.15rem;
+                color: var(--muted);
+                font-size: 0.7rem;
+                transition: transform 0.12s ease;
+            }
+            ul.tree details:not([open]) > summary::before {
+                content: '▸';
+            }
+            ul.tree summary:hover {
+                background: var(--accent-soft);
+            }
+            ul.tree summary:focus-visible {
+                outline: 2px solid var(--accent);
+                outline-offset: 1px;
+            }
+            .t-id {
+                font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+                font-weight: 650;
+                color: var(--accent);
+                margin-right: 0.55rem;
+                white-space: nowrap;
+            }
+            .t-name {
+                color: var(--ink);
+                margin-right: 0.55rem;
+            }
+            .t-badge {
+                display: inline-block;
+                font-size: 0.7rem;
+                color: var(--muted);
+                border: 1px solid var(--rule);
+                border-radius: 3px;
+                padding: 0.02em 0.4em;
+                margin-right: 0.35rem;
+                white-space: nowrap;
+            }
+            li.t-branch > details > summary .t-id {
+                font-size: 0.86rem;
+                letter-spacing: 0.01em;
+            }
+            /* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+            li.row-s-done > .t-name,
+            li.row-s-done > details > summary .t-name {
+                color: var(--done);
+                text-decoration: line-through;
+                text-decoration-thickness: 1px;
+                opacity: 0.82;
+            }
+            li.row-s-done > .t-id,
+            li.row-s-done > details > summary .t-id {
+                color: var(--done);
+            }
+            li.row-s-wip > .t-name,
+            li.row-s-wip > details > summary .t-name {
+                color: var(--wip);
+                font-weight: 560;
+            }
+            li.row-s-wip > .t-id,
+            li.row-s-wip > details > summary .t-id {
+                color: var(--wip);
+            }
+            li.row-s-wip > details > summary {
+                background: color-mix(in srgb, var(--wip) 9%, transparent);
+                border-left: 2px solid var(--wip);
+                margin-left: -1.15rem;
+                padding-left: 1.1rem;
+            }
+            li.row-s-quar > .t-name,
+            li.row-s-quar > details > summary .t-name {
+                color: var(--muted);
+                opacity: 0.72;
+            }
+            li.row-s-cont > .t-name,
+            li.row-s-cont > details > summary .t-name {
+                color: var(--cont);
+            }
+            li.row-s-dsn > .t-name,
+            li.row-s-dsn > details > summary .t-name {
+                color: var(--dsn);
+            }
+            li.row-s-dsn > .t-id,
+            li.row-s-dsn > details > summary .t-id {
+                color: var(--dsn);
+            }
+            /* leaf with detail: closed by default, so the tree stays scannable
    and the full row is a click away instead of a table to search */
-li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
-li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
-li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
-dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
-  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
-  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
-dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
-  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
-dl.t-detail dd{margin:0;color:var(--ink)}
-@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
-  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
-  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
-    <path
-      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
-      fill="#fbcf09" aria-label="n" />
-    <path
-      fill="#ffffff"
-      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
-      aria-label="Wave" />
-  </g>
-</svg>
+            li.t-has-detail > details > summary::before {
+                content: '›';
+                font-size: 0.85rem;
+            }
+            li.t-has-detail > details[open] > summary::before {
+                content: '⌄';
+                font-size: 0.7rem;
+            }
+            li.t-has-detail > details[open] > summary {
+                background: var(--accent-soft);
+            }
+            dl.t-detail {
+                display: grid;
+                grid-template-columns: auto 1fr;
+                gap: 0.28rem 0.9rem;
+                margin: 0.45rem 0 0.6rem 0.3rem;
+                padding: 0.6rem 0.8rem;
+                font-size: 0.78rem;
+                background: var(--paper);
+                border: 1px solid var(--rule);
+                border-radius: 4px;
+            }
+            dl.t-detail dt {
+                color: var(--muted);
+                font-size: 0.7rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                font-weight: 620;
+                white-space: nowrap;
+                padding-top: 0.06rem;
+            }
+            dl.t-detail dd {
+                margin: 0;
+                color: var(--ink);
+            }
+            @media (max-width: 640px) {
+                .wrap {
+                    padding: 1.5rem 1rem 4rem;
+                }
+                h1 {
+                    font-size: 1.5rem;
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                * {
+                    animation: none !important;
+                    transition: none !important;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+            <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+            <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+                <path
+                    d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+                    fill="#fbcf09"
+                    aria-label="n"
+                />
+                <path
+                    fill="#ffffff"
+                    d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+                    aria-label="Wave"
+                />
+            </g>
+        </svg>
 
-<h1>Architecture brief: search</h1>
+        <h1>Architecture brief: search</h1>
 
-<h2>Paradigm</h2>
+        <h2>Paradigm</h2>
 
-<p>object_oriented</p>
+        <p>object_oriented</p>
 
-<h2>Shared records</h2>
+        <h2>Shared records</h2>
 
-<h3>Decisions</h3>
+        <h3>Decisions</h3>
 
-<h4>D1</h4>
+        <h4>D1</h4>
 
-<pre><code>Query semantics: q is trimmed server-side; an empty-after-trim query renders a helpful empty state and runs no hit queries; the trimmed query is matched as a literal case-insensitive substring by escaping the escape character, % and _ and binding it as a parameter to ILIKE with an ESCAPE clause, so % and _ match literally and no SQL is string-built from input.
+        <pre><code>Query semantics: q is trimmed server-side; an empty-after-trim query renders a helpful empty state and runs no hit queries; the trimmed query is matched as a literal case-insensitive substring by escaping the escape character, % and _ and binding it as a parameter to ILIKE with an ESCAPE clause, so % and _ match literally and no SQL is string-built from input.
 </code></pre>
-<p>Governed slices: S1, S2, S3, S4</p>
+        <p>Governed slices: S1, S2, S3, S4</p>
 
-<h4>D2</h4>
+        <h4>D2</h4>
 
-<pre><code>Excerpts are computed server-side as a triple (excerpt_before, excerpt_match, excerpt_after) centered on the first case-insensitive occurrence, about 80 chars before and after, with ellipsis markers when truncated; Search.tsx renders them as React text nodes with &lt;mark&gt; around the match only, so all HTML is escaped and neither log text nor the query can inject markup; dangerouslySetInnerHTML is never used.
+        <pre><code>Excerpts are computed server-side as a triple (excerpt_before, excerpt_match, excerpt_after) centered on the first case-insensitive occurrence, about 80 chars before and after, with ellipsis markers when truncated; Search.tsx renders them as React text nodes with &lt;mark&gt; around the match only, so all HTML is escaped and neither log text nor the query can inject markup; dangerouslySetInnerHTML is never used.
 </code></pre>
-<p>Governed slices: S1, S4</p>
+        <p>Governed slices: S1, S4</p>
 
-<h4>D3</h4>
+        <h4>D3</h4>
 
-<pre><code>Performance and scope: the existing pg_trgm GIN indexes on agent_session_lines.content, build_steps.output and console_runs.output are reused with no new indexes; every hit query stays a parameterized query! macro call with the readable-repository id list bound as a parameter, and the readable scope stays in the WHERE clause of every hit type.
+        <pre><code>Performance and scope: the existing pg_trgm GIN indexes on agent_session_lines.content, build_steps.output and console_runs.output are reused with no new indexes; every hit query stays a parameterized query! macro call with the readable-repository id list bound as a parameter, and the readable scope stays in the WHERE clause of every hit type.
 </code></pre>
-<p>Governed slices: S1, S2, S3, S4</p>
+        <p>Governed slices: S1, S2, S3, S4</p>
 
-<h4>D4</h4>
+        <h4>D4</h4>
 
-<pre><code>No formal model for this M-sized feature: it is one read-only GET plus pure excerpt/escape helpers - no shared mutable state across actors, no multi-step protocol, no concurrency or crash window, no liveness claim; the excerpt law is covered by a seeded property test in tests/search.rs instead of a Quint or TLA+ model.
+        <pre><code>No formal model for this M-sized feature: it is one read-only GET plus pure excerpt/escape helpers - no shared mutable state across actors, no multi-step protocol, no concurrency or crash window, no liveness claim; the excerpt law is covered by a seeded property test in tests/search.rs instead of a Quint or TLA+ model.
 </code></pre>
-<p>Governed slices: S1, S2, S3, S4</p>
+        <p>Governed slices: S1, S2, S3, S4</p>
 
-<h3>Constraints</h3>
+        <h3>Constraints</h3>
 
-<h4>K1</h4>
+        <h4>K1</h4>
 
-<pre><code>Security constraints: readable-repository scope in every hit query; the repository filter resolves only within readable ids (an unreadable or unknown name yields zero hits and no existence leak); parameterized queries only; LIKE metacharacters escaped; rendering via escaped text nodes only; tests must cover permission scoping for all hit types and HTML/LIKE special characters.
+        <pre><code>Security constraints: readable-repository scope in every hit query; the repository filter resolves only within readable ids (an unreadable or unknown name yields zero hits and no existence leak); parameterized queries only; LIKE metacharacters escaped; rendering via escaped text nodes only; tests must cover permission scoping for all hit types and HTML/LIKE special characters.
 </code></pre>
-<p>Governed slices: S1, S2, S3, S4</p>
+        <p>Governed slices: S1, S2, S3, S4</p>
 
-<h4>K2</h4>
+        <h4>K2</h4>
 
-<pre><code>Filter and pagination state lives in the URL (q, repository, type, page) so every view is deep-linkable; the page echoes the current filters, per-type result counts, a clear-filters control, and next/prev links that carry q and filters.
+        <pre><code>Filter and pagination state lives in the URL (q, repository, type, page) so every view is deep-linkable; the page echoes the current filters, per-type result counts, a clear-filters control, and next/prev links that carry q and filters.
 </code></pre>
-<p>Governed slices: S2, S3</p>
+        <p>Governed slices: S2, S3</p>
 
-<h4>K3</h4>
+        <h4>K3</h4>
 
-<pre><code>An empty-after-trim query renders a helpful empty state distinct from the no-results state; truncation is always indicated with counts, never silent.
+        <pre><code>An empty-after-trim query renders a helpful empty state distinct from the no-results state; truncation is always indicated with counts, never silent.
 </code></pre>
-<p>Governed slices: S1, S2, S3</p>
+        <p>Governed slices: S1, S2, S3</p>
 
-<h3>Reuse</h3>
+        <h3>Reuse</h3>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h3>Impact</h3>
+        <h3>Impact</h3>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h3>Agreement</h3>
+        <h3>Agreement</h3>
 
-<p>Search page Inertia props: q, filters, counts, session_hits, log_hits, console_hits, pagination</p>
+        <p>Search page Inertia props: q, filters, counts, session_hits, log_hits, console_hits, pagination</p>
 
-<p>src/http/handlers/search.rs (serde hit structs + props!) paired with resources/js/pages/Search.tsx (Props type)</p>
+        <p>
+            src/http/handlers/search.rs (serde hit structs + props!) paired with resources/js/pages/Search.tsx (Props
+            type)
+        </p>
 
-<p>Producer</p>
+        <p>Producer</p>
 
-<p>Migrated</p>
+        <p>Migrated</p>
 
-<pre><code>props gain console_hits, filters, counts, the excerpt triple fields and pagination; the producer changes in the same commit as the consumer
-</code></pre>
-
-<p>Search page Inertia props: q, filters, counts, session_hits, log_hits, console_hits, pagination</p>
-
-<p>src/http/handlers/search.rs (serde hit structs + props!) paired with resources/js/pages/Search.tsx (Props type)</p>
-
-<p>Consumer</p>
-
-<p>Migrated</p>
-
-<pre><code>Search.tsx Props type is extended to consume console_hits, filters, counts, pagination and renders the excerpt triple with &lt;mark&gt;; TS types mirror the serde structs
-</code></pre>
-
-<h3>Not applicable</h3>
-
-<p>contract_tests</p>
-
-<pre><code>The only shared contract touched is the Inertia props pair between search.rs (producer) and Search.tsx (consumer); both live in one deployable and change in the same commit, and the props are per-request, not persisted or wire data outliving the producer, so no contract test (nw-code-design-oo section 7.3); the producer/consumer agreement is recorded instead
-</code></pre>
-
-<h3>Boundaries</h3>
-
-<pre><code>GET /search -&gt; search::show (src/routes/web.rs:106, authenticated)
-</code></pre>
-
-<h4>Driven ports</h4>
-
-<pre><code>postgres via parameterized query! in src/http/handlers/search.rs over agent_session_lines, build_steps, console_runs
-</code></pre>
-
-<pre><code>Inertia render of page Search -&gt; resources/js/pages/Search.tsx
-</code></pre>
-
-<pre><code>the handler depends on postgres and the Inertia renderer; Search.tsx depends only on the props; tests drive GET /search
-</code></pre>
-
-<h4>Failures</h4>
-
-<p>None.</p>
-
-<h3>Observations</h3>
-
-<pre><code>Inertia props are embedded as JSON in the HTML page and forward slashes appear escaped in the response body, so tests match hrefs in their escaped form (the json_href pattern in tests/history.rs)
-</code></pre>
-
-<p>string</p>
-
-<pre><code>whether a reader sees the escaped or raw JSON form
-</code></pre>
-
-<pre><code>Postgres strpos/substr on text count characters while JS string indices count UTF-16 code units, so the excerpt split is computed entirely server-side and shipped as three separate fields; no offset arithmetic happens in the browser
+        <pre><code>props gain console_hits, filters, counts, the excerpt triple fields and pagination; the producer changes in the same commit as the consumer
 </code></pre>
 
-<p>design fact</p>
+        <p>Search page Inertia props: q, filters, counts, session_hits, log_hits, console_hits, pagination</p>
 
-<pre><code>astral-plane code points are never split mid-codepoint because no browser-side splitting exists
+        <p>
+            src/http/handlers/search.rs (serde hit structs + props!) paired with resources/js/pages/Search.tsx (Props
+            type)
+        </p>
+
+        <p>Consumer</p>
+
+        <p>Migrated</p>
+
+        <pre><code>Search.tsx Props type is extended to consume console_hits, filters, counts, pagination and renders the excerpt triple with &lt;mark&gt;; TS types mirror the serde structs
 </code></pre>
 
-<h3>Equality</h3>
+        <h3>Not applicable</h3>
 
-<p>case-insensitive literal substring match</p>
+        <p>contract_tests</p>
 
-<pre><code>a row passes the WHERE ILIKE escaped-literal filter iff strpos(lower(text), lower(trimmed q)) &gt; 0; the filter and the excerpt centering use the same first occurrence, so every returned hit&#x27;s excerpt contains the match the filter matched
+        <pre><code>The only shared contract touched is the Inertia props pair between search.rs (producer) and Search.tsx (consumer); both live in one deployable and change in the same commit, and the props are per-request, not persisted or wire data outliving the producer, so no contract test (nw-code-design-oo section 7.3); the producer/consumer agreement is recorded instead
 </code></pre>
 
-<h3>Constructors</h3>
+        <h3>Boundaries</h3>
 
-<p>escape_like_literal</p>
-
-<p>fn escape_like_literal(literal: &amp;str) -&gt; String - escapes the escape character, % and _ for ILIKE with ESCAPE clause</p>
-
-<p>excerpt_around_match</p>
-
-<p>SQL SELECT in src/http/handlers/search.rs: strpos(lower(col), lower(lit)) yields excerpt_before, excerpt_match, excerpt_after (about 80 chars each side, ellipsis marker on truncation); carried as fields on SessionHit, LogHit, ConsoleHit</p>
-
-<h3>Laws</h3>
-
-<p>None.</p>
-
-<h3>Refuted</h3>
-
-<pre><code>Excerpt is the first 240 chars of the text (left(text,240)); only % is stripped from the query so _ stays a wildcard; console_hits is returned by the handler but dropped by Search.tsx
+        <pre><code>GET /search -&gt; search::show (src/routes/web.rs:106, authenticated)
 </code></pre>
 
-<pre><code>prefix excerpt ignores the match position; removing % alone misses _ and the escape character; the Props type lacked console_hits
+        <h4>Driven ports</h4>
+
+        <pre><code>postgres via parameterized query! in src/http/handlers/search.rs over agent_session_lines, build_steps, console_runs
 </code></pre>
 
-<pre><code>q=&#x27;a_b&#x27; matches the line &#x27;axb&#x27; although literal semantics are required; a needle mid-line yields an excerpt without the match; a console hit never renders
+        <pre><code>Inertia render of page Search -&gt; resources/js/pages/Search.tsx
 </code></pre>
 
-<h3>Claims</h3>
-
-<h4>C1</h4>
-
-<pre><code>Log, session or console text, and the query itself, can never inject markup into the Search page DOM
+        <pre><code>the handler depends on postgres and the Inertia renderer; Search.tsx depends only on the props; tests drive GET /search
 </code></pre>
 
-<pre><code>script execution or session theft in the viewer&#x27;s browser
+        <h4>Failures</h4>
+
+        <p>None.</p>
+
+        <h3>Observations</h3>
+
+        <pre><code>Inertia props are embedded as JSON in the HTML page and forward slashes appear escaped in the response body, so tests match hrefs in their escaped form (the json_href pattern in tests/history.rs)
 </code></pre>
 
-<p>resources/js/pages/Search.tsx</p>
+        <p>string</p>
 
-<pre><code>arbitrary q query param and arbitrary stored log/session/console text
+        <pre><code>whether a reader sees the escaped or raw JSON form
 </code></pre>
 
-<p>excerpt shipped as excerpt_before/excerpt_match/excerpt_after text fields; the page renders them as React text nodes with &lt;mark&gt; around the match; no dangerouslySetInnerHTML anywhere in the page</p>
-
-<p>browser DOM</p>
-
-<pre><code>GET /search with q and log text containing markup: the payload appears only as text, never as elements
+        <pre><code>Postgres strpos/substr on text count characters while JS string indices count UTF-16 code units, so the excerpt split is computed entirely server-side and shipped as three separate fields; no offset arithmetic happens in the browser
 </code></pre>
 
-<pre><code>none open: Inertia props are JSON-encoded into the page and SSR runs the same React render; there is no innerHTML path in Search.tsx
+        <p>design fact</p>
+
+        <pre><code>astral-plane code points are never split mid-codepoint because no browser-side splitting exists
 </code></pre>
 
-<h4>C2</h4>
+        <h3>Equality</h3>
 
-<pre><code>Every hit type returns rows only from repositories the viewer can read
+        <p>case-insensitive literal substring match</p>
+
+        <pre><code>a row passes the WHERE ILIKE escaped-literal filter iff strpos(lower(text), lower(trimmed q)) &gt; 0; the filter and the excerpt centering use the same first occurrence, so every returned hit&#x27;s excerpt contains the match the filter matched
 </code></pre>
 
-<pre><code>cross-user disclosure of transcripts, logs or console output
+        <h3>Constructors</h3>
+
+        <p>escape_like_literal</p>
+
+        <p>
+            fn escape_like_literal(literal: &amp;str) -&gt; String - escapes the escape character, % and _ for ILIKE
+            with ESCAPE clause
+        </p>
+
+        <p>excerpt_around_match</p>
+
+        <p>
+            SQL SELECT in src/http/handlers/search.rs: strpos(lower(col), lower(lit)) yields excerpt_before,
+            excerpt_match, excerpt_after (about 80 chars each side, ellipsis marker on truncation); carried as fields on
+            SessionHit, LogHit, ConsoleHit
+        </p>
+
+        <h3>Laws</h3>
+
+        <p>None.</p>
+
+        <h3>Refuted</h3>
+
+        <pre><code>Excerpt is the first 240 chars of the text (left(text,240)); only % is stripped from the query so _ stays a wildcard; console_hits is returned by the handler but dropped by Search.tsx
 </code></pre>
 
-<p>src/http/handlers/search.rs (readable_repositories plus the WHERE IN scope)</p>
-
-<pre><code>q, repository and type query params of an authenticated viewer
+        <pre><code>prefix excerpt ignores the match position; removing % alone misses _ and the escape character; the Props type lacked console_hits
 </code></pre>
 
-<p>readable ids computed from owned repositories plus memberships; all three hit queries filter repository_id IN (bound id list); the repository name filter is resolved only within that set</p>
-
-<p>Search page props</p>
-
-<pre><code>tests/search.rs: a viewer without access gets zero hits of every type, console included
+        <pre><code>q=&#x27;a_b&#x27; matches the line &#x27;axb&#x27; although literal semantics are required; a needle mid-line yields an excerpt without the match; a console hit never renders
 </code></pre>
 
-<pre><code>none open: no query path skips the IN filter; a crafted repository name cannot enumerate unreadable repositories (empty result, no existence signal)
+        <h3>Claims</h3>
+
+        <h4>C1</h4>
+
+        <pre><code>Log, session or console text, and the query itself, can never inject markup into the Search page DOM
 </code></pre>
 
-<h3>States</h3>
-
-<p>Admitted</p>
-
-<pre><code>q: any string, trimmed server-side (empty after trim -&gt; helpful empty state); page: unsigned integer, values below 1 clamp to 1; type: one of all|sessions|logs|console, anything else refused by validation; repository: any name string, resolved only within the readable repository id set
+        <pre><code>script execution or session theft in the viewer&#x27;s browser
 </code></pre>
 
-<p>src/http/handlers/search.rs</p>
+        <p>resources/js/pages/Search.tsx</p>
 
-<p>Excluded</p>
-
-<pre><code>unreadable repository ids in any hit query; LIKE wildcards acting as wildcards; unescaped markup in rendered output; silent truncation without a count
+        <pre><code>arbitrary q query param and arbitrary stored log/session/console text
 </code></pre>
 
-<p>None.</p>
+        <p>
+            excerpt shipped as excerpt_before/excerpt_match/excerpt_after text fields; the page renders them as React
+            text nodes with &lt;mark&gt; around the match; no dangerouslySetInnerHTML anywhere in the page
+        </p>
 
-<p>Unknown</p>
+        <p>browser DOM</p>
 
-<pre><code>date-range filter (from/to) semantics: deferred, additive later; not part of this design
+        <pre><code>GET /search with q and log text containing markup: the payload appears only as text, never as elements
 </code></pre>
 
-<p>None.</p>
-
-<h3>Models</h3>
-
-<p>None.</p>
-
-<h3>Closure</h3>
-
-<pre><code>search feature design
+        <pre><code>none open: Inertia props are JSON-encoded into the page and SSR runs the same React render; there is no innerHTML path in Search.tsx
 </code></pre>
 
-<p>Safety</p>
+        <h4>C2</h4>
 
-<p>Pass</p>
-
-<p>DesignedNotBuilt</p>
-
-<pre><code>permission-scoping and no-markup-injection claims with their constructors and bypass analysis; runtime evidence lands when tests/search.rs runs during craft
+        <pre><code>Every hit type returns rows only from repositories the viewer can read
 </code></pre>
 
-<h5>Evidence</h5>
-
-<p>None.</p>
-
-<pre><code>search feature design
+        <pre><code>cross-user disclosure of transcripts, logs or console output
 </code></pre>
 
-<p>Inhabitation</p>
+        <p>src/http/handlers/search.rs (readable_repositories plus the WHERE IN scope)</p>
 
-<p>Pass</p>
-
-<p>DesignedNotBuilt</p>
-
-<pre><code>valid query values exist (q set, type=all, page=1, repository=a readable name); escape_like_literal and excerpt_around_match are total over their admitted domains
+        <pre><code>q, repository and type query params of an authenticated viewer
 </code></pre>
 
-<h5>Evidence</h5>
+        <p>
+            readable ids computed from owned repositories plus memberships; all three hit queries filter repository_id
+            IN (bound id list); the repository name filter is resolved only within that set
+        </p>
 
-<p>None.</p>
+        <p>Search page props</p>
 
-<pre><code>search feature design
+        <pre><code>tests/search.rs: a viewer without access gets zero hits of every type, console included
 </code></pre>
 
-<p>PublicReachability</p>
-
-<p>Pass</p>
-
-<p>DesignedNotBuilt</p>
-
-<pre><code>GET /search is wired at src/routes/web.rs:106 behind authentication and all three hit types reach the page through the props
+        <pre><code>none open: no query path skips the IN filter; a crafted repository name cannot enumerate unreadable repositories (empty result, no existence signal)
 </code></pre>
 
-<h5>Evidence</h5>
+        <h3>States</h3>
 
-<p>None.</p>
+        <p>Admitted</p>
 
-<pre><code>search feature design
+        <pre><code>q: any string, trimmed server-side (empty after trim -&gt; helpful empty state); page: unsigned integer, values below 1 clamp to 1; type: one of all|sessions|logs|console, anything else refused by validation; repository: any name string, resolved only within the readable repository id set
 </code></pre>
 
-<p>Liveness</p>
+        <p>src/http/handlers/search.rs</p>
 
-<p>Pass</p>
+        <p>Excluded</p>
 
-<p>DesignedNotBuilt</p>
-
-<pre><code>no liveness claim: the feature is a synchronous read-only GET; nothing must eventually happen
+        <pre><code>unreadable repository ids in any hit query; LIKE wildcards acting as wildcards; unescaped markup in rendered output; silent truncation without a count
 </code></pre>
 
-<h5>Evidence</h5>
+        <p>None.</p>
 
-<p>None.</p>
+        <p>Unknown</p>
 
-<h3>Risks</h3>
-
-<h4>Y1</h4>
-
-<p>Stressor</p>
-
-<pre><code>very long single-line console or step-log output (up to megabytes in one row)
+        <pre><code>date-range filter (from/to) semantics: deferred, additive later; not part of this design
 </code></pre>
 
-<pre><code>the excerpt is bounded to about 80 chars plus match plus 80 chars plus ellipsis markers, so the response stays small
+        <p>None.</p>
+
+        <h3>Models</h3>
+
+        <p>None.</p>
+
+        <h3>Closure</h3>
+
+        <pre><code>search feature design
 </code></pre>
 
-<pre><code>the full text stays in the database and on its own run/change-request page
+        <p>Safety</p>
+
+        <p>Pass</p>
+
+        <p>DesignedNotBuilt</p>
+
+        <pre><code>permission-scoping and no-markup-injection claims with their constructors and bypass analysis; runtime evidence lands when tests/search.rs runs during craft
 </code></pre>
 
-<pre><code>shipping whole lines or an unbounded prefix of a huge line
+        <h5>Evidence</h5>
+
+        <p>None.</p>
+
+        <pre><code>search feature design
 </code></pre>
 
-<pre><code>the per-type COUNT still scans all matched rows; the trigram GIN index bounds that scan; no new index added
+        <p>Inhabitation</p>
+
+        <p>Pass</p>
+
+        <p>DesignedNotBuilt</p>
+
+        <pre><code>valid query values exist (q set, type=all, page=1, repository=a readable name); escape_like_literal and excerpt_around_match are total over their admitted domains
 </code></pre>
 
-<p>src/http/handlers/search.rs</p>
+        <h5>Evidence</h5>
 
-<h4>Y2</h4>
+        <p>None.</p>
 
-<p>Bypass</p>
-
-<pre><code>hand-crafted URLs: repository naming an unreadable repository, page=999999, type=console, q containing % or _
+        <pre><code>search feature design
 </code></pre>
 
-<pre><code>readable scope, literal LIKE semantics and clamped pagination hold for any URL the browser can send
+        <p>PublicReachability</p>
+
+        <p>Pass</p>
+
+        <p>DesignedNotBuilt</p>
+
+        <pre><code>GET /search is wired at src/routes/web.rs:106 behind authentication and all three hit types reach the page through the props
 </code></pre>
 
-<pre><code>empty result sets and a truncation note on out-of-range pages
+        <h5>Evidence</h5>
+
+        <p>None.</p>
+
+        <pre><code>search feature design
 </code></pre>
 
-<pre><code>existence leaks about unreadable repositories, wildcard matching, silent truncation
+        <p>Liveness</p>
+
+        <p>Pass</p>
+
+        <p>DesignedNotBuilt</p>
+
+        <pre><code>no liveness claim: the feature is a synchronous read-only GET; nothing must eventually happen
 </code></pre>
 
-<pre><code>none known; covered by tests/search.rs permission and special-character tests
+        <h5>Evidence</h5>
+
+        <p>None.</p>
+
+        <h3>Risks</h3>
+
+        <h4>Y1</h4>
+
+        <p>Stressor</p>
+
+        <pre><code>very long single-line console or step-log output (up to megabytes in one row)
 </code></pre>
 
-<p>src/http/handlers/search.rs</p>
-
-<h4>Y3</h4>
-
-<p>SinglePointOfFailure</p>
-
-<pre><code>search::show is a single handler serving all three hit types
+        <pre><code>the excerpt is bounded to about 80 chars plus match plus 80 chars plus ellipsis markers, so the response stays small
 </code></pre>
 
-<pre><code>the page is read-only; a database error yields a 500 with no partial or cross-scope data rendered
+        <pre><code>the full text stays in the database and on its own run/change-request page
 </code></pre>
 
-<pre><code>retry by reloading the URL (all state is in the URL)
+        <pre><code>shipping whole lines or an unbounded prefix of a huge line
 </code></pre>
 
-<pre><code>silently wrong results
+        <pre><code>the per-type COUNT still scans all matched rows; the trigram GIN index bounds that scan; no new index added
 </code></pre>
 
-<pre><code>no caching: every search re-queries, acceptable at this scale
+        <p>src/http/handlers/search.rs</p>
+
+        <h4>Y2</h4>
+
+        <p>Bypass</p>
+
+        <pre><code>hand-crafted URLs: repository naming an unreadable repository, page=999999, type=console, q containing % or _
 </code></pre>
 
-<p>src/http/handlers/search.rs</p>
-
-<h3>Architectural tests</h3>
-
-<h4>T1</h4>
-
-<pre><code>Readable-repository scope for all hit types including console; safe match-centered &lt;mark&gt; excerpts with escaped HTML; literal LIKE semantics; URL-carried filters and pagination
+        <pre><code>readable scope, literal LIKE semantics and clamped pagination hold for any URL the browser can send
 </code></pre>
 
-<p>tests/search.rs</p>
-
-<pre><code>cargo test --test search -- --test-threads=1
+        <pre><code>empty result sets and a truncation note on out-of-range pages
 </code></pre>
 
-<h3>Contract tests</h3>
+        <pre><code>existence leaks about unreadable repositories, wildcard matching, silent truncation
+</code></pre>
 
-<p>None.</p>
+        <pre><code>none known; covered by tests/search.rs permission and special-character tests
+</code></pre>
 
-<h2>Slices</h2>
+        <p>src/http/handlers/search.rs</p>
 
-<h3>S1</h3>
+        <h4>Y3</h4>
 
-<h4>Targets</h4>
+        <p>SinglePointOfFailure</p>
 
-<p>tests/search.rs</p>
+        <pre><code>search::show is a single handler serving all three hit types
+</code></pre>
 
-<p>Extend</p>
+        <pre><code>the page is read-only; a database error yields a 500 with no partial or cross-scope data rendered
+</code></pre>
 
-<p>None.</p>
+        <pre><code>retry by reloading the URL (all state is in the URL)
+</code></pre>
 
-<p>src/http/handlers/search.rs</p>
+        <pre><code>silently wrong results
+</code></pre>
 
-<p>Extend</p>
+        <pre><code>no caching: every search re-queries, acceptable at this scale
+</code></pre>
 
-<p>None.</p>
+        <p>src/http/handlers/search.rs</p>
 
-<p>resources/js/pages/Search.tsx</p>
+        <h3>Architectural tests</h3>
 
-<p>Extend</p>
+        <h4>T1</h4>
 
-<p>None.</p>
+        <pre><code>Readable-repository scope for all hit types including console; safe match-centered &lt;mark&gt; excerpts with escaped HTML; literal LIKE semantics; URL-carried filters and pagination
+</code></pre>
 
-<p>tests/search.rs</p>
+        <p>tests/search.rs</p>
 
-<h4>Verification</h4>
+        <pre><code>cargo test --test search -- --test-threads=1
+</code></pre>
 
-<pre><code>cargo test --test search -- --test-threads=1
+        <h3>Contract tests</h3>
+
+        <p>None.</p>
+
+        <h2>Slices</h2>
+
+        <h3>S1</h3>
+
+        <h4>Targets</h4>
+
+        <p>tests/search.rs</p>
+
+        <p>Extend</p>
+
+        <p>None.</p>
+
+        <p>src/http/handlers/search.rs</p>
+
+        <p>Extend</p>
+
+        <p>None.</p>
+
+        <p>resources/js/pages/Search.tsx</p>
+
+        <p>Extend</p>
+
+        <p>None.</p>
+
+        <p>tests/search.rs</p>
+
+        <h4>Verification</h4>
+
+        <pre><code>cargo test --test search -- --test-threads=1
 npm run types:check
 </code></pre>
 
-<h4>Supports</h4>
+        <h4>Supports</h4>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h4>Public oracle</h4>
+        <h4>Public oracle</h4>
 
-<pre><code>GET /search?q=&lt;needle appearing mid-line&gt; in a session line, step log, or console output
+        <pre><code>GET /search?q=&lt;needle appearing mid-line&gt; in a session line, step log, or console output
 </code></pre>
 
-<pre><code>each hit&#x27;s excerpt is centered on the first match (~80 chars before/after) and the match is highlighted with &lt;mark&gt;; log HTML and the query are escaped
+        <pre><code>each hit&#x27;s excerpt is centered on the first match (~80 chars before/after) and the match is highlighted with &lt;mark&gt;; log HTML and the query are escaped
 </code></pre>
 
-<pre><code>the excerpt is a raw prefix of the text, the match is not marked, or markup from the log/query is injected unescaped
+        <pre><code>the excerpt is a raw prefix of the text, the match is not marked, or markup from the log/query is injected unescaped
 </code></pre>
 
-<h5>Promises</h5>
+        <h5>Promises</h5>
 
-<p>P6</p>
+        <p>P6</p>
 
-<h4>Prefactoring</h4>
+        <h4>Prefactoring</h4>
 
-<pre><code>None - replace left(text,240) with the match-centered substr in the same SELECT statements; no new module
+        <pre><code>None - replace left(text,240) with the match-centered substr in the same SELECT statements; no new module
 </code></pre>
 
-<pre><code>ORDER BY id DESC and the existing LIMIT structure per query
+        <pre><code>ORDER BY id DESC and the existing LIMIT structure per query
 </code></pre>
 
-<p>tests/search.rs</p>
+        <p>tests/search.rs</p>
 
-<h5>Verification</h5>
+        <h5>Verification</h5>
 
-<pre><code>cargo test --test search -- --test-threads=1
+        <pre><code>cargo test --test search -- --test-threads=1
 </code></pre>
 
-<h4>Records</h4>
+        <h4>Records</h4>
 
-<h5>Decisions</h5>
+        <h5>Decisions</h5>
 
-<pre><code>All three hit structs carry excerpt_before, excerpt_match and excerpt_after computed in SQL from the first case-insensitive occurrence (strpos(lower(col), lower(lit))) with about 80 chars each side and an ellipsis marker on truncation; Search.tsx renders before + &lt;mark&gt;match&lt;/mark&gt; + after as plain text nodes, which bounds long single-line logs and keeps every byte escaped
+        <pre><code>All three hit structs carry excerpt_before, excerpt_match and excerpt_after computed in SQL from the first case-insensitive occurrence (strpos(lower(col), lower(lit))) with about 80 chars each side and an ellipsis marker on truncation; Search.tsx renders before + &lt;mark&gt;match&lt;/mark&gt; + after as plain text nodes, which bounds long single-line logs and keeps every byte escaped
 </code></pre>
 
-<h5>Constraints</h5>
+        <h5>Constraints</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Reuse</h5>
+        <h5>Reuse</h5>
 
-<p>gin_trgm_ops</p>
+        <p>gin_trgm_ops</p>
 
-<p>database/migrations/2026_12_09_140000_add_search_to_logs.rs:9</p>
+        <p>database/migrations/2026_12_09_140000_add_search_to_logs.rs:9</p>
 
-<p>Reuse</p>
+        <p>Reuse</p>
 
-<pre><code>The pg_trgm GIN indexes on agent_session_lines.content and build_steps.output already answer substring ILIKE; the slice reuses them with no new index
+        <pre><code>The pg_trgm GIN indexes on agent_session_lines.content and build_steps.output already answer substring ILIKE; the slice reuses them with no new index
 </code></pre>
 
-<p>ILIKE</p>
+        <p>ILIKE</p>
 
-<p>src/http/handlers/search.rs:92</p>
+        <p>src/http/handlers/search.rs:92</p>
 
-<p>Reuse</p>
+        <p>Reuse</p>
 
-<pre><code>The parameterized ILIKE query! calls already bind every value as a parameter; the slice keeps them and changes only the SELECT expressions to the match-centered excerpt
+        <pre><code>The parameterized ILIKE query! calls already bind every value as a parameter; the slice keeps them and changes only the SELECT expressions to the match-centered excerpt
 </code></pre>
 
-<p>FormField</p>
+        <p>FormField</p>
 
-<p>resources/js/pages/Search.tsx:4</p>
+        <p>resources/js/pages/Search.tsx:4</p>
 
-<p>Reuse</p>
+        <p>Reuse</p>
 
-<pre><code>The existing form components render the search box; the slice only changes how excerpts render
+        <pre><code>The existing form components render the search box; the slice only changes how excerpts render
 </code></pre>
 
-<h5>Impact</h5>
+        <h5>Impact</h5>
 
-<p>handler</p>
+        <p>handler</p>
 
-<p>src/http/handlers/search.rs</p>
+        <p>src/http/handlers/search.rs</p>
 
-<p>Changed</p>
+        <p>Changed</p>
 
-<pre><code>Each SELECT computes strpos-based excerpt_before/match/after instead of left(text,240)
+        <pre><code>Each SELECT computes strpos-based excerpt_before/match/after instead of left(text,240)
 </code></pre>
 
-<p>page</p>
+        <p>page</p>
 
-<p>resources/js/pages/Search.tsx</p>
+        <p>resources/js/pages/Search.tsx</p>
 
-<p>Changed</p>
+        <p>Changed</p>
 
-<pre><code>Renders the excerpt triple with a &lt;mark&gt; around the match as escaped text nodes; no innerHTML
+        <pre><code>Renders the excerpt triple with a &lt;mark&gt; around the match as escaped text nodes; no innerHTML
 </code></pre>
 
-<p>tests</p>
+        <p>tests</p>
 
-<p>tests/search.rs</p>
+        <p>tests/search.rs</p>
 
-<p>Changed</p>
+        <p>Changed</p>
 
-<pre><code>Adds the excerpt oracle (F25/F26, falsifier F27) plus the seeded property test for the excerpt law
+        <pre><code>Adds the excerpt oracle (F25/F26, falsifier F27) plus the seeded property test for the excerpt law
 </code></pre>
 
-<h5>Agreement</h5>
+        <h5>Agreement</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Not applicable</h5>
+        <h5>Not applicable</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Boundaries</h5>
+        <h5>Boundaries</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Observations</h5>
+        <h5>Observations</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Equality</h5>
+        <h5>Equality</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Constructors</h5>
+        <h5>Constructors</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Laws</h5>
+        <h5>Laws</h5>
 
-<h6>L1</h6>
+        <h6>L1</h6>
 
-<pre><code>For every non-empty trimmed needle that occurs in a text, excerpt_around_match returns before/match/after where match is the first case-insensitive occurrence, each side is at most 80 chars, the total is at most 80+match+80 plus ellipsis markers, and before+match+after is a substring of the text; when the needle does not occur, no hit is returned
+        <pre><code>For every non-empty trimmed needle that occurs in a text, excerpt_around_match returns before/match/after where match is the first case-insensitive occurrence, each side is at most 80 chars, the total is at most 80+match+80 plus ellipsis markers, and before+match+after is a substring of the text; when the needle does not occur, no hit is returned
 </code></pre>
 
-<p>Invariant</p>
+        <p>Invariant</p>
 
-<p>Application</p>
+        <p>Application</p>
 
-<p>src/http/handlers/search.rs (excerpt_around_match)</p>
+        <p>src/http/handlers/search.rs (excerpt_around_match)</p>
 
-<h6>Treatment</h6>
+        <h6>Treatment</h6>
 
-<p>Broad</p>
+        <p>Broad</p>
 
-<h6>Generator</h6>
+        <h6>Generator</h6>
 
-<pre><code>texts: unicode strings up to 100000 chars including markup-looking payloads, %, _, the escape character, newlines and single-line logs; needles: substrings of the text at start/middle/end plus adversarial literals absent from the text
+        <pre><code>texts: unicode strings up to 100000 chars including markup-looking payloads, %, _, the escape character, newlines and single-line logs; needles: substrings of the text at start/middle/end plus adversarial literals absent from the text
 </code></pre>
 
-<p>text &lt;= 100000 chars, needle &lt;= 200 chars, 200 generated cases</p>
+        <p>text &lt;= 100000 chars, needle &lt;= 200 chars, 200 generated cases</p>
 
-<p>seeded LCG, seed printed with any failure; the must-include list runs on every execution</p>
+        <p>seeded LCG, seed printed with any failure; the must-include list runs on every execution</p>
 
-<h6>Must include</h6>
+        <h6>Must include</h6>
 
-<pre><code>needle at position 0
+        <pre><code>needle at position 0
 </code></pre>
 
-<pre><code>needle at the very end
+        <pre><code>needle at the very end
 </code></pre>
 
-<pre><code>1-char needle
+        <pre><code>1-char needle
 </code></pre>
 
-<pre><code>needle &#x27;&lt;script&gt;alert(1)&lt;/script&gt;&#x27;
+        <pre><code>needle &#x27;&lt;script&gt;alert(1)&lt;/script&gt;&#x27;
 </code></pre>
 
-<pre><code>needle &#x27;%&#x27;
+        <pre><code>needle &#x27;%&#x27;
 </code></pre>
 
-<pre><code>needle &#x27;_&#x27;
+        <pre><code>needle &#x27;_&#x27;
 </code></pre>
 
-<pre><code>needle containing the escape character
+        <pre><code>needle containing the escape character
 </code></pre>
 
-<pre><code>100000-char single line
+        <pre><code>100000-char single line
 </code></pre>
 
-<pre><code>needle longer than the text (no-hit case)
+        <pre><code>needle longer than the text (no-hit case)
 </code></pre>
 
-<pre><code>query that trims to empty
+        <pre><code>query that trims to empty
 </code></pre>
 
-<p>not applicable (flat strings)</p>
+        <p>not applicable (flat strings)</p>
 
-<pre><code>on failure, halve text and needle (drop the second half, then every other char) and replay the printed seed
+        <pre><code>on failure, halve text and needle (drop the second half, then every other char) and replay the printed seed
 </code></pre>
 
-<pre><code>reference split computed independently by scanning char_indices of the lowercased text; the triple and the bounds are compared against it
+        <pre><code>reference split computed independently by scanning char_indices of the lowercased text; the triple and the bounds are compared against it
 </code></pre>
 
-<pre><code>any case where the match is missing from the excerpt, a side exceeds 80 chars, the total exceeds its bound, or the triple is not a substring of the text
+        <pre><code>any case where the match is missing from the excerpt, a side exceeds 80 chars, the total exceeds its bound, or the triple is not a substring of the text
 </code></pre>
 
-<h6>Evidence</h6>
+        <h6>Evidence</h6>
 
-<p>tests/search.rs</p>
+        <p>tests/search.rs</p>
 
-<h5>Refuted</h5>
+        <h5>Refuted</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Claims</h5>
+        <h5>Claims</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>States</h5>
+        <h5>States</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Models</h5>
+        <h5>Models</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Closure</h5>
+        <h5>Closure</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Risks</h5>
+        <h5>Risks</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Architectural tests</h5>
+        <h5>Architectural tests</h5>
 
-<h6>T5</h6>
+        <h6>T5</h6>
 
-<pre><code>Every hit&#x27;s excerpt is centered on the first match (~80 chars before/after), the match is highlighted with &lt;mark&gt;, and log HTML plus the query are escaped (F25/F26; falsifier F27: raw prefix, unmarked match, or injected markup)
+        <pre><code>Every hit&#x27;s excerpt is centered on the first match (~80 chars before/after), the match is highlighted with &lt;mark&gt;, and log HTML plus the query are escaped (F25/F26; falsifier F27: raw prefix, unmarked match, or injected markup)
 </code></pre>
 
-<p>tests/search.rs</p>
+        <p>tests/search.rs</p>
 
-<pre><code>cargo test --test search -- --test-threads=1
+        <pre><code>cargo test --test search -- --test-threads=1
 </code></pre>
 
-<h5>Contract tests</h5>
+        <h5>Contract tests</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h3>S2</h3>
+        <h3>S2</h3>
 
-<h4>Targets</h4>
+        <h4>Targets</h4>
 
-<p>tests/search.rs</p>
+        <p>tests/search.rs</p>
 
-<p>Extend</p>
+        <p>Extend</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>src/http/handlers/search.rs</p>
+        <p>src/http/handlers/search.rs</p>
 
-<p>Extend</p>
+        <p>Extend</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>resources/js/pages/Search.tsx</p>
+        <p>resources/js/pages/Search.tsx</p>
 
-<p>Extend</p>
+        <p>Extend</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>tests/search.rs</p>
+        <p>tests/search.rs</p>
 
-<h4>Verification</h4>
+        <h4>Verification</h4>
 
-<pre><code>cargo test --test search -- --test-threads=1
+        <pre><code>cargo test --test search -- --test-threads=1
 </code></pre>
 
-<h4>Supports</h4>
+        <h4>Supports</h4>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h4>Public oracle</h4>
+        <h4>Public oracle</h4>
 
-<pre><code>GET /search?q=...&amp;repository=&lt;name&gt;&amp;type=console (and type=sessions/logs/all) with % or _ in q
+        <pre><code>GET /search?q=...&amp;repository=&lt;name&gt;&amp;type=console (and type=sessions/logs/all) with % or _ in q
 </code></pre>
 
-<pre><code>only hits from the readable chosen repository and type are listed; the current filters, result counts, and a clear-filters control render; q is trimmed; % and _ match literally; an empty query shows a helpful state
+        <pre><code>only hits from the readable chosen repository and type are listed; the current filters, result counts, and a clear-filters control render; q is trimmed; % and _ match literally; an empty query shows a helpful state
 </code></pre>
 
-<pre><code>hits from other repositories or types appear, filters/counts are missing, or % / _ act as wildcards
+        <pre><code>hits from other repositories or types appear, filters/counts are missing, or % / _ act as wildcards
 </code></pre>
 
-<h5>Promises</h5>
+        <h5>Promises</h5>
 
-<p>P7</p>
+        <p>P7</p>
 
-<h4>Prefactoring</h4>
+        <h4>Prefactoring</h4>
 
-<pre><code>None - extend SearchQuery in place; the ad-hoc percent-strip is removed as part of this slice, not prefactored out
+        <pre><code>None - extend SearchQuery in place; the ad-hoc percent-strip is removed as part of this slice, not prefactored out
 </code></pre>
 
-<pre><code>trimming of q and parameterized binding of every value
+        <pre><code>trimming of q and parameterized binding of every value
 </code></pre>
 
-<p>tests/search.rs</p>
+        <p>tests/search.rs</p>
 
-<h5>Verification</h5>
+        <h5>Verification</h5>
 
-<pre><code>cargo test --test search -- --test-threads=1
+        <pre><code>cargo test --test search -- --test-threads=1
 </code></pre>
 
-<h4>Records</h4>
+        <h4>Records</h4>
 
-<h5>Decisions</h5>
+        <h5>Decisions</h5>
 
-<pre><code>SearchQuery gains repository (a name) and type (one_of all|sessions|logs|console, default all); the repository name resolves only within the readable id set, so an unknown or unreadable name yields zero hits and leaks no existence; the page echoes filters, per-type counts and a clear-filters control; a date-range filter is deferred as an additive from/to later
+        <pre><code>SearchQuery gains repository (a name) and type (one_of all|sessions|logs|console, default all); the repository name resolves only within the readable id set, so an unknown or unreadable name yields zero hits and leaks no existence; the page echoes filters, per-type counts and a clear-filters control; a date-range filter is deferred as an additive from/to later
 </code></pre>
 
-<h5>Constraints</h5>
+        <h5>Constraints</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Reuse</h5>
+        <h5>Reuse</h5>
 
-<p>historyUrl</p>
+        <p>historyUrl</p>
 
-<p>resources/js/pages/Repositories/History.tsx:43</p>
+        <p>resources/js/pages/Repositories/History.tsx:43</p>
 
-<p>Reuse</p>
+        <p>Reuse</p>
 
-<pre><code>The History tab already builds deep-linkable filter URLs with historyUrl and echoes filter state with a clear control; the search slice applies the same pattern with repository and type
+        <pre><code>The History tab already builds deep-linkable filter URLs with historyUrl and echoes filter state with a clear control; the search slice applies the same pattern with repository and type
 </code></pre>
 
-<p>HistoryQuery</p>
+        <p>HistoryQuery</p>
 
-<p>src/http/handlers/history.rs:11</p>
+        <p>src/http/handlers/history.rs:11</p>
 
-<p>Reuse</p>
+        <p>Reuse</p>
 
-<pre><code>The one_of-validated query struct pattern from HistoryQuery is reused for the new type param (all|sessions|logs|console)
+        <pre><code>The one_of-validated query struct pattern from HistoryQuery is reused for the new type param (all|sessions|logs|console)
 </code></pre>
 
-<h5>Impact</h5>
+        <h5>Impact</h5>
 
-<p>handler</p>
+        <p>handler</p>
 
-<p>src/http/handlers/search.rs</p>
+        <p>src/http/handlers/search.rs</p>
 
-<p>Changed</p>
+        <p>Changed</p>
 
-<pre><code>SearchQuery gains repository/type; queries gain the repository intersection and per-type filter; counts are computed; the old replace(&#x27;%&#x27;,&#x27;&#x27;) hack is replaced by escape_like_literal
+        <pre><code>SearchQuery gains repository/type; queries gain the repository intersection and per-type filter; counts are computed; the old replace(&#x27;%&#x27;,&#x27;&#x27;) hack is replaced by escape_like_literal
 </code></pre>
 
-<p>page</p>
+        <p>page</p>
 
-<p>resources/js/pages/Search.tsx</p>
+        <p>resources/js/pages/Search.tsx</p>
 
-<p>Changed</p>
+        <p>Changed</p>
 
-<pre><code>Filter controls (repository select limited to readable repos, type tabs) and the counts/clear UI render from the filters and counts props
+        <pre><code>Filter controls (repository select limited to readable repos, type tabs) and the counts/clear UI render from the filters and counts props
 </code></pre>
 
-<p>tests</p>
+        <p>tests</p>
 
-<p>tests/search.rs</p>
+        <p>tests/search.rs</p>
 
-<p>Changed</p>
+        <p>Changed</p>
 
-<pre><code>Adds the filter oracle (F29/F30, falsifier F31) including % and _ literal matching and permission scoping
+        <pre><code>Adds the filter oracle (F29/F30, falsifier F31) including % and _ literal matching and permission scoping
 </code></pre>
 
-<h5>Agreement</h5>
+        <h5>Agreement</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Not applicable</h5>
+        <h5>Not applicable</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Boundaries</h5>
+        <h5>Boundaries</h5>
 
-<pre><code>GET /search?q=...&amp;type=&lt;value outside all|sessions|logs|console&gt; -&gt; search::show (src/routes/web.rs:106)
+        <pre><code>GET /search?q=...&amp;type=&lt;value outside all|sessions|logs|console&gt; -&gt; search::show (src/routes/web.rs:106)
 </code></pre>
 
-<h6>Driven ports</h6>
+        <h6>Driven ports</h6>
 
-<pre><code>none reached: Query validation refuses before any hit query runs
+        <pre><code>none reached: Query validation refuses before any hit query runs
 </code></pre>
 
-<pre><code>validation at the driving port precedes every driven port
+        <pre><code>validation at the driving port precedes every driven port
 </code></pre>
 
-<h6>Failures</h6>
+        <h6>Failures</h6>
 
-<p>####### B1</p>
+        <p>####### B1</p>
 
-<pre><code>type query param outside all|sessions|logs|console
+        <pre><code>type query param outside all|sessions|logs|console
 </code></pre>
 
-<p>Refusal</p>
+        <p>Refusal</p>
 
-<pre><code>Query validation (one_of) refuses with a 422 before any hit query runs
+        <pre><code>Query validation (one_of) refuses with a 422 before any hit query runs
 </code></pre>
 
-<h5>Observations</h5>
+        <h5>Observations</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Equality</h5>
+        <h5>Equality</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Constructors</h5>
+        <h5>Constructors</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Laws</h5>
+        <h5>Laws</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Refuted</h5>
+        <h5>Refuted</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Claims</h5>
+        <h5>Claims</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>States</h5>
+        <h5>States</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Models</h5>
+        <h5>Models</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Closure</h5>
+        <h5>Closure</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Risks</h5>
+        <h5>Risks</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Architectural tests</h5>
+        <h5>Architectural tests</h5>
 
-<h6>T3</h6>
+        <h6>T3</h6>
 
-<pre><code>Only hits from the chosen readable repository and type are listed; current filters, result counts and a clear-filters control render; q is trimmed; % and _ match literally; an empty query shows a helpful state (F29/F30; falsifier F31: other repos/types appear, filters/counts missing, or % _ act as wildcards)
+        <pre><code>Only hits from the chosen readable repository and type are listed; current filters, result counts and a clear-filters control render; q is trimmed; % and _ match literally; an empty query shows a helpful state (F29/F30; falsifier F31: other repos/types appear, filters/counts missing, or % _ act as wildcards)
 </code></pre>
 
-<p>tests/search.rs</p>
+        <p>tests/search.rs</p>
 
-<pre><code>cargo test --test search -- --test-threads=1
+        <pre><code>cargo test --test search -- --test-threads=1
 </code></pre>
 
-<h5>Contract tests</h5>
+        <h5>Contract tests</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h3>S3</h3>
+        <h3>S3</h3>
 
-<h4>Targets</h4>
+        <h4>Targets</h4>
 
-<p>tests/search.rs</p>
+        <p>tests/search.rs</p>
 
-<p>Extend</p>
+        <p>Extend</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>src/http/handlers/search.rs</p>
+        <p>src/http/handlers/search.rs</p>
 
-<p>Extend</p>
+        <p>Extend</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>resources/js/pages/Search.tsx</p>
+        <p>resources/js/pages/Search.tsx</p>
 
-<p>Extend</p>
+        <p>Extend</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>tests/search.rs</p>
+        <p>tests/search.rs</p>
 
-<h4>Verification</h4>
+        <h4>Verification</h4>
 
-<pre><code>cargo test --test search -- --test-threads=1
+        <pre><code>cargo test --test search -- --test-threads=1
 </code></pre>
 
-<h4>Supports</h4>
+        <h4>Supports</h4>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h4>Public oracle</h4>
+        <h4>Public oracle</h4>
 
-<pre><code>GET /search?q=&lt;needle matching &gt;20 hits of one type&gt;&amp;page=2
+        <pre><code>GET /search?q=&lt;needle matching &gt;20 hits of one type&gt;&amp;page=2
 </code></pre>
 
-<pre><code>page 2 shows hits 21-40 of that type, next/prev links carry the query and filters in the URL, a truncation note appears when more hits exist, and no-results differs from empty-query
+        <pre><code>page 2 shows hits 21-40 of that type, next/prev links carry the query and filters in the URL, a truncation note appears when more hits exist, and no-results differs from empty-query
 </code></pre>
 
-<pre><code>all hits render on one page silently, page param is ignored, or next/prev drop the query/filters
+        <pre><code>all hits render on one page silently, page param is ignored, or next/prev drop the query/filters
 </code></pre>
 
-<h5>Promises</h5>
+        <h5>Promises</h5>
 
-<p>P8</p>
+        <p>P8</p>
 
-<h4>Prefactoring</h4>
+        <h4>Prefactoring</h4>
 
-<pre><code>None - LIMIT/OFFSET and COUNT extend the existing queries in place
+        <pre><code>None - LIMIT/OFFSET and COUNT extend the existing queries in place
 </code></pre>
 
-<pre><code>stable ORDER BY id DESC so pages do not overlap or skip rows
+        <pre><code>stable ORDER BY id DESC so pages do not overlap or skip rows
 </code></pre>
 
-<p>tests/search.rs</p>
+        <p>tests/search.rs</p>
 
-<h5>Verification</h5>
+        <h5>Verification</h5>
 
-<pre><code>cargo test --test search -- --test-threads=1
+        <pre><code>cargo test --test search -- --test-threads=1
 </code></pre>
 
-<h4>Records</h4>
+        <h4>Records</h4>
 
-<h5>Decisions</h5>
+        <h5>Decisions</h5>
 
-<pre><code>A page query param (1-based, clamped to at least 1) paginates each hit type at 20 per page via LIMIT 20 OFFSET (page-1)*20 plus a per-type total count; next/prev are URLs carrying q, repository, type and page; truncation renders as showing 20 of N; the empty-query state and the no-results state render differently
+        <pre><code>A page query param (1-based, clamped to at least 1) paginates each hit type at 20 per page via LIMIT 20 OFFSET (page-1)*20 plus a per-type total count; next/prev are URLs carrying q, repository, type and page; truncation renders as showing 20 of N; the empty-query state and the no-results state render differently
 </code></pre>
 
-<h5>Constraints</h5>
+        <h5>Constraints</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Reuse</h5>
+        <h5>Reuse</h5>
 
-<p>with_query_string</p>
+        <p>with_query_string</p>
 
-<p>src/http/handlers/history.rs:66</p>
+        <p>src/http/handlers/history.rs:66</p>
 
-<p>Reuse</p>
+        <p>Reuse</p>
 
-<pre><code>The History tab already keeps the URL query string on pagination links; the search slice reuses the same URL-carried page pattern for the three hit lists
+        <pre><code>The History tab already keeps the URL query string on pagination links; the search slice reuses the same URL-carried page pattern for the three hit lists
 </code></pre>
 
-<p>paginate</p>
+        <p>paginate</p>
 
-<p>src/http/handlers/history.rs:64</p>
+        <p>src/http/handlers/history.rs:64</p>
 
-<p>Reuse</p>
+        <p>Reuse</p>
 
-<pre><code>The paginate(PER_PAGE) pattern is reused as LIMIT/OFFSET per hit type with a count so truncation is never silent
+        <pre><code>The paginate(PER_PAGE) pattern is reused as LIMIT/OFFSET per hit type with a count so truncation is never silent
 </code></pre>
 
-<h5>Impact</h5>
+        <h5>Impact</h5>
 
-<p>handler</p>
+        <p>handler</p>
 
-<p>src/http/handlers/search.rs</p>
+        <p>src/http/handlers/search.rs</p>
 
-<p>Changed</p>
+        <p>Changed</p>
 
-<pre><code>LIMIT 20 becomes LIMIT 20 OFFSET (page-1)*20 with a per-type COUNT so truncation is indicated
+        <pre><code>LIMIT 20 becomes LIMIT 20 OFFSET (page-1)*20 with a per-type COUNT so truncation is indicated
 </code></pre>
 
-<p>page</p>
+        <p>page</p>
 
-<p>resources/js/pages/Search.tsx</p>
+        <p>resources/js/pages/Search.tsx</p>
 
-<p>Changed</p>
+        <p>Changed</p>
 
-<pre><code>Next/prev links per section carry q and filters; counts and the showing-X-of-Y note render; empty vs no-results states differ
+        <pre><code>Next/prev links per section carry q and filters; counts and the showing-X-of-Y note render; empty vs no-results states differ
 </code></pre>
 
-<p>tests</p>
+        <p>tests</p>
 
-<p>tests/search.rs</p>
+        <p>tests/search.rs</p>
 
-<p>Changed</p>
+        <p>Changed</p>
 
-<pre><code>Adds the pagination oracle (F33/F34, falsifier F35) including next/prev link contents and the two distinct empty states
+        <pre><code>Adds the pagination oracle (F33/F34, falsifier F35) including next/prev link contents and the two distinct empty states
 </code></pre>
 
-<h5>Agreement</h5>
+        <h5>Agreement</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Not applicable</h5>
+        <h5>Not applicable</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Boundaries</h5>
+        <h5>Boundaries</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Observations</h5>
+        <h5>Observations</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Equality</h5>
+        <h5>Equality</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Constructors</h5>
+        <h5>Constructors</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Laws</h5>
+        <h5>Laws</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Refuted</h5>
+        <h5>Refuted</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Claims</h5>
+        <h5>Claims</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>States</h5>
+        <h5>States</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Models</h5>
+        <h5>Models</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Closure</h5>
+        <h5>Closure</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Risks</h5>
+        <h5>Risks</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Architectural tests</h5>
+        <h5>Architectural tests</h5>
 
-<h6>T4</h6>
+        <h6>T4</h6>
 
-<pre><code>Page 2 shows hits 21-40 of a type, next/prev links carry the query and filters in the URL, a truncation note appears when more hits exist, and no-results differs from empty-query (F33/F34; falsifier F35: all hits on one page silently, page ignored, or links dropping query/filters)
+        <pre><code>Page 2 shows hits 21-40 of a type, next/prev links carry the query and filters in the URL, a truncation note appears when more hits exist, and no-results differs from empty-query (F33/F34; falsifier F35: all hits on one page silently, page ignored, or links dropping query/filters)
 </code></pre>
 
-<p>tests/search.rs</p>
+        <p>tests/search.rs</p>
 
-<pre><code>cargo test --test search -- --test-threads=1
+        <pre><code>cargo test --test search -- --test-threads=1
 </code></pre>
 
-<h5>Contract tests</h5>
+        <h5>Contract tests</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h3>S4</h3>
+        <h3>S4</h3>
 
-<h4>Targets</h4>
+        <h4>Targets</h4>
 
-<p>tests/search.rs</p>
+        <p>tests/search.rs</p>
 
-<p>Create</p>
+        <p>Create</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>src/http/handlers/search.rs</p>
+        <p>src/http/handlers/search.rs</p>
 
-<p>Extend</p>
+        <p>Extend</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>resources/js/pages/Search.tsx</p>
+        <p>resources/js/pages/Search.tsx</p>
 
-<p>Extend</p>
+        <p>Extend</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>tests/search.rs</p>
+        <p>tests/search.rs</p>
 
-<h4>Verification</h4>
+        <h4>Verification</h4>
 
-<pre><code>cargo test --test search -- --test-threads=1
+        <pre><code>cargo test --test search -- --test-threads=1
 </code></pre>
 
-<h4>Supports</h4>
+        <h4>Supports</h4>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h4>Public oracle</h4>
+        <h4>Public oracle</h4>
 
-<pre><code>GET /search?q=&lt;fragment of console output&gt; as a user who can read the change request&#x27;s repository
+        <pre><code>GET /search?q=&lt;fragment of console output&gt; as a user who can read the change request&#x27;s repository
 </code></pre>
 
-<pre><code>the rendered Search page lists the console hit with its command, repository, excerpt, and a link to /change-requests/&lt;id&gt;
+        <pre><code>the rendered Search page lists the console hit with its command, repository, excerpt, and a link to /change-requests/&lt;id&gt;
 </code></pre>
 
-<pre><code>the console hit is absent, or its link does not point at the change request
+        <pre><code>the console hit is absent, or its link does not point at the change request
 </code></pre>
 
-<h5>Promises</h5>
+        <h5>Promises</h5>
 
-<p>P5</p>
+        <p>P5</p>
 
-<h4>Prefactoring</h4>
+        <h4>Prefactoring</h4>
 
-<pre><code>None - extend the existing handler query and page in place; no extraction before this slice lands
+        <pre><code>None - extend the existing handler query and page in place; no extraction before this slice lands
 </code></pre>
 
-<pre><code>readable-repository WHERE scope, parameterized query! binding, route wiring
+        <pre><code>readable-repository WHERE scope, parameterized query! binding, route wiring
 </code></pre>
 
-<p>tests/search.rs</p>
+        <p>tests/search.rs</p>
 
-<h5>Verification</h5>
+        <h5>Verification</h5>
 
-<pre><code>cargo test --test search -- --test-threads=1
+        <pre><code>cargo test --test search -- --test-threads=1
 </code></pre>
 
-<h4>Records</h4>
+        <h4>Records</h4>
 
-<h5>Decisions</h5>
+        <h5>Decisions</h5>
 
-<pre><code>Console hits render as their own section after run logs: command, repository name, match-centered excerpt, and a Link to /change-requests/{change_request_id}; the page Props gain console_hits, which the handler already returns
+        <pre><code>Console hits render as their own section after run logs: command, repository name, match-centered excerpt, and a Link to /change-requests/{change_request_id}; the page Props gain console_hits, which the handler already returns
 </code></pre>
 
-<h5>Constraints</h5>
+        <h5>Constraints</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Reuse</h5>
+        <h5>Reuse</h5>
 
-<p>readable_repositories</p>
+        <p>readable_repositories</p>
 
-<p>src/http/handlers/search.rs:46</p>
+        <p>src/http/handlers/search.rs:46</p>
 
-<p>Reuse</p>
+        <p>Reuse</p>
 
-<pre><code>The scoped readable-repository id list already exists and is correct; the console slice reuses it unchanged for the console query&#x27;s WHERE IN clause
+        <pre><code>The scoped readable-repository id list already exists and is correct; the console slice reuses it unchanged for the console query&#x27;s WHERE IN clause
 </code></pre>
 
-<p>console_hits</p>
+        <p>console_hits</p>
 
-<p>src/http/handlers/search.rs:115</p>
+        <p>src/http/handlers/search.rs:115</p>
 
-<p>Reuse</p>
+        <p>Reuse</p>
 
-<pre><code>The parameterized console_hits query! over console_runs joined to change_requests and repositories already exists; only the page drops it today, so rendering is what changes
+        <pre><code>The parameterized console_hits query! over console_runs joined to change_requests and repositories already exists; only the page drops it today, so rendering is what changes
 </code></pre>
 
-<h5>Impact</h5>
+        <h5>Impact</h5>
 
-<p>handler</p>
+        <p>handler</p>
 
-<p>src/http/handlers/search.rs</p>
+        <p>src/http/handlers/search.rs</p>
 
-<p>Changed</p>
+        <p>Changed</p>
 
-<pre><code>ConsoleHit carries the excerpt triple instead of left(output,240); change_request_id already selected for the link
+        <pre><code>ConsoleHit carries the excerpt triple instead of left(output,240); change_request_id already selected for the link
 </code></pre>
 
-<p>page</p>
+        <p>page</p>
 
-<p>resources/js/pages/Search.tsx</p>
+        <p>resources/js/pages/Search.tsx</p>
 
-<p>Changed</p>
+        <p>Changed</p>
 
-<pre><code>Props gain console_hits and a console section with command, excerpt and a link to /change-requests/&lt;id&gt;
+        <pre><code>Props gain console_hits and a console section with command, excerpt and a link to /change-requests/&lt;id&gt;
 </code></pre>
 
-<p>tests</p>
+        <p>tests</p>
 
-<p>tests/search.rs</p>
+        <p>tests/search.rs</p>
 
-<p>Changed</p>
+        <p>Changed</p>
 
-<pre><code>The slice creates tests/search.rs with the console-hit public oracle (stimulus F21, expected F22, falsifier F23)
+        <pre><code>The slice creates tests/search.rs with the console-hit public oracle (stimulus F21, expected F22, falsifier F23)
 </code></pre>
 
-<h5>Agreement</h5>
+        <h5>Agreement</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Not applicable</h5>
+        <h5>Not applicable</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Boundaries</h5>
+        <h5>Boundaries</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Observations</h5>
+        <h5>Observations</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Equality</h5>
+        <h5>Equality</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Constructors</h5>
+        <h5>Constructors</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Laws</h5>
+        <h5>Laws</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Refuted</h5>
+        <h5>Refuted</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Claims</h5>
+        <h5>Claims</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>States</h5>
+        <h5>States</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Models</h5>
+        <h5>Models</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Closure</h5>
+        <h5>Closure</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Risks</h5>
+        <h5>Risks</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h5>Architectural tests</h5>
+        <h5>Architectural tests</h5>
 
-<h6>T2</h6>
+        <h6>T2</h6>
 
-<pre><code>A console hit from a change-request worktree appears on the Search page with command, excerpt, repository and a link to /change-requests/&lt;id&gt; for a viewer who can read the repository (F21/F22; falsifier F23: hit absent or link wrong)
+        <pre><code>A console hit from a change-request worktree appears on the Search page with command, excerpt, repository and a link to /change-requests/&lt;id&gt; for a viewer who can read the repository (F21/F22; falsifier F23: hit absent or link wrong)
 </code></pre>
 
-<p>tests/search.rs</p>
+        <p>tests/search.rs</p>
 
-<pre><code>cargo test --test search -- --test-threads=1
+        <pre><code>cargo test --test search -- --test-threads=1
 </code></pre>
 
-<h5>Contract tests</h5>
+        <h5>Contract tests</h5>
 
-<p>None.</p>
+        <p>None.</p>
 
-<h2>ADRs</h2>
+        <h2>ADRs</h2>
 
-<p>None.</p>
-
-</body></html>
+        <p>None.</p>
+    </body>
+</html>

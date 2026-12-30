@@ -146,13 +146,7 @@ fn page_url(q: &str, repository: Option<&str>, r#type: &str, page: u64) -> Strin
 
 /// The pagination block for one hit type: the current page, the per-type
 /// total, and next/prev URLs that carry the query and filters.
-fn pagination_block(
-    q: &str,
-    repository: Option<&str>,
-    r#type: &str,
-    page: u64,
-    total: i64,
-) -> serde_json::Value {
+fn pagination_block(q: &str, repository: Option<&str>, r#type: &str, page: u64, total: i64) -> serde_json::Value {
     let per_page = PER_PAGE as u64;
     let has_next = page.saturating_mul(per_page) < total as u64;
     let next = has_next.then(|| page_url(q, repository, r#type, page + 1));
@@ -230,7 +224,10 @@ pub async fn show(user: Authenticated<User>, query: Query<SearchQuery>) -> larav
 
     // The page param is 1-based and clamps to at least 1.
     let page = query.page.unwrap_or(1).max(1);
-    let offset = page.saturating_sub(1).saturating_mul(PER_PAGE as u64).min(i64::MAX as u64) as i64;
+    let offset = page
+        .saturating_sub(1)
+        .saturating_mul(PER_PAGE as u64)
+        .min(i64::MAX as u64) as i64;
 
     // An empty-after-trim query runs no hit queries at all.
     if needle.is_empty() || scope_ids.is_empty() {

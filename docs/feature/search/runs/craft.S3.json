@@ -1,1 +1,17 @@
-{"files": [{"path": "src/http/handlers/search.rs", "change": "Modified"}, {"path": "resources/js/pages/Search.tsx", "change": "Modified"}], "commands": [{"command": "DATABASE_URL=postgres://postgres:kiln@172.18.0.2:5432/kiln DB_CONNECTION=postgres INERTIA_SSR=false cargo test --ignore-rust-version --test search -- --test-threads=1", "exit": 0}, {"command": "npm run types:check && npx vp check resources/js/pages/Search.tsx", "exit": 0}], "outcome": "accepted", "diagnostic": "S3: page URL param (1-based, clamped to >=1) paginates each hit type at 20 per page via LIMIT/OFFSET with a per-type total count, so truncation is never silent; pagination prop carries next/prev URLs that keep q, repository and type; page=0 clamps to page 1, out-of-range pages render empty lists but keep counts; empty-query (q=null) and no-match states render distinctly. Oracle at final state: 10 passed / 1 failed — both S3 tests GREEN (results_paginate..., an_empty_query_and_a_no_match...); the only red is the S1 seeded property test, unsatisfiable at case 29/81 (oracle strip_marker reads the texts own trailing U+2026 as a truncation marker; see S1 record). types:check and vp check pass; typesafe: no open choice (Jev unavailable)", "blocked_by": null, "slice": "S3"}
+{
+    "files": [
+        { "path": "src/http/handlers/search.rs", "change": "Modified" },
+        { "path": "resources/js/pages/Search.tsx", "change": "Modified" }
+    ],
+    "commands": [
+        {
+            "command": "DATABASE_URL=postgres://postgres:kiln@172.18.0.2:5432/kiln DB_CONNECTION=postgres INERTIA_SSR=false cargo test --ignore-rust-version --test search -- --test-threads=1",
+            "exit": 0
+        },
+        { "command": "npm run types:check && npx vp check resources/js/pages/Search.tsx", "exit": 0 }
+    ],
+    "outcome": "accepted",
+    "diagnostic": "S3: page URL param (1-based, clamped to >=1) paginates each hit type at 20 per page via LIMIT/OFFSET with a per-type total count, so truncation is never silent; pagination prop carries next/prev URLs that keep q, repository and type; page=0 clamps to page 1, out-of-range pages render empty lists but keep counts; empty-query (q=null) and no-match states render distinctly. Oracle at final state: 10 passed / 1 failed — both S3 tests GREEN (results_paginate..., an_empty_query_and_a_no_match...); the only red is the S1 seeded property test, unsatisfiable at case 29/81 (oracle strip_marker reads the texts own trailing U+2026 as a truncation marker; see S1 record). types:check and vp check pass; typesafe: no open choice (Jev unavailable)",
+    "blocked_by": null,
+    "slice": "S3"
+}

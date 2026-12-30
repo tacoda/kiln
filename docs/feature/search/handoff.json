@@ -1,1198 +1,1058 @@
 {
-"acceptance": {
-"S1": [
-{
-"covers": [
-"P6"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"T5"
-],
-"still_passes_if": "F166",
-"test": "each_hits_excerpt_is_centered_on_the_first_match_and_isolates_the_match_for_highlighting",
-"test_path": "tests/search.rs"
-},
-"expected": "F164",
-"stimulus": "F163",
-"user_result": "F165"
-},
-{
-"covers": [
-"P6"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"T1"
-],
-"test": "markup_in_log_text_or_in_the_query_never_reaches_the_response_as_raw_markup",
-"test_path": "tests/search.rs"
-},
-"expected": "F168",
-"stimulus": "F167",
-"user_result": "F169"
-},
-{
-"covers": [
-"P6"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"L1",
-"L1/F135",
-"L1/F136",
-"L1/F137",
-"L1/F138",
-"L1/F139",
-"L1/F140",
-"L1/F141",
-"L1/F142",
-"L1/F143",
-"L1/F144"
-],
-"test": "the_excerpt_law_l1_holds_over_generated_texts_and_needles",
-"test_path": "tests/search.rs"
-},
-"expected": "F193",
-"stimulus": "F170",
-"user_result": "F172"
-}
-],
-"S2": [
-{
-"covers": [
-"P7"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"T3",
-"T1"
-],
-"still_passes_if": "F176",
-"test": "repository_and_type_query_params_narrow_results_and_the_page_echoes_filters_and_counts",
-"test_path": "tests/search.rs"
-},
-"expected": "F174",
-"stimulus": "F173",
-"user_result": "F175"
-},
-{
-"covers": [
-"P7"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"T3"
-],
-"test": "percent_and_underscore_in_the_query_match_literally_and_the_query_is_trimmed",
-"test_path": "tests/search.rs"
-},
-"expected": "F178",
-"stimulus": "F177",
-"user_result": "F179"
-},
-{
-"covers": [
-"P7"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"T3"
-],
-"test": "an_empty_after_trim_query_shows_a_helpful_state_and_runs_no_hit_queries",
-"test_path": "tests/search.rs"
-},
-"expected": "F181",
-"stimulus": "F180",
-"user_result": "F182"
-},
-{
-"covers": [
-"P7"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"T3"
-],
-"test": "a_type_param_outside_the_declared_values_is_refused_before_any_hit_query_runs",
-"test_path": "tests/search.rs"
-},
-"expected": "F184",
-"stimulus": "F183",
-"user_result": "F185"
-}
-],
-"S3": [
-{
-"covers": [
-"P8"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"T4",
-"T1"
-],
-"still_passes_if": "F189",
-"test": "results_paginate_twenty_per_type_per_page_with_next_prev_links_carrying_query_and_filters",
-"test_path": "tests/search.rs"
-},
-"expected": "F187",
-"stimulus": "F186",
-"user_result": "F188"
-},
-{
-"covers": [
-"P8"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"T4"
-],
-"test": "an_empty_query_and_a_no_match_query_render_as_distinct_states",
-"test_path": "tests/search.rs"
-},
-"expected": "F191",
-"stimulus": "F190",
-"user_result": "F192"
-}
-],
-"S4": [
-{
-"covers": [
-"P5"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"T2"
-],
-"still_passes_if": "F159",
-"test": "a_console_hit_from_a_change_request_worktree_appears_with_command_repository_excerpt_and_a_link_to_the_change_request",
-"test_path": "tests/search.rs"
-},
-"expected": "F157",
-"stimulus": "F156",
-"user_result": "F158"
-},
-{
-"covers": [
-"P5"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"T1"
-],
-"test": "a_viewer_who_cannot_read_the_repository_gets_zero_hits_of_every_type_console_included",
-"test_path": "tests/search.rs"
-},
-"expected": "F161",
-"stimulus": "F160",
-"user_result": "F162"
-}
-]
-},
-"counters": {
-"B": 1,
-"C": 2,
-"D": 4,
-"E": 4,
-"F": 193,
-"K": 3,
-"L": 1,
-"P": 8,
-"S": 4,
-"T": 5,
-"Y": 3
-},
-"design": {
-"paradigm": "object_oriented",
-"shared": {
-"agreement": [
-{
-"contract": "Search page Inertia props: q, filters, counts, session_hits, log_hits, console_hits, pagination",
-"decision": "Migrated",
-"locator": "src/http/handlers/search.rs (serde hit structs + props!) paired with resources/js/pages/Search.tsx (Props type)",
-"party": "Producer",
-"reason": "F43"
-},
-{
-"contract": "Search page Inertia props: q, filters, counts, session_hits, log_hits, console_hits, pagination",
-"decision": "Migrated",
-"locator": "src/http/handlers/search.rs (serde hit structs + props!) paired with resources/js/pages/Search.tsx (Props type)",
-"party": "Consumer",
-"reason": "F44"
-}
-],
-"architectural_tests": [
-{
-"command": "cargo test --test search -- --test-threads=1",
-"id": "T1",
-"obligation": "F91",
-"oracle": "tests/search.rs"
-}
-],
-"boundaries": {
-"dependency_direction": "F49",
-"driven_ports": [
-"F47",
-"F48"
-],
-"driving_port": "F46"
-},
-"claims": [
-{
-"admitted_input": "F60",
-"bypass": "F62",
-"constructor": "excerpt shipped as excerpt_before/excerpt_match/excerpt_after text fields; the page renders them as React text nodes with <mark> around the match; no dangerouslySetInnerHTML anywhere in the page",
-"consumer": "browser DOM",
-"harm": "F59",
-"id": "C1",
-"owner": "resources/js/pages/Search.tsx",
-"proposition": "F58",
-"public_observation": "F61"
-},
-{
-"admitted_input": "F65",
-"bypass": "F67",
-"constructor": "readable ids computed from owned repositories plus memberships; all three hit queries filter repository_id IN (bound id list); the repository name filter is resolved only within that set",
-"consumer": "Search page props",
-"harm": "F64",
-"id": "C2",
-"owner": "src/http/handlers/search.rs (readable_repositories plus the WHERE IN scope)",
-"proposition": "F63",
-"public_observation": "F66"
-}
-],
-"closure": [
-{
-"axis": "Safety",
-"basis": "F72",
-"design": "Pass",
-"runtime": "DesignedNotBuilt",
-"subject": "F71"
-},
-{
-"axis": "Inhabitation",
-"basis": "F73",
-"design": "Pass",
-"runtime": "DesignedNotBuilt",
-"subject": "F71"
-},
-{
-"axis": "PublicReachability",
-"basis": "F74",
-"design": "Pass",
-"runtime": "DesignedNotBuilt",
-"subject": "F71"
-},
-{
-"axis": "Liveness",
-"basis": "F75",
-"design": "Pass",
-"runtime": "DesignedNotBuilt",
-"subject": "F71"
-}
-],
-"constraints": [
-{
-"id": "K1",
-"slices": [
-"S1",
-"S2",
-"S3",
-"S4"
-],
-"text": "F40"
-},
-{
-"id": "K2",
-"slices": [
-"S2",
-"S3"
-],
-"text": "F41"
-},
-{
-"id": "K3",
-"slices": [
-"S1",
-"S2",
-"S3"
-],
-"text": "F42"
-}
-],
-"constructors": [
-{
-"name": "escape_like_literal",
-"signature": "fn escape_like_literal(literal: &str) -> String - escapes the escape character, % and _ for ILIKE with ESCAPE clause"
-},
-{
-"name": "excerpt_around_match",
-"signature": "SQL SELECT in src/http/handlers/search.rs: strpos(lower(col), lower(lit)) yields excerpt_before, excerpt_match, excerpt_after (about 80 chars each side, ellipsis marker on truncation); carried as fields on SessionHit, LogHit, ConsoleHit"
-}
-],
-"decisions": [
-{
-"id": "D1",
-"slices": [
-"S1",
-"S2",
-"S3",
-"S4"
-],
-"text": "F36"
-},
-{
-"id": "D2",
-"slices": [
-"S1",
-"S4"
-],
-"text": "F37"
-},
-{
-"id": "D3",
-"slices": [
-"S1",
-"S2",
-"S3",
-"S4"
-],
-"text": "F38"
-},
-{
-"id": "D4",
-"slices": [
-"S1",
-"S2",
-"S3",
-"S4"
-],
-"text": "F39"
-}
-],
-"equality": [
-{
-"definition": "F54",
-"under": "case-insensitive literal substring match"
-}
-],
-"not_applicable": [
-{
-"analysis": "contract_tests",
-"reason": "F45"
-}
-],
-"observations": [
-{
-"cannot_distinguish": "F51",
-"description": "F50",
-"result_type": "string"
-},
-{
-"cannot_distinguish": "F53",
-"description": "F52",
-"result_type": "design fact"
-}
-],
-"refuted": [
-{
-"cause": "F56",
-"counterexample": "F57",
-"statement": "F55"
-}
-],
-"risks": [
-{
-"allowed": "F78",
-"forbidden": "F79",
-"id": "Y1",
-"kind": "Stressor",
-"owner": "src/http/handlers/search.rs",
-"preserved": "F77",
-"residue": "F80",
-"source": "F76"
-},
-{
-"allowed": "F83",
-"forbidden": "F84",
-"id": "Y2",
-"kind": "Bypass",
-"owner": "src/http/handlers/search.rs",
-"preserved": "F82",
-"residue": "F85",
-"source": "F81"
-},
-{
-"allowed": "F88",
-"forbidden": "F89",
-"id": "Y3",
-"kind": "SinglePointOfFailure",
-"owner": "src/http/handlers/search.rs",
-"preserved": "F87",
-"residue": "F90",
-"source": "F86"
-}
-],
-"states": [
-{
-"kind": "Admitted",
-"owner": "src/http/handlers/search.rs",
-"state": "F68"
-},
-{
-"kind": "Excluded",
-"state": "F69"
-},
-{
-"kind": "Unknown",
-"state": "F70"
-}
-]
-},
-"slices": {
-"S1": {
-"oracle": "tests/search.rs",
-"prefactoring": {
-"existing_oracle": "tests/search.rs",
-"move": "F124",
-"preserved": "F125",
-"verification": [
-"cargo test --test search -- --test-threads=1"
-]
-},
-"public_oracle": {
-"expected": "F26",
-"falsifier": "F27",
-"promises": [
-"P6"
-],
-"stimulus": "F25"
-},
-"records": {
-"architectural_tests": [
-{
-"command": "cargo test --test search -- --test-threads=1",
-"id": "T5",
-"obligation": "F148",
-"oracle": "tests/search.rs"
-}
-],
-"decisions": [
-"F126"
-],
-"impact": [
-{
-"decision": "Changed",
-"kind": "handler",
-"locator": "src/http/handlers/search.rs",
-"reason": "F130"
-},
-{
-"decision": "Changed",
-"kind": "page",
-"locator": "resources/js/pages/Search.tsx",
-"reason": "F131"
-},
-{
-"decision": "Changed",
-"kind": "tests",
-"locator": "tests/search.rs",
-"reason": "F132"
-}
-],
-"laws": [
-{
-"evidence": [
-"tests/search.rs"
-],
-"id": "L1",
-"kind": "Invariant",
-"layer": "Application",
-"owner": "src/http/handlers/search.rs (excerpt_around_match)",
-"statement": "F133",
-"treatment": {
-"falsifier": "F147",
-"generator": {
-"depth_bound": "not applicable (flat strings)",
-"domain": "F134",
-"must_include": [
-"F135",
-"F136",
-"F137",
-"F138",
-"F139",
-"F140",
-"F141",
-"F142",
-"F143",
-"F144"
-],
-"seed_policy": "seeded LCG, seed printed with any failure; the must-include list runs on every execution",
-"shrinking": "F145",
-"size_bound": "text <= 100000 chars, needle <= 200 chars, 200 generated cases"
-},
-"independent_observation": "F146",
-"kind": "Broad"
-}
-}
-],
-"reuse": [
-{
-"decision": "Reuse",
-"locator": "database/migrations/2026_12_09_140000_add_search_to_logs.rs:9",
-"reason": "F127",
-"symbol": "gin_trgm_ops"
-},
-{
-"decision": "Reuse",
-"locator": "src/http/handlers/search.rs:92",
-"reason": "F128",
-"symbol": "ILIKE"
-},
-{
-"decision": "Reuse",
-"locator": "resources/js/pages/Search.tsx:4",
-"reason": "F129",
-"symbol": "FormField"
-}
-]
-},
-"targets": [
-{
-"change": "Extend",
-"path": "tests/search.rs"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/search.rs"
-},
-{
-"change": "Extend",
-"path": "resources/js/pages/Search.tsx"
-}
-],
-"verification": [
-"cargo test --test search -- --test-threads=1",
-"npm run types:check"
-]
-},
-"S2": {
-"oracle": "tests/search.rs",
-"prefactoring": {
-"existing_oracle": "tests/search.rs",
-"move": "F101",
-"preserved": "F102",
-"verification": [
-"cargo test --test search -- --test-threads=1"
-]
-},
-"public_oracle": {
-"expected": "F30",
-"falsifier": "F31",
-"promises": [
-"P7"
-],
-"stimulus": "F29"
-},
-"records": {
-"architectural_tests": [
-{
-"command": "cargo test --test search -- --test-threads=1",
-"id": "T3",
-"obligation": "F114",
-"oracle": "tests/search.rs"
-}
-],
-"boundaries": {
-"dependency_direction": "F111",
-"driven_ports": [
-"F110"
-],
-"driving_port": "F109",
-"failures": [
-{
-"condition": "F112",
-"id": "B1",
-"observation": "F113",
-"outcome": "Refusal"
-}
-]
-},
-"decisions": [
-"F103"
-],
-"impact": [
-{
-"decision": "Changed",
-"kind": "handler",
-"locator": "src/http/handlers/search.rs",
-"reason": "F106"
-},
-{
-"decision": "Changed",
-"kind": "page",
-"locator": "resources/js/pages/Search.tsx",
-"reason": "F107"
-},
-{
-"decision": "Changed",
-"kind": "tests",
-"locator": "tests/search.rs",
-"reason": "F108"
-}
-],
-"reuse": [
-{
-"decision": "Reuse",
-"locator": "resources/js/pages/Repositories/History.tsx:43",
-"reason": "F104",
-"symbol": "historyUrl"
-},
-{
-"decision": "Reuse",
-"locator": "src/http/handlers/history.rs:11",
-"reason": "F105",
-"symbol": "HistoryQuery"
-}
-]
-},
-"targets": [
-{
-"change": "Extend",
-"path": "tests/search.rs"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/search.rs"
-},
-{
-"change": "Extend",
-"path": "resources/js/pages/Search.tsx"
-}
-],
-"verification": [
-"cargo test --test search -- --test-threads=1"
-]
-},
-"S3": {
-"oracle": "tests/search.rs",
-"prefactoring": {
-"existing_oracle": "tests/search.rs",
-"move": "F115",
-"preserved": "F116",
-"verification": [
-"cargo test --test search -- --test-threads=1"
-]
-},
-"public_oracle": {
-"expected": "F34",
-"falsifier": "F35",
-"promises": [
-"P8"
-],
-"stimulus": "F33"
-},
-"records": {
-"architectural_tests": [
-{
-"command": "cargo test --test search -- --test-threads=1",
-"id": "T4",
-"obligation": "F123",
-"oracle": "tests/search.rs"
-}
-],
-"decisions": [
-"F117"
-],
-"impact": [
-{
-"decision": "Changed",
-"kind": "handler",
-"locator": "src/http/handlers/search.rs",
-"reason": "F120"
-},
-{
-"decision": "Changed",
-"kind": "page",
-"locator": "resources/js/pages/Search.tsx",
-"reason": "F121"
-},
-{
-"decision": "Changed",
-"kind": "tests",
-"locator": "tests/search.rs",
-"reason": "F122"
-}
-],
-"reuse": [
-{
-"decision": "Reuse",
-"locator": "src/http/handlers/history.rs:66",
-"reason": "F118",
-"symbol": "with_query_string"
-},
-{
-"decision": "Reuse",
-"locator": "src/http/handlers/history.rs:64",
-"reason": "F119",
-"symbol": "paginate"
-}
-]
-},
-"targets": [
-{
-"change": "Extend",
-"path": "tests/search.rs"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/search.rs"
-},
-{
-"change": "Extend",
-"path": "resources/js/pages/Search.tsx"
-}
-],
-"verification": [
-"cargo test --test search -- --test-threads=1"
-]
-},
-"S4": {
-"oracle": "tests/search.rs",
-"prefactoring": {
-"existing_oracle": "tests/search.rs",
-"move": "F92",
-"preserved": "F93",
-"verification": [
-"cargo test --test search -- --test-threads=1"
-]
-},
-"public_oracle": {
-"expected": "F22",
-"falsifier": "F23",
-"promises": [
-"P5"
-],
-"stimulus": "F21"
-},
-"records": {
-"architectural_tests": [
-{
-"command": "cargo test --test search -- --test-threads=1",
-"id": "T2",
-"obligation": "F100",
-"oracle": "tests/search.rs"
-}
-],
-"decisions": [
-"F94"
-],
-"impact": [
-{
-"decision": "Changed",
-"kind": "handler",
-"locator": "src/http/handlers/search.rs",
-"reason": "F97"
-},
-{
-"decision": "Changed",
-"kind": "page",
-"locator": "resources/js/pages/Search.tsx",
-"reason": "F98"
-},
-{
-"decision": "Changed",
-"kind": "tests",
-"locator": "tests/search.rs",
-"reason": "F99"
-}
-],
-"reuse": [
-{
-"decision": "Reuse",
-"locator": "src/http/handlers/search.rs:46",
-"reason": "F95",
-"symbol": "readable_repositories"
-},
-{
-"decision": "Reuse",
-"locator": "src/http/handlers/search.rs:115",
-"reason": "F96",
-"symbol": "console_hits"
-}
-]
-},
-"targets": [
-{
-"change": "Create",
-"path": "tests/search.rs"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/search.rs"
-},
-{
-"change": "Extend",
-"path": "resources/js/pages/Search.tsx"
-}
-],
-"verification": [
-"cargo test --test search -- --test-threads=1"
-]
-}
-}
-},
-"expectations": {
-"rows": [
-{
-"blocking": "yes",
-"id": "E1",
-"lacuna": "F149",
-"promises": [
-"P1",
-"P5"
-],
-"text": "F3"
-},
-{
-"blocking": "yes",
-"id": "E2",
-"lacuna": "F151",
-"promises": [
-"P2",
-"P6"
-],
-"text": "F150"
-},
-{
-"blocking": "yes",
-"id": "E3",
-"lacuna": "F153",
-"promises": [
-"P3",
-"P7"
-],
-"text": "F152"
-},
-{
-"blocking": "yes",
-"id": "E4",
-"lacuna": "F155",
-"promises": [
-"P4",
-"P8"
-],
-"text": "F154"
-}
-]
-},
-"facts": {
-"F1": "## Outcome\n\nOne search box finds agent transcripts, firing logs and console output across repositories you can read, shows the matching context, and lets you narrow by repository and type.\n\n## Why now\n\nThe backend already returns `console_hits` but `Search.tsx` drops them; excerpts are the first 240 characters of the text rather than around the match; there are no filters or pagination. Review T-08/I-3 and plan R18/R19 remain open.\n\n## Requirements\n\n- Display console hits in the Search page with command, match excerpt, repository, and link to the change request/console context.\n- Excerpts centered on the first match (e.g., ~80 chars before/after) with a safe highlighted `<mark>` rendering (escape HTML; never inject query as HTML). Handle long single-line logs safely.\n- Filters via query params: repository (only readable repos), type (all/sessions/logs/console), and maybe date range if cheap; show current filter state, clear filters, result counts. Pagination with page size (e.g., 20 per type or combined) and next/prev; no silent hard limits without indication.\n- Query handling: trim whitespace, treat `%`/`_` safely for LIKE (literal search semantics); empty query shows helpful state; no results state distinct from empty query; enforce readable-repository scope for all hit types (existing).\n- Keep search fast enough for trigram-indexed substring matching; add indexes if needed (pg_trgm exists). Use server-side parameterized queries.\n- Tests: console hits rendered/present; excerpt includes the match with expected context; filters and pagination; permission scoping; special characters/HTML escaped; empty/no-result states.\n\n## Acceptance criteria\n\n- [ ] Console hits appear with correct links.\n- [ ] Match-centered, highlighted excerpts; safe escaping.\n- [ ] Repository/type filters and pagination work via URL.\n- [ ] Permissions/security tests pass; types/check/build/E2E pass.\n\n## Out of scope\n\nCode search (`#33`), semantic/ranking search, saved searches, highlighting entire log page.\n\n## Dependencies\n\nIndependent; coordinates with code search `#33` if the search page gains a code tab.",
-"F10": "the Search page loads",
-"F100": "A console hit from a change-request worktree appears on the Search page with command, excerpt, repository and a link to /change-requests/<id> for a viewer who can read the repository (F21/F22; falsifier F23: hit absent or link wrong)",
-"F101": "None - extend SearchQuery in place; the ad-hoc percent-strip is removed as part of this slice, not prefactored out",
-"F102": "trimming of q and parameterized binding of every value",
-"F103": "SearchQuery gains repository (a name) and type (one_of all|sessions|logs|console, default all); the repository name resolves only within the readable id set, so an unknown or unreadable name yields zero hits and leaks no existence; the page echoes filters, per-type counts and a clear-filters control; a date-range filter is deferred as an additive from/to later",
-"F104": "The History tab already builds deep-linkable filter URLs with historyUrl and echoes filter state with a clear control; the search slice applies the same pattern with repository and type",
-"F105": "The one_of-validated query struct pattern from HistoryQuery is reused for the new type param (all|sessions|logs|console)",
-"F106": "SearchQuery gains repository/type; queries gain the repository intersection and per-type filter; counts are computed; the old replace('%','') hack is replaced by escape_like_literal",
-"F107": "Filter controls (repository select limited to readable repos, type tabs) and the counts/clear UI render from the filters and counts props",
-"F108": "Adds the filter oracle (F29/F30, falsifier F31) including % and _ literal matching and permission scoping",
-"F109": "GET /search?q=...&type=<value outside all|sessions|logs|console> -> search::show (src/routes/web.rs:106)",
-"F11": "results narrow to that repository (among readable repositories only) and hit type, the current filter state and result counts are shown, filters can be cleared, the query is trimmed, and % and _ in the query match literally",
-"F110": "none reached: Query validation refuses before any hit query runs",
-"F111": "validation at the driving port precedes every driven port",
-"F112": "type query param outside all|sessions|logs|console",
-"F113": "Query validation (one_of) refuses with a 422 before any hit query runs",
-"F114": "Only hits from the chosen readable repository and type are listed; current filters, result counts and a clear-filters control render; q is trimmed; % and _ match literally; an empty query shows a helpful state (F29/F30; falsifier F31: other repos/types appear, filters/counts missing, or % _ act as wildcards)",
-"F115": "None - LIMIT/OFFSET and COUNT extend the existing queries in place",
-"F116": "stable ORDER BY id DESC so pages do not overlap or skip rows",
-"F117": "A page query param (1-based, clamped to at least 1) paginates each hit type at 20 per page via LIMIT 20 OFFSET (page-1)*20 plus a per-type total count; next/prev are URLs carrying q, repository, type and page; truncation renders as showing 20 of N; the empty-query state and the no-results state render differently",
-"F118": "The History tab already keeps the URL query string on pagination links; the search slice reuses the same URL-carried page pattern for the three hit lists",
-"F119": "The paginate(PER_PAGE) pattern is reused as LIMIT/OFFSET per hit type with a count so truncation is never silent",
-"F12": "Pagination",
-"F120": "LIMIT 20 becomes LIMIT 20 OFFSET (page-1)*20 with a per-type COUNT so truncation is indicated",
-"F121": "Next/prev links per section carry q and filters; counts and the showing-X-of-Y note render; empty vs no-results states differ",
-"F122": "Adds the pagination oracle (F33/F34, falsifier F35) including next/prev link contents and the two distinct empty states",
-"F123": "Page 2 shows hits 21-40 of a type, next/prev links carry the query and filters in the URL, a truncation note appears when more hits exist, and no-results differs from empty-query (F33/F34; falsifier F35: all hits on one page silently, page ignored, or links dropping query/filters)",
-"F124": "None - replace left(text,240) with the match-centered substr in the same SELECT statements; no new module",
-"F125": "ORDER BY id DESC and the existing LIMIT structure per query",
-"F126": "All three hit structs carry excerpt_before, excerpt_match and excerpt_after computed in SQL from the first case-insensitive occurrence (strpos(lower(col), lower(lit))) with about 80 chars each side and an ellipsis marker on truncation; Search.tsx renders before + <mark>match</mark> + after as plain text nodes, which bounds long single-line logs and keeps every byte escaped",
-"F127": "The pg_trgm GIN indexes on agent_session_lines.content and build_steps.output already answer substring ILIKE; the slice reuses them with no new index",
-"F128": "The parameterized ILIKE query! calls already bind every value as a parameter; the slice keeps them and changes only the SELECT expressions to the match-centered excerpt",
-"F129": "The existing form components render the search box; the slice only changes how excerpts render",
-"F13": "a query with more hits than one page",
-"F130": "Each SELECT computes strpos-based excerpt_before/match/after instead of left(text,240)",
-"F131": "Renders the excerpt triple with a <mark> around the match as escaped text nodes; no innerHTML",
-"F132": "Adds the excerpt oracle (F25/F26, falsifier F27) plus the seeded property test for the excerpt law",
-"F133": "For every non-empty trimmed needle that occurs in a text, excerpt_around_match returns before/match/after where match is the first case-insensitive occurrence, each side is at most 80 chars, the total is at most 80+match+80 plus ellipsis markers, and before+match+after is a substring of the text; when the needle does not occur, no hit is returned",
-"F134": "texts: unicode strings up to 100000 chars including markup-looking payloads, %, _, the escape character, newlines and single-line logs; needles: substrings of the text at start/middle/end plus adversarial literals absent from the text",
-"F135": "needle at position 0",
-"F136": "needle at the very end",
-"F137": "1-char needle",
-"F138": "needle '<script>alert(1)</script>'",
-"F139": "needle '%'",
-"F14": "the URL carries a page param",
-"F140": "needle '_'",
-"F141": "needle containing the escape character",
-"F142": "100000-char single line",
-"F143": "needle longer than the text (no-hit case)",
-"F144": "query that trims to empty",
-"F145": "on failure, halve text and needle (drop the second half, then every other char) and replay the printed seed",
-"F146": "reference split computed independently by scanning char_indices of the lowercased text; the triple and the bounds are compared against it",
-"F147": "any case where the match is missing from the excerpt, a side exceeds 80 chars, the total exceeds its bound, or the triple is not a substring of the text",
-"F148": "Every hit's excerpt is centered on the first match (~80 chars before/after), the match is highlighted with <mark>, and log HTML plus the query are escaped (F25/F26; falsifier F27: raw prefix, unmarked match, or injected markup)",
-"F149": "The promise's oracle does not see the negative case: hits from repositories the viewer cannot read must never appear or leak their existence, including when a crafted URL names an unreadable repository.",
-"F15": "each hit type paginates (20 per page) with next/previous navigation via URL, truncation is indicated rather than silent, an empty query shows a helpful empty state distinct from the no-results state",
-"F150": "When a query matches a transcript, step log, or console output line and the Search page renders the hit, the excerpt is centered on the first match (~80 characters before and after) and the match is shown highlighted in a <mark>, with all HTML escaped so log text or the query can never inject markup.",
-"F151": "The promise's oracle does not see the hostile-input case: markup in log text or in the query must render as inert text rather than injecting HTML, and a very long single-line log must still excerpt around the match instead of falling back to a raw prefix.",
-"F152": "When the URL carries repository and/or type query params and a query, the Search page narrows results to that repository (among readable repositories only) and hit type, shows the current filter state and result counts, offers a way to clear filters, trims the query, and treats % and _ in the query literally.",
-"F153": "The promise's oracle does not see the hostile-URL case: a repository param naming an unreadable repository must not widen the scope or leak, and % and _ in the query must not act as wildcards.",
-"F154": "When a query has more hits than one page and the URL carries a page param, each hit type paginates 20 per page with next/previous navigation via URL, truncation is indicated rather than silent, and an empty query shows a helpful empty state distinct from the no-results state.",
-"F155": "The promise's oracle does not see out-of-range input: a page param beyond the last page must indicate truncation rather than silently clamp, and the empty-query empty state must remain distinguishable from the no-results state.",
-"F156": "GET /search?q=floobnar as the owner of the repository the console command ran in, where the console output contains the fragment mid-line",
-"F157": "the Search page payload lists the console hit with its command, repository name, a match-centered excerpt triple, and the change request id the link points at",
-"F158": "A user who can read the repository sees the console hit from the change request's worktree on the Search page, with the command, the repository, the excerpt around the match, and a link to that change request",
-"F159": "the payload contract holds while the console section itself is missing from the client-rendered DOM, which the cargo port cannot see without SSR; the rendered section is covered by the frontend types check and E2E",
-"F16": "Every hit's excerpt is centered on the first match with the match highlighted safely",
-"F160": "GET /search?q=quixotic as a stranger with no access to the repository holding a session line, a firing log line and a console output, all containing the fragment",
-"F161": "zero hits of every type and the matched log text never appears in the response; the owner and a read member each see one hit of every type",
-"F162": "A user without access to the repository finds nothing on the Search page, of any hit type, console included, while the owner and a read member see all three hits",
-"F163": "GET /search?q=midneedle where the needle sits mid-line in a session line, a firing log line and a console output, each with more than 80 chars on both sides",
-"F164": "each hit carries excerpt_before, excerpt_match and excerpt_after centered on the first case-insensitive occurrence (~80 chars per side, ellipsis markers when truncated), with the match isolated in excerpt_match, case preserved from the text",
-"F165": "A user searching the logs sees each hit's excerpt centered on the match, with the match itself isolated so the page can highlight it, and long lines are bounded instead of dumped as a raw prefix",
-"F166": "the payload contract holds while the client-rendered <mark> highlight itself is missing from the DOM, which this port cannot see without SSR; the rendered highlight is covered by the frontend types check and E2E",
-"F167": "GET /search?q=<img with console output containing a raw <img onerror> payload, and separately GET /search?q=<b>bold</b> against a session line containing that markup",
-"F168": "the payload and the markup query match literally and are carried as plain data in the hit's excerpt fields, while the raw markup never appears in the response body",
-"F169": "A user cannot inject markup through log text or through the search box: hostile text shows up only as inert text on the Search page",
-"F17": "Repository and type query params narrow results, show filter state, counts, and a way to clear; queries are trimmed and LIKE-special characters match literally",
-"F170": "210 seeded generated (text, needle) cases including needle at position 0, at the very end, 1-char needle, '<script>alert(1)</script>', '%', '_', the escape character, a 100000-char single line, a needle longer than the text, and a whitespace-only query — each driven as GET /search?q=<needle> against a seeded session line",
-"F172": "A user searching any fragment of a very long single-line log always gets a bounded excerpt centered on the first match, and special characters in the query match literally",
-"F173": "GET /search?q=quixotic, then with &repository=<name> and &type=console|sessions for each readable repository, plus &repository=kiln-secret (unreadable) and &repository=no-such-repo (unknown)",
-"F174": "only hits from the chosen readable repository and type are listed; the filters prop echoes the current repository and type; the counts prop carries per-type result counts under the query and repository; an unreadable or unknown repository name yields zero hits of every type and its content never appears",
-"F175": "A user narrows the Search page by repository and by hit type with deep-linkable URLs, sees the active filters and per-type result counts, and a repository they cannot read simply shows nothing",
-"F176": "the payload contract holds while the clear-filters control itself is missing from the client-rendered DOM, which this port cannot see without SSR; the control is covered by the frontend types check and E2E",
-"F177": "GET /search?q=100%25 (q='100%') against lines 'progress 100% complete' and 'progress 100X complete'; GET /search?q=_ against 'foo_bar ran'; GET /search?q=%20%20100%25%20%20 (padded query)",
-"F178": "q='100%' matches only the literal-percent line (1 hit), q='_' matches only the literal-underscore line (1 hit), and the padded query is trimmed and still matches — % and _ never act as wildcards",
-"F179": "A user searching for a literal percent or underscore finds exactly the lines containing that character, and a query typed with stray spaces still works",
-"F18": "Results paginate 20 per type per page via URL with next/prev, truncation is shown, and empty query and no-results render distinct states",
-"F180": "GET /search?q=%20%20%20 (whitespace-only query) with a matching session line present",
-"F181": "200 OK with a helpful empty state: the echoed query is empty and zero hits of every type are returned even though a matching row exists, so no hit query ran",
-"F182": "A user who submits a blank search box gets a helpful prompt state, not a page full of every log line",
-"F183": "GET /search?q=quixotic&type=bogus with a matching row present",
-"F184": "the request is refused with 422 Unprocessable Entity before any hit query runs; no search results render",
-"F185": "A user hand-editing the URL to an unknown hit type gets a refusal, not a silently unfiltered result page",
-"F186": "GET /search?q=needle with 25 matching session lines, then &page=2, then &repository=kiln-demo&type=sessions&page=2, then &page=999999 and &page=0",
-"F187": "page 1 shows the 20 newest hits with the per-type total 25 in counts; page 2 shows hits 21-25; pagination URLs carry q and, when present, repository and type and the page; the last page has no next link; an out-of-range page returns empty lists but keeps the count; page=0 clamps to page 1",
-"F188": "A user paging through search results sees 20 hits per page with working next/previous links that keep the search and filters in the URL, and always knows how many results exist instead of a silently cut-off list",
-"F189": "the payload contract holds while the 'showing 20 of 25' note and the rendered next/prev buttons are missing from the client-rendered DOM, which this port cannot see without SSR; those are covered by the frontend types check and E2E",
-"F19": "Console hits from change-request worktrees appear on the Search page with command, excerpt, repository, and a link to the change request",
-"F190": "GET /search?q=%20%20 (whitespace-only) and GET /search?q=zzz-no-match, each with a matching row present",
-"F191": "both return 200 with zero hits of every type, but the echoed query differs (empty versus 'zzz-no-match'), so the page renders a helpful empty-query state distinct from the no-results state",
-"F192": "A user who submits a blank search and a user whose search matches nothing see two different states, not the same page",
-"F193": "for every non-empty trimmed needle occurring in the text, the single hit's excerpt_before, excerpt_match and excerpt_after equal the char-exact expected strings computed from the first case-insensitive occurrence (excerpt_before is '…' plus the last 80 chars of the prefix when the prefix exceeds 80 chars, else the whole prefix; excerpt_after is the first 80 chars of the suffix plus '…' when the suffix exceeds 80 chars, else the whole suffix), with each side at most 80 chars, the total bounded to 80+match+80 plus ellipsis markers, and before+match+after a substring of the text; when the needle does not occur or trims to empty, zero hits are returned",
-"F2": "Find",
-"F20": "P1",
-"F21": "GET /search?q=<fragment of console output> as a user who can read the change request's repository",
-"F22": "the rendered Search page lists the console hit with its command, repository, excerpt, and a link to /change-requests/<id>",
-"F23": "the console hit is absent, or its link does not point at the change request",
-"F24": "P2",
-"F25": "GET /search?q=<needle appearing mid-line> in a session line, step log, or console output",
-"F26": "each hit's excerpt is centered on the first match (~80 chars before/after) and the match is highlighted with <mark>; log HTML and the query are escaped",
-"F27": "the excerpt is a raw prefix of the text, the match is not marked, or markup from the log/query is injected unescaped",
-"F28": "P3",
-"F29": "GET /search?q=...&repository=<name>&type=console (and type=sessions/logs/all) with % or _ in q",
-"F3": "One search box returns session, log, and console hits from only the repositories the viewer can read, each hit carrying its matching context, repository, and a link to the run, change request, or console it came from.",
-"F30": "only hits from the readable chosen repository and type are listed; the current filters, result counts, and a clear-filters control render; q is trimmed; % and _ match literally; an empty query shows a helpful state",
-"F31": "hits from other repositories or types appear, filters/counts are missing, or % / _ act as wildcards",
-"F32": "P4",
-"F33": "GET /search?q=<needle matching >20 hits of one type>&page=2",
-"F34": "page 2 shows hits 21-40 of that type, next/prev links carry the query and filters in the URL, a truncation note appears when more hits exist, and no-results differs from empty-query",
-"F35": "all hits render on one page silently, page param is ignored, or next/prev drop the query/filters",
-"F36": "Query semantics: q is trimmed server-side; an empty-after-trim query renders a helpful empty state and runs no hit queries; the trimmed query is matched as a literal case-insensitive substring by escaping the escape character, % and _ and binding it as a parameter to ILIKE with an ESCAPE clause, so % and _ match literally and no SQL is string-built from input.",
-"F37": "Excerpts are computed server-side as a triple (excerpt_before, excerpt_match, excerpt_after) centered on the first case-insensitive occurrence, about 80 chars before and after, with ellipsis markers when truncated; Search.tsx renders them as React text nodes with <mark> around the match only, so all HTML is escaped and neither log text nor the query can inject markup; dangerouslySetInnerHTML is never used.",
-"F38": "Performance and scope: the existing pg_trgm GIN indexes on agent_session_lines.content, build_steps.output and console_runs.output are reused with no new indexes; every hit query stays a parameterized query! macro call with the readable-repository id list bound as a parameter, and the readable scope stays in the WHERE clause of every hit type.",
-"F39": "No formal model for this M-sized feature: it is one read-only GET plus pure excerpt/escape helpers - no shared mutable state across actors, no multi-step protocol, no concurrency or crash window, no liveness claim; the excerpt law is covered by a seeded property test in tests/search.rs instead of a Quint or TLA+ model.",
-"F4": "Match-centered highlighted excerpts",
-"F40": "Security constraints: readable-repository scope in every hit query; the repository filter resolves only within readable ids (an unreadable or unknown name yields zero hits and no existence leak); parameterized queries only; LIKE metacharacters escaped; rendering via escaped text nodes only; tests must cover permission scoping for all hit types and HTML/LIKE special characters.",
-"F41": "Filter and pagination state lives in the URL (q, repository, type, page) so every view is deep-linkable; the page echoes the current filters, per-type result counts, a clear-filters control, and next/prev links that carry q and filters.",
-"F42": "An empty-after-trim query renders a helpful empty state distinct from the no-results state; truncation is always indicated with counts, never silent.",
-"F43": "props gain console_hits, filters, counts, the excerpt triple fields and pagination; the producer changes in the same commit as the consumer",
-"F44": "Search.tsx Props type is extended to consume console_hits, filters, counts, pagination and renders the excerpt triple with <mark>; TS types mirror the serde structs",
-"F45": "The only shared contract touched is the Inertia props pair between search.rs (producer) and Search.tsx (consumer); both live in one deployable and change in the same commit, and the props are per-request, not persisted or wire data outliving the producer, so no contract test (nw-code-design-oo section 7.3); the producer/consumer agreement is recorded instead",
-"F46": "GET /search -> search::show (src/routes/web.rs:106, authenticated)",
-"F47": "postgres via parameterized query! in src/http/handlers/search.rs over agent_session_lines, build_steps, console_runs",
-"F48": "Inertia render of page Search -> resources/js/pages/Search.tsx",
-"F49": "the handler depends on postgres and the Inertia renderer; Search.tsx depends only on the props; tests drive GET /search",
-"F5": "a query matches a transcript, step log, or console output line",
-"F50": "Inertia props are embedded as JSON in the HTML page and forward slashes appear escaped in the response body, so tests match hrefs in their escaped form (the json_href pattern in tests/history.rs)",
-"F51": "whether a reader sees the escaped or raw JSON form",
-"F52": "Postgres strpos/substr on text count characters while JS string indices count UTF-16 code units, so the excerpt split is computed entirely server-side and shipped as three separate fields; no offset arithmetic happens in the browser",
-"F53": "astral-plane code points are never split mid-codepoint because no browser-side splitting exists",
-"F54": "a row passes the WHERE ILIKE escaped-literal filter iff strpos(lower(text), lower(trimmed q)) > 0; the filter and the excerpt centering use the same first occurrence, so every returned hit's excerpt contains the match the filter matched",
-"F55": "Excerpt is the first 240 chars of the text (left(text,240)); only % is stripped from the query so _ stays a wildcard; console_hits is returned by the handler but dropped by Search.tsx",
-"F56": "prefix excerpt ignores the match position; removing % alone misses _ and the escape character; the Props type lacked console_hits",
-"F57": "q='a_b' matches the line 'axb' although literal semantics are required; a needle mid-line yields an excerpt without the match; a console hit never renders",
-"F58": "Log, session or console text, and the query itself, can never inject markup into the Search page DOM",
-"F59": "script execution or session theft in the viewer's browser",
-"F6": "the Search page renders the hit",
-"F60": "arbitrary q query param and arbitrary stored log/session/console text",
-"F61": "GET /search with q and log text containing markup: the payload appears only as text, never as elements",
-"F62": "none open: Inertia props are JSON-encoded into the page and SSR runs the same React render; there is no innerHTML path in Search.tsx",
-"F63": "Every hit type returns rows only from repositories the viewer can read",
-"F64": "cross-user disclosure of transcripts, logs or console output",
-"F65": "q, repository and type query params of an authenticated viewer",
-"F66": "tests/search.rs: a viewer without access gets zero hits of every type, console included",
-"F67": "none open: no query path skips the IN filter; a crafted repository name cannot enumerate unreadable repositories (empty result, no existence signal)",
-"F68": "q: any string, trimmed server-side (empty after trim -> helpful empty state); page: unsigned integer, values below 1 clamp to 1; type: one of all|sessions|logs|console, anything else refused by validation; repository: any name string, resolved only within the readable repository id set",
-"F69": "unreadable repository ids in any hit query; LIKE wildcards acting as wildcards; unescaped markup in rendered output; silent truncation without a count",
-"F7": "the excerpt is centered on the first match (~80 characters before and after) and the match is shown highlighted in a <mark>, with all HTML escaped so log text or the query can never inject markup",
-"F70": "date-range filter (from/to) semantics: deferred, additive later; not part of this design",
-"F71": "search feature design",
-"F72": "permission-scoping and no-markup-injection claims with their constructors and bypass analysis; runtime evidence lands when tests/search.rs runs during craft",
-"F73": "valid query values exist (q set, type=all, page=1, repository=a readable name); escape_like_literal and excerpt_around_match are total over their admitted domains",
-"F74": "GET /search is wired at src/routes/web.rs:106 behind authentication and all three hit types reach the page through the props",
-"F75": "no liveness claim: the feature is a synchronous read-only GET; nothing must eventually happen",
-"F76": "very long single-line console or step-log output (up to megabytes in one row)",
-"F77": "the excerpt is bounded to about 80 chars plus match plus 80 chars plus ellipsis markers, so the response stays small",
-"F78": "the full text stays in the database and on its own run/change-request page",
-"F79": "shipping whole lines or an unbounded prefix of a huge line",
-"F8": "Repository and type filters",
-"F80": "the per-type COUNT still scans all matched rows; the trigram GIN index bounds that scan; no new index added",
-"F81": "hand-crafted URLs: repository naming an unreadable repository, page=999999, type=console, q containing % or _",
-"F82": "readable scope, literal LIKE semantics and clamped pagination hold for any URL the browser can send",
-"F83": "empty result sets and a truncation note on out-of-range pages",
-"F84": "existence leaks about unreadable repositories, wildcard matching, silent truncation",
-"F85": "none known; covered by tests/search.rs permission and special-character tests",
-"F86": "search::show is a single handler serving all three hit types",
-"F87": "the page is read-only; a database error yields a 500 with no partial or cross-scope data rendered",
-"F88": "retry by reloading the URL (all state is in the URL)",
-"F89": "silently wrong results",
-"F9": "the URL carries repository and/or type query params and a query",
-"F90": "no caching: every search re-queries, acceptable at this scale",
-"F91": "Readable-repository scope for all hit types including console; safe match-centered <mark> excerpts with escaped HTML; literal LIKE semantics; URL-carried filters and pagination",
-"F92": "None - extend the existing handler query and page in place; no extraction before this slice lands",
-"F93": "readable-repository WHERE scope, parameterized query! binding, route wiring",
-"F94": "Console hits render as their own section after run logs: command, repository name, match-centered excerpt, and a Link to /change-requests/{change_request_id}; the page Props gain console_hits, which the handler already returns",
-"F95": "The scoped readable-repository id list already exists and is correct; the console slice reuses it unchanged for the console query's WHERE IN clause",
-"F96": "The parameterized console_hits query! over console_runs joined to change_requests and repositories already exists; only the page drops it today, so rendering is what changes",
-"F97": "ConsoleHit carries the excerpt triple instead of left(output,240); change_request_id already selected for the link",
-"F98": "Props gain console_hits and a console section with command, excerpt and a link to /change-requests/<id>",
-"F99": "The slice creates tests/search.rs with the console-hit public oracle (stimulus F21, expected F22, falsifier F23)"
-},
-"product": {
-"promises": [
-{
-"id": "P1",
-"kind": "Outcome",
-"text": "F3"
-},
-{
-"given": "F5",
-"id": "P2",
-"kind": "Scenario",
-"then": "F7",
-"title": "F4",
-"when": "F6"
-},
-{
-"given": "F9",
-"id": "P3",
-"kind": "Scenario",
-"then": "F11",
-"title": "F8",
-"when": "F10"
-},
-{
-"given": "F13",
-"id": "P4",
-"kind": "Scenario",
-"then": "F15",
-"title": "F12",
-"when": "F14"
-},
-{
-"id": "P5",
-"kind": "Outcome",
-"text": "F20"
-},
-{
-"id": "P6",
-"kind": "Outcome",
-"text": "F24"
-},
-{
-"id": "P7",
-"kind": "Outcome",
-"text": "F28"
-},
-{
-"id": "P8",
-"kind": "Outcome",
-"text": "F32"
-}
-],
-"slices": [
-{
-"id": "S4",
-"observation": "F19",
-"promises": [
-"P5"
-]
-},
-{
-"depends_on": [
-"S4"
-],
-"id": "S1",
-"observation": "F16",
-"promises": [
-"P6"
-]
-},
-{
-"depends_on": [
-"S4"
-],
-"id": "S2",
-"observation": "F17",
-"promises": [
-"P7"
-]
-},
-{
-"depends_on": [
-"S4"
-],
-"id": "S3",
-"observation": "F18",
-"promises": [
-"P8"
-]
-}
-]
-},
-"request": "F1",
-"schema": "nwdes.handoff",
-"scope": {
-"id": "search",
-"kind": "Feature"
-},
-"version": 4,
-"work": {
-"size": "M",
-"value": "F2"
-}
+    "acceptance": {
+        "S1": [
+            {
+                "covers": ["P6"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T5"],
+                    "still_passes_if": "F166",
+                    "test": "each_hits_excerpt_is_centered_on_the_first_match_and_isolates_the_match_for_highlighting",
+                    "test_path": "tests/search.rs"
+                },
+                "expected": "F164",
+                "stimulus": "F163",
+                "user_result": "F165"
+            },
+            {
+                "covers": ["P6"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T1"],
+                    "test": "markup_in_log_text_or_in_the_query_never_reaches_the_response_as_raw_markup",
+                    "test_path": "tests/search.rs"
+                },
+                "expected": "F168",
+                "stimulus": "F167",
+                "user_result": "F169"
+            },
+            {
+                "covers": ["P6"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": [
+                        "L1",
+                        "L1/F135",
+                        "L1/F136",
+                        "L1/F137",
+                        "L1/F138",
+                        "L1/F139",
+                        "L1/F140",
+                        "L1/F141",
+                        "L1/F142",
+                        "L1/F143",
+                        "L1/F144"
+                    ],
+                    "test": "the_excerpt_law_l1_holds_over_generated_texts_and_needles",
+                    "test_path": "tests/search.rs"
+                },
+                "expected": "F193",
+                "stimulus": "F170",
+                "user_result": "F172"
+            }
+        ],
+        "S2": [
+            {
+                "covers": ["P7"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T3", "T1"],
+                    "still_passes_if": "F176",
+                    "test": "repository_and_type_query_params_narrow_results_and_the_page_echoes_filters_and_counts",
+                    "test_path": "tests/search.rs"
+                },
+                "expected": "F174",
+                "stimulus": "F173",
+                "user_result": "F175"
+            },
+            {
+                "covers": ["P7"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T3"],
+                    "test": "percent_and_underscore_in_the_query_match_literally_and_the_query_is_trimmed",
+                    "test_path": "tests/search.rs"
+                },
+                "expected": "F178",
+                "stimulus": "F177",
+                "user_result": "F179"
+            },
+            {
+                "covers": ["P7"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T3"],
+                    "test": "an_empty_after_trim_query_shows_a_helpful_state_and_runs_no_hit_queries",
+                    "test_path": "tests/search.rs"
+                },
+                "expected": "F181",
+                "stimulus": "F180",
+                "user_result": "F182"
+            },
+            {
+                "covers": ["P7"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T3"],
+                    "test": "a_type_param_outside_the_declared_values_is_refused_before_any_hit_query_runs",
+                    "test_path": "tests/search.rs"
+                },
+                "expected": "F184",
+                "stimulus": "F183",
+                "user_result": "F185"
+            }
+        ],
+        "S3": [
+            {
+                "covers": ["P8"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T4", "T1"],
+                    "still_passes_if": "F189",
+                    "test": "results_paginate_twenty_per_type_per_page_with_next_prev_links_carrying_query_and_filters",
+                    "test_path": "tests/search.rs"
+                },
+                "expected": "F187",
+                "stimulus": "F186",
+                "user_result": "F188"
+            },
+            {
+                "covers": ["P8"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T4"],
+                    "test": "an_empty_query_and_a_no_match_query_render_as_distinct_states",
+                    "test_path": "tests/search.rs"
+                },
+                "expected": "F191",
+                "stimulus": "F190",
+                "user_result": "F192"
+            }
+        ],
+        "S4": [
+            {
+                "covers": ["P5"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T2"],
+                    "still_passes_if": "F159",
+                    "test": "a_console_hit_from_a_change_request_worktree_appears_with_command_repository_excerpt_and_a_link_to_the_change_request",
+                    "test_path": "tests/search.rs"
+                },
+                "expected": "F157",
+                "stimulus": "F156",
+                "user_result": "F158"
+            },
+            {
+                "covers": ["P5"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T1"],
+                    "test": "a_viewer_who_cannot_read_the_repository_gets_zero_hits_of_every_type_console_included",
+                    "test_path": "tests/search.rs"
+                },
+                "expected": "F161",
+                "stimulus": "F160",
+                "user_result": "F162"
+            }
+        ]
+    },
+    "counters": {
+        "B": 1,
+        "C": 2,
+        "D": 4,
+        "E": 4,
+        "F": 193,
+        "K": 3,
+        "L": 1,
+        "P": 8,
+        "S": 4,
+        "T": 5,
+        "Y": 3
+    },
+    "design": {
+        "paradigm": "object_oriented",
+        "shared": {
+            "agreement": [
+                {
+                    "contract": "Search page Inertia props: q, filters, counts, session_hits, log_hits, console_hits, pagination",
+                    "decision": "Migrated",
+                    "locator": "src/http/handlers/search.rs (serde hit structs + props!) paired with resources/js/pages/Search.tsx (Props type)",
+                    "party": "Producer",
+                    "reason": "F43"
+                },
+                {
+                    "contract": "Search page Inertia props: q, filters, counts, session_hits, log_hits, console_hits, pagination",
+                    "decision": "Migrated",
+                    "locator": "src/http/handlers/search.rs (serde hit structs + props!) paired with resources/js/pages/Search.tsx (Props type)",
+                    "party": "Consumer",
+                    "reason": "F44"
+                }
+            ],
+            "architectural_tests": [
+                {
+                    "command": "cargo test --test search -- --test-threads=1",
+                    "id": "T1",
+                    "obligation": "F91",
+                    "oracle": "tests/search.rs"
+                }
+            ],
+            "boundaries": {
+                "dependency_direction": "F49",
+                "driven_ports": ["F47", "F48"],
+                "driving_port": "F46"
+            },
+            "claims": [
+                {
+                    "admitted_input": "F60",
+                    "bypass": "F62",
+                    "constructor": "excerpt shipped as excerpt_before/excerpt_match/excerpt_after text fields; the page renders them as React text nodes with <mark> around the match; no dangerouslySetInnerHTML anywhere in the page",
+                    "consumer": "browser DOM",
+                    "harm": "F59",
+                    "id": "C1",
+                    "owner": "resources/js/pages/Search.tsx",
+                    "proposition": "F58",
+                    "public_observation": "F61"
+                },
+                {
+                    "admitted_input": "F65",
+                    "bypass": "F67",
+                    "constructor": "readable ids computed from owned repositories plus memberships; all three hit queries filter repository_id IN (bound id list); the repository name filter is resolved only within that set",
+                    "consumer": "Search page props",
+                    "harm": "F64",
+                    "id": "C2",
+                    "owner": "src/http/handlers/search.rs (readable_repositories plus the WHERE IN scope)",
+                    "proposition": "F63",
+                    "public_observation": "F66"
+                }
+            ],
+            "closure": [
+                {
+                    "axis": "Safety",
+                    "basis": "F72",
+                    "design": "Pass",
+                    "runtime": "DesignedNotBuilt",
+                    "subject": "F71"
+                },
+                {
+                    "axis": "Inhabitation",
+                    "basis": "F73",
+                    "design": "Pass",
+                    "runtime": "DesignedNotBuilt",
+                    "subject": "F71"
+                },
+                {
+                    "axis": "PublicReachability",
+                    "basis": "F74",
+                    "design": "Pass",
+                    "runtime": "DesignedNotBuilt",
+                    "subject": "F71"
+                },
+                {
+                    "axis": "Liveness",
+                    "basis": "F75",
+                    "design": "Pass",
+                    "runtime": "DesignedNotBuilt",
+                    "subject": "F71"
+                }
+            ],
+            "constraints": [
+                {
+                    "id": "K1",
+                    "slices": ["S1", "S2", "S3", "S4"],
+                    "text": "F40"
+                },
+                {
+                    "id": "K2",
+                    "slices": ["S2", "S3"],
+                    "text": "F41"
+                },
+                {
+                    "id": "K3",
+                    "slices": ["S1", "S2", "S3"],
+                    "text": "F42"
+                }
+            ],
+            "constructors": [
+                {
+                    "name": "escape_like_literal",
+                    "signature": "fn escape_like_literal(literal: &str) -> String - escapes the escape character, % and _ for ILIKE with ESCAPE clause"
+                },
+                {
+                    "name": "excerpt_around_match",
+                    "signature": "SQL SELECT in src/http/handlers/search.rs: strpos(lower(col), lower(lit)) yields excerpt_before, excerpt_match, excerpt_after (about 80 chars each side, ellipsis marker on truncation); carried as fields on SessionHit, LogHit, ConsoleHit"
+                }
+            ],
+            "decisions": [
+                {
+                    "id": "D1",
+                    "slices": ["S1", "S2", "S3", "S4"],
+                    "text": "F36"
+                },
+                {
+                    "id": "D2",
+                    "slices": ["S1", "S4"],
+                    "text": "F37"
+                },
+                {
+                    "id": "D3",
+                    "slices": ["S1", "S2", "S3", "S4"],
+                    "text": "F38"
+                },
+                {
+                    "id": "D4",
+                    "slices": ["S1", "S2", "S3", "S4"],
+                    "text": "F39"
+                }
+            ],
+            "equality": [
+                {
+                    "definition": "F54",
+                    "under": "case-insensitive literal substring match"
+                }
+            ],
+            "not_applicable": [
+                {
+                    "analysis": "contract_tests",
+                    "reason": "F45"
+                }
+            ],
+            "observations": [
+                {
+                    "cannot_distinguish": "F51",
+                    "description": "F50",
+                    "result_type": "string"
+                },
+                {
+                    "cannot_distinguish": "F53",
+                    "description": "F52",
+                    "result_type": "design fact"
+                }
+            ],
+            "refuted": [
+                {
+                    "cause": "F56",
+                    "counterexample": "F57",
+                    "statement": "F55"
+                }
+            ],
+            "risks": [
+                {
+                    "allowed": "F78",
+                    "forbidden": "F79",
+                    "id": "Y1",
+                    "kind": "Stressor",
+                    "owner": "src/http/handlers/search.rs",
+                    "preserved": "F77",
+                    "residue": "F80",
+                    "source": "F76"
+                },
+                {
+                    "allowed": "F83",
+                    "forbidden": "F84",
+                    "id": "Y2",
+                    "kind": "Bypass",
+                    "owner": "src/http/handlers/search.rs",
+                    "preserved": "F82",
+                    "residue": "F85",
+                    "source": "F81"
+                },
+                {
+                    "allowed": "F88",
+                    "forbidden": "F89",
+                    "id": "Y3",
+                    "kind": "SinglePointOfFailure",
+                    "owner": "src/http/handlers/search.rs",
+                    "preserved": "F87",
+                    "residue": "F90",
+                    "source": "F86"
+                }
+            ],
+            "states": [
+                {
+                    "kind": "Admitted",
+                    "owner": "src/http/handlers/search.rs",
+                    "state": "F68"
+                },
+                {
+                    "kind": "Excluded",
+                    "state": "F69"
+                },
+                {
+                    "kind": "Unknown",
+                    "state": "F70"
+                }
+            ]
+        },
+        "slices": {
+            "S1": {
+                "oracle": "tests/search.rs",
+                "prefactoring": {
+                    "existing_oracle": "tests/search.rs",
+                    "move": "F124",
+                    "preserved": "F125",
+                    "verification": ["cargo test --test search -- --test-threads=1"]
+                },
+                "public_oracle": {
+                    "expected": "F26",
+                    "falsifier": "F27",
+                    "promises": ["P6"],
+                    "stimulus": "F25"
+                },
+                "records": {
+                    "architectural_tests": [
+                        {
+                            "command": "cargo test --test search -- --test-threads=1",
+                            "id": "T5",
+                            "obligation": "F148",
+                            "oracle": "tests/search.rs"
+                        }
+                    ],
+                    "decisions": ["F126"],
+                    "impact": [
+                        {
+                            "decision": "Changed",
+                            "kind": "handler",
+                            "locator": "src/http/handlers/search.rs",
+                            "reason": "F130"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "page",
+                            "locator": "resources/js/pages/Search.tsx",
+                            "reason": "F131"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "tests",
+                            "locator": "tests/search.rs",
+                            "reason": "F132"
+                        }
+                    ],
+                    "laws": [
+                        {
+                            "evidence": ["tests/search.rs"],
+                            "id": "L1",
+                            "kind": "Invariant",
+                            "layer": "Application",
+                            "owner": "src/http/handlers/search.rs (excerpt_around_match)",
+                            "statement": "F133",
+                            "treatment": {
+                                "falsifier": "F147",
+                                "generator": {
+                                    "depth_bound": "not applicable (flat strings)",
+                                    "domain": "F134",
+                                    "must_include": [
+                                        "F135",
+                                        "F136",
+                                        "F137",
+                                        "F138",
+                                        "F139",
+                                        "F140",
+                                        "F141",
+                                        "F142",
+                                        "F143",
+                                        "F144"
+                                    ],
+                                    "seed_policy": "seeded LCG, seed printed with any failure; the must-include list runs on every execution",
+                                    "shrinking": "F145",
+                                    "size_bound": "text <= 100000 chars, needle <= 200 chars, 200 generated cases"
+                                },
+                                "independent_observation": "F146",
+                                "kind": "Broad"
+                            }
+                        }
+                    ],
+                    "reuse": [
+                        {
+                            "decision": "Reuse",
+                            "locator": "database/migrations/2026_12_09_140000_add_search_to_logs.rs:9",
+                            "reason": "F127",
+                            "symbol": "gin_trgm_ops"
+                        },
+                        {
+                            "decision": "Reuse",
+                            "locator": "src/http/handlers/search.rs:92",
+                            "reason": "F128",
+                            "symbol": "ILIKE"
+                        },
+                        {
+                            "decision": "Reuse",
+                            "locator": "resources/js/pages/Search.tsx:4",
+                            "reason": "F129",
+                            "symbol": "FormField"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "tests/search.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/search.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Search.tsx"
+                    }
+                ],
+                "verification": ["cargo test --test search -- --test-threads=1", "npm run types:check"]
+            },
+            "S2": {
+                "oracle": "tests/search.rs",
+                "prefactoring": {
+                    "existing_oracle": "tests/search.rs",
+                    "move": "F101",
+                    "preserved": "F102",
+                    "verification": ["cargo test --test search -- --test-threads=1"]
+                },
+                "public_oracle": {
+                    "expected": "F30",
+                    "falsifier": "F31",
+                    "promises": ["P7"],
+                    "stimulus": "F29"
+                },
+                "records": {
+                    "architectural_tests": [
+                        {
+                            "command": "cargo test --test search -- --test-threads=1",
+                            "id": "T3",
+                            "obligation": "F114",
+                            "oracle": "tests/search.rs"
+                        }
+                    ],
+                    "boundaries": {
+                        "dependency_direction": "F111",
+                        "driven_ports": ["F110"],
+                        "driving_port": "F109",
+                        "failures": [
+                            {
+                                "condition": "F112",
+                                "id": "B1",
+                                "observation": "F113",
+                                "outcome": "Refusal"
+                            }
+                        ]
+                    },
+                    "decisions": ["F103"],
+                    "impact": [
+                        {
+                            "decision": "Changed",
+                            "kind": "handler",
+                            "locator": "src/http/handlers/search.rs",
+                            "reason": "F106"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "page",
+                            "locator": "resources/js/pages/Search.tsx",
+                            "reason": "F107"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "tests",
+                            "locator": "tests/search.rs",
+                            "reason": "F108"
+                        }
+                    ],
+                    "reuse": [
+                        {
+                            "decision": "Reuse",
+                            "locator": "resources/js/pages/Repositories/History.tsx:43",
+                            "reason": "F104",
+                            "symbol": "historyUrl"
+                        },
+                        {
+                            "decision": "Reuse",
+                            "locator": "src/http/handlers/history.rs:11",
+                            "reason": "F105",
+                            "symbol": "HistoryQuery"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "tests/search.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/search.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Search.tsx"
+                    }
+                ],
+                "verification": ["cargo test --test search -- --test-threads=1"]
+            },
+            "S3": {
+                "oracle": "tests/search.rs",
+                "prefactoring": {
+                    "existing_oracle": "tests/search.rs",
+                    "move": "F115",
+                    "preserved": "F116",
+                    "verification": ["cargo test --test search -- --test-threads=1"]
+                },
+                "public_oracle": {
+                    "expected": "F34",
+                    "falsifier": "F35",
+                    "promises": ["P8"],
+                    "stimulus": "F33"
+                },
+                "records": {
+                    "architectural_tests": [
+                        {
+                            "command": "cargo test --test search -- --test-threads=1",
+                            "id": "T4",
+                            "obligation": "F123",
+                            "oracle": "tests/search.rs"
+                        }
+                    ],
+                    "decisions": ["F117"],
+                    "impact": [
+                        {
+                            "decision": "Changed",
+                            "kind": "handler",
+                            "locator": "src/http/handlers/search.rs",
+                            "reason": "F120"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "page",
+                            "locator": "resources/js/pages/Search.tsx",
+                            "reason": "F121"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "tests",
+                            "locator": "tests/search.rs",
+                            "reason": "F122"
+                        }
+                    ],
+                    "reuse": [
+                        {
+                            "decision": "Reuse",
+                            "locator": "src/http/handlers/history.rs:66",
+                            "reason": "F118",
+                            "symbol": "with_query_string"
+                        },
+                        {
+                            "decision": "Reuse",
+                            "locator": "src/http/handlers/history.rs:64",
+                            "reason": "F119",
+                            "symbol": "paginate"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "tests/search.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/search.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Search.tsx"
+                    }
+                ],
+                "verification": ["cargo test --test search -- --test-threads=1"]
+            },
+            "S4": {
+                "oracle": "tests/search.rs",
+                "prefactoring": {
+                    "existing_oracle": "tests/search.rs",
+                    "move": "F92",
+                    "preserved": "F93",
+                    "verification": ["cargo test --test search -- --test-threads=1"]
+                },
+                "public_oracle": {
+                    "expected": "F22",
+                    "falsifier": "F23",
+                    "promises": ["P5"],
+                    "stimulus": "F21"
+                },
+                "records": {
+                    "architectural_tests": [
+                        {
+                            "command": "cargo test --test search -- --test-threads=1",
+                            "id": "T2",
+                            "obligation": "F100",
+                            "oracle": "tests/search.rs"
+                        }
+                    ],
+                    "decisions": ["F94"],
+                    "impact": [
+                        {
+                            "decision": "Changed",
+                            "kind": "handler",
+                            "locator": "src/http/handlers/search.rs",
+                            "reason": "F97"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "page",
+                            "locator": "resources/js/pages/Search.tsx",
+                            "reason": "F98"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "tests",
+                            "locator": "tests/search.rs",
+                            "reason": "F99"
+                        }
+                    ],
+                    "reuse": [
+                        {
+                            "decision": "Reuse",
+                            "locator": "src/http/handlers/search.rs:46",
+                            "reason": "F95",
+                            "symbol": "readable_repositories"
+                        },
+                        {
+                            "decision": "Reuse",
+                            "locator": "src/http/handlers/search.rs:115",
+                            "reason": "F96",
+                            "symbol": "console_hits"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "tests/search.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/search.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Search.tsx"
+                    }
+                ],
+                "verification": ["cargo test --test search -- --test-threads=1"]
+            }
+        }
+    },
+    "expectations": {
+        "rows": [
+            {
+                "blocking": "yes",
+                "id": "E1",
+                "lacuna": "F149",
+                "promises": ["P1", "P5"],
+                "text": "F3"
+            },
+            {
+                "blocking": "yes",
+                "id": "E2",
+                "lacuna": "F151",
+                "promises": ["P2", "P6"],
+                "text": "F150"
+            },
+            {
+                "blocking": "yes",
+                "id": "E3",
+                "lacuna": "F153",
+                "promises": ["P3", "P7"],
+                "text": "F152"
+            },
+            {
+                "blocking": "yes",
+                "id": "E4",
+                "lacuna": "F155",
+                "promises": ["P4", "P8"],
+                "text": "F154"
+            }
+        ]
+    },
+    "facts": {
+        "F1": "## Outcome\n\nOne search box finds agent transcripts, firing logs and console output across repositories you can read, shows the matching context, and lets you narrow by repository and type.\n\n## Why now\n\nThe backend already returns `console_hits` but `Search.tsx` drops them; excerpts are the first 240 characters of the text rather than around the match; there are no filters or pagination. Review T-08/I-3 and plan R18/R19 remain open.\n\n## Requirements\n\n- Display console hits in the Search page with command, match excerpt, repository, and link to the change request/console context.\n- Excerpts centered on the first match (e.g., ~80 chars before/after) with a safe highlighted `<mark>` rendering (escape HTML; never inject query as HTML). Handle long single-line logs safely.\n- Filters via query params: repository (only readable repos), type (all/sessions/logs/console), and maybe date range if cheap; show current filter state, clear filters, result counts. Pagination with page size (e.g., 20 per type or combined) and next/prev; no silent hard limits without indication.\n- Query handling: trim whitespace, treat `%`/`_` safely for LIKE (literal search semantics); empty query shows helpful state; no results state distinct from empty query; enforce readable-repository scope for all hit types (existing).\n- Keep search fast enough for trigram-indexed substring matching; add indexes if needed (pg_trgm exists). Use server-side parameterized queries.\n- Tests: console hits rendered/present; excerpt includes the match with expected context; filters and pagination; permission scoping; special characters/HTML escaped; empty/no-result states.\n\n## Acceptance criteria\n\n- [ ] Console hits appear with correct links.\n- [ ] Match-centered, highlighted excerpts; safe escaping.\n- [ ] Repository/type filters and pagination work via URL.\n- [ ] Permissions/security tests pass; types/check/build/E2E pass.\n\n## Out of scope\n\nCode search (`#33`), semantic/ranking search, saved searches, highlighting entire log page.\n\n## Dependencies\n\nIndependent; coordinates with code search `#33` if the search page gains a code tab.",
+        "F10": "the Search page loads",
+        "F100": "A console hit from a change-request worktree appears on the Search page with command, excerpt, repository and a link to /change-requests/<id> for a viewer who can read the repository (F21/F22; falsifier F23: hit absent or link wrong)",
+        "F101": "None - extend SearchQuery in place; the ad-hoc percent-strip is removed as part of this slice, not prefactored out",
+        "F102": "trimming of q and parameterized binding of every value",
+        "F103": "SearchQuery gains repository (a name) and type (one_of all|sessions|logs|console, default all); the repository name resolves only within the readable id set, so an unknown or unreadable name yields zero hits and leaks no existence; the page echoes filters, per-type counts and a clear-filters control; a date-range filter is deferred as an additive from/to later",
+        "F104": "The History tab already builds deep-linkable filter URLs with historyUrl and echoes filter state with a clear control; the search slice applies the same pattern with repository and type",
+        "F105": "The one_of-validated query struct pattern from HistoryQuery is reused for the new type param (all|sessions|logs|console)",
+        "F106": "SearchQuery gains repository/type; queries gain the repository intersection and per-type filter; counts are computed; the old replace('%','') hack is replaced by escape_like_literal",
+        "F107": "Filter controls (repository select limited to readable repos, type tabs) and the counts/clear UI render from the filters and counts props",
+        "F108": "Adds the filter oracle (F29/F30, falsifier F31) including % and _ literal matching and permission scoping",
+        "F109": "GET /search?q=...&type=<value outside all|sessions|logs|console> -> search::show (src/routes/web.rs:106)",
+        "F11": "results narrow to that repository (among readable repositories only) and hit type, the current filter state and result counts are shown, filters can be cleared, the query is trimmed, and % and _ in the query match literally",
+        "F110": "none reached: Query validation refuses before any hit query runs",
+        "F111": "validation at the driving port precedes every driven port",
+        "F112": "type query param outside all|sessions|logs|console",
+        "F113": "Query validation (one_of) refuses with a 422 before any hit query runs",
+        "F114": "Only hits from the chosen readable repository and type are listed; current filters, result counts and a clear-filters control render; q is trimmed; % and _ match literally; an empty query shows a helpful state (F29/F30; falsifier F31: other repos/types appear, filters/counts missing, or % _ act as wildcards)",
+        "F115": "None - LIMIT/OFFSET and COUNT extend the existing queries in place",
+        "F116": "stable ORDER BY id DESC so pages do not overlap or skip rows",
+        "F117": "A page query param (1-based, clamped to at least 1) paginates each hit type at 20 per page via LIMIT 20 OFFSET (page-1)*20 plus a per-type total count; next/prev are URLs carrying q, repository, type and page; truncation renders as showing 20 of N; the empty-query state and the no-results state render differently",
+        "F118": "The History tab already keeps the URL query string on pagination links; the search slice reuses the same URL-carried page pattern for the three hit lists",
+        "F119": "The paginate(PER_PAGE) pattern is reused as LIMIT/OFFSET per hit type with a count so truncation is never silent",
+        "F12": "Pagination",
+        "F120": "LIMIT 20 becomes LIMIT 20 OFFSET (page-1)*20 with a per-type COUNT so truncation is indicated",
+        "F121": "Next/prev links per section carry q and filters; counts and the showing-X-of-Y note render; empty vs no-results states differ",
+        "F122": "Adds the pagination oracle (F33/F34, falsifier F35) including next/prev link contents and the two distinct empty states",
+        "F123": "Page 2 shows hits 21-40 of a type, next/prev links carry the query and filters in the URL, a truncation note appears when more hits exist, and no-results differs from empty-query (F33/F34; falsifier F35: all hits on one page silently, page ignored, or links dropping query/filters)",
+        "F124": "None - replace left(text,240) with the match-centered substr in the same SELECT statements; no new module",
+        "F125": "ORDER BY id DESC and the existing LIMIT structure per query",
+        "F126": "All three hit structs carry excerpt_before, excerpt_match and excerpt_after computed in SQL from the first case-insensitive occurrence (strpos(lower(col), lower(lit))) with about 80 chars each side and an ellipsis marker on truncation; Search.tsx renders before + <mark>match</mark> + after as plain text nodes, which bounds long single-line logs and keeps every byte escaped",
+        "F127": "The pg_trgm GIN indexes on agent_session_lines.content and build_steps.output already answer substring ILIKE; the slice reuses them with no new index",
+        "F128": "The parameterized ILIKE query! calls already bind every value as a parameter; the slice keeps them and changes only the SELECT expressions to the match-centered excerpt",
+        "F129": "The existing form components render the search box; the slice only changes how excerpts render",
+        "F13": "a query with more hits than one page",
+        "F130": "Each SELECT computes strpos-based excerpt_before/match/after instead of left(text,240)",
+        "F131": "Renders the excerpt triple with a <mark> around the match as escaped text nodes; no innerHTML",
+        "F132": "Adds the excerpt oracle (F25/F26, falsifier F27) plus the seeded property test for the excerpt law",
+        "F133": "For every non-empty trimmed needle that occurs in a text, excerpt_around_match returns before/match/after where match is the first case-insensitive occurrence, each side is at most 80 chars, the total is at most 80+match+80 plus ellipsis markers, and before+match+after is a substring of the text; when the needle does not occur, no hit is returned",
+        "F134": "texts: unicode strings up to 100000 chars including markup-looking payloads, %, _, the escape character, newlines and single-line logs; needles: substrings of the text at start/middle/end plus adversarial literals absent from the text",
+        "F135": "needle at position 0",
+        "F136": "needle at the very end",
+        "F137": "1-char needle",
+        "F138": "needle '<script>alert(1)</script>'",
+        "F139": "needle '%'",
+        "F14": "the URL carries a page param",
+        "F140": "needle '_'",
+        "F141": "needle containing the escape character",
+        "F142": "100000-char single line",
+        "F143": "needle longer than the text (no-hit case)",
+        "F144": "query that trims to empty",
+        "F145": "on failure, halve text and needle (drop the second half, then every other char) and replay the printed seed",
+        "F146": "reference split computed independently by scanning char_indices of the lowercased text; the triple and the bounds are compared against it",
+        "F147": "any case where the match is missing from the excerpt, a side exceeds 80 chars, the total exceeds its bound, or the triple is not a substring of the text",
+        "F148": "Every hit's excerpt is centered on the first match (~80 chars before/after), the match is highlighted with <mark>, and log HTML plus the query are escaped (F25/F26; falsifier F27: raw prefix, unmarked match, or injected markup)",
+        "F149": "The promise's oracle does not see the negative case: hits from repositories the viewer cannot read must never appear or leak their existence, including when a crafted URL names an unreadable repository.",
+        "F15": "each hit type paginates (20 per page) with next/previous navigation via URL, truncation is indicated rather than silent, an empty query shows a helpful empty state distinct from the no-results state",
+        "F150": "When a query matches a transcript, step log, or console output line and the Search page renders the hit, the excerpt is centered on the first match (~80 characters before and after) and the match is shown highlighted in a <mark>, with all HTML escaped so log text or the query can never inject markup.",
+        "F151": "The promise's oracle does not see the hostile-input case: markup in log text or in the query must render as inert text rather than injecting HTML, and a very long single-line log must still excerpt around the match instead of falling back to a raw prefix.",
+        "F152": "When the URL carries repository and/or type query params and a query, the Search page narrows results to that repository (among readable repositories only) and hit type, shows the current filter state and result counts, offers a way to clear filters, trims the query, and treats % and _ in the query literally.",
+        "F153": "The promise's oracle does not see the hostile-URL case: a repository param naming an unreadable repository must not widen the scope or leak, and % and _ in the query must not act as wildcards.",
+        "F154": "When a query has more hits than one page and the URL carries a page param, each hit type paginates 20 per page with next/previous navigation via URL, truncation is indicated rather than silent, and an empty query shows a helpful empty state distinct from the no-results state.",
+        "F155": "The promise's oracle does not see out-of-range input: a page param beyond the last page must indicate truncation rather than silently clamp, and the empty-query empty state must remain distinguishable from the no-results state.",
+        "F156": "GET /search?q=floobnar as the owner of the repository the console command ran in, where the console output contains the fragment mid-line",
+        "F157": "the Search page payload lists the console hit with its command, repository name, a match-centered excerpt triple, and the change request id the link points at",
+        "F158": "A user who can read the repository sees the console hit from the change request's worktree on the Search page, with the command, the repository, the excerpt around the match, and a link to that change request",
+        "F159": "the payload contract holds while the console section itself is missing from the client-rendered DOM, which the cargo port cannot see without SSR; the rendered section is covered by the frontend types check and E2E",
+        "F16": "Every hit's excerpt is centered on the first match with the match highlighted safely",
+        "F160": "GET /search?q=quixotic as a stranger with no access to the repository holding a session line, a firing log line and a console output, all containing the fragment",
+        "F161": "zero hits of every type and the matched log text never appears in the response; the owner and a read member each see one hit of every type",
+        "F162": "A user without access to the repository finds nothing on the Search page, of any hit type, console included, while the owner and a read member see all three hits",
+        "F163": "GET /search?q=midneedle where the needle sits mid-line in a session line, a firing log line and a console output, each with more than 80 chars on both sides",
+        "F164": "each hit carries excerpt_before, excerpt_match and excerpt_after centered on the first case-insensitive occurrence (~80 chars per side, ellipsis markers when truncated), with the match isolated in excerpt_match, case preserved from the text",
+        "F165": "A user searching the logs sees each hit's excerpt centered on the match, with the match itself isolated so the page can highlight it, and long lines are bounded instead of dumped as a raw prefix",
+        "F166": "the payload contract holds while the client-rendered <mark> highlight itself is missing from the DOM, which this port cannot see without SSR; the rendered highlight is covered by the frontend types check and E2E",
+        "F167": "GET /search?q=<img with console output containing a raw <img onerror> payload, and separately GET /search?q=<b>bold</b> against a session line containing that markup",
+        "F168": "the payload and the markup query match literally and are carried as plain data in the hit's excerpt fields, while the raw markup never appears in the response body",
+        "F169": "A user cannot inject markup through log text or through the search box: hostile text shows up only as inert text on the Search page",
+        "F17": "Repository and type query params narrow results, show filter state, counts, and a way to clear; queries are trimmed and LIKE-special characters match literally",
+        "F170": "210 seeded generated (text, needle) cases including needle at position 0, at the very end, 1-char needle, '<script>alert(1)</script>', '%', '_', the escape character, a 100000-char single line, a needle longer than the text, and a whitespace-only query — each driven as GET /search?q=<needle> against a seeded session line",
+        "F172": "A user searching any fragment of a very long single-line log always gets a bounded excerpt centered on the first match, and special characters in the query match literally",
+        "F173": "GET /search?q=quixotic, then with &repository=<name> and &type=console|sessions for each readable repository, plus &repository=kiln-secret (unreadable) and &repository=no-such-repo (unknown)",
+        "F174": "only hits from the chosen readable repository and type are listed; the filters prop echoes the current repository and type; the counts prop carries per-type result counts under the query and repository; an unreadable or unknown repository name yields zero hits of every type and its content never appears",
+        "F175": "A user narrows the Search page by repository and by hit type with deep-linkable URLs, sees the active filters and per-type result counts, and a repository they cannot read simply shows nothing",
+        "F176": "the payload contract holds while the clear-filters control itself is missing from the client-rendered DOM, which this port cannot see without SSR; the control is covered by the frontend types check and E2E",
+        "F177": "GET /search?q=100%25 (q='100%') against lines 'progress 100% complete' and 'progress 100X complete'; GET /search?q=_ against 'foo_bar ran'; GET /search?q=%20%20100%25%20%20 (padded query)",
+        "F178": "q='100%' matches only the literal-percent line (1 hit), q='_' matches only the literal-underscore line (1 hit), and the padded query is trimmed and still matches — % and _ never act as wildcards",
+        "F179": "A user searching for a literal percent or underscore finds exactly the lines containing that character, and a query typed with stray spaces still works",
+        "F18": "Results paginate 20 per type per page via URL with next/prev, truncation is shown, and empty query and no-results render distinct states",
+        "F180": "GET /search?q=%20%20%20 (whitespace-only query) with a matching session line present",
+        "F181": "200 OK with a helpful empty state: the echoed query is empty and zero hits of every type are returned even though a matching row exists, so no hit query ran",
+        "F182": "A user who submits a blank search box gets a helpful prompt state, not a page full of every log line",
+        "F183": "GET /search?q=quixotic&type=bogus with a matching row present",
+        "F184": "the request is refused with 422 Unprocessable Entity before any hit query runs; no search results render",
+        "F185": "A user hand-editing the URL to an unknown hit type gets a refusal, not a silently unfiltered result page",
+        "F186": "GET /search?q=needle with 25 matching session lines, then &page=2, then &repository=kiln-demo&type=sessions&page=2, then &page=999999 and &page=0",
+        "F187": "page 1 shows the 20 newest hits with the per-type total 25 in counts; page 2 shows hits 21-25; pagination URLs carry q and, when present, repository and type and the page; the last page has no next link; an out-of-range page returns empty lists but keeps the count; page=0 clamps to page 1",
+        "F188": "A user paging through search results sees 20 hits per page with working next/previous links that keep the search and filters in the URL, and always knows how many results exist instead of a silently cut-off list",
+        "F189": "the payload contract holds while the 'showing 20 of 25' note and the rendered next/prev buttons are missing from the client-rendered DOM, which this port cannot see without SSR; those are covered by the frontend types check and E2E",
+        "F19": "Console hits from change-request worktrees appear on the Search page with command, excerpt, repository, and a link to the change request",
+        "F190": "GET /search?q=%20%20 (whitespace-only) and GET /search?q=zzz-no-match, each with a matching row present",
+        "F191": "both return 200 with zero hits of every type, but the echoed query differs (empty versus 'zzz-no-match'), so the page renders a helpful empty-query state distinct from the no-results state",
+        "F192": "A user who submits a blank search and a user whose search matches nothing see two different states, not the same page",
+        "F193": "for every non-empty trimmed needle occurring in the text, the single hit's excerpt_before, excerpt_match and excerpt_after equal the char-exact expected strings computed from the first case-insensitive occurrence (excerpt_before is '…' plus the last 80 chars of the prefix when the prefix exceeds 80 chars, else the whole prefix; excerpt_after is the first 80 chars of the suffix plus '…' when the suffix exceeds 80 chars, else the whole suffix), with each side at most 80 chars, the total bounded to 80+match+80 plus ellipsis markers, and before+match+after a substring of the text; when the needle does not occur or trims to empty, zero hits are returned",
+        "F2": "Find",
+        "F20": "P1",
+        "F21": "GET /search?q=<fragment of console output> as a user who can read the change request's repository",
+        "F22": "the rendered Search page lists the console hit with its command, repository, excerpt, and a link to /change-requests/<id>",
+        "F23": "the console hit is absent, or its link does not point at the change request",
+        "F24": "P2",
+        "F25": "GET /search?q=<needle appearing mid-line> in a session line, step log, or console output",
+        "F26": "each hit's excerpt is centered on the first match (~80 chars before/after) and the match is highlighted with <mark>; log HTML and the query are escaped",
+        "F27": "the excerpt is a raw prefix of the text, the match is not marked, or markup from the log/query is injected unescaped",
+        "F28": "P3",
+        "F29": "GET /search?q=...&repository=<name>&type=console (and type=sessions/logs/all) with % or _ in q",
+        "F3": "One search box returns session, log, and console hits from only the repositories the viewer can read, each hit carrying its matching context, repository, and a link to the run, change request, or console it came from.",
+        "F30": "only hits from the readable chosen repository and type are listed; the current filters, result counts, and a clear-filters control render; q is trimmed; % and _ match literally; an empty query shows a helpful state",
+        "F31": "hits from other repositories or types appear, filters/counts are missing, or % / _ act as wildcards",
+        "F32": "P4",
+        "F33": "GET /search?q=<needle matching >20 hits of one type>&page=2",
+        "F34": "page 2 shows hits 21-40 of that type, next/prev links carry the query and filters in the URL, a truncation note appears when more hits exist, and no-results differs from empty-query",
+        "F35": "all hits render on one page silently, page param is ignored, or next/prev drop the query/filters",
+        "F36": "Query semantics: q is trimmed server-side; an empty-after-trim query renders a helpful empty state and runs no hit queries; the trimmed query is matched as a literal case-insensitive substring by escaping the escape character, % and _ and binding it as a parameter to ILIKE with an ESCAPE clause, so % and _ match literally and no SQL is string-built from input.",
+        "F37": "Excerpts are computed server-side as a triple (excerpt_before, excerpt_match, excerpt_after) centered on the first case-insensitive occurrence, about 80 chars before and after, with ellipsis markers when truncated; Search.tsx renders them as React text nodes with <mark> around the match only, so all HTML is escaped and neither log text nor the query can inject markup; dangerouslySetInnerHTML is never used.",
+        "F38": "Performance and scope: the existing pg_trgm GIN indexes on agent_session_lines.content, build_steps.output and console_runs.output are reused with no new indexes; every hit query stays a parameterized query! macro call with the readable-repository id list bound as a parameter, and the readable scope stays in the WHERE clause of every hit type.",
+        "F39": "No formal model for this M-sized feature: it is one read-only GET plus pure excerpt/escape helpers - no shared mutable state across actors, no multi-step protocol, no concurrency or crash window, no liveness claim; the excerpt law is covered by a seeded property test in tests/search.rs instead of a Quint or TLA+ model.",
+        "F4": "Match-centered highlighted excerpts",
+        "F40": "Security constraints: readable-repository scope in every hit query; the repository filter resolves only within readable ids (an unreadable or unknown name yields zero hits and no existence leak); parameterized queries only; LIKE metacharacters escaped; rendering via escaped text nodes only; tests must cover permission scoping for all hit types and HTML/LIKE special characters.",
+        "F41": "Filter and pagination state lives in the URL (q, repository, type, page) so every view is deep-linkable; the page echoes the current filters, per-type result counts, a clear-filters control, and next/prev links that carry q and filters.",
+        "F42": "An empty-after-trim query renders a helpful empty state distinct from the no-results state; truncation is always indicated with counts, never silent.",
+        "F43": "props gain console_hits, filters, counts, the excerpt triple fields and pagination; the producer changes in the same commit as the consumer",
+        "F44": "Search.tsx Props type is extended to consume console_hits, filters, counts, pagination and renders the excerpt triple with <mark>; TS types mirror the serde structs",
+        "F45": "The only shared contract touched is the Inertia props pair between search.rs (producer) and Search.tsx (consumer); both live in one deployable and change in the same commit, and the props are per-request, not persisted or wire data outliving the producer, so no contract test (nw-code-design-oo section 7.3); the producer/consumer agreement is recorded instead",
+        "F46": "GET /search -> search::show (src/routes/web.rs:106, authenticated)",
+        "F47": "postgres via parameterized query! in src/http/handlers/search.rs over agent_session_lines, build_steps, console_runs",
+        "F48": "Inertia render of page Search -> resources/js/pages/Search.tsx",
+        "F49": "the handler depends on postgres and the Inertia renderer; Search.tsx depends only on the props; tests drive GET /search",
+        "F5": "a query matches a transcript, step log, or console output line",
+        "F50": "Inertia props are embedded as JSON in the HTML page and forward slashes appear escaped in the response body, so tests match hrefs in their escaped form (the json_href pattern in tests/history.rs)",
+        "F51": "whether a reader sees the escaped or raw JSON form",
+        "F52": "Postgres strpos/substr on text count characters while JS string indices count UTF-16 code units, so the excerpt split is computed entirely server-side and shipped as three separate fields; no offset arithmetic happens in the browser",
+        "F53": "astral-plane code points are never split mid-codepoint because no browser-side splitting exists",
+        "F54": "a row passes the WHERE ILIKE escaped-literal filter iff strpos(lower(text), lower(trimmed q)) > 0; the filter and the excerpt centering use the same first occurrence, so every returned hit's excerpt contains the match the filter matched",
+        "F55": "Excerpt is the first 240 chars of the text (left(text,240)); only % is stripped from the query so _ stays a wildcard; console_hits is returned by the handler but dropped by Search.tsx",
+        "F56": "prefix excerpt ignores the match position; removing % alone misses _ and the escape character; the Props type lacked console_hits",
+        "F57": "q='a_b' matches the line 'axb' although literal semantics are required; a needle mid-line yields an excerpt without the match; a console hit never renders",
+        "F58": "Log, session or console text, and the query itself, can never inject markup into the Search page DOM",
+        "F59": "script execution or session theft in the viewer's browser",
+        "F6": "the Search page renders the hit",
+        "F60": "arbitrary q query param and arbitrary stored log/session/console text",
+        "F61": "GET /search with q and log text containing markup: the payload appears only as text, never as elements",
+        "F62": "none open: Inertia props are JSON-encoded into the page and SSR runs the same React render; there is no innerHTML path in Search.tsx",
+        "F63": "Every hit type returns rows only from repositories the viewer can read",
+        "F64": "cross-user disclosure of transcripts, logs or console output",
+        "F65": "q, repository and type query params of an authenticated viewer",
+        "F66": "tests/search.rs: a viewer without access gets zero hits of every type, console included",
+        "F67": "none open: no query path skips the IN filter; a crafted repository name cannot enumerate unreadable repositories (empty result, no existence signal)",
+        "F68": "q: any string, trimmed server-side (empty after trim -> helpful empty state); page: unsigned integer, values below 1 clamp to 1; type: one of all|sessions|logs|console, anything else refused by validation; repository: any name string, resolved only within the readable repository id set",
+        "F69": "unreadable repository ids in any hit query; LIKE wildcards acting as wildcards; unescaped markup in rendered output; silent truncation without a count",
+        "F7": "the excerpt is centered on the first match (~80 characters before and after) and the match is shown highlighted in a <mark>, with all HTML escaped so log text or the query can never inject markup",
+        "F70": "date-range filter (from/to) semantics: deferred, additive later; not part of this design",
+        "F71": "search feature design",
+        "F72": "permission-scoping and no-markup-injection claims with their constructors and bypass analysis; runtime evidence lands when tests/search.rs runs during craft",
+        "F73": "valid query values exist (q set, type=all, page=1, repository=a readable name); escape_like_literal and excerpt_around_match are total over their admitted domains",
+        "F74": "GET /search is wired at src/routes/web.rs:106 behind authentication and all three hit types reach the page through the props",
+        "F75": "no liveness claim: the feature is a synchronous read-only GET; nothing must eventually happen",
+        "F76": "very long single-line console or step-log output (up to megabytes in one row)",
+        "F77": "the excerpt is bounded to about 80 chars plus match plus 80 chars plus ellipsis markers, so the response stays small",
+        "F78": "the full text stays in the database and on its own run/change-request page",
+        "F79": "shipping whole lines or an unbounded prefix of a huge line",
+        "F8": "Repository and type filters",
+        "F80": "the per-type COUNT still scans all matched rows; the trigram GIN index bounds that scan; no new index added",
+        "F81": "hand-crafted URLs: repository naming an unreadable repository, page=999999, type=console, q containing % or _",
+        "F82": "readable scope, literal LIKE semantics and clamped pagination hold for any URL the browser can send",
+        "F83": "empty result sets and a truncation note on out-of-range pages",
+        "F84": "existence leaks about unreadable repositories, wildcard matching, silent truncation",
+        "F85": "none known; covered by tests/search.rs permission and special-character tests",
+        "F86": "search::show is a single handler serving all three hit types",
+        "F87": "the page is read-only; a database error yields a 500 with no partial or cross-scope data rendered",
+        "F88": "retry by reloading the URL (all state is in the URL)",
+        "F89": "silently wrong results",
+        "F9": "the URL carries repository and/or type query params and a query",
+        "F90": "no caching: every search re-queries, acceptable at this scale",
+        "F91": "Readable-repository scope for all hit types including console; safe match-centered <mark> excerpts with escaped HTML; literal LIKE semantics; URL-carried filters and pagination",
+        "F92": "None - extend the existing handler query and page in place; no extraction before this slice lands",
+        "F93": "readable-repository WHERE scope, parameterized query! binding, route wiring",
+        "F94": "Console hits render as their own section after run logs: command, repository name, match-centered excerpt, and a Link to /change-requests/{change_request_id}; the page Props gain console_hits, which the handler already returns",
+        "F95": "The scoped readable-repository id list already exists and is correct; the console slice reuses it unchanged for the console query's WHERE IN clause",
+        "F96": "The parameterized console_hits query! over console_runs joined to change_requests and repositories already exists; only the page drops it today, so rendering is what changes",
+        "F97": "ConsoleHit carries the excerpt triple instead of left(output,240); change_request_id already selected for the link",
+        "F98": "Props gain console_hits and a console section with command, excerpt and a link to /change-requests/<id>",
+        "F99": "The slice creates tests/search.rs with the console-hit public oracle (stimulus F21, expected F22, falsifier F23)"
+    },
+    "product": {
+        "promises": [
+            {
+                "id": "P1",
+                "kind": "Outcome",
+                "text": "F3"
+            },
+            {
+                "given": "F5",
+                "id": "P2",
+                "kind": "Scenario",
+                "then": "F7",
+                "title": "F4",
+                "when": "F6"
+            },
+            {
+                "given": "F9",
+                "id": "P3",
+                "kind": "Scenario",
+                "then": "F11",
+                "title": "F8",
+                "when": "F10"
+            },
+            {
+                "given": "F13",
+                "id": "P4",
+                "kind": "Scenario",
+                "then": "F15",
+                "title": "F12",
+                "when": "F14"
+            },
+            {
+                "id": "P5",
+                "kind": "Outcome",
+                "text": "F20"
+            },
+            {
+                "id": "P6",
+                "kind": "Outcome",
+                "text": "F24"
+            },
+            {
+                "id": "P7",
+                "kind": "Outcome",
+                "text": "F28"
+            },
+            {
+                "id": "P8",
+                "kind": "Outcome",
+                "text": "F32"
+            }
+        ],
+        "slices": [
+            {
+                "id": "S4",
+                "observation": "F19",
+                "promises": ["P5"]
+            },
+            {
+                "depends_on": ["S4"],
+                "id": "S1",
+                "observation": "F16",
+                "promises": ["P6"]
+            },
+            {
+                "depends_on": ["S4"],
+                "id": "S2",
+                "observation": "F17",
+                "promises": ["P7"]
+            },
+            {
+                "depends_on": ["S4"],
+                "id": "S3",
+                "observation": "F18",
+                "promises": ["P8"]
+            }
+        ]
+    },
+    "request": "F1",
+    "schema": "nwdes.handoff",
+    "scope": {
+        "id": "search",
+        "kind": "Feature"
+    },
+    "version": 4,
+    "work": {
+        "size": "M",
+        "value": "F2"
+    }
 }

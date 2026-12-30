@@ -1,1 +1,67 @@
-{"answers": {"TEST-1": {"answer": "yes", "locator": "tests/search.rs:1073"}, "TEST-2": {"answer": "yes", "locator": "docs/feature/search/architecture.md:1137"}, "TEST-3": {"answer": "yes", "locator": "tests/search.rs:1095"}, "TEST-4": {"answer": "yes", "locator": "tests/search.rs:1104"}, "TEST-5": {"answer": "yes", "locator": "tests/search.rs:1104"}, "TEST-9": {"answer": "yes", "locator": "tests/search.rs:1095"}, "TEST-11": {"answer": "yes", "locator": "docs/feature/search/architecture.md:1153"}, "TEST-12": {"answer": "yes", "locator": "docs/feature/search/acceptance.md:227"}, "TEST-13": {"answer": "yes", "locator": "tests/search.rs:1104"}, "TEST-16": {"answer": "not-judged", "locator": "docs/feature/search/architecture.md:1153", "reason": "No timing receipt was supplied for the search oracle and the bundle default budgets declare no statement/measurement; the row's When-condition (a timing receipt is supplied) is absent."}, "TEST-20": {"answer": "yes", "locator": "tests/search.rs:1072"}, "PRD-ORC-1": {"answer": "yes", "locator": "docs/feature/search/architecture.md:1183"}, "PRD-ORC-2": {"answer": "yes", "locator": "docs/feature/search/acceptance.md:227"}, "PRD-ORC-3": {"answer": "not-judged", "locator": "docs/feature/search/architecture.md:1153", "reason": "The S3 design declares no laws (architecture.md:1153 Laws: None; bundle S3 properties: None), so the row's When-condition (the design declares laws) is absent for this slice."}, "PRD-ORC-6": {"answer": "yes", "locator": "tests/search.rs:1073"}, "PRD-ORC-8": {"answer": "yes", "locator": "docs/feature/search/acceptance.md:444"}, "PRD-ORC-10": {"answer": "yes", "locator": "tests/search.rs:1"}, "PRD-ORC-11": {"answer": "yes", "locator": "tests/search.rs:1058"}, "PRD-ORC-13": {"answer": "not-judged", "locator": "docs/feature/search/brief.md:53", "reason": "brief.md promises P1-P8 declare no no-retry, recovery or discovery promise, so the row's When-condition is absent."}, "PRD-ORC-14": {"answer": "yes", "locator": "tests/search.rs:1073"}, "PRD-ORC-15": {"answer": "yes", "locator": "docs/feature/search/architecture.md:55"}, "OBL-ORACLE-1": {"answer": "yes", "locator": "src/routes/web.rs:106"}, "OBL-ORACLE-2": {"answer": "yes", "locator": "docs/feature/search/acceptance.md:444"}}, "findings": [], "notes": [], "observations": [{"id": "R1", "text": "S3 oracle tests at HEAD b335e8c: results_paginate_twenty_per_type_per_page_with_next_prev_links_carrying_query_and_filters (tests/search.rs:1073, 25 session hits + 1 log + 1 console, page=2, page=999999, page=0, filter-carrying pagination links) and an_empty_query_and_a_no_match_query_render_as_distinct_states (tests/search.rs:1212). Architectural test T4 at docs/feature/search/architecture.md:1183; acceptance rows at acceptance.md:227-289 (obligations T4, T1); S3 declares no laws (architecture.md:1153) and no failure modes (architecture.md:1137).", "commit": "b335e8c046fd38063bcb085d401e920dc24cb9f9", "clean": true, "content": "7ef12a4a36bf639d823d69038291a1e0cdbe80d0eb167ffe4770a63697582126"}, {"id": "R2", "text": "Run evidence (same run as S4/S1/S2, inputs unchanged at commit b335e8c, reused per RECORD rule): DATABASE_URL=postgres://postgres:kiln@172.18.0.2:5432/kiln DB_CONNECTION=postgres INERTIA_SSR=false cargo test --ignore-rust-version --test search -- --test-threads=1, exit 101, 3 passed / 8 failed in 2.21s. S3 failures are semantic RED: results_paginate... FAILED at tests/search.rs:1104 (counts.sessions prop missing, so no per-type total and no truncation indication; handler at HEAD hard-codes LIMIT 20 with no page offset, src/http/handlers/search.rs:99); an_empty_query_and_a_no_match... passed (distinct empty vs no-result states already hold via the echoed q prop). No import/fixture/startup failure.", "commit": "b335e8c046fd38063bcb085d401e920dc24cb9f9", "clean": true, "content": "7ef12a4a36bf639d823d69038291a1e0cdbe80d0eb167ffe4770a63697582126"}], "commit": "b335e8c046fd38063bcb085d401e920dc24cb9f9", "outcome": "accepted", "diagnostic": "S3 oracle approved at HEAD b335e8c. All 23 printed questions answered (20 yes, 3 not-judged with reasons: TEST-16 no timing receipt, PRD-ORC-3/PRD-ORC-13 When-conditions absent). Run evidence: cargo test --ignore-rust-version --test search -- --test-threads=1 with DATABASE_URL=postgres://postgres:kiln@172.18.0.2:5432/kiln INERTIA_SSR=false exits 101, 3 passed / 8 failed; the pagination test is RED for the right semantic reason (tests/search.rs:1104 counts.sessions missing against the hard LIMIT 20 with no page offset at src/http/handlers/search.rs:99), and the distinct empty-vs-no-results test passes. No findings; pagination/truncation/state obligations (T4, T1) each have a falsifying scenario at the public port src/routes/web.rs:106.", "content": "7ef12a4a36bf639d823d69038291a1e0cdbe80d0eb167ffe4770a63697582126", "prefix": {"tests/search.rs": {"length": 43207, "digest": "2e7c961d142789c034ddb1b9111d75508f62314c761c999b29c9b37dd51f62aa"}}}
+{
+    "answers": {
+        "TEST-1": { "answer": "yes", "locator": "tests/search.rs:1073" },
+        "TEST-2": { "answer": "yes", "locator": "docs/feature/search/architecture.md:1137" },
+        "TEST-3": { "answer": "yes", "locator": "tests/search.rs:1095" },
+        "TEST-4": { "answer": "yes", "locator": "tests/search.rs:1104" },
+        "TEST-5": { "answer": "yes", "locator": "tests/search.rs:1104" },
+        "TEST-9": { "answer": "yes", "locator": "tests/search.rs:1095" },
+        "TEST-11": { "answer": "yes", "locator": "docs/feature/search/architecture.md:1153" },
+        "TEST-12": { "answer": "yes", "locator": "docs/feature/search/acceptance.md:227" },
+        "TEST-13": { "answer": "yes", "locator": "tests/search.rs:1104" },
+        "TEST-16": {
+            "answer": "not-judged",
+            "locator": "docs/feature/search/architecture.md:1153",
+            "reason": "No timing receipt was supplied for the search oracle and the bundle default budgets declare no statement/measurement; the row's When-condition (a timing receipt is supplied) is absent."
+        },
+        "TEST-20": { "answer": "yes", "locator": "tests/search.rs:1072" },
+        "PRD-ORC-1": { "answer": "yes", "locator": "docs/feature/search/architecture.md:1183" },
+        "PRD-ORC-2": { "answer": "yes", "locator": "docs/feature/search/acceptance.md:227" },
+        "PRD-ORC-3": {
+            "answer": "not-judged",
+            "locator": "docs/feature/search/architecture.md:1153",
+            "reason": "The S3 design declares no laws (architecture.md:1153 Laws: None; bundle S3 properties: None), so the row's When-condition (the design declares laws) is absent for this slice."
+        },
+        "PRD-ORC-6": { "answer": "yes", "locator": "tests/search.rs:1073" },
+        "PRD-ORC-8": { "answer": "yes", "locator": "docs/feature/search/acceptance.md:444" },
+        "PRD-ORC-10": { "answer": "yes", "locator": "tests/search.rs:1" },
+        "PRD-ORC-11": { "answer": "yes", "locator": "tests/search.rs:1058" },
+        "PRD-ORC-13": {
+            "answer": "not-judged",
+            "locator": "docs/feature/search/brief.md:53",
+            "reason": "brief.md promises P1-P8 declare no no-retry, recovery or discovery promise, so the row's When-condition is absent."
+        },
+        "PRD-ORC-14": { "answer": "yes", "locator": "tests/search.rs:1073" },
+        "PRD-ORC-15": { "answer": "yes", "locator": "docs/feature/search/architecture.md:55" },
+        "OBL-ORACLE-1": { "answer": "yes", "locator": "src/routes/web.rs:106" },
+        "OBL-ORACLE-2": { "answer": "yes", "locator": "docs/feature/search/acceptance.md:444" }
+    },
+    "findings": [],
+    "notes": [],
+    "observations": [
+        {
+            "id": "R1",
+            "text": "S3 oracle tests at HEAD b335e8c: results_paginate_twenty_per_type_per_page_with_next_prev_links_carrying_query_and_filters (tests/search.rs:1073, 25 session hits + 1 log + 1 console, page=2, page=999999, page=0, filter-carrying pagination links) and an_empty_query_and_a_no_match_query_render_as_distinct_states (tests/search.rs:1212). Architectural test T4 at docs/feature/search/architecture.md:1183; acceptance rows at acceptance.md:227-289 (obligations T4, T1); S3 declares no laws (architecture.md:1153) and no failure modes (architecture.md:1137).",
+            "commit": "b335e8c046fd38063bcb085d401e920dc24cb9f9",
+            "clean": true,
+            "content": "7ef12a4a36bf639d823d69038291a1e0cdbe80d0eb167ffe4770a63697582126"
+        },
+        {
+            "id": "R2",
+            "text": "Run evidence (same run as S4/S1/S2, inputs unchanged at commit b335e8c, reused per RECORD rule): DATABASE_URL=postgres://postgres:kiln@172.18.0.2:5432/kiln DB_CONNECTION=postgres INERTIA_SSR=false cargo test --ignore-rust-version --test search -- --test-threads=1, exit 101, 3 passed / 8 failed in 2.21s. S3 failures are semantic RED: results_paginate... FAILED at tests/search.rs:1104 (counts.sessions prop missing, so no per-type total and no truncation indication; handler at HEAD hard-codes LIMIT 20 with no page offset, src/http/handlers/search.rs:99); an_empty_query_and_a_no_match... passed (distinct empty vs no-result states already hold via the echoed q prop). No import/fixture/startup failure.",
+            "commit": "b335e8c046fd38063bcb085d401e920dc24cb9f9",
+            "clean": true,
+            "content": "7ef12a4a36bf639d823d69038291a1e0cdbe80d0eb167ffe4770a63697582126"
+        }
+    ],
+    "commit": "b335e8c046fd38063bcb085d401e920dc24cb9f9",
+    "outcome": "accepted",
+    "diagnostic": "S3 oracle approved at HEAD b335e8c. All 23 printed questions answered (20 yes, 3 not-judged with reasons: TEST-16 no timing receipt, PRD-ORC-3/PRD-ORC-13 When-conditions absent). Run evidence: cargo test --ignore-rust-version --test search -- --test-threads=1 with DATABASE_URL=postgres://postgres:kiln@172.18.0.2:5432/kiln INERTIA_SSR=false exits 101, 3 passed / 8 failed; the pagination test is RED for the right semantic reason (tests/search.rs:1104 counts.sessions missing against the hard LIMIT 20 with no page offset at src/http/handlers/search.rs:99), and the distinct empty-vs-no-results test passes. No findings; pagination/truncation/state obligations (T4, T1) each have a falsifying scenario at the public port src/routes/web.rs:106.",
+    "content": "7ef12a4a36bf639d823d69038291a1e0cdbe80d0eb167ffe4770a63697582126",
+    "prefix": {
+        "tests/search.rs": {
+            "length": 43207,
+            "digest": "2e7c961d142789c034ddb1b9111d75508f62314c761c999b29c9b37dd51f62aa"
+        }
+    }
+}
