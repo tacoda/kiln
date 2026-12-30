@@ -1,0 +1,27 @@
+{
+    "files": [
+        { "path": "database/migrations/2026_12_12_000001_add_issue_id_to_journey_events.rs", "change": "Created" },
+        { "path": "src/actions/record_journey.rs", "change": "Modified" },
+        { "path": "src/actions/mod.rs", "change": "Modified" },
+        { "path": "src/models/mod.rs", "change": "Modified" },
+        { "path": "src/http/handlers/members.rs", "change": "Modified" },
+        { "path": "src/http/handlers/environments.rs", "change": "Modified" },
+        { "path": "src/http/handlers/mirrors.rs", "change": "Modified" },
+        { "path": "src/http/handlers/mirror_syncs.rs", "change": "Modified" },
+        { "path": "src/http/handlers/issues.rs", "change": "Modified" },
+        { "path": "src/http/handlers/issue_comments.rs", "change": "Modified" },
+        { "path": "src/http/handlers/repositories.rs", "change": "Modified" },
+        { "path": "src/workflows/sync_mirror.rs", "change": "Modified" },
+        { "path": "src/workflows/build_pipeline.rs", "change": "Modified" }
+    ],
+    "commands": [
+        {
+            "command": "DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel cargo test --test history -- --test-threads=1",
+            "exit": 0
+        }
+    ],
+    "outcome": "accepted",
+    "diagnostic": "S2 implemented: issue_id column + record_event targets; events for repository.created, member.added/role_changed/removed, environment.added/updated/removed (name+count only), mirror.added/updated/disabled/sync_requested/synced/sync_failed, issue.opened/closed/reopened/commented, deployment.created; tests green",
+    "blocked_by": null,
+    "slice": "S2"
+}

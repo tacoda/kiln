@@ -229,6 +229,12 @@ export default function Show({
                     )}
                 </div>
                 <div className="flex items-start gap-3">
+                    <Link
+                        href={`/repositories/${build.repository.id}/history`}
+                        className="font-mono text-xs text-kiln-muted hover:text-ember-bright"
+                    >
+                        history
+                    </Link>
                     {/* one status instrument, not two: the dial while the firing
                         runs, the cone once it has settled */}
                     {build.status === 'running' || build.status === 'queued' ? (

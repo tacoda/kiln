@@ -7,8 +7,8 @@ import { Chamber } from '../../components/chamber';
 import { Button } from '../../components/button';
 import { CoalBed } from '../../components/coal_bed';
 import { FormField } from '../../components/form_field';
+import { RepositoryTabs, REPOSITORY_TABS } from '../../components/repository_tabs';
 import { StatusBadge } from '../../components/status_badge';
-import { Tabs } from '../../components/tabs';
 
 type Build = {
     id: number;
@@ -93,17 +93,9 @@ type Props = {
 // Repository tabs use the shared vocabulary and live in the URL as
 // ?tab=changes, ?tab=issues, ?tab=runs, ?tab=workflows, ?tab=deploys,
 // ?tab=members (plus branches and mirror, which exist as surfaces).
-// Default is `changes` until a code browser lands (#7).
-const TABS: { key: string; label: string }[] = [
-    { key: 'changes', label: 'Changes' },
-    { key: 'issues', label: 'Issues' },
-    { key: 'runs', label: 'Runs' },
-    { key: 'workflows', label: 'Workflows' },
-    { key: 'deploys', label: 'Deploys' },
-    { key: 'members', label: 'Members' },
-    { key: 'branches', label: 'Branches' },
-    { key: 'mirror', label: 'Mirror' },
-];
+// History is its own page; the default is `changes` until a code browser
+// lands (#7).
+const PAGE_TABS = REPOSITORY_TABS.filter((tab) => tab.key !== 'history');
 const DEFAULT_TAB = 'changes';
 
 export default function Show({
@@ -128,7 +120,7 @@ export default function Show({
     // component re-renders on history navigation.
     const pageUrl = usePage().url;
     const param = new URLSearchParams(pageUrl.split('?')[1] ?? '').get('tab');
-    const tab = TABS.some((t) => t.key === param) ? (param as string) : DEFAULT_TAB;
+    const tab = PAGE_TABS.some((t) => t.key === param) ? (param as string) : DEFAULT_TAB;
 
     const [branchFilter, setBranchFilter] = useState('');
 
@@ -155,14 +147,7 @@ export default function Show({
                 />
             </div>
 
-            <Tabs
-                className="mt-8"
-                tabs={TABS.map((t) => ({
-                    label: t.label,
-                    href: `?tab=${encodeURIComponent(t.key)}`,
-                    active: tab === t.key,
-                }))}
-            />
+            <RepositoryTabs repositoryId={repository.id} active={tab} className="mt-8" />
 
             <section className="py-5">
                 {tab === 'branches' && (

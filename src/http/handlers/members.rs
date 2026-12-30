@@ -40,7 +40,26 @@ pub async fn store(
         .first()
         .await?
     {
+        let previous = membership.role;
+
         update!(membership { role: role }).await?;
+
+        crate::actions::record_journey(
+            &repository,
+            "member.role_changed",
+            &format!(
+                "{} changed {}'s role from {} to {}",
+                user.name,
+                person.name,
+                format!("{previous:?}").to_lowercase(),
+                input.role
+            ),
+            None,
+            None,
+            None,
+            Some(&user),
+        )
+        .await?;
     } else {
         create!(Membership {
             repository_id: repository.id,
@@ -48,18 +67,18 @@ pub async fn store(
             role: role,
         })
         .await?;
-    }
 
-    crate::actions::record_journey(
-        &repository,
-        "member.added",
-        &format!("{} added {} as {}", user.name, person.name, input.role),
-        None,
-        None,
-        None,
-        Some(&user),
-    )
-    .await?;
+        crate::actions::record_journey(
+            &repository,
+            "member.added",
+            &format!("{} added {} as {}", user.name, person.name, input.role),
+            None,
+            None,
+            None,
+            Some(&user),
+        )
+        .await?;
+    }
 
     Ok(redirect!(crate::http::handlers::repositories::show, &repository))
 }

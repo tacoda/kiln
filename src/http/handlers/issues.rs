@@ -69,6 +69,18 @@ pub async fn store(
     })
     .await?;
 
+    crate::actions::record_event(
+        &repository,
+        "issue.opened",
+        &format!("{} opened issue #{}: {}", user.name, issue.number, input.title),
+        crate::actions::EventTargets {
+            issue: Some(&issue),
+            ..Default::default()
+        },
+        Some(&*user),
+    )
+    .await?;
+
     Ok(redirect!(crate::http::handlers::issues::show, &issue))
 }
 
@@ -89,6 +101,26 @@ pub async fn update(
     let mut issue = issue;
 
     update!(issue { state: state }).await?;
+
+    let (kind, summary) = match state {
+        IssueState::Closed => ("issue.closed", format!("{} closed issue #{}", user.name, issue.number)),
+        _ => (
+            "issue.reopened",
+            format!("{} reopened issue #{}", user.name, issue.number),
+        ),
+    };
+
+    crate::actions::record_event(
+        &repository,
+        kind,
+        &summary,
+        crate::actions::EventTargets {
+            issue: Some(&issue),
+            ..Default::default()
+        },
+        Some(&*user),
+    )
+    .await?;
 
     Ok(redirect!(crate::http::handlers::issues::show, &issue))
 }

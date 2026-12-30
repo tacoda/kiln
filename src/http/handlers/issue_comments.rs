@@ -28,13 +28,14 @@ pub async fn store(
     })
     .await?;
 
-    actions::record_journey(
+    actions::record_event(
         &repository,
-        "discussion.comment",
+        "issue.commented",
         &format!("{} commented on issue #{}", user.name, issue.number),
-        None,
-        None,
-        None,
+        actions::EventTargets {
+            issue: Some(&issue),
+            ..Default::default()
+        },
         Some(&user),
     )
     .await?;

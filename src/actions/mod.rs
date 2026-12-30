@@ -17,4 +17,4 @@ pub use land_change_request::land_change_request;
 pub use land_change_request::mark_landed;
 pub use open_change_request::{open_change_request, open_change_request_on_branch};
 pub use record_journey::mark_read;
-pub use record_journey::record_journey;
+pub use record_journey::{EventTargets, record_event, record_journey};

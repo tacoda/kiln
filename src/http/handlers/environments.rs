@@ -65,14 +65,44 @@ pub async fn store(
         .first()
         .await?;
 
+    // The history names the environment and how many variables it holds —
+    // never a value.
+    let count = input
+        .variables
+        .as_deref()
+        .map(|text| text.lines().map(str::trim).filter(|line| !line.is_empty()).count())
+        .unwrap_or(0);
+
     if let Some(mut environment) = existing {
         laravel::model::update!(environment { variables: variables }).await?;
+
+        crate::actions::record_journey(
+            &repository,
+            "environment.updated",
+            &format!("{} updated environment `{}` ({count} variables)", user.name, input.name),
+            None,
+            None,
+            None,
+            Some(&user),
+        )
+        .await?;
     } else {
         laravel::model::create!(Environment {
             repository: &repository,
             name: input.name.clone(),
             variables: variables,
         })
+        .await?;
+
+        crate::actions::record_journey(
+            &repository,
+            "environment.added",
+            &format!("{} added environment `{}` ({count} variables)", user.name, input.name),
+            None,
+            None,
+            None,
+            Some(&user),
+        )
         .await?;
     }
 
@@ -91,6 +121,17 @@ pub async fn destroy(
         .filter(Environment::repository_id.eq(repository.id) & Environment::name.eq(&input.name))
         .delete()
         .await?;
+
+    crate::actions::record_journey(
+        &repository,
+        "environment.removed",
+        &format!("{} removed environment `{}`", user.name, input.name),
+        None,
+        None,
+        None,
+        Some(&user),
+    )
+    .await?;
 
     Ok(redirect!(crate::http::handlers::repositories::show, &repository))
 }

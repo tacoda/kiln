@@ -29,6 +29,7 @@ pub async fn store(
         _ => Forge::Github,
     };
 
+    // The history names the forge and remote — never the token.
     if let Some(mut mirror) = Mirror::query()
         .filter(Mirror::repository_id.eq(repository.id))
         .first()
@@ -42,6 +43,17 @@ pub async fn store(
             enabled: true,
         })
         .await?;
+
+        crate::actions::record_journey(
+            &repository,
+            "mirror.updated",
+            &format!("{} updated the {} mirror for {}", user.name, input.forge, input.remote),
+            None,
+            None,
+            None,
+            Some(&user),
+        )
+        .await?;
     } else {
         create!(Mirror {
             repository: &repository,
@@ -51,6 +63,17 @@ pub async fn store(
             token: &input.token,
             enabled: true,
         })
+        .await?;
+
+        crate::actions::record_journey(
+            &repository,
+            "mirror.added",
+            &format!("{} added a {} mirror for {}", user.name, input.forge, input.remote),
+            None,
+            None,
+            None,
+            Some(&user),
+        )
         .await?;
     }
 
@@ -66,6 +89,17 @@ pub async fn destroy(user: Authenticated<User>, repository: Repository) -> larav
         .await?
     {
         update!(mirror { enabled: false }).await?;
+
+        crate::actions::record_journey(
+            &repository,
+            "mirror.disabled",
+            &format!("{} disabled the mirror", user.name),
+            None,
+            None,
+            None,
+            Some(&user),
+        )
+        .await?;
     }
 
     Ok(redirect!(crate::http::handlers::repositories::show, &repository))

@@ -1,10 +1,10 @@
 use laravel::model::{BelongsTo, Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
-use crate::models::{AgentRun, Build, ChangeRequest, Repository, User};
+use crate::models::{AgentRun, Build, ChangeRequest, Issue, Repository, User};
 
-/// One entry in a change's journey log: an append-only record of what
-/// happened to the work — firings, agent runs, discussion, landings.
+/// One entry in a repository's history: an append-only record of what
+/// happened — changes, runs, issues, agents, reviews, deploys, admin.
 #[model]
 pub struct JourneyEvent {
     pub id: u64,
@@ -12,6 +12,7 @@ pub struct JourneyEvent {
     pub change_request_id: Option<u64>,
     pub build_id: Option<u64>,
     pub agent_run_id: Option<u64>,
+    pub issue_id: Option<u64>,
     pub user_id: Option<u64>,
     pub kind: String,
     pub summary: String,
@@ -25,8 +26,44 @@ pub struct JourneyEvent {
     pub build: BelongsTo<Option<Build>>,
     #[belongs_to(foreign_key = "agent_run_id")]
     pub agent_run: BelongsTo<Option<AgentRun>>,
+    #[belongs_to(foreign_key = "issue_id")]
+    pub issue: BelongsTo<Option<Issue>>,
     #[belongs_to(foreign_key = "user_id")]
     pub actor: BelongsTo<Option<User>>,
+}
+
+/// The kind groups the History tab filters by, each with the kind prefixes
+/// that belong to it. One table drives the filter and the row badges.
+pub const KIND_GROUPS: &[(&str, &str, &[&str])] = &[
+    ("changes", "Changes", &["change_request.", "branch.", "discussion."]),
+    ("runs", "Runs", &["firing.", "console."]),
+    ("issues", "Issues", &["issue."]),
+    ("agents", "Agents", &["agent.", "change_request.agent_filed"]),
+    ("reviews", "Reviews", &["change_request.approved"]),
+    ("deploys", "Deploys", &["deploy.", "deployment."]),
+    (
+        "admin",
+        "Admin",
+        &[
+            "repository.",
+            "member.",
+            "mirror.",
+            "environment.",
+            "workflow.",
+            "settings.",
+        ],
+    ),
+];
+
+impl JourneyEvent {
+    /// The filter group a kind belongs to; unknown kinds count as admin.
+    pub fn group_of(kind: &str) -> &'static str {
+        KIND_GROUPS
+            .iter()
+            .find(|(_, _, prefixes)| prefixes.iter().any(|prefix| kind.starts_with(prefix)))
+            .map(|(group, _, _)| *group)
+            .unwrap_or("admin")
+    }
 }
 
 #[factory(JourneyEvent)]

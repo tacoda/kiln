@@ -2,7 +2,17 @@ use laravel::mail;
 use laravel::model::{create, update};
 
 use crate::mail::NotificationMail;
-use crate::models::{AgentRun, Build, ChangeRequest, JourneyEvent, Notification, Repository, User};
+use crate::models::{AgentRun, Build, ChangeRequest, Issue, JourneyEvent, Notification, Repository, User};
+
+/// The work an event concerns: any of the change, run, agent session, or
+/// issue it links to.
+#[derive(Default)]
+pub struct EventTargets<'a> {
+    pub change_request: Option<&'a ChangeRequest>,
+    pub build: Option<&'a Build>,
+    pub agent_run: Option<&'a AgentRun>,
+    pub issue: Option<&'a Issue>,
+}
 
 /// Appends one entry to a repository's journey log and writes
 /// notifications to everyone party to the change — the actor excepted.
@@ -16,11 +26,30 @@ pub async fn record_journey(
     agent_run: Option<&AgentRun>,
     actor: Option<&User>,
 ) -> laravel::Result<JourneyEvent> {
+    let targets = EventTargets {
+        change_request,
+        build,
+        agent_run,
+        ..Default::default()
+    };
+
+    record_event(repository, kind, summary, targets, actor).await
+}
+
+/// The same entry, with any target the action concerns, an issue included.
+pub async fn record_event(
+    repository: &Repository,
+    kind: &str,
+    summary: &str,
+    targets: EventTargets<'_>,
+    actor: Option<&User>,
+) -> laravel::Result<JourneyEvent> {
     let event = create!(JourneyEvent {
         repository,
-        change_request_id: change_request.map(|cr| cr.id),
-        build_id: build.map(|b| b.id),
-        agent_run_id: agent_run.map(|r| r.id),
+        change_request_id: targets.change_request.map(|cr| cr.id),
+        build_id: targets.build.map(|b| b.id),
+        agent_run_id: targets.agent_run.map(|r| r.id),
+        issue_id: targets.issue.map(|i| i.id),
         user_id: actor.map(|u| u.id),
         kind: kind.to_owned(),
         summary: summary.to_owned(),
