@@ -1,1 +1,17 @@
-{"files": [{"path": "tests/worktree_conflicts.rs", "change": "Created"}, {"path": "database/migrations/2026_12_30_000000_create_worktree_file_edits_table.rs", "change": "Created"}, {"path": "src/models/worktree_file_edit.rs", "change": "Created"}, {"path": "src/support/worktree.rs", "change": "Modified"}, {"path": "src/support/mod.rs", "change": "Modified"}, {"path": "src/support/refusal.rs", "change": "Modified"}, {"path": "src/http/handlers/change_request_files.rs", "change": "Modified"}, {"path": "src/models/mod.rs", "change": "Modified"}], "commands": [{"command": "cargo test --test worktree_conflicts -- --test-threads=1", "exit": 0}], "outcome": "accepted", "diagnostic": "Backend optimistic version guard GREEN: content endpoint returns a sha256 version; save/rename/delete refuse stale versions with a 409 JSON conflict payload (current version included) and keep form-post behavior; new-file creation refuses existing paths; last-writer rows recorded on save/rename/delete/commit. Oracle tests/worktree_conflicts.rs 6/6 pass; clippy and fmt clean. typesafe: no open choice", "blocked_by": null, "slice": "S4"}
+{
+    "files": [
+        { "path": "tests/worktree_conflicts.rs", "change": "Created" },
+        { "path": "database/migrations/2026_12_30_000000_create_worktree_file_edits_table.rs", "change": "Created" },
+        { "path": "src/models/worktree_file_edit.rs", "change": "Created" },
+        { "path": "src/support/worktree.rs", "change": "Modified" },
+        { "path": "src/support/mod.rs", "change": "Modified" },
+        { "path": "src/support/refusal.rs", "change": "Modified" },
+        { "path": "src/http/handlers/change_request_files.rs", "change": "Modified" },
+        { "path": "src/models/mod.rs", "change": "Modified" }
+    ],
+    "commands": [{ "command": "cargo test --test worktree_conflicts -- --test-threads=1", "exit": 0 }],
+    "outcome": "accepted",
+    "diagnostic": "Backend optimistic version guard GREEN: content endpoint returns a sha256 version; save/rename/delete refuse stale versions with a 409 JSON conflict payload (current version included) and keep form-post behavior; new-file creation refuses existing paths; last-writer rows recorded on save/rename/delete/commit. Oracle tests/worktree_conflicts.rs 6/6 pass; clippy and fmt clean. typesafe: no open choice",
+    "blocked_by": null,
+    "slice": "S4"
+}

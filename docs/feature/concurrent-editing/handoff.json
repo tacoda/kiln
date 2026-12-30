@@ -1,310 +1,277 @@
 {
-"counters": {
-"E": 3,
-"F": 52,
-"P": 9,
-"S": 6
-},
-"design": {
-"paradigm": "object_oriented",
-"slices": {
-"S4": {
-"oracle": "tests/worktree_conflicts.rs",
-"public_oracle": {
-"expected": "F30",
-"falsifier": "F31",
-"promises": [
-"P7"
-],
-"stimulus": "F29"
-},
-"targets": [
-{
-"change": "Create",
-"path": "tests/worktree_conflicts.rs"
-},
-{
-"change": "Create",
-"path": "database/migrations/2026_12_30_000000_create_worktree_file_edits_table.rs"
-},
-{
-"change": "Create",
-"path": "src/models/worktree_file_edit.rs"
-},
-{
-"change": "Extend",
-"path": "src/support/worktree.rs"
-},
-{
-"change": "Extend",
-"path": "src/support/mod.rs"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/change_request_files.rs"
-},
-{
-"change": "Extend",
-"path": "src/models/mod.rs"
-}
-],
-"verification": [
-"cargo test --test worktree_conflicts -- --test-threads=1"
-]
-},
-"S5": {
-"oracle": "tests/worktree_presence.rs",
-"public_oracle": {
-"expected": "F34",
-"falsifier": "F35",
-"promises": [
-"P8"
-],
-"stimulus": "F33"
-},
-"targets": [
-{
-"change": "Create",
-"path": "tests/worktree_presence.rs"
-},
-{
-"change": "Create",
-"path": "database/migrations/2026_12_30_000001_create_worktree_presences_table.rs"
-},
-{
-"change": "Create",
-"path": "src/models/worktree_presence.rs"
-},
-{
-"change": "Create",
-"path": "src/http/handlers/change_request_presence.rs"
-},
-{
-"change": "Extend",
-"path": "src/routes/web.rs"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/mod.rs"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/change_request_files.rs"
-},
-{
-"change": "Extend",
-"path": "src/models/mod.rs"
-},
-{
-"change": "Extend",
-"path": "src/support/mod.rs"
-}
-],
-"verification": [
-"cargo test --test worktree_presence -- --test-threads=1"
-]
-},
-"S6": {
-"oracle": "tests/e2e/conflict-ui.mjs",
-"public_oracle": {
-"expected": "F38",
-"falsifier": "F39",
-"promises": [
-"P9"
-],
-"stimulus": "F37"
-},
-"targets": [
-{
-"change": "Create",
-"path": "tests/e2e/conflict-ui.mjs"
-},
-{
-"change": "Extend",
-"path": "resources/js/pages/ChangeRequests/Files.tsx"
-},
-{
-"change": "Extend",
-"path": "tests/e2e/run-all.mjs"
-}
-],
-"verification": [
-"npm run test:e2e"
-]
-}
-}
-},
-"examination": {
-"E1": {
-"observations": [
-"F46"
-],
-"verdict": "met"
-},
-"E2": {
-"observations": [
-"F47"
-],
-"verdict": "met"
-},
-"E3": {
-"observations": [
-"F48"
-],
-"verdict": "met"
-}
-},
-"expectations": {
-"rows": [
-{
-"blocking": "yes",
-"id": "E1",
-"lacuna": "F41",
-"promises": [
-"P4",
-"P7"
-],
-"text": "F40"
-},
-{
-"blocking": "yes",
-"id": "E2",
-"lacuna": "F43",
-"promises": [
-"P5",
-"P8"
-],
-"text": "F42"
-},
-{
-"blocking": "yes",
-"id": "E3",
-"lacuna": "F45",
-"promises": [
-"P6",
-"P9"
-],
-"text": "F44"
-}
-]
-},
-"facts": {
-"F1": "## Outcome\n\nTwo people — or a person and an agent — editing the same worktree cannot silently clobber each other's saved files; the UI warns when content changed and gives a clear choice instead of losing work.\n\n## Why now\n\nWorktree files are shared per change request; `save` and `rename` overwrite whatever is on disk with no base version check, no presence indicator and no \"last edited by\". Review T-11 and plan Phase 2 (T-11) call this out; for a team forge this is a data-loss bug.\n\n## Requirements\n\n- **Optimistic save**: file content responses include a content version (hash of current bytes plus maybe mtime); save/rename/delete include the version the editor loaded. On mismatch, refuse the write (400/409 refusal shown inline on the Files page) with a message that the file changed since it was opened, the current version, and actions: \"Reload latest\" (discard local changes) or \"Overwrite with my version\" (explicit second confirmation, sends current version). No silent write.\n- **Conflict UX**: dirty state remains intact after refusal; highlight the file in the tree; inline alert; accessible. Rename/delete also refuse on stale version. New file creation refuses if path now exists.\n- **Presence / last edit**: while the Files page is open, show who else is viewing/editing that change request's worktree (heartbeat endpoint or presence channel with expiry; no flaky ghost users after ~30s). Track per-file last writer (name, time, version) for saves/commits/agent changes where identifiable; show \"last edited by X at T\" and warn before opening a file changed within the session? At minimum: presence list + last-writer metadata + stale-save guard.\n- **Agent interactions**: if an agent or console/command changes files, the next save from a stale editor is caught by version mismatch; show a clear message naming that the file changed outside the editor.\n- Avoid new flaky state: heartbeat failure/expiry must be graceful; tests use explicit clocks/advance or injectable expiry.\n- Tests: concurrent save scenario (two clients/versions) second refused and can reload or overwrite; stale delete/rename refused; last-writer metadata; presence expiry; no false refusals on normal save.\n\n## Acceptance criteria\n\n- [ ] Stale saves/renames/deletes are refused with a clear recovery path; no silent overwrite.\n- [ ] Presence and last-edit information are shown without ghost state.\n- [ ] Tests and E2E pass.\n\n## Out of scope\n\nLocking/checkout, CRDT/merging, real-time collaborative editing, mobile editing.\n\n## Dependencies\n\nUses components/refusals from `#2`/`#6`.",
-"F14": "The Files page shows conflict and presence inline with a recovery path",
-"F2": "Shared worktrees never silently clobber saves: stale writes are refused with a recovery path, presence and last-edit info are visible, and no ghost state appears",
-"F22": "Stale saves, renames, and deletes in a shared worktree are refused with the current version and a clear recovery path (reload latest, or overwrite with my version as an explicit second confirmation); no silent overwrite, and new-file creation refuses when the path now exists",
-"F23": "The Files page shows who else is present in the change request's worktree and each file's last writer (name, time, version), with no ghost presence lingering after about 30 seconds",
-"F24": "Outside-editor change is caught",
-"F25": "a worktree file changed outside the editor (by an agent, the console, or another person)",
-"F26": "the stale editor saves, renames, or deletes it",
-"F27": "the write is refused and the message names that the file changed outside the editor",
-"F28": "P4",
-"F29": "Two clients load the same file's content version; one saves; the other saves, renames, or deletes with the stale version",
-"F30": "The second write is refused 409 with the current version and a recovery path; a save with the current version (overwrite) or a reload succeeds; new-file creation refuses an existing path; last-writer metadata records saves and commits",
-"F31": "A stale write is accepted silently, or a normal save with the loaded version is refused",
-"F32": "P5",
-"F33": "A person opens the Files page and heartbeats; another joins; time passes beyond the ~30s expiry",
-"F34": "The presence endpoints and the Files page props list active viewers only; after expiry (explicit clock advance) the viewer disappears; heartbeat failure is graceful",
-"F35": "An expired viewer still shows as present, or a live viewer is dropped",
-"F36": "P6",
-"F37": "Two browser sessions open the same file in a change request; one saves; the other saves the stale buffer",
-"F38": "The stale save is refused inline: an accessible alert names the change with Reload latest and Overwrite with my version actions, the file is highlighted in the tree, and the dirty buffer survives; presence list and last-edited-by show on the page",
-"F39": "The stale save succeeds silently, or the alert offers no recovery action",
-"F4": "Stale worktree writes are refused via content-version check",
-"F40": "Stale saves, renames, and deletes in a shared worktree are refused with the current version and a clear recovery path (reload latest, or overwrite with my version as an explicit second confirmation); no silent overwrite, and new-file creation refuses when the path now exists.",
-"F41": "The oracle drives HTTP and the page; it does not see a writer on another machine with no editor open, nor a crash between check and write.",
-"F42": "The Files page shows who else is present in the change request worktree and each file last writer (name, time, version), with no ghost presence lingering after about 30 seconds.",
-"F43": "The oracle polls presence at page load; it does not see a viewer whose browser closed without a final heartbeat beyond the 30s TTL expiry.",
-"F44": "Scenario: outside-editor change is caught - when a file in the shared worktree changed outside the editor, the editor holding the older copy cannot overwrite it: the write is refused and the message says the file changed outside the editor.",
-"F45": "The oracle changes the file through the app API; it does not see an out-of-band git operation on the worktree directory mid-request.",
-"F46": "E1 evidence: declared e2e suite at the release build (target/release/kiln on 127.0.0.1:8002, DB laravel_examine): conflict-ui.mjs PASSED - two tabs edit one file, first save ok, stale save refused inline with Reload latest / Overwrite with my version behind an explicit confirm, conflicted-path marker, new-path refusal covered by the worktree oracle. Suite exit carried by core-loop pre-existing failure on main.",
-"F47": "E2 evidence: same suite run - conflict-ui.mjs step \"presence and last-writer info show on the page\" PASSED; heartbeat/poll list active viewers, 30s TTL expiry covered by the presence oracle.",
-"F48": "E3 evidence: conflict-ui.mjs PASSED - a file changed outside the editor (second session write) is caught: the stale editor save is refused and the alert names the change with recovery actions.",
-"F49": "EXA-1/EXA-2 standing requests are met",
-"F50": "Every nwdes verb invoked during this examination printed help naming what the verb does; every refusal printed WHAT/WHY/HOW (e.g. MissingFact, StaleObservation, SourceBlind).",
-"F51": "Rely on the verb --help output and refusal text already observed; no further probe needed.",
-"F52": "observation O2",
-"F9": "Presence and last-writer information are visible without ghosts"
-},
-"outside": {
-"notes": [
-{
-"how": "F51",
-"locator": "F52",
-"what": "F49",
-"why": "F50"
-}
-]
-},
-"product": {
-"promises": [
-{
-"id": "P4",
-"kind": "Outcome",
-"text": "F22"
-},
-{
-"id": "P5",
-"kind": "Outcome",
-"text": "F23"
-},
-{
-"given": "F25",
-"id": "P6",
-"kind": "Scenario",
-"then": "F27",
-"title": "F24",
-"when": "F26"
-},
-{
-"id": "P7",
-"kind": "Outcome",
-"text": "F28"
-},
-{
-"id": "P8",
-"kind": "Outcome",
-"text": "F32"
-},
-{
-"id": "P9",
-"kind": "Outcome",
-"text": "F36"
-}
-],
-"slices": [
-{
-"id": "S4",
-"observation": "F4",
-"promises": [
-"P7"
-]
-},
-{
-"id": "S5",
-"observation": "F9",
-"promises": [
-"P8"
-]
-},
-{
-"id": "S6",
-"observation": "F14",
-"promises": [
-"P9"
-]
-}
-]
-},
-"request": "F1",
-"schema": "nwdes.handoff",
-"scope": {
-"id": "concurrent-editing",
-"kind": "Feature"
-},
-"version": 4,
-"work": {
-"size": "L",
-"value": "F2"
-}
+    "counters": {
+        "E": 3,
+        "F": 52,
+        "P": 9,
+        "S": 6
+    },
+    "design": {
+        "paradigm": "object_oriented",
+        "slices": {
+            "S4": {
+                "oracle": "tests/worktree_conflicts.rs",
+                "public_oracle": {
+                    "expected": "F30",
+                    "falsifier": "F31",
+                    "promises": ["P7"],
+                    "stimulus": "F29"
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "tests/worktree_conflicts.rs"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "database/migrations/2026_12_30_000000_create_worktree_file_edits_table.rs"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "src/models/worktree_file_edit.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/worktree.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/mod.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/change_request_files.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/models/mod.rs"
+                    }
+                ],
+                "verification": ["cargo test --test worktree_conflicts -- --test-threads=1"]
+            },
+            "S5": {
+                "oracle": "tests/worktree_presence.rs",
+                "public_oracle": {
+                    "expected": "F34",
+                    "falsifier": "F35",
+                    "promises": ["P8"],
+                    "stimulus": "F33"
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "tests/worktree_presence.rs"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "database/migrations/2026_12_30_000001_create_worktree_presences_table.rs"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "src/models/worktree_presence.rs"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "src/http/handlers/change_request_presence.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/routes/web.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/mod.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/change_request_files.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/models/mod.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/mod.rs"
+                    }
+                ],
+                "verification": ["cargo test --test worktree_presence -- --test-threads=1"]
+            },
+            "S6": {
+                "oracle": "tests/e2e/conflict-ui.mjs",
+                "public_oracle": {
+                    "expected": "F38",
+                    "falsifier": "F39",
+                    "promises": ["P9"],
+                    "stimulus": "F37"
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "tests/e2e/conflict-ui.mjs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/ChangeRequests/Files.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/e2e/run-all.mjs"
+                    }
+                ],
+                "verification": ["npm run test:e2e"]
+            }
+        }
+    },
+    "examination": {
+        "E1": {
+            "observations": ["F46"],
+            "verdict": "met"
+        },
+        "E2": {
+            "observations": ["F47"],
+            "verdict": "met"
+        },
+        "E3": {
+            "observations": ["F48"],
+            "verdict": "met"
+        }
+    },
+    "expectations": {
+        "rows": [
+            {
+                "blocking": "yes",
+                "id": "E1",
+                "lacuna": "F41",
+                "promises": ["P4", "P7"],
+                "text": "F40"
+            },
+            {
+                "blocking": "yes",
+                "id": "E2",
+                "lacuna": "F43",
+                "promises": ["P5", "P8"],
+                "text": "F42"
+            },
+            {
+                "blocking": "yes",
+                "id": "E3",
+                "lacuna": "F45",
+                "promises": ["P6", "P9"],
+                "text": "F44"
+            }
+        ]
+    },
+    "facts": {
+        "F1": "## Outcome\n\nTwo people — or a person and an agent — editing the same worktree cannot silently clobber each other's saved files; the UI warns when content changed and gives a clear choice instead of losing work.\n\n## Why now\n\nWorktree files are shared per change request; `save` and `rename` overwrite whatever is on disk with no base version check, no presence indicator and no \"last edited by\". Review T-11 and plan Phase 2 (T-11) call this out; for a team forge this is a data-loss bug.\n\n## Requirements\n\n- **Optimistic save**: file content responses include a content version (hash of current bytes plus maybe mtime); save/rename/delete include the version the editor loaded. On mismatch, refuse the write (400/409 refusal shown inline on the Files page) with a message that the file changed since it was opened, the current version, and actions: \"Reload latest\" (discard local changes) or \"Overwrite with my version\" (explicit second confirmation, sends current version). No silent write.\n- **Conflict UX**: dirty state remains intact after refusal; highlight the file in the tree; inline alert; accessible. Rename/delete also refuse on stale version. New file creation refuses if path now exists.\n- **Presence / last edit**: while the Files page is open, show who else is viewing/editing that change request's worktree (heartbeat endpoint or presence channel with expiry; no flaky ghost users after ~30s). Track per-file last writer (name, time, version) for saves/commits/agent changes where identifiable; show \"last edited by X at T\" and warn before opening a file changed within the session? At minimum: presence list + last-writer metadata + stale-save guard.\n- **Agent interactions**: if an agent or console/command changes files, the next save from a stale editor is caught by version mismatch; show a clear message naming that the file changed outside the editor.\n- Avoid new flaky state: heartbeat failure/expiry must be graceful; tests use explicit clocks/advance or injectable expiry.\n- Tests: concurrent save scenario (two clients/versions) second refused and can reload or overwrite; stale delete/rename refused; last-writer metadata; presence expiry; no false refusals on normal save.\n\n## Acceptance criteria\n\n- [ ] Stale saves/renames/deletes are refused with a clear recovery path; no silent overwrite.\n- [ ] Presence and last-edit information are shown without ghost state.\n- [ ] Tests and E2E pass.\n\n## Out of scope\n\nLocking/checkout, CRDT/merging, real-time collaborative editing, mobile editing.\n\n## Dependencies\n\nUses components/refusals from `#2`/`#6`.",
+        "F14": "The Files page shows conflict and presence inline with a recovery path",
+        "F2": "Shared worktrees never silently clobber saves: stale writes are refused with a recovery path, presence and last-edit info are visible, and no ghost state appears",
+        "F22": "Stale saves, renames, and deletes in a shared worktree are refused with the current version and a clear recovery path (reload latest, or overwrite with my version as an explicit second confirmation); no silent overwrite, and new-file creation refuses when the path now exists",
+        "F23": "The Files page shows who else is present in the change request's worktree and each file's last writer (name, time, version), with no ghost presence lingering after about 30 seconds",
+        "F24": "Outside-editor change is caught",
+        "F25": "a worktree file changed outside the editor (by an agent, the console, or another person)",
+        "F26": "the stale editor saves, renames, or deletes it",
+        "F27": "the write is refused and the message names that the file changed outside the editor",
+        "F28": "P4",
+        "F29": "Two clients load the same file's content version; one saves; the other saves, renames, or deletes with the stale version",
+        "F30": "The second write is refused 409 with the current version and a recovery path; a save with the current version (overwrite) or a reload succeeds; new-file creation refuses an existing path; last-writer metadata records saves and commits",
+        "F31": "A stale write is accepted silently, or a normal save with the loaded version is refused",
+        "F32": "P5",
+        "F33": "A person opens the Files page and heartbeats; another joins; time passes beyond the ~30s expiry",
+        "F34": "The presence endpoints and the Files page props list active viewers only; after expiry (explicit clock advance) the viewer disappears; heartbeat failure is graceful",
+        "F35": "An expired viewer still shows as present, or a live viewer is dropped",
+        "F36": "P6",
+        "F37": "Two browser sessions open the same file in a change request; one saves; the other saves the stale buffer",
+        "F38": "The stale save is refused inline: an accessible alert names the change with Reload latest and Overwrite with my version actions, the file is highlighted in the tree, and the dirty buffer survives; presence list and last-edited-by show on the page",
+        "F39": "The stale save succeeds silently, or the alert offers no recovery action",
+        "F4": "Stale worktree writes are refused via content-version check",
+        "F40": "Stale saves, renames, and deletes in a shared worktree are refused with the current version and a clear recovery path (reload latest, or overwrite with my version as an explicit second confirmation); no silent overwrite, and new-file creation refuses when the path now exists.",
+        "F41": "The oracle drives HTTP and the page; it does not see a writer on another machine with no editor open, nor a crash between check and write.",
+        "F42": "The Files page shows who else is present in the change request worktree and each file last writer (name, time, version), with no ghost presence lingering after about 30 seconds.",
+        "F43": "The oracle polls presence at page load; it does not see a viewer whose browser closed without a final heartbeat beyond the 30s TTL expiry.",
+        "F44": "Scenario: outside-editor change is caught - when a file in the shared worktree changed outside the editor, the editor holding the older copy cannot overwrite it: the write is refused and the message says the file changed outside the editor.",
+        "F45": "The oracle changes the file through the app API; it does not see an out-of-band git operation on the worktree directory mid-request.",
+        "F46": "E1 evidence: declared e2e suite at the release build (target/release/kiln on 127.0.0.1:8002, DB laravel_examine): conflict-ui.mjs PASSED - two tabs edit one file, first save ok, stale save refused inline with Reload latest / Overwrite with my version behind an explicit confirm, conflicted-path marker, new-path refusal covered by the worktree oracle. Suite exit carried by core-loop pre-existing failure on main.",
+        "F47": "E2 evidence: same suite run - conflict-ui.mjs step \"presence and last-writer info show on the page\" PASSED; heartbeat/poll list active viewers, 30s TTL expiry covered by the presence oracle.",
+        "F48": "E3 evidence: conflict-ui.mjs PASSED - a file changed outside the editor (second session write) is caught: the stale editor save is refused and the alert names the change with recovery actions.",
+        "F49": "EXA-1/EXA-2 standing requests are met",
+        "F50": "Every nwdes verb invoked during this examination printed help naming what the verb does; every refusal printed WHAT/WHY/HOW (e.g. MissingFact, StaleObservation, SourceBlind).",
+        "F51": "Rely on the verb --help output and refusal text already observed; no further probe needed.",
+        "F52": "observation O2",
+        "F9": "Presence and last-writer information are visible without ghosts"
+    },
+    "outside": {
+        "notes": [
+            {
+                "how": "F51",
+                "locator": "F52",
+                "what": "F49",
+                "why": "F50"
+            }
+        ]
+    },
+    "product": {
+        "promises": [
+            {
+                "id": "P4",
+                "kind": "Outcome",
+                "text": "F22"
+            },
+            {
+                "id": "P5",
+                "kind": "Outcome",
+                "text": "F23"
+            },
+            {
+                "given": "F25",
+                "id": "P6",
+                "kind": "Scenario",
+                "then": "F27",
+                "title": "F24",
+                "when": "F26"
+            },
+            {
+                "id": "P7",
+                "kind": "Outcome",
+                "text": "F28"
+            },
+            {
+                "id": "P8",
+                "kind": "Outcome",
+                "text": "F32"
+            },
+            {
+                "id": "P9",
+                "kind": "Outcome",
+                "text": "F36"
+            }
+        ],
+        "slices": [
+            {
+                "id": "S4",
+                "observation": "F4",
+                "promises": ["P7"]
+            },
+            {
+                "id": "S5",
+                "observation": "F9",
+                "promises": ["P8"]
+            },
+            {
+                "id": "S6",
+                "observation": "F14",
+                "promises": ["P9"]
+            }
+        ]
+    },
+    "request": "F1",
+    "schema": "nwdes.handoff",
+    "scope": {
+        "id": "concurrent-editing",
+        "kind": "Feature"
+    },
+    "version": 4,
+    "work": {
+        "size": "L",
+        "value": "F2"
+    }
 }

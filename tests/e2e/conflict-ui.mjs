@@ -74,7 +74,7 @@ try {
     }
     await page.getByText(`last edited by E2E Conflict`).waitFor({ timeout: 10_000 });
 
-    step('the second tab\'s stale save is refused inline with a recovery path');
+    step("the second tab's stale save is refused inline with a recovery path");
     await other.getByRole('button', { name: 'Save to worktree' }).click();
     const alert = other.getByRole('alert');
     await alert.waitFor({ timeout: 10_000 });
@@ -103,7 +103,7 @@ try {
         .waitFor({ timeout: 10_000 });
     const afterOverwrite = await other.locator('.cm-content').innerText();
     if (!afterOverwrite.includes(`second editor ${stamp}`)) {
-        throw new Error('the overwrite did not land the second editor\'s content');
+        throw new Error("the overwrite did not land the second editor's content");
     }
 
     step('a second conflict can reload latest instead');
@@ -123,7 +123,7 @@ try {
         .waitFor({ timeout: 10_000 });
     const afterReload = await page.locator('.cm-content').innerText();
     if (!afterReload.includes(`second editor again ${stamp}`)) {
-        throw new Error('reload latest did not load the other editor\'s content');
+        throw new Error("reload latest did not load the other editor's content");
     }
 
     if (pageErrors.length > 0) {
