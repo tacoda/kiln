@@ -486,6 +486,79 @@ async fn a_duplicate_repository_name_is_refused_with_an_inline_error(app: Applic
 }
 
 #[laravel::test]
+async fn a_duplicate_name_returns_to_the_new_page_with_the_error_shown_inline(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let owner = repository.user().first_or_fail().await?;
+
+    // Submitting the taken name from the new page sends the browser back to
+    // the form with the error flashed in the session.
+    let response = app
+        .post("/repositories")
+        .acting_as(&owner)
+        .from("/repositories/new")
+        .form([("name", "kiln-demo")])
+        .await;
+    response.assert_redirect().assert_invalid(&["name"]);
+
+    // The next visit carries the POST's cookies, and the new page shares the
+    // flashed error as its `errors` prop, so the form renders the message
+    // inline next to the name field.
+    let page = app
+        .get("/repositories/new")
+        .acting_as(&owner)
+        .with_cookies_from(&response)
+        .await;
+    page.assert_ok()
+        .assert_inertia()
+        .component("Repositories/New")
+        .url("/repositories/new")
+        .has("errors.name")
+        .satisfies("errors.name", |errors: serde_json::Value| {
+            errors.to_string().contains("The name has already been taken.")
+        });
+    page.assert_see("The name has already been taken.");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_invalid_name_returns_to_the_new_page_with_the_error_shown_inline(app: Application) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    // A name that is not a simple slug is refused the same way, from the
+    // same form.
+    let response = app
+        .post("/repositories")
+        .acting_as(&user)
+        .from("/repositories/new")
+        .form([("name", "bad name!")])
+        .await;
+    response.assert_redirect().assert_invalid(&["name"]);
+
+    let page = app
+        .get("/repositories/new")
+        .acting_as(&user)
+        .with_cookies_from(&response)
+        .await;
+    page.assert_ok()
+        .assert_inertia()
+        .component("Repositories/New")
+        .url("/repositories/new")
+        .has("errors.name")
+        .satisfies("errors.name", |errors: serde_json::Value| {
+            errors.to_string().contains("The name field format is invalid.")
+        });
+    page.assert_see("The name field format is invalid.");
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn the_palette_reaches_the_runs(app: Application) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 

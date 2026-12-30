@@ -1,1 +1,24 @@
-{"files": [{"path": "src/http/handlers/dashboard.rs", "change": "Modified"}, {"path": "resources/js/pages/Dashboard.tsx", "change": "Modified"}], "commands": [{"command": "DATABASE_URL=postgres://postgres:password@172.18.0.2:5432/laravel cargo test --ignore-rust-version --test dashboard -- --test-threads=1", "exit": 0}, {"command": "DATABASE_URL=postgres://postgres:password@172.18.0.2:5432/laravel cargo test --ignore-rust-version -- --test-threads=1", "exit": 0}, {"command": "cargo fmt", "exit": 0}, {"command": "npm ci", "exit": 0}, {"command": "npm run types:check", "exit": 0}, {"command": "npm run build", "exit": 0}], "outcome": "accepted", "diagnostic": "S2 record corrected after candidate review (basis verification-invalid on the prior prose): the final candidate at HEAD 3506638 carries NO opened_summary field anywhere — grep -rn opened_summary src resources tests finds nothing (exit 1); the cross-repo journey feed and its prop are gone from both src/http/handlers/dashboard.rs and resources/js/pages/Dashboard.tsx, so no journey-derived data rides the open-change rows (rows carry title, repository, branch, state, link and latest_check only); the JourneyEvent record itself is kept (actions::record_journey untouched). tests/ IS touched by 3506638: tests/change_requests.rs:765 flips assert_see to assert_dont_see on 'change request #1 opened' to pin that the home no longer shows the feed while the journey record is kept, and tests/repositories.rs moved only by an assertion-identical cargo fmt reflow. Changed production files: src/http/handlers/dashboard.rs, resources/js/pages/Dashboard.tsx. Verification at HEAD per runs/review.candidate.json observations: selected dashboard/repositories/change_requests/notifications 39/0, full suite 141 passed 0 failed, cargo fmt --check clean, npm run types:check (tsc) clean, dashboard oracle 5/5.", "blocked_by": null, "slice": "S2"}
+{
+    "files": [
+        { "path": "src/http/handlers/dashboard.rs", "change": "Modified" },
+        { "path": "resources/js/pages/Dashboard.tsx", "change": "Modified" }
+    ],
+    "commands": [
+        {
+            "command": "DATABASE_URL=postgres://postgres:password@172.18.0.2:5432/laravel cargo test --ignore-rust-version --test dashboard -- --test-threads=1",
+            "exit": 0
+        },
+        {
+            "command": "DATABASE_URL=postgres://postgres:password@172.18.0.2:5432/laravel cargo test --ignore-rust-version -- --test-threads=1",
+            "exit": 0
+        },
+        { "command": "cargo fmt", "exit": 0 },
+        { "command": "npm ci", "exit": 0 },
+        { "command": "npm run types:check", "exit": 0 },
+        { "command": "npm run build", "exit": 0 }
+    ],
+    "outcome": "accepted",
+    "diagnostic": "S2 record corrected after candidate review (basis verification-invalid on the prior prose): the final candidate at HEAD 3506638 carries NO opened_summary field anywhere — grep -rn opened_summary src resources tests finds nothing (exit 1); the cross-repo journey feed and its prop are gone from both src/http/handlers/dashboard.rs and resources/js/pages/Dashboard.tsx, so no journey-derived data rides the open-change rows (rows carry title, repository, branch, state, link and latest_check only); the JourneyEvent record itself is kept (actions::record_journey untouched). tests/ IS touched by 3506638: tests/change_requests.rs:765 flips assert_see to assert_dont_see on 'change request #1 opened' to pin that the home no longer shows the feed while the journey record is kept, and tests/repositories.rs moved only by an assertion-identical cargo fmt reflow. Changed production files: src/http/handlers/dashboard.rs, resources/js/pages/Dashboard.tsx. Verification at HEAD per runs/review.candidate.json observations: selected dashboard/repositories/change_requests/notifications 39/0, full suite 141 passed 0 failed, cargo fmt --check clean, npm run types:check (tsc) clean, dashboard oracle 5/5.",
+    "blocked_by": null,
+    "slice": "S2"
+}

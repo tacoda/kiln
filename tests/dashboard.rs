@@ -35,7 +35,7 @@ async fn open_change(
     title: &str,
     head_branch: &str,
 ) -> laravel::Result<ChangeRequest> {
-    Ok(create!(ChangeRequest {
+    create!(ChangeRequest {
         repository: repository,
         user_id: author.id,
         number,
@@ -45,12 +45,12 @@ async fn open_change(
         base_branch: "main".to_owned(),
         state: ChangeRequestState::Open,
     })
-    .await?)
+    .await
 }
 
 /// Records a firing on a branch.
 async fn firing(repository: &Repository, branch: &str, status: BuildStatus) -> laravel::Result<Build> {
-    Ok(create!(Build {
+    create!(Build {
         repository: repository,
         branch: branch.to_owned(),
         sha: "0123456789abcdef".to_owned(),
@@ -58,7 +58,7 @@ async fn firing(repository: &Repository, branch: &str, status: BuildStatus) -> l
         trigger: "change_request".to_owned(),
         inputs: None,
     })
-    .await?)
+    .await
 }
 
 /// Finds the item carrying the given field value in an array prop.
