@@ -509,9 +509,9 @@ pub async fn ahead_behind(repository_id: u64, default: &str, branch: &str) -> la
 /// `base` lists the branch's whole history.
 pub async fn branch_commits(repository_id: u64, base: &str, branch: &str) -> laravel::Result<Vec<CommitInfo>> {
     let range = if base.is_empty() {
-        branch.to_owned()
+        format!("refs/heads/{branch}")
     } else {
-        format!("{base}..{branch}")
+        format!("refs/heads/{base}..refs/heads/{branch}")
     };
 
     let result = Process::new(["git", "log", "--format=%H%x00%an%x00%ae%x00%aI%x00%s", &range])
@@ -523,9 +523,14 @@ pub async fn branch_commits(repository_id: u64, base: &str, branch: &str) -> lar
         return Ok(Vec::new());
     }
 
+    Ok(parse_commits(&result.output()))
+}
+
+/// The `git log --format=%H%x00%an%x00%ae%x00%aI%x00%s` records, parsed.
+fn parse_commits(output: &str) -> Vec<CommitInfo> {
     let mut commits = Vec::new();
 
-    for line in result.output().lines() {
+    for line in output.lines() {
         let fields: Vec<&str> = line.split('\0').collect();
 
         if fields.len() < 5 {
@@ -541,7 +546,29 @@ pub async fn branch_commits(repository_id: u64, base: &str, branch: &str) -> lar
         });
     }
 
-    Ok(commits)
+    commits
+}
+
+/// The most recent commits on a ref, newest first — the commit list the
+/// code browser shows for the selected branch.
+pub async fn list_commits(repository_id: u64, branch: &str, limit: u32) -> laravel::Result<Vec<CommitInfo>> {
+    let result = Process::new([
+        "git",
+        "log",
+        "--format=%H%x00%an%x00%ae%x00%aI%x00%s",
+        "-n",
+        &limit.to_string(),
+        &format!("refs/heads/{branch}"),
+    ])
+    .path(repository_dir(repository_id))
+    .run()
+    .await?;
+
+    if !result.successful() {
+        return Ok(Vec::new());
+    }
+
+    Ok(parse_commits(&result.output()))
 }
 
 async fn count_commits(repository_id: u64, base: &str, branch: &str) -> laravel::Result<u64> {
@@ -650,13 +677,21 @@ pub async fn branch_diff(
         None => empty_tree(repository_id).await?,
     };
 
-    let output = Process::new(["git", "diff", &format!("{from}..{branch}")])
-        .path(repository_dir(repository_id))
-        .run()
-        .await?
-        .ensure_successful()?
-        .output()
-        .to_string();
+    let output = Process::new([
+        "git",
+        "-c",
+        "core.quotePath=false",
+        "diff",
+        "--no-renames",
+        "--no-ext-diff",
+        &format!("{from}..{branch}"),
+    ])
+    .path(repository_dir(repository_id))
+    .run()
+    .await?
+    .ensure_successful()?
+    .output()
+    .to_string();
 
     Ok(super::worktree::parse_diff(&output))
 }
@@ -781,4 +816,353 @@ pub async fn delete_branch_lease(repository_id: u64, branch: &str, expected_sha:
     }
 
     Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Read-only code browsing: trees, blobs, commits, and commit diffs at a ref.
+// ---------------------------------------------------------------------------
+
+/// Text blobs larger than this are not rendered inline — the code view offers
+/// a download instead of a multi-megabyte page.
+pub const MAX_INLINE_TEXT_BYTES: u64 = 1_000_000;
+
+/// One entry of a directory at a ref, as `git ls-tree` reports it.
+#[derive(Clone, Serialize)]
+pub struct TreeEntry {
+    pub name: String,
+    /// Full path from the repository root, for links.
+    pub path: String,
+    pub is_dir: bool,
+    pub size: Option<u64>,
+}
+
+/// A ref as the read-only code views accept it. Branch rules apply because
+/// git enforces them on push, and the name is only ever passed to git as
+/// `refs/heads/{name}` — never bare — so it cannot become a git option.
+pub fn validate_ref_name(name: &str) -> Result<(), super::Refusal> {
+    if name.is_empty() {
+        return Err(super::refused("the ref is empty"));
+    }
+
+    validate_branch_name(name).map_err(|_| super::refused(format!("'{name}' is not a branch in this repository")))
+}
+
+/// A path inside a ref's tree: relative, no `.`/`..` segments, no controls.
+/// The empty path is the repository root and is allowed.
+pub fn validate_tree_path(path: &str) -> Result<(), super::Refusal> {
+    if path.starts_with('/') {
+        return Err(super::refused("the path must be relative to the repository root"));
+    }
+
+    if path.is_empty() {
+        return Ok(());
+    }
+
+    for segment in path.split('/') {
+        if segment.is_empty() || segment == "." || segment == ".." {
+            return Err(super::refused(format!(
+                "'{path}' is not a valid path in the repository"
+            )));
+        }
+
+        if segment.chars().any(|c| c.is_control()) {
+            return Err(super::refused("the path contains a control character"));
+        }
+    }
+
+    Ok(())
+}
+
+/// The `<rev>:<path>` argument addressing a tree entry, with the branch
+/// anchored under `refs/heads/` so no ref name can act as a git option.
+fn rev_path(branch: &str, path: &str) -> String {
+    if path.is_empty() {
+        format!("refs/heads/{branch}:")
+    } else {
+        format!("refs/heads/{branch}:{path}")
+    }
+}
+
+/// Resolves a branch name to its head commit, `None` when it does not exist.
+pub async fn resolve_branch(repository_id: u64, branch: &str) -> laravel::Result<Option<String>> {
+    validate_ref_name(branch)?;
+
+    match Process::new([
+        "git",
+        "rev-parse",
+        "--verify",
+        "--quiet",
+        &format!("refs/heads/{branch}^{{commit}}"),
+    ])
+    .path(repository_dir(repository_id))
+    .run()
+    .await
+    {
+        Ok(result) if result.successful() => Ok(Some(result.output().trim().to_owned())),
+        _ => Ok(None),
+    }
+}
+
+/// What sits at `path` in `branch`'s tree.
+#[derive(Clone, Copy, PartialEq, Eq, Serialize)]
+pub enum RefPathKind {
+    Tree,
+    Blob,
+}
+
+/// Whether `path` is a directory, a file, or missing at `branch`.
+pub async fn ref_path_kind(repository_id: u64, branch: &str, path: &str) -> laravel::Result<Option<RefPathKind>> {
+    validate_tree_path(path)?;
+
+    match Process::new(["git", "cat-file", "-t", &rev_path(branch, path)])
+        .path(repository_dir(repository_id))
+        .run()
+        .await
+    {
+        Ok(result) if result.successful() => Ok(match result.output().trim() {
+            "tree" => Some(RefPathKind::Tree),
+            "blob" => Some(RefPathKind::Blob),
+            _ => None,
+        }),
+        _ => Ok(None),
+    }
+}
+
+/// The entries of the directory at `path` in `branch`'s tree. Refuses when
+/// the path is not a directory there.
+pub async fn tree_at_ref(repository_id: u64, branch: &str, path: &str) -> laravel::Result<Vec<TreeEntry>> {
+    validate_tree_path(path)?;
+
+    let result = Process::new(["git", "ls-tree", "-z", "-l", &rev_path(branch, path)])
+        .path(repository_dir(repository_id))
+        .run()
+        .await?;
+
+    if !result.successful() {
+        return Err(super::refused(format!("'{path}' is not a directory at '{branch}'")).into());
+    }
+
+    let mut entries = Vec::new();
+
+    // `-z` records are NUL-separated and paths are never quoted.
+    for record in result.output().split('\0') {
+        if record.is_empty() {
+            continue;
+        }
+
+        let Some((meta, name)) = record.split_once('\t') else {
+            continue;
+        };
+
+        let mut fields = meta.split_whitespace();
+
+        let _mode = fields.next();
+        let kind = fields.next().unwrap_or("");
+        let _object = fields.next();
+        let size = fields.next().and_then(|size| size.parse::<u64>().ok());
+
+        let is_dir = kind == "tree";
+
+        entries.push(TreeEntry {
+            path: if path.is_empty() {
+                name.to_owned()
+            } else {
+                format!("{path}/{name}")
+            },
+            name: name.to_owned(),
+            is_dir,
+            size: if is_dir { None } else { size },
+        });
+    }
+
+    // Directories first, then files, each alphabetically.
+    entries.sort_by(|left, right| right.is_dir.cmp(&left.is_dir).then_with(|| left.name.cmp(&right.name)));
+
+    Ok(entries)
+}
+
+/// One blob at a ref, ready for the file viewer: its size, whether it is
+/// binary, and its text when it is small enough to show inline.
+#[derive(Clone, Serialize)]
+pub struct BlobAtRef {
+    pub size: u64,
+    pub binary: bool,
+    pub too_large: bool,
+    /// `None` for binary or oversized blobs — there is no text to render.
+    pub text: Option<String>,
+}
+
+/// The blob at `path` in `branch`'s tree, `None` when the path is missing.
+pub async fn blob_at_ref(repository_id: u64, branch: &str, path: &str) -> laravel::Result<Option<BlobAtRef>> {
+    validate_tree_path(path)?;
+
+    let arg = rev_path(branch, path);
+
+    let size = match Process::new(["git", "cat-file", "-s", &arg])
+        .path(repository_dir(repository_id))
+        .run()
+        .await
+    {
+        Ok(result) if result.successful() => result.output().trim().parse::<u64>().unwrap_or(0),
+        _ => return Ok(None),
+    };
+
+    if size > MAX_INLINE_TEXT_BYTES {
+        return Ok(Some(BlobAtRef {
+            size,
+            binary: false,
+            too_large: true,
+            text: None,
+        }));
+    }
+
+    let bytes = Process::new(["git", "cat-file", "blob", &arg])
+        .path(repository_dir(repository_id))
+        .run()
+        .await?
+        .ensure_successful()?
+        .output_bytes()
+        .to_vec();
+
+    // A NUL in the first bytes marks a binary file, same test the worktree
+    // browser uses; invalid UTF-8 counts as binary too.
+    let binary = bytes[..bytes.len().min(8000)].contains(&0) || std::str::from_utf8(&bytes).is_err();
+
+    let text = if binary {
+        None
+    } else {
+        Some(String::from_utf8_lossy(&bytes).into_owned())
+    };
+
+    Ok(Some(BlobAtRef {
+        size,
+        binary,
+        too_large: false,
+        text,
+    }))
+}
+
+/// The raw bytes of the blob at `path`, for downloads. `None` when missing.
+pub async fn raw_blob_at_ref(repository_id: u64, branch: &str, path: &str) -> laravel::Result<Option<Vec<u8>>> {
+    validate_tree_path(path)?;
+
+    match Process::new(["git", "cat-file", "blob", &rev_path(branch, path)])
+        .path(repository_dir(repository_id))
+        .run()
+        .await
+    {
+        Ok(result) if result.successful() => Ok(Some(result.output_bytes().to_vec())),
+        _ => Ok(None),
+    }
+}
+
+/// One commit's full metadata, as the commit page shows it.
+#[derive(Clone, Serialize)]
+pub struct CommitDetails {
+    pub sha: String,
+    /// Parent SHAs; empty for the root commit, more than one for a merge.
+    pub parents: Vec<String>,
+    pub author: String,
+    pub email: String,
+    /// Author date as an ISO 8601 string.
+    pub author_date: String,
+    pub committer: String,
+    pub committer_email: String,
+    /// Committer date as an ISO 8601 string.
+    pub committer_date: String,
+    pub subject: String,
+    pub body: String,
+}
+
+/// Resolves a (possibly abbreviated) SHA to a full commit SHA.
+pub async fn resolve_commit(repository_id: u64, sha: &str) -> laravel::Result<Option<String>> {
+    if sha.is_empty() || sha.len() > 40 || !sha.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Ok(None);
+    }
+
+    match Process::new(["git", "rev-parse", "--verify", "--quiet", &format!("{sha}^{{commit}}")])
+        .path(repository_dir(repository_id))
+        .run()
+        .await
+    {
+        Ok(result) if result.successful() => Ok(Some(result.output().trim().to_owned())),
+        _ => Ok(None),
+    }
+}
+
+/// The commit `sha` points at, with its metadata, `None` when it is not a
+/// commit in this repository.
+pub async fn commit_details(repository_id: u64, sha: &str) -> laravel::Result<Option<CommitDetails>> {
+    let Some(full) = resolve_commit(repository_id, sha).await? else {
+        return Ok(None);
+    };
+
+    // The body is last so its newlines cannot break the NUL-separated fields.
+    let result = Process::new([
+        "git",
+        "show",
+        "-s",
+        "--format=%H%x00%P%x00%an%x00%ae%x00%aI%x00%cn%x00%ce%x00%cI%x00%s%x00%b",
+        &full,
+    ])
+    .path(repository_dir(repository_id))
+    .run()
+    .await?;
+
+    if !result.successful() {
+        return Ok(None);
+    }
+
+    let output = result.output();
+    let fields: Vec<&str> = output.split('\0').collect();
+
+    if fields.len() < 10 {
+        return Ok(None);
+    }
+
+    Ok(Some(CommitDetails {
+        sha: fields[0].to_owned(),
+        parents: fields[1].split_whitespace().map(str::to_owned).collect(),
+        author: fields[2].to_owned(),
+        email: fields[3].to_owned(),
+        author_date: fields[4].to_owned(),
+        committer: fields[5].to_owned(),
+        committer_email: fields[6].to_owned(),
+        committer_date: fields[7].to_owned(),
+        subject: fields[8].to_owned(),
+        body: fields[9].trim().to_owned(),
+    }))
+}
+
+/// The diff of commit `sha` against its first parent. A root commit diffs
+/// against the empty tree (everything added); a merge commit diffs against
+/// its first parent, so the page always has a well-defined "what changed".
+pub async fn commit_diff(repository_id: u64, sha: &str) -> laravel::Result<Vec<super::worktree::DiffFile>> {
+    let Some(details) = commit_details(repository_id, sha).await? else {
+        return Ok(Vec::new());
+    };
+
+    let from = match details.parents.first() {
+        Some(parent) => parent.clone(),
+        None => empty_tree(repository_id).await?,
+    };
+
+    let output = Process::new([
+        "git",
+        "-c",
+        "core.quotePath=false",
+        "diff",
+        "--no-renames",
+        "--no-ext-diff",
+        &from,
+        &details.sha,
+    ])
+    .path(repository_dir(repository_id))
+    .run()
+    .await?
+    .ensure_successful()?
+    .output()
+    .to_string();
+
+    Ok(super::worktree::parse_diff(&output))
 }

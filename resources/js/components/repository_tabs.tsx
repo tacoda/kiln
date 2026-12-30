@@ -4,6 +4,7 @@ import { Tabs } from './tabs';
 /// deep-linkable; `history` is its own page, the rest live in the
 /// repository page's ?tab= state.
 export const REPOSITORY_TABS: { key: string; label: string }[] = [
+    { key: 'code', label: 'Code' },
     { key: 'changes', label: 'Changes' },
     { key: 'issues', label: 'Issues' },
     { key: 'runs', label: 'Runs' },

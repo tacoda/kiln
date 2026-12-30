@@ -426,7 +426,13 @@ impl AgentSession {
 
         let message = format!("agent: {}", agent_run.prompt.chars().take(60).collect::<String>());
 
-        let sha = crate::support::commit_worktree(&change_request, &message).await?;
+        let sha = crate::support::commit_worktree_as(
+            &change_request,
+            &message,
+            crate::support::AGENT_COMMIT_NAME,
+            crate::support::AGENT_COMMIT_EMAIL,
+        )
+        .await?;
 
         let build_id = crate::support::fire_change_checks(&change_request).await?;
 

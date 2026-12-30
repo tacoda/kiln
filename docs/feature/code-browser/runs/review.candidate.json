@@ -1,0 +1,67 @@
+{
+    "answers": {
+        "OBL-CRAFT-1": { "answer": "yes", "locator": "tests/e2e/core-loop.mjs:75" },
+        "OBL-CRAFT-2": { "answer": "yes", "locator": "tests/code_browser.rs:1" },
+        "PRD-CRAFT-1": { "answer": "yes", "locator": "tests/e2e/core-loop.mjs:78" },
+        "PRD-CRAFT-2": { "answer": "yes", "locator": "docs/feature/code-browser/handoff.json:1" },
+        "PRD-CRAFT-3": { "answer": "yes", "locator": "docs/feature/code-browser/architecture.md:99" },
+        "PRD-CRAFT-4": { "answer": "yes", "locator": "src/support/worktree.rs:154" },
+        "PRD-CRAFT-6": {
+            "answer": "yes",
+            "locator": "docs/feature/code-browser/.nwdes-drafts/review.candidate.json:1"
+        },
+        "PRD-CRAFT-9": { "answer": "yes", "locator": "docs/feature/code-browser/runs/review.candidate.json:1" },
+        "PRD-CRAFT-10": { "answer": "yes", "locator": "tests/common/mod.rs:1" },
+        "PRD-CRAFT-12": { "answer": "yes", "locator": "tests/commits.rs:1" },
+        "PRD-CRAFT-13": { "answer": "yes", "locator": "docs/feature/code-browser/architecture.md:99" },
+        "PRD-ITEM": { "answer": "yes", "locator": "tests/e2e/core-loop.mjs:78" },
+        "PRD-PREF-1": { "answer": "yes", "locator": "docs/feature/code-browser/architecture.md:99" },
+        "PRD-PREF-3": { "answer": "yes", "locator": "docs/feature/code-browser/architecture.md:99" },
+        "CODE-C1": { "answer": "yes", "locator": "src/support/git.rs:1123" },
+        "CODE-C3": { "answer": "yes", "locator": "src/support/git.rs:870" },
+        "CODE-C6": { "answer": "yes", "locator": "src/support/git.rs:835" },
+        "CODE-C9": { "answer": "yes", "locator": "tests/code_browser.rs:267" },
+        "CODE-D1": { "answer": "yes", "locator": "src/http/handlers/code.rs:1" },
+        "CODE-D2": { "answer": "yes", "locator": "src/support/git.rs:835" },
+        "CODE-D6": { "answer": "yes", "locator": "src/support/worktree.rs:154" },
+        "CODE-D12": { "answer": "yes", "locator": "src/routes/web.rs:35" },
+        "CODE-D13": { "answer": "yes", "locator": "src/support/git.rs:825" },
+        "CODE-D14": { "answer": "yes", "locator": "src/routes/web.rs:1" },
+        "CODE-M2": { "answer": "yes", "locator": "src/support/mod.rs:19" },
+        "CODE-P1": { "answer": "yes", "locator": "src/http/handlers/code.rs:60" },
+        "CODE-S1": { "answer": "yes", "locator": "src/support/git.rs:861" },
+        "EVID-1": { "answer": "yes", "locator": "docs/feature/code-browser/.nwdes-drafts/review.candidate.json:1" },
+        "EVID-3": { "answer": "yes", "locator": ".nwave/config.json:11" },
+        "EVID-5": { "answer": "yes", "locator": "docs/feature/code-browser/handoff.json:1" },
+        "EVID-6": { "answer": "yes", "locator": ".nwave/config.json:11" },
+        "EVID-7": { "answer": "yes", "locator": "docs/feature/code-browser/acceptance.md:1" },
+        "EVID-9": { "answer": "yes", "locator": "docs/feature/code-browser/handoff.json:1" },
+        "EVID-11": { "answer": "yes", "locator": "docs/plan.md:75" },
+        "EVID-12": { "answer": "yes", "locator": "docs/feature/code-browser/handoff.json:1" }
+    },
+    "findings": [],
+    "notes": [],
+    "observations": [
+        {
+            "id": "R10",
+            "text": "Round-2 reviewer-executed affected check, run once, from /home/user/work/kiln/lanes/code-browser with the lane served at http://localhost:8000 (Host header localhost:8000; queue worker and Reverb running). Reviewed candidate commit ad18b9266c73d7fdd0f7dc657bf339241f8cf80f (lane head 0c413156f3b9b17a0e9419cef3878b48d78cd5e0 only adds review/docs records). argv: CHROME_PATH=/usr/bin/google-chrome BASE_URL=http://localhost:8000 node tests/e2e/core-loop.mjs. EXIT=0. Output tail: 13 steps all passed, including \"browse the repository code in the browser\", \"browse commits and a commit diff\", then \"open a change request\" after the fix navigates back to ?tab=changes at tests/e2e/core-loop.mjs:75-76; final line \"core loop passed: http://localhost:8000/repositories/10, change request 9\". The empty-runs assertion is now specific at tests/e2e/core-loop.mjs:91. This resolves the round-1 red run (round-1 observation R9, EXIT=1 at the old line 77).",
+            "commit": "0c413156f3b9b17a0e9419cef3878b48d78cd5e0",
+            "clean": true
+        },
+        {
+            "id": "R11",
+            "text": "Reused unchanged-input host evidence, cited as original operator/run: operator \"host root agent\", host run \"/tmp/run-tests.sh cargo test -- --test-threads=1\" in docker rust:1-bookworm against the lane with DATABASE_URL to the compose postgres; result EXIT=0, 162 passed / 0 failed across 31 test binaries. Same environment: \"cargo clippy --all-targets -- -D warnings\" EXIT=0 and \"cargo fmt --check\" EXIT=0; frontend on host: npm run types:check, npm run check, npm run build all green. Inputs unchanged since the round-1 review (git diff a7ed57c..0c41315 touches only tests/e2e/core-loop.mjs and docs/feature/code-browser/ records), so the round-1 observations R1 and R7 remain valid for these reviewed bytes (candidate commit ad18b9266c73d7fdd0f7dc657bf339241f8cf80f).",
+            "commit": "0c413156f3b9b17a0e9419cef3878b48d78cd5e0",
+            "clean": true
+        },
+        {
+            "id": "R12",
+            "text": "Reused round-1 reviewer-executed slice-oracle and collect observations unchanged (same test sources, argv and runtime inputs; git diff a7ed57c..0c41315 touches no Rust source or cargo test file), citing the original round-1 runs: cargo test --test code_browser -- --test-threads=1 EXIT=0 (9 passed/0 failed), --test commits EXIT=0 (5/0), --test attribution EXIT=0 (3/0), --test diffs EXIT=0 (3/0), --test change_requests --test rebases EXIT=0 (20/0 and 4/0), and cargo test --no-run collect-only EXIT=0 (round-1 R2-R6, R8). Only the affected check (the e2e core loop) was re-executed this round; see observation R10.",
+            "commit": "0c413156f3b9b17a0e9419cef3878b48d78cd5e0",
+            "clean": true
+        }
+    ],
+    "commit": "0c413156f3b9b17a0e9419cef3878b48d78cd5e0",
+    "outcome": "accepted",
+    "diagnostic": "Round-2 reassessment (correction re-review) of feature code-browser, candidate commit ad18b9266c73d7fdd0f7dc657bf339241f8cf80f (lane head 0c413156f3b9b17a0e9419cef3878b48d78cd5e0 adds only review/docs records). The single round-1 defect is resolved: ad18b92 navigates back to ?tab=changes after the commit-diff browse step (tests/e2e/core-loop.mjs:75-76) and makes the empty-runs assertion specific (:91), so the following \"open a change request\" step (:78) is reachable again. Affected check executed fresh, once (R10): CHROME_PATH=/usr/bin/google-chrome BASE_URL=http://localhost:8000 node tests/e2e/core-loop.mjs from the lane top against the served lane -> EXIT=0, all 13 steps passed, final line \"core loop passed: http://localhost:8000/repositories/10, change request 9\"; round-1 red run R9 (EXIT=1 at old :77) is superseded. Unchanged-input evidence reused with original operator/run cited (R11): host run \"/tmp/run-tests.sh cargo test -- --test-threads=1\" EXIT=0 (162 passed / 0 failed / 31 binaries), clippy -D warnings EXIT=0, fmt --check EXIT=0, frontend types:check/check/build green; (R12): round-1 slice oracles reused unchanged (code_browser 9/9, commits 5/5, attribution 3/3, diffs 3/3, change_requests 20/20, rebases 4/4, collect-only EXIT=0) since git diff a7ed57c..0c41315 touches no Rust source or cargo test file. All 35 printed questions answered yes, including the previously-no OBL-CRAFT-1 (tests/e2e/core-loop.mjs:75), PRD-CRAFT-1 (:78) and PRD-ITEM (:78): no test is weakened, skipped or broken anymore, no oracle file was edited, and every per-Request item including requirement (6) E2E browse smoke inside a green core loop is honoured. No findings recorded; the resolved round-1 finding remains only in the published round-1 record. No remaining findings.\n"
+}

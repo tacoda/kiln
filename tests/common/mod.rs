@@ -129,6 +129,153 @@ pub fn work_dir(repository_id: u64) -> String {
         .into_owned()
 }
 
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+async fn git_as(work: &str, name: &str, email: &str, args: &[&str]) -> laravel::Result<()> {
+    let name_cfg = format!("user.name={name}");
+    let email_cfg = format!("user.email={email}");
+    let full = ["git", "-C", work, "-c", &name_cfg, "-c", &email_cfg]
+        .into_iter()
+        .chain(args.iter().copied());
+
+    Process::new(full).run().await?.ensure_successful()?;
+
+    Ok(())
+}
+
+/// Like `git_as`, with fixed author/committer dates so history order is
+/// deterministic regardless of when the test runs.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+async fn git_dated(work: &str, name: &str, email: &str, date: &str, args: &[&str]) -> laravel::Result<()> {
+    let name_cfg = format!("user.name={name}");
+    let email_cfg = format!("user.email={email}");
+    let full = ["git", "-C", work, "-c", &name_cfg, "-c", &email_cfg]
+        .into_iter()
+        .chain(args.iter().copied());
+
+    Process::new(full)
+        .env("GIT_AUTHOR_DATE", date)
+        .env("GIT_COMMITTER_DATE", date)
+        .run()
+        .await?
+        .ensure_successful()?;
+
+    Ok(())
+}
+
+/// A repository shaped for browsing tests: several commits by different
+/// authors with fixed dates, nested directories, markdown, a binary image, a
+/// file with a space and one with non-ASCII in its name, an oversized text
+/// file, a branch that renames a file, and a merge commit on the default
+/// branch. Returns the repository and its owner.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn seed_code_repository() -> laravel::Result<(Repository, app::models::User)> {
+    let user = create!(app::models::User {
+        name: "Taylor".to_owned(),
+        email: "taylor@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    let repository = create!(Repository {
+        archived: false,
+        user: &user,
+        name: "code-demo",
+        commands: (laravel::db::Json(vec!["echo hi".to_owned()])),
+    })
+    .await?;
+
+    support::create_repository(repository.id).await?;
+
+    let work = format!("{}-browse", work_dir(repository.id));
+
+    tokio::fs::remove_dir_all(&work).await.ok();
+    tokio::fs::create_dir_all(&work).await?;
+
+    git(&work, ["init", "--initial-branch=main"]).await?;
+
+    // Root commit: a small tree with one of everything the viewer handles.
+    tokio::fs::write(format!("{work}/README.md"), "# code-demo\n\nRead me.\n").await?;
+    tokio::fs::create_dir_all(format!("{work}/docs")).await?;
+    tokio::fs::write(format!("{work}/docs/guide.md"), "# Guide\n\nSteps.\n").await?;
+    tokio::fs::create_dir_all(format!("{work}/src")).await?;
+    tokio::fs::write(format!("{work}/src/main.rs"), "fn main() {\n    println!(\"v1\");\n}\n").await?;
+    tokio::fs::write(format!("{work}/src/lib.rs"), "pub fn lib() {}\n").await?;
+    tokio::fs::create_dir_all(format!("{work}/assets")).await?;
+    tokio::fs::write(
+        format!("{work}/assets/logo.png"),
+        vec![
+            0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0x00, b'k', b'i', b'l', b'n',
+        ],
+    )
+    .await?;
+    tokio::fs::write(format!("{work}/my file.txt"), "spaces in the name\n").await?;
+    tokio::fs::write(format!("{work}/caf\u{e9}.md"), "# Caf\u{e9}\n\nUnicode name.\n").await?;
+    tokio::fs::write(format!("{work}/big.txt"), vec![b'x'; 1_500_000]).await?;
+    git(&work, ["add", "-A"]).await?;
+    git_dated(
+        &work,
+        "Taylor",
+        "taylor@example.com",
+        "2026-06-01T10:00:00+00:00",
+        &["commit", "-m", "the root commit"],
+    )
+    .await?;
+
+    // A second commit by a different author.
+    tokio::fs::write(format!("{work}/src/main.rs"), "fn main() {\n    println!(\"v2\");\n}\n").await?;
+    tokio::fs::write(format!("{work}/NOTES.md"), "notes\n").await?;
+    git(&work, ["add", "-A"]).await?;
+    git_dated(
+        &work,
+        "Ada",
+        "ada@example.com",
+        "2026-06-01T11:00:00+00:00",
+        &["commit", "-m", "bump the version"],
+    )
+    .await?;
+
+    // A branch that renames a file (with a space in its name).
+    git(&work, ["checkout", "-b", "feature/rename"]).await?;
+    git(&work, ["mv", "my file.txt", "renamed file.txt"]).await?;
+    git_dated(
+        &work,
+        "Ada",
+        "ada@example.com",
+        "2026-06-01T12:00:00+00:00",
+        &["commit", "-m", "rename the file"],
+    )
+    .await?;
+
+    // A merge commit on the default branch.
+    git(&work, ["checkout", "main"]).await?;
+    git(&work, ["checkout", "-b", "side"]).await?;
+    tokio::fs::write(format!("{work}/SIDE.md"), "side work\n").await?;
+    git(&work, ["add", "-A"]).await?;
+    git_dated(
+        &work,
+        "Ada",
+        "ada@example.com",
+        "2026-06-01T13:00:00+00:00",
+        &["commit", "-m", "side work"],
+    )
+    .await?;
+    git(&work, ["checkout", "main"]).await?;
+    git_dated(
+        &work,
+        "Taylor",
+        "taylor@example.com",
+        "2026-06-01T14:00:00+00:00",
+        &["merge", "--no-ff", "side", "-m", "merge side"],
+    )
+    .await?;
+
+    git(&work, ["push", &support::repository_dir(repository.id), "--all"]).await?;
+
+    tokio::fs::remove_dir_all(&work).await.ok();
+
+    Ok((repository, user))
+}
+
 async fn git<'a>(work: &'a str, args: impl IntoIterator<Item = &'a str>) -> laravel::Result<()> {
     let full = ["git", "-C", work].into_iter().chain(args);
 

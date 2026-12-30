@@ -58,6 +58,8 @@ type JourneyEvent = {
 
 type Approval = { id: number; user_id: number; sha: string | null; person: { name: string } };
 
+type Commit = { sha: string; subject: string; author: string; email: string; date: string };
+
 type DiffComment = {
     id: number;
     path: string;
@@ -76,6 +78,7 @@ type Props = {
     agent_runs: AgentRun[];
     journey: JourneyEvent[];
     checks: Check[];
+    commits: Commit[];
     has_ci: boolean;
     approvals: Approval[];
     can_write: boolean;
@@ -128,6 +131,7 @@ export default function Show({
     agent_runs,
     journey,
     checks,
+    commits,
     has_ci,
     approvals,
     can_write,
@@ -354,6 +358,39 @@ export default function Show({
                             <p className="whitespace-pre-wrap text-sm text-kiln-dim">{change_request.body}</p>
                         </section>
                     )}
+
+                    <section className="mt-6">
+                        <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">
+                            commits ({change_request.base_branch}..{change_request.head_branch})
+                        </h2>
+                        {commits.length === 0 ? (
+                            <p className="mt-2 font-mono text-xs text-kiln-muted">
+                                No commits on {change_request.head_branch} beyond {change_request.base_branch} yet.
+                            </p>
+                        ) : (
+                            <ul className="mt-2 space-y-1">
+                                {commits.map((commit) => (
+                                    <li
+                                        key={commit.sha}
+                                        className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
+                                    >
+                                        <Link
+                                            href={`/repositories/${repository.id}/commit/${commit.sha}`}
+                                            className="font-mono text-xs text-ember-bright hover:underline"
+                                        >
+                                            {commit.sha.slice(0, 7)}
+                                        </Link>
+                                        <span className="text-kiln-text">{commit.subject}</span>
+                                        <span className="font-mono text-xs text-kiln-muted">{commit.author}</span>
+                                        <span className="font-mono text-xs text-kiln-muted">{commit.email}</span>
+                                        <span className="font-mono text-xs text-kiln-muted" title={commit.date}>
+                                            {new Date(commit.date).toLocaleString()}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
 
                     <section className="mt-6">
                         <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">evidence</h2>

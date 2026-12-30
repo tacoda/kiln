@@ -65,6 +65,9 @@ type Owner = { name: string; email: string };
 
 type SharedProps = { auth: { user: { id: number; name: string; email: string } | null } };
 
+type TreeEntry = { name: string; path: string; is_dir: boolean; size: number | null };
+type CodeTree = { ref: string; entries: TreeEntry[] };
+
 type Deployment = {
     id: number;
     environment: string;
@@ -100,15 +103,16 @@ type Props = {
     default_branch: string;
     branches: Branch[];
     mirror: Mirror | null;
+    code: CodeTree;
 };
 
-// Repository tabs use the shared vocabulary and live in the URL as
+// Repository tabs use the shared vocabulary and live in the URL as ?tab=code,
 // ?tab=changes, ?tab=issues, ?tab=runs, ?tab=workflows, ?tab=deploys,
 // ?tab=members (plus branches and mirror, which exist as surfaces).
 // History is its own page; Settings joins the page tabs for admins. The
-// default is `changes` until a code browser lands (#7).
+// code browser (#7) has landed: Code is a tab and the default.
 const PAGE_TABS = [...REPOSITORY_TABS.filter((tab) => tab.key !== 'history'), { key: 'settings', label: 'Settings' }];
-const DEFAULT_TAB = 'changes';
+const DEFAULT_TAB = 'code';
 
 export default function Show({
     repository,
@@ -127,6 +131,7 @@ export default function Show({
     default_branch,
     branches,
     mirror,
+    code,
 }: Props) {
     // The tab lives in the URL, so it is linkable, deep links work, and
     // reload/back/forward preserve it. Read from the Inertia page URL so the
@@ -175,6 +180,58 @@ export default function Show({
             <RepositoryTabs repositoryId={repository.id} active={tab} tabs={tabs} className="mt-8" />
 
             <section className="py-5">
+                {tab === 'code' && (
+                    <>
+                        <div className="mb-3 flex flex-wrap items-center gap-2">
+                            <span className="font-mono text-xs text-kiln-muted">browsing</span>
+                            <Link
+                                href={`/repositories/${repository.id}/commits/${encodeURIComponent(code.ref)}`}
+                                className="rounded border border-kiln-border px-1.5 py-0.5 font-mono text-xs text-kiln-dim hover:border-ember hover:text-ember-bright"
+                            >
+                                {code.ref} · commits
+                            </Link>
+                            {branches
+                                .filter((branch) => branch.name !== code.ref)
+                                .map((branch) => (
+                                    <Link
+                                        key={branch.name}
+                                        href={`/repositories/${repository.id}/code?ref=${encodeURIComponent(branch.name)}`}
+                                        className="rounded border border-kiln-border px-1.5 py-0.5 font-mono text-xs text-kiln-dim hover:border-ember hover:text-ember-bright"
+                                    >
+                                        {branch.name}
+                                        {branch.is_default && ' (default)'}
+                                    </Link>
+                                ))}
+                        </div>
+                        {code.entries.length === 0 ? (
+                            <EmptyState hint="No files yet — this repository has no commits on its default branch." />
+                        ) : (
+                            <ul className="divide-y divide-kiln-border rounded-lg border border-kiln-border">
+                                {code.entries.map((entry) => (
+                                    <li key={entry.path}>
+                                        <Link
+                                            href={`/repositories/${repository.id}/code/${encodeURIComponent(entry.path)}`}
+                                            className="flex items-center gap-3 px-3 py-2 hover:bg-kiln-surface2"
+                                        >
+                                            <span
+                                                className={`font-mono text-sm ${entry.is_dir ? 'text-ember-bright' : 'text-kiln-text'}`}
+                                            >
+                                                {entry.name}
+                                                {entry.is_dir && <span className="text-kiln-muted">/</span>}
+                                            </span>
+                                            {!entry.is_dir && entry.size != null && (
+                                                <span className="ml-auto font-mono text-xs text-kiln-muted">
+                                                    {entry.size} B
+                                                </span>
+                                            )}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </>
+                )}
+
                 {tab === 'branches' && (
                     <>
                         {can_write && (

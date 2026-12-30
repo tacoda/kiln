@@ -118,6 +118,11 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
 
     let can_write = user.can(RepositoryPolicy::write, &repository).await?;
 
+    // The commits this change carries, from the base branch to the head
+    // branch, with their authors — empty when either branch is gone.
+    let commits =
+        support::branch_commits(repository.id, &change_request.base_branch, &change_request.head_branch).await?;
+
     // The evidence the land decision reads: whether the branch's workflow
     // declares an agent review, and whether one reported on the latest
     // firing.
@@ -163,6 +168,7 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
             agent_runs,
             journey,
             checks,
+            commits,
             has_ci,
             approvals,
             can_write,

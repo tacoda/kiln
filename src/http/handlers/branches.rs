@@ -113,6 +113,9 @@ pub async fn show(
 
     let commits = support::branch_commits(repository.id, &default, &branch).await?;
 
+    // The recent history on this ref itself, for the commits section.
+    let recent_commits = support::list_commits(repository.id, &branch, 30).await?;
+
     let files = support::files_at_ref(repository.id, &branch).await?;
 
     let diff = support::branch_diff(repository.id, &default, &branch).await?;
@@ -146,6 +149,7 @@ pub async fn show(
             ahead,
             behind,
             commits,
+            recent_commits,
             files,
             diff,
             runs,

@@ -882,7 +882,7 @@ async fn a_diff_comment_anchors_to_its_line_and_joins_the_case_file(app: Applica
             .unwrap();
 
     support::write_worktree_file(&change_request, "docs/notes.md", "first\nsecond\nthird\n").await?;
-    support::commit_worktree(&change_request, "the change").await?;
+    support::commit_worktree_as(&change_request, "the change", "Taylor", "taylor@kiln.test").await?;
 
     let diff = support::worktree_diff(&change_request).await?;
 

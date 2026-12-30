@@ -2,14 +2,14 @@ import { Form, Link } from '@inertiajs/react';
 
 import { Button } from '../../components/button';
 import { CopyBox } from '../../components/copy_box';
+import { DiffView } from '../../components/diff_view';
 import { EmptyState } from '../../components/empty_state';
 import { FormField } from '../../components/form_field';
 import { StatusBadge } from '../../components/status_badge';
 
 type Commit = { sha: string; subject: string; author: string; email: string; date: string };
 type RefFile = { path: string; size: number | null };
-type DiffLine = { kind: string; text: string; number: number | null };
-type DiffFile = { path: string; lines: DiffLine[] };
+type DiffFile = { path: string; lines: { kind: string; text: string; number: number | null }[] };
 type Run = { id: number; branch: string; sha: string; status: string; trigger: string };
 type ChangeRequest = { id: number; number: number; title: string; state: string };
 
@@ -23,21 +23,13 @@ type Props = {
     ahead: number;
     behind: number;
     commits: Commit[];
+    recent_commits: Commit[];
     files: RefFile[];
     diff: DiffFile[];
     runs: Run[];
     change_requests: ChangeRequest[];
     clone_url: string;
 };
-
-const lineClass = (kind: string) =>
-    kind === 'add'
-        ? 'bg-kiln-success/10 text-kiln-success'
-        : kind === 'del'
-          ? 'bg-kiln-danger/10 text-kiln-danger'
-          : kind === 'hunk'
-            ? 'text-kiln-muted'
-            : 'text-kiln-dim';
 
 export default function Show({
     repository,
@@ -49,6 +41,7 @@ export default function Show({
     ahead,
     behind,
     commits,
+    recent_commits,
     files,
     diff,
     runs,
@@ -85,6 +78,21 @@ export default function Show({
             <p className="mt-1 font-mono text-xs text-kiln-muted">
                 {ahead} ahead · {behind} behind {defaultBranch}
             </p>
+
+            <div className="mt-2 flex flex-wrap gap-2 font-mono text-xs">
+                <Link
+                    href={`/repositories/${repository.id}/code?ref=${encodeURIComponent(branch)}`}
+                    className="rounded border border-kiln-border px-1.5 py-0.5 text-kiln-dim hover:border-ember hover:text-ember-bright"
+                >
+                    browse code at this branch
+                </Link>
+                <Link
+                    href={`/repositories/${repository.id}/commits/${encodeURIComponent(branch)}`}
+                    className="rounded border border-kiln-border px-1.5 py-0.5 text-kiln-dim hover:border-ember hover:text-ember-bright"
+                >
+                    all commits
+                </Link>
+            </div>
 
             <div className="mt-4 space-y-2">
                 <CopyBox label="Fetch this branch" value={`git fetch ${clone_url} ${branch}`} />
@@ -156,10 +164,42 @@ export default function Show({
                     <ul className="space-y-1">
                         {commits.map((commit) => (
                             <li key={commit.sha} className="flex items-center gap-3 text-sm">
-                                <span className="font-mono text-xs text-kiln-muted">{commit.sha.slice(0, 7)}</span>
+                                <Link
+                                    href={`/repositories/${repository.id}/commit/${commit.sha}`}
+                                    className="font-mono text-xs text-ember-bright hover:underline"
+                                >
+                                    {commit.sha.slice(0, 7)}
+                                </Link>
                                 <span className="text-kiln-text">{commit.subject}</span>
                                 <span className="font-mono text-xs text-kiln-muted">{commit.author}</span>
                                 <span className="font-mono text-xs text-kiln-muted">
+                                    {new Date(commit.date).toLocaleString()}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </section>
+
+            <section className="mt-8">
+                <h3 className="mb-2 font-mono text-xs uppercase tracking-wider text-kiln-muted">
+                    recent commits on {branch}
+                </h3>
+                {recent_commits.length === 0 ? (
+                    <EmptyState hint="No commits on this branch yet." />
+                ) : (
+                    <ul className="space-y-1">
+                        {recent_commits.map((commit) => (
+                            <li key={commit.sha} className="flex items-center gap-3 text-sm">
+                                <Link
+                                    href={`/repositories/${repository.id}/commit/${commit.sha}`}
+                                    className="font-mono text-xs text-ember-bright hover:underline"
+                                >
+                                    {commit.sha.slice(0, 7)}
+                                </Link>
+                                <span className="text-kiln-text">{commit.subject}</span>
+                                <span className="font-mono text-xs text-kiln-muted">{commit.author}</span>
+                                <span className="font-mono text-xs text-kiln-muted" title={commit.date}>
                                     {new Date(commit.date).toLocaleString()}
                                 </span>
                             </li>
@@ -195,22 +235,7 @@ export default function Show({
                         nothing changed against {defaultBranch}.
                     </p>
                 ) : (
-                    <div className="space-y-4">
-                        {diff.map((file) => (
-                            <section key={file.path} className="overflow-hidden rounded-lg border border-kiln-border">
-                                <h4 className="border-b border-kiln-border bg-kiln-surface px-4 py-2 font-mono text-xs text-ember-bright">
-                                    {file.path}
-                                </h4>
-                                <pre className="overflow-x-auto bg-kiln-bg p-0 font-mono text-xs leading-5">
-                                    {file.lines.map((line, index) => (
-                                        <div key={index} className={`px-4 whitespace-pre ${lineClass(line.kind)}`}>
-                                            {line.text}
-                                        </div>
-                                    ))}
-                                </pre>
-                            </section>
-                        ))}
-                    </div>
+                    <DiffView diff={diff} />
                 )}
             </section>
 
