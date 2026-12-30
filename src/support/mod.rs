@@ -43,5 +43,5 @@ pub use worktree::{
     forget_file_writer as forget_worktree_file_writer, jail as jail_to_worktree, parse_diff,
     read as read_worktree_file, rebase as rebase_worktree, rebasing as rebase_in_progress,
     record_file_writer as record_worktree_file_writer, rename as rename_worktree_file, status as worktree_status,
-    version_of as version_of_worktree_file, write as write_worktree_file,
+    version_of as version_of_worktree_file, worktree_write_lock, write as write_worktree_file,
 };

@@ -1,11 +1,30 @@
 use laravel::process::Process;
 use serde::Serialize;
 use sha2::Digest;
+use std::collections::HashMap;
+use std::sync::{Arc, LazyLock};
 
 use super::refused;
 
 use crate::models::ChangeRequest;
 use crate::support::{head_sha, repository_dir, worktree_dir};
+
+/// One write lock per change request's worktree, so a version check and
+/// the write it guards cannot interleave with another writer's.
+static WORKTREE_WRITE_LOCKS: LazyLock<tokio::sync::Mutex<HashMap<u64, Arc<tokio::sync::Mutex<()>>>>> =
+    LazyLock::new(|| tokio::sync::Mutex::new(HashMap::new()));
+
+/// The write lock for one change request's worktree. Hold it across a
+/// version check and the write that follows, so a concurrent writer cannot
+/// slip between them.
+pub async fn worktree_write_lock(change_request_id: u64) -> Arc<tokio::sync::Mutex<()>> {
+    WORKTREE_WRITE_LOCKS
+        .lock()
+        .await
+        .entry(change_request_id)
+        .or_default()
+        .clone()
+}
 
 /// Everything the browser editor needs, jailed to a change request's
 /// worktree: paths never escape it, and writes stay inside it.

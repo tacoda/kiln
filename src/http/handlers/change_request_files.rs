@@ -191,6 +191,10 @@ pub async fn save(
 
     ensure_worktree(&change_request).await?;
 
+    // Held across the version check and the write, so a concurrent writer
+    // cannot slip between them.
+    let _write_guard = support::worktree_write_lock(change_request.id).await;
+
     let current = support::version_of_worktree_file(&change_request, &input.path).await?;
 
     // A loaded version that no longer matches refuses the write; a client
@@ -286,6 +290,10 @@ pub async fn store(
     authorize_write(&user, &change_request).await?;
 
     ensure_worktree(&change_request).await?;
+
+    // Held across the exists check and the write, so a concurrent creator
+    // cannot slip between them.
+    let _write_guard = support::worktree_write_lock(change_request.id).await;
 
     if support::version_of_worktree_file(&change_request, &input.path)
         .await?
@@ -402,6 +410,10 @@ pub async fn destroy(
         return Err(crate::support::refused("this change request has already been decided").into());
     }
 
+    // Held across the version check and the delete, so a concurrent writer
+    // cannot slip between them.
+    let _write_guard = support::worktree_write_lock(change_request.id).await;
+
     let current = support::version_of_worktree_file(&change_request, &input.path).await?;
 
     if let Some(loaded) = &input.version
@@ -453,6 +465,10 @@ pub async fn rename(
     if change_request.state != ChangeRequestState::Open {
         return Err(crate::support::refused("this change request has already been decided").into());
     }
+
+    // Held across the version check and the rename, so a concurrent writer
+    // cannot slip between them.
+    let _write_guard = support::worktree_write_lock(change_request.id).await;
 
     let current = support::version_of_worktree_file(&change_request, &input.path).await?;
 
