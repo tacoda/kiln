@@ -248,36 +248,6 @@ None.
 P1
 
 ```text
-A signed-out visitor uses the sample action
-```
-
-```text
-A redirect to the login page and no repository created
-```
-
-```text
-Only a signed-in user can start a sample
-```
-
-##### Disposition
-
-Tested
-
-tests\/sample\_repository\.rs
-
-guests\_cannot\_start\_a\_sample\_repository\_and\_are\_sent\_to\_login
-
-None.
-
-###### Obligations
-
-None.
-
-##### Covers
-
-P1
-
-```text
 A signed-in user clicks Try a sample repository again after their sample repository was archived
 ```
 
@@ -332,6 +302,423 @@ None.
 ###### Obligations
 
 None.
+
+##### Covers
+
+P1
+
+```text
+A signed-out visitor uses the sample action
+```
+
+```text
+A redirect to the login page, and the repositories table still holds zero rows afterwards
+```
+
+```text
+Only a signed-in user can start a sample; a guest's click creates nothing
+```
+
+##### Disposition
+
+Tested
+
+tests\/sample\_repository\.rs
+
+guests\_cannot\_start\_a\_sample\_repository\_and\_are\_sent\_to\_login
+
+None.
+
+###### Obligations
+
+None.
+
+### S2
+
+##### Covers
+
+P2
+
+```text
+A fresh signed-in user with no repositories opens the dashboard and opens the command palette
+```
+
+```text
+The palette lists a Try a sample repository entry that POSTs /sample-repository instead of navigating to a page
+```
+
+```text
+The command palette offers the one-click sample from any page, so a first-run user finds it without reading the dashboard
+```
+
+##### Disposition
+
+Tested
+
+tests\/sample\_onboarding\.rs
+
+the\_command\_palette\_offers\_the\_sample\_action\_on\_the\_dashboard
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A fresh signed-in user with no repositories opens the dashboard
+```
+
+```text
+The first-run empty state shows the change-request loop explanation and a Try a sample repository action that POSTs /sample-repository, and carries no checklist while no sample repository exists
+```
+
+```text
+The dashboard first-run empty state guides to a clear next action instead of a dead end
+```
+
+##### Disposition
+
+Tested
+
+tests\/sample\_onboarding\.rs
+
+the\_dashboard\_empty\_state\_offers\_the\_sample\_action\_and\_no\_checklist\_before\_a\_sample
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A signed-in user who already has a sample repository opens the dashboard
+```
+
+```text
+The payload names the sample repository with its id, name and link so the guided checklist renders there
+```
+
+```text
+After the sample, the dashboard shows the guided next-steps checklist
+```
+
+##### Disposition
+
+Tested
+
+tests\/sample\_onboarding\.rs
+
+the\_dashboard\_carries\_the\_sample\_repository\_for\_the\_checklist\_once\_one\_exists
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A signed-in user opens the page of their sample repository
+```
+
+```text
+The page is marked as a sample and offers the Try a sample repository action in its empty states, and the command palette offers it too
+```
+
+```text
+The repository page explains the change-request loop and offers the sample action in its runs, workflows and change-request empty states
+```
+
+##### Disposition
+
+Tested
+
+tests\/sample\_onboarding\.rs
+
+the\_repository\_page\_marks\_a\_sample\_repository\_and\_offers\_the\_sample\_action
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A signed-in user opens the page of an ordinary repository
+```
+
+```text
+The page is not marked as a sample, so no checklist ever renders for it
+```
+
+```text
+Non-sample repositories never show the guided checklist
+```
+
+##### Disposition
+
+Tested
+
+tests\/sample\_onboarding\.rs
+
+the\_repository\_page\_never\_marks\_an\_ordinary\_repository\_as\_a\_sample
+
+```text
+This row also passes if the page omits the sample props for every repository; the sample-marked rows in the same oracle catch that omission
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A signed-in user opens the change-request page of their sample repository while it has no change requests
+```
+
+```text
+The empty state offers the next action, open a change request, plus the Try a sample repository action, and marks the repository as a sample
+```
+
+```text
+The change-request page guides a first-run user to the next action instead of rendering a bare list
+```
+
+##### Disposition
+
+Tested
+
+tests\/sample\_onboarding\.rs
+
+the\_change\_request\_page\_empty\_state\_offers\_the\_sample\_action\_and\_marks\_a\_sample\_repository
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A signed-in user opens the run page of a run on their sample repository after opening a change request on it
+```
+
+```text
+The run is marked as a sample and the payload carries the repository and the change request, so the checklist links to open a change request, edit and commit in the browser at /change-requests/{id}/files, and land on passing evidence at /change-requests/{id}
+```
+
+```text
+After the sample, the run page shows the dismissible checklist with each step linked to the right place
+```
+
+##### Disposition
+
+Tested
+
+tests\/sample\_onboarding\.rs
+
+the\_run\_page\_marks\_a\_sample\_run\_and\_carries\_the\_change\_request\_for\_the\_checklist\_links
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A signed-in user opens the run page of a run on an ordinary repository
+```
+
+```text
+The run is not marked as a sample and carries no checklist context, so no checklist renders
+```
+
+```text
+Non-sample runs never show the guided checklist
+```
+
+##### Disposition
+
+Tested
+
+tests\/sample\_onboarding\.rs
+
+the\_run\_page\_never\_marks\_an\_ordinary\_repository\_run
+
+```text
+This row also passes if the run page omits the sample props for every run; the sample-run row in the same oracle catches that omission
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A fresh account registers in the browser, triggers the sample from the command palette, and follows the checklist on the resulting run page
+```
+
+```text
+The empty states show the sample action and a next action; the palette entry POSTs and lands on the run page; the checklist links each step to open a change request, edit and commit in the browser, and land on passing evidence; dismissing the checklist persists across reloads through localStorage and never blocks rendering; an ordinary repository never shows the checklist
+```
+
+```text
+A new account follows the guided onboarding from one click through the change-request loop, and the checklist dismissal sticks across pages
+```
+
+##### Disposition
+
+Tested
+
+tests\/e2e\/sample\-onboarding\.mjs
+
+onboarding journey\: empty states\, palette sample action\, checklist links and dismissal
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The same signed-in user clicks Try a sample repository a second time
+```
+
+```text
+The click redirects to the existing latest run of the same single sample repository; no second repository row and no second run appear
+```
+
+```text
+Clicking again creates no duplicate repository and no duplicate run
+```
+
+##### Disposition
+
+Tested
+
+tests\/sample\_repository\.rs
+
+a\_second\_click\_reuses\_the\_sample\_repository\_and\_its\_latest\_run
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+One signed-in user clicks Try a sample repository twice at the same moment
+```
+
+```text
+Both clicks redirect and exactly one sample repository row exists for the user
+```
+
+```text
+Double-clicks or two tabs cannot create duplicate sample repositories
+```
+
+##### Disposition
+
+Tested
+
+tests\/sample\_repository\.rs
+
+two\_concurrent\_clicks\_leave\_a\_single\_sample\_repository
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+A fresh signed-in user clicks Try a sample repository once
+```
+
+```text
+The seeded default branch holds exactly the README, the small text file and the sample workflow file, and the workflow parses with the manual trigger, two root jobs forming a parallel pair, and one job needing both roots
+```
+
+```text
+One click seeds a clean, quick, shell-only sample that the real pipeline can parse and run
+```
+
+##### Disposition
+
+Tested
+
+tests\/sample\_repository\.rs
+
+one\_click\_seeds\_a\_sample\_repository\_and\_lands\_on\_its\_passing\_run
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+A signed-in user clicks Try a sample repository while earlier candidate names are already taken, including gaps and unrelated names
+```
+
+```text
+The sample takes the first free candidate name in order, never a taken one
+```
+
+```text
+Every sample gets a unique, valid name even when earlier candidates are taken
+```
+
+##### Disposition
+
+Tested
+
+tests\/sample\_repository\.rs
+
+a\_taken\_name\_moves\_the\_sample\_repository\_to\_the\_next\_candidate
+
+None.
+
+###### Obligations
+
 
 ## Expectations
 

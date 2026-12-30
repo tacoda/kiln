@@ -375,33 +375,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>A signed-out visitor uses the sample action
-</code></pre>
-
-<pre><code>A redirect to the login page and no repository created
-</code></pre>
-
-<pre><code>Only a signed-in user can start a sample
-</code></pre>
-
-<h5>Disposition</h5>
-
-<p>Tested</p>
-
-<p>tests/sample_repository.rs</p>
-
-<p>guests_cannot_start_a_sample_repository_and_are_sent_to_login</p>
-
-<p>None.</p>
-
-<h6>Obligations</h6>
-
-<p>None.</p>
-
-<h5>Covers</h5>
-
-<p>P1</p>
-
 <pre><code>A signed-in user clicks Try a sample repository again after their sample repository was archived
 </code></pre>
 
@@ -451,6 +424,379 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 <p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A signed-out visitor uses the sample action
+</code></pre>
+
+<pre><code>A redirect to the login page, and the repositories table still holds zero rows afterwards
+</code></pre>
+
+<pre><code>Only a signed-in user can start a sample; a guest&#x27;s click creates nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/sample_repository.rs</p>
+
+<p>guests_cannot_start_a_sample_repository_and_are_sent_to_login</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A fresh signed-in user with no repositories opens the dashboard and opens the command palette
+</code></pre>
+
+<pre><code>The palette lists a Try a sample repository entry that POSTs /sample-repository instead of navigating to a page
+</code></pre>
+
+<pre><code>The command palette offers the one-click sample from any page, so a first-run user finds it without reading the dashboard
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/sample_onboarding.rs</p>
+
+<p>the_command_palette_offers_the_sample_action_on_the_dashboard</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A fresh signed-in user with no repositories opens the dashboard
+</code></pre>
+
+<pre><code>The first-run empty state shows the change-request loop explanation and a Try a sample repository action that POSTs /sample-repository, and carries no checklist while no sample repository exists
+</code></pre>
+
+<pre><code>The dashboard first-run empty state guides to a clear next action instead of a dead end
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/sample_onboarding.rs</p>
+
+<p>the_dashboard_empty_state_offers_the_sample_action_and_no_checklist_before_a_sample</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A signed-in user who already has a sample repository opens the dashboard
+</code></pre>
+
+<pre><code>The payload names the sample repository with its id, name and link so the guided checklist renders there
+</code></pre>
+
+<pre><code>After the sample, the dashboard shows the guided next-steps checklist
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/sample_onboarding.rs</p>
+
+<p>the_dashboard_carries_the_sample_repository_for_the_checklist_once_one_exists</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A signed-in user opens the page of their sample repository
+</code></pre>
+
+<pre><code>The page is marked as a sample and offers the Try a sample repository action in its empty states, and the command palette offers it too
+</code></pre>
+
+<pre><code>The repository page explains the change-request loop and offers the sample action in its runs, workflows and change-request empty states
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/sample_onboarding.rs</p>
+
+<p>the_repository_page_marks_a_sample_repository_and_offers_the_sample_action</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A signed-in user opens the page of an ordinary repository
+</code></pre>
+
+<pre><code>The page is not marked as a sample, so no checklist ever renders for it
+</code></pre>
+
+<pre><code>Non-sample repositories never show the guided checklist
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/sample_onboarding.rs</p>
+
+<p>the_repository_page_never_marks_an_ordinary_repository_as_a_sample</p>
+
+<pre><code>This row also passes if the page omits the sample props for every repository; the sample-marked rows in the same oracle catch that omission
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A signed-in user opens the change-request page of their sample repository while it has no change requests
+</code></pre>
+
+<pre><code>The empty state offers the next action, open a change request, plus the Try a sample repository action, and marks the repository as a sample
+</code></pre>
+
+<pre><code>The change-request page guides a first-run user to the next action instead of rendering a bare list
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/sample_onboarding.rs</p>
+
+<p>the_change_request_page_empty_state_offers_the_sample_action_and_marks_a_sample_repository</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A signed-in user opens the run page of a run on their sample repository after opening a change request on it
+</code></pre>
+
+<pre><code>The run is marked as a sample and the payload carries the repository and the change request, so the checklist links to open a change request, edit and commit in the browser at /change-requests/{id}/files, and land on passing evidence at /change-requests/{id}
+</code></pre>
+
+<pre><code>After the sample, the run page shows the dismissible checklist with each step linked to the right place
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/sample_onboarding.rs</p>
+
+<p>the_run_page_marks_a_sample_run_and_carries_the_change_request_for_the_checklist_links</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A signed-in user opens the run page of a run on an ordinary repository
+</code></pre>
+
+<pre><code>The run is not marked as a sample and carries no checklist context, so no checklist renders
+</code></pre>
+
+<pre><code>Non-sample runs never show the guided checklist
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/sample_onboarding.rs</p>
+
+<p>the_run_page_never_marks_an_ordinary_repository_run</p>
+
+<pre><code>This row also passes if the run page omits the sample props for every run; the sample-run row in the same oracle catches that omission
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A fresh account registers in the browser, triggers the sample from the command palette, and follows the checklist on the resulting run page
+</code></pre>
+
+<pre><code>The empty states show the sample action and a next action; the palette entry POSTs and lands on the run page; the checklist links each step to open a change request, edit and commit in the browser, and land on passing evidence; dismissing the checklist persists across reloads through localStorage and never blocks rendering; an ordinary repository never shows the checklist
+</code></pre>
+
+<pre><code>A new account follows the guided onboarding from one click through the change-request loop, and the checklist dismissal sticks across pages
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/e2e/sample-onboarding.mjs</p>
+
+<p>onboarding journey: empty states, palette sample action, checklist links and dismissal</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The same signed-in user clicks Try a sample repository a second time
+</code></pre>
+
+<pre><code>The click redirects to the existing latest run of the same single sample repository; no second repository row and no second run appear
+</code></pre>
+
+<pre><code>Clicking again creates no duplicate repository and no duplicate run
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/sample_repository.rs</p>
+
+<p>a_second_click_reuses_the_sample_repository_and_its_latest_run</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>One signed-in user clicks Try a sample repository twice at the same moment
+</code></pre>
+
+<pre><code>Both clicks redirect and exactly one sample repository row exists for the user
+</code></pre>
+
+<pre><code>Double-clicks or two tabs cannot create duplicate sample repositories
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/sample_repository.rs</p>
+
+<p>two_concurrent_clicks_leave_a_single_sample_repository</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A fresh signed-in user clicks Try a sample repository once
+</code></pre>
+
+<pre><code>The seeded default branch holds exactly the README, the small text file and the sample workflow file, and the workflow parses with the manual trigger, two root jobs forming a parallel pair, and one job needing both roots
+</code></pre>
+
+<pre><code>One click seeds a clean, quick, shell-only sample that the real pipeline can parse and run
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/sample_repository.rs</p>
+
+<p>one_click_seeds_a_sample_repository_and_lands_on_its_passing_run</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A signed-in user clicks Try a sample repository while earlier candidate names are already taken, including gaps and unrelated names
+</code></pre>
+
+<pre><code>The sample takes the first free candidate name in order, never a taken one
+</code></pre>
+
+<pre><code>Every sample gets a unique, valid name even when earlier candidates are taken
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/sample_repository.rs</p>
+
+<p>a_taken_name_moves_the_sample_repository_to_the_next_candidate</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

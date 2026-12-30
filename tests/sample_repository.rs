@@ -1,7 +1,7 @@
 use laravel::process;
 use laravel::testing::prelude::*;
 
-use app::models::{Build, BuildStatus, BuildStep, StepStatus};
+use app::models::{Build, BuildStatus, BuildStep, Repository, StepStatus};
 use app::support;
 use app::workflows::definition::{self, StepKind};
 
@@ -19,8 +19,13 @@ const SAMPLE_ROOT_JOBS: [&str; 2] = ["check-readme", "greet"];
 const SAMPLE_DEPENDENT_JOB: &str = "summarize";
 
 #[laravel::test]
-async fn guests_cannot_start_a_sample_repository_and_are_sent_to_login(app: Application) {
-    app.post("/sample-repository").await.assert_redirect();
+async fn guests_cannot_start_a_sample_repository_and_are_sent_to_login(app: Application) -> laravel::Result<()> {
+    app.post("/sample-repository").await.assert_redirect_to("/login");
+
+    let repositories = Repository::query().count().await?;
+    assert_eq!(repositories, 0, "a guest's refused click creates no repository row");
+
+    Ok(())
 }
 
 #[laravel::test]

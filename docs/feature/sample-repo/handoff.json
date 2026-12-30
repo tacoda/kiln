@@ -136,19 +136,6 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "guests_cannot_start_a_sample_repository_and_are_sent_to_login",
-"test_path": "tests/sample_repository.rs"
-},
-"expected": "F204",
-"stimulus": "F203",
-"user_result": "F205"
-},
-{
-"covers": [
-"P1"
-],
-"disposition": {
-"kind": "Tested",
 "test": "an_archived_sample_repository_refuses_a_new_run_and_stays",
 "test_path": "tests/sample_repository.rs"
 },
@@ -168,6 +155,223 @@
 "expected": "F210",
 "stimulus": "F209",
 "user_result": "F211"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "guests_cannot_start_a_sample_repository_and_are_sent_to_login",
+"test_path": "tests/sample_repository.rs"
+},
+"expected": "F212",
+"stimulus": "F203",
+"user_result": "F213"
+}
+],
+"S2": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "the_command_palette_offers_the_sample_action_on_the_dashboard",
+"test_path": "tests/sample_onboarding.rs"
+},
+"expected": "F215",
+"stimulus": "F214",
+"user_result": "F216"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "the_dashboard_empty_state_offers_the_sample_action_and_no_checklist_before_a_sample",
+"test_path": "tests/sample_onboarding.rs"
+},
+"expected": "F218",
+"stimulus": "F217",
+"user_result": "F219"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"test": "the_dashboard_carries_the_sample_repository_for_the_checklist_once_one_exists",
+"test_path": "tests/sample_onboarding.rs"
+},
+"expected": "F221",
+"stimulus": "F220",
+"user_result": "F222"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"test": "the_repository_page_marks_a_sample_repository_and_offers_the_sample_action",
+"test_path": "tests/sample_onboarding.rs"
+},
+"expected": "F224",
+"stimulus": "F223",
+"user_result": "F225"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F229",
+"test": "the_repository_page_never_marks_an_ordinary_repository_as_a_sample",
+"test_path": "tests/sample_onboarding.rs"
+},
+"expected": "F227",
+"stimulus": "F226",
+"user_result": "F228"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "the_change_request_page_empty_state_offers_the_sample_action_and_marks_a_sample_repository",
+"test_path": "tests/sample_onboarding.rs"
+},
+"expected": "F231",
+"stimulus": "F230",
+"user_result": "F232"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"test": "the_run_page_marks_a_sample_run_and_carries_the_change_request_for_the_checklist_links",
+"test_path": "tests/sample_onboarding.rs"
+},
+"expected": "F234",
+"stimulus": "F233",
+"user_result": "F235"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F239",
+"test": "the_run_page_never_marks_an_ordinary_repository_run",
+"test_path": "tests/sample_onboarding.rs"
+},
+"expected": "F237",
+"stimulus": "F236",
+"user_result": "F238"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F159"
+],
+"test": "onboarding journey: empty states, palette sample action, checklist links and dismissal",
+"test_path": "tests/e2e/sample-onboarding.mjs"
+},
+"expected": "F241",
+"stimulus": "F240",
+"user_result": "F242"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F66"
+],
+"test": "a_second_click_reuses_the_sample_repository_and_its_latest_run",
+"test_path": "tests/sample_repository.rs"
+},
+"expected": "F182",
+"stimulus": "F181",
+"user_result": "F183"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F67"
+],
+"test": "two_concurrent_clicks_leave_a_single_sample_repository",
+"test_path": "tests/sample_repository.rs"
+},
+"expected": "F185",
+"stimulus": "F184",
+"user_result": "F186"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F70",
+"L3/F73"
+],
+"test": "one_click_seeds_a_sample_repository_and_lands_on_its_passing_run",
+"test_path": "tests/sample_repository.rs"
+},
+"expected": "F243",
+"stimulus": "F177",
+"user_result": "F244"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F76"
+],
+"test": "a_taken_name_moves_the_sample_repository_to_the_next_candidate",
+"test_path": "tests/sample_repository.rs"
+},
+"expected": "F246",
+"stimulus": "F245",
+"user_result": "F247"
 }
 ]
 },
@@ -176,7 +380,7 @@
 "C": 1,
 "D": 10,
 "E": 6,
-"F": 211,
+"F": 247,
 "K": 6,
 "L": 5,
 "P": 2,
@@ -1081,8 +1285,6 @@
 "F201": "The created sample repository still takes the first candidate name",
 "F202": "Unrelated names never consume a sample candidate",
 "F203": "A signed-out visitor uses the sample action",
-"F204": "A redirect to the login page and no repository created",
-"F205": "Only a signed-in user can start a sample",
 "F206": "A signed-in user clicks Try a sample repository again after their sample repository was archived",
 "F207": "A 409 refusal; the sample repository row remains and no new run starts",
 "F208": "An archived sample is reused as-is and refuses a new run instead of being duplicated or deleted",
@@ -1090,9 +1292,45 @@
 "F21": "The sample run fires on the default branch through the existing pipeline (trigger manual or push) and must pass in seconds; runner limits and the 30-minute step timeout are unchanged.",
 "F210": "The first click lands on a run page that shows the run succeeded; the second click lands on the same run",
 "F211": "A new account watches a passing sample run from one click, with no terminal, LLM provider or manual setup",
+"F212": "A redirect to the login page, and the repositories table still holds zero rows afterwards",
+"F213": "Only a signed-in user can start a sample; a guest's click creates nothing",
+"F214": "A fresh signed-in user with no repositories opens the dashboard and opens the command palette",
+"F215": "The palette lists a Try a sample repository entry that POSTs /sample-repository instead of navigating to a page",
+"F216": "The command palette offers the one-click sample from any page, so a first-run user finds it without reading the dashboard",
+"F217": "A fresh signed-in user with no repositories opens the dashboard",
+"F218": "The first-run empty state shows the change-request loop explanation and a Try a sample repository action that POSTs /sample-repository, and carries no checklist while no sample repository exists",
+"F219": "The dashboard first-run empty state guides to a clear next action instead of a dead end",
 "F22": "Clicking twice creates no duplicate repository; a seeding failure removes the repository row and directory and reports inline (409 refusal with a person-actionable reason).",
+"F220": "A signed-in user who already has a sample repository opens the dashboard",
+"F221": "The payload names the sample repository with its id, name and link so the guided checklist renders there",
+"F222": "After the sample, the dashboard shows the guided next-steps checklist",
+"F223": "A signed-in user opens the page of their sample repository",
+"F224": "The page is marked as a sample and offers the Try a sample repository action in its empty states, and the command palette offers it too",
+"F225": "The repository page explains the change-request loop and offers the sample action in its runs, workflows and change-request empty states",
+"F226": "A signed-in user opens the page of an ordinary repository",
+"F227": "The page is not marked as a sample, so no checklist ever renders for it",
+"F228": "Non-sample repositories never show the guided checklist",
+"F229": "This row also passes if the page omits the sample props for every repository; the sample-marked rows in the same oracle catch that omission",
 "F23": "Empty states and the guided checklist never block: dismissible, localStorage-only persistence, clear next action on Dashboard, repository and change-request pages, no push-only instructions.",
+"F230": "A signed-in user opens the change-request page of their sample repository while it has no change requests",
+"F231": "The empty state offers the next action, open a change request, plus the Try a sample repository action, and marks the repository as a sample",
+"F232": "The change-request page guides a first-run user to the next action instead of rendering a bare list",
+"F233": "A signed-in user opens the run page of a run on their sample repository after opening a change request on it",
+"F234": "The run is marked as a sample and the payload carries the repository and the change request, so the checklist links to open a change request, edit and commit in the browser at /change-requests/{id}/files, and land on passing evidence at /change-requests/{id}",
+"F235": "After the sample, the run page shows the dismissible checklist with each step linked to the right place",
+"F236": "A signed-in user opens the run page of a run on an ordinary repository",
+"F237": "The run is not marked as a sample and carries no checklist context, so no checklist renders",
+"F238": "Non-sample runs never show the guided checklist",
+"F239": "This row also passes if the run page omits the sample props for every run; the sample-run row in the same oracle catches that omission",
 "F24": "Out of scope: interactive tour libraries, sample agent/LLM runs, demo deployments. Test budget: the new tests stay inside the default CI suite share (300 s total).",
+"F240": "A fresh account registers in the browser, triggers the sample from the command palette, and follows the checklist on the resulting run page",
+"F241": "The empty states show the sample action and a next action; the palette entry POSTs and lands on the run page; the checklist links each step to open a change request, edit and commit in the browser, and land on passing evidence; dismissing the checklist persists across reloads through localStorage and never blocks rendering; an ordinary repository never shows the checklist",
+"F242": "A new account follows the guided onboarding from one click through the change-request loop, and the checklist dismissal sticks across pages",
+"F243": "The seeded default branch holds exactly the README, the small text file and the sample workflow file, and the workflow parses with the manual trigger, two root jobs forming a parallel pair, and one job needing both roots",
+"F244": "One click seeds a clean, quick, shell-only sample that the real pipeline can parse and run",
+"F245": "A signed-in user clicks Try a sample repository while earlier candidate names are already taken, including gaps and unrelated names",
+"F246": "The sample takes the first free candidate name in order, never a taken one",
+"F247": "Every sample gets a unique, valid name even when earlier candidates are taken",
 "F25": "The manual firing path already validates branch/sha, parses the workflow, creates the Build with force and starts the concurrency slot; the sample action calls it exactly as workflow_runs::store does (src/http/handlers/workflow_runs.rs:95).",
 "F26": "Bare-repo creation, the default-branch hook install and storage paths are the existing git adapter (create_repository at :38, install_default_branch_hook at :95, repository_dir); the sample action composes them in the same order as repositories::store.",
 "F27": "The 409 refusal with a person-actionable message is the app's existing inline error report.",
