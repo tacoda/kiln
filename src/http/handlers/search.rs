@@ -189,6 +189,9 @@ pub async fn show(user: Authenticated<User>, query: Query<SearchQuery>) -> larav
     // unreadable or unknown name yields zero hits and leaks no existence.
     let scope_ids: Vec<u64> = match &query.repository {
         None => repository_ids.clone(),
+        // No readable repositories means no scope to resolve the name in;
+        // skip the query so an empty IN list can never reach the database.
+        Some(_) if repository_ids.is_empty() => Vec::new(),
         Some(name) => laravel::db::query!(
             r#"
             SELECT id FROM repositories

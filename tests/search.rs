@@ -634,6 +634,36 @@ async fn a_viewer_who_cannot_read_the_repository_gets_zero_hits_of_every_type_co
     Ok(())
 }
 
+/// A viewer with no readable repositories still gets a rendered empty state,
+/// not an error, even when the URL carries a repository filter param.
+#[laravel::test]
+async fn a_viewer_with_no_readable_repositories_gets_an_empty_state_even_with_a_repository_param(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Zero".to_owned(),
+        email: "zero@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    let response = app
+        .get("/search?q=quixotic&repository=kiln-demo")
+        .acting_as(&user)
+        .await;
+
+    response.assert_ok();
+
+    let page = response.assert_inertia();
+
+    page.has_count("session_hits", 0);
+    page.has_count("log_hits", 0);
+    page.has_count("console_hits", 0);
+    page.has_count("repositories", 0);
+
+    Ok(())
+}
+
 /// Every hit's excerpt is centered on the first match (~80 chars each side,
 /// ellipsis markers when truncated) and isolates the match in its own field so
 /// the page can highlight it, for sessions, run logs and console output alike.
