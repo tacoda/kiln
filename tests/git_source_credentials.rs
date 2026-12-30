@@ -65,6 +65,23 @@
 //! install dir are never used for another user. The real-git install path
 //! (no process::fake, a local bare repo cloned over file://) and its real
 //! failure cleanup are extended in tests/settings.rs.
+//!
+//! Slice S4 drives the same public ports through the hardening contract:
+//! POST /repositories with import_url (O6) and POST /settings/agent-skills
+//! (O11/O12) and /settings/agent-plugins (O13) with source, observed through
+//! the git child argv/env (O8/O14) and the refusal bodies (O9/O15), plus
+//! the on-disk log tree. Obligations and their checks: K2 — the scheme
+//! allowlist: import and install source URLs outside http(s)/file are
+//! refused at validation or with 422 before any network call, embedded
+//! user:pass@ is refused, and an scp-style git@ source never reaches git;
+//! K2/L1 — a stored credential attaches only to an https URL whose
+//! normalized host exactly matches the stored host (case-insensitive, one
+//! trailing dot stripped, port kept as part of the key — F63/F90), so
+//! http, file://, other-port and other-host clones carry no credential env
+//! and no token in argv; K8/L2 — a forced clone failure's refusal names
+//! the host but carries no token (raw or percent-encoded), no userinfo, and
+//! no private/loopback/link-local IPv4 literal, and no log file holds the
+//! token; K1/T6 — page props stay host strings only (covered with S1/S2).
 
 mod common;
 
@@ -1522,6 +1539,665 @@ async fn another_users_install_uses_only_their_own_credentials_and_their_own_ins
             user.id
         );
     }
+
+    Ok(())
+}
+
+/// S4 oracle (K2, scheme allowlist, public stimulus): import_url values with
+/// a scheme outside the http(s)/file allowlist — ftp, git, ssh, and ssh with
+/// embedded userinfo — are refused at validation with an inline import_url
+/// error, before any network call: no git clone runs and no repository row is
+/// stored, even though a credential for the URL's host exists.
+#[laravel::test]
+async fn import_urls_with_schemes_outside_the_allowlist_are_refused_before_any_network_call(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    common::store_git_source_credential(&app, &user, "github.com", TOKEN)
+        .await
+        .assert_redirect();
+
+    let processes = process::fake().with("git *clone --bare *", "");
+
+    for (name, url) in [
+        ("ftp-import", "ftp://x/y"),
+        ("git-scheme-import", "git://github.com/tacoda/kiln"),
+        ("ssh-scheme-import", "ssh://github.com/tacoda/kiln"),
+        ("ssh-userinfo-import", "ssh://git@github.com/tacoda/kiln"),
+    ] {
+        app.post("/repositories")
+            .acting_as(&user)
+            .from("/repositories/new")
+            .form([("name", name), ("import_url", url)])
+            .await
+            .assert_invalid(&["import_url"]);
+
+        assert!(
+            Repository::first_where(Repository::name.eq(name)).await?.is_none(),
+            "the refused import URL {url} stored a repository row"
+        );
+    }
+
+    assert!(
+        processes
+            .ran()
+            .iter()
+            .all(|process| !process.command().contains("clone")),
+        "no clone ran for a refused scheme; ran: {:?}",
+        processes
+            .ran()
+            .iter()
+            .map(|process| process.command().to_owned())
+            .collect::<Vec<_>>()
+    );
+
+    Ok(())
+}
+
+/// S4 oracle (K2, scheme allowlist on the install ports): a skill or plugin
+/// source URL with a scheme outside http(s)/file — git, ssh, ftp — is
+/// refused with 422 before any clone runs; nothing is installed or recorded.
+#[laravel::test]
+async fn skill_and_plugin_sources_with_schemes_outside_the_allowlist_are_refused_before_any_clone(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    common::store_git_source_credential(&app, &user, "github.com", TOKEN)
+        .await
+        .assert_redirect();
+
+    let processes = process::fake().with("git *clone *", "");
+
+    for (name, source) in [
+        ("git-scheme-skill", "git://github.com/tacoda/kiln-skill.git"),
+        ("ssh-scheme-skill", "ssh://github.com/tacoda/kiln-skill.git"),
+        ("ftp-skill", "ftp://github.com/tacoda/kiln-skill.git"),
+    ] {
+        app.post("/settings/agent-skills")
+            .acting_as(&user)
+            .form([("name", name), ("source", source)])
+            .await
+            .assert_status(422);
+    }
+
+    for source in [
+        "git://github.com/tacoda/kiln-plugin.git",
+        "ssh://github.com/tacoda/kiln-plugin.git",
+        "ftp://github.com/tacoda/kiln-plugin.git",
+    ] {
+        app.post("/settings/agent-plugins")
+            .acting_as(&user)
+            .form([("source", source)])
+            .await
+            .assert_status(422);
+    }
+
+    assert!(
+        processes
+            .ran()
+            .iter()
+            .all(|process| !process.command().contains("clone")),
+        "no clone ran for a refused scheme source; ran: {:?}",
+        processes
+            .ran()
+            .iter()
+            .map(|process| process.command().to_owned())
+            .collect::<Vec<_>>()
+    );
+
+    assert!(
+        common::agent_skill_dirs(user.id).await?.is_empty(),
+        "a refused scheme source left a skill directory"
+    );
+    assert!(
+        common::agent_plugin_dirs(user.id).await?.is_empty(),
+        "a refused scheme source left a plugin directory"
+    );
+
+    let user = User::find_or_fail(user.id).await?;
+    let config = support::AgentConfig::for_user(user.agent_config.as_ref());
+    assert!(
+        config.skills.is_empty() && config.plugins.is_empty(),
+        "a refused scheme source left a config entry"
+    );
+
+    Ok(())
+}
+
+/// S4 oracle (K2, public stimulus): a skill source in scp-like form
+/// (git@github.com:o/r.git) is a non-http(s) source — it is refused with
+/// 422 before any clone runs, and it never receives the stored host
+/// credential: no git process carries the token in its env or argv, and the
+/// refusal carries no token and no private IP even when the clone output
+/// would have quoted them.
+#[laravel::test]
+async fn an_scp_style_skill_source_is_refused_before_any_clone_and_never_receives_the_stored_credential(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    common::store_git_source_credential(&app, &user, "github.com", TOKEN)
+        .await
+        .assert_redirect();
+
+    let encoded_token = TOKEN.replace('-', "%2D");
+    let output = format!("fatal: could not read from the remote\n{TOKEN} / {encoded_token}\ntried 192.168.1.10\n");
+
+    let processes = process::fake().with("git *clone *", move |_invocation: &process::Invocation| {
+        process::result().exit_code(128).error_output(output.clone())
+    });
+
+    let response = app
+        .post("/settings/agent-skills")
+        .acting_as(&user)
+        .form([("name", "scp-skill"), ("source", "git@github.com:o/r.git")])
+        .await;
+
+    response.assert_status(422);
+    response.assert_dont_see(TOKEN);
+    response.assert_dont_see(&encoded_token);
+    response.assert_dont_see("192.168.1.10");
+
+    let ran = processes.ran();
+
+    assert!(
+        ran.iter().all(|process| !process.command().contains("clone")),
+        "no clone ran for an scp-style source; ran: {:?}",
+        ran.iter()
+            .map(|process| process.command().to_owned())
+            .collect::<Vec<_>>()
+    );
+    assert!(
+        ran.iter().all(|process| {
+            process.env("KILN_GIT_SOURCE_TOKEN").is_none()
+                && !process.command().contains(TOKEN)
+                && process
+                    .arguments()
+                    .iter()
+                    .all(|argument| !argument.to_string_lossy().contains(TOKEN))
+        }),
+        "no process carried the stored token in env or argv"
+    );
+
+    assert!(
+        common::agent_skill_dirs(user.id).await?.is_empty(),
+        "the scp-style source left an install directory"
+    );
+
+    let user = User::find_or_fail(user.id).await?;
+    assert!(
+        support::AgentConfig::for_user(user.agent_config.as_ref())
+            .skills
+            .is_empty(),
+        "the scp-style source left a config entry"
+    );
+
+    Ok(())
+}
+
+/// S4 oracle (L1/F63, K3, L4): the URL's host is normalized the same way as
+/// the stored host — an import URL written in another case or with one
+/// trailing dot still matches the stored github.com credential exactly, so
+/// the clone carries the host-gated helper and the token in its env only,
+/// never in argv.
+#[laravel::test]
+async fn an_import_url_host_written_in_any_case_or_with_a_trailing_dot_matches_the_stored_credential(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    common::store_git_source_credential(&app, &user, "github.com", TOKEN)
+        .await
+        .assert_redirect();
+
+    let processes = process::fake().with("git *clone --bare *", "");
+
+    for (name, url) in [
+        ("case-import", "https://GitHub.COM/tacoda/kiln-private"),
+        ("dot-import", "https://github.com./tacoda/kiln-private"),
+    ] {
+        app.post("/repositories")
+            .acting_as(&user)
+            .from("/repositories/new")
+            .form([("name", name), ("import_url", url)])
+            .await
+            .assert_redirect();
+    }
+
+    for url in [
+        "https://GitHub.COM/tacoda/kiln-private",
+        "https://github.com./tacoda/kiln-private",
+    ] {
+        processes.assert_ran_where(|clone| {
+            clone.command().contains("clone --bare")
+                && clone.command().contains(url)
+                && clone.command().contains("credential.helper=")
+                && clone.env("KILN_GIT_SOURCE_HOST") == Some(std::ffi::OsStr::new("github.com"))
+                && clone.env("KILN_GIT_SOURCE_TOKEN") == Some(std::ffi::OsStr::new(TOKEN))
+                && !clone.command().contains(TOKEN)
+                && clone
+                    .arguments()
+                    .iter()
+                    .all(|argument| !argument.to_string_lossy().contains(TOKEN))
+        });
+    }
+
+    Ok(())
+}
+
+/// S4 oracle (K3/L4/F90): a port stays part of the host key — with
+/// credentials stored for both github.com and github.com:8443, an import or
+/// install URL on the matching port gets that port's credential, the plain
+/// host gets its own, and a URL on any other port gets no credential env at
+/// all and no token in argv.
+#[laravel::test]
+async fn a_port_in_the_source_url_is_part_of_the_host_key_for_credential_matching(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    common::store_git_source_credential(&app, &user, "github.com", TOKEN)
+        .await
+        .assert_redirect();
+    common::store_git_source_credential(&app, &user, "github.com:8443", OTHER_TOKEN)
+        .await
+        .assert_redirect();
+
+    let processes =
+        process::fake()
+            .with("git *clone --bare *", "")
+            .with("git *clone *", |invocation: &process::Invocation| {
+                let destination =
+                    std::path::PathBuf::from(invocation.arguments().last().expect("the clone destination argument"));
+                std::fs::create_dir_all(&destination).expect("the clone destination");
+                std::fs::write(destination.join("SKILL.md"), "# Port skill\n").expect("the SKILL.md");
+                process::result()
+            });
+
+    for (name, url) in [
+        ("port-import", "https://github.com:8443/tacoda/kiln"),
+        ("plain-import", "https://github.com/tacoda/kiln"),
+        ("other-port-import", "https://github.com:9999/tacoda/kiln"),
+    ] {
+        app.post("/repositories")
+            .acting_as(&user)
+            .from("/repositories/new")
+            .form([("name", name), ("import_url", url)])
+            .await
+            .assert_redirect();
+    }
+
+    app.post("/settings/agent-skills")
+        .acting_as(&user)
+        .form([
+            ("name", "other-port-skill"),
+            ("source", "https://github.com:9999/tacoda/kiln-skill"),
+        ])
+        .await
+        .assert_redirect();
+
+    // The URL on the stored port gets that port's credential, env only.
+    processes.assert_ran_where(|clone| {
+        clone.command().contains("https://github.com:8443/tacoda/kiln")
+            && clone.env("KILN_GIT_SOURCE_HOST") == Some(std::ffi::OsStr::new("github.com:8443"))
+            && clone.env("KILN_GIT_SOURCE_TOKEN") == Some(std::ffi::OsStr::new(OTHER_TOKEN))
+            && !clone.command().contains(OTHER_TOKEN)
+            && clone
+                .arguments()
+                .iter()
+                .all(|argument| !argument.to_string_lossy().contains(OTHER_TOKEN))
+    });
+
+    // The plain host gets its own credential, not the port's.
+    processes.assert_ran_where(|clone| {
+        clone.command().contains("https://github.com/tacoda/kiln")
+            && clone.env("KILN_GIT_SOURCE_TOKEN") == Some(std::ffi::OsStr::new(TOKEN))
+            && clone.env("KILN_GIT_SOURCE_HOST") == Some(std::ffi::OsStr::new("github.com"))
+    });
+
+    // Any other port is a distinct host: no credential env, no helper, no
+    // token in argv — on the import path and on the install path alike.
+    for url in [
+        "https://github.com:9999/tacoda/kiln",
+        "https://github.com:9999/tacoda/kiln-skill",
+    ] {
+        processes.assert_ran_where(|clone| {
+            clone.command().contains(url)
+                && clone.env("KILN_GIT_SOURCE_TOKEN").is_none()
+                && !clone.command().contains("credential.helper=")
+                && !clone.command().contains(TOKEN)
+                && !clone.command().contains(OTHER_TOKEN)
+                && clone.arguments().iter().all(|argument| {
+                    !argument.to_string_lossy().contains(TOKEN) && !argument.to_string_lossy().contains(OTHER_TOKEN)
+                })
+        });
+    }
+
+    Ok(())
+}
+
+/// S4 oracle (K2, https-only credentials): a file:// import URL passes the
+/// scheme allowlist but is not https, so even with a stored credential for a
+/// host the clone runs with no credential helper and no credential env, and
+/// no token in argv.
+#[laravel::test]
+async fn a_file_url_import_never_receives_a_stored_credential(app: Application) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    common::store_git_source_credential(&app, &user, "github.com", TOKEN)
+        .await
+        .assert_redirect();
+
+    let processes = process::fake().with("git *clone --bare *", "");
+
+    app.post("/repositories")
+        .acting_as(&user)
+        .from("/repositories/new")
+        .form([
+            ("name", "file-import"),
+            ("import_url", "file:///tmp/kiln-s4-fixture.git"),
+        ])
+        .await
+        .assert_redirect();
+
+    processes.assert_ran_where(|clone| {
+        clone.command().contains("file:///tmp/kiln-s4-fixture.git")
+            && !clone.command().contains("credential.helper=")
+            && clone.env("KILN_GIT_SOURCE_TOKEN").is_none()
+            && !clone.command().contains(TOKEN)
+            && clone
+                .arguments()
+                .iter()
+                .all(|argument| !argument.to_string_lossy().contains(TOKEN))
+    });
+
+    Ok(())
+}
+
+/// S4 oracle (K2/K11, install path): a plugin source over plain http on a
+/// host with a stored credential is cloned with no credential helper and no
+/// credential env — stored credentials ride https only — and the public
+/// install still works unchanged.
+#[laravel::test]
+async fn a_plugin_source_over_plain_http_gets_no_stored_credential(app: Application) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    common::store_git_source_credential(&app, &user, "github.com", TOKEN)
+        .await
+        .assert_redirect();
+
+    let processes = process::fake().with("git *clone *", |invocation: &process::Invocation| {
+        let destination =
+            std::path::PathBuf::from(invocation.arguments().last().expect("the clone destination argument"));
+        std::fs::create_dir_all(&destination).expect("the clone destination");
+        std::fs::write(
+            destination.join("kiln.agent-plugin.json"),
+            r#"{"name": "http-plugin", "version": "1.0.0"}"#,
+        )
+        .expect("the manifest");
+        process::result()
+    });
+
+    app.post("/settings/agent-plugins")
+        .acting_as(&user)
+        .form([("source", "http://github.com/tacoda/kiln-plugin.git")])
+        .await
+        .assert_redirect();
+
+    processes.assert_ran_where(|clone| {
+        clone.command().contains("http://github.com/tacoda/kiln-plugin.git")
+            && !clone.command().contains("credential.helper=")
+            && clone.env("KILN_GIT_SOURCE_TOKEN").is_none()
+            && !clone.command().contains(TOKEN)
+            && clone
+                .arguments()
+                .iter()
+                .all(|argument| !argument.to_string_lossy().contains(TOKEN))
+    });
+
+    let user = User::find_or_fail(user.id).await?;
+    let config = support::AgentConfig::for_user(user.agent_config.as_ref());
+    assert_eq!(
+        config.plugins.len(),
+        1,
+        "the public http install still works with no credential attached"
+    );
+
+    Ok(())
+}
+
+/// S4 oracle (K8/L2 across the whole private range, F72-F75): a forced
+/// import clone failure whose git output quotes the token raw and
+/// percent-encoded, echoes a userinfo URL, and names private, loopback and
+/// link-local IPs produces a 409 refusal that still names the host but
+/// carries none of them — and no log file under storage/logs holds the token.
+#[laravel::test]
+async fn a_failed_import_refusal_names_the_host_and_carries_no_token_no_userinfo_and_no_private_ip_in_any_range(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    common::store_git_source_credential(&app, &user, "github.com", TOKEN)
+        .await
+        .assert_redirect();
+
+    let encoded_token = TOKEN.replace('-', "%2D");
+    let output = format!(
+        "{TOKEN}\nfatal: could not read from the remote: credentials rejected: {TOKEN}\nhttps://{encoded_token}@github.com/o/r\nhttps://user:pw@github.com/o/r\ntried 10.1.2.3 172.16.5.4 192.168.0.1 192.168.1.10 127.0.0.1 169.254.1.1\n"
+    );
+
+    let _processes = process::fake().with("git *clone --bare *", move |_invocation: &process::Invocation| {
+        process::result().exit_code(128).error_output(output.clone())
+    });
+
+    let response = app
+        .post("/repositories")
+        .acting_as(&user)
+        .from("/repositories/new")
+        .form([
+            ("name", "doomed-hardening"),
+            ("import_url", "https://github.com/tacoda/kiln-private"),
+        ])
+        .await;
+
+    response.assert_status(409);
+    // The refusal names the host (the credential-free URL).
+    response.assert_see("github.com");
+    // No token in any encoding, no userinfo, no private IP in any range.
+    response.assert_dont_see(TOKEN);
+    response.assert_dont_see(&encoded_token);
+    response.assert_dont_see("user:pw@");
+
+    for ip in [
+        "10.1.2.3",
+        "172.16.5.4",
+        "192.168.0.1",
+        "192.168.1.10",
+        "127.0.0.1",
+        "169.254.1.1",
+    ] {
+        response.assert_dont_see(ip);
+    }
+
+    // The log tree carries no token either.
+    let logs = laravel::config()
+        .app
+        .storage_path("logs")
+        .to_string_lossy()
+        .into_owned();
+    assert!(
+        !tree_contains(&logs, TOKEN),
+        "a log file under storage/logs contains the token"
+    );
+
+    Ok(())
+}
+
+/// S4 oracle (K8/L2 on the install path): a failed private skill install
+/// whose git output echoes a userinfo URL and the percent-encoded token
+/// produces a refusal that still names the credential-free source but
+/// carries neither the userinfo nor the token in any encoding, and leaves
+/// no directory or config entry.
+#[laravel::test]
+async fn a_failed_skill_install_refusal_strips_userinfo_and_the_percent_encoded_token_from_git_output(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    common::store_git_source_credential(&app, &user, "github.com", TOKEN)
+        .await
+        .assert_redirect();
+
+    let encoded_token = TOKEN.replace('-', "%2D");
+    let output =
+        format!("fatal: authentication failed for the remote\nhttps://user:pw@github.com/o/r\n{encoded_token}\n");
+    let dirs_before = common::agent_skill_dirs(user.id).await?;
+
+    let _processes = process::fake().with("git *clone *", move |_invocation: &process::Invocation| {
+        process::result().exit_code(128).error_output(output.clone())
+    });
+
+    let response = app
+        .post("/settings/agent-skills")
+        .acting_as(&user)
+        .form([
+            ("name", "doomed-s4"),
+            ("source", "https://github.com/tacoda/kiln-skill-private"),
+        ])
+        .await;
+
+    response.assert_status(409);
+    response.assert_see("https://github.com/tacoda/kiln-skill-private");
+    response.assert_dont_see(TOKEN);
+    response.assert_dont_see(&encoded_token);
+    response.assert_dont_see("user:pw@");
+
+    assert_eq!(
+        common::agent_skill_dirs(user.id).await?,
+        dirs_before,
+        "the failed install left no directory behind"
+    );
+
+    let user = User::find_or_fail(user.id).await?;
+    assert!(
+        support::AgentConfig::for_user(user.agent_config.as_ref())
+            .skills
+            .is_empty(),
+        "the failed install left no config entry"
+    );
+
+    Ok(())
+}
+
+/// S4 oracle (L3 with F81/F82, K1): tokens of awkward shapes — a
+/// kiln-prefixed 32-character token (F81) and one containing quotes,
+/// backslashes and percent signs (F82) — round-trip through the encrypted
+/// column: the raw column is ciphertext that decrypts back to the entered
+/// value, and the settings page lists only the hosts, never the token values.
+#[laravel::test]
+async fn awkward_token_shapes_round_trip_through_the_encrypted_column_and_never_reach_the_page(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    // kiln_ prefix plus exactly 32 characters (F81).
+    let prefixed = "kiln_abcdefghijklmnopqrstuvwxyz012345";
+    // Quotes, a backslash and a percent sign (F82).
+    let awkward = "tok\"en\\with%25and'quotes";
+
+    common::store_git_source_credential(&app, &user, "example.com", prefixed)
+        .await
+        .assert_redirect();
+    common::store_git_source_credential(&app, &user, "example.org", awkward)
+        .await
+        .assert_redirect();
+
+    let user_id = user.id as i64;
+    let rows =
+        laravel::db::query!("SELECT host, token FROM git_source_credentials WHERE user_id = {user_id} ORDER BY host")
+            .select()
+            .await?;
+
+    let mut stored_by_host = std::collections::HashMap::new();
+
+    for row in rows {
+        let host: String = row.try_get("host")?;
+        let stored: String = row.try_get("token")?;
+        stored_by_host.insert(host, stored);
+    }
+
+    for (host, token) in [("example.com", prefixed), ("example.org", awkward)] {
+        let stored = stored_by_host
+            .get(host)
+            .expect("the stored credential row for the host");
+        assert_ne!(
+            stored, token,
+            "the raw column must be ciphertext, not the plaintext token"
+        );
+        assert_eq!(
+            laravel::crypt::decrypt_string(stored)?,
+            token,
+            "the ciphertext round-trips to the entered token (L3)"
+        );
+    }
+
+    let page = app.get("/settings").acting_as(&user).await;
+    page.assert_ok().assert_dont_see(prefixed).assert_dont_see(awkward);
+    page.assert_inertia()
+        .component("Settings")
+        .equals("git_source_hosts", json!(["example.com", "example.org"]));
 
     Ok(())
 }

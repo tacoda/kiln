@@ -1002,6 +1002,422 @@ the failed real install returned a bare 500 or left its directory behind
 ###### Obligations
 
 
+### S4
+
+##### Covers
+
+P2
+
+```text
+A signed-in user with a stored credential for github.com submits import URLs whose scheme is outside the http, https and file allowlist: ftp, git, ssh, and ssh with an embedded user name
+```
+
+```text
+Each is refused at validation with an inline error on the import URL field before any network call: no git clone process runs and no repository row is stored
+```
+
+```text
+Observed GREEN: all four refused with the import URL field error, no clone ran, no repository row stored
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+import\_urls\_with\_schemes\_outside\_the\_allowlist\_are\_refused\_before\_any\_network\_call
+
+```text
+a git clone ran for any of the refused scheme URLs or a repository row was stored
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+A signed-in user with a stored credential for github.com submits skill and plugin source URLs with git, ssh and ftp schemes
+```
+
+```text
+Each is refused with 422 before any clone runs; no install directory or agent config entry is left behind
+```
+
+```text
+Observed GREEN: all six refused with 422, no clone ran, nothing installed or recorded
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+skill\_and\_plugin\_sources\_with\_schemes\_outside\_the\_allowlist\_are\_refused\_before\_any\_clone
+
+```text
+a clone ran for a refused scheme source or an install directory or config entry remained
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A signed-in user with a stored credential for github.com submits a skill source in scp-like form (user at github dot com, colon, path) and the clone fails with git output quoting the stored token raw and percent-encoded plus a private IP
+```
+
+```text
+The source is refused with 422 before any clone runs, no git process carries the stored credential in its environment or command line, and the refusal carries no token in any encoding and no private IP
+```
+
+```text
+Observed RED: the source passed validation and a git clone ran (the answer was a server error, not 422), and the failure page echoed the raw git output containing the token raw and percent-encoded and the private IP, because the non-scheme clone failure path is not sanitized; the stored credential itself was never attached to the clone environment or command line
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+an\_scp\_style\_skill\_source\_is\_refused\_before\_any\_clone\_and\_never\_receives\_the\_stored\_credential
+
+```text
+the scp-style source were refused with 422 before any clone ran and its failure message were sanitized
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+A signed-in user with a stored credential for github.com imports https URLs whose host is written in upper case and with one trailing dot
+```
+
+```text
+Both URL hosts normalize to the stored host, so each clone carries the host-gated credential helper and the token only in its environment, never in its command line
+```
+
+```text
+Observed GREEN: both clones carried the credential in the environment only, with the normalized host, and a clean command line
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+an\_import\_url\_host\_written\_in\_any\_case\_or\_with\_a\_trailing\_dot\_matches\_the\_stored\_credential
+
+```text
+the credential were withheld for a case variant or trailing-dot host that normalizes to the stored host
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P2
+
+```text
+A signed-in user stores credentials for github.com and for github.com on port 8443, then imports and installs from URLs on the plain host, on port 8443 and on port 9999
+```
+
+```text
+The URL on port 8443 gets that port's credential, the plain host gets its own, and port 9999 gets no credential helper, no credential environment and no token in the command line
+```
+
+```text
+Observed GREEN: exact port-distinct matching on both the import and the install path, with no credential attached to the unmatched port
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+a\_port\_in\_the\_source\_url\_is\_part\_of\_the\_host\_key\_for\_credential\_matching
+
+```text
+a credential were attached to a URL whose port does not match the stored host key
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A signed-in user with a stored credential for github.com imports a local file URL
+```
+
+```text
+The clone runs with no credential helper and no credential environment, and no token in the command line, because stored credentials ride https only
+```
+
+```text
+Observed GREEN: the file URL clone carried no credential environment and no token in its command line
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+a\_file\_url\_import\_never\_receives\_a\_stored\_credential
+
+```text
+a credential environment were attached to a non-https URL
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+A signed-in user with a stored credential for github.com installs a plugin from a plain http URL on github.com
+```
+
+```text
+The clone runs with the plain URL, no credential helper, no credential environment and no token in the command line, and the public install succeeds unchanged
+```
+
+```text
+Observed GREEN: no credential attached to the http clone and the plugin installed as before
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+a\_plugin\_source\_over\_plain\_http\_gets\_no\_stored\_credential
+
+```text
+a credential environment were attached to the plain http clone
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+A signed-in user with a stored credential for github.com imports a private https URL whose clone fails with git output quoting the token at the start of the output, in the middle of a fatal line, percent-encoded inside a URL echo, plus a user-and-password URL, and naming private, loopback and link-local IP addresses
+```
+
+```text
+The refusal names the host but contains no token in any position or encoding, no user-and-password fragment, and no private IP in any range, and no log file holds the token
+```
+
+```text
+Observed GREEN: the refusal named the host and carried none of the token forms, the user-and-password fragment or the six IP literals, and no log file contained the token
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+a\_failed\_import\_refusal\_names\_the\_host\_and\_carries\_no\_token\_no\_userinfo\_and\_no\_private\_ip\_in\_any\_range
+
+```text
+any token form, the user-and-password fragment, or a private IP literal survived into the refusal or a log file
+```
+
+###### Obligations
+
+
+
+
+
+
+##### Covers
+
+P2
+
+```text
+A signed-in user with a stored credential for github.com installs a skill from a private https URL whose clone fails with git output echoing a user-and-password URL and the percent-encoded token
+```
+
+```text
+The refusal names the credential-free source but carries neither the user-and-password fragment nor the token in any encoding, and leaves no directory or config entry
+```
+
+```text
+Observed GREEN: the refusal named the source, stripped the user-and-password fragment and the encoded token, and left no directory or config entry
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+a\_failed\_skill\_install\_refusal\_strips\_userinfo\_and\_the\_percent\_encoded\_token\_from\_git\_output
+
+```text
+the user-and-password fragment or the encoded token survived into the refusal
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+The standard checks run over the lane after the oracle is authored: Rust formatting check, Rust lint over all targets, and the acceptance oracle test target plus the settings and repositories supports
+```
+
+```text
+Formatting and lint are clean and the test suites pass
+```
+
+```text
+Observed: formatting check and lint over all targets are clean; the oracle target runs 35 tests with 34 passed and 1 failed (the recorded RED row on the scp-like source); the settings and repositories supports pass 41 tests; the frontend scripts were not run because the lane has no installed node modules and no frontend file changed
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+None.
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A signed-in user stores two host credentials through the settings page: one token is kiln-prefixed with 32 characters and the other contains quotes, a backslash and a percent sign
+```
+
+```text
+Each raw token column is ciphertext that decrypts back to the entered value, and the settings page lists only the two hosts, never either token value
+```
+
+```text
+Observed GREEN: both raw columns were ciphertext round-tripping to the entered tokens, and the page props held the hosts only
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+awkward\_token\_shapes\_round\_trip\_through\_the\_encrypted\_column\_and\_never\_reach\_the\_page
+
+```text
+an awkward token were stored in plaintext or echoed back to the page
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+A signed-in user installs an agent skill whose name carries a dotdot segment, observed through the S4 oracle file
+```
+
+```text
+The install is refused with 422 and nothing appears under the install base or at the base root, and no agent config entry is recorded
+```
+
+```text
+Observed GREEN: the dotdot name was refused with 422 and left no directory and no config entry
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+a\_skill\_name\_with\_a\_dotdot\_segment\_is\_refused\_and\_installs\_nothing
+
+```text
+a dotdot name escaped the install base or left a directory behind
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A signed-in user installs an agent skill whose install directory already exists as a symlink pointing outside the configured base, observed through the S4 oracle file
+```
+
+```text
+The install is refused with 422, the symlink target outside the base is never written into, and no config entry is recorded
+```
+
+```text
+Observed GREEN: the symlinked install dir was refused with 422 and the outside target stayed untouched
+```
+
+##### Disposition
+
+Tested
+
+tests\/git\_source\_credentials\.rs
+
+an\_install\_dir\_that\_is\_a\_symlink\_to\_outside\_the\_base\_is\_refused\_and\_the\_target\_stays\_untouched
+
+```text
+content were written through the symlink outside the base or a config entry remained
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
