@@ -38,7 +38,7 @@ type SampleAction = { label: string; method: string; href: string };
 type Props = {
     change_requests: ChangeRequestItem[];
     repositories: RepositoryItem[];
-    notifications: NotificationItem[];
+    notification_items: NotificationItem[];
     sample_action: SampleAction;
     sample: { id: number; name: string; link: string } | null;
 };
@@ -46,7 +46,13 @@ type Props = {
 /// The home: one primary way to start a repository, then everything already
 /// in flight — open changes with their latest check, the repositories with
 /// their open-change counts, and what the kiln has told you lately.
-export default function Dashboard({ change_requests, repositories, notifications, sample_action, sample }: Props) {
+export default function Dashboard({
+    change_requests,
+    repositories,
+    notification_items: notifications,
+    sample_action,
+    sample,
+}: Props) {
     const isNew = repositories.length === 0;
     // Refusals (e.g. a failed sample seed) come back in the shared errors, so
     // the dashboard reports them inline next to the action that caused them.
@@ -55,7 +61,7 @@ export default function Dashboard({ change_requests, repositories, notifications
 
     return (
         <div className="mx-auto max-w-3xl">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <h1 className="font-mono text-2xl text-ember-bright">dashboard</h1>
                     <p className="mt-1 text-sm text-kiln-muted">
@@ -96,6 +102,12 @@ export default function Dashboard({ change_requests, repositories, notifications
                                 evidence
                             </li>
                         </ol>
+                        <Link
+                            href="/repositories/new"
+                            className="mt-4 inline-block rounded-md border border-kiln-border-bright bg-kiln-surface px-4 py-2 font-mono text-xs text-kiln-text hover:border-ember hover:text-ember-bright"
+                        >
+                            New repository
+                        </Link>
                         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                             <Link
                                 href="/repositories/new"
@@ -133,11 +145,11 @@ export default function Dashboard({ change_requests, repositories, notifications
                         <li key={change_request.id}>
                             <Link
                                 href={change_request.link}
-                                className="block rounded-md border border-kiln-border px-4 py-3 hover:border-ember"
+                                className="block break-words rounded-md border border-kiln-border px-4 py-3 hover:border-ember"
                             >
                                 <span className="font-mono text-xs text-kiln-muted">#{change_request.number}</span>{' '}
                                 <span className="text-sm text-kiln-text">{change_request.title}</span>
-                                <span className="ml-3 font-mono text-xs text-kiln-muted">
+                                <span className="ml-3 break-all font-mono text-xs text-kiln-muted">
                                     {change_request.repository.name} · {change_request.head_branch}
                                 </span>
                                 <span className="ml-3 inline-flex items-center gap-2">
@@ -164,9 +176,9 @@ export default function Dashboard({ change_requests, repositories, notifications
                         <li key={repository.id}>
                             <Link
                                 href={repository.link}
-                                className="block rounded-md border border-kiln-border px-4 py-3 hover:border-ember"
+                                className="block break-words rounded-md border border-kiln-border px-4 py-3 hover:border-ember"
                             >
-                                <span className="font-mono text-sm text-ember-bright">{repository.name}</span>
+                                <span className="break-all font-mono text-sm text-ember-bright">{repository.name}</span>
                                 {repository.description && (
                                     <span className="ml-3 text-sm text-kiln-dim">{repository.description}</span>
                                 )}
@@ -182,7 +194,7 @@ export default function Dashboard({ change_requests, repositories, notifications
             </section>
 
             <section className="mt-8">
-                <div className="mb-3 flex items-center justify-between">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">notifications</h2>
                     <Link href="/notifications" className="font-mono text-xs text-ember-bright hover:underline">
                         view all →
@@ -198,8 +210,10 @@ export default function Dashboard({ change_requests, repositories, notifications
                                 <span className="font-mono text-xs text-ember-bright">
                                     {KIND_LABELS[notification.journey_event.kind] ?? notification.journey_event.kind}
                                 </span>
-                                <span className="text-sm text-kiln-dim">{notification.journey_event.summary}</span>
-                                <span className="ml-auto font-mono text-xs text-kiln-muted">
+                                <span className="min-w-0 break-words text-sm text-kiln-dim">
+                                    {notification.journey_event.summary}
+                                </span>
+                                <span className="ml-auto shrink-0 font-mono text-xs text-kiln-muted">
                                     {new Date(notification.journey_event.created_at).toLocaleString()}
                                 </span>
                             </>
@@ -208,12 +222,12 @@ export default function Dashboard({ change_requests, repositories, notifications
                         return (
                             <li
                                 key={notification.id}
-                                className="flex items-baseline gap-2 border-l-2 border-ember/50 pl-3"
+                                className="flex flex-wrap items-baseline gap-2 border-l-2 border-ember/50 pl-3"
                             >
                                 {notification.link ? (
                                     <Link
                                         href={notification.link}
-                                        className="flex flex-1 items-baseline gap-2 hover:underline"
+                                        className="flex min-w-0 flex-1 flex-wrap items-baseline gap-2 hover:underline"
                                     >
                                         {body}
                                     </Link>

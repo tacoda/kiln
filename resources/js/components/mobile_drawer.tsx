@@ -6,7 +6,7 @@ import { useFocusTrap } from '../lib/focus';
 import { Button } from './button';
 import { KilnMark } from './kiln_mark';
 
-export type NavItem = { href: string; label: string };
+export type NavItem = { href: string; label: string; active?: boolean };
 
 /// The below-md navigation drawer: a modal dialog hosting the same nav, the
 /// unread badge slot, and the user block. Focus rules (trap, Escape, focus
@@ -69,7 +69,8 @@ export function MobileDrawer({
                             key={item.href}
                             href={item.href}
                             onClick={onClose}
-                            className="flex items-center gap-2 rounded-md px-3 py-2 text-kiln-dim hover:bg-kiln-surface2 hover:text-ember-bright"
+                            aria-current={item.active ? 'page' : undefined}
+                            className="flex items-center gap-2 rounded-md px-3 py-2 text-kiln-dim hover:bg-kiln-surface2 hover:text-ember-bright aria-[current='page']:bg-kiln-surface2 aria-[current='page']:text-ember-bright"
                         >
                             {item.label}
                             {item.href === '/notifications' ? badge : null}

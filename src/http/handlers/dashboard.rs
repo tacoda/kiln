@@ -147,7 +147,9 @@ pub async fn show(user: Authenticated<User>) -> laravel::Result<Page> {
         props! {
             change_requests,
             repositories => repository_items,
-            notifications => notification_items,
+            // The shared notifications prop carries unread_count, so the
+            // list rides under its own key.
+            notification_items,
             sample_action => crate::http::handlers::sample_repository::action_prop(),
             sample,
         },

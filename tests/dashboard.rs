@@ -106,7 +106,7 @@ async fn a_returning_user_sees_open_changes_then_repositories_then_unread_notifi
             .unwrap_or_else(|| panic!("the home payload has no `{key}` section: {keys:?}"))
     };
     assert!(
-        position("change_requests") < position("repositories") && position("repositories") < position("notifications"),
+        position("change_requests") < position("repositories") && position("repositories") < position("notification_items"),
         "the home sections come in body order — open changes, then repositories, then unread notifications — but the payload order is {keys:?}"
     );
 
@@ -290,7 +290,7 @@ async fn a_new_user_gets_the_home_with_empty_sections_and_no_journey_feed(app: A
         .url("/")
         .has_count("repositories", 0)
         .has_count("change_requests", 0)
-        .has_count("notifications", 0)
+        .has_count("notification_items", 0)
         .missing("journey");
 
     Ok(())
@@ -403,10 +403,10 @@ async fn unread_notifications_are_listed_most_recent_first_each_linked_to_its_ta
     response.assert_ok();
 
     let page = response.assert_inertia();
-    page.component("Dashboard").has_count("notifications", 3);
+    page.component("Dashboard").has_count("notification_items", 3);
 
     let notifications = page
-        .prop("notifications")
+        .prop("notification_items")
         .expect("the unread notifications section is in the payload")
         .as_array()
         .expect("the unread notifications section is a list")

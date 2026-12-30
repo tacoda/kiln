@@ -10,11 +10,11 @@ type NotificationItem = {
     journey_event: { kind: string; summary: string; created_at: string };
 };
 
-type Props = { notifications: NotificationItem[] };
+type Props = { notification_items: NotificationItem[] };
 
 /// The notifications list: everything the kiln addressed to you, sourced
 /// from the history log. Marking all read is explicit.
-export default function NotificationsIndex({ notifications }: Props) {
+export default function NotificationsIndex({ notification_items: notifications }: Props) {
     const unread = notifications.filter((notification) => !notification.read_at).length;
 
     return (

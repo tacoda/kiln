@@ -41,7 +41,6 @@ export function Tabs({ tabs, className = '' }: { tabs: Tab[]; className?: string
                     href={tab.href}
                     role="tab"
                     aria-selected={tab.active || undefined}
-                    aria-current={tab.active ? 'page' : undefined}
                     className={`-mb-px border-b-2 px-3 py-2 ${
                         tab.active
                             ? 'border-ember text-ember-bright'
