@@ -11,7 +11,10 @@
             "docs/feature/branches/acceptance.md",
             "docs/feature/interface-system/brief.md",
             "docs/feature/interface-system/acceptance.md",
-            "docs/feature/interface-system/architecture.md"
+            "docs/feature/interface-system/architecture.md",
+            "docs/feature/history/brief.md",
+            "docs/feature/history/acceptance.md",
+            "docs/feature/history/architecture.md"
         ]
     },
     "lanes": {
