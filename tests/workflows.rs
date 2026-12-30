@@ -413,7 +413,7 @@ async fn workflow_jobs_run_in_needs_waves(app: Application) -> laravel::Result<(
 }
 
 #[laravel::test]
-async fn deploy_jobs_only_run_on_the_trunk(app: Application) -> laravel::Result<()> {
+async fn deploy_jobs_only_run_on_the_default_branch(app: Application) -> laravel::Result<()> {
     let _ = app;
 
     let workflow = definition::parse(
@@ -437,7 +437,7 @@ steps = [{ run = "echo deploy" }]
     assert_eq!(jobs.len(), 1);
     assert_eq!(jobs[0].name, "ci");
 
-    // On the trunk the deploy job needs every CI job.
+    // On the default branch the deploy job needs every CI job.
     let jobs = workflow.into_job_plans(true).unwrap();
 
     let deploy = jobs.iter().find(|job| job.name == "deploy").unwrap();
@@ -674,7 +674,7 @@ async fn workflow_files_count_as_ci(app: Application) -> laravel::Result<()> {
         .assert_ok()
         .assert_see(r#""has_ci":false"#);
 
-    // Declaring a workflow on the trunk is CI.
+    // Declaring a workflow on the default branch is CI.
     common::seed_branch_with_files(&repository, "main", &[(".kiln/workflows/ci.toml", CI_TOML)]).await?;
 
     app.get(format!("/repositories/{}", repository.id))
@@ -906,7 +906,7 @@ async fn a_scheduled_workflow_fires_on_its_cron(_app: Application) -> laravel::R
 
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 
-    // The schedule lives on the trunk: scheduled work runs the trunk.
+    // The schedule lives on the default branch: scheduled work runs the default branch.
     common::seed_branch_with_files(
         &repository,
         "main",

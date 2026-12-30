@@ -10,7 +10,7 @@ async fn seed_change_request_with_sources(
 ) -> laravel::Result<(app::models::Repository, app::models::User, ChangeRequest)> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 
-    // The worktree inherits the trunk, so the sources land on main first.
+    // The worktree inherits the default branch, so the sources land on main first.
     common::seed_branch_with_files(
         &repository,
         "main",

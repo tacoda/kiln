@@ -7,8 +7,8 @@ use app::support;
 mod common;
 
 #[laravel::test]
-async fn creating_a_change_request_cuts_a_branch_from_the_trunk(app: Application) -> laravel::Result<()> {
-    let (repository, trunk_sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+async fn creating_a_change_request_cuts_a_branch_from_the_base_branch(app: Application) -> laravel::Result<()> {
+    let (repository, base_sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 
     let author = create!(app::models::User {
         name: "Abigail".to_owned(),
@@ -39,8 +39,8 @@ async fn creating_a_change_request_cuts_a_branch_from_the_trunk(app: Application
     assert_eq!(change_request.base_branch, "main");
     assert_eq!(change_request.state, ChangeRequestState::Open);
 
-    // The branch exists and points at the trunk as it was when cut.
-    assert_eq!(support::head_sha(repository.id, "change/1").await?, Some(trunk_sha));
+    // The branch exists and points at the base branch as it was when cut.
+    assert_eq!(support::head_sha(repository.id, "change/1").await?, Some(base_sha));
 
     // A worktree is attached for commits (human or agent).
     assert!(
@@ -132,7 +132,7 @@ async fn a_passing_firing_lets_a_change_request_land_and_keeps_the_head_branch(
 }
 
 #[laravel::test]
-async fn a_landing_is_refused_when_the_trunk_moved(app: Application) -> laravel::Result<()> {
+async fn a_landing_is_refused_when_the_base_moved(app: Application) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 
     let author = create!(app::models::User {
@@ -172,7 +172,7 @@ async fn a_landing_is_refused_when_the_trunk_moved(app: Application) -> laravel:
     })
     .await?;
 
-    // ...but the trunk moves before the landing.
+    // ...but the base branch moves before the landing.
     let _ = push_commit_onto_main(&repository).await?;
 
     app.post(format!("/change-requests/{}/lands", change_request.id))
@@ -180,7 +180,7 @@ async fn a_landing_is_refused_when_the_trunk_moved(app: Application) -> laravel:
         .await
         .assert_status(409);
 
-    // Nothing changed: the trunk stayed put and the request stayed open.
+    // Nothing changed: the base branch stayed put and the request stayed open.
     let change_request = ChangeRequest::find_or_fail(change_request.id).await?;
     assert_eq!(change_request.state, ChangeRequestState::Open);
 
@@ -275,7 +275,7 @@ async fn push_commit_onto_main(repository: &app::models::Repository) -> laravel:
         .await?
         .ensure_successful()?;
 
-    tokio::fs::write(format!("{work}/MAIN.md"), "trunk work\n").await?;
+    tokio::fs::write(format!("{work}/MAIN.md"), "base work\n").await?;
 
     Process::new(["git", "add", "-A"])
         .path(&work)
@@ -293,7 +293,7 @@ async fn push_commit_onto_main(repository: &app::models::Repository) -> laravel:
         "user.name=Ada",
         "commit",
         "-m",
-        "trunk moves on",
+        "base moves on",
     ])
     .run()
     .await?
@@ -312,7 +312,7 @@ async fn push_commit_onto_main(repository: &app::models::Repository) -> laravel:
 
 #[laravel::test]
 async fn a_change_request_opens_from_an_issue_with_one_click(app: Application) -> laravel::Result<()> {
-    let (repository, trunk_sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let (repository, base_sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 
     let author = create!(app::models::User {
         name: "Abigail".to_owned(),
@@ -350,7 +350,7 @@ async fn a_change_request_opens_from_an_issue_with_one_click(app: Application) -
     assert_eq!(change_request.issue_id, Some(issue.id));
     assert_eq!(change_request.title, "The kiln is cold");
     assert_eq!(change_request.head_branch, "change/1");
-    assert_eq!(support::head_sha(repository.id, "change/1").await?, Some(trunk_sha));
+    assert_eq!(support::head_sha(repository.id, "change/1").await?, Some(base_sha));
 
     // The issue page carries its change request in the page props.
     app.get(format!("/issues/{}", issue.id))

@@ -64,7 +64,7 @@ encodes:
   production deploys default to a person's approval. Both are
   configurations, not separate concepts. Deploy jobs run from the default
   branch.
-- **Any-branch development** (supersedes the earlier trunk-only model; issue #9).
+- **Any-branch development** (issue #9).
   Change requests base on any existing branch — the default branch by default —
   and use a new `change/N` head cut from the base or an existing branch as the
   head. Landing fast-forwards the chosen base and keeps the head branch; branches
