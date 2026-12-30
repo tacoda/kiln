@@ -6,35 +6,42 @@ use serde_json::Value;
 
 /// A parsed workflow file (`.kiln/workflows/*.toml`). Fields are typed
 /// strictly: a wrong type or unknown key fails the parse with the file
-/// named — a typo'd `environment` can never silently skip a gate.
-#[derive(Clone, Debug, Deserialize)]
+/// named — a typo'd `environment` can never silently skip a gate. The file
+/// also serializes back to its exact model, so the browser builder can
+/// prefill its form from a parsed file and round-trip it.
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct WorkflowFile {
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     /// Runs of this workflow sharing a group in one repository run one at a
     /// time.
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub concurrency: Option<String>,
     #[serde(rename = "on")]
     pub trigger: On,
     /// The values a manual run must supply: `[inputs.<name>]` in the file.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub inputs: BTreeMap<String, Input>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub jobs: BTreeMap<String, Job>,
     /// The explicit `[review]` table: the landing's review policy for the
     /// branch. Present means authoritative.
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub review: Option<ReviewTable>,
 }
 
 /// The `[review]` table: how much review evidence a landing needs. Strict
 /// like every other table — an unknown key or a wrong type fails the parse
 /// with the file named.
-#[derive(Clone, Debug, Default, Deserialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ReviewTable {
     /// Distinct non-author human approvals required at the current tip.
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub approvals: Option<u64>,
     /// Whether a succeeded agent report on the passing firing counts as one approval slot.
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub agent: Option<bool>,
 }
 
@@ -167,10 +174,110 @@ impl WorkflowFile {
     pub fn manual(&self) -> bool {
         self.trigger.named().iter().any(|(trigger, _)| trigger == "manual")
     }
+
+    /// Why the browser builder's structured form cannot represent this file,
+    /// or `None` when it can. A file with a shape the form drops (an unknown
+    /// `uses`, extra `with` keys, a step or job display name, a job key the
+    /// form's slug would rename, a run/person step carrying agent-only keys)
+    /// opens in raw mode instead of being silently rewritten.
+    pub fn form_unrepresentable(&self) -> Option<String> {
+        for key in self.jobs.keys() {
+            let slug_stable = !key.is_empty()
+                && key
+                    .chars()
+                    .next()
+                    .is_some_and(|first| first.is_ascii_lowercase() || first.is_ascii_digit())
+                && key
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+
+            if !slug_stable {
+                return Some(format!(
+                    "the job key {key:?} isn't a safe slug (lowercase letters, digits, dashes) — the form would rename it"
+                ));
+            }
+        }
+
+        for (key, job) in &self.jobs {
+            if job.name.is_some() {
+                return Some(format!(
+                    "job {key:?} sets a display name — the form only edits the job key"
+                ));
+            }
+
+            for (index, step) in job.steps.iter().enumerate() {
+                if step.name.is_some() {
+                    return Some(format!(
+                        "job {key:?} step {index} sets a display name — the form only edits its command or prompt"
+                    ));
+                }
+
+                match (&step.run, &step.uses) {
+                    (Some(_), None) => {
+                        if !step.with.is_empty() || step.required {
+                            return Some(format!(
+                                "job {key:?} step {index} is a run step with `with` keys or `required` — the form only supports those on agent steps"
+                            ));
+                        }
+                    }
+                    (None, Some(uses)) if uses == "kiln/agent" => {
+                        for key in step.with.keys() {
+                            if !matches!(key.as_str(), "prompt" | "model" | "file") {
+                                return Some(format!(
+                                    "job {key:?} step {index} passes {key:?} to kiln/agent — the form only supports prompt, model, and file"
+                                ));
+                            }
+                        }
+
+                        if !step.with.get("prompt").is_some_and(Value::is_string)
+                            || step.with.get("model").is_some_and(|model| !model.is_string())
+                            || step.with.get("file").is_some_and(|file| !file.is_boolean())
+                        {
+                            return Some(format!(
+                                "job {key:?} step {index} has a non-string prompt/model or non-boolean file — the form can't represent it"
+                            ));
+                        }
+                    }
+                    (None, Some(uses)) if uses == "kiln/person" => {
+                        for key in step.with.keys() {
+                            if !matches!(key.as_str(), "message" | "role") {
+                                return Some(format!(
+                                    "job {key:?} step {index} passes {key:?} to kiln/person — the form only supports message and role"
+                                ));
+                            }
+                        }
+
+                        if !step.with.get("message").is_some_and(Value::is_string)
+                            || step
+                                .with
+                                .get("role")
+                                .is_some_and(|role| !matches!(role.as_str(), Some("read" | "write" | "admin")))
+                        {
+                            return Some(format!(
+                                "job {key:?} step {index} has a non-string message or an unknown role — the form can't represent it"
+                            ));
+                        }
+                    }
+                    (None, Some(uses)) => {
+                        return Some(format!(
+                            "job {key:?} step {index} uses {uses:?} — the form only supports kiln/agent and kiln/person"
+                        ));
+                    }
+                    _ => {
+                        return Some(format!(
+                            "job {key:?} step {index} needs exactly one of `run` or `uses` — the form can't represent it"
+                        ));
+                    }
+                }
+            }
+        }
+
+        None
+    }
 }
 
 /// The `on:` trigger: a single event, a list, or a map with options.
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(untagged)]
 pub enum On {
     Single(String),
@@ -178,11 +285,13 @@ pub enum On {
     Map(BTreeMap<String, OnOptions>),
 }
 
-#[derive(Clone, Debug, Default, Deserialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct OnOptions {
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub branches: Option<Vec<String>>,
     /// The cron a schedule trigger fires on.
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub cron: Option<String>,
 }
 
@@ -215,14 +324,17 @@ impl On {
 
 /// One manual input: `[inputs.<name>]` with a type, an optional default,
 /// and — for a choice — the choices a person picks from.
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Input {
     pub r#type: String,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "is_false")]
     pub required: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub default: Option<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub choices: Option<Vec<String>>,
 }
 
@@ -312,40 +424,54 @@ fn trigger_fires(trigger: &str, branch: &str, options: Option<&OnOptions>) -> bo
     }
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Job {
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
-    #[serde(default, deserialize_with = "string_or_list")]
+    #[serde(default, deserialize_with = "string_or_list", skip_serializing_if = "Vec::is_empty")]
     pub needs: Vec<String>,
-    #[serde(default, deserialize_with = "string_or_name")]
+    #[serde(
+        default,
+        deserialize_with = "string_or_name",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub environment: Option<String>,
     /// An environment whose variables a normal job receives without turning
     /// the job into a deploy gate.
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub environment_vars: Option<String>,
     /// Named values read from files after the job's steps, available to jobs
     /// that need this one as `NEEDS_<JOB>_<NAME>`.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub outputs: BTreeMap<String, String>,
     /// Files or directories kept from the build directory after the job.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub artifacts: Vec<String>,
     /// How long the job's plain steps may run before the run fails.
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub timeout_minutes: Option<u64>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub steps: Vec<Step>,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Step {
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub run: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub uses: Option<String>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub with: BTreeMap<String, Value>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "is_false")]
     pub required: bool,
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 fn string_or_list<'de, D>(deserializer: D) -> Result<Vec<String>, D::Error>

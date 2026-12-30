@@ -118,6 +118,10 @@ pub fn routes(route: &mut Router) {
         route.delete("/repositories/{repository}/environments", environments::destroy);
         route.post("/repositories/{repository}/workflow-runs", workflow_runs::store);
         route.get("/repositories/{repository}/workflows/new", workflow_builder::new);
+        route.get(
+            "/repositories/{repository}/workflows/edit/{*path}",
+            workflow_builder::edit,
+        );
         route.post("/repositories/{repository}/workflows", workflow_builder::store);
 
         route.get("/builds/{build}", builds::show);

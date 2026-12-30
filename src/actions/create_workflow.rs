@@ -29,14 +29,13 @@ pub async fn create_workflow(
         format!("Add workflow: {name}")
     };
 
-    let change_request = crate::actions::open_change_request(
-        repository,
-        author,
-        &title,
-        &Some(format!("Adds or updates `{path}`.")),
-        None,
-    )
-    .await?;
+    let body = if existing {
+        format!("Updates `{path}` on the default branch through the workflow builder.")
+    } else {
+        format!("Adds `{path}` on the default branch through the workflow builder.")
+    };
+
+    let change_request = crate::actions::open_change_request(repository, author, &title, &Some(body), None).await?;
 
     support::write_worktree_file(&change_request, &path, toml).await?;
 

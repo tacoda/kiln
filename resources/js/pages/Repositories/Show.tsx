@@ -435,6 +435,14 @@ export default function Show({
                                         <span className="min-w-0 break-all font-mono text-xs text-kiln-muted">
                                             {workflow.path}
                                         </span>
+                                        {can_write && !workflow.error && (
+                                            <Link
+                                                href={`/repositories/${repository.id}/workflows/edit/${workflow.path}`}
+                                                className="ml-auto rounded-md border border-kiln-border-bright bg-kiln-surface px-2 py-0.5 font-mono text-xs text-kiln-dim hover:border-ember hover:text-ember-bright"
+                                            >
+                                                edit
+                                            </Link>
+                                        )}
                                     </div>
                                     <div className="mt-1 flex gap-1">
                                         {workflow.triggers.map((trigger) => (
