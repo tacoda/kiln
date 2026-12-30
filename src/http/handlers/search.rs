@@ -401,7 +401,9 @@ pub async fn show(user: Authenticated<User>, query: Query<SearchQuery>) -> larav
     let session_hits = session_hits
         .into_iter()
         .map(|mut hit| {
-            hit.excerpt = redactor.mask(&hit.excerpt);
+            hit.excerpt_before = redactor.mask(&hit.excerpt_before);
+            hit.excerpt_match = redactor.mask(&hit.excerpt_match);
+            hit.excerpt_after = redactor.mask(&hit.excerpt_after);
 
             hit
         })
@@ -410,7 +412,9 @@ pub async fn show(user: Authenticated<User>, query: Query<SearchQuery>) -> larav
     let log_hits = log_hits
         .into_iter()
         .map(|mut hit| {
-            hit.excerpt = redactor.mask(&hit.excerpt);
+            hit.excerpt_before = redactor.mask(&hit.excerpt_before);
+            hit.excerpt_match = redactor.mask(&hit.excerpt_match);
+            hit.excerpt_after = redactor.mask(&hit.excerpt_after);
 
             hit
         })
@@ -420,7 +424,9 @@ pub async fn show(user: Authenticated<User>, query: Query<SearchQuery>) -> larav
         .into_iter()
         .map(|mut hit| {
             hit.command = redactor.mask(&hit.command);
-            hit.excerpt = redactor.mask(&hit.excerpt);
+            hit.excerpt_before = redactor.mask(&hit.excerpt_before);
+            hit.excerpt_match = redactor.mask(&hit.excerpt_match);
+            hit.excerpt_after = redactor.mask(&hit.excerpt_after);
 
             hit
         })

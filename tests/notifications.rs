@@ -5,8 +5,8 @@ use laravel::testing::prelude::*;
 
 use app::models::{
     AgentRun, AgentStatus, Build, BuildStatus, ChangeRequest, ChangeRequestApproval, ChangeRequestReviewRequest,
-    ChangeRequestState, Issue, IssueComment, IssueState, Membership, Notification, Repository, ReviewDecision, Role,
-    User,
+    ChangeRequestState, Issue, IssueComment, IssueState, JourneyEvent, Membership, Notification, Repository,
+    ReviewDecision, Role, User,
 };
 use app::support::NotificationPreferences;
 
@@ -975,7 +975,6 @@ async fn the_dashboard_renders_the_home_surface(app: Application) -> laravel::Re
 
     Ok(())
 }
-use app::models::{JourneyEvent, Membership, Notification, Role, User};
 
 /// Environment changes notify the other participants and mail them the
 /// event summary: every one of the create / add / rotate / delete / retire
@@ -996,10 +995,12 @@ async fn environment_change_notifications_and_mails_carry_names_only_never_a_val
     })
     .await?;
 
+    // An admin member: repository-level events (environment.*) notify the
+    // owner and the admins, never every reader (issue #14 targeting).
     create!(Membership {
         repository_id: repository.id,
         user_id: member.id,
-        role: Role::Write,
+        role: Role::Admin,
     })
     .await?;
 
@@ -1044,7 +1045,7 @@ async fn environment_change_notifications_and_mails_carry_names_only_never_a_val
         .await
         .assert_redirect();
 
-    // Each of the five changes notifies the member: the notification is
+    // Each of the five changes notifies the admin member: the notification is
     // sourced from a stored event that carries the actor and the time.
     let notifications = Notification::query()
         .filter(Notification::user_id.eq(member.id))
@@ -1055,7 +1056,7 @@ async fn environment_change_notifications_and_mails_carry_names_only_never_a_val
     assert_eq!(
         notifications.len(),
         5,
-        "every environment change notifies the member (5 mutations, {} notifications)",
+        "every environment change notifies the admin member (5 mutations, {} notifications)",
         notifications.len()
     );
 
@@ -1084,16 +1085,17 @@ async fn environment_change_notifications_and_mails_carry_names_only_never_a_val
         }
     }
 
-    // The mails carry the same summaries — to the member, one per event,
-    // never a value.
-    mails.assert_sent_where::<app::mail::NotificationMail>(|message| {
+    // The mails are queued on the queue — to the member, one per event,
+    // each linking the event's target, never carrying a value.
+    mails.assert_queued_where::<app::mail::NotificationMail>(|message| {
         message.has_to("abigail@example.com")
             && message.mailable().summary.contains("production")
+            && message.mailable().url.is_some()
             && !message.mailable().summary.contains(SECRET_VALUE)
             && !message.mailable().summary.contains(FIRST_HOST)
             && !message.mailable().summary.contains(SECOND_HOST)
     });
-    mails.assert_sent_times::<app::mail::NotificationMail>(5);
+    mails.assert_queued_times::<app::mail::NotificationMail>(5);
 
     // The rendered notifications page never shows a value either.
     app.get("/notifications")

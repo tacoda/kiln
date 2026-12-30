@@ -73,6 +73,8 @@ pub async fn edit(
     user.authorize(RepositoryPolicy::write, &repository).await?;
     repository.ensure_writable()?;
 
+    let can_admin = user.can(RepositoryPolicy::admin, &repository).await?;
+
     validate_workflow_path(&params.path)?;
 
     let default_branch = support::default_branch(repository.id).await?;
@@ -94,6 +96,7 @@ pub async fn edit(
                 "Workflows/Edit",
                 props! {
                     repository,
+                    can_admin,
                     path => params.path,
                     name,
                     raw => text.clone(),
@@ -107,6 +110,7 @@ pub async fn edit(
             "Workflows/Edit",
             props! {
                 repository,
+                can_admin,
                 path => params.path,
                 name,
                 raw => text.clone(),

@@ -93,7 +93,6 @@ impl AgentSession {
 
         // Every session line is masked before it is stored or broadcast, so a
         // secret echoed by a tool result or the answer never lands raw.
-        let repository = agent_run.repository().first_or_fail().await?;
         let redactor = Redactor::for_repository(&repository).await?;
 
         update!(agent_run {
