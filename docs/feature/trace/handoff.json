@@ -1,373 +1,348 @@
 {
-"counters": {
-"D": 2,
-"E": 3,
-"F": 59,
-"P": 7,
-"S": 4
-},
-"design": {
-"paradigm": "procedural",
-"shared": {
-"decisions": [
-{
-"id": "D1",
-"text": "F40"
-},
-{
-"id": "D2",
-"text": "F30"
-}
-]
-},
-"slices": {
-"S2": {
-"oracle": "tests/trace.rs",
-"public_oracle": {
-"expected": "F32",
-"falsifier": "F33",
-"promises": [
-"P5"
-],
-"stimulus": "F31"
-},
-"records": {
-"not_applicable": [
-{
-"analysis": "prefactoring",
-"reason": "F41"
-},
-{
-"analysis": "reuse",
-"reason": "F42"
-},
-{
-"analysis": "impact",
-"reason": "F42"
-},
-{
-"analysis": "agreement",
-"reason": "F42"
-},
-{
-"analysis": "architectural_tests",
-"reason": "F42"
-},
-{
-"analysis": "contract_tests",
-"reason": "F42"
-}
-]
-},
-"targets": [
-{
-"change": "Create",
-"path": "tests/trace.rs"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/commits.rs"
-},
-{
-"change": "Extend",
-"path": "resources/js/pages/Commits/Show.tsx"
-},
-{
-"change": "Extend",
-"path": "resources/js/pages/Commits/Index.tsx"
-}
-],
-"verification": [
-"cargo test --test trace -- --test-threads=1"
-]
-},
-"S3": {
-"oracle": "tests/trace.rs",
-"public_oracle": {
-"expected": "F35",
-"falsifier": "F36",
-"promises": [
-"P6"
-],
-"stimulus": "F34"
-},
-"records": {
-"not_applicable": [
-{
-"analysis": "prefactoring",
-"reason": "F41"
-},
-{
-"analysis": "reuse",
-"reason": "F42"
-},
-{
-"analysis": "impact",
-"reason": "F42"
-},
-{
-"analysis": "agreement",
-"reason": "F42"
-},
-{
-"analysis": "architectural_tests",
-"reason": "F42"
-},
-{
-"analysis": "contract_tests",
-"reason": "F42"
-}
-]
-},
-"targets": [
-{
-"change": "Extend",
-"path": "src/support/git.rs"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/code.rs"
-},
-{
-"change": "Extend",
-"path": "resources/js/pages/Code/Show.tsx"
-},
-{
-"change": "Extend",
-"path": "tests/trace.rs"
-}
-],
-"verification": [
-"cargo test --test trace blame -- --test-threads=1"
-]
-},
-"S4": {
-"oracle": "tests/trace.rs",
-"public_oracle": {
-"expected": "F38",
-"falsifier": "F39",
-"promises": [
-"P7"
-],
-"stimulus": "F37"
-},
-"records": {
-"not_applicable": [
-{
-"analysis": "prefactoring",
-"reason": "F41"
-},
-{
-"analysis": "reuse",
-"reason": "F42"
-},
-{
-"analysis": "impact",
-"reason": "F42"
-},
-{
-"analysis": "agreement",
-"reason": "F42"
-},
-{
-"analysis": "architectural_tests",
-"reason": "F42"
-},
-{
-"analysis": "contract_tests",
-"reason": "F42"
-}
-]
-},
-"targets": [
-{
-"change": "Extend",
-"path": "tests/trace.rs"
-},
-{
-"change": "Extend",
-"path": "src/support/git.rs"
-}
-],
-"verification": [
-"cargo test --test trace -- --test-threads=1 && cargo clippy --all-targets -- -D warnings"
-]
-}
-}
-},
-"examination": {
-"E1": {
-"reason": "F49",
-"verdict": "not_examined"
-},
-"E2": {
-"reason": "F50",
-"verdict": "not_examined"
-},
-"E3": {
-"reason": "F51",
-"verdict": "not_examined"
-}
-},
-"expectations": {
-"rows": [
-{
-"blocking": "yes",
-"id": "E1",
-"lacuna": "F44",
-"promises": [
-"P2",
-"P5"
-],
-"text": "F43"
-},
-{
-"blocking": "yes",
-"id": "E2",
-"lacuna": "F46",
-"promises": [
-"P3",
-"P6"
-],
-"text": "F45"
-},
-{
-"blocking": "yes",
-"id": "E3",
-"lacuna": "F48",
-"promises": [
-"P4",
-"P7"
-],
-"text": "F47"
-}
-]
-},
-"facts": {
-"F1": "GitHub issue tacoda/kiln#25: Trace code to its commit, change request, and agent session\n\n## Outcome\n\nFrom a file or line in the repository code browser, a reader can follow why it changed: the commit, the change request that landed it, the discussion, and any agent session that worked on it.\n\n## Why now\n\nThis is kiln's distinctive promise — the forge holds the work's whole record. Today a landed commit links to nothing: after a change lands the branch is gone, and the repository has no code/commit view. The code browser (`#7`) and commit->CR mapping (`ChangeRequest.merge_commit_sha`, fast-forward land) unlock a unique \"why\" view that ordinary forges lack and Entire users value.\n\n## Requirements\n\n- **Commit trace**: from a commit (in the code browser/commit page/history), resolve the change request that landed it via `merge_commit_sha` (and/or branch build/landing records if needed); show linked CR summary, review/approval evidence, discussion link, and agent sessions that worked on it. If the commit is not from a landed CR (initial/imported/direct), show commit metadata and say so honestly.\n- **File/line blame**: add a \"Trace\"/blame view in the code browser for a file using `git blame --porcelain` (or equivalent) against the selected ref; show per-line (or per-line-block) author, date, short sha, commit message; clicking opens the commit trace. Offer a concise blame list (\"commits that touched this file\") as fallback/performance path; cap huge files or compute lazily per file. Handle binary/empty files.\n- **Performance & safety**: read-only git commands on the bare repo, path validated, operate on selected ref, timeouts; do not load whole history for large repos — blame one file and cap results.\n- **UI**: accessible toggle in file viewer (\"Trace lines\"), line hover/selection keyboard usable, uses shared components, links work from blame to commit page and CR. In the case file, link commits to the trace.\n- Tests: real git repo where a CR is landed via existing land action; commit maps to CR and agent session; blame maps lines across two commits; imported/unlinked commit handled; permission checks; large/binary file guard.\n\n## Acceptance criteria\n\n- [ ] Commit page shows linked change request/review/session when it came from a CR; honest otherwise.\n- [ ] File blame/trace view works on a real repo and links lines to commits and CRs.\n- [ ] Read-only, path-safe, tested with real git.\n- [ ] Standard checks and E2E pass.\n\n## Out of scope\n\nToken-level semantic code navigation, cross-repository trails, blame across renames heuristics (basic follow is fine), AI summaries.\n\n## Dependencies\n\nHard dependency on `#7` code browser/commit pages; useful with `#15` review links and `#21` agent links.",
-"F10": "Trace views are read-only, path-safe, timeout-bounded git operations behind RepositoryPolicy::view, verified against a real git repository including a landed change request, blame across two commits, and unlinked commits",
-"F14": "P2",
-"F15": "From a commit page, a reader sees the change request that landed the commit — CR number, title, state, approvals, discussion link, and agent sessions — or an honest note that the commit is not from a landed change request",
-"F19": "P3",
-"F2": "A reader can follow any commit or file line to the change request, review evidence, and agent sessions behind it, on a real git repo, with honest fallback for unlinked commits",
-"F20": "The file viewer has an accessible \"Trace lines\" toggle: on the selected ref it shows per-line blame (author, date, short sha, commit message) from git blame --porcelain, each line block linking to its commit trace; binary and oversized files get the concise commits-that-touched-this-file list instead",
-"F24": "P4",
-"F25": "Trace routes are read-only, path-safe, timeout-bounded git operations behind RepositoryPolicy::view, proven on a real git repository",
-"F30": "Blame runs one read-only git blame --porcelain against refs/heads/{branch} with the path after --, a 30s timeout, validate_tree_path, a size cap, a binary guard, and a line cap; the commits-that-touched-this-file list (git log capped at 50) rides along as the fallback for unsupported files",
-"F31": "Open /repositories/{id}/commit/{sha} of a landed change request",
-"F32": "The page shows the linked CR #n with its title and state, the approvals on it, a discussion link, and its agent sessions with links; an imported or direct commit shows commit metadata plus the honest not-from-a-CR note",
-"F33": "A landed commit shows no CR link, or an unlinked commit claims to come from a CR",
-"F34": "Open a file in the code browser and toggle \"Trace lines\" (?trace=1)",
-"F35": "Each line shows the author, date, short sha and message of the commit that last touched it, linking to /commit/{sha}; binary/too-large files show the fallback commit list",
-"F36": "Lines map to the wrong commits, the toggle is missing for text files, or binary files render blame",
-"F37": "Hit the trace routes as a stranger, with traversal paths, missing refs, and binary/oversized files on a real repo with a landed CR",
-"F38": "Strangers get 403, traversal paths and missing refs are clean refusals, blame never runs on binary/oversized paths, and the real-git tests pass",
-"F39": "A stranger reads a trace, a traversal path reaches git, or a guard is missing",
-"F40": "Trace is a prop on the existing pages, not new routes: the commit page gains a trace panel resolving the landed change request by exact ChangeRequest.merge_commit_sha match (the fast-forward landing commit; an ancestor check is unsound after the land because the base branch has moved onto the tip, so non-landing commits honestly show as unlinked), with approvals, agent runs, and the deciding firing riding along; the code page computes blame only for ?trace=1 on a blob",
-"F41": "No prefactoring move was declared or needed; the slices extend existing handlers/support in place, each committed green",
-"F42": "Not applicable: the slice extends the existing code-browser/commit handlers and git support in place; no shared contract, symbol or test architecture changed beyond the declared targets",
-"F43": "On a commit page in the code browser, a reader sees the change request that landed that commit: the linked CR summary, review/approval evidence, discussion link, and the agent sessions that worked on it; and when a commit did not come from a landed change request, the page says so honestly instead of showing empty or misleading links.",
-"F44": "The oracle does not see how the commit page looks or how effortless it is to read - only that the linked CR evidence is present, correct, and honestly reported absent when there is no landed CR.",
-"F45": "In the file viewer, the accessible Trace-lines blame view shows each line's author, date, short sha, and commit message from git blame on the selected ref, and every line links to its commit trace; for binary or oversized files the viewer falls back to a concise list of the commits that touched the file.",
-"F46": "The oracle does not see the blame view's visual polish, hover feel, or animation speed - only that the per-line data is correct, keyboard-reachable, and each line links to the right commit trace, with the fallback shown where blame cannot run.",
-"F47": "Trace views never modify the repository and never hang or expose anything outside it: they behave as read-only, path-safe, timeout-bounded git operations, demonstrated on a real git repository containing a landed change request, blame spanning two commits, and commits not linked to any change request.",
-"F48": "The oracle does not see the internal policy mechanism behind the views - only its observable effects: path-escape attempts are refused, oversized or slow operations time out instead of hanging, and the repository is left byte-identical after tracing.",
-"F49": "Landed-CR positive case unobservable within the declared commands: the e2e suite ran once and exited 1 before any change request landed and contains no commit-page CR-link step (O1), and no landed CR existed in the served app during examination; the method's three probing bash calls were spent and observed only the negative half - an unlinked commit's page honestly renders 'not from a landed change request' with props trace={linked:false} (O3). The linked-CR display (CR number/title/state, approvals, discussion link, agent sessions) was therefore never seen, so the row cannot be proven met; nothing observed shows it failing either.\n",
-"F50": "Per-line blame data observed correct on ?trace=1 (author, date, short sha, subject per line, git blame on the selected ref; O4), but the row also requires every line to link to its commit trace and a concise commits-that-touched-the-file fallback for binary/oversized files: no commit URL/href exists in the blame props and the rendered anchors were not captured, the sample repo had a single text commit and no binary or oversized file, the e2e suite failed before covering any of this (O1), and the three-probe budget was exhausted - so the link and fallback parts are unproven, not disproven.\n",
-"F51": "Observable safety effects hold - strangers get 403 and guests are redirected to /login (O5); five path-escape attempts are refused with HTTP 400/409 and no /etc/passwd content leaks; missing ref/sha get clean 409 refusals without hanging (O6) - but the row also claims read-only (repo byte-identical after tracing), timeout-bounded operations, blame never running on binary/oversized paths, and a real-git demonstration with a landed CR and blame across two commits: the suite landed no CR (O1), no binary/oversized file existed, the repo-storage hash could not be taken within the probe budget, and the real-git tests are not a declared suite - so those parts are unproven, not disproven.\n",
-"F52": "EXA-1 (changed verbs' public help): the only changed surface for feature trace is web routes, not CLI verbs; the admitted probe command 'kiln route:list' ran and listed the full web surface including commits::show / code::show / commits::index (O2), so no verb help was missing. EXA-2 (refusal copy): observed refusals return 400/403/409 HTML pages (O5, O6); the 403 page renders an unauthorized message, but the full copy of the 400/409 traversal and missing-ref pages was not captured before the probe budget was exhausted, so EXA-2 could not be fully answered - a note, not a finding.\n",
-"F53": "Standing requests EXA-1/EXA-2 must be answered or noted per the examine packet.",
-"F54": "Answered from recorded observations O2, O5, O6 and the suite output (O1); the unanswered part of EXA-2 is stated in the note itself.",
-"F55": "examination workspace /tmp/nwdes-examine-fycdgri_/scratch (findings.jsonl, suite-output)",
-"F56": "The declared e2e suite's two failures are outside the trace expectations: core-loop.mjs lost the entered prompt when the dispatch was refused (agent-dispatch UX on /change-requests/1) and responsive-shell.mjs timed out clicking the README.md file button on /change-requests/2/files with the console error 'You must pass your app key when you instantiate Pusher.' (O1). Neither failure touches the commit-page CR link, the ?trace=1 blame view, or trace-route safety; the same Pusher app-key pageerror also appears on otherwise-working pages during probing, so the files-page timeout looks environmental.\n",
-"F57": "The suite outcome must be judged against the fixed expectations; its failures needed scoping so they are not misattributed to trace.",
-"F58": "Compared the suite's failing steps (O1) against E1-E3; neither failure exercises a trace view.",
-"F59": "scratch/suite-output/e2e.stderr in the examination workspace",
-"F8": "A commit in the code browser resolves the change request that landed it: the commit page shows the linked CR summary, review/approval evidence, discussion link, and agent sessions, and says honestly when the commit is not from a landed CR",
-"F9": "The file viewer has an accessible Trace-lines blame view: per-line author, date, short sha and commit message from git blame on the selected ref, each line linking to its commit trace, with a concise commits-that-touched-this-file fallback for binary or oversized files"
-},
-"outside": {
-"notes": [
-{
-"how": "F54",
-"locator": "F55",
-"what": "F52",
-"why": "F53"
-},
-{
-"how": "F58",
-"locator": "F59",
-"what": "F56",
-"why": "F57"
-}
-]
-},
-"product": {
-"promises": [
-{
-"id": "P2",
-"kind": "Outcome",
-"text": "F8"
-},
-{
-"id": "P3",
-"kind": "Outcome",
-"text": "F9"
-},
-{
-"id": "P4",
-"kind": "Outcome",
-"text": "F10"
-},
-{
-"id": "P5",
-"kind": "Outcome",
-"text": "F14"
-},
-{
-"id": "P6",
-"kind": "Outcome",
-"text": "F19"
-},
-{
-"id": "P7",
-"kind": "Outcome",
-"text": "F24"
-}
-],
-"slices": [
-{
-"id": "S2",
-"observation": "F15",
-"promises": [
-"P5"
-]
-},
-{
-"id": "S3",
-"observation": "F20",
-"promises": [
-"P6"
-]
-},
-{
-"id": "S4",
-"observation": "F25",
-"promises": [
-"P7"
-]
-}
-]
-},
-"request": "F1",
-"schema": "nwdes.handoff",
-"scope": {
-"id": "trace",
-"kind": "Feature"
-},
-"version": 4,
-"work": {
-"size": "L",
-"value": "F2"
-}
+    "counters": {
+        "D": 2,
+        "E": 3,
+        "F": 59,
+        "P": 7,
+        "S": 4
+    },
+    "design": {
+        "paradigm": "procedural",
+        "shared": {
+            "decisions": [
+                {
+                    "id": "D1",
+                    "text": "F40"
+                },
+                {
+                    "id": "D2",
+                    "text": "F30"
+                }
+            ]
+        },
+        "slices": {
+            "S2": {
+                "oracle": "tests/trace.rs",
+                "public_oracle": {
+                    "expected": "F32",
+                    "falsifier": "F33",
+                    "promises": ["P5"],
+                    "stimulus": "F31"
+                },
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F41"
+                        },
+                        {
+                            "analysis": "reuse",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F42"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "tests/trace.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/commits.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Commits/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Commits/Index.tsx"
+                    }
+                ],
+                "verification": ["cargo test --test trace -- --test-threads=1"]
+            },
+            "S3": {
+                "oracle": "tests/trace.rs",
+                "public_oracle": {
+                    "expected": "F35",
+                    "falsifier": "F36",
+                    "promises": ["P6"],
+                    "stimulus": "F34"
+                },
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F41"
+                        },
+                        {
+                            "analysis": "reuse",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F42"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "src/support/git.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/code.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Code/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/trace.rs"
+                    }
+                ],
+                "verification": ["cargo test --test trace blame -- --test-threads=1"]
+            },
+            "S4": {
+                "oracle": "tests/trace.rs",
+                "public_oracle": {
+                    "expected": "F38",
+                    "falsifier": "F39",
+                    "promises": ["P7"],
+                    "stimulus": "F37"
+                },
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F41"
+                        },
+                        {
+                            "analysis": "reuse",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F42"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "tests/trace.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/git.rs"
+                    }
+                ],
+                "verification": [
+                    "cargo test --test trace -- --test-threads=1 && cargo clippy --all-targets -- -D warnings"
+                ]
+            }
+        }
+    },
+    "examination": {
+        "E1": {
+            "reason": "F49",
+            "verdict": "not_examined"
+        },
+        "E2": {
+            "reason": "F50",
+            "verdict": "not_examined"
+        },
+        "E3": {
+            "reason": "F51",
+            "verdict": "not_examined"
+        }
+    },
+    "expectations": {
+        "rows": [
+            {
+                "blocking": "yes",
+                "id": "E1",
+                "lacuna": "F44",
+                "promises": ["P2", "P5"],
+                "text": "F43"
+            },
+            {
+                "blocking": "yes",
+                "id": "E2",
+                "lacuna": "F46",
+                "promises": ["P3", "P6"],
+                "text": "F45"
+            },
+            {
+                "blocking": "yes",
+                "id": "E3",
+                "lacuna": "F48",
+                "promises": ["P4", "P7"],
+                "text": "F47"
+            }
+        ]
+    },
+    "facts": {
+        "F1": "GitHub issue tacoda/kiln#25: Trace code to its commit, change request, and agent session\n\n## Outcome\n\nFrom a file or line in the repository code browser, a reader can follow why it changed: the commit, the change request that landed it, the discussion, and any agent session that worked on it.\n\n## Why now\n\nThis is kiln's distinctive promise — the forge holds the work's whole record. Today a landed commit links to nothing: after a change lands the branch is gone, and the repository has no code/commit view. The code browser (`#7`) and commit->CR mapping (`ChangeRequest.merge_commit_sha`, fast-forward land) unlock a unique \"why\" view that ordinary forges lack and Entire users value.\n\n## Requirements\n\n- **Commit trace**: from a commit (in the code browser/commit page/history), resolve the change request that landed it via `merge_commit_sha` (and/or branch build/landing records if needed); show linked CR summary, review/approval evidence, discussion link, and agent sessions that worked on it. If the commit is not from a landed CR (initial/imported/direct), show commit metadata and say so honestly.\n- **File/line blame**: add a \"Trace\"/blame view in the code browser for a file using `git blame --porcelain` (or equivalent) against the selected ref; show per-line (or per-line-block) author, date, short sha, commit message; clicking opens the commit trace. Offer a concise blame list (\"commits that touched this file\") as fallback/performance path; cap huge files or compute lazily per file. Handle binary/empty files.\n- **Performance & safety**: read-only git commands on the bare repo, path validated, operate on selected ref, timeouts; do not load whole history for large repos — blame one file and cap results.\n- **UI**: accessible toggle in file viewer (\"Trace lines\"), line hover/selection keyboard usable, uses shared components, links work from blame to commit page and CR. In the case file, link commits to the trace.\n- Tests: real git repo where a CR is landed via existing land action; commit maps to CR and agent session; blame maps lines across two commits; imported/unlinked commit handled; permission checks; large/binary file guard.\n\n## Acceptance criteria\n\n- [ ] Commit page shows linked change request/review/session when it came from a CR; honest otherwise.\n- [ ] File blame/trace view works on a real repo and links lines to commits and CRs.\n- [ ] Read-only, path-safe, tested with real git.\n- [ ] Standard checks and E2E pass.\n\n## Out of scope\n\nToken-level semantic code navigation, cross-repository trails, blame across renames heuristics (basic follow is fine), AI summaries.\n\n## Dependencies\n\nHard dependency on `#7` code browser/commit pages; useful with `#15` review links and `#21` agent links.",
+        "F10": "Trace views are read-only, path-safe, timeout-bounded git operations behind RepositoryPolicy::view, verified against a real git repository including a landed change request, blame across two commits, and unlinked commits",
+        "F14": "P2",
+        "F15": "From a commit page, a reader sees the change request that landed the commit — CR number, title, state, approvals, discussion link, and agent sessions — or an honest note that the commit is not from a landed change request",
+        "F19": "P3",
+        "F2": "A reader can follow any commit or file line to the change request, review evidence, and agent sessions behind it, on a real git repo, with honest fallback for unlinked commits",
+        "F20": "The file viewer has an accessible \"Trace lines\" toggle: on the selected ref it shows per-line blame (author, date, short sha, commit message) from git blame --porcelain, each line block linking to its commit trace; binary and oversized files get the concise commits-that-touched-this-file list instead",
+        "F24": "P4",
+        "F25": "Trace routes are read-only, path-safe, timeout-bounded git operations behind RepositoryPolicy::view, proven on a real git repository",
+        "F30": "Blame runs one read-only git blame --porcelain against refs/heads/{branch} with the path after --, a 30s timeout, validate_tree_path, a size cap, a binary guard, and a line cap; the commits-that-touched-this-file list (git log capped at 50) rides along as the fallback for unsupported files",
+        "F31": "Open /repositories/{id}/commit/{sha} of a landed change request",
+        "F32": "The page shows the linked CR #n with its title and state, the approvals on it, a discussion link, and its agent sessions with links; an imported or direct commit shows commit metadata plus the honest not-from-a-CR note",
+        "F33": "A landed commit shows no CR link, or an unlinked commit claims to come from a CR",
+        "F34": "Open a file in the code browser and toggle \"Trace lines\" (?trace=1)",
+        "F35": "Each line shows the author, date, short sha and message of the commit that last touched it, linking to /commit/{sha}; binary/too-large files show the fallback commit list",
+        "F36": "Lines map to the wrong commits, the toggle is missing for text files, or binary files render blame",
+        "F37": "Hit the trace routes as a stranger, with traversal paths, missing refs, and binary/oversized files on a real repo with a landed CR",
+        "F38": "Strangers get 403, traversal paths and missing refs are clean refusals, blame never runs on binary/oversized paths, and the real-git tests pass",
+        "F39": "A stranger reads a trace, a traversal path reaches git, or a guard is missing",
+        "F40": "Trace is a prop on the existing pages, not new routes: the commit page gains a trace panel resolving the landed change request by exact ChangeRequest.merge_commit_sha match (the fast-forward landing commit; an ancestor check is unsound after the land because the base branch has moved onto the tip, so non-landing commits honestly show as unlinked), with approvals, agent runs, and the deciding firing riding along; the code page computes blame only for ?trace=1 on a blob",
+        "F41": "No prefactoring move was declared or needed; the slices extend existing handlers/support in place, each committed green",
+        "F42": "Not applicable: the slice extends the existing code-browser/commit handlers and git support in place; no shared contract, symbol or test architecture changed beyond the declared targets",
+        "F43": "On a commit page in the code browser, a reader sees the change request that landed that commit: the linked CR summary, review/approval evidence, discussion link, and the agent sessions that worked on it; and when a commit did not come from a landed change request, the page says so honestly instead of showing empty or misleading links.",
+        "F44": "The oracle does not see how the commit page looks or how effortless it is to read - only that the linked CR evidence is present, correct, and honestly reported absent when there is no landed CR.",
+        "F45": "In the file viewer, the accessible Trace-lines blame view shows each line's author, date, short sha, and commit message from git blame on the selected ref, and every line links to its commit trace; for binary or oversized files the viewer falls back to a concise list of the commits that touched the file.",
+        "F46": "The oracle does not see the blame view's visual polish, hover feel, or animation speed - only that the per-line data is correct, keyboard-reachable, and each line links to the right commit trace, with the fallback shown where blame cannot run.",
+        "F47": "Trace views never modify the repository and never hang or expose anything outside it: they behave as read-only, path-safe, timeout-bounded git operations, demonstrated on a real git repository containing a landed change request, blame spanning two commits, and commits not linked to any change request.",
+        "F48": "The oracle does not see the internal policy mechanism behind the views - only its observable effects: path-escape attempts are refused, oversized or slow operations time out instead of hanging, and the repository is left byte-identical after tracing.",
+        "F49": "Landed-CR positive case unobservable within the declared commands: the e2e suite ran once and exited 1 before any change request landed and contains no commit-page CR-link step (O1), and no landed CR existed in the served app during examination; the method's three probing bash calls were spent and observed only the negative half - an unlinked commit's page honestly renders 'not from a landed change request' with props trace={linked:false} (O3). The linked-CR display (CR number/title/state, approvals, discussion link, agent sessions) was therefore never seen, so the row cannot be proven met; nothing observed shows it failing either.\n",
+        "F50": "Per-line blame data observed correct on ?trace=1 (author, date, short sha, subject per line, git blame on the selected ref; O4), but the row also requires every line to link to its commit trace and a concise commits-that-touched-the-file fallback for binary/oversized files: no commit URL/href exists in the blame props and the rendered anchors were not captured, the sample repo had a single text commit and no binary or oversized file, the e2e suite failed before covering any of this (O1), and the three-probe budget was exhausted - so the link and fallback parts are unproven, not disproven.\n",
+        "F51": "Observable safety effects hold - strangers get 403 and guests are redirected to /login (O5); five path-escape attempts are refused with HTTP 400/409 and no /etc/passwd content leaks; missing ref/sha get clean 409 refusals without hanging (O6) - but the row also claims read-only (repo byte-identical after tracing), timeout-bounded operations, blame never running on binary/oversized paths, and a real-git demonstration with a landed CR and blame across two commits: the suite landed no CR (O1), no binary/oversized file existed, the repo-storage hash could not be taken within the probe budget, and the real-git tests are not a declared suite - so those parts are unproven, not disproven.\n",
+        "F52": "EXA-1 (changed verbs' public help): the only changed surface for feature trace is web routes, not CLI verbs; the admitted probe command 'kiln route:list' ran and listed the full web surface including commits::show / code::show / commits::index (O2), so no verb help was missing. EXA-2 (refusal copy): observed refusals return 400/403/409 HTML pages (O5, O6); the 403 page renders an unauthorized message, but the full copy of the 400/409 traversal and missing-ref pages was not captured before the probe budget was exhausted, so EXA-2 could not be fully answered - a note, not a finding.\n",
+        "F53": "Standing requests EXA-1/EXA-2 must be answered or noted per the examine packet.",
+        "F54": "Answered from recorded observations O2, O5, O6 and the suite output (O1); the unanswered part of EXA-2 is stated in the note itself.",
+        "F55": "examination workspace /tmp/nwdes-examine-fycdgri_/scratch (findings.jsonl, suite-output)",
+        "F56": "The declared e2e suite's two failures are outside the trace expectations: core-loop.mjs lost the entered prompt when the dispatch was refused (agent-dispatch UX on /change-requests/1) and responsive-shell.mjs timed out clicking the README.md file button on /change-requests/2/files with the console error 'You must pass your app key when you instantiate Pusher.' (O1). Neither failure touches the commit-page CR link, the ?trace=1 blame view, or trace-route safety; the same Pusher app-key pageerror also appears on otherwise-working pages during probing, so the files-page timeout looks environmental.\n",
+        "F57": "The suite outcome must be judged against the fixed expectations; its failures needed scoping so they are not misattributed to trace.",
+        "F58": "Compared the suite's failing steps (O1) against E1-E3; neither failure exercises a trace view.",
+        "F59": "scratch/suite-output/e2e.stderr in the examination workspace",
+        "F8": "A commit in the code browser resolves the change request that landed it: the commit page shows the linked CR summary, review/approval evidence, discussion link, and agent sessions, and says honestly when the commit is not from a landed CR",
+        "F9": "The file viewer has an accessible Trace-lines blame view: per-line author, date, short sha and commit message from git blame on the selected ref, each line linking to its commit trace, with a concise commits-that-touched-this-file fallback for binary or oversized files"
+    },
+    "outside": {
+        "notes": [
+            {
+                "how": "F54",
+                "locator": "F55",
+                "what": "F52",
+                "why": "F53"
+            },
+            {
+                "how": "F58",
+                "locator": "F59",
+                "what": "F56",
+                "why": "F57"
+            }
+        ]
+    },
+    "product": {
+        "promises": [
+            {
+                "id": "P2",
+                "kind": "Outcome",
+                "text": "F8"
+            },
+            {
+                "id": "P3",
+                "kind": "Outcome",
+                "text": "F9"
+            },
+            {
+                "id": "P4",
+                "kind": "Outcome",
+                "text": "F10"
+            },
+            {
+                "id": "P5",
+                "kind": "Outcome",
+                "text": "F14"
+            },
+            {
+                "id": "P6",
+                "kind": "Outcome",
+                "text": "F19"
+            },
+            {
+                "id": "P7",
+                "kind": "Outcome",
+                "text": "F24"
+            }
+        ],
+        "slices": [
+            {
+                "id": "S2",
+                "observation": "F15",
+                "promises": ["P5"]
+            },
+            {
+                "id": "S3",
+                "observation": "F20",
+                "promises": ["P6"]
+            },
+            {
+                "id": "S4",
+                "observation": "F25",
+                "promises": ["P7"]
+            }
+        ]
+    },
+    "request": "F1",
+    "schema": "nwdes.handoff",
+    "scope": {
+        "id": "trace",
+        "kind": "Feature"
+    },
+    "version": 4,
+    "work": {
+        "size": "L",
+        "value": "F2"
+    }
 }

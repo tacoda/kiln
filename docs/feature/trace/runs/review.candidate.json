@@ -1,1 +1,58 @@
-{"answers": {"OBL-CRAFT-1": {"answer": "yes", "locator": "tests/trace.rs:1"}, "PRD-CRAFT-1": {"answer": "yes", "locator": "tests/trace.rs:1"}, "PRD-CRAFT-4": {"answer": "yes", "locator": "src/support/git.rs:1236"}, "PRD-CRAFT-10": {"answer": "yes", "locator": "tests/trace.rs:1"}, "PRD-CRAFT-12": {"answer": "yes", "locator": "tests/trace.rs:60"}, "OBL-CRAFT-2": {"answer": "yes", "locator": "docs/feature/trace/runs/craft.S3.json:1"}, "PRD-CRAFT-2": {"answer": "yes", "locator": "docs/feature/trace/handoff.json:1"}, "PRD-CRAFT-3": {"answer": "yes", "locator": "docs/feature/trace/handoff.json:1"}, "PRD-CRAFT-9": {"answer": "yes", "locator": "docs/feature/trace/runs/craft.S2.json:1"}, "PRD-CRAFT-13": {"answer": "yes", "locator": "src/http/handlers/commits.rs:1"}, "PRD-PREF-1": {"answer": "yes", "locator": "src/http/handlers/commits.rs:1"}, "PRD-PREF-3": {"answer": "yes", "locator": "src/http/handlers/commits.rs:1"}, "PRD-CRAFT-6": {"answer": "yes", "locator": "tests/trace.rs:1"}, "PRD-ITEM": {"answer": "yes", "locator": "docs/feature/trace/handoff.json:1"}, "CODE-C1": {"answer": "yes", "locator": "tests/trace.rs:276"}, "CODE-C3": {"answer": "yes", "locator": "src/support/git.rs:1300"}, "CODE-C6": {"answer": "yes", "locator": "tests/trace.rs:276"}, "CODE-C9": {"answer": "yes", "locator": "tests/trace.rs:276"}, "CODE-D1": {"answer": "yes", "locator": "docs/feature/trace/handoff.json:1"}, "CODE-D2": {"answer": "yes", "locator": "src/support/git.rs:1242"}, "CODE-D6": {"answer": "yes", "locator": "src/http/handlers/commits.rs:135"}, "CODE-D12": {"answer": "yes", "locator": "src/http/handlers/code.rs:198"}, "CODE-D13": {"answer": "yes", "locator": "src/support/git.rs:1342"}, "CODE-D14": {"answer": "yes", "locator": "tests/trace.rs:276"}, "CODE-M2": {"answer": "yes", "locator": "resources/js/pages/Commits/Show.tsx:1"}, "CODE-P1": {"answer": "yes", "locator": "src/support/git.rs:1249"}, "CODE-S1": {"answer": "yes", "locator": "src/support/git.rs:1328"}, "EVID-1": {"answer": "yes", "locator": "docs/feature/trace/.nwdes-drafts/review.candidate.json:1"}, "EVID-3": {"answer": "yes", "locator": "docs/feature/trace/.nwdes-drafts/review.candidate.json:1"}, "EVID-5": {"answer": "yes", "locator": "docs/feature/trace/handoff.json:1"}, "EVID-6": {"answer": "yes", "locator": "tests/trace.rs:1"}, "EVID-7": {"answer": "yes", "locator": "docs/feature/trace/brief.md:1"}, "EVID-9": {"answer": "yes", "locator": "docs/feature/trace/runs/craft.S2.json:1"}, "EVID-11": {"answer": "yes", "locator": "docs/feature/trace/.nwdes-drafts/review.candidate.json:1"}, "EVID-12": {"answer": "yes", "locator": "docs/feature/trace/handoff.json:1"}}, "findings": [], "notes": [], "observations": [{"id": "R1", "text": "Host run: cargo test -- --test-threads=1 (full suite, DATABASE_URL=postgres://...@127.0.0.1:5432/laravel) -> 39 test binaries, all \"test result: ok\", 0 failed; includes tests/trace.rs 4/4. cargo fmt --check clean; cargo clippy --all-targets -- -D warnings clean; npm run types:check clean; npm run check clean; npm run build ok", "commit": "a177eda35132f6e44fa4191f7c7dfc82f40d309a", "clean": true}, {"id": "R2", "text": "Independent reviewer (fresh child agent, trace-reviewer) read the full candidate diff 20a9a9b..HEAD and the touched files, re-ran cargo test --no-run and the trace oracle (4/4), tsc clean. Findings: missing timeouts on two blame cat-file calls, porcelain header misparse on tab-prefixed content, unbounded argv in commit_metadata_many, dead carried-in UI branch, inaccurate Trace prop types, empty S3 craft commands, design D1 ancestor-check mismatch. All fixed in b5cdfc6 (timeouts added, tab guard, 500-sha chunking, dead branch removed, props typed, S3 command recorded, D1 revised to exact merge_commit_sha rule)", "commit": "a177eda35132f6e44fa4191f7c7dfc82f40d309a", "clean": true}], "commit": "a177eda35132f6e44fa4191f7c7dfc82f40d309a", "outcome": "accepted", "diagnostic": "Candidate accepted for feature trace. All review questions (OBL/PRD-CRAFT, PRD-PREF, PRD-ITEM, CODE-*, EVID-*) answered yes with PATH:LINE locators after the b5cdfc6 hardening pass. Independent review findings (blame cat-file timeouts, porcelain tab guard, 500-sha metadata chunking, dead UI branch, Trace prop types, S3 craft commands, design D1 exact-match revision) all fixed and verified. Evidence: cargo test -- --test-threads=1 -> 39 test binaries ok, tests/trace.rs 4/4; cargo fmt --check, clippy -D warnings, npm run types:check, npm run check, npm run build all clean. Lane head at review time: a177eda."}
+{
+    "answers": {
+        "OBL-CRAFT-1": { "answer": "yes", "locator": "tests/trace.rs:1" },
+        "PRD-CRAFT-1": { "answer": "yes", "locator": "tests/trace.rs:1" },
+        "PRD-CRAFT-4": { "answer": "yes", "locator": "src/support/git.rs:1236" },
+        "PRD-CRAFT-10": { "answer": "yes", "locator": "tests/trace.rs:1" },
+        "PRD-CRAFT-12": { "answer": "yes", "locator": "tests/trace.rs:60" },
+        "OBL-CRAFT-2": { "answer": "yes", "locator": "docs/feature/trace/runs/craft.S3.json:1" },
+        "PRD-CRAFT-2": { "answer": "yes", "locator": "docs/feature/trace/handoff.json:1" },
+        "PRD-CRAFT-3": { "answer": "yes", "locator": "docs/feature/trace/handoff.json:1" },
+        "PRD-CRAFT-9": { "answer": "yes", "locator": "docs/feature/trace/runs/craft.S2.json:1" },
+        "PRD-CRAFT-13": { "answer": "yes", "locator": "src/http/handlers/commits.rs:1" },
+        "PRD-PREF-1": { "answer": "yes", "locator": "src/http/handlers/commits.rs:1" },
+        "PRD-PREF-3": { "answer": "yes", "locator": "src/http/handlers/commits.rs:1" },
+        "PRD-CRAFT-6": { "answer": "yes", "locator": "tests/trace.rs:1" },
+        "PRD-ITEM": { "answer": "yes", "locator": "docs/feature/trace/handoff.json:1" },
+        "CODE-C1": { "answer": "yes", "locator": "tests/trace.rs:276" },
+        "CODE-C3": { "answer": "yes", "locator": "src/support/git.rs:1300" },
+        "CODE-C6": { "answer": "yes", "locator": "tests/trace.rs:276" },
+        "CODE-C9": { "answer": "yes", "locator": "tests/trace.rs:276" },
+        "CODE-D1": { "answer": "yes", "locator": "docs/feature/trace/handoff.json:1" },
+        "CODE-D2": { "answer": "yes", "locator": "src/support/git.rs:1242" },
+        "CODE-D6": { "answer": "yes", "locator": "src/http/handlers/commits.rs:135" },
+        "CODE-D12": { "answer": "yes", "locator": "src/http/handlers/code.rs:198" },
+        "CODE-D13": { "answer": "yes", "locator": "src/support/git.rs:1342" },
+        "CODE-D14": { "answer": "yes", "locator": "tests/trace.rs:276" },
+        "CODE-M2": { "answer": "yes", "locator": "resources/js/pages/Commits/Show.tsx:1" },
+        "CODE-P1": { "answer": "yes", "locator": "src/support/git.rs:1249" },
+        "CODE-S1": { "answer": "yes", "locator": "src/support/git.rs:1328" },
+        "EVID-1": { "answer": "yes", "locator": "docs/feature/trace/.nwdes-drafts/review.candidate.json:1" },
+        "EVID-3": { "answer": "yes", "locator": "docs/feature/trace/.nwdes-drafts/review.candidate.json:1" },
+        "EVID-5": { "answer": "yes", "locator": "docs/feature/trace/handoff.json:1" },
+        "EVID-6": { "answer": "yes", "locator": "tests/trace.rs:1" },
+        "EVID-7": { "answer": "yes", "locator": "docs/feature/trace/brief.md:1" },
+        "EVID-9": { "answer": "yes", "locator": "docs/feature/trace/runs/craft.S2.json:1" },
+        "EVID-11": { "answer": "yes", "locator": "docs/feature/trace/.nwdes-drafts/review.candidate.json:1" },
+        "EVID-12": { "answer": "yes", "locator": "docs/feature/trace/handoff.json:1" }
+    },
+    "findings": [],
+    "notes": [],
+    "observations": [
+        {
+            "id": "R1",
+            "text": "Host run: cargo test -- --test-threads=1 (full suite, DATABASE_URL=postgres://...@127.0.0.1:5432/laravel) -> 39 test binaries, all \"test result: ok\", 0 failed; includes tests/trace.rs 4/4. cargo fmt --check clean; cargo clippy --all-targets -- -D warnings clean; npm run types:check clean; npm run check clean; npm run build ok",
+            "commit": "a177eda35132f6e44fa4191f7c7dfc82f40d309a",
+            "clean": true
+        },
+        {
+            "id": "R2",
+            "text": "Independent reviewer (fresh child agent, trace-reviewer) read the full candidate diff 20a9a9b..HEAD and the touched files, re-ran cargo test --no-run and the trace oracle (4/4), tsc clean. Findings: missing timeouts on two blame cat-file calls, porcelain header misparse on tab-prefixed content, unbounded argv in commit_metadata_many, dead carried-in UI branch, inaccurate Trace prop types, empty S3 craft commands, design D1 ancestor-check mismatch. All fixed in b5cdfc6 (timeouts added, tab guard, 500-sha chunking, dead branch removed, props typed, S3 command recorded, D1 revised to exact merge_commit_sha rule)",
+            "commit": "a177eda35132f6e44fa4191f7c7dfc82f40d309a",
+            "clean": true
+        }
+    ],
+    "commit": "a177eda35132f6e44fa4191f7c7dfc82f40d309a",
+    "outcome": "accepted",
+    "diagnostic": "Candidate accepted for feature trace. All review questions (OBL/PRD-CRAFT, PRD-PREF, PRD-ITEM, CODE-*, EVID-*) answered yes with PATH:LINE locators after the b5cdfc6 hardening pass. Independent review findings (blame cat-file timeouts, porcelain tab guard, 500-sha metadata chunking, dead UI branch, Trace prop types, S3 craft commands, design D1 exact-match revision) all fixed and verified. Evidence: cargo test -- --test-threads=1 -> 39 test binaries ok, tests/trace.rs 4/4; cargo fmt --check, clippy -D warnings, npm run types:check, npm run check, npm run build all clean. Lane head at review time: a177eda."
+}
