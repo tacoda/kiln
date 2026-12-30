@@ -197,6 +197,72 @@ a shared count over all notifications regardless of read state would fail the af
 
 
 
+### S3
+
+##### Covers
+
+P4
+
+```text
+F144
+```
+
+```text
+F145
+```
+
+```text
+RED observed at the dev server (BASE_URL=http://127.0.0.1:8010): the run exits 1 at the first palette assertion — the open dialog carries no aria-modal (diagnostics: ariaModal=null, listboxCount=0, optionCount=0, activeDescendant=null) — so the focus-trap, destination, Enter and focus-return assertions are authored and waiting on the S3 implementation
+```
+
+##### Disposition
+
+Tested
+
+tests\/e2e\/responsive\-shell\.mjs
+
+command palette keyboard flow\: Ctrl\-K opens a modal dialog with a labelled input and focus inside\, ArrowDown\/ArrowUp move the selection via aria\-activedescendant over listbox options\, Enter routes to new repository\, repository code and history\, Tab\/Shift\+Tab stay trapped\, Escape closes and focus returns to the previously focused element
+
+```text
+F146
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P4
+
+```text
+a signed-in user opens the repository page; the palette shared prop in the embedded page JSON is read
+```
+
+```text
+F157
+```
+
+```text
+RED observed via cargo (DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln cargo test --test repositories palette -- --test-threads=1): the extended palette test fails (1 failed, exit 101) because the serialized palette JSON carries no code or history href for the repository; the runs test still passes
+```
+
+##### Disposition
+
+Tested
+
+tests\/repositories\.rs
+
+the shared palette prop lists each repository with id and name plus its code and history destinations\, alongside runs and change\_requests\, asserted with assert\_see on the serialized page JSON
+
+```text
+the palette prop lists repositories without their code and history destinations, or the destinations point at the wrong hrefs
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

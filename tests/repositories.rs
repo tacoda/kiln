@@ -37,14 +37,24 @@ async fn the_command_palette_lists_the_users_repositories_and_open_changes(app: 
         .assert_redirect();
 
     // The palette rides every page as a shared prop: the repositories the
-    // user works in, and the open changes in them.
+    // user works in, and the open changes in them. Each repository entry
+    // also carries its code and history destinations, so the palette reaches
+    // them from any page. Those hrefs only exist inside the embedded page
+    // JSON, where "/" is escaped as "\/", so the escaped needles match the
+    // palette prop and nothing else in the document.
+    let palette_code_href = format!(r#""\/repositories\/{}\/code""#, repository.id);
+    let palette_history_href = format!(r#""\/repositories\/{}\/history""#, repository.id);
+
     app.get(format!("/repositories/{}", repository.id))
         .acting_as(&author)
         .await
         .assert_ok()
         .assert_see(r#""palette":{"repositories":[{"id":"#)
-        .assert_see(r#""name":"kiln-demo"}]"#)
-        .assert_see(r#""title":"Palette change""#);
+        .assert_see(&format!(r#""id":{},"name":"kiln-demo""#, repository.id))
+        .assert_see(r#""name":"kiln-demo""#)
+        .assert_see(r#""title":"Palette change""#)
+        .assert_see_in_order(&[r#""palette":{"repositories":"#, palette_code_href.as_str()])
+        .assert_see_in_order(&[r#""palette":{"repositories":"#, palette_history_href.as_str()]);
 
     // A signed-out request shares an empty palette.
     app.get("/settings").await.assert_redirect();

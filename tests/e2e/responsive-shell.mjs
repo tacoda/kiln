@@ -14,6 +14,14 @@
 // and sign-out pinned to the bottom of the sidebar and the drawer. Fails
 // (RED) while any of that is missing; writes tests/e2e/failure.png with the
 // page URL on failure.
+//
+// The same run also drives the command palette by keyboard: Ctrl-K opens it
+// as a modal dialog (aria-modal) with a labelled input and focus inside,
+// ArrowDown/ArrowUp move the selection through aria-activedescendant over
+// listbox options, Enter routes to the selected destination (new repository,
+// the repository's code and history), Tab/Shift+Tab stay trapped inside, and
+// Escape closes the dialog and returns focus to the element focused before
+// it opened.
 
 import {
     BASE_URL,
@@ -21,6 +29,8 @@ import {
     assert,
     formatDiagnostics,
     launchBrowser,
+    movePaletteSelectionTo,
+    paletteDiagnostics,
     registerAndSignIn,
     shellDiagnostics,
     shellNavDiagnostics,
@@ -147,6 +157,129 @@ try {
         assert(d.mainMarginLeft === '0px', `${route}: main content keeps a fixed left margin of ${d.mainMarginLeft}`);
         assert(d.scrollWidth <= 390, `${route}: page scrolls horizontally at 390px (scrollWidth ${d.scrollWidth})`);
     }
+
+    step('Ctrl-K opens the command palette as a modal dialog with a labelled input, and focus moves into the input');
+    await page.goto(`${base}/`);
+    await page.locator('header a[href="/notifications"]').first().focus();
+    await page.keyboard.press('Control+k');
+    const palette = page.getByRole('dialog');
+    await palette.waitFor({ state: 'visible', timeout: 5_000 });
+    let paletteState = await paletteDiagnostics(page);
+    console.log(
+        `   palette: ${formatDiagnostics({
+            open: paletteState.open,
+            ariaModal: paletteState.ariaModal,
+            inputAriaLabel: paletteState.inputAriaLabel,
+            focusIsInput: paletteState.focusIsInput,
+            listboxCount: paletteState.listboxCount,
+            optionCount: paletteState.optionCount,
+            activeDescendant: paletteState.activeDescendant,
+        })}`,
+    );
+    assert(paletteState.open, 'Ctrl-K did not open the command palette as a dialog');
+    assert(
+        paletteState.ariaModal === 'true',
+        'the open command palette is not marked as a modal dialog (aria-modal="true" missing)',
+    );
+    assert(
+        !!paletteState.inputAriaLabel && paletteState.inputAriaLabel.trim() !== '',
+        'the palette input carries no aria-label',
+    );
+    assert(paletteState.focusIsInput, 'focus did not move into the palette input when the dialog opened');
+
+    step('ArrowDown and ArrowUp move the selection through aria-activedescendant over listbox options');
+    assert(paletteState.listboxCount === 1, 'the palette destinations are not presented as a single listbox');
+    assert(paletteState.optionCount > 0, 'the open palette lists no options');
+    assert(
+        !!paletteState.activeDescendant &&
+            paletteState.selectedOptionRole === 'option' &&
+            paletteState.selectedInsideDialog,
+        'the palette input does not point aria-activedescendant at an option inside the dialog',
+    );
+    const firstSelection = paletteState.activeDescendant;
+    await page.keyboard.press('ArrowDown');
+    paletteState = await paletteDiagnostics(page);
+    assert(
+        !!paletteState.activeDescendant && paletteState.activeDescendant !== firstSelection,
+        'ArrowDown did not move the selection to the next destination',
+    );
+    await page.keyboard.press('ArrowUp');
+    paletteState = await paletteDiagnostics(page);
+    assert(
+        paletteState.activeDescendant === firstSelection,
+        'ArrowUp did not move the selection back to the first destination',
+    );
+
+    step('the palette destinations include new repository plus the code and history of the existing repository');
+    paletteState = await paletteDiagnostics(page);
+    console.log(`   destinations: ${paletteState.optionTexts.join(' | ')}`);
+    assert(
+        paletteState.optionTexts.some((text) => /create a repository|new repository/i.test(text)),
+        'the palette has no new-repository destination',
+    );
+    assert(
+        paletteState.optionTexts.some((text) => /code/i.test(text)),
+        'the palette has no code destination for the existing repository',
+    );
+    assert(
+        paletteState.optionTexts.some((text) => /history/i.test(text)),
+        'the palette has no history destination for the existing repository',
+    );
+
+    step('Enter routes to the selected destination: the repository code browser, chosen by keyboard alone');
+    await page.keyboard.type(repoName);
+    const codeDestination = await movePaletteSelectionTo(page, /code/i);
+    assert(codeDestination, 'no code destination among the options filtered by the repository name');
+    await page.keyboard.press('Enter');
+    await page.waitForURL((url) => url.pathname === `${repositoryPath}/code`);
+    assert(
+        new URL(page.url()).pathname === `${repositoryPath}/code`,
+        `Enter routed to ${new URL(page.url()).pathname} instead of the repository code browser`,
+    );
+
+    step('reopening with Ctrl-K and choosing the history destination routes to the repository history');
+    await page.keyboard.press('Control+k');
+    await page.getByRole('dialog').waitFor({ state: 'visible', timeout: 5_000 });
+    await page.keyboard.type(repoName);
+    const historyDestination = await movePaletteSelectionTo(page, /history/i);
+    assert(historyDestination, 'no history destination among the options filtered by the repository name');
+    await page.keyboard.press('Enter');
+    await page.waitForURL((url) => url.pathname === `${repositoryPath}/history`);
+
+    step('the new-repository destination routes to /repositories/new');
+    await page.keyboard.press('Control+k');
+    await page.getByRole('dialog').waitFor({ state: 'visible', timeout: 5_000 });
+    const newRepositoryDestination = await movePaletteSelectionTo(page, /create a repository|new repository/i);
+    assert(newRepositoryDestination, 'no new-repository destination in the palette');
+    await page.keyboard.press('Enter');
+    await page.waitForURL((url) => url.pathname === '/repositories/new');
+
+    step('Tab and Shift+Tab keep focus cycling inside the open palette');
+    await page.keyboard.press('Control+k');
+    await page.getByRole('dialog').waitFor({ state: 'visible', timeout: 5_000 });
+    const paletteFocusable = (await paletteDiagnostics(page)).focusableCount;
+    assert(paletteFocusable > 0, 'the open palette has no focusable elements');
+    const focusStaysInPalette = async () => (await paletteDiagnostics(page)).focusInside;
+    for (let i = 0; i < paletteFocusable + 2; i += 1) {
+        await page.keyboard.press('Tab');
+        assert(await focusStaysInPalette(), `focus escaped the command palette on Tab press ${i + 1}`);
+    }
+    await page.keyboard.press('Shift+Tab');
+    assert(await focusStaysInPalette(), 'focus escaped the command palette on Shift+Tab');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+
+    step('Escape closes the palette and focus returns to the element focused before it opened');
+    const paletteOpener = page.locator('header a[href="/notifications"]').first();
+    await paletteOpener.focus();
+    await page.keyboard.press('Control+k');
+    await page.getByRole('dialog').waitFor({ state: 'visible', timeout: 5_000 });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    const paletteClosed = await page.evaluate(() => !document.querySelector('[role="dialog"]'));
+    assert(paletteClosed, 'the palette is still open after pressing Escape');
+    const paletteFocusReturned = await paletteOpener.evaluate((el) => el === document.activeElement);
+    assert(paletteFocusReturned, 'focus did not return to the previously focused element after Escape closed the palette');
 
     step('a second account is registered; the owner adds them to the repository and changes their role, which leaves two unread notifications for them');
     const teammateContext = await browser.newContext({ viewport: PHONE_VIEWPORT });
@@ -276,6 +409,7 @@ try {
 
     console.log('\n✓ responsive shell at 390px: top bar, drawer with focus handling, one main, skip link, no horizontal scroll');
     console.log('✓ shell navigation at 390px: current nav item per route, unread badge that clears after read-all, account block at the bottom of sidebar and drawer');
+    console.log('✓ command palette: Ctrl-K modal dialog with labelled input and focus inside, arrows move aria-activedescendant, Enter routes to new repository/code/history, Tab trapped, Escape closes and returns focus');
 } catch (error) {
     await page.screenshot({ path: 'tests/e2e/failure.png', fullPage: true }).catch(() => {});
     console.error(`\n✗ ${error.message}`);

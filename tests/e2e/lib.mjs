@@ -150,6 +150,68 @@ export async function shellNavDiagnostics(page) {
     });
 }
 
+// Reads the open command palette's observable facts: the dialog's modal
+// flag and accessible name, the labelled input, where focus sits, the
+// listbox/option structure with the keyboard selection exposed through the
+// input's aria-activedescendant, and the visible destination texts. Pure
+// observation; the oracle asserts on the returned fields.
+export async function paletteDiagnostics(page) {
+    return page.evaluate(() => {
+        const dialog = document.querySelector('[role="dialog"]');
+        if (!dialog) return { open: false };
+        const input = dialog.querySelector('input');
+        const labelledBy = dialog.getAttribute('aria-labelledby');
+        const labelledByText = labelledBy
+            ? labelledBy
+                  .split(/\s+/)
+                  .map((id) => (document.getElementById(id)?.textContent || '').trim())
+                  .join(' ')
+                  .trim()
+            : '';
+        const active = document.activeElement;
+        const listboxes = [...dialog.querySelectorAll('[role="listbox"]')];
+        const options = listboxes.length > 0 ? [...listboxes[0].querySelectorAll('[role="option"]')] : [];
+        const activeDescendant = input ? input.getAttribute('aria-activedescendant') : null;
+        const selected = activeDescendant ? document.getElementById(activeDescendant) : null;
+        const focusableCount = dialog.querySelectorAll(
+            'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        ).length;
+        const textOf = (el) => (el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : null);
+        return {
+            open: true,
+            ariaModal: dialog.getAttribute('aria-modal'),
+            ariaLabel: dialog.getAttribute('aria-label'),
+            ariaLabelledby: labelledBy,
+            dialogName: labelledByText || dialog.getAttribute('aria-label') || '',
+            inputAriaLabel: input ? input.getAttribute('aria-label') : null,
+            focusInside: !!active && dialog.contains(active),
+            focusIsInput: !!input && active === input,
+            focusableCount,
+            listboxCount: listboxes.length,
+            optionCount: options.length,
+            optionTexts: options.map(textOf),
+            activeDescendant,
+            selectedOptionRole: selected ? selected.getAttribute('role') : null,
+            selectedOptionText: textOf(selected),
+            selectedInsideDialog: !!selected && dialog.contains(selected),
+        };
+    });
+}
+
+// Presses ArrowDown until the palette selection (read through the input's
+// aria-activedescendant) lands on an option whose text matches `pattern`.
+// Returns the selected option's text, or null when no option matches.
+export async function movePaletteSelectionTo(page, pattern, maxPresses = 40) {
+    for (let i = 0; i <= maxPresses; i += 1) {
+        const state = await paletteDiagnostics(page);
+        if (state.optionCount === 0) return null;
+        if (state.selectedOptionText && pattern.test(state.selectedOptionText)) return state.selectedOptionText;
+        if (i === maxPresses) return null;
+        await page.keyboard.press('ArrowDown');
+    }
+    return null;
+}
+
 // Reads the account block of a shell region (the sidebar or the open
 // drawer): whether the region's last block shows the signed-in user's name
 // and email and holds the sign-out control, i.e. the account area is pinned

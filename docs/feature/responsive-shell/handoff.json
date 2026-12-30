@@ -110,6 +110,44 @@
 "stimulus": "F244",
 "user_result": "F246"
 }
+],
+"S3": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3",
+"L2/F63",
+"L2/F64"
+],
+"still_passes_if": "F251",
+"test": "command palette keyboard flow: Ctrl-K opens a modal dialog with a labelled input and focus inside, ArrowDown/ArrowUp move the selection via aria-activedescendant over listbox options, Enter routes to new repository, repository code and history, Tab/Shift+Tab stay trapped, Escape closes and focus returns to the previously focused element",
+"test_path": "tests/e2e/responsive-shell.mjs"
+},
+"expected": "F249",
+"stimulus": "F248",
+"user_result": "F250"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F255",
+"test": "the shared palette prop lists each repository with id and name plus its code and history destinations, alongside runs and change_requests, asserted with assert_see on the serialized page JSON",
+"test_path": "tests/repositories.rs"
+},
+"expected": "F253",
+"stimulus": "F252",
+"user_result": "F254"
+}
 ]
 },
 "counters": {
@@ -117,7 +155,7 @@
 "C": 3,
 "D": 10,
 "E": 5,
-"F": 247,
+"F": 255,
 "K": 5,
 "L": 3,
 "P": 5,
@@ -1593,7 +1631,15 @@
 "F245": "Every page response shares an unread-notifications count equal to the unread notification rows in the database: 2 on every core route, 1 after the individual read, 0 after mark all read on the redirect target",
 "F246": "RED observed via the cargo feature test: the new test fails because the page carries no shared unread-notifications count prop (5 passed, 1 failed, exit 101); the individual-read route does not exist yet, so the individual read is exercised through the same marking writer the read-all endpoint uses",
 "F247": "a shared count over all notifications regardless of read state would fail the after-read assertions",
+"F248": "F144",
+"F249": "F145",
 "F25": "390px overflow policy: flex/grid children get min-w-0, rows use flex-wrap, fixed widths above 390px are removed, long tokens (SHAs, URLs, repo names) wrap (break-all) or truncate, and code/diff/CodeMirror blocks scroll only inside their own overflow-x-auto container",
+"F250": "RED observed at the dev server (BASE_URL=http://127.0.0.1:8010): the run exits 1 at the first palette assertion — the open dialog carries no aria-modal (diagnostics: ariaModal=null, listboxCount=0, optionCount=0, activeDescendant=null) — so the focus-trap, destination, Enter and focus-return assertions are authored and waiting on the S3 implementation",
+"F251": "F146",
+"F252": "a signed-in user opens the repository page; the palette shared prop in the embedded page JSON is read",
+"F253": "F157",
+"F254": "RED observed via cargo (DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln cargo test --test repositories palette -- --test-threads=1): the extended palette test fails (1 failed, exit 101) because the serialized palette JSON carries no code or history href for the repository; the runs test still passes",
+"F255": "the palette prop lists repositories without their code and history destinations, or the destinations point at the wrong hrefs",
 "F26": "E2E split: new tests/e2e/responsive-shell.mjs runs the 390px/keyboard assertions and npm run test:e2e chains core-loop.mjs then responsive-shell.mjs; browser launch + register helper shared via tests/e2e/lib.mjs; core-loop.mjs keeps its 1440px viewport",
 "F27": "Formal verification: no Quint/TLA+/Agda model for any claim. No model for the drawer/palette focus protocol: single actor, no shared mutable state across actors, and every transition (open, Tab cycle, Escape, choose) is executed by keyboard steps against the real DOM in tests/e2e/responsive-shell.mjs. No model for the unread badge: single writer (mark_read via /notifications/read-all) with the count re-derived per request in share(), checked by tests/notifications.rs. No model for the single-main invariant: no state, a static DOM property checked per route. Liveness non-applicable (recorded in the Liveness closure); claim-to-checker map: all claims -> Playwright e2e + cargo feature tests, none -> model checker",
 "F28": "At a 390px viewport every read-only core route (/, /repositories/{id}, change-request overview/files-view/diff/impact, /builds/{id}, /issues/{id}, /sessions, /agent-runs/{id}, /search, /notifications, /settings, /login, /register) has document.documentElement.scrollWidth <= 390; code/diff/CodeMirror containers may scroll inside their own overflow-x-auto box only",
