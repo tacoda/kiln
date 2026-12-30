@@ -19,6 +19,8 @@ pub struct CodeQuery {
     branch: Option<String>,
     /// `raw=1` downloads the file's bytes instead of rendering the page.
     raw: Option<String>,
+    /// `trace=1` on a file adds its blame: which commit last touched each line.
+    trace: Option<String>,
 }
 
 /// Image extensions render inline in the file viewer.
@@ -142,6 +144,7 @@ async fn render(
                     branches,
                     entries,
                     file => serde_json::Value::Null,
+                    blame => serde_json::Value::Null,
                 },
             ))))
         }
@@ -189,6 +192,18 @@ async fn render(
                 "raw_url": format!("{}?ref={}&raw=1", code_url(&path), urlencoding_encode(&branch)),
             });
 
+            // `?trace=1` adds the file's blame, computed only on request:
+            // one bounded `git blame --porcelain` against the selected ref.
+            let blame = match &query.trace {
+                Some(trace) if trace == "1" => match support::blame_at_ref(repository.id, &branch, &path).await? {
+                    Some(blame) => {
+                        serde_json::to_value(&blame).map_err(|error| laravel::Error::msg(error.to_string()))?
+                    }
+                    None => serde_json::Value::Null,
+                },
+                _ => serde_json::Value::Null,
+            };
+
             Ok(PageOrDownload::Page(Box::new(inertia::render(
                 "Code/Show",
                 props! {
@@ -200,6 +215,7 @@ async fn render(
                     branches,
                     entries,
                     file,
+                    blame,
                 },
             ))))
         }

@@ -2,7 +2,14 @@ import { Link, router } from '@inertiajs/react';
 
 import { EmptyState } from '../../components/empty_state';
 
-type Commit = { sha: string; subject: string; author: string; email: string; date: string };
+type Commit = {
+    sha: string;
+    subject: string;
+    author: string;
+    email: string;
+    date: string;
+    change_request: { id: number; number: number; url: string } | null;
+};
 type BranchOption = { name: string; is_default: boolean };
 
 type Props = {
@@ -77,6 +84,15 @@ export default function Index({ repository, branch, default_branch, commits, bra
                                     {commit.sha.slice(0, 7)}
                                 </Link>
                                 <span className="text-kiln-text">{commit.subject}</span>
+                                {commit.change_request && (
+                                    <Link
+                                        href={commit.change_request.url}
+                                        className="rounded bg-kiln-surface2 px-1.5 py-0.5 font-mono text-xs text-ember-bright hover:underline focus-visible:outline-2 focus-visible:outline-ember"
+                                        title={`landed by change request #${commit.change_request.number}`}
+                                    >
+                                        CR #{commit.change_request.number}
+                                    </Link>
+                                )}
                                 <span className="font-mono text-xs text-kiln-muted">{commit.author}</span>
                                 <span className="font-mono text-xs text-kiln-muted">{commit.email}</span>
                                 <span
