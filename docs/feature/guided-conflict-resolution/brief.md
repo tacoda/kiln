@@ -92,6 +92,54 @@ The raw text editor remains available as an advanced fallback, the UI meets acce
 
 None.
 
+### P5
+
+Outcome
+
+```text
+P1
+```
+
+#### Amendment
+
+None.
+
+### P6
+
+Outcome
+
+```text
+P3
+```
+
+#### Amendment
+
+None.
+
+### P7
+
+Outcome
+
+```text
+P2
+```
+
+#### Amendment
+
+None.
+
+### P8
+
+Outcome
+
+```text
+P4
+```
+
+#### Amendment
+
+None.
+
 ## Scope
 
 None.
@@ -109,14 +157,14 @@ None.
 ### S1
 
 ```text
-Server endpoints expose the mid-flight rebase's conflict state: conflicted paths, per-file sides (base/ours/theirs or parsed marker hunks, binary flag), and a per-file resolve action (ours/theirs/both/edit) that stages the file safely (path jail, arg arrays, rebase-state verified). Real-git tests cover multi-hunk, add/add, and binary conflicts.
+Server endpoints expose the mid-flight rebase's conflict state: conflicted paths, per-file sides (base/ours/theirs, binary flag, parsed marker hunks), and a per-file resolve action (ours/theirs/both/edit) that stages the file safely (path jail, arg arrays, rebase-state verified).
 ```
 
 #### Promises
 
-P1
+P5
 
-P3
+P6
 
 #### Depends on
 
@@ -134,7 +182,7 @@ Continue rebase is refused until every unmerged path is staged and marker-free (
 
 #### Promises
 
-P2
+P7
 
 #### Depends on
 
@@ -152,9 +200,9 @@ The Files tab shows the conflict state while rebasing: conflicted file list with
 
 #### Promises
 
-P1
+P5
 
-P2
+P7
 
 #### Depends on
 
@@ -167,12 +215,12 @@ None.
 ### S4
 
 ```text
-The change request page shows the conflict state during a rebase with a link to settle it; the raw editor stays usable on conflicted files as the advanced fallback; navigating away with unsaved edits warns (beforeunload + Inertia guard); controls are labelled and keyboard reachable.
+The change request page shows the conflict state during a rebase with a link to settle it; the raw editor stays usable on conflicted files as the advanced fallback; navigating away with unsaved edits warns; controls are labelled and keyboard reachable.
 ```
 
 #### Promises
 
-P4
+P8
 
 #### Depends on
 
