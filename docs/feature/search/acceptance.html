@@ -160,6 +160,90 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P5</p>
+
+<pre><code>One search box returns session, log, and console hits from only the repositories the viewer can read, each hit carrying its matching context, repository, and a link to the run, change request, or console it came from.
+</code></pre>
+
+<pre><code>The promise&#x27;s oracle does not see the negative case: hits from repositories the viewer cannot read must never appear or leak their existence, including when a crafted URL names an unreadable repository.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<p>P6</p>
+
+<pre><code>When a query matches a transcript, step log, or console output line and the Search page renders the hit, the excerpt is centered on the first match (~80 characters before and after) and the match is shown highlighted in a &lt;mark&gt;, with all HTML escaped so log text or the query can never inject markup.
+</code></pre>
+
+<pre><code>The promise&#x27;s oracle does not see the hostile-input case: markup in log text or in the query must render as inert text rather than injecting HTML, and a very long single-line log must still excerpt around the match instead of falling back to a raw prefix.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<p>P7</p>
+
+<pre><code>When the URL carries repository and/or type query params and a query, the Search page narrows results to that repository (among readable repositories only) and hit type, shows the current filter state and result counts, offers a way to clear filters, trims the query, and treats % and _ in the query literally.
+</code></pre>
+
+<pre><code>The promise&#x27;s oracle does not see the hostile-URL case: a repository param naming an unreadable repository must not widen the scope or leak, and % and _ in the query must not act as wildcards.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<p>P8</p>
+
+<pre><code>When a query has more hits than one page and the URL carries a page param, each hit type paginates 20 per page with next/previous navigation via URL, truncation is indicated rather than silent, and an empty query shows a helpful empty state distinct from the no-results state.
+</code></pre>
+
+<pre><code>The promise&#x27;s oracle does not see out-of-range input: a page param beyond the last page must indicate truncation rather than silently clamp, and the empty-query empty state must remain distinguishable from the no-results state.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
