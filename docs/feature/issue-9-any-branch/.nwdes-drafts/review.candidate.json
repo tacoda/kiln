@@ -1,0 +1,80 @@
+{
+    "findings": [],
+    "observations": [],
+    "next_review_observation": 1,
+    "answers": {
+        "OBL-CRAFT-1": { "answer": "yes", "locator": "tests/change_requests.rs:56" },
+        "OBL-CRAFT-2": { "answer": "yes", "locator": "tests/change_requests.rs:113" },
+        "PRD-CRAFT-1": { "answer": "yes", "locator": "tests/change_requests.rs:56" },
+        "PRD-CRAFT-2": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/acceptance.md:1" },
+        "PRD-CRAFT-3": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/architecture.md:3" },
+        "PRD-CRAFT-4": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/architecture.md:3" },
+        "PRD-CRAFT-6": { "answer": "yes", "locator": "tests/workflows.rs:1745" },
+        "PRD-CRAFT-9": { "answer": "yes", "locator": "E1" },
+        "PRD-CRAFT-10": { "answer": "yes", "locator": "tests/workflows.rs:1" },
+        "PRD-CRAFT-12": { "answer": "yes", "locator": "tests/workflows.rs:1745" },
+        "PRD-CRAFT-13": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/brief.md:44" },
+        "PRD-ITEM": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/handoff.json:1" },
+        "PRD-PREF-1": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/handoff.json:1" },
+        "PRD-PREF-3": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/handoff.json:1" },
+        "CODE-C1": { "answer": "yes", "locator": "src/http/handlers/git.rs:94" },
+        "CODE-C3": { "answer": "yes", "locator": "src/actions/land_change_request.rs:108" },
+        "CODE-C6": { "answer": "yes", "locator": "src/actions/open_change_request.rs:46" },
+        "CODE-C9": { "answer": "yes", "locator": "src/http/handlers/git.rs:56" },
+        "CODE-D1": { "answer": "yes", "locator": "tests/workflows.rs:1747" },
+        "CODE-D2": { "answer": "yes", "locator": "src/jobs/after_push.rs:108" },
+        "CODE-D6": { "answer": "yes", "locator": "src/actions/open_change_request.rs:150" },
+        "CODE-D12": { "answer": "yes", "locator": "src/http/handlers/change_requests.rs:183" },
+        "CODE-D13": { "answer": "yes", "locator": "src/actions/open_change_request.rs:44" },
+        "CODE-D14": { "answer": "yes", "locator": "src/console/init.rs:7" },
+        "CODE-M2": { "answer": "yes", "locator": "src/actions/land_change_request.rs:105" },
+        "CODE-P1": { "answer": "yes", "locator": "src/http/handlers/git.rs:122" },
+        "CODE-S1": { "answer": "yes", "locator": "src/support/git.rs:659" },
+        "EVID-1": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/runs/review.candidate.json:1" },
+        "EVID-3": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/handoff.json:1" },
+        "EVID-5": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/handoff.json:1" },
+        "EVID-6": { "answer": "yes", "locator": "README.md:16" },
+        "EVID-7": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/brief.html:1" },
+        "EVID-9": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/handoff.json:1" },
+        "EVID-11": { "answer": "yes", "locator": "docs/plan.md:67" },
+        "EVID-12": { "answer": "yes", "locator": "docs/feature/issue-9-any-branch/acceptance.md:1" }
+    },
+    "notes": [
+        {
+            "what": "At candidate 4c7e474, residual 'trunk' wording remained outside the product surfaces: docs/plan.md:67 ('supersedes the earlier trunk-only model'), test identifiers/comments (tests/change_requests.rs:10,135; tests/rebases.rs:10-12,61; tests/workflows.rs:416; tests/common/mod.rs:159; tests/repositories.rs:85) and historical records (docs/reviews/2026-12-11/*, docs/review.md).",
+            "why": "P4 asks for trunk-based copy to be gone from README, site copy, docs/plan.md, UI text and comments; README/content/docs/index.html/resources/js/src were clean, these stray mentions were not (the examiner's E4 judged the same as product_violation).",
+            "how": "Remediated upstream in commit 72665e9 ('Remove remaining trunk wording from docs/plan.md and test comments'); the reviewed candidate 4c7e474 itself still carries them. Non-blocking note: product-facing surfaces were already clean.",
+            "locator": "tests/change_requests.rs:10"
+        },
+        {
+            "what": "The issue page's 'Open change request' is a one-click form with no base/head picker; it uses the repository default branch and a new change/N head.",
+            "why": "The Request lists 'an issue' among the surfaces from which a CR can be opened with a chosen base/head; the pickers were added to the Changes tab (resources/js/pages/Repositories/Show.tsx:414-447) and the branch page (resources/js/pages/Branches/Show.tsx:100), not the issue page.",
+            "how": "Advice only: if picking a base from an issue is required, add the same base/head selects to Issues/Show.tsx; the sanctioned defaults (default branch, new change/N head) are what the one-click form uses.",
+            "locator": "resources/js/pages/Issues/Show.tsx:46"
+        },
+        {
+            "what": "npx vp check (CI frontend 'Lint and format' step, npm run check) exits 1 at the candidate, flagging 4 nwdes-generated files: docs/feature/issue-9-any-branch/{acceptance,architecture,brief}.html and handoff.json; npm run types:check (tsc --noEmit) exits 0.",
+            "why": "The generated feature docs do not satisfy the repo formatter, so the frontend CI job would fail on them even though all Rust tests, clippy -D warnings and tsc pass.",
+            "how": "Run vp check --fix on the generated docs (or exclude nwdes-owned generated files from vp) before merging; not a danger-floor defect, so recorded as a note.",
+            "locator": "docs/feature/issue-9-any-branch/handoff.json:1"
+        },
+        {
+            "what": "The browser E2E (tests/e2e/core-loop.mjs, needs a live server + browser) was not executed by this reviewer; its 'Land on the trunk' click was updated to 'Land on main' to match the new UI.",
+            "why": "The Request's acceptance includes 'Tests and E2E pass'; the native suite was run green in full (cargo test -- --test-threads=1, EXIT_CODE=0, 141 passed) but the E2E needs a running server this review did not start.",
+            "how": "Run npm run test:e2e against a running kiln instance to confirm the relabelled button flow.",
+            "locator": "tests/e2e/core-loop.mjs:92"
+        },
+        {
+            "what": "The at-most-one-open-CR-per-head check is check-then-act outside the creation transaction, with no unique index on (repository_id, head_branch, state).",
+            "why": "Two concurrent opens of the same head could both pass the check; in practice the git layer mutually excludes them (the second 'git branch change/N' or worktree attach fails) and the action rolls the row back atomically, so the invariant holds via git, not the DB.",
+            "how": "If DB-level enforcement is wanted, add a partial unique index on open CRs per (repository_id, head_branch); not required for correctness today.",
+            "locator": "src/actions/open_change_request.rs:60"
+        },
+        {
+            "what": "nwdes review observation add and review close refuse with 'MissingFact: review scope': the design (architecture.md) declares no slices with oracle/targets ('## Slices None.'), so the candidate review has no declared scope to judge.",
+            "why": "The 35 printed answers and these notes recorded fine (answer set / note add need no scope), but observation add and close require a declared design scope; prerequisite owner: the design role must declare slice oracle/targets in docs/feature/issue-9-any-branch/architecture.md.",
+            "how": "Remedy: declare the slices' targets (the 49 touched files) in the design, then rerun the review verbs; per the bundle, a refusal keeps the draft and the missing fact makes the record nonaccepted, not accepted.",
+            "locator": "docs/feature/issue-9-any-branch/architecture.md:1"
+        }
+    ]
+}

@@ -1,9 +1,440 @@
 {
     "counters": {
         "E": 4,
-        "F": 50,
+        "F": 59,
         "P": 4,
         "S": 5
+    },
+    "design": {
+        "paradigm": "procedural",
+        "slices": {
+            "S1": {
+                "oracle": "tests/change_requests.rs",
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F52"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F53"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F54"
+                        },
+                        {
+                            "analysis": "reuse",
+                            "reason": "F55"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F55"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F55"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "src/actions/open_change_request.rs",
+                        "reason": "F51"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/actions/mod.rs",
+                        "reason": "F51"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/change_requests.rs",
+                        "reason": "F51"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/branches.rs",
+                        "reason": "F51"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Repositories/Show.tsx",
+                        "reason": "F51"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Branches/Show.tsx",
+                        "reason": "F51"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/change_requests.rs",
+                        "reason": "F51"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/common/mod.rs",
+                        "reason": "F51"
+                    }
+                ],
+                "verification": [
+                    "env DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel DB_CONNECTION=postgres cargo test --test change_requests -- --test-threads=1"
+                ]
+            },
+            "S2": {
+                "oracle": "tests/rebases.rs",
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F52"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F53"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F54"
+                        },
+                        {
+                            "analysis": "reuse",
+                            "reason": "F55"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F55"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F55"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "src/actions/land_change_request.rs",
+                        "reason": "F56"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/change_request_closes.rs",
+                        "reason": "F56"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/change_request_rebases.rs",
+                        "reason": "F56"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/worktree.rs",
+                        "reason": "F56"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/ChangeRequests/Show.tsx",
+                        "reason": "F56"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/rebases.rs",
+                        "reason": "F56"
+                    }
+                ],
+                "verification": [
+                    "env DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel DB_CONNECTION=postgres cargo test --test change_requests --test rebases -- --test-threads=1"
+                ]
+            },
+            "S3": {
+                "oracle": "tests/workflows.rs",
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F52"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F53"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F54"
+                        },
+                        {
+                            "analysis": "reuse",
+                            "reason": "F55"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F55"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F55"
+                        }
+                    ]
+                },
+                "supports": ["tests/git.rs", "tests/evidence.rs"],
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "src/jobs/after_push.rs",
+                        "reason": "F57"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/workflows/definition.rs",
+                        "reason": "F57"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/git.rs",
+                        "reason": "F57"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/workflow_runs.rs",
+                        "reason": "F57"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/git.rs",
+                        "reason": "F57"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/mod.rs",
+                        "reason": "F57"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/repositories.rs",
+                        "reason": "F57"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/actions/create_workflow.rs",
+                        "reason": "F57"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/jobs/due_workflows.rs",
+                        "reason": "F57"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/models/mirror.rs",
+                        "reason": "F57"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/workflows/build_pipeline.rs",
+                        "reason": "F57"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/workflows/declared_review.rs",
+                        "reason": "F57"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Dashboard.tsx",
+                        "reason": "F57"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/workflows.rs",
+                        "reason": "F57"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/git.rs",
+                        "reason": "F57"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/evidence.rs",
+                        "reason": "F57"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/mirrors.rs",
+                        "reason": "F57"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/e2e/core-loop.mjs",
+                        "reason": "F57"
+                    }
+                ],
+                "verification": [
+                    "env DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel DB_CONNECTION=postgres cargo test --test workflows --test git --test evidence -- --test-threads=1"
+                ]
+            },
+            "S4": {
+                "oracle": "docs/plan.md",
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F52"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F53"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F54"
+                        },
+                        {
+                            "analysis": "reuse",
+                            "reason": "F55"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F55"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F55"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "README.md",
+                        "reason": "F58"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "content/_index.html",
+                        "reason": "F58"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "docs/index.html",
+                        "reason": "F58"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "docs/plan.md",
+                        "reason": "F58"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/ChangeRequests/Diff.tsx",
+                        "reason": "F58"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/ChangeRequests/Files.tsx",
+                        "reason": "F58"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/console/init.rs",
+                        "reason": "F58"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/code_plan.rs",
+                        "reason": "F58"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/build_agent_fixes.rs",
+                        "reason": "F58"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/agent_fixes.rs",
+                        "reason": "F58"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/code_plan.rs",
+                        "reason": "F58"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/repositories.rs",
+                        "reason": "F58"
+                    }
+                ],
+                "verification": [
+                    "grep -ri trunk README.md content docs/plan.md docs/index.html resources/js src tests && exit 1 || true"
+                ]
+            },
+            "S5": {
+                "oracle": "tests/git.rs",
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F52"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F53"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F54"
+                        },
+                        {
+                            "analysis": "reuse",
+                            "reason": "F55"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F55"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F55"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "tests/change_requests.rs",
+                        "reason": "F59"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/workflows.rs",
+                        "reason": "F59"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/rebases.rs",
+                        "reason": "F59"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/git.rs",
+                        "reason": "F59"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/common/mod.rs",
+                        "reason": "F59"
+                    }
+                ],
+                "verification": [
+                    "env DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel DB_CONNECTION=postgres cargo test -- --test-threads=1"
+                ]
+            }
+        }
     },
     "examination": {
         "E1": {
@@ -90,6 +521,15 @@
         "F49": "If a live server probe channel is declared later, re-walk the refusal messages against it",
         "F5": "Push triggers fire on any pushed branch (on.push branches filter matches only the pushed branches) and change_request triggers fire for any open CR head branch; manual runs can target a chosen branch; the default branch stays protected from direct pushes.",
         "F50": "examine workspace /tmp/nwdes-examine-to2hv0z3 public projection + kiln route:list/schedule:list probes",
+        "F51": "open a CR on a chosen base/head",
+        "F52": "No prefactoring was needed: the change extends existing modules in place (renames plus new optional parameters) and every behavior was already pinned by the existing suite, which stayed green throughout.",
+        "F53": "No separate architectural-test artifact: module boundaries are pinned by the port-level integration suite (tests/*.rs) that drives the app over HTTP and git only.",
+        "F54": "HTTP and git surfaces are the only contracts; they are pinned end-to-end by the port-level suite (tests/*.rs).",
+        "F55": "Single monolith, no pre-existing shared records to reuse or impact; no producer/consumer agreement beyond the HTTP+git ports pinned by the port-level suite.",
+        "F56": "land/close keep the head branch",
+        "F57": "runs fire on any branch",
+        "F58": "trunk-only copy removed from docs/UI",
+        "F59": "tests cover any-branch behavior",
         "F6": "Trunk-based doctrine and copy are removed from README, site copy, docs/plan.md, UI text and comments; vocabulary uses default branch / base branch / head branch.",
         "F7": "Open a change request on a chosen base branch with a new (change/{n}) or existing head branch; duplicate head refused",
         "F8": "Land into the chosen base branch, keep the head branch, remove the worktree; closing keeps the branch",

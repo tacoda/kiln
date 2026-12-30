@@ -533,13 +533,1021 @@
 
         <h2>Paradigm</h2>
 
-        <p>None.</p>
+        <p>procedural</p>
 
         <h2>Shared records</h2>
 
         <p>None.</p>
 
         <h2>Slices</h2>
+
+        <h3>S1</h3>
+
+        <h4>Targets</h4>
+
+        <p>src/actions/open_change_request.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>open a CR on a chosen base/head
+</code></pre>
+
+        <p>src/actions/mod.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>open a CR on a chosen base/head
+</code></pre>
+
+        <p>src/http/handlers/change_requests.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>open a CR on a chosen base/head
+</code></pre>
+
+        <p>src/http/handlers/branches.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>open a CR on a chosen base/head
+</code></pre>
+
+        <p>resources/js/pages/Repositories/Show.tsx</p>
+
+        <p>Extend</p>
+
+        <pre><code>open a CR on a chosen base/head
+</code></pre>
+
+        <p>resources/js/pages/Branches/Show.tsx</p>
+
+        <p>Extend</p>
+
+        <pre><code>open a CR on a chosen base/head
+</code></pre>
+
+        <p>tests/change_requests.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>open a CR on a chosen base/head
+</code></pre>
+
+        <p>tests/common/mod.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>open a CR on a chosen base/head
+</code></pre>
+
+        <p>tests/change_requests.rs</p>
+
+        <h4>Verification</h4>
+
+        <pre><code>env DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel DB_CONNECTION=postgres cargo test --test change_requests -- --test-threads=1
+</code></pre>
+
+        <h4>Supports</h4>
+
+        <p>None.</p>
+
+        <p>None.</p>
+
+        <p>None.</p>
+
+        <h4>Public oracle</h4>
+
+        <p>None.</p>
+
+        <h4>Prefactoring</h4>
+
+        <p>None.</p>
+
+        <h4>Records</h4>
+
+        <h5>Decisions</h5>
+
+        <p>None.</p>
+
+        <h5>Constraints</h5>
+
+        <p>None.</p>
+
+        <h5>Reuse</h5>
+
+        <p>None.</p>
+
+        <h5>Impact</h5>
+
+        <p>None.</p>
+
+        <h5>Agreement</h5>
+
+        <p>None.</p>
+
+        <h5>Not applicable</h5>
+
+        <p>prefactoring</p>
+
+        <pre><code>No prefactoring was needed: the change extends existing modules in place (renames plus new optional parameters) and every behavior was already pinned by the existing suite, which stayed green throughout.
+</code></pre>
+
+        <p>architectural_tests</p>
+
+        <pre><code>No separate architectural-test artifact: module boundaries are pinned by the port-level integration suite (tests/*.rs) that drives the app over HTTP and git only.
+</code></pre>
+
+        <p>contract_tests</p>
+
+        <pre><code>HTTP and git surfaces are the only contracts; they are pinned end-to-end by the port-level suite (tests/*.rs).
+</code></pre>
+
+        <p>reuse</p>
+
+        <pre><code>Single monolith, no pre-existing shared records to reuse or impact; no producer/consumer agreement beyond the HTTP+git ports pinned by the port-level suite.
+</code></pre>
+
+        <p>impact</p>
+
+        <pre><code>Single monolith, no pre-existing shared records to reuse or impact; no producer/consumer agreement beyond the HTTP+git ports pinned by the port-level suite.
+</code></pre>
+
+        <p>agreement</p>
+
+        <pre><code>Single monolith, no pre-existing shared records to reuse or impact; no producer/consumer agreement beyond the HTTP+git ports pinned by the port-level suite.
+</code></pre>
+
+        <h5>Boundaries</h5>
+
+        <p>None.</p>
+
+        <h5>Observations</h5>
+
+        <p>None.</p>
+
+        <h5>Equality</h5>
+
+        <p>None.</p>
+
+        <h5>Constructors</h5>
+
+        <p>None.</p>
+
+        <h5>Laws</h5>
+
+        <p>None.</p>
+
+        <h5>Refuted</h5>
+
+        <p>None.</p>
+
+        <h5>Claims</h5>
+
+        <p>None.</p>
+
+        <h5>States</h5>
+
+        <p>None.</p>
+
+        <h5>Models</h5>
+
+        <p>None.</p>
+
+        <h5>Closure</h5>
+
+        <p>None.</p>
+
+        <h5>Risks</h5>
+
+        <p>None.</p>
+
+        <h5>Architectural tests</h5>
+
+        <p>None.</p>
+
+        <h5>Contract tests</h5>
+
+        <p>None.</p>
+
+        <h3>S2</h3>
+
+        <h4>Targets</h4>
+
+        <p>src/actions/land_change_request.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>land/close keep the head branch
+</code></pre>
+
+        <p>src/http/handlers/change_request_closes.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>land/close keep the head branch
+</code></pre>
+
+        <p>src/http/handlers/change_request_rebases.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>land/close keep the head branch
+</code></pre>
+
+        <p>src/support/worktree.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>land/close keep the head branch
+</code></pre>
+
+        <p>resources/js/pages/ChangeRequests/Show.tsx</p>
+
+        <p>Extend</p>
+
+        <pre><code>land/close keep the head branch
+</code></pre>
+
+        <p>tests/rebases.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>land/close keep the head branch
+</code></pre>
+
+        <p>tests/rebases.rs</p>
+
+        <h4>Verification</h4>
+
+        <pre><code>env DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel DB_CONNECTION=postgres cargo test --test change_requests --test rebases -- --test-threads=1
+</code></pre>
+
+        <h4>Supports</h4>
+
+        <p>None.</p>
+
+        <p>None.</p>
+
+        <p>None.</p>
+
+        <h4>Public oracle</h4>
+
+        <p>None.</p>
+
+        <h4>Prefactoring</h4>
+
+        <p>None.</p>
+
+        <h4>Records</h4>
+
+        <h5>Decisions</h5>
+
+        <p>None.</p>
+
+        <h5>Constraints</h5>
+
+        <p>None.</p>
+
+        <h5>Reuse</h5>
+
+        <p>None.</p>
+
+        <h5>Impact</h5>
+
+        <p>None.</p>
+
+        <h5>Agreement</h5>
+
+        <p>None.</p>
+
+        <h5>Not applicable</h5>
+
+        <p>prefactoring</p>
+
+        <pre><code>No prefactoring was needed: the change extends existing modules in place (renames plus new optional parameters) and every behavior was already pinned by the existing suite, which stayed green throughout.
+</code></pre>
+
+        <p>architectural_tests</p>
+
+        <pre><code>No separate architectural-test artifact: module boundaries are pinned by the port-level integration suite (tests/*.rs) that drives the app over HTTP and git only.
+</code></pre>
+
+        <p>contract_tests</p>
+
+        <pre><code>HTTP and git surfaces are the only contracts; they are pinned end-to-end by the port-level suite (tests/*.rs).
+</code></pre>
+
+        <p>reuse</p>
+
+        <pre><code>Single monolith, no pre-existing shared records to reuse or impact; no producer/consumer agreement beyond the HTTP+git ports pinned by the port-level suite.
+</code></pre>
+
+        <p>impact</p>
+
+        <pre><code>Single monolith, no pre-existing shared records to reuse or impact; no producer/consumer agreement beyond the HTTP+git ports pinned by the port-level suite.
+</code></pre>
+
+        <p>agreement</p>
+
+        <pre><code>Single monolith, no pre-existing shared records to reuse or impact; no producer/consumer agreement beyond the HTTP+git ports pinned by the port-level suite.
+</code></pre>
+
+        <h5>Boundaries</h5>
+
+        <p>None.</p>
+
+        <h5>Observations</h5>
+
+        <p>None.</p>
+
+        <h5>Equality</h5>
+
+        <p>None.</p>
+
+        <h5>Constructors</h5>
+
+        <p>None.</p>
+
+        <h5>Laws</h5>
+
+        <p>None.</p>
+
+        <h5>Refuted</h5>
+
+        <p>None.</p>
+
+        <h5>Claims</h5>
+
+        <p>None.</p>
+
+        <h5>States</h5>
+
+        <p>None.</p>
+
+        <h5>Models</h5>
+
+        <p>None.</p>
+
+        <h5>Closure</h5>
+
+        <p>None.</p>
+
+        <h5>Risks</h5>
+
+        <p>None.</p>
+
+        <h5>Architectural tests</h5>
+
+        <p>None.</p>
+
+        <h5>Contract tests</h5>
+
+        <p>None.</p>
+
+        <h3>S3</h3>
+
+        <h4>Targets</h4>
+
+        <p>src/jobs/after_push.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>runs fire on any branch
+</code></pre>
+
+        <p>src/workflows/definition.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>runs fire on any branch
+</code></pre>
+
+        <p>src/http/handlers/git.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>runs fire on any branch
+</code></pre>
+
+        <p>src/http/handlers/workflow_runs.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>runs fire on any branch
+</code></pre>
+
+        <p>src/support/git.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>runs fire on any branch
+</code></pre>
+
+        <p>src/support/mod.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>runs fire on any branch
+</code></pre>
+
+        <p>src/http/handlers/repositories.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>runs fire on any branch
+</code></pre>
+
+        <p>src/actions/create_workflow.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>runs fire on any branch
+</code></pre>
+
+        <p>src/jobs/due_workflows.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>runs fire on any branch
+</code></pre>
+
+        <p>src/models/mirror.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>runs fire on any branch
+</code></pre>
+
+        <p>src/workflows/build_pipeline.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>runs fire on any branch
+</code></pre>
+
+        <p>src/workflows/declared_review.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>runs fire on any branch
+</code></pre>
+
+        <p>resources/js/pages/Dashboard.tsx</p>
+
+        <p>Extend</p>
+
+        <pre><code>runs fire on any branch
+</code></pre>
+
+        <p>tests/workflows.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>runs fire on any branch
+</code></pre>
+
+        <p>tests/git.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>runs fire on any branch
+</code></pre>
+
+        <p>tests/evidence.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>runs fire on any branch
+</code></pre>
+
+        <p>tests/mirrors.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>runs fire on any branch
+</code></pre>
+
+        <p>tests/e2e/core-loop.mjs</p>
+
+        <p>Extend</p>
+
+        <pre><code>runs fire on any branch
+</code></pre>
+
+        <p>tests/workflows.rs</p>
+
+        <h4>Verification</h4>
+
+        <pre><code>env DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel DB_CONNECTION=postgres cargo test --test workflows --test git --test evidence -- --test-threads=1
+</code></pre>
+
+        <h4>Supports</h4>
+
+        <p>tests/git.rs</p>
+
+        <p>tests/evidence.rs</p>
+
+        <p>None.</p>
+
+        <p>None.</p>
+
+        <h4>Public oracle</h4>
+
+        <p>None.</p>
+
+        <h4>Prefactoring</h4>
+
+        <p>None.</p>
+
+        <h4>Records</h4>
+
+        <h5>Decisions</h5>
+
+        <p>None.</p>
+
+        <h5>Constraints</h5>
+
+        <p>None.</p>
+
+        <h5>Reuse</h5>
+
+        <p>None.</p>
+
+        <h5>Impact</h5>
+
+        <p>None.</p>
+
+        <h5>Agreement</h5>
+
+        <p>None.</p>
+
+        <h5>Not applicable</h5>
+
+        <p>prefactoring</p>
+
+        <pre><code>No prefactoring was needed: the change extends existing modules in place (renames plus new optional parameters) and every behavior was already pinned by the existing suite, which stayed green throughout.
+</code></pre>
+
+        <p>architectural_tests</p>
+
+        <pre><code>No separate architectural-test artifact: module boundaries are pinned by the port-level integration suite (tests/*.rs) that drives the app over HTTP and git only.
+</code></pre>
+
+        <p>contract_tests</p>
+
+        <pre><code>HTTP and git surfaces are the only contracts; they are pinned end-to-end by the port-level suite (tests/*.rs).
+</code></pre>
+
+        <p>reuse</p>
+
+        <pre><code>Single monolith, no pre-existing shared records to reuse or impact; no producer/consumer agreement beyond the HTTP+git ports pinned by the port-level suite.
+</code></pre>
+
+        <p>impact</p>
+
+        <pre><code>Single monolith, no pre-existing shared records to reuse or impact; no producer/consumer agreement beyond the HTTP+git ports pinned by the port-level suite.
+</code></pre>
+
+        <p>agreement</p>
+
+        <pre><code>Single monolith, no pre-existing shared records to reuse or impact; no producer/consumer agreement beyond the HTTP+git ports pinned by the port-level suite.
+</code></pre>
+
+        <h5>Boundaries</h5>
+
+        <p>None.</p>
+
+        <h5>Observations</h5>
+
+        <p>None.</p>
+
+        <h5>Equality</h5>
+
+        <p>None.</p>
+
+        <h5>Constructors</h5>
+
+        <p>None.</p>
+
+        <h5>Laws</h5>
+
+        <p>None.</p>
+
+        <h5>Refuted</h5>
+
+        <p>None.</p>
+
+        <h5>Claims</h5>
+
+        <p>None.</p>
+
+        <h5>States</h5>
+
+        <p>None.</p>
+
+        <h5>Models</h5>
+
+        <p>None.</p>
+
+        <h5>Closure</h5>
+
+        <p>None.</p>
+
+        <h5>Risks</h5>
+
+        <p>None.</p>
+
+        <h5>Architectural tests</h5>
+
+        <p>None.</p>
+
+        <h5>Contract tests</h5>
+
+        <p>None.</p>
+
+        <h3>S4</h3>
+
+        <h4>Targets</h4>
+
+        <p>README.md</p>
+
+        <p>Extend</p>
+
+        <pre><code>trunk-only copy removed from docs/UI
+</code></pre>
+
+        <p>content/_index.html</p>
+
+        <p>Extend</p>
+
+        <pre><code>trunk-only copy removed from docs/UI
+</code></pre>
+
+        <p>docs/index.html</p>
+
+        <p>Extend</p>
+
+        <pre><code>trunk-only copy removed from docs/UI
+</code></pre>
+
+        <p>docs/plan.md</p>
+
+        <p>Extend</p>
+
+        <pre><code>trunk-only copy removed from docs/UI
+</code></pre>
+
+        <p>resources/js/pages/ChangeRequests/Diff.tsx</p>
+
+        <p>Extend</p>
+
+        <pre><code>trunk-only copy removed from docs/UI
+</code></pre>
+
+        <p>resources/js/pages/ChangeRequests/Files.tsx</p>
+
+        <p>Extend</p>
+
+        <pre><code>trunk-only copy removed from docs/UI
+</code></pre>
+
+        <p>src/console/init.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>trunk-only copy removed from docs/UI
+</code></pre>
+
+        <p>src/support/code_plan.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>trunk-only copy removed from docs/UI
+</code></pre>
+
+        <p>src/http/handlers/build_agent_fixes.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>trunk-only copy removed from docs/UI
+</code></pre>
+
+        <p>tests/agent_fixes.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>trunk-only copy removed from docs/UI
+</code></pre>
+
+        <p>tests/code_plan.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>trunk-only copy removed from docs/UI
+</code></pre>
+
+        <p>tests/repositories.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>trunk-only copy removed from docs/UI
+</code></pre>
+
+        <p>docs/plan.md</p>
+
+        <h4>Verification</h4>
+
+        <pre><code>grep -ri trunk README.md content docs/plan.md docs/index.html resources/js src tests &amp;&amp; exit 1 || true
+</code></pre>
+
+        <h4>Supports</h4>
+
+        <p>None.</p>
+
+        <p>None.</p>
+
+        <p>None.</p>
+
+        <h4>Public oracle</h4>
+
+        <p>None.</p>
+
+        <h4>Prefactoring</h4>
+
+        <p>None.</p>
+
+        <h4>Records</h4>
+
+        <h5>Decisions</h5>
+
+        <p>None.</p>
+
+        <h5>Constraints</h5>
+
+        <p>None.</p>
+
+        <h5>Reuse</h5>
+
+        <p>None.</p>
+
+        <h5>Impact</h5>
+
+        <p>None.</p>
+
+        <h5>Agreement</h5>
+
+        <p>None.</p>
+
+        <h5>Not applicable</h5>
+
+        <p>prefactoring</p>
+
+        <pre><code>No prefactoring was needed: the change extends existing modules in place (renames plus new optional parameters) and every behavior was already pinned by the existing suite, which stayed green throughout.
+</code></pre>
+
+        <p>architectural_tests</p>
+
+        <pre><code>No separate architectural-test artifact: module boundaries are pinned by the port-level integration suite (tests/*.rs) that drives the app over HTTP and git only.
+</code></pre>
+
+        <p>contract_tests</p>
+
+        <pre><code>HTTP and git surfaces are the only contracts; they are pinned end-to-end by the port-level suite (tests/*.rs).
+</code></pre>
+
+        <p>reuse</p>
+
+        <pre><code>Single monolith, no pre-existing shared records to reuse or impact; no producer/consumer agreement beyond the HTTP+git ports pinned by the port-level suite.
+</code></pre>
+
+        <p>impact</p>
+
+        <pre><code>Single monolith, no pre-existing shared records to reuse or impact; no producer/consumer agreement beyond the HTTP+git ports pinned by the port-level suite.
+</code></pre>
+
+        <p>agreement</p>
+
+        <pre><code>Single monolith, no pre-existing shared records to reuse or impact; no producer/consumer agreement beyond the HTTP+git ports pinned by the port-level suite.
+</code></pre>
+
+        <h5>Boundaries</h5>
+
+        <p>None.</p>
+
+        <h5>Observations</h5>
+
+        <p>None.</p>
+
+        <h5>Equality</h5>
+
+        <p>None.</p>
+
+        <h5>Constructors</h5>
+
+        <p>None.</p>
+
+        <h5>Laws</h5>
+
+        <p>None.</p>
+
+        <h5>Refuted</h5>
+
+        <p>None.</p>
+
+        <h5>Claims</h5>
+
+        <p>None.</p>
+
+        <h5>States</h5>
+
+        <p>None.</p>
+
+        <h5>Models</h5>
+
+        <p>None.</p>
+
+        <h5>Closure</h5>
+
+        <p>None.</p>
+
+        <h5>Risks</h5>
+
+        <p>None.</p>
+
+        <h5>Architectural tests</h5>
+
+        <p>None.</p>
+
+        <h5>Contract tests</h5>
+
+        <p>None.</p>
+
+        <h3>S5</h3>
+
+        <h4>Targets</h4>
+
+        <p>tests/change_requests.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>tests cover any-branch behavior
+</code></pre>
+
+        <p>tests/workflows.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>tests cover any-branch behavior
+</code></pre>
+
+        <p>tests/rebases.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>tests cover any-branch behavior
+</code></pre>
+
+        <p>tests/git.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>tests cover any-branch behavior
+</code></pre>
+
+        <p>tests/common/mod.rs</p>
+
+        <p>Extend</p>
+
+        <pre><code>tests cover any-branch behavior
+</code></pre>
+
+        <p>tests/git.rs</p>
+
+        <h4>Verification</h4>
+
+        <pre><code>env DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel DB_CONNECTION=postgres cargo test -- --test-threads=1
+</code></pre>
+
+        <h4>Supports</h4>
+
+        <p>None.</p>
+
+        <p>None.</p>
+
+        <p>None.</p>
+
+        <h4>Public oracle</h4>
+
+        <p>None.</p>
+
+        <h4>Prefactoring</h4>
+
+        <p>None.</p>
+
+        <h4>Records</h4>
+
+        <h5>Decisions</h5>
+
+        <p>None.</p>
+
+        <h5>Constraints</h5>
+
+        <p>None.</p>
+
+        <h5>Reuse</h5>
+
+        <p>None.</p>
+
+        <h5>Impact</h5>
+
+        <p>None.</p>
+
+        <h5>Agreement</h5>
+
+        <p>None.</p>
+
+        <h5>Not applicable</h5>
+
+        <p>prefactoring</p>
+
+        <pre><code>No prefactoring was needed: the change extends existing modules in place (renames plus new optional parameters) and every behavior was already pinned by the existing suite, which stayed green throughout.
+</code></pre>
+
+        <p>architectural_tests</p>
+
+        <pre><code>No separate architectural-test artifact: module boundaries are pinned by the port-level integration suite (tests/*.rs) that drives the app over HTTP and git only.
+</code></pre>
+
+        <p>contract_tests</p>
+
+        <pre><code>HTTP and git surfaces are the only contracts; they are pinned end-to-end by the port-level suite (tests/*.rs).
+</code></pre>
+
+        <p>reuse</p>
+
+        <pre><code>Single monolith, no pre-existing shared records to reuse or impact; no producer/consumer agreement beyond the HTTP+git ports pinned by the port-level suite.
+</code></pre>
+
+        <p>impact</p>
+
+        <pre><code>Single monolith, no pre-existing shared records to reuse or impact; no producer/consumer agreement beyond the HTTP+git ports pinned by the port-level suite.
+</code></pre>
+
+        <p>agreement</p>
+
+        <pre><code>Single monolith, no pre-existing shared records to reuse or impact; no producer/consumer agreement beyond the HTTP+git ports pinned by the port-level suite.
+</code></pre>
+
+        <h5>Boundaries</h5>
+
+        <p>None.</p>
+
+        <h5>Observations</h5>
+
+        <p>None.</p>
+
+        <h5>Equality</h5>
+
+        <p>None.</p>
+
+        <h5>Constructors</h5>
+
+        <p>None.</p>
+
+        <h5>Laws</h5>
+
+        <p>None.</p>
+
+        <h5>Refuted</h5>
+
+        <p>None.</p>
+
+        <h5>Claims</h5>
+
+        <p>None.</p>
+
+        <h5>States</h5>
+
+        <p>None.</p>
+
+        <h5>Models</h5>
+
+        <p>None.</p>
+
+        <h5>Closure</h5>
+
+        <p>None.</p>
+
+        <h5>Risks</h5>
+
+        <p>None.</p>
+
+        <h5>Architectural tests</h5>
+
+        <p>None.</p>
+
+        <h5>Contract tests</h5>
 
         <p>None.</p>
 
