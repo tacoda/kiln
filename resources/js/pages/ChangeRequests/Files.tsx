@@ -160,7 +160,9 @@ export default function Files({
         }
 
         return router.on('before', (event) => {
-            if (allowNavigation.current) {
+            // The guard covers navigation only: form posts (save, commit, rebase
+            // continue) are not leaving the page, so they must not be blocked.
+            if (allowNavigation.current || event.detail.visit.method !== 'get') {
                 return;
             }
 

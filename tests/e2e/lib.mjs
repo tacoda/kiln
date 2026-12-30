@@ -92,14 +92,16 @@ export async function registerAndSignIn(page, base, name = 'E2E Shell') {
 }
 
 // Reads the unread-notifications count the server shares with every page,
-// from the page JSON embedded in the document. Null when the document does
-// not carry one.
+// from the page JSON the app mirrors onto the root element's data-page
+// attribute (the boot script's own attribute is consumed at startup). Null
+// when the document does not carry one.
 export async function unreadCountProp(page) {
     return page.evaluate(() => {
-        const script = document.querySelector('script[data-page]');
-        if (!script || !script.textContent) return null;
+        const mirror = document.querySelector('#app[data-page]') ?? document.querySelector('script[data-page]');
+        const raw = mirror && (mirror.getAttribute('data-page') || mirror.textContent);
+        if (!raw) return null;
         try {
-            const pageJson = JSON.parse(script.textContent);
+            const pageJson = JSON.parse(raw);
             const value = pageJson.props && pageJson.props.notifications && pageJson.props.notifications.unread_count;
             return typeof value === 'number' ? value : null;
         } catch {
