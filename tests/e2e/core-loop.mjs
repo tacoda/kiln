@@ -1,43 +1,19 @@
-import { chromium } from 'playwright-core';
-import fs from 'node:fs';
+import { BASE_URL, launchBrowser, registerAndSignIn, step } from './lib.mjs';
 
-const BASE = process.env.BASE_URL || 'http://127.0.0.1:8000';
+const BASE = BASE_URL;
 const stamp = Date.now();
-const email = `e2e-${stamp}@kiln.test`;
-const password = 'password123';
 const repoName = `e2e-${stamp}`;
 
-const candidates = [
-    process.env.CHROME_PATH,
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/usr/bin/google-chrome',
-    '/usr/bin/chromium',
-    '/usr/bin/chromium-browser',
-].filter(Boolean);
-
-const executablePath = candidates.find((path) => fs.existsSync(path));
-
-if (!executablePath) {
-    throw new Error('No Chrome/Chromium found. Set CHROME_PATH to the browser binary.');
-}
-
-const browser = await chromium.launch({ executablePath, headless: true });
+const browser = await launchBrowser();
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const page = await context.newPage();
 
 const pageErrors = [];
 page.on('pageerror', (error) => pageErrors.push(error.message));
 
-const step = (message) => console.log(`\n→ ${message}`);
-
 try {
     step('register');
-    await page.goto(`${BASE}/register`);
-    await page.fill('input[name="name"]', 'E2E Runner');
-    await page.fill('input[name="email"]', email);
-    await page.fill('input[name="password"]', password);
-    await page.getByRole('button', { name: 'Create account' }).click();
-    await page.waitForURL(`${BASE}/`);
+    await registerAndSignIn(page, BASE, 'E2E Runner');
 
     step('open the new repository page from the command palette');
     await page.keyboard.press('Control+K');

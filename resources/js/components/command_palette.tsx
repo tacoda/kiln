@@ -2,28 +2,7 @@ import { router, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useFocusTrap } from '../lib/focus';
-
-type PaletteRepository = { id: number; name: string; code: string; history: string };
-type PaletteChangeRequest = { id: number; number: number; title: string; repository: { name: string } };
-type PaletteRun = {
-    id: number;
-    branch: string;
-    status: string;
-    trigger: string;
-    repository: { id: number; name: string };
-};
-
-type PaletteAction = { label: string; method: string; href: string };
-
-type PaletteProps = {
-    auth: { user: { name: string } | null };
-    palette: {
-        repositories: PaletteRepository[];
-        change_requests: PaletteChangeRequest[];
-        runs: PaletteRun[];
-        sample_action: PaletteAction | null;
-    };
-};
+import type { SharedProps } from '../types';
 
 /// A destination is a navigation by default; one with a `method` is an action
 /// that fires a request (the sample POSTs instead of navigating).
@@ -34,7 +13,7 @@ type Destination = { label: string; hint: string; href: string; method?: string 
 /// aria-activedescendant, Enter goes, Escape closes and returns focus to the
 /// opener. Power users never touch the mouse.
 export function CommandPalette() {
-    const { auth, palette } = usePage<PaletteProps>().props;
+    const { auth, palette } = usePage<SharedProps>().props;
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState('');
     const [selected, setSelected] = useState(0);

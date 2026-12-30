@@ -69,7 +69,10 @@ export default function Diff({ change_request, repository, files, comments, can_
             ) : (
                 <div className="mt-6 space-y-4">
                     {files.map((file) => (
-                        <section key={file.path} className="min-w-0 overflow-hidden rounded-lg border border-kiln-border">
+                        <section
+                            key={file.path}
+                            className="min-w-0 overflow-hidden rounded-lg border border-kiln-border"
+                        >
                             <h2 className="break-all border-b border-kiln-border bg-kiln-surface px-4 py-2 font-mono text-xs text-ember-bright">
                                 {file.path}
                             </h2>
@@ -107,7 +110,9 @@ export default function Diff({ change_request, repository, files, comments, can_
                                                 }`}
                                             >
                                                 {line.number != null && (
-                                                    <span className="mr-3 text-kiln-muted select-none">{line.number}</span>
+                                                    <span className="mr-3 text-kiln-muted select-none">
+                                                        {line.number}
+                                                    </span>
                                                 )}
                                                 {line.kind === 'add' ? '+' : line.kind === 'del' ? '-' : ' '}
                                                 {line.text || ' '}

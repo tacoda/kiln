@@ -1,0 +1,141 @@
+{
+    "answers": {
+        "OBL-CRAFT-1": { "answer": "yes", "locator": "tests/dashboard.rs:106" },
+        "OBL-CRAFT-2": { "answer": "yes", "locator": "docs/feature/responsive-shell/runs/craft.S1.json:1" },
+        "PRD-CRAFT-1": { "answer": "yes", "locator": "docs/feature/responsive-shell/runs/craft.S2.json:1" },
+        "PRD-CRAFT-2": { "answer": "yes", "locator": "docs/feature/responsive-shell/runs/craft.S4.json:1" },
+        "PRD-CRAFT-3": { "answer": "yes", "locator": "resources/js/layouts/app_layout.tsx:136" },
+        "PRD-CRAFT-4": { "answer": "yes", "locator": "src/http/middleware/handle_inertia_requests.rs:20" },
+        "PRD-CRAFT-6": { "answer": "yes", "locator": "docs/feature/responsive-shell/runs/craft.S5.json:1" },
+        "PRD-CRAFT-9": { "answer": "yes", "locator": "docs/feature/responsive-shell/runs/craft.S5.json:1" },
+        "PRD-CRAFT-10": { "answer": "yes", "locator": "tests/notifications.rs:178" },
+        "PRD-CRAFT-12": { "answer": "yes", "locator": "docs/feature/responsive-shell/runs/craft.S5.json:1" },
+        "PRD-CRAFT-13": { "answer": "yes", "locator": "docs/feature/responsive-shell/runs/craft.S5.json:1" },
+        "PRD-ITEM": { "answer": "yes", "locator": "docs/feature/responsive-shell/handoff.json:1" },
+        "PRD-PREF-1": { "answer": "yes", "locator": "docs/feature/responsive-shell/runs/craft.S5.json:1" },
+        "PRD-PREF-3": { "answer": "yes", "locator": "docs/feature/responsive-shell/runs/craft.S5.json:1" },
+        "CODE-C1": { "answer": "yes", "locator": "resources/js/lib/focus.ts:81" },
+        "CODE-C3": { "answer": "yes", "locator": "resources/js/lib/focus.ts:97" },
+        "CODE-C6": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:69" },
+        "CODE-C9": { "answer": "yes", "locator": "src/http/middleware/handle_inertia_requests.rs:1" },
+        "CODE-D1": { "answer": "yes", "locator": "resources/js/layouts/app_layout.tsx:62" },
+        "CODE-D2": { "answer": "yes", "locator": "tests/e2e/responsive-shell.mjs:465" },
+        "CODE-D6": {
+            "answer": "no",
+            "locator": "tests/e2e/core-loop.mjs:3",
+            "expected": "the browser-launch/register helper and the palette repository shape each defined in exactly one place (handoff F179: core-loop.mjs prologue extracted into tests/e2e/lib.mjs so both specs share one implementation; SharedProps owns the palette types)",
+            "observed": "tests/e2e/core-loop.mjs is unchanged by the diff and still carries the inline launch/register prologue (core-loop.mjs:3-33) duplicated by tests/e2e/lib.mjs:13-45; the palette repository type exists twice with divergent fields — resources/js/types/index.d.ts:7 (id,name) vs resources/js/components/command_palette.tsx:6 (id,name,code,history)"
+        },
+        "CODE-D12": { "answer": "yes", "locator": "tests/repositories.rs:56" },
+        "CODE-D13": { "answer": "yes", "locator": "resources/js/lib/focus.ts:1" },
+        "CODE-D14": { "answer": "yes", "locator": "package.json:15" },
+        "CODE-M2": { "answer": "yes", "locator": "resources/js/layouts/app_layout.tsx:100" },
+        "CODE-P1": { "answer": "yes", "locator": "src/http/middleware/handle_inertia_requests.rs:20" },
+        "CODE-S1": { "answer": "yes", "locator": "src/http/handlers/notifications.rs:17" },
+        "EVID-1": {
+            "answer": "no",
+            "locator": ".github/workflows/ci.yml:46",
+            "expected": "every declared verification command for this review (types:check, check, build, cargo tests, clippy, fmt, test:e2e) recorded at candidate HEAD 7ffc7a3 with exit 0",
+            "observed": "npm run check exit 1 (formatting issues in 26 files, 25 of them candidate-touched, plus no-implied-eval warning at tests/e2e/responsive-shell.mjs:65) and cargo fmt --check exit 1 (src/http/handlers/notifications.rs:16, src/http/middleware/handle_inertia_requests.rs:21, tests/dashboard.rs:106, tests/notifications.rs:196); types:check, build, cargo test (28 passed), clippy and test:e2e all exit 0 (observations R1-R7)"
+        },
+        "EVID-3": { "answer": "yes", "locator": "docs/feature/responsive-shell/handoff.json:1" },
+        "EVID-5": { "answer": "yes", "locator": "docs/feature/responsive-shell/runs/craft.S5.json:1" },
+        "EVID-6": { "answer": "yes", "locator": "docs/product/architecture/ADR-ADR-001.md:1" },
+        "EVID-7": { "answer": "yes", "locator": "docs/feature/responsive-shell/acceptance.html:1" },
+        "EVID-9": { "answer": "yes", "locator": "docs/feature/responsive-shell/runs/craft.S1.json:1" },
+        "EVID-11": {
+            "answer": "no",
+            "locator": "docs/feature/responsive-shell/handoff.json:1678",
+            "expected": "changed factual statements in the feature records agree with the artifacts they describe (F174/F179/F182/F184/F186: core-loop.mjs launch/register prologue extracted into tests/e2e/lib.mjs, both specs share one implementation)",
+            "observed": "git diff 8796904..HEAD leaves tests/e2e/core-loop.mjs unchanged; it still contains the inline prologue (tests/e2e/core-loop.mjs:3-33) while tests/e2e/lib.mjs:13-45 duplicates it — two implementations exist, not one"
+        },
+        "EVID-12": { "answer": "yes", "locator": "docs/feature/responsive-shell/acceptance.md:400" }
+    },
+    "findings": [],
+    "notes": [
+        {
+            "what": "The 390px route sweep in my test:e2e run covered 17 routes but no /agent-runs/{id} page, because no agent run existed after the dispatch attempt; the spec sweeps an agent session only when one exists (tests/e2e/responsive-shell.mjs seeding step). AgentRuns/Index.tsx and Show.tsx received class-only changes.",
+            "why": "The request lists the agent session among read-only views that must fit 390px; the oracle covers it conditionally.",
+            "how": "Seed or reuse an agent run in the e2e setup so the sweep includes /agent-runs/{id}.",
+            "locator": "tests/e2e/responsive-shell.mjs:432"
+        },
+        {
+            "what": "npm run check also flags this review's own draft file docs/feature/responsive-shell/.nwdes-drafts/review.candidate.json among the 26 formatting misses; it is nwdes review machinery removed at close, not a candidate file.",
+            "why": "Keep the check failure attributed to the 25 candidate-touched files only.",
+            "how": "Ignore the draft path when re-running vp check after close.",
+            "locator": "docs/feature/responsive-shell/.nwdes-drafts/review.candidate.json:1"
+        },
+        {
+            "what": "SharedProps.palette.repositories (resources/js/types/index.d.ts:7) lacks the code/history fields the wire now carries and is consumed by no component; command_palette.tsx keeps its own local PaletteProps. Related to the CODE-D6 no answer.",
+            "why": "A stale shared type invites drift if a future consumer reads SharedProps.palette.",
+            "how": "Either extend the shared PaletteRepository with code/history and have command_palette.tsx consume SharedProps, or drop the palette block from SharedProps.",
+            "locator": "resources/js/types/index.d.ts:7"
+        }
+    ],
+    "observations": [
+        {
+            "id": "R1",
+            "text": "RUN at candidate HEAD 7ffc7a3: argv 'npm run types:check' (tsc --noEmit) exit 0, no diagnostics — types collect clean. Log tail: '> types:check > tsc --noEmit'",
+            "commit": "7ffc7a330f95f9856b767a9699a1fd99a66187b4",
+            "clean": true
+        },
+        {
+            "id": "R2",
+            "text": "RUN: argv 'npm run check' (vp check) exit 1 — 'Found formatting issues in 26 files': 25 candidate-touched files (docs/feature/responsive-shell records, resources/js/components/coal_bed.tsx + mobile_drawer.tsx, resources/js/lib/focus.ts, resources/js/pages Builds/Show, ChangeRequests/Diff+Files+Show, Repositories/Show, Search, tests/e2e/lib.mjs + responsive-shell.mjs) plus this review's own docs/feature/responsive-shell/.nwdes-drafts/review.candidate.json. 'npx vp check --no-fmt' exit 1 with 0 errors and 1 warning: no-implied-eval at tests/e2e/responsive-shell.mjs:65 (new Function in page.evaluate). Untouched base file resources/js/components/button.tsx passes 'vp fmt --check', so the failures are candidate-introduced. CI gate: .github/workflows/ci.yml:78 runs 'npm run check'.",
+            "commit": "7ffc7a330f95f9856b767a9699a1fd99a66187b4",
+            "clean": true
+        },
+        {
+            "id": "R3",
+            "text": "RUN: argv 'VITE_REVERB_APP_KEY=kiln-app-key VITE_REVERB_HOST=localhost VITE_REVERB_PORT=8080 VITE_REVERB_SCHEME=http npm run build' exit 0 — '✓ built in 1.39s'; public/build/manifest.json, app css 37.09 kB, app js 1016.96 kB emitted (only the stock chunk-size warning).",
+            "commit": "7ffc7a330f95f9856b767a9699a1fd99a66187b4",
+            "clean": true
+        },
+        {
+            "id": "R4",
+            "text": "RUN: argv 'DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln cargo test --test notifications --test repositories --test dashboard -- --test-threads=1' exit 0 — dashboard 5 passed, notifications 6 passed (incl. new every_page_shares_the_unread_notifications_count), repositories 17 passed (incl. extended palette code/history assertions); 0 failed in all three targets.",
+            "commit": "7ffc7a330f95f9856b767a9699a1fd99a66187b4",
+            "clean": true
+        },
+        {
+            "id": "R5",
+            "text": "RUN: argv 'cargo clippy --all-targets -- -D warnings' exit 0 — 'Finished dev profile' with no warnings.",
+            "commit": "7ffc7a330f95f9856b767a9699a1fd99a66187b4",
+            "clean": true
+        },
+        {
+            "id": "R6",
+            "text": "RUN: argv 'cargo fmt --check' exit 1 — 4 formatting diffs in candidate-touched files: src/http/handlers/notifications.rs:16, src/http/middleware/handle_inertia_requests.rs:21, tests/dashboard.rs:106, tests/notifications.rs:196. CI gate: .github/workflows/ci.yml:46 runs 'cargo fmt --check'.",
+            "commit": "7ffc7a330f95f9856b767a9699a1fd99a66187b4",
+            "clean": true
+        },
+        {
+            "id": "R7",
+            "text": "RUN: argv 'BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh npm run test:e2e' (node tests/e2e/run-all.mjs) exit 0 — '✓ core loop passed' and '✓ all 2 e2e specs passed'. responsive-shell spec: drawer focus trap/Escape/focus-return, backdrop close, palette dialog aria-modal + labelled input + listbox + aria-activedescendant arrows + Enter routing to repository code, history and /repositories/new, unread badge=2 on every core route clearing to 0 after read-all, exactly one aria-current per route (none on nested repo route), single main + skip link on every route, and a 17-route 390px sweep all docScrollWidth=390 exposed=0 tabRows fit wideCodeBlocks self-contained; zero '✗' lines in output.",
+            "commit": "7ffc7a330f95f9856b767a9699a1fd99a66187b4",
+            "clean": true
+        },
+        {
+            "id": "R8",
+            "text": "DIFF REVIEW at 7ffc7a3: bundle Diff section is byte-identical to 'git diff 8796904..HEAD' (54 files, 10595 insertions, 355 deletions). Removals in resources/js are className/nav-structure only (fixed w-56 sidebar + ml-56 main replaced by md: variants, per-page nav links folded into NAV_ITEMS, tabs aria-current removed in favour of the nav item, page-level main wrappers removed — Auth pages keep their own single main because app.tsx excludes Auth/). Removals in src/tests are the notifications to notification_items page-prop rename necessitated by the new shared notifications.unread_count prop (both consumers updated: resources/js/pages/Dashboard.tsx:43, resources/js/pages/Notifications/Index.tsx:17; Rust handlers src/http/handlers/dashboard.rs:136, notifications.rs:17) and palette test needles replaced by stronger assert_see_in_order code/history hrefs (tests/repositories.rs:37-56). No content, fixture or assertion weakened; no test skipped.",
+            "commit": "7ffc7a330f95f9856b767a9699a1fd99a66187b4",
+            "clean": true
+        },
+        {
+            "id": "R9",
+            "text": "EVIDENCE CHECKS: all 11 docs/feature/responsive-shell/runs/*.json plus handoff.json parse as JSON (python json.load, ALL_OK). Rendered html (brief/acceptance/architecture.html) contain every non-code-fence line of their .md sources on normalized text match (architecture 0 of 1514 lines missing; brief/acceptance differ only on fence marker lines). Scan of added diff lines for secrets, home paths, host/resource identifiers: none — only documented dev-server URLs and the task-declared VITE_REVERB_APP_KEY=kiln-app-key inside run records. All 54 touched paths appear in the bundle's declared Touched files list.",
+            "commit": "7ffc7a330f95f9856b767a9699a1fd99a66187b4",
+            "clean": true
+        },
+        {
+            "id": "R10",
+            "text": "RECORD-VS-ARTIFACT: handoff.json facts F174/F179/F182/F184/F186 (docs/feature/responsive-shell/handoff.json:1665-1678) claim tests/e2e/core-loop.mjs's launch/register prologue 'is extracted into lib.mjs ... both specs share one implementation', but 'git diff 8796904..HEAD' leaves tests/e2e/core-loop.mjs unchanged and it still carries the inline prologue (tests/e2e/core-loop.mjs:3-33), duplicated by tests/e2e/lib.mjs:13-45. The palette repository shape is also declared twice with divergent fields: resources/js/types/index.d.ts:7 (id,name only) vs resources/js/components/command_palette.tsx:6 (adds code,history).",
+            "commit": "7ffc7a330f95f9856b767a9699a1fd99a66187b4",
+            "clean": true
+        }
+    ],
+    "commit": "7ffc7a330f95f9856b767a9699a1fd99a66187b4",
+    "outcome": "rejected",
+    "diagnostic": "Whole-candidate review of responsive-shell at HEAD 7ffc7a3 (54 files since base 8796904; bundle diff byte-identical to git diff). Executed once and recorded (R1-R10): npm run types:check exit 0; npm run check exit 1 (format misses in 25 candidate files + no-implied-eval warning tests/e2e/responsive-shell.mjs:65); VITE_REVERB_* npm run build exit 0; DATABASE_URL=... cargo test --test notifications --test repositories --test dashboard -- --test-threads=1 exit 0 (5+6+17 passed); cargo clippy --all-targets -- -D warnings exit 0; cargo fmt --check exit 1 (4 candidate files); BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh npm run test:e2e exit 0 (core-loop + responsive-shell both passed; 17-route 390px sweep all scrollWidth=390 exposed=0; drawer/palette focus flows, active nav, unread badge=2 clearing after read-all all green). Answers: 32 yes, 3 no — EVID-1 no (CI-gated npm run check and cargo fmt --check red on candidate-touched files; dirty required evidence), CODE-D6 no (core-loop.mjs prologue duplicated in lib.mjs; palette repository type declared twice with divergent fields), EVID-11 no (handoff F174/F179/F182/F184/F186 claim core-loop prologue extraction that the diff does not perform). All four request acceptance criteria are functionally verified green by the recorded e2e run; blocking defects are the two red CI format gates and the record/artifact duplication mismatch. No danger-floor (loss/silent-wrong/security) defect; no finding add required. 3 advisory notes recorded.",
+    "basis": "verification-invalid"
+}

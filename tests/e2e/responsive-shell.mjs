@@ -61,8 +61,11 @@ const page = await context.newPage();
 const pageErrors = [];
 page.on('pageerror', (error) => pageErrors.push(error.message));
 
-const activeElementIs = (predicateSource) =>
-    page.evaluate(new Function(`return (${predicateSource})(document.activeElement)`));
+const activeElementIsSkipLink = () =>
+    page.evaluate(() => {
+        const el = document.activeElement;
+        return !!el && el.tagName === 'A' && el.getAttribute('href') === '#main-content';
+    });
 
 try {
     step('phone width, signed out: the sign-in and register pages render one main landmark and fit 390px');
@@ -97,9 +100,7 @@ try {
     assert(home.skipLinkCount === 1, 'no skip-to-content link targeting the main landmark is present');
     await page.evaluate(() => document.activeElement && document.activeElement.blur());
     await page.keyboard.press('Tab');
-    const firstTabStopIsSkipLink = await activeElementIs(
-        '(el) => !!el && el.tagName === "A" && el.getAttribute("href") === "#main-content"',
-    );
+    const firstTabStopIsSkipLink = await activeElementIsSkipLink();
     assert(firstTabStopIsSkipLink, 'the first focusable element is not the skip-to-content link');
 
     step('the menu button opens the navigation drawer as a modal dialog and moves focus inside');
@@ -107,10 +108,7 @@ try {
     await menuButton.click({ timeout: 5_000 });
     const drawer = page.getByRole('dialog');
     await drawer.waitFor({ state: 'visible', timeout: 5_000 });
-    assert(
-        (await drawer.getAttribute('aria-modal')) === 'true',
-        'the open drawer is not marked as a modal dialog',
-    );
+    assert((await drawer.getAttribute('aria-modal')) === 'true', 'the open drawer is not marked as a modal dialog');
     const focusInsideOnOpen = await page.evaluate(() => {
         const dialog = document.querySelector('[role="dialog"]');
         return !!dialog && dialog.contains(document.activeElement);
@@ -121,7 +119,8 @@ try {
     const focusableCount = await page.evaluate(() => {
         const dialog = document.querySelector('[role="dialog"]');
         return dialog
-            ? dialog.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])').length
+            ? dialog.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])')
+                  .length
             : 0;
     });
     assert(focusableCount > 0, 'the open drawer has no focusable elements');
@@ -154,15 +153,10 @@ try {
     const drawerBackdrop = page.locator('[role="dialog"]').locator('..');
     await drawerBackdrop.click({ position: { x: 300, y: 400 }, timeout: 5_000 });
     await page.waitForTimeout(300);
-    const drawerClosedByBackdrop = await page.evaluate(
-        () => !document.querySelector('[role="dialog"]'),
-    );
+    const drawerClosedByBackdrop = await page.evaluate(() => !document.querySelector('[role="dialog"]'));
     assert(drawerClosedByBackdrop, 'the drawer is still open after clicking its backdrop');
     const focusReturnedAfterBackdrop = await menuButton.evaluate((el) => el === document.activeElement);
-    assert(
-        focusReturnedAfterBackdrop,
-        'focus did not return to the menu button after the backdrop closed the drawer',
-    );
+    assert(focusReturnedAfterBackdrop, 'focus did not return to the menu button after the backdrop closed the drawer');
 
     step('create a repository so a nested route can be checked too');
     await page.goto(`${base}/repositories/new`);
@@ -173,7 +167,9 @@ try {
     await page.waitForURL(/\/repositories\/\d+/);
     const repositoryPath = new URL(page.url()).pathname;
 
-    step('every core route at 390px shows the top bar, one main landmark, the skip link, no fixed margin, no horizontal scroll');
+    step(
+        'every core route at 390px shows the top bar, one main landmark, the skip link, no fixed margin, no horizontal scroll',
+    );
     for (const route of ['/', '/search', '/sessions', '/notifications', '/settings', repositoryPath]) {
         await page.goto(`${base}${route}`);
         const d = await shellDiagnostics(page);
@@ -308,9 +304,14 @@ try {
     const paletteClosed = await page.evaluate(() => !document.querySelector('[role="dialog"]'));
     assert(paletteClosed, 'the palette is still open after pressing Escape');
     const paletteFocusReturned = await paletteOpener.evaluate((el) => el === document.activeElement);
-    assert(paletteFocusReturned, 'focus did not return to the previously focused element after Escape closed the palette');
+    assert(
+        paletteFocusReturned,
+        'focus did not return to the previously focused element after Escape closed the palette',
+    );
 
-    step('a second account is registered; the owner adds them to the repository and changes their role, which leaves two unread notifications for them');
+    step(
+        'a second account is registered; the owner adds them to the repository and changes their role, which leaves two unread notifications for them',
+    );
     const teammateContext = await browser.newContext({ viewport: PHONE_VIEWPORT });
     const teammatePage = await teammateContext.newPage();
     const teammate = await registerAndSignIn(teammatePage, base, 'E2E Teammate');
@@ -338,7 +339,9 @@ try {
 
     const unread = 2;
 
-    step('on every core route the shell badge shows the unread count and exactly the matching nav item is marked current');
+    step(
+        'on every core route the shell badge shows the unread count and exactly the matching nav item is marked current',
+    );
     for (const route of ['/', '/search', '/sessions', '/notifications', '/settings']) {
         await teammatePage.goto(`${base}${route}`);
         const nav = await shellNavDiagnostics(teammatePage);
@@ -346,7 +349,10 @@ try {
         console.log(
             `   ${route}: shared unread count=${prop} current=${JSON.stringify(nav.currentHrefs)} topBarBadge=${nav.topBar && nav.topBar.badgeLabel} sidebarBadge=${nav.sidebar && nav.sidebar.badgeLabel}`,
         );
-        assert(prop === unread, `${route}: the page does not share an unread-notifications count of ${unread} (got ${prop})`);
+        assert(
+            prop === unread,
+            `${route}: the page does not share an unread-notifications count of ${unread} (got ${prop})`,
+        );
         assert(
             nav.currentHrefs.length === 1 && nav.currentHrefs[0] === route,
             `${route}: expected exactly the ${route} nav item marked current, found ${JSON.stringify(nav.currentHrefs)}`,
@@ -432,7 +438,9 @@ try {
 
     await teammateContext.close();
 
-    step('seed a change request with a real diff, a fired run, and a filed issue (seeding at desktop width, then back to phone width)');
+    step(
+        'seed a change request with a real diff, a fired run, and a filed issue (seeding at desktop width, then back to phone width)',
+    );
     const stamp = Date.now();
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${base}${repositoryPath}?tab=changes`);
@@ -481,7 +489,9 @@ try {
         }
     }
 
-    step('at 390px every read-only core route fits the screen: no horizontal page scroll, nothing clipped off-screen, tab rows wrap, code/diff scroll only inside their own container');
+    step(
+        'at 390px every read-only core route fits the screen: no horizontal page scroll, nothing clipped off-screen, tab rows wrap, code/diff scroll only inside their own container',
+    );
     await page.setViewportSize(PHONE_VIEWPORT);
     const coreRoutes = [
         '/',
@@ -506,20 +516,16 @@ try {
         await page.goto(`${base}${route}`);
         await page.waitForTimeout(350);
         const landmarks = await shellDiagnostics(page);
-        assert(
-            landmarks.mainCount === 1,
-            `${route}: expected exactly one main landmark, found ${landmarks.mainCount}`,
-        );
-        assert(
-            landmarks.skipLinkCount === 1,
-            `${route}: no skip-to-content link targeting the main landmark`,
-        );
+        assert(landmarks.mainCount === 1, `${route}: expected exactly one main landmark, found ${landmarks.mainCount}`);
+        assert(landmarks.skipLinkCount === 1, `${route}: no skip-to-content link targeting the main landmark`);
         const d = await routeOverflowDiagnostics(page);
         sweep.push({ route, d });
         console.log(
-            `   ${route}: docScrollWidth=${d.scrollWidth} exposed=${d.exposedOverflow.length} tabRows=${d.tabRows
-                .map((tab) => `${tab.fits ? 'fits' : `overflows ${tab.scrollWidth}>${tab.clientWidth}`}`)
-                .join(',') || 'none'} wideCodeBlocks=${d.wideCodeBlocks.length}`,
+            `   ${route}: docScrollWidth=${d.scrollWidth} exposed=${d.exposedOverflow.length} tabRows=${
+                d.tabRows
+                    .map((tab) => `${tab.fits ? 'fits' : `overflows ${tab.scrollWidth}>${tab.clientWidth}`}`)
+                    .join(',') || 'none'
+            } wideCodeBlocks=${d.wideCodeBlocks.length}`,
         );
         for (const offender of d.exposedOverflow.slice(0, 4)) {
             console.log(
@@ -560,7 +566,10 @@ try {
         await anonPage.waitForTimeout(350);
         const d = await routeOverflowDiagnostics(anonPage);
         console.log(`   ${route}: docScrollWidth=${d.scrollWidth} exposed=${d.exposedOverflow.length}`);
-        assert(d.scrollWidth <= 390, `${route}: the page scrolls horizontally at 390px (document scroll width ${d.scrollWidth})`);
+        assert(
+            d.scrollWidth <= 390,
+            `${route}: the page scrolls horizontally at 390px (document scroll width ${d.scrollWidth})`,
+        );
         assert(
             d.exposedOverflow.length === 0,
             `${route}: ${d.exposedOverflow.length} element(s) stick out past the 390px screen or are cut off — first: ${
@@ -574,10 +583,18 @@ try {
         throw new Error(`browser errors: ${pageErrors.join('; ')}`);
     }
 
-    console.log('\n✓ responsive shell at 390px: top bar, drawer with focus handling, one main, skip link, no horizontal scroll');
-    console.log('✓ shell navigation at 390px: current nav item per route, unread badge that clears after read-all, account block at the bottom of sidebar and drawer');
-    console.log('✓ command palette: Ctrl-K modal dialog with labelled input and focus inside, arrows move aria-activedescendant, Enter routes to new repository/code/history, Tab trapped, Escape closes and returns focus');
-    console.log('✓ 390px route sweep: every read-only core route fits the screen with no horizontal page scroll, no clipped content, wrapping tab rows, and code/diff blocks scrolling only inside their own container');
+    console.log(
+        '\n✓ responsive shell at 390px: top bar, drawer with focus handling, one main, skip link, no horizontal scroll',
+    );
+    console.log(
+        '✓ shell navigation at 390px: current nav item per route, unread badge that clears after read-all, account block at the bottom of sidebar and drawer',
+    );
+    console.log(
+        '✓ command palette: Ctrl-K modal dialog with labelled input and focus inside, arrows move aria-activedescendant, Enter routes to new repository/code/history, Tab trapped, Escape closes and returns focus',
+    );
+    console.log(
+        '✓ 390px route sweep: every read-only core route fits the screen with no horizontal page scroll, no clipped content, wrapping tab rows, and code/diff blocks scrolling only inside their own container',
+    );
 } catch (error) {
     await page.screenshot({ path: 'tests/e2e/failure.png', fullPage: true }).catch(() => {});
     console.error(`\n✗ ${error.message}`);

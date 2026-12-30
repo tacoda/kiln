@@ -67,7 +67,9 @@ export default function Search({ q, session_hits, log_hits }: Props) {
                                     >
                                         session #{hit.agent_run_id}
                                     </Link>
-                                    <span className="break-all font-mono text-xs text-kiln-muted">{hit.repository}</span>
+                                    <span className="break-all font-mono text-xs text-kiln-muted">
+                                        {hit.repository}
+                                    </span>
                                 </div>
                                 <p className="mt-1 truncate font-mono text-xs text-kiln-dim">{hit.prompt}</p>
                                 <p className="mt-1 break-words font-mono text-xs text-kiln-muted">{hit.excerpt}</p>
@@ -93,7 +95,9 @@ export default function Search({ q, session_hits, log_hits }: Props) {
                                     >
                                         run #{hit.build_id} · {hit.name}
                                     </Link>
-                                    <span className="break-all font-mono text-xs text-kiln-muted">{hit.repository}</span>
+                                    <span className="break-all font-mono text-xs text-kiln-muted">
+                                        {hit.repository}
+                                    </span>
                                 </div>
                                 <p className="mt-1 break-words font-mono text-xs text-kiln-muted">{hit.excerpt}</p>
                             </li>

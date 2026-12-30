@@ -56,14 +56,10 @@ export async function shellDiagnostics(page) {
             mainCount: document.querySelectorAll('main').length,
             mainMarginLeft: main ? getComputedStyle(main).marginLeft : null,
             topBarCount: document.querySelectorAll('header').length,
-            topBarVisible: [...document.querySelectorAll('header')].some(
-                (el) => el.getBoundingClientRect().width > 0,
-            ),
-            sidebarVisible: [...document.querySelectorAll('aside')].some(
-                (el) => el.getBoundingClientRect().width > 0,
-            ),
-            menuButtonCount: [...document.querySelectorAll('button')].filter((el) =>
-                /menu/i.test(el.getAttribute('aria-label') || '') || /menu/i.test(el.textContent || ''),
+            topBarVisible: [...document.querySelectorAll('header')].some((el) => el.getBoundingClientRect().width > 0),
+            sidebarVisible: [...document.querySelectorAll('aside')].some((el) => el.getBoundingClientRect().width > 0),
+            menuButtonCount: [...document.querySelectorAll('button')].filter(
+                (el) => /menu/i.test(el.getAttribute('aria-label') || '') || /menu/i.test(el.textContent || ''),
             ).length,
             skipLinkCount: skipLink ? 1 : 0,
             firstFocusableIsSkipLink: firstFocusable ? firstFocusable === skipLink : false,
@@ -104,8 +100,7 @@ export async function unreadCountProp(page) {
         if (!script || !script.textContent) return null;
         try {
             const pageJson = JSON.parse(script.textContent);
-            const value =
-                pageJson.props && pageJson.props.notifications && pageJson.props.notifications.unread_count;
+            const value = pageJson.props && pageJson.props.notifications && pageJson.props.notifications.unread_count;
             return typeof value === 'number' ? value : null;
         } catch {
             return null;
@@ -140,9 +135,7 @@ export async function shellNavDiagnostics(page) {
             };
         };
         return {
-            currentHrefs: [...document.querySelectorAll('a[aria-current="page"]')].map((a) =>
-                a.getAttribute('href'),
-            ),
+            currentHrefs: [...document.querySelectorAll('a[aria-current="page"]')].map((a) => a.getAttribute('href')),
             topBar: region(document.querySelector('header')),
             sidebar: region(document.querySelector('aside')),
             drawer: region(document.querySelector('[role="dialog"]')),

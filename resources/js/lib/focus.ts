@@ -3,8 +3,7 @@ import type { RefObject } from 'react';
 
 // Elements the trap cycles through, in DOM order. Mirrors the selector the
 // e2e oracle counts, so the wrap boundaries always match the visible set.
-const FOCUSABLE_SELECTOR =
-    'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE_SELECTOR = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 function focusableWithin(container: HTMLElement): HTMLElement[] {
     return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(

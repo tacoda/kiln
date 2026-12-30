@@ -389,8 +389,12 @@ export default function Show({
                                             {commit.sha.slice(0, 7)}
                                         </Link>
                                         <span className="text-kiln-text">{commit.subject}</span>
-                                        <span className="break-all font-mono text-xs text-kiln-muted">{commit.author}</span>
-                                        <span className="break-all font-mono text-xs text-kiln-muted">{commit.email}</span>
+                                        <span className="break-all font-mono text-xs text-kiln-muted">
+                                            {commit.author}
+                                        </span>
+                                        <span className="break-all font-mono text-xs text-kiln-muted">
+                                            {commit.email}
+                                        </span>
                                         <span className="font-mono text-xs text-kiln-muted" title={commit.date}>
                                             {new Date(commit.date).toLocaleString()}
                                         </span>

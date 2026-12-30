@@ -106,7 +106,8 @@ async fn a_returning_user_sees_open_changes_then_repositories_then_unread_notifi
             .unwrap_or_else(|| panic!("the home payload has no `{key}` section: {keys:?}"))
     };
     assert!(
-        position("change_requests") < position("repositories") && position("repositories") < position("notification_items"),
+        position("change_requests") < position("repositories")
+            && position("repositories") < position("notification_items"),
         "the home sections come in body order — open changes, then repositories, then unread notifications — but the payload order is {keys:?}"
     );
 

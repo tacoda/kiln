@@ -4,7 +4,7 @@
 
 export type AuthUser = { id: number; name: string; email: string; is_admin: boolean } | null;
 
-export type PaletteRepository = { id: number; name: string };
+export type PaletteRepository = { id: number; name: string; code: string; history: string };
 
 export type PaletteChangeRequest = {
     id: number;
@@ -21,6 +21,8 @@ export type PaletteRun = {
     repository: { id: number; name: string };
 };
 
+export type PaletteAction = { label: string; method: string; href: string };
+
 export type SharedProps = {
     name: string;
     auth: { user: AuthUser };
@@ -29,6 +31,7 @@ export type SharedProps = {
         repositories: PaletteRepository[];
         change_requests: PaletteChangeRequest[];
         runs: PaletteRun[];
+        sample_action: PaletteAction | null;
     };
     notifications: { unread_count: number };
     admin_link: string | null;

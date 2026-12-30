@@ -33,10 +33,7 @@ export function MobileDrawer({
     }
 
     return (
-        <div
-            className="fixed inset-0 z-50 bg-black/70 md:hidden"
-            onClick={onClose}
-        >
+        <div className="fixed inset-0 z-50 bg-black/70 md:hidden" onClick={onClose}>
             <div
                 ref={containerRef}
                 id="mobile-drawer"

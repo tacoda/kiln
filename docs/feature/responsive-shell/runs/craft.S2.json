@@ -1,1 +1,40 @@
-{"files": [{"path": "src/http/middleware/handle_inertia_requests.rs", "change": "Modified"}, {"path": "resources/js/layouts/app_layout.tsx", "change": "Modified"}, {"path": "resources/js/types/index.d.ts", "change": "Created"}, {"path": "resources/js/components/mobile_drawer.tsx", "change": "Modified"}, {"path": "resources/js/components/tabs.tsx", "change": "Modified"}, {"path": "src/http/handlers/dashboard.rs", "change": "Modified"}, {"path": "src/http/handlers/notifications.rs", "change": "Modified"}, {"path": "resources/js/pages/Dashboard.tsx", "change": "Modified"}, {"path": "resources/js/pages/Notifications/Index.tsx", "change": "Modified"}, {"path": "tests/dashboard.rs", "change": "Modified"}], "commands": [{"command": "npm run types:check", "exit": 0}, {"command": "VITE_REVERB_APP_KEY=kiln-app-key VITE_REVERB_HOST=localhost VITE_REVERB_PORT=8080 VITE_REVERB_SCHEME=http npm run build", "exit": 0}, {"command": "cargo build", "exit": 0}, {"command": "cargo clippy --all-targets -- -D warnings", "exit": 0}, {"command": "DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln cargo test --test notifications -- --test-threads=1", "exit": 0}, {"command": "DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln cargo test --test dashboard -- --test-threads=1", "exit": 0}, {"command": "BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh node tests/e2e/responsive-shell.mjs", "exit": 0}, {"command": "BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh npm run test:e2e", "exit": 0}], "outcome": "accepted", "diagnostic": "S2 implemented: HandleInertiaRequests::share now shares notifications.unread_count (0 signed out; count of read_at-null rows signed in). Because inertia-laravel-rust page props shadow plain shared keys after dot-unpack, the dashboard/notifications page lists were renamed to notification_items (handlers, pages, tests/dashboard.rs mechanical rename) so the shared notifications.unread_count survives on every route. app_layout.tsx computes activeSection(usePage().url, href) and sets aria-current=page on the matching nav item in the md+ sidebar and drawer (exactly one document-wide per core route; none on /repositories/N after removing the duplicate aria-current from tabs.tsx, which keeps aria-selected). Unread badge (hidden at 0, 99+ cap) renders on the notifications nav item in sidebar, drawer and the always-visible top bar link (no aria-current there). User name/email/sign-out block stays pinned at the bottom of sidebar and drawer (S1). types/index.d.ts created with SharedProps. Verified GREEN: types:check, npm run build (VITE_REVERB_*), cargo build, clippy --all-targets -D warnings, cargo test --test notifications 6/6, --test dashboard 5/5, e2e responsive-shell oracle all S1+S2 assertions, core-loop npm run test:e2e. typesafe: unavailable (TYPESAFE_API_KEY not set; Jev skipped).", "blocked_by": null, "slice": "S2"}
+{
+    "files": [
+        { "path": "src/http/middleware/handle_inertia_requests.rs", "change": "Modified" },
+        { "path": "resources/js/layouts/app_layout.tsx", "change": "Modified" },
+        { "path": "resources/js/types/index.d.ts", "change": "Created" },
+        { "path": "resources/js/components/mobile_drawer.tsx", "change": "Modified" },
+        { "path": "resources/js/components/tabs.tsx", "change": "Modified" },
+        { "path": "src/http/handlers/dashboard.rs", "change": "Modified" },
+        { "path": "src/http/handlers/notifications.rs", "change": "Modified" },
+        { "path": "resources/js/pages/Dashboard.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Notifications/Index.tsx", "change": "Modified" },
+        { "path": "tests/dashboard.rs", "change": "Modified" }
+    ],
+    "commands": [
+        { "command": "npm run types:check", "exit": 0 },
+        {
+            "command": "VITE_REVERB_APP_KEY=kiln-app-key VITE_REVERB_HOST=localhost VITE_REVERB_PORT=8080 VITE_REVERB_SCHEME=http npm run build",
+            "exit": 0
+        },
+        { "command": "cargo build", "exit": 0 },
+        { "command": "cargo clippy --all-targets -- -D warnings", "exit": 0 },
+        {
+            "command": "DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln cargo test --test notifications -- --test-threads=1",
+            "exit": 0
+        },
+        {
+            "command": "DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln cargo test --test dashboard -- --test-threads=1",
+            "exit": 0
+        },
+        {
+            "command": "BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh node tests/e2e/responsive-shell.mjs",
+            "exit": 0
+        },
+        { "command": "BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh npm run test:e2e", "exit": 0 }
+    ],
+    "outcome": "accepted",
+    "diagnostic": "S2 implemented: HandleInertiaRequests::share now shares notifications.unread_count (0 signed out; count of read_at-null rows signed in). Because inertia-laravel-rust page props shadow plain shared keys after dot-unpack, the dashboard/notifications page lists were renamed to notification_items (handlers, pages, tests/dashboard.rs mechanical rename) so the shared notifications.unread_count survives on every route. app_layout.tsx computes activeSection(usePage().url, href) and sets aria-current=page on the matching nav item in the md+ sidebar and drawer (exactly one document-wide per core route; none on /repositories/N after removing the duplicate aria-current from tabs.tsx, which keeps aria-selected). Unread badge (hidden at 0, 99+ cap) renders on the notifications nav item in sidebar, drawer and the always-visible top bar link (no aria-current there). User name/email/sign-out block stays pinned at the bottom of sidebar and drawer (S1). types/index.d.ts created with SharedProps. Verified GREEN: types:check, npm run build (VITE_REVERB_*), cargo build, clippy --all-targets -D warnings, cargo test --test notifications 6/6, --test dashboard 5/5, e2e responsive-shell oracle all S1+S2 assertions, core-loop npm run test:e2e. typesafe: unavailable (TYPESAFE_API_KEY not set; Jev skipped).",
+    "blocked_by": null,
+    "slice": "S2"
+}

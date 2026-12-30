@@ -196,8 +196,26 @@ async fn every_page_shares_the_unread_notifications_count(app: Application) -> l
     let owner = repository.user().first_or_fail().await?;
 
     // Two events the member is party to: two unread notifications.
-    app::actions::record_journey(&repository, "firing.passed", "firing #1 passed", None, None, None, Some(&owner)).await?;
-    app::actions::record_journey(&repository, "firing.failed", "firing #2 failed", None, None, None, Some(&owner)).await?;
+    app::actions::record_journey(
+        &repository,
+        "firing.passed",
+        "firing #1 passed",
+        None,
+        None,
+        None,
+        Some(&owner),
+    )
+    .await?;
+    app::actions::record_journey(
+        &repository,
+        "firing.failed",
+        "firing #2 failed",
+        None,
+        None,
+        None,
+        Some(&owner),
+    )
+    .await?;
 
     let unread_in_db = Notification::query()
         .filter(Notification::user_id.eq(member.id) & Notification::read_at.is_null())
