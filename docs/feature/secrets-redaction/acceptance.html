@@ -1010,6 +1010,60 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>EXAMINE round 0 finding E3 (F483-F487): with a current secret held in the repository&#x27;s production environment, a variables submit with a malformed line quoting the secret — a line with no &#x27;=&#x27; and an invalid key-name line — is refused by the environments endpoint
+</code></pre>
+
+<pre><code>The 409 response&#x27;s error message shows [redacted] where the secret was quoted and never contains the raw value, and the stored blob stays untouched
+</code></pre>
+
+<pre><code>RED observed in docker: the 409 error page prop error.message quotes the raw canary verbatim (&quot;NOEQUALS-canary-token-...&quot; has no &#x27;=&#x27;), matching the live E3 observation
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>redaction_masks_a_known_secret_in_a_refused_variables_submit</p>
+
+<pre><code>the refusal is rewritten to a generic message that drops the quoted line entirely, as long as the raw value never appears in the response
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>EXAMINE round 0 finding E3 (F483-F487): the per-key add and set endpoints are posted an invalid key name that quotes the repository&#x27;s current secret value
+</code></pre>
+
+<pre><code>Each 409 response&#x27;s error message shows [redacted] where the secret was quoted and never contains the raw value, and the stored blob stays untouched
+</code></pre>
+
+<pre><code>RED observed in docker: the 409 error page quotes the raw canary inside the refused key name, matching the live E3 observation for invalid-name input
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>redaction_masks_a_known_secret_in_a_refused_per_key_submit</p>
+
+<pre><code>the refusal is rewritten to a generic message that drops the quoted key name entirely, as long as the raw value never appears in the response
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h3>S5</h3>
 
 <h5>Covers</h5>

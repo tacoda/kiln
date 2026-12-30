@@ -1257,3 +1257,78 @@ async fn redaction_never_stores_a_git_token_raw(app: Application) -> laravel::Re
 
     Ok(())
 }
+
+/// E3/T2 (refusal surface): a refused variables submit whose malformed line
+/// quotes a current secret value never reflects the raw value in the 409
+/// response — the error message shows [redacted] where the value was — and the
+/// stored blob stays untouched.
+#[laravel::test]
+async fn redaction_masks_a_known_secret_in_a_refused_variables_submit(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let owner = repository.user().first_or_fail().await?;
+    seed_canary_environment(&app, &repository, &owner).await?;
+
+    let before = entry_map(&environment_named(&repository, "production").await?);
+
+    // One line with no '=' and one with an invalid key name, both quoting the
+    // canary secret in the refused input.
+    for variables in [
+        format!("NOEQUALS-{CANARY_SECRET}"),
+        format!("BAD-NAME-{CANARY_SECRET}=x"),
+    ] {
+        app.post(format!("/repositories/{}/environments", repository.id))
+            .acting_as(&owner)
+            .form(vec![
+                ("name".to_owned(), "production".to_owned()),
+                ("variables".to_owned(), variables),
+            ])
+            .await
+            .assert_status(409)
+            .assert_see("[redacted]")
+            .assert_dont_see(CANARY_SECRET);
+    }
+
+    let after = entry_map(&environment_named(&repository, "production").await?);
+    assert_eq!(
+        after, before,
+        "a refused submit leaves every stored key untouched: {after:?}"
+    );
+
+    Ok(())
+}
+
+/// E3/T2 (per-key refusal surface): the add and set key endpoints refuse an
+/// invalid key name quoting a current secret value without reflecting the raw
+/// value in the 409 response — the error message shows [redacted] — and the
+/// stored blob stays untouched.
+#[laravel::test]
+async fn redaction_masks_a_known_secret_in_a_refused_per_key_submit(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let owner = repository.user().first_or_fail().await?;
+    seed_canary_environment(&app, &repository, &owner).await?;
+
+    let before = entry_map(&environment_named(&repository, "production").await?);
+    let bad_key = format!("BAD-NAME-{CANARY_SECRET}");
+
+    for endpoint in ["key/add", "key/set"] {
+        app.post(format!("/repositories/{}/environments/{endpoint}", repository.id))
+            .acting_as(&owner)
+            .form(vec![
+                ("name".to_owned(), "production".to_owned()),
+                ("key".to_owned(), bad_key.clone()),
+                ("value".to_owned(), "some-value".to_owned()),
+            ])
+            .await
+            .assert_status(409)
+            .assert_see("[redacted]")
+            .assert_dont_see(CANARY_SECRET);
+    }
+
+    let after = entry_map(&environment_named(&repository, "production").await?);
+    assert_eq!(
+        after, before,
+        "a refused key submit leaves every stored key untouched: {after:?}"
+    );
+
+    Ok(())
+}

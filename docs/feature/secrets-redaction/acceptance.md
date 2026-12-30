@@ -977,6 +977,68 @@ a git token pasted into a console command is not masked, because only its hash i
 ###### Obligations
 
 
+##### Covers
+
+P3
+
+```text
+EXAMINE round 0 finding E3 (F483-F487): with a current secret held in the repository's production environment, a variables submit with a malformed line quoting the secret — a line with no '=' and an invalid key-name line — is refused by the environments endpoint
+```
+
+```text
+The 409 response's error message shows [redacted] where the secret was quoted and never contains the raw value, and the stored blob stays untouched
+```
+
+```text
+RED observed in docker: the 409 error page prop error.message quotes the raw canary verbatim ("NOEQUALS-canary-token-..." has no '='), matching the live E3 observation
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+redaction\_masks\_a\_known\_secret\_in\_a\_refused\_variables\_submit
+
+```text
+the refusal is rewritten to a generic message that drops the quoted line entirely, as long as the raw value never appears in the response
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+EXAMINE round 0 finding E3 (F483-F487): the per-key add and set endpoints are posted an invalid key name that quotes the repository's current secret value
+```
+
+```text
+Each 409 response's error message shows [redacted] where the secret was quoted and never contains the raw value, and the stored blob stays untouched
+```
+
+```text
+RED observed in docker: the 409 error page quotes the raw canary inside the refused key name, matching the live E3 observation for invalid-name input
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+redaction\_masks\_a\_known\_secret\_in\_a\_refused\_per\_key\_submit
+
+```text
+the refusal is rewritten to a generic message that drops the quoted key name entirely, as long as the raw value never appears in the response
+```
+
+###### Obligations
+
+
 ### S5
 
 ##### Covers
