@@ -1,3 +1,5 @@
+import { ScrollX } from './scroll_x';
+
 // The coal bed: a repository's recent history as a horizontal strip of
 // embers — one per firing, glowing by result and cooling with age.
 export type Ember = {
@@ -30,7 +32,8 @@ export function CoalBed({ embers }: { embers: Ember[] }) {
 
     return (
         <div className="rounded-lg border border-kiln-border bg-kiln-surface px-3 py-2">
-            <div role="list" aria-label="recent firings" className="flex items-end gap-1.5 overflow-x-auto">
+            <ScrollX>
+                <div role="list" aria-label="recent firings" className="flex w-fit min-w-full items-end gap-1.5">
                 {embers.map((ember, index) => {
                     const age = embers.length - index;
                     const glow = Math.max(0.25, 1 - age * 0.09);
@@ -63,7 +66,8 @@ export function CoalBed({ embers }: { embers: Ember[] }) {
                         </a>
                     );
                 })}
-            </div>
+                </div>
+            </ScrollX>
             <ul
                 aria-label="ember legend"
                 className="mt-2 flex flex-wrap gap-x-4 gap-y-1 border-t border-kiln-border pt-2"

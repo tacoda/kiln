@@ -33,7 +33,7 @@ export function Tabs({ tabs, className = '' }: { tabs: Tab[]; className?: string
             role="tablist"
             aria-label="sections"
             onKeyDown={onKeyDown}
-            className={`flex gap-1 border-b border-kiln-border font-mono text-sm ${className}`}
+            className={`flex flex-wrap gap-1 border-b border-kiln-border font-mono text-sm ${className}`}
         >
             {tabs.map((tab) => (
                 <Link

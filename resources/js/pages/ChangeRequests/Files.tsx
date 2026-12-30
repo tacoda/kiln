@@ -10,6 +10,7 @@ import { ConfirmDialog } from '../../components/confirm_dialog';
 import { ConfirmForm } from '../../components/confirm_form';
 import { FormField } from '../../components/form_field';
 import { KilnMark } from '../../components/kiln_mark';
+import { ScrollX } from '../../components/scroll_x';
 
 type WorktreeFile = { path: string; size: number; is_text: boolean };
 
@@ -175,16 +176,16 @@ export default function Files({
         <div className="mx-auto min-h-screen max-w-6xl bg-kiln-bg px-6 py-10 text-kiln-text">
             <Link
                 href={`/change-requests/${change_request.id}`}
-                className="font-mono text-xs text-kiln-muted hover:text-kiln-text"
+                className="break-all font-mono text-xs text-kiln-muted hover:text-kiln-text"
             >
                 ← #{change_request.number} {change_request.title}
             </Link>
-            <div className="mt-2 flex items-center justify-between">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <h1 className="flex items-center gap-2 font-mono text-xl text-ember-bright">
-                    <KilnMark className="h-6 w-6 text-ember" />
+                    <KilnMark className="h-6 w-6 shrink-0 text-ember" />
                     the worktree
                 </h1>
-                <p className="font-mono text-xs text-kiln-muted">
+                <p className="min-w-0 break-words font-mono text-xs text-kiln-muted">
                     {repository.name} · {change_request.head_branch}
                 </p>
             </div>
@@ -220,10 +221,12 @@ export default function Files({
                     <p className="mt-1 text-sm text-kiln-dim">
                         The branch is rebasing onto the base branch and waiting on {conflicts.length} conflicted{' '}
                         {conflicts.length === 1 ? 'file' : 'files'}:{' '}
-                        <span className="font-mono text-xs text-ember-bright">{conflicts.join(', ') || 'none'}</span>.
-                        Open each one, keep the parts you want, save, then continue the rebase.
+                        <span className="break-all font-mono text-xs text-ember-bright">
+                            {conflicts.join(', ') || 'none'}
+                        </span>
+                        . Open each one, keep the parts you want, save, then continue the rebase.
                     </p>
-                    <div className="mt-3 flex gap-2">
+                    <div className="mt-3 flex flex-wrap gap-2">
                         <Form action={`/change-requests/${change_request.id}/rebases/continue`} method="post">
                             {({ processing }) => (
                                 <Button
@@ -251,9 +254,9 @@ export default function Files({
                 </section>
             )}
 
-            <div className="mt-6 grid grid-cols-[240px_1fr] gap-4">
+            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-[240px_1fr]">
                 {/* The file tree */}
-                <aside className="rounded-lg border border-kiln-border bg-kiln-surface p-3">
+                <aside className="min-w-0 rounded-lg border border-kiln-border bg-kiln-surface p-3">
                     <h2 className="mb-2 font-mono text-xs uppercase tracking-wider text-kiln-muted">files</h2>
                     <ul className="max-h-[420px] space-y-1 overflow-auto">
                         {groups.map(([directory, directoryFiles]) => (
@@ -374,10 +377,12 @@ export default function Files({
                 </aside>
 
                 {/* The editor */}
-                <section className="rounded-lg border border-kiln-border bg-kiln-surface">
-                    <header className="flex items-center justify-between border-b border-kiln-border px-4 py-2">
-                        <span className="font-mono text-xs text-kiln-dim">{path ?? 'no file selected'}</span>
-                        {dirty && <span className="font-mono text-xs text-ember">unsaved</span>}
+                <section className="min-w-0 rounded-lg border border-kiln-border bg-kiln-surface">
+                    <header className="flex flex-wrap items-center justify-between gap-2 border-b border-kiln-border px-4 py-2">
+                        <span className="min-w-0 truncate font-mono text-xs text-kiln-dim">
+                            {path ?? 'no file selected'}
+                        </span>
+                        {dirty && <span className="shrink-0 font-mono text-xs text-ember">unsaved</span>}
                     </header>
 
                     {path && !binary ? (
@@ -397,17 +402,19 @@ export default function Files({
                                 </Button>
                             </div>
                         ) : (
-                            <ReactCodeMirror
-                                value={content}
-                                height="420px"
-                                theme={kilnTheme}
-                                extensions={[EditorView.lineWrapping]}
-                                basicSetup={{ foldGutter: false }}
-                                onChange={(value) => {
-                                    setContent(value);
-                                    setDirty(true);
-                                }}
-                            />
+                            <ScrollX>
+                                <ReactCodeMirror
+                                    value={content}
+                                    height="420px"
+                                    theme={kilnTheme}
+                                    extensions={[EditorView.lineWrapping]}
+                                    basicSetup={{ foldGutter: false }}
+                                    onChange={(value) => {
+                                        setContent(value);
+                                        setDirty(true);
+                                    }}
+                                />
+                            </ScrollX>
                         )
                     ) : binary ? (
                         <div className="p-6 font-mono text-xs text-kiln-muted">
@@ -454,7 +461,7 @@ export default function Files({
                 <Form
                     action={`/change-requests/${change_request.id}/files/commit`}
                     method="post"
-                    className="mt-3 flex gap-2"
+                    className="mt-3 flex flex-wrap gap-2"
                 >
                     {({ processing }) => (
                         <>
@@ -462,7 +469,7 @@ export default function Files({
                                 name="message"
                                 label="Commit message"
                                 placeholder="Commit message"
-                                className="flex-1 [&_input]:rounded [&_input]:border-kiln-border [&_input]:bg-kiln-surface2 [&_input]:px-3 [&_input]:py-1.5 [&_input]:font-mono [&_input]:text-sm"
+                                className="min-w-0 flex-1 [&_input]:rounded [&_input]:border-kiln-border [&_input]:bg-kiln-surface2 [&_input]:px-3 [&_input]:py-1.5 [&_input]:font-mono [&_input]:text-sm"
                             />
                             <Button
                                 type="submit"
@@ -485,7 +492,7 @@ export default function Files({
                     <Form
                         action={`/change-requests/${change_request.id}/files/console`}
                         method="post"
-                        className="mt-3 flex gap-2"
+                        className="mt-3 flex flex-wrap gap-2"
                     >
                         {({ processing }) => (
                             <>
@@ -493,7 +500,7 @@ export default function Files({
                                     name="command"
                                     label="Console command"
                                     placeholder="cargo test"
-                                    className="flex-1 [&_input]:rounded [&_input]:border-kiln-border [&_input]:bg-kiln-surface2 [&_input]:px-3 [&_input]:py-1.5 [&_input]:font-mono [&_input]:text-sm"
+                                    className="min-w-0 flex-1 [&_input]:rounded [&_input]:border-kiln-border [&_input]:bg-kiln-surface2 [&_input]:px-3 [&_input]:py-1.5 [&_input]:font-mono [&_input]:text-sm"
                                 />
                                 <Button type="submit" processing={processing} className="px-4 py-1.5 text-xs">
                                     Run
@@ -514,8 +521,10 @@ export default function Files({
 
                             return (
                                 <li key={run.id} className="rounded border border-kiln-border bg-kiln-surface2 p-2">
-                                    <div className="flex items-center gap-2">
-                                        <span className="font-mono text-xs text-kiln-text">$ {run.command}</span>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="min-w-0 break-all font-mono text-xs text-kiln-text">
+                                            $ {run.command}
+                                        </span>
                                         <span
                                             className={`font-mono text-xs ${
                                                 run.status === 'running'

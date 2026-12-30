@@ -189,13 +189,13 @@ export default function Show({
 
     return (
         <div className="mx-auto max-w-3xl">
-            <h1 className="text-xl text-kiln-text">
+            <h1 className="break-words text-xl text-kiln-text">
                 #{change_request.number} {change_request.title}
                 <span className="ml-3 align-middle">
                     <StatusBadge status={change_request.state} />
                 </span>
             </h1>
-            <p className="mt-2 font-mono text-xs text-kiln-muted">
+            <p className="mt-2 break-words font-mono text-xs text-kiln-muted">
                 by {author.name} ·{' '}
                 <Link href={`/repositories/${repository.id}`} className="text-ember-bright hover:underline">
                     {repository.name}
@@ -368,7 +368,7 @@ export default function Show({
                     )}
 
                     <section className="mt-6">
-                        <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">
+                        <h2 className="break-all font-mono text-xs uppercase tracking-wider text-kiln-muted">
                             commits ({change_request.base_branch}..{change_request.head_branch})
                         </h2>
                         {commits.length === 0 ? (
@@ -389,8 +389,8 @@ export default function Show({
                                             {commit.sha.slice(0, 7)}
                                         </Link>
                                         <span className="text-kiln-text">{commit.subject}</span>
-                                        <span className="font-mono text-xs text-kiln-muted">{commit.author}</span>
-                                        <span className="font-mono text-xs text-kiln-muted">{commit.email}</span>
+                                        <span className="break-all font-mono text-xs text-kiln-muted">{commit.author}</span>
+                                        <span className="break-all font-mono text-xs text-kiln-muted">{commit.email}</span>
                                         <span className="font-mono text-xs text-kiln-muted" title={commit.date}>
                                             {new Date(commit.date).toLocaleString()}
                                         </span>
@@ -444,7 +444,7 @@ export default function Show({
                                             <li key={comment.id} className="text-sm">
                                                 <Link
                                                     href={`/change-requests/${change_request.id}/diff`}
-                                                    className="font-mono text-xs text-ember-bright hover:underline"
+                                                    className="break-all font-mono text-xs text-ember-bright hover:underline"
                                                 >
                                                     {comment.path}:{comment.line}
                                                 </Link>
@@ -505,11 +505,11 @@ export default function Show({
                             {agent_runs.map((run) => (
                                 <div
                                     key={run.id}
-                                    className="flex items-center justify-between rounded-lg border border-kiln-border px-4 py-2"
+                                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-kiln-border px-4 py-2"
                                 >
                                     <Link
                                         href={`/agent-runs/${run.id}`}
-                                        className="text-sm text-ember-bright hover:text-ember-bright"
+                                        className="min-w-0 break-words text-sm text-ember-bright hover:text-ember-bright"
                                     >
                                         agent run #{run.id} · {run.user?.name ?? 'unknown'}
                                     </Link>
@@ -572,10 +572,10 @@ export default function Show({
                     <div className="divide-y divide-kiln-border">
                         {checks.map((check) => (
                             <div key={check.id} className="px-4 py-3">
-                                <div className="flex items-center justify-between">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
                                     <Link
                                         href={`/builds/${check.id}`}
-                                        className="font-mono text-xs text-kiln-dim hover:text-ember-bright"
+                                        className="min-w-0 break-all font-mono text-xs text-kiln-dim hover:text-ember-bright"
                                     >
                                         run #{check.id} @ {check.sha.slice(0, 7)}
                                     </Link>

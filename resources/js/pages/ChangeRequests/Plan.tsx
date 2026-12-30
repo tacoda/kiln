@@ -152,16 +152,16 @@ export default function Plan({ change_request, repository, plan }: Props) {
         <div className="mx-auto min-h-screen max-w-6xl bg-kiln-bg px-6 py-10 text-kiln-text">
             <Link
                 href={`/change-requests/${change_request.id}`}
-                className="font-mono text-xs text-kiln-muted hover:text-kiln-text"
+                className="break-all font-mono text-xs text-kiln-muted hover:text-kiln-text"
             >
                 ← #{change_request.number} {change_request.title}
             </Link>
-            <div className="mt-2 flex items-center justify-between">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <h1 className="flex items-center gap-2 font-mono text-xl text-ember-bright">
-                    <KilnMark className="h-6 w-6 text-ember" />
+                    <KilnMark className="h-6 w-6 shrink-0 text-ember" />
                     the floor plan
                 </h1>
-                <p className="font-mono text-xs text-kiln-muted">
+                <p className="min-w-0 break-words font-mono text-xs text-kiln-muted">
                     {repository.name} · {plan.modules.length} modules · {plan.edges.length} routes ·{' '}
                     {plan.changed.length} in this change
                 </p>

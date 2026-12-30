@@ -66,7 +66,7 @@ export default function Settings({
 
             <section id="account-security" className="mb-8 rounded-lg border border-kiln-border p-5">
                 <h2 className="mb-3 text-sm font-medium text-kiln-dim">Account &amp; security</h2>
-                <p className="mb-4 font-mono text-sm text-kiln-dim">
+                <p className="mb-4 break-all font-mono text-sm text-kiln-dim">
                     {name} · {email}
                 </p>
 
@@ -122,7 +122,7 @@ export default function Settings({
                         <p className="mb-1 font-mono text-xs text-ember-bright">
                             Copy it now; it won't be shown again.
                         </p>
-                        <code className="font-mono text-sm text-kiln-text">{git_token}</code>
+                        <code className="break-all font-mono text-sm text-kiln-text">{git_token}</code>
                     </div>
                 )}
 
@@ -216,7 +216,7 @@ export default function Settings({
                                 {available_tools.map((tool) => (
                                     <label
                                         key={tool}
-                                        className="flex items-center gap-2 font-mono text-sm text-kiln-dim"
+                                        className="flex flex-wrap items-center gap-2 break-all font-mono text-sm text-kiln-dim"
                                     >
                                         <input
                                             type="checkbox"
@@ -260,11 +260,11 @@ export default function Settings({
                     {agent_skills.map((skill) => (
                         <li
                             key={skill.name}
-                            className="flex items-center justify-between rounded-md border border-kiln-border px-3 py-2"
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-kiln-border px-3 py-2"
                         >
-                            <div>
-                                <p className="font-mono text-sm text-kiln-text">{skill.name}</p>
-                                <p className="font-mono text-xs text-kiln-muted">{skill.source}</p>
+                            <div className="min-w-0">
+                                <p className="break-words font-mono text-sm text-kiln-text">{skill.name}</p>
+                                <p className="break-all font-mono text-xs text-kiln-muted">{skill.source}</p>
                             </div>
                             <ConfirmForm
                                 action="/settings/agent-skills/delete"
@@ -274,6 +274,7 @@ export default function Settings({
                                 label="remove"
                                 variant="ghost"
                                 buttonClassName="font-mono text-xs text-kiln-muted hover:text-kiln-danger"
+                                className="shrink-0"
                             >
                                 <input type="hidden" name="name" value={skill.name} />
                             </ConfirmForm>
@@ -310,13 +311,13 @@ export default function Settings({
                     {agent_plugins.map((plugin) => (
                         <li
                             key={plugin.name}
-                            className="flex items-center justify-between rounded-md border border-kiln-border px-3 py-2"
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-kiln-border px-3 py-2"
                         >
-                            <div>
-                                <p className="font-mono text-sm text-kiln-text">
+                            <div className="min-w-0">
+                                <p className="break-words font-mono text-sm text-kiln-text">
                                     {plugin.name} <span className="text-kiln-muted">v{plugin.version}</span>
                                 </p>
-                                <p className="font-mono text-xs text-kiln-muted">{plugin.source}</p>
+                                <p className="break-all font-mono text-xs text-kiln-muted">{plugin.source}</p>
                             </div>
                             <ConfirmForm
                                 action="/settings/agent-plugins/delete"
@@ -326,6 +327,7 @@ export default function Settings({
                                 label="remove"
                                 variant="ghost"
                                 buttonClassName="font-mono text-xs text-kiln-muted hover:text-kiln-danger"
+                                className="shrink-0"
                             >
                                 <input type="hidden" name="name" value={plugin.name} />
                             </ConfirmForm>

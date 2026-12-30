@@ -34,13 +34,13 @@ export default function Search({ q, session_hits, log_hits }: Props) {
                 search the logs
             </h1>
 
-            <form action="/search" method="get" className="mt-4 flex items-end gap-2">
+            <form action="/search" method="get" className="mt-4 flex flex-wrap items-end gap-2">
                 <FormField
                     name="q"
                     label="query"
                     defaultValue={q ?? ''}
                     placeholder="which agent touched src/models?"
-                    className="flex-1"
+                    className="min-w-0 flex-1"
                 />
                 <Button type="submit" className="px-4 py-2 text-xs">
                     Search
@@ -60,17 +60,17 @@ export default function Search({ q, session_hits, log_hits }: Props) {
                                 key={`${hit.agent_run_id}-${index}`}
                                 className="rounded-lg border border-kiln-border bg-kiln-surface p-3"
                             >
-                                <div className="flex items-center justify-between gap-3">
+                                <div className="flex flex-wrap items-center justify-between gap-3">
                                     <Link
                                         href={`/agent-runs/${hit.agent_run_id}`}
-                                        className="font-mono text-xs text-ember-bright hover:underline"
+                                        className="min-w-0 break-words font-mono text-xs text-ember-bright hover:underline"
                                     >
                                         session #{hit.agent_run_id}
                                     </Link>
-                                    <span className="font-mono text-xs text-kiln-muted">{hit.repository}</span>
+                                    <span className="break-all font-mono text-xs text-kiln-muted">{hit.repository}</span>
                                 </div>
                                 <p className="mt-1 truncate font-mono text-xs text-kiln-dim">{hit.prompt}</p>
-                                <p className="mt-1 font-mono text-xs text-kiln-muted">{hit.excerpt}</p>
+                                <p className="mt-1 break-words font-mono text-xs text-kiln-muted">{hit.excerpt}</p>
                             </li>
                         ))}
                     </ul>
@@ -86,16 +86,16 @@ export default function Search({ q, session_hits, log_hits }: Props) {
                                 key={`${hit.build_id}-${index}`}
                                 className="rounded-lg border border-kiln-border bg-kiln-surface p-3"
                             >
-                                <div className="flex items-center justify-between gap-3">
+                                <div className="flex flex-wrap items-center justify-between gap-3">
                                     <Link
                                         href={`/builds/${hit.build_id}`}
-                                        className="font-mono text-xs text-ember-bright hover:underline"
+                                        className="min-w-0 break-words font-mono text-xs text-ember-bright hover:underline"
                                     >
                                         run #{hit.build_id} · {hit.name}
                                     </Link>
-                                    <span className="font-mono text-xs text-kiln-muted">{hit.repository}</span>
+                                    <span className="break-all font-mono text-xs text-kiln-muted">{hit.repository}</span>
                                 </div>
-                                <p className="mt-1 font-mono text-xs text-kiln-muted">{hit.excerpt}</p>
+                                <p className="mt-1 break-words font-mono text-xs text-kiln-muted">{hit.excerpt}</p>
                             </li>
                         ))}
                     </ul>

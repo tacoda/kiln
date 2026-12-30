@@ -64,10 +64,10 @@ export default function Index({ sessions, repository_id, status }: Props) {
                 <ul className="mt-5 space-y-2">
                     {sessions.map((session) => (
                         <li key={session.id} className="rounded-lg border border-kiln-border bg-kiln-surface p-3">
-                            <div className="flex items-center justify-between gap-3">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
                                 <Link
                                     href={`/agent-runs/${session.id}`}
-                                    className="truncate text-sm text-kiln-text hover:text-ember-bright"
+                                    className="min-w-0 truncate text-sm text-kiln-text hover:text-ember-bright"
                                 >
                                     session #{session.id}
                                 </Link>
@@ -77,7 +77,7 @@ export default function Index({ sessions, repository_id, status }: Props) {
                             <div className="mt-2 flex flex-wrap items-center gap-3 font-mono text-xs text-kiln-muted">
                                 <Link
                                     href={`/repositories/${session.repository.id}`}
-                                    className="hover:text-ember-bright"
+                                    className="break-all hover:text-ember-bright"
                                 >
                                     {session.repository.name}
                                 </Link>
@@ -89,7 +89,7 @@ export default function Index({ sessions, repository_id, status }: Props) {
                                 {session.change_request && (
                                     <Link
                                         href={`/change-requests/${session.change_request.id}`}
-                                        className="hover:text-ember-bright"
+                                        className="break-words hover:text-ember-bright"
                                     >
                                         #{session.change_request.number} {session.change_request.title}
                                     </Link>

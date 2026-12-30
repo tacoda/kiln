@@ -17,7 +17,7 @@ export default function Register({ registration_refusal, invite }: Props) {
 
     return (
         <main className="flex min-h-screen items-center justify-center bg-kiln-bg text-kiln-text">
-            <div className="w-80 space-y-6">
+            <div className="w-80 max-w-full space-y-6 px-4 sm:px-0">
                 <div className="flex items-center justify-center gap-2">
                     <KilnMark className="h-9 w-9 text-ember" />
                     <h1 className="font-mono text-2xl tracking-tight text-ember-bright">kiln</h1>
