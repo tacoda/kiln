@@ -25,7 +25,13 @@ branch of any repository to GitHub, GitLab, Bitbucket, or Gitea later.
   latest firing passed — and when its workflow declares a review, only after
   an agent review reported or a person with write access approved. The
   request page reads as a case file: check results, agent transcripts, the
-  diff, and the discussion together.
+  diff, and the discussion together. Reviews are sent to named write members,
+  who are notified with a link and shown with state (requested, approved,
+  changes requested, stale); requests can be re-sent after a new commit or
+  withdrawn. Approve and request-changes decisions are bound to the exact
+  commit read — a new tip makes them stale, and request-changes requires a
+  note — and when landing is refused the Land button and the page name the
+  exact missing requirements as text.
 - **Workflows in TOML** at `.kiln/workflows/*.toml`: jobs, steps, `needs`,
   and `environment` for deploy jobs that wait for a person's approval. The
   parser is strict — unknown keys fail the firing loudly with the file named,

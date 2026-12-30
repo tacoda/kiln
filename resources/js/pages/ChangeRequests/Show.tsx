@@ -1,5 +1,6 @@
 import { Form, Link, usePage } from '@inertiajs/react';
 
+import type { SharedProps } from '../../types';
 import { ChangeRequestTabs } from '../../components/change_request_tabs';
 import { Cone, ConeState } from '../../components/cone';
 import { Button } from '../../components/button';
@@ -57,7 +58,30 @@ type JourneyEvent = {
     actor?: { name: string } | null;
 };
 
-type Approval = { id: number; user_id: number; sha: string | null; person: { name: string } };
+type Approval = {
+    id: number;
+    user_id: number;
+    sha: string | null;
+    decision: 'approved' | 'changes_requested';
+    note: string | null;
+    person: { name: string };
+};
+
+/// The explicit [review] policy the branch's workflow declares, as the page
+/// shows it; null when no workflow file declares a table.
+type ReviewPolicy = { approvals: number; agent: boolean } | null;
+
+/// One named reviewer's request with its derived state at the current tip.
+type ReviewRequest = {
+    id: number;
+    sha: string | null;
+    state: 'requested' | 'approved' | 'changes_requested' | 'stale';
+    reviewer: { id: number; name: string };
+    requested_by: { id: number; name: string };
+};
+
+/// One write-capable member a review can be requested from.
+type WriteMember = { id: number; name: string };
 
 type Commit = { sha: string; subject: string; author: string; email: string; date: string };
 
@@ -82,8 +106,14 @@ type Props = {
     commits: Commit[];
     has_ci: boolean;
     approvals: Approval[];
+    review_policy: ReviewPolicy;
+    review_requests: ReviewRequest[];
+    landing_blockers: string[];
+    write_members: WriteMember[];
     can_write: boolean;
     can_approve: boolean;
+    can_decide: boolean;
+    can_request_review: boolean;
     approval_current: boolean;
     review_required: boolean;
     review_reported: boolean;
@@ -135,25 +165,35 @@ export default function Show({
     commits,
     has_ci,
     approvals,
+    review_policy,
+    review_requests,
+    landing_blockers,
+    write_members,
     can_write,
     can_approve,
+    can_decide,
+    can_request_review,
     approval_current,
     review_required,
     review_reported,
 }: Props) {
     // Overview and Runs share this page; the rest are their own routes. The
     // tab lives in the URL, so it is linkable and survives reload/back/forward.
-    const pageUrl = usePage().url;
+    const page = usePage<SharedProps>();
+    const pageUrl = page.url;
+    const myId = page.props.auth.user?.id;
     const tab = new URLSearchParams(pageUrl.split('?')[1] ?? '').get('tab') === 'runs' ? 'runs' : 'overview';
 
     const latest = checks[0];
     const open = change_request.state === 'open';
 
-    // The decision reads its evidence: a passing run, and — when the workflow
-    // declares a review — a review that reported or a person who approved.
+    // The decision reads its evidence: a passing run, and — the server has
+    // already read the review state at the tip — no landing blockers. The
+    // blockers prop is the server-side truth; when it is empty the old
+    // reviewClear text still explains the evidence line.
     const runPassed = latest?.status === 'succeeded';
     const reviewClear = !review_required || review_reported || approval_current;
-    const landable = has_ci && runPassed && reviewClear;
+    const landable = has_ci && runPassed && landing_blockers.length === 0;
 
     const evidence = !latest
         ? 'no run yet'
@@ -253,7 +293,7 @@ export default function Show({
                     />
                     <Action
                         label="Land"
-                        reason={landReason}
+                        reason={landing_blockers.length > 0 ? landing_blockers.join(' · ') : landReason}
                         form={
                             open && can_write ? (
                                 <Form action={`/change-requests/${change_request.id}/lands`} method="post">
@@ -348,6 +388,16 @@ export default function Show({
                 </div>
             )}
 
+            {open && landing_blockers.length > 0 && (
+                <ul className="mt-2 space-y-1 rounded-lg border border-ember/50 bg-ember/10 px-3 py-2">
+                    {landing_blockers.map((blocker) => (
+                        <li key={blocker} className="font-mono text-xs text-ember-bright">
+                            {blocker}
+                        </li>
+                    ))}
+                </ul>
+            )}
+
             {!has_ci && open && (
                 <div className="mt-4 rounded-lg border border-ember/50 bg-ember/10 p-4">
                     <p className="font-mono text-xs text-ember-bright">risk: no CI/CD setup</p>
@@ -404,15 +454,79 @@ export default function Show({
                         )}
                     </section>
 
-                    <section className="mt-6">
+                    <section className="mt-6" id="review">
                         <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">evidence</h2>
                         <p className="mt-2 font-mono text-xs text-kiln-dim">{evidence}</p>
+                        {review_policy && (
+                            <p className="mt-2 font-mono text-xs text-kiln-dim">
+                                review policy: approvals {review_policy.approvals} at the current tip
+                                {review_policy.agent ? ' — an agent report on the passing firing may satisfy one' : ''}
+                            </p>
+                        )}
+                        {review_requests.length > 0 && (
+                            <ul className="mt-2 space-y-1">
+                                {review_requests.map((request) => (
+                                    <li
+                                        key={request.id}
+                                        className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-kiln-dim"
+                                    >
+                                        <span>
+                                            {request.reviewer.name} —{' '}
+                                            <span
+                                                className={`font-mono text-xs ${
+                                                    request.state === 'stale'
+                                                        ? 'text-ember-bright'
+                                                        : request.state === 'changes_requested'
+                                                          ? 'text-kiln-danger'
+                                                          : request.state === 'approved'
+                                                            ? 'text-kiln-success'
+                                                            : 'text-kiln-muted'
+                                                }`}
+                                            >
+                                                {request.state}
+                                            </span>
+                                        </span>
+                                        <span className="font-mono text-[10px] text-kiln-muted">
+                                            requested by {request.requested_by.name}
+                                        </span>
+                                        {open &&
+                                            can_request_review &&
+                                            (request.requested_by.id === myId || request.reviewer.id === myId) && (
+                                                <Form
+                                                    action={`/change-requests/${change_request.id}/reviews/${request.id}`}
+                                                    method="delete"
+                                                >
+                                                    {({ processing }) => (
+                                                        <button
+                                                            type="submit"
+                                                            disabled={processing}
+                                                            className="font-mono text-[10px] text-kiln-muted underline hover:text-kiln-danger disabled:opacity-50"
+                                                        >
+                                                            withdraw
+                                                        </button>
+                                                    )}
+                                                </Form>
+                                            )}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
                         {approvals.length > 0 ? (
                             <ul className="mt-2 space-y-1">
                                 {approvals.map((approval) => (
                                     <li key={approval.id} className="text-sm text-kiln-dim">
-                                        ✓ {approval.person.name} approved
-                                        {approval.sha ? ` at ${approval.sha.slice(0, 7)}` : ''}
+                                        {approval.decision === 'changes_requested' ? (
+                                            <>
+                                                ✗ {approval.person.name} requested changes
+                                                {approval.sha ? ` at ${approval.sha.slice(0, 7)}` : ''}: “
+                                                {approval.note}”
+                                            </>
+                                        ) : (
+                                            <>
+                                                ✓ {approval.person.name} approved
+                                                {approval.sha ? ` at ${approval.sha.slice(0, 7)}` : ''}
+                                            </>
+                                        )}
                                         {latest && approval.sha !== latest.sha ? (
                                             <span className="ml-2 font-mono text-xs text-ember-bright">stale</span>
                                         ) : null}
@@ -421,6 +535,67 @@ export default function Show({
                             </ul>
                         ) : (
                             <p className="mt-2 text-sm text-kiln-muted">Nobody has approved yet.</p>
+                        )}
+
+                        {open && can_request_review && write_members.length > 0 && (
+                            <Form
+                                action={`/change-requests/${change_request.id}/reviews`}
+                                method="post"
+                                className="mt-4 space-y-2"
+                            >
+                                {({ processing }) => (
+                                    <>
+                                        <FormField
+                                            as="select"
+                                            name="reviewer_ids[]"
+                                            label="Request review from"
+                                            multiple
+                                            required
+                                            size={Math.min(write_members.length, 6)}
+                                            hint="Hold ctrl/cmd to name several write members; the author is never listed."
+                                        >
+                                            {write_members.map((member) => (
+                                                <option key={member.id} value={member.id}>
+                                                    {member.name}
+                                                </option>
+                                            ))}
+                                        </FormField>
+                                        <Button type="submit" processing={processing} className="px-4 py-1.5 text-xs">
+                                            Request review
+                                        </Button>
+                                    </>
+                                )}
+                            </Form>
+                        )}
+
+                        {open && can_decide && (
+                            <Form
+                                action={`/change-requests/${change_request.id}/decisions`}
+                                method="post"
+                                className="mt-4 space-y-2"
+                            >
+                                {({ processing }) => (
+                                    <>
+                                        <input type="hidden" name="decision" value="changes_requested" />
+                                        <FormField
+                                            as="textarea"
+                                            name="note"
+                                            label="Request changes"
+                                            rows={3}
+                                            required
+                                            placeholder="What must change before this can land at the current commit?"
+                                        />
+                                        <Button
+                                            type="submit"
+                                            processing={processing}
+                                            variant="danger"
+                                            className="px-4 py-1.5 text-xs"
+                                        >
+                                            Request changes
+                                        </Button>
+                                    </>
+                                )}
+                            </Form>
                         )}
                     </section>
 
