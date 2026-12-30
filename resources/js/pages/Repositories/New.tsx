@@ -34,7 +34,8 @@ export default function New() {
     // page (not the form state) keeps them visible after the response swaps the
     // page in, because this shell re-resolves the page component on every visit.
     // git_source_hosts carries host strings only, never a token.
-    const { errors, git_source_hosts } = usePage<{ errors: Record<string, string>; git_source_hosts: string[] }>().props;
+    const { errors, git_source_hosts } = usePage<{ errors: Record<string, string>; git_source_hosts: string[] }>()
+        .props;
 
     const importHost = urlHost(importUrl);
     const importHint =
