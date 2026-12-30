@@ -105,15 +105,19 @@ met
 #### Observations
 
 ```text
-Read public README.md: a change request 'cuts a branch from the chosen base branch (the default branch by default)' with an attached worktree; 'Landing fast-forwards the base branch onto the exact commit that passed, and the head branch stays visible for reuse'; a CR lands only when its latest firing passed and any declared review is satisfied, and 'a landing refuses with its reason when the passing firing is stale or the review isn't satisfied'; workflows fire on pushes, change requests, schedules, or by hand with typed inputs; git smart-HTTP endpoints need a token, pushing needs write access.
+nwdes examine read README.md in the examine workspace: a change request opens from the chosen base branch (the default branch by default) with an attached worktree; landing fast-forwards the base branch onto the exact commit that passed and the head branch stays visible for reuse; the request page offers rebase onto its base branch; no 'trunk' wording anywhere in README.
 ```
 
 ```text
-Read public docs/plan.md: 'Any-branch development (supersedes the earlier trunk-only model; issue #9). Change requests base on any existing branch — the default branch by default — and use a new change/N head cut from the base or an existing branch as the head. Landing fast-forwards the chosen base and keeps the head branch; branches are ordinary visible work-in-progress. The default branch stays protected from direct pushes.' CI section: 'pushes to any branch, change branches, worktree commits alike' fire checks; nothing merges without a passing firing.
+nwdes examine read docs/plan.md in the examine workspace: 'Any-branch development (issue #9)' states change requests base on any existing branch (the default branch by default) and use a new change/N head cut from the base or an existing branch as the head; landing fast-forwards the chosen base and keeps the head branch; the default branch stays protected from direct pushes; CI fires on pushes to any branch; plan.md contains no 'trunk' wording; open review finding 5 still lists the dispatch conflict as a bare 'Conflict' page.
 ```
 
 ```text
-Probe 'kiln route:list' (full, plus --path=change-requests and --path=workflow-runs filters): POST /repositories/{repository}/change-requests (change_requests::store), POST /repositories/{repository}/branch-change-requests (branches::store_change_request), POST /change-requests/{change_request}/lands, POST /change-requests/{change_request}/closes, POST /change-requests/{change_request}/rebases, POST /repositories/{repository}/workflow-runs (workflow_runs::store, manual run), GET|HEAD + POST /git/{repository}/{*path} (smart HTTP info_refs/service for push and fetch).
+nwdes examine read docs/feature/branches/brief.md and docs/feature/branches/acceptance.md: branch surface docs with an open-change-request action prefilled head=branch base=default, and Tested acceptance rows for branch list, detail, create/delete guards, permissions.
+```
+
+```text
+Probe kiln route:list (81 routes): POST /repositories/{repository}/change-requests opens a CR, POST /repositories/{repository}/branch-change-requests opens one prefilled from a branch, POST /change-requests/{cr}/lands and /closes land/close it, POST /repositories/{repository}/workflow-runs starts a manual run, GET|POST /git/{repository}/{*path} serves git smart HTTP including push.
 ```
 
 ### E2
@@ -123,15 +127,15 @@ met
 #### Observations
 
 ```text
-Read public README.md: a change request 'cuts a branch from the chosen base branch (the default branch by default)' with an attached worktree; 'Landing fast-forwards the base branch onto the exact commit that passed, and the head branch stays visible for reuse'; a CR lands only when its latest firing passed and any declared review is satisfied, and 'a landing refuses with its reason when the passing firing is stale or the review isn't satisfied'; workflows fire on pushes, change requests, schedules, or by hand with typed inputs; git smart-HTTP endpoints need a token, pushing needs write access.
+nwdes examine read README.md in the examine workspace: a change request opens from the chosen base branch (the default branch by default) with an attached worktree; landing fast-forwards the base branch onto the exact commit that passed and the head branch stays visible for reuse; the request page offers rebase onto its base branch; no 'trunk' wording anywhere in README.
 ```
 
 ```text
-Read public docs/plan.md: 'Any-branch development (supersedes the earlier trunk-only model; issue #9). Change requests base on any existing branch — the default branch by default — and use a new change/N head cut from the base or an existing branch as the head. Landing fast-forwards the chosen base and keeps the head branch; branches are ordinary visible work-in-progress. The default branch stays protected from direct pushes.' CI section: 'pushes to any branch, change branches, worktree commits alike' fire checks; nothing merges without a passing firing.
+nwdes examine read docs/plan.md in the examine workspace: 'Any-branch development (issue #9)' states change requests base on any existing branch (the default branch by default) and use a new change/N head cut from the base or an existing branch as the head; landing fast-forwards the chosen base and keeps the head branch; the default branch stays protected from direct pushes; CI fires on pushes to any branch; plan.md contains no 'trunk' wording; open review finding 5 still lists the dispatch conflict as a bare 'Conflict' page.
 ```
 
 ```text
-Probe 'kiln route:list' (full, plus --path=change-requests and --path=workflow-runs filters): POST /repositories/{repository}/change-requests (change_requests::store), POST /repositories/{repository}/branch-change-requests (branches::store_change_request), POST /change-requests/{change_request}/lands, POST /change-requests/{change_request}/closes, POST /change-requests/{change_request}/rebases, POST /repositories/{repository}/workflow-runs (workflow_runs::store, manual run), GET|HEAD + POST /git/{repository}/{*path} (smart HTTP info_refs/service for push and fetch).
+Probe kiln route:list (81 routes): POST /repositories/{repository}/change-requests opens a CR, POST /repositories/{repository}/branch-change-requests opens one prefilled from a branch, POST /change-requests/{cr}/lands and /closes land/close it, POST /repositories/{repository}/workflow-runs starts a manual run, GET|POST /git/{repository}/{*path} serves git smart HTTP including push.
 ```
 
 ### E3
@@ -141,37 +145,35 @@ met
 #### Observations
 
 ```text
-Read public README.md: a change request 'cuts a branch from the chosen base branch (the default branch by default)' with an attached worktree; 'Landing fast-forwards the base branch onto the exact commit that passed, and the head branch stays visible for reuse'; a CR lands only when its latest firing passed and any declared review is satisfied, and 'a landing refuses with its reason when the passing firing is stale or the review isn't satisfied'; workflows fire on pushes, change requests, schedules, or by hand with typed inputs; git smart-HTTP endpoints need a token, pushing needs write access.
+nwdes examine read docs/plan.md in the examine workspace: 'Any-branch development (issue #9)' states change requests base on any existing branch (the default branch by default) and use a new change/N head cut from the base or an existing branch as the head; landing fast-forwards the chosen base and keeps the head branch; the default branch stays protected from direct pushes; CI fires on pushes to any branch; plan.md contains no 'trunk' wording; open review finding 5 still lists the dispatch conflict as a bare 'Conflict' page.
 ```
 
 ```text
-Read public docs/plan.md: 'Any-branch development (supersedes the earlier trunk-only model; issue #9). Change requests base on any existing branch — the default branch by default — and use a new change/N head cut from the base or an existing branch as the head. Landing fast-forwards the chosen base and keeps the head branch; branches are ordinary visible work-in-progress. The default branch stays protected from direct pushes.' CI section: 'pushes to any branch, change branches, worktree commits alike' fire checks; nothing merges without a passing firing.
+Probe kiln route:list (81 routes): POST /repositories/{repository}/change-requests opens a CR, POST /repositories/{repository}/branch-change-requests opens one prefilled from a branch, POST /change-requests/{cr}/lands and /closes land/close it, POST /repositories/{repository}/workflow-runs starts a manual run, GET|POST /git/{repository}/{*path} serves git smart HTTP including push.
 ```
 
 ```text
-Probe 'kiln route:list' (full, plus --path=change-requests and --path=workflow-runs filters): POST /repositories/{repository}/change-requests (change_requests::store), POST /repositories/{repository}/branch-change-requests (branches::store_change_request), POST /change-requests/{change_request}/lands, POST /change-requests/{change_request}/closes, POST /change-requests/{change_request}/rebases, POST /repositories/{repository}/workflow-runs (workflow_runs::store, manual run), GET|HEAD + POST /git/{repository}/{*path} (smart HTTP info_refs/service for push and fetch).
-```
-
-```text
-Probe 'kiln schedule:list': scheduled tasks include fire-due-workflows every minute, workflow:recover every 5 minutes, workflow:prune and prune-old-builds daily, sync-due-mirrors every 15 minutes.
+Probe kiln schedule:list: fire-due-workflows runs every minute (scheduled workflow runs exist), workflow:recover every 5 minutes, sync-due-mirrors every 15, prune tasks daily.
 ```
 
 ### E4
 
-unmet
+met
 
 #### Observations
 
 ```text
-Sweep of the public projection for trunk-based wording (grep -rni trunk over workspace public/): docs/plan.md:67 contains 'supersedes the earlier trunk-only model; issue #9'; docs/review.md lines 18, 19, 53, 63 contain 'trunk push', 'fast-forwarded the trunk', 'the trunk commit' (historical Dec 4 review walk); README.md, docs/feature/branches/brief.md and acceptance.md contain no 'trunk'. docs/plan.md is a surface P4 explicitly names for copy removal.
+nwdes examine read README.md in the examine workspace: a change request opens from the chosen base branch (the default branch by default) with an attached worktree; landing fast-forwards the base branch onto the exact commit that passed and the head branch stays visible for reuse; the request page offers rebase onto its base branch; no 'trunk' wording anywhere in README.
 ```
 
 ```text
-Read public docs/plan.md: 'Any-branch development (supersedes the earlier trunk-only model; issue #9). Change requests base on any existing branch — the default branch by default — and use a new change/N head cut from the base or an existing branch as the head. Landing fast-forwards the chosen base and keeps the head branch; branches are ordinary visible work-in-progress. The default branch stays protected from direct pushes.' CI section: 'pushes to any branch, change branches, worktree commits alike' fire checks; nothing merges without a passing firing.
+nwdes examine read docs/plan.md in the examine workspace: 'Any-branch development (issue #9)' states change requests base on any existing branch (the default branch by default) and use a new change/N head cut from the base or an existing branch as the head; landing fast-forwards the chosen base and keeps the head branch; the default branch stays protected from direct pushes; CI fires on pushes to any branch; plan.md contains no 'trunk' wording; open review finding 5 still lists the dispatch conflict as a bare 'Conflict' page.
 ```
 
-product_violation
+```text
+nwdes examine read docs/review.md: the December 4 historical review still uses 'trunk' (rows 15, 16-17 and the landing notes) - a dated historical entry outside the current user-facing surfaces; finding 5: agent dispatch without a connected provider 409s server-side with a helpful message, but the browser shows only the word 'Conflict'.
+```
 
-#### Waiver
-
-None.
+```text
+Whole-projection sweep for 'trunk'/'master' across the five public files of the examine workspace: matches only in docs/review.md (dated historical entries); README.md and docs/plan.md are clean and use default/base/head branch vocabulary (25 matches); suite discovery refused with 'Declared suites: none', so probes were limited to the kiln console script.
+```
