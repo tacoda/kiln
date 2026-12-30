@@ -983,7 +983,9 @@ use app::models::{JourneyEvent, Membership, Notification, Role, User};
 /// notification, the rendered notifications page, nor the mail ever
 /// carries a secret value.
 #[laravel::test]
-async fn environment_change_notifications_and_mails_carry_names_only_never_a_value(app: Application) -> laravel::Result<()> {
+async fn environment_change_notifications_and_mails_carry_names_only_never_a_value(
+    app: Application,
+) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
     let owner = repository.user().first_or_fail().await?;
 
@@ -1011,7 +1013,10 @@ async fn environment_change_notifications_and_mails_carry_names_only_never_a_val
     // deletes one key, then retires the environment.
     app.post(format!("/repositories/{}/environments", repository.id))
         .acting_as(&owner)
-        .form([("name", "production"), ("variables", &format!("secret:API_TOKEN={SECRET_VALUE}"))])
+        .form([
+            ("name", "production"),
+            ("variables", &format!("secret:API_TOKEN={SECRET_VALUE}")),
+        ])
         .await
         .assert_redirect();
 

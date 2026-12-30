@@ -580,7 +580,10 @@ async fn seed_environment_with_two_keys(
         .acting_as(owner)
         .form([
             ("name", "production"),
-            ("variables", "DEPLOY_HOST=host-nine.example\nsecret:API_TOKEN=token-nine"),
+            (
+                "variables",
+                "DEPLOY_HOST=host-nine.example\nsecret:API_TOKEN=token-nine",
+            ),
         ])
         .await
         .assert_redirect();
@@ -637,7 +640,10 @@ async fn the_repository_page_lists_each_environment_key_with_its_indicator_and_l
                     return false;
                 }
                 let name = object.get("name").and_then(|name| name.as_str()).unwrap_or("");
-                let masked = object.get("masked").and_then(|masked| masked.as_bool()).unwrap_or(false);
+                let masked = object
+                    .get("masked")
+                    .and_then(|masked| masked.as_bool())
+                    .unwrap_or(false);
                 let updated_at = object.get("updated_at").and_then(|at| at.as_str()).unwrap_or("");
                 if updated_at.is_empty() {
                     return false;
@@ -721,11 +727,7 @@ async fn a_key_added_through_the_per_key_action_appears_in_the_page_listing_with
 
     app.post(format!("/repositories/{}/environments/key/add", repository.id))
         .acting_as(&owner)
-        .form([
-            ("name", "production"),
-            ("key", "REGION"),
-            ("value", "eu-west-1"),
-        ])
+        .form([("name", "production"), ("key", "REGION"), ("value", "eu-west-1")])
         .await
         .assert_redirect();
 

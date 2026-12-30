@@ -474,24 +474,23 @@ impl BuildPipeline {
 
         let environment = job.environment.as_ref().or(job.environment_vars.as_ref());
 
-        if let Some(environment) = environment {
-            if let Some(target) = crate::models::Environment::query()
+        if let Some(environment) = environment
+            && let Some(target) = crate::models::Environment::query()
                 .filter(
                     crate::models::Environment::repository_id.eq(build.repository_id)
                         & crate::models::Environment::name.eq(environment),
                 )
                 .first()
                 .await?
-            {
-                for (name, value, secret) in target.entries() {
-                    let key = format!("ENV_{}", name.to_ascii_uppercase().replace(['-', '.'], "_"));
+        {
+            for (name, value, secret) in target.entries() {
+                let key = format!("ENV_{}", name.to_ascii_uppercase().replace(['-', '.'], "_"));
 
-                    if secret {
-                        secrets.push(value.clone());
-                    }
-
-                    envs.push((key, value));
+                if secret {
+                    secrets.push(value.clone());
                 }
+
+                envs.push((key, value));
             }
         }
 

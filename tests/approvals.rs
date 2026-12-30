@@ -1,7 +1,9 @@
 use laravel::model::create;
 use laravel::testing::prelude::*;
 
-use app::models::{Build, BuildStatus, BuildStep, ChangeRequest, DeployApproval, Membership, Repository, Role, StepStatus, User};
+use app::models::{
+    Build, BuildStatus, BuildStep, ChangeRequest, DeployApproval, Membership, Repository, Role, StepStatus, User,
+};
 
 mod common;
 
@@ -159,7 +161,10 @@ async fn a_deploy_job_with_an_environment_waits_for_a_person_and_runs_only_on_th
         .acting_as(&owner)
         .form([
             ("name", "production"),
-            ("variables", "DEPLOY_HOST=target.example\nsecret:DEPLOY_TOKEN=deploy-token-77aa"),
+            (
+                "variables",
+                "DEPLOY_HOST=target.example\nsecret:DEPLOY_TOKEN=deploy-token-77aa",
+            ),
         ])
         .await
         .assert_redirect();
@@ -219,9 +224,7 @@ steps = [{ run = "echo deploying to $ENV_DEPLOY_HOST with $ENV_DEPLOY_TOKEN" }]
 
     // The plain job named environment_vars and received its ENV_* values.
     let plain_step = BuildStep::query()
-        .filter(
-            BuildStep::build_id.eq(build.id) & BuildStep::name.eq("build / echo host=$ENV_DEPLOY_HOST"),
-        )
+        .filter(BuildStep::build_id.eq(build.id) & BuildStep::name.eq("build / echo host=$ENV_DEPLOY_HOST"))
         .first_or_fail()
         .await?;
 
@@ -303,10 +306,7 @@ steps = [{ run = "echo deploying to $ENV_DEPLOY_HOST with $ENV_DEPLOY_TOKEN" }]
         .count()
         .await?;
 
-    assert_eq!(
-        deploy_ran_after, 0,
-        "a deploy job never runs off the default branch"
-    );
+    assert_eq!(deploy_ran_after, 0, "a deploy job never runs off the default branch");
 
     Ok(())
 }

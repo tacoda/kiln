@@ -2596,7 +2596,9 @@ async fn pausing_requires_write_and_a_real_workflow_path(app: Application) -> la
 /// list covers every execution context, and the stored step output plus the
 /// run page show the mask, never the raw value.
 #[laravel::test]
-async fn masking_covers_a_secret_held_by_another_environment_of_the_repository(app: Application) -> laravel::Result<()> {
+async fn masking_covers_a_secret_held_by_another_environment_of_the_repository(
+    app: Application,
+) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 
     let owner = repository.user().first_or_fail().await?;
@@ -2604,7 +2606,10 @@ async fn masking_covers_a_secret_held_by_another_environment_of_the_repository(a
     // The secret lives in an environment this job's steps never receive.
     app.post(format!("/repositories/{}/environments", repository.id))
         .acting_as(&owner)
-        .form([("name", "other"), ("variables", "secret:DEPLOY_TOKEN=canary-token-9f8e7d6c")])
+        .form([
+            ("name", "other"),
+            ("variables", "secret:DEPLOY_TOKEN=canary-token-9f8e7d6c"),
+        ])
         .await
         .assert_redirect();
 

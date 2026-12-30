@@ -45,7 +45,10 @@ async fn seed_canary_environment(
 ) -> laravel::Result<()> {
     app.post(format!("/repositories/{}/environments", repository.id))
         .acting_as(owner)
-        .form([("name", "production"), ("variables", &format!("secret:API_TOKEN={CANARY_SECRET}"))])
+        .form([
+            ("name", "production"),
+            ("variables", &format!("secret:API_TOKEN={CANARY_SECRET}")),
+        ])
         .await
         .assert_redirect();
 
@@ -226,7 +229,9 @@ async fn a_write_member_cannot_create_an_environment_and_nothing_is_recorded(app
 /// the environment and its variables stay exactly as they were, and no new
 /// history event is recorded.
 #[laravel::test]
-async fn a_write_member_cannot_retire_an_environment_and_the_target_stays_on_record(app: Application) -> laravel::Result<()> {
+async fn a_write_member_cannot_retire_an_environment_and_the_target_stays_on_record(
+    app: Application,
+) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 
     let owner = repository.user().first_or_fail().await?;
@@ -281,7 +286,9 @@ async fn a_write_member_cannot_retire_an_environment_and_the_target_stays_on_rec
 /// the page data the controls are keyed on says `can_write` true but
 /// `can_admin` false, while the owner's pages say `can_admin` true.
 #[laravel::test]
-async fn a_write_member_is_not_offered_the_deploy_target_or_deploy_gate_controls(app: Application) -> laravel::Result<()> {
+async fn a_write_member_is_not_offered_the_deploy_target_or_deploy_gate_controls(
+    app: Application,
+) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 
     let owner = repository.user().first_or_fail().await?;
@@ -357,7 +364,10 @@ async fn seed_two_key_environment(
         .acting_as(owner)
         .form([
             ("name", "production"),
-            ("variables", "DEPLOY_HOST=host-nine.example\nsecret:API_TOKEN=token-nine"),
+            (
+                "variables",
+                "DEPLOY_HOST=host-nine.example\nsecret:API_TOKEN=token-nine",
+            ),
         ])
         .await
         .assert_redirect();
@@ -405,13 +415,21 @@ async fn a_merge_of_one_posted_key_keeps_every_other_key(app: Application) -> la
         Some(&("eu-west-1".to_owned(), false)),
         "the posted key is added with its value and non-secret flag"
     );
-    assert_eq!(after.len(), 3, "exactly the posted key is added, nothing else appears or disappears: {after:?}");
+    assert_eq!(
+        after.len(),
+        3,
+        "exactly the posted key is added, nothing else appears or disappears: {after:?}"
+    );
 
     let blob = blob_json(&environment)?;
     let object = blob
         .as_object()
         .expect("the stored blob stays one encrypted JSON object, not a replaced or split payload");
-    assert_eq!(object.len(), 3, "the single JSON object holds all three keys: {object:?}");
+    assert_eq!(
+        object.len(),
+        3,
+        "the single JSON object holds all three keys: {object:?}"
+    );
     for (name, entry) in object {
         assert!(
             entry.get("value").and_then(|value| value.as_str()).is_some(),
@@ -480,7 +498,10 @@ async fn a_merge_refuses_key_names_outside_the_env_var_format(app: Application) 
         let variables = format!("{invalid_name}=refused-value");
         app.post(format!("/repositories/{}/environments", repository.id))
             .acting_as(&owner)
-            .form(vec![("name".to_owned(), "production".to_owned()), ("variables".to_owned(), variables)])
+            .form(vec![
+                ("name".to_owned(), "production".to_owned()),
+                ("variables".to_owned(), variables),
+            ])
             .await
             .assert_status(409);
 
@@ -518,7 +539,10 @@ async fn a_merge_accepts_names_in_the_env_var_format(app: Application) -> larave
     let variables = format!("FOO=one\n_X1=two\n{sixty_four_chars}=three");
     app.post(format!("/repositories/{}/environments", repository.id))
         .acting_as(&owner)
-        .form(vec![("name".to_owned(), "staging".to_owned()), ("variables".to_owned(), variables)])
+        .form(vec![
+            ("name".to_owned(), "staging".to_owned()),
+            ("variables".to_owned(), variables),
+        ])
         .await
         .assert_redirect();
 
@@ -594,7 +618,11 @@ async fn a_merge_rotates_only_the_posted_key(app: Application) -> laravel::Resul
         Some(&("host-nine.example".to_owned(), false)),
         "the sibling key survives the rotation untouched: {entries:?}"
     );
-    assert_eq!(entries.len(), 2, "rotating one key neither adds nor removes keys: {entries:?}");
+    assert_eq!(
+        entries.len(),
+        2,
+        "rotating one key neither adds nor removes keys: {entries:?}"
+    );
 
     Ok(())
 }
@@ -623,7 +651,11 @@ async fn a_merge_deletes_only_the_named_key(app: Application) -> laravel::Result
         Some(&("token-nine".to_owned(), true)),
         "the sibling key survives the delete untouched: {entries:?}"
     );
-    assert_eq!(entries.len(), 1, "deleting one key removes exactly that key: {entries:?}");
+    assert_eq!(
+        entries.len(),
+        1,
+        "deleting one key removes exactly that key: {entries:?}"
+    );
 
     Ok(())
 }
@@ -664,7 +696,11 @@ async fn a_merge_keeps_a_legacy_plain_row_readable(app: Application) -> laravel:
         "the legacy plain entry survives the merge untouched: {entries:?}"
     );
     assert_eq!(entries.get("NEW_FIELD"), Some(&("new-value".to_owned(), false)));
-    assert_eq!(entries.len(), 3, "the merge adds only the posted key to the legacy row: {entries:?}");
+    assert_eq!(
+        entries.len(),
+        3,
+        "the merge adds only the posted key to the legacy row: {entries:?}"
+    );
 
     let blob = blob_json(&environment)?;
     assert!(
@@ -717,7 +753,11 @@ async fn concurrent_merges_lose_no_key(app: Application) -> laravel::Result<()> 
         Some(&("token-nine".to_owned(), true)),
         "the pre-existing secret key survives both posts: {entries:?}"
     );
-    assert_eq!(entries.len(), 4, "both posts land alongside the original keys: {entries:?}");
+    assert_eq!(
+        entries.len(),
+        4,
+        "both posts land alongside the original keys: {entries:?}"
+    );
 
     Ok(())
 }
@@ -743,11 +783,7 @@ async fn a_write_member_cannot_merge_a_key_and_nothing_is_recorded(app: Applicat
 
     app.post(format!("/repositories/{}/environments/key/add", repository.id))
         .acting_as(&member)
-        .form([
-            ("name", "production"),
-            ("key", "SNEAKY"),
-            ("value", "sneaky-value"),
-        ])
+        .form([("name", "production"), ("key", "SNEAKY"), ("value", "sneaky-value")])
         .await
         .assert_forbidden();
 
@@ -915,7 +951,11 @@ async fn redaction_masks_a_known_secret_echoed_through_an_agent_tool_result(app:
     // The secret sits in the run's checked-out source; the agent's command
     // echoes it back as a tool result, and its final answer repeats it.
     tokio::fs::create_dir_all(support::build_dir(build.id)).await?;
-    tokio::fs::write(format!("{}/canary.txt", support::build_dir(build.id)), format!("{CANARY_SECRET}\n")).await?;
+    tokio::fs::write(
+        format!("{}/canary.txt", support::build_dir(build.id)),
+        format!("{CANARY_SECRET}\n"),
+    )
+    .await?;
 
     let agent_run = create!(AgentRun {
         user: &owner,
@@ -944,10 +984,11 @@ async fn redaction_masks_a_known_secret_echoed_through_an_agent_tool_result(app:
             ] }))),
     );
 
-    let run = app.workflow(AgentSession {
-        agent_run_id: agent_run.id,
-    })
-    .await;
+    let run = app
+        .workflow(AgentSession {
+            agent_run_id: agent_run.id,
+        })
+        .await;
     run.assert_completed();
 
     let lines = AgentSessionLine::query()
@@ -979,10 +1020,7 @@ async fn redaction_masks_a_known_secret_echoed_through_an_agent_tool_result(app:
         !result.contains(CANARY_SECRET),
         "the raw secret is absent from the stored result: {result}"
     );
-    assert!(
-        result.contains("[redacted]"),
-        "the stored result is masked: {result}"
-    );
+    assert!(result.contains("[redacted]"), "the stored result is masked: {result}");
 
     app.get(format!("/agent-runs/{}", agent_run.id))
         .acting_as(&owner)
@@ -1052,7 +1090,9 @@ async fn redaction_re_masks_a_legacy_unmasked_row_in_search_excerpts(app: Applic
 /// the public mirror port) and the configured provider key are all masked when
 /// echoed through a console command.
 #[laravel::test]
-async fn redaction_masks_mirror_and_provider_tokens_echoed_through_a_console_command(app: Application) -> laravel::Result<()> {
+async fn redaction_masks_mirror_and_provider_tokens_echoed_through_a_console_command(
+    app: Application,
+) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
     let owner = repository.user().first_or_fail().await?;
     seed_canary_environment(&app, &repository, &owner).await?;
@@ -1123,10 +1163,7 @@ async fn redaction_keeps_a_short_secret_value_from_blanketing_the_text(app: Appl
         output.contains("abc and ordinary words"),
         "a three-byte secret value is never a mask needle, so the text survives: {output}"
     );
-    assert!(
-        !output.contains("[redacted]"),
-        "no blanket masking happened: {output}"
-    );
+    assert!(!output.contains("[redacted]"), "no blanket masking happened: {output}");
 
     Ok(())
 }

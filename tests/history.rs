@@ -487,7 +487,10 @@ async fn managing_an_environment_key_by_key_leaves_a_complete_audit_trail(app: A
     // rotates and deletes one key, then retires the environment.
     app.post(format!("/repositories/{}/environments", repository.id))
         .acting_as(&owner)
-        .form([("name", "production"), ("variables", &format!("secret:API_TOKEN={SECRET_VALUE}"))])
+        .form([
+            ("name", "production"),
+            ("variables", &format!("secret:API_TOKEN={SECRET_VALUE}")),
+        ])
         .await
         .assert_redirect();
 
