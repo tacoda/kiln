@@ -39,10 +39,24 @@ try {
     await page.getByRole('button', { name: 'Create account' }).click();
     await page.waitForURL(`${BASE}/`);
 
-    step('create a repository');
+    step('open the new repository page from the command palette');
+    await page.keyboard.press('Control+K');
+    await page.getByRole('button', { name: /create a repository/ }).click();
+    await page.waitForURL(/\/repositories\/new$/);
+
+    step('create a repository from the new page, without build commands');
+    if ((await page.locator('[name="commands"]').count()) > 0) {
+        throw new Error('the new repository page still offers the legacy commands field');
+    }
+    const starterCi = page.locator('input[name="starter_ci"]');
+    if ((await starterCi.count()) === 0 || !(await starterCi.isChecked())) {
+        throw new Error('the starter CI workflow checkbox is missing or not on by default');
+    }
+    if ((await page.locator('input[name="import_url"]').count()) === 0) {
+        throw new Error('the new repository page has no import section');
+    }
     await page.fill('input[name="name"]', repoName);
     await page.fill('input[name="description"]', 'core loop e2e');
-    await page.fill('textarea[name="commands"]', 'echo building');
     await page.getByRole('button', { name: 'Create repository' }).click();
     await page.waitForURL(/\/repositories\/\d+/);
 

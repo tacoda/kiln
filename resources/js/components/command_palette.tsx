@@ -64,7 +64,7 @@ export function CommandPalette() {
             { label: 'sessions', hint: "every agent session's transcript", href: '/sessions' },
             { label: 'notifications', hint: 'what the kiln is telling you', href: '/notifications' },
             { label: 'settings', hint: 'providers, agents, git token', href: '/settings' },
-            { label: 'create a repository', hint: 'new or imported', href: '/#new-repository' },
+            { label: 'create a repository', hint: 'new or imported', href: '/repositories/new' },
             ...palette.repositories.flatMap((repository) => [
                 {
                     label: repository.name,

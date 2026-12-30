@@ -13,6 +13,9 @@ pub fn routes(route: &mut Router) {
     route.middleware(Authenticate).group(|route| {
         route.get("/", dashboard::show);
         route.post("/repositories", repositories::store);
+        // The static segment wins over the {repository} binding, so the
+        // new-repository page must be registered first.
+        route.get("/repositories/new", repositories::new);
         route.get("/repositories/{repository}", repositories::show);
         route.get("/repositories/{repository}/history", history::index);
 

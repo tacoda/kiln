@@ -304,7 +304,46 @@ async fn git_output<'a>(work: &'a str, args: impl IntoIterator<Item = &'a str>) 
     Ok(result.output().trim().to_owned())
 }
 
-/// Adds a branch with the given files committed on top of the default branch, and
+/// Reads one file from a branch of the bare repository, or `None` when the
+/// branch does not hold it.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn file_on_branch(repository_id: u64, branch: &str, path: &str) -> laravel::Result<Option<String>> {
+    let result = Process::new(["git", "show", &format!("{branch}:{path}")])
+        .path(support::repository_dir(repository_id))
+        .run()
+        .await?;
+
+    if result.successful() {
+        Ok(Some(result.output().into_owned()))
+    } else {
+        Ok(None)
+    }
+}
+
+/// The bare repository directories currently on disk, so a test can prove a
+/// failed create or import left no directory behind.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn repository_dirs() -> laravel::Result<Vec<String>> {
+    let parent = laravel::config()
+        .app
+        .storage_path("repos")
+        .to_string_lossy()
+        .into_owned();
+
+    let mut dirs = Vec::new();
+
+    if let Ok(mut entries) = tokio::fs::read_dir(&parent).await {
+        while let Some(entry) = entries.next_entry().await? {
+            dirs.push(entry.file_name().to_string_lossy().into_owned());
+        }
+    }
+
+    dirs.sort();
+
+    Ok(dirs)
+}
+
+/// Adds a branch with the given files committed on top of the trunk, and
 /// pushes it to the bare repository.
 #[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
 pub async fn seed_branch_with_files(
