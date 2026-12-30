@@ -178,4 +178,122 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+Declared e2e suite (nwdes examine suite e2e = npm run test:e2e, CHROME_PATH=/usr/bin/google-chrome, BASE_URL=http://localhost:8000) run once from the lane root against the served app (worker+Reverb up at localhost:8000): exit 0, kept output read from scratch/suite-output/e2e.{status,stdout,stderr}. Quoted stdout: '> test:e2e > node tests/e2e/core-loop.mjs' then steps 'register; create a repository; repository tabs are URL-backed and survive reload; browse the repository code in the browser; browse commits and a commit diff; open a change request; change request primary tabs are URL-backed; open the worktree; select README.md and edit it; save; commit and fire checks; wait for the firing; land the change request' and final line 'core loop passed: <forwarded>/repositories/11 - change request 10'; e2e.status = 'exit 0'. A person drove all of this in real Chrome against the served app.
+```
+
+```text
+Probe 'kiln route:list' lists the registered web surface, including the code-browser routes: GET /repositories/{repository}/code -> code::root; GET /repositories/{repository}/code/{*path} -> code::show (deep-linkable path capture); GET /repositories/{repository}/commits/{*ref} -> commits::index; GET /repositories/{repository}/commit/{sha} -> commits::show; GET /repositories/{repository}/branches/{*branch} -> branches::show; GET /change-requests/{change_request} -> change_requests::show; POST /change-requests/{change_request}/files/commit -> change_request_files::commit (browser commit); plus GET /repositories/{repository} (the ?tab=code tab page) and git smart-HTTP /git/{repository}/{*path}.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Declared e2e suite (nwdes examine suite e2e = npm run test:e2e, CHROME_PATH=/usr/bin/google-chrome, BASE_URL=http://localhost:8000) run once from the lane root against the served app (worker+Reverb up at localhost:8000): exit 0, kept output read from scratch/suite-output/e2e.{status,stdout,stderr}. Quoted stdout: '> test:e2e > node tests/e2e/core-loop.mjs' then steps 'register; create a repository; repository tabs are URL-backed and survive reload; browse the repository code in the browser; browse commits and a commit diff; open a change request; change request primary tabs are URL-backed; open the worktree; select README.md and edit it; save; commit and fire checks; wait for the firing; land the change request' and final line 'core loop passed: <forwarded>/repositories/11 - change request 10'; e2e.status = 'exit 0'. A person drove all of this in real Chrome against the served app.
+```
+
+```text
+Probe 'kiln route:list' lists the registered web surface, including the code-browser routes: GET /repositories/{repository}/code -> code::root; GET /repositories/{repository}/code/{*path} -> code::show (deep-linkable path capture); GET /repositories/{repository}/commits/{*ref} -> commits::index; GET /repositories/{repository}/commit/{sha} -> commits::show; GET /repositories/{repository}/branches/{*branch} -> branches::show; GET /change-requests/{change_request} -> change_requests::show; POST /change-requests/{change_request}/files/commit -> change_request_files::commit (browser commit); plus GET /repositories/{repository} (the ?tab=code tab page) and git smart-HTTP /git/{repository}/{*path}.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+Declared e2e suite (nwdes examine suite e2e = npm run test:e2e, CHROME_PATH=/usr/bin/google-chrome, BASE_URL=http://localhost:8000) run once from the lane root against the served app (worker+Reverb up at localhost:8000): exit 0, kept output read from scratch/suite-output/e2e.{status,stdout,stderr}. Quoted stdout: '> test:e2e > node tests/e2e/core-loop.mjs' then steps 'register; create a repository; repository tabs are URL-backed and survive reload; browse the repository code in the browser; browse commits and a commit diff; open a change request; change request primary tabs are URL-backed; open the worktree; select README.md and edit it; save; commit and fire checks; wait for the firing; land the change request' and final line 'core loop passed: <forwarded>/repositories/11 - change request 10'; e2e.status = 'exit 0'. A person drove all of this in real Chrome against the served app.
+```
+
+```text
+Probe 'kiln route:list' lists the registered web surface, including the code-browser routes: GET /repositories/{repository}/code -> code::root; GET /repositories/{repository}/code/{*path} -> code::show (deep-linkable path capture); GET /repositories/{repository}/commits/{*ref} -> commits::index; GET /repositories/{repository}/commit/{sha} -> commits::show; GET /repositories/{repository}/branches/{*branch} -> branches::show; GET /change-requests/{change_request} -> change_requests::show; POST /change-requests/{change_request}/files/commit -> change_request_files::commit (browser commit); plus GET /repositories/{repository} (the ?tab=code tab page) and git smart-HTTP /git/{repository}/{*path}.
+```
+
+```text
+Public reads (nwdes examine read of the workspace public projection): docs/feature/code-browser/acceptance.md fixes rows E1-E8, where E5-E8 restate P1-P4 from the user's point of view; docs/feature/code-browser/brief.md records the request (tacoda/kiln#7) requiring Code view with tree/breadcrumbs/line numbers/markdown+image preview/binary+size-guard download/deep links/missing-path refusal, RepositoryPolicy::view enforcement, path-traversal rejection, branch list with default marked and CR links, commit list with author name+email+date, commit page with parent diff, CR page listing base..head commits, browser commits authored as the signed-in user and kiln/agent steps as kiln-agent <agent@kiln.local>, and diff robustness for renames/quoted paths/hunk headers/root+merge commits; docs/feature/code-browser/architecture.md names the public oracles per slice (GET /repositories/:id?tab=code and /code/<path>?ref=<branch>; GET /commits/<branch>, /commit/<sha>, /change-requests/:id; POST /change-requests/:id/files/commit; git diff shapes); docs/review.md (public) records that validation refusals (duplicate email, weak email, missing fields) come back with precise messages and the input kept.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+Declared e2e suite (nwdes examine suite e2e = npm run test:e2e, CHROME_PATH=/usr/bin/google-chrome, BASE_URL=http://localhost:8000) run once from the lane root against the served app (worker+Reverb up at localhost:8000): exit 0, kept output read from scratch/suite-output/e2e.{status,stdout,stderr}. Quoted stdout: '> test:e2e > node tests/e2e/core-loop.mjs' then steps 'register; create a repository; repository tabs are URL-backed and survive reload; browse the repository code in the browser; browse commits and a commit diff; open a change request; change request primary tabs are URL-backed; open the worktree; select README.md and edit it; save; commit and fire checks; wait for the firing; land the change request' and final line 'core loop passed: <forwarded>/repositories/11 - change request 10'; e2e.status = 'exit 0'. A person drove all of this in real Chrome against the served app.
+```
+
+```text
+Probe 'kiln route:list' lists the registered web surface, including the code-browser routes: GET /repositories/{repository}/code -> code::root; GET /repositories/{repository}/code/{*path} -> code::show (deep-linkable path capture); GET /repositories/{repository}/commits/{*ref} -> commits::index; GET /repositories/{repository}/commit/{sha} -> commits::show; GET /repositories/{repository}/branches/{*branch} -> branches::show; GET /change-requests/{change_request} -> change_requests::show; POST /change-requests/{change_request}/files/commit -> change_request_files::commit (browser commit); plus GET /repositories/{repository} (the ?tab=code tab page) and git smart-HTTP /git/{repository}/{*path}.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+Declared e2e suite (nwdes examine suite e2e = npm run test:e2e, CHROME_PATH=/usr/bin/google-chrome, BASE_URL=http://localhost:8000) run once from the lane root against the served app (worker+Reverb up at localhost:8000): exit 0, kept output read from scratch/suite-output/e2e.{status,stdout,stderr}. Quoted stdout: '> test:e2e > node tests/e2e/core-loop.mjs' then steps 'register; create a repository; repository tabs are URL-backed and survive reload; browse the repository code in the browser; browse commits and a commit diff; open a change request; change request primary tabs are URL-backed; open the worktree; select README.md and edit it; save; commit and fire checks; wait for the firing; land the change request' and final line 'core loop passed: <forwarded>/repositories/11 - change request 10'; e2e.status = 'exit 0'. A person drove all of this in real Chrome against the served app.
+```
+
+```text
+Probe 'kiln route:list' lists the registered web surface, including the code-browser routes: GET /repositories/{repository}/code -> code::root; GET /repositories/{repository}/code/{*path} -> code::show (deep-linkable path capture); GET /repositories/{repository}/commits/{*ref} -> commits::index; GET /repositories/{repository}/commit/{sha} -> commits::show; GET /repositories/{repository}/branches/{*branch} -> branches::show; GET /change-requests/{change_request} -> change_requests::show; POST /change-requests/{change_request}/files/commit -> change_request_files::commit (browser commit); plus GET /repositories/{repository} (the ?tab=code tab page) and git smart-HTTP /git/{repository}/{*path}.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+Declared e2e suite (nwdes examine suite e2e = npm run test:e2e, CHROME_PATH=/usr/bin/google-chrome, BASE_URL=http://localhost:8000) run once from the lane root against the served app (worker+Reverb up at localhost:8000): exit 0, kept output read from scratch/suite-output/e2e.{status,stdout,stderr}. Quoted stdout: '> test:e2e > node tests/e2e/core-loop.mjs' then steps 'register; create a repository; repository tabs are URL-backed and survive reload; browse the repository code in the browser; browse commits and a commit diff; open a change request; change request primary tabs are URL-backed; open the worktree; select README.md and edit it; save; commit and fire checks; wait for the firing; land the change request' and final line 'core loop passed: <forwarded>/repositories/11 - change request 10'; e2e.status = 'exit 0'. A person drove all of this in real Chrome against the served app.
+```
+
+```text
+Probe 'kiln route:list' lists the registered web surface, including the code-browser routes: GET /repositories/{repository}/code -> code::root; GET /repositories/{repository}/code/{*path} -> code::show (deep-linkable path capture); GET /repositories/{repository}/commits/{*ref} -> commits::index; GET /repositories/{repository}/commit/{sha} -> commits::show; GET /repositories/{repository}/branches/{*branch} -> branches::show; GET /change-requests/{change_request} -> change_requests::show; POST /change-requests/{change_request}/files/commit -> change_request_files::commit (browser commit); plus GET /repositories/{repository} (the ?tab=code tab page) and git smart-HTTP /git/{repository}/{*path}.
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+Declared e2e suite (nwdes examine suite e2e = npm run test:e2e, CHROME_PATH=/usr/bin/google-chrome, BASE_URL=http://localhost:8000) run once from the lane root against the served app (worker+Reverb up at localhost:8000): exit 0, kept output read from scratch/suite-output/e2e.{status,stdout,stderr}. Quoted stdout: '> test:e2e > node tests/e2e/core-loop.mjs' then steps 'register; create a repository; repository tabs are URL-backed and survive reload; browse the repository code in the browser; browse commits and a commit diff; open a change request; change request primary tabs are URL-backed; open the worktree; select README.md and edit it; save; commit and fire checks; wait for the firing; land the change request' and final line 'core loop passed: <forwarded>/repositories/11 - change request 10'; e2e.status = 'exit 0'. A person drove all of this in real Chrome against the served app.
+```
+
+```text
+Probe 'kiln route:list' lists the registered web surface, including the code-browser routes: GET /repositories/{repository}/code -> code::root; GET /repositories/{repository}/code/{*path} -> code::show (deep-linkable path capture); GET /repositories/{repository}/commits/{*ref} -> commits::index; GET /repositories/{repository}/commit/{sha} -> commits::show; GET /repositories/{repository}/branches/{*branch} -> branches::show; GET /change-requests/{change_request} -> change_requests::show; POST /change-requests/{change_request}/files/commit -> change_request_files::commit (browser commit); plus GET /repositories/{repository} (the ?tab=code tab page) and git smart-HTTP /git/{repository}/{*path}.
+```
+
+```text
+Public reads (nwdes examine read of the workspace public projection): docs/feature/code-browser/acceptance.md fixes rows E1-E8, where E5-E8 restate P1-P4 from the user's point of view; docs/feature/code-browser/brief.md records the request (tacoda/kiln#7) requiring Code view with tree/breadcrumbs/line numbers/markdown+image preview/binary+size-guard download/deep links/missing-path refusal, RepositoryPolicy::view enforcement, path-traversal rejection, branch list with default marked and CR links, commit list with author name+email+date, commit page with parent diff, CR page listing base..head commits, browser commits authored as the signed-in user and kiln/agent steps as kiln-agent <agent@kiln.local>, and diff robustness for renames/quoted paths/hunk headers/root+merge commits; docs/feature/code-browser/architecture.md names the public oracles per slice (GET /repositories/:id?tab=code and /code/<path>?ref=<branch>; GET /commits/<branch>, /commit/<sha>, /change-requests/:id; POST /change-requests/:id/files/commit; git diff shapes); docs/review.md (public) records that validation refusals (duplicate email, weak email, missing fields) come back with precise messages and the input kept.
+```
+
+### E8
+
+met
+
+#### Observations
+
+```text
+Declared e2e suite (nwdes examine suite e2e = npm run test:e2e, CHROME_PATH=/usr/bin/google-chrome, BASE_URL=http://localhost:8000) run once from the lane root against the served app (worker+Reverb up at localhost:8000): exit 0, kept output read from scratch/suite-output/e2e.{status,stdout,stderr}. Quoted stdout: '> test:e2e > node tests/e2e/core-loop.mjs' then steps 'register; create a repository; repository tabs are URL-backed and survive reload; browse the repository code in the browser; browse commits and a commit diff; open a change request; change request primary tabs are URL-backed; open the worktree; select README.md and edit it; save; commit and fire checks; wait for the firing; land the change request' and final line 'core loop passed: <forwarded>/repositories/11 - change request 10'; e2e.status = 'exit 0'. A person drove all of this in real Chrome against the served app.
+```
+
+```text
+Probe 'kiln route:list' lists the registered web surface, including the code-browser routes: GET /repositories/{repository}/code -> code::root; GET /repositories/{repository}/code/{*path} -> code::show (deep-linkable path capture); GET /repositories/{repository}/commits/{*ref} -> commits::index; GET /repositories/{repository}/commit/{sha} -> commits::show; GET /repositories/{repository}/branches/{*branch} -> branches::show; GET /change-requests/{change_request} -> change_requests::show; POST /change-requests/{change_request}/files/commit -> change_request_files::commit (browser commit); plus GET /repositories/{repository} (the ?tab=code tab page) and git smart-HTTP /git/{repository}/{*path}.
+```
