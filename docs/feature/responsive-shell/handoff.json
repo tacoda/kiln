@@ -1,10 +1,66 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T7"
+],
+"still_passes_if": "F227",
+"test": "phone-width shell layout: top bar with menu button replaces the sidebar, no fixed left margin on main, no horizontal page scroll on core routes",
+"test_path": "tests/e2e/responsive-shell.mjs"
+},
+"expected": "F225",
+"stimulus": "F224",
+"user_result": "F226"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F231",
+"test": "drawer keyboard flow: opens as modal dialog, focus trapped on Tab and Shift+Tab, Escape closes, focus returns to the menu button",
+"test_path": "tests/e2e/responsive-shell.mjs"
+},
+"expected": "F229",
+"stimulus": "F228",
+"user_result": "F230"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"T7"
+],
+"still_passes_if": "F235",
+"test": "landmarks on every core route at 390px: exactly one main landmark, skip-to-content link targeting it, first tab stop is the skip link",
+"test_path": "tests/e2e/responsive-shell.mjs"
+},
+"expected": "F233",
+"stimulus": "F232",
+"user_result": "F234"
+}
+]
+},
 "counters": {
 "B": 1,
 "C": 3,
 "D": 10,
 "E": 5,
-"F": 223,
+"F": 235,
 "K": 5,
 "L": 3,
 "P": 5,
@@ -1454,7 +1510,19 @@
 "F221": "A green suite only sees what its assertions cover: routes, viewport widths and browsers not in the suite, real devices, and un-asserted visual or timing regressions remain unseen, as does any manual exploratory testing.",
 "F222": "The Cmd-K palette behaves as a real dialog: role=dialog with aria-modal and a labelled input, focus trapped inside and returned on close, fully operable by keyboard (arrows to move, Enter to choose, Escape to close), and its destinations include the newly landed ones (new repository, code, history).",
 "F223": "The oracle can only exercise the destinations that exist at test time and the key paths it scripts: it cannot see destinations that land later, every possible key combination, or pointer and hover behavior (explicitly not required).",
+"F224": "On a 390 by 844 phone viewport, sign up and land on the home page, then read the shell: top bar, menu button, sidebar, main content margin, and horizontal page scroll",
+"F225": "A top bar with a menu button is shown instead of the fixed sidebar, main content has no fixed left margin, and the page does not scroll horizontally (scroll width at most 390)",
+"F226": "RED against the unmodified app at the dev server: home at 390px shows no top bar and no menu button while the fixed sidebar stays visible, main content keeps a 224px left margin, and the page scroll width is 504; the run exits non-zero at the top-bar check and writes a failure screenshot",
+"F227": "a shell that fits 390px but keeps the fixed sidebar and offers no menu button would still pass the scroll check alone, but fails the top-bar and menu-button checks",
+"F228": "On a 390 by 844 phone viewport, signed in on home, press the menu button in the top bar, then Tab and Shift+Tab through the open drawer and press Escape",
+"F229": "The drawer opens as a modal dialog with focus moved inside, Tab and Shift+Tab cycle focus within it without escaping, Escape closes it, and focus returns to the menu button",
 "F23": "Unread notifications count is a shared Inertia prop notifications.unread_count produced once in HandleInertiaRequests::share (COUNT Notification WHERE user_id = user AND read_at IS NULL); the shell badge reads it and refreshes on any Inertia visit/redirect after read-all or an individual read",
+"F230": "RED against the unmodified app at the dev server: there is no menu button at 390px, so the drawer never opens and the run exits non-zero at the top-bar check before reaching this flow; the trap, Escape, and focus-return assertions are authored and waiting on the missing shell",
+"F231": "a drawer that opens but closes on outside click only, without Escape or focus return, would still pass the open check alone but fails the Escape and focus-return checks",
+"F232": "On a 390 by 844 phone viewport, load each core route (home, search, sessions, notifications, settings, a repository page) plus the sign-in and register pages while signed out, and read the main landmark count, the skip-to-content link, and the first tab stop",
+"F233": "Every document renders exactly one main landmark carrying the skip-link target id, with a skip-to-content link targeting it as the first focusable element",
+"F234": "RED against the unmodified app at the dev server: shell documents at 390px render one main landmark but no skip-to-content link and no target id on the main landmark (observed in the run diagnostics); the run exits non-zero before the landmark sweep because the top-bar check fails first on home",
+"F235": "a page rendering its own second main landmark would still pass the skip-link check alone but fails the single-main count",
 "F24": "Palette destinations are produced server-side in palette() (handle_inertia_requests.rs) and extended per repository with code (/repositories/{id}/code) and history (/repositories/{id}/history) next to the existing new-repository entry; the palette filters and navigates client-side with arrows/Enter/Escape and aria-activedescendant",
 "F25": "390px overflow policy: flex/grid children get min-w-0, rows use flex-wrap, fixed widths above 390px are removed, long tokens (SHAs, URLs, repo names) wrap (break-all) or truncate, and code/diff/CodeMirror blocks scroll only inside their own overflow-x-auto container",
 "F26": "E2E split: new tests/e2e/responsive-shell.mjs runs the 390px/keyboard assertions and npm run test:e2e chains core-loop.mjs then responsive-shell.mjs; browser launch + register helper shared via tests/e2e/lib.mjs; core-loop.mjs keeps its 1440px viewport",

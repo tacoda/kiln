@@ -2,7 +2,101 @@
 
 ## Slices
 
-None.
+### S1
+
+##### Covers
+
+P1
+
+```text
+On a 390 by 844 phone viewport, sign up and land on the home page, then read the shell: top bar, menu button, sidebar, main content margin, and horizontal page scroll
+```
+
+```text
+A top bar with a menu button is shown instead of the fixed sidebar, main content has no fixed left margin, and the page does not scroll horizontally (scroll width at most 390)
+```
+
+```text
+RED against the unmodified app at the dev server: home at 390px shows no top bar and no menu button while the fixed sidebar stays visible, main content keeps a 224px left margin, and the page scroll width is 504; the run exits non-zero at the top-bar check and writes a failure screenshot
+```
+
+##### Disposition
+
+Tested
+
+tests\/e2e\/responsive\-shell\.mjs
+
+phone\-width shell layout\: top bar with menu button replaces the sidebar\, no fixed left margin on main\, no horizontal page scroll on core routes
+
+```text
+a shell that fits 390px but keeps the fixed sidebar and offers no menu button would still pass the scroll check alone, but fails the top-bar and menu-button checks
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+On a 390 by 844 phone viewport, signed in on home, press the menu button in the top bar, then Tab and Shift+Tab through the open drawer and press Escape
+```
+
+```text
+The drawer opens as a modal dialog with focus moved inside, Tab and Shift+Tab cycle focus within it without escaping, Escape closes it, and focus returns to the menu button
+```
+
+```text
+RED against the unmodified app at the dev server: there is no menu button at 390px, so the drawer never opens and the run exits non-zero at the top-bar check before reaching this flow; the trap, Escape, and focus-return assertions are authored and waiting on the missing shell
+```
+
+##### Disposition
+
+Tested
+
+tests\/e2e\/responsive\-shell\.mjs
+
+drawer keyboard flow\: opens as modal dialog\, focus trapped on Tab and Shift\+Tab\, Escape closes\, focus returns to the menu button
+
+```text
+a drawer that opens but closes on outside click only, without Escape or focus return, would still pass the open check alone but fails the Escape and focus-return checks
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+On a 390 by 844 phone viewport, load each core route (home, search, sessions, notifications, settings, a repository page) plus the sign-in and register pages while signed out, and read the main landmark count, the skip-to-content link, and the first tab stop
+```
+
+```text
+Every document renders exactly one main landmark carrying the skip-link target id, with a skip-to-content link targeting it as the first focusable element
+```
+
+```text
+RED against the unmodified app at the dev server: shell documents at 390px render one main landmark but no skip-to-content link and no target id on the main landmark (observed in the run diagnostics); the run exits non-zero before the landmark sweep because the top-bar check fails first on home
+```
+
+##### Disposition
+
+Tested
+
+tests\/e2e\/responsive\-shell\.mjs
+
+landmarks on every core route at 390px\: exactly one main landmark\, skip\-to\-content link targeting it\, first tab stop is the skip link
+
+```text
+a page rendering its own second main landmark would still pass the skip-link check alone but fails the single-main count
+```
+
+###### Obligations
+
+
 
 ## Expectations
 
