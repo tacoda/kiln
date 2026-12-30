@@ -31,8 +31,7 @@ page.on('pageerror', (error) => pageErrors.push(error.message));
 const step = (message) => console.log(`\n→ ${message}`);
 
 /// Reads the current Inertia page props out of the root element's data-page.
-const pageProps = () =>
-    page.evaluate(() => JSON.parse(document.querySelector('[data-page]').dataset.page).props);
+const pageProps = () => page.evaluate(() => JSON.parse(document.querySelector('[data-page]').dataset.page).props);
 
 try {
     step('register a fresh account');
@@ -56,13 +55,17 @@ try {
 
     const props = await pageProps();
     const sample = props.sample ?? props.repositories?.[0];
-    if (!sample?.id) throw new Error(`no sample repository in the dashboard payload: ${JSON.stringify(props).slice(0, 400)}`);
+    if (!sample?.id)
+        throw new Error(`no sample repository in the dashboard payload: ${JSON.stringify(props).slice(0, 400)}`);
     const repositoryId = sample.id;
 
     step('the sample run page shows the guided checklist with its first link');
     const checklist = page.getByRole('button', { name: /dismiss/i });
     await checklist.waitFor({ timeout: 10_000 });
-    await page.getByText(/open a change request/i).first().waitFor({ timeout: 10_000 });
+    await page
+        .getByText(/open a change request/i)
+        .first()
+        .waitFor({ timeout: 10_000 });
     await page.locator(`a[href="/repositories/${repositoryId}/change-requests"]`).first().waitFor({ timeout: 10_000 });
 
     step('the change-request page empty state offers the next action and the sample action');
@@ -78,14 +81,8 @@ try {
 
     step('the run page checklist links edit-in-the-browser and land to that change request');
     await page.goto(runUrl);
-    await page
-        .locator(`a[href="/change-requests/${changeRequestId}/files"]`)
-        .first()
-        .waitFor({ timeout: 10_000 });
-    await page
-        .locator(`a[href="/change-requests/${changeRequestId}"]`)
-        .first()
-        .waitFor({ timeout: 10_000 });
+    await page.locator(`a[href="/change-requests/${changeRequestId}/files"]`).first().waitFor({ timeout: 10_000 });
+    await page.locator(`a[href="/change-requests/${changeRequestId}"]`).first().waitFor({ timeout: 10_000 });
 
     step('an ordinary repository never shows the checklist');
     await page.goto(`${BASE}/repositories/new`);

@@ -56,12 +56,7 @@ async fn record_run(repository: &Repository, trigger: &str) -> laravel::Result<B
 async fn the_command_palette_offers_the_sample_action_on_the_dashboard(app: Application) -> laravel::Result<()> {
     let user = common::fresh_user("Newcomer").await?;
 
-    let page = app
-        .get("/")
-        .acting_as(&user)
-        .await
-        .assert_ok()
-        .assert_inertia();
+    let page = app.get("/").acting_as(&user).await.assert_ok().assert_inertia();
 
     page.component("Dashboard").url("/");
     assert_sample_action(&page, "palette.sample_action");
@@ -78,12 +73,7 @@ async fn the_dashboard_empty_state_offers_the_sample_action_and_no_checklist_bef
 ) -> laravel::Result<()> {
     let user = common::fresh_user("Newcomer").await?;
 
-    let page = app
-        .get("/")
-        .acting_as(&user)
-        .await
-        .assert_ok()
-        .assert_inertia();
+    let page = app.get("/").acting_as(&user).await.assert_ok().assert_inertia();
 
     page.component("Dashboard").has_count("repositories", 0);
     assert_sample_action(&page, "sample_action");
@@ -108,20 +98,21 @@ async fn the_dashboard_carries_the_sample_repository_for_the_checklist_once_one_
     let (repository, _sha) = common::seed_repository("Taylor", "sample").await?;
     let owner = repository.user().first_or_fail().await?;
 
-    let page = app
-        .get("/")
-        .acting_as(&owner)
-        .await
-        .assert_ok()
-        .assert_inertia();
+    let page = app.get("/").acting_as(&owner).await.assert_ok().assert_inertia();
 
     page.component("Dashboard");
 
     let sample = page
         .prop("sample")
         .expect("the dashboard payload carries the `sample` prop");
-    assert_eq!(sample["id"], repository.id, "the checklist anchors on the sample repository: {sample}");
-    assert_eq!(sample["name"], "sample", "the sample repository is named in the payload: {sample}");
+    assert_eq!(
+        sample["id"], repository.id,
+        "the checklist anchors on the sample repository: {sample}"
+    );
+    assert_eq!(
+        sample["name"], "sample",
+        "the sample repository is named in the payload: {sample}"
+    );
     assert_eq!(
         sample["link"],
         format!("/repositories/{}", repository.id),
@@ -201,8 +192,7 @@ async fn the_change_request_page_empty_state_offers_the_sample_action_and_marks_
         .assert_ok()
         .assert_inertia();
 
-    page.component("ChangeRequests/Index")
-        .has_count("change_requests", 0);
+    page.component("ChangeRequests/Index").has_count("change_requests", 0);
     assert_sample_action(&page, "sample_action");
     assert_eq!(
         page.prop("is_sample"),
