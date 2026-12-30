@@ -332,10 +332,14 @@ pub async fn show(user: Authenticated<User>, repository: Repository, request: Re
     };
 
     // The deploy story: the repository's targets, and what is live where.
+    // The page gets the write-only summary projection — key names, secret
+    // flags and last-updated metadata, never a value (D4/K1).
     let environments = crate::models::Environment::query()
         .filter(crate::models::Environment::repository_id.eq(repository.id))
         .get()
         .await?;
+    let environments: Vec<crate::models::EnvironmentSummary> =
+        environments.iter().map(crate::models::Environment::summary).collect();
 
     let deployments = crate::models::Deployment::query()
         .filter(crate::models::Deployment::repository_id.eq(repository.id))
