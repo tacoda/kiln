@@ -1,5 +1,6 @@
 mod agent_run;
 mod agent_session_line;
+mod audit_event;
 mod build;
 mod build_artifact;
 mod build_output;
@@ -26,6 +27,7 @@ mod workflow_schedule;
 
 pub use agent_run::{AgentRun, AgentRunFactory, AgentStatus};
 pub use agent_session_line::{AgentSessionLine, AgentSessionLineFactory};
+pub use audit_event::AuditEvent;
 pub use build::{Build, BuildFactory, BuildPolicy, BuildStatus};
 pub use build_artifact::{BuildArtifact, BuildArtifactFactory};
 pub use build_output::{BuildOutput, BuildOutputFactory};

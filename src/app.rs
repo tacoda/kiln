@@ -1,7 +1,7 @@
 use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, inertia, model};
 
-use crate::http::middleware::HandleInertiaRequests;
+use crate::http::middleware::{EnsureActiveAccount, HandleInertiaRequests};
 use crate::models::User;
 use crate::routes;
 use crate::support;
@@ -24,7 +24,19 @@ pub fn configure() -> ApplicationBuilder {
         .with_middleware(|middleware, _| {
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests));
+                // The session choke point for disabled accounts (L5): it runs
+                // on every web request, after the session middleware.
+                web.append(EnsureActiveAccount);
             });
+        })
+        .with_config(|config, env| {
+            // K8: sessions live in the database (SESSION_DRIVER=database
+            // in .env.example), so the admin slice can observe and delete
+            // session rows. The test harness's memory default is overridden
+            // here, for testing only, so the same code path runs in tests.
+            if env.get::<String>("APP_ENV").as_deref() == Some("testing") {
+                config.session.driver = laravel::config::session::Driver::Database;
+            }
         })
         .with_errors(|errors, _| {
             // The default error page shows a 4xx's status phrase; a refusal

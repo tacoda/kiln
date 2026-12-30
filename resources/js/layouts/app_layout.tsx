@@ -5,12 +5,12 @@ import { Button } from '../components/button';
 import { CommandPalette } from '../components/command_palette';
 import { KilnMark } from '../components/kiln_mark';
 
-type AuthUser = { name: string; email: string } | null;
+type AuthUser = { name: string; email: string; is_admin: boolean } | null;
 
 /// The app shell: a fixed sidebar with the kiln mark, the history feed, and
 /// settings, with the user and sign-out at the bottom.
 export default function AppLayout({ children }: { children: ReactNode }) {
-    const { auth } = usePage<{ auth: { user: AuthUser } }>().props;
+    const { auth, admin_link } = usePage<{ auth: { user: AuthUser }; admin_link: string | null }>().props;
 
     return (
         <div className="min-h-screen bg-kiln-bg text-kiln-text">
@@ -51,6 +51,14 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     >
                         settings
                     </Link>
+                    {auth?.user?.is_admin && admin_link && (
+                        <Link
+                            href={admin_link}
+                            className="block rounded-md px-3 py-2 text-zinc-300 hover:bg-zinc-800 hover:text-amber-300"
+                        >
+                            admin
+                        </Link>
+                    )}
                 </nav>
 
                 <p className="mt-4 px-3 font-mono text-[10px] text-kiln-muted">

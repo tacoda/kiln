@@ -142,6 +142,13 @@ pub fn routes(route: &mut Router) {
         route.get("/admin", admin::show);
         route.post("/admin/invites", admin::store);
         route.post("/admin/invites/{invite}/revoke", admin::revoke);
+        route.post("/admin/users/{user}/promote", admin::promote);
+        route.post("/admin/users/{user}/demote", admin::demote);
+        route.post("/admin/users/{user}/disable", admin::disable);
+        route.post("/admin/users/{user}/enable", admin::enable);
+        route.post("/admin/users/{user}/reset-password", admin::reset_password);
+        route.post("/admin/users/{user}/revoke-tokens", admin::revoke_tokens);
+        route.post("/admin/settings", admin::update_settings);
         route.get("/notifications", notifications::index);
         route.post("/notifications/read-all", notifications::read_all);
         route.post("/settings/password", settings::update_password);

@@ -12,8 +12,12 @@ use crate::http::handlers::dashboard;
 use crate::models::{InstanceSetting, Invite, InviteConsumed, User};
 
 #[laravel::auth::page(login)]
-pub async fn show_login() -> Page {
-    inertia::render("Auth/Login", props! {})
+pub async fn show_login(request: Request) -> laravel::Result<Page> {
+    // A refused login leaves its decision label in the session, so the page
+    // it redirects back to can show it (O20).
+    let login_refusal: Option<String> = request.session()?.pull("login_refusal");
+
+    Ok(inertia::render("Auth/Login", props! { login_refusal }))
 }
 
 /// The `?invite=` query parameter both register routes carry (F317/F318): the
@@ -182,6 +186,19 @@ pub struct Credentials {
 
 /// Five failed attempts per minute per email and IP address, cleared on success.
 pub async fn login(auth: Auth<User>, login: ValidRequest<Credentials>) -> laravel::Result<Redirect> {
+    // L5/F124: a disabled account may not sign in, even with the correct
+    // password — refuse before the attempt, and leave the account-disabled
+    // label in the session for the login page the refusal lands on.
+    if let Some(account) = User::first_where(User::email.eq(&login.email)).await?
+        && account.disabled_at.is_some()
+    {
+        login
+            .request()
+            .session()?
+            .put("login_refusal", "account-disabled");
+        return Ok(Redirect::back().with_errors(InvalidInput::new().with("login", "account-disabled")));
+    }
+
     let limit = Limit::per_minute(5);
 
     let key = format!("login:{}|{}", login.email, login.request().ip());
