@@ -636,36 +636,22 @@ met
 #### Observations
 
 ```text
-Environment: scratch DB kiln_examine on kiln-pg (172.18.0.2:5432) migrated (30 migrations); reverb:start, queue:work and 'kiln serve --port 8000' running with APP_ENV=local APP_DEBUG=true APP_URL=http://127.0.0.1:8000 DATABASE_URL=.../kiln_examine CACHE_STORE=database QUEUE_CONNECTION=database SESSION_DRIVER=database BROADCAST_CONNECTION=reverb INERTIA_SSR=false MAIL_MAILER=log; GET /up returns 200, guests redirect / and /repositories/new to /login. Declared suite e2e run once via 'nwdes examine suite --workspace /tmp/nwdes-examine-s7xm30q2 e2e' with CHROME_PATH=/usr/bin/google-chrome and BASE_URL=http://127.0.0.1:8000 forwarded: exit 0; kept output scratch/suite-output/e2e.stdout shows the core loop passed end-to-end in a real Chrome: register, open /repositories/new from the command palette, create a repository from the new page without build commands, open a change request, open the worktree, edit README.md, save, commit and fire checks, wait for the firing, land the change request; final line '✓ core loop passed: <forwarded>/repositories/1 · change request 1'.
+Declared e2e suite (npm run test:e2e, real Chrome via CHROME_PATH, BASE_URL=http://127.0.0.1:8000) ran once against the rework candidate on a fresh DB (kiln_examine2) with own serve/queue/reverb on 127.0.0.1:8000: exit 0, kept output line '✓ core loop passed: <forwarded>/repositories/1 · change request 1' (register -> palette -> create repo on /repositories/new without commands -> open CR -> worktree edit -> commit & fire checks -> build succeeded -> land).
 ```
 
 ```text
-GET /repositories/new as a signed-in user (real Chrome, BASE_URL=http://127.0.0.1:8000): headings 'new repository', 'Create', 'Import from an existing URL'; form fields are exactly name (text), description (optional), starter_ci checkbox with checked=true by default (label 'Add a starter CI workflow', help text 'Seeds .kiln/workflows/ci.toml with one editable job that fires on every push and change request. Uncheck to start with just the README.'), and import_url ('Public URL', placeholder https://github.com/owner/repo); submit buttons 'Create repository' and 'Import repository'; zero fields matching command/mirror and the page text never mentions 'commands' or 'mirror'.
-```
-
-```text
-Create flow (real Chrome): POST /repositories with name=probe-alpha, description, starter_ci left at its default on -> 302 redirect landing on /repositories/2 (repo page h1 'probe-alpha'); the seeded first commit 'Initialize probe-alpha' on main contains README.md and .kiln/workflows/ci.toml, whose content is a clear editable starter job (name='CI', on=['push','change_request'], one [jobs.build] job with a single echo step and the comment 'Edit this file to run your real checks'). With the checkbox unchecked (probe-beta -> /repositories/3) the first commit contains README.md only, no ci.toml.
+E1 probe (real Chrome, signed-in user on GET /repositories/new): input[name=name] present (1), description field present (1), input[name=starter_ci] present (1) and CHECKED by default with label 'Add a starter CI workflow', zero [name=commands] inputs and no name="commands" anywhere in the page HTML, input[name=import_url] present (1) in a visible Import section alongside a visible Create section. No page errors.
 ```
 
 ### E2
 
-unmet
+met
 
 #### Observations
 
 ```text
-Negative create cases as a signed-in user (real Chrome): (1) duplicate name probe-alpha -> POST /repositories returns 302 to /repositories/new, the re-rendered page has props.errors={} , no [role=alert]/error element, no aria-invalid, no error text in body innerText, and the name input is cleared; no new repositories row (count stayed 1) and no new storage/repos directory. (2) invalid name 'bad name!!' -> identical silent 302 with empty errors bag. (3) Via the JSON API (Accept: application/json) the same two failures return 422 with {'message':'The name has already been taken.'/'The name field format is invalid.','errors':{'name':[...]}} - so the message exists at the API layer but is never rendered inline on the form.
+E2 probe (real Chrome, rework candidate): after creating repo 'probe1-repo-<stamp>' (landed on /repositories/2), resubmitting the SAME name on /repositories/new kept URL at /repositories/new, showed [role=alert] 'The name has already been taken.', set input[name=name] aria-invalid="true", and created no new row on / (repo link count stayed 1) and no new storage/repos directory. Invalid name 'bad name!!' showed [role=alert] 'The name field format is invalid.' with aria-invalid="true" and likewise no row/directory. A failed import (import_url=https://invalid.invalid/x/y.git) stayed on /repositories/new with an inline alert and left no new repository on / and no new storage/repos directory.
 ```
-
-```text
-Failed import (real Chrome): POST /repositories with name=probe-imp5 and import_url=https://invalid.invalid/x/y.git returns 409 and renders a message page: "409 THE IMPORT FROM HTTPS://INVALID.INVALID/X/Y.GIT FAILED - IS THE URL REACHABLE AND PUBLIC? (THE COMMAND git clone --bare <url> ./storage/repos/6.git FAILED WITH EXIT CODE 128 ...) The kiln refused this. Read the message, adjust, and fire again."; afterwards no repositories row like probe-imp% exists (count 0), the storage/repos directory count is unchanged, and the dashboard lists no trace of it. An import_url containing shell metacharacters (https://invalid.invalid/a;touch MARKER;#) is rejected by format validation with 422 "The import url field format is invalid." and executes nothing (marker file absent) - no command injection via import_url observed.
-```
-
-product_violation
-
-#### Waiver
-
-None.
 
 ### E3
 
@@ -674,7 +660,7 @@ met
 #### Observations
 
 ```text
-Create flow (real Chrome): POST /repositories with name=probe-alpha, description, starter_ci left at its default on -> 302 redirect landing on /repositories/2 (repo page h1 'probe-alpha'); the seeded first commit 'Initialize probe-alpha' on main contains README.md and .kiln/workflows/ci.toml, whose content is a clear editable starter job (name='CI', on=['push','change_request'], one [jobs.build] job with a single echo step and the comment 'Edit this file to run your real checks'). With the checkbox unchecked (probe-beta -> /repositories/3) the first commit contains README.md only, no ci.toml.
+E3 probe (real Chrome + git ls-tree on the seeded bare repo): creating with the starter-CI checkbox ON landed on /repositories/3 and its first commit (HEAD) contains exactly [.kiln/workflows/ci.toml, README.md]; the ci.toml is a clear editable starter job (name="CI", on push/change_request, comment 'Edit this file to run your real checks', jobs.build with a replaceable echo step). Creating with the checkbox OFF landed on /repositories/4 whose first commit contains only [README.md]. The repository page itself references the workflow. No page errors.
 ```
 
 ### E4
@@ -684,7 +670,7 @@ met
 #### Observations
 
 ```text
-Dashboard / for a fresh signed-in user with nothing yet (real Chrome): h1 'dashboard' with blurb 'Your repositories, open changes, and what the kiln is telling you.'; section headings in order: 'open change requests', 'repositories', 'notifications'; exactly two visible anchors labeled 'New repository', both href=/repositories/new - one primary-styled (filled bg-ember button in the page header) and one secondary small link inside the empty state (bg-kiln-surface text-xs), so exactly one primary 'New repository' action; the empty state text mentions opening a change request, committing, and passing evidence/checks (the three-step loop).
+E4/E8 probe on GET / as a fresh signed-in user (real Chrome): h1 'dashboard' with subtitle; exactly one PRIMARY 'New repository' action (ember button-styled <a href=/repositories/new>) beside the heading — the only other 'New repository' link is a small non-primary inline link inside the empty state, which reads 'Three steps and your work lands on passing evidence: 1 Open a change request 2 Commit in the browser 3 Land on passing evidence'. No 'journey' anywhere in the visible page text; page props (Inertia data-page) have keys change_requests/repositories/notifications only, no journey prop/feed.
 ```
 
 ### E5
@@ -694,7 +680,7 @@ met
 #### Observations
 
 ```text
-Dashboard / for a signed-in user owning repo probe-fixture with open CR #2, two succeeded builds and unread notifications (real Chrome; CR branch change/1 was pushed via git smart HTTP and fired build 3 'succeeded'): sections render in order - heading, then 'open change requests' row '#1 Probe CR for dashboard | probe-fixture | change/1 | open | succeeded' as a link href=/change-requests/2 (GET /change-requests/2 renders the CR page, h1 '#1 Probe CR for dashboard open'); props change_requests[0] carries title, head_branch, base_branch, state, repository, link, latest_check={id:3,status:'succeeded'}; then 'repositories' row 'probe-fixture | fixture repo for dashboard sections | 1 open change' linking to /repositories/4 (props repositories[0] has name, description, link, open_change_count:1); then 'notifications' listing unread entries each as a link to its target ('firing passed - firing #3 passed' -> /builds/3, 'firing started - firing #3 started on change/1' -> /builds/3, etc.; props notifications[] each have journey_event summary and link).
+E5/E6/E7/E8 probe on GET / as a signed-in user owning a repo with an OPEN change request whose fired build succeeded (real Chrome, full UI loop: create repo -> open CR -> worktree edit -> commit & fire checks -> build 'succeeded'): OPEN CHANGE REQUESTS row renders '#1 <title> <repo> · change/1 | open | succeeded' (title, repository, branch, state, latest check state) and its link lands on /change-requests/2. REPOSITORIES row renders '<name> <description> 1 open change' with link /repositories/5 (name, description, open-change count, link). NOTIFICATIONS shows unread items ('firing passed', 'firing started') each rendered as a working link to its target (/builds/2). Sections render in order heading -> open change requests -> repositories -> notifications. No 'journey' in visible text; props carry no journey feed/prop — the only 'journey' string in the raw HTML is the nested journey_event descriptor inside each notification item, not a feed. No page errors.
 ```
 
 ### E6
@@ -704,7 +690,7 @@ met
 #### Observations
 
 ```text
-Dashboard / for a signed-in user owning repo probe-fixture with open CR #2, two succeeded builds and unread notifications (real Chrome; CR branch change/1 was pushed via git smart HTTP and fired build 3 'succeeded'): sections render in order - heading, then 'open change requests' row '#1 Probe CR for dashboard | probe-fixture | change/1 | open | succeeded' as a link href=/change-requests/2 (GET /change-requests/2 renders the CR page, h1 '#1 Probe CR for dashboard open'); props change_requests[0] carries title, head_branch, base_branch, state, repository, link, latest_check={id:3,status:'succeeded'}; then 'repositories' row 'probe-fixture | fixture repo for dashboard sections | 1 open change' linking to /repositories/4 (props repositories[0] has name, description, link, open_change_count:1); then 'notifications' listing unread entries each as a link to its target ('firing passed - firing #3 passed' -> /builds/3, 'firing started - firing #3 started on change/1' -> /builds/3, etc.; props notifications[] each have journey_event summary and link).
+E5/E6/E7/E8 probe on GET / as a signed-in user owning a repo with an OPEN change request whose fired build succeeded (real Chrome, full UI loop: create repo -> open CR -> worktree edit -> commit & fire checks -> build 'succeeded'): OPEN CHANGE REQUESTS row renders '#1 <title> <repo> · change/1 | open | succeeded' (title, repository, branch, state, latest check state) and its link lands on /change-requests/2. REPOSITORIES row renders '<name> <description> 1 open change' with link /repositories/5 (name, description, open-change count, link). NOTIFICATIONS shows unread items ('firing passed', 'firing started') each rendered as a working link to its target (/builds/2). Sections render in order heading -> open change requests -> repositories -> notifications. No 'journey' in visible text; props carry no journey feed/prop — the only 'journey' string in the raw HTML is the nested journey_event descriptor inside each notification item, not a feed. No page errors.
 ```
 
 ### E7
@@ -714,7 +700,7 @@ met
 #### Observations
 
 ```text
-Dashboard / for a signed-in user owning repo probe-fixture with open CR #2, two succeeded builds and unread notifications (real Chrome; CR branch change/1 was pushed via git smart HTTP and fired build 3 'succeeded'): sections render in order - heading, then 'open change requests' row '#1 Probe CR for dashboard | probe-fixture | change/1 | open | succeeded' as a link href=/change-requests/2 (GET /change-requests/2 renders the CR page, h1 '#1 Probe CR for dashboard open'); props change_requests[0] carries title, head_branch, base_branch, state, repository, link, latest_check={id:3,status:'succeeded'}; then 'repositories' row 'probe-fixture | fixture repo for dashboard sections | 1 open change' linking to /repositories/4 (props repositories[0] has name, description, link, open_change_count:1); then 'notifications' listing unread entries each as a link to its target ('firing passed - firing #3 passed' -> /builds/3, 'firing started - firing #3 started on change/1' -> /builds/3, etc.; props notifications[] each have journey_event summary and link).
+E5/E6/E7/E8 probe on GET / as a signed-in user owning a repo with an OPEN change request whose fired build succeeded (real Chrome, full UI loop: create repo -> open CR -> worktree edit -> commit & fire checks -> build 'succeeded'): OPEN CHANGE REQUESTS row renders '#1 <title> <repo> · change/1 | open | succeeded' (title, repository, branch, state, latest check state) and its link lands on /change-requests/2. REPOSITORIES row renders '<name> <description> 1 open change' with link /repositories/5 (name, description, open-change count, link). NOTIFICATIONS shows unread items ('firing passed', 'firing started') each rendered as a working link to its target (/builds/2). Sections render in order heading -> open change requests -> repositories -> notifications. No 'journey' in visible text; props carry no journey feed/prop — the only 'journey' string in the raw HTML is the nested journey_event descriptor inside each notification item, not a feed. No page errors.
 ```
 
 ### E8
@@ -724,5 +710,9 @@ met
 #### Observations
 
 ```text
-Journey-feed absence on dashboard / (real Chrome, full page HTML including the embedded Inertia data-page JSON): zero occurrences of 'journey' in the whole HTML; dashboard props keys are exactly errors, name, auth, features, palette, head, change_requests, repositories, notifications - no journey or feed prop; no journey feed is rendered; the only 'journey' wording found anywhere is prose on the /notifications page ('every entry comes from the journey'), not on the dashboard. Also observed: right after the e2e suite ran, storage/repos contained 2.git while the repositories table had only row id 1; after my own create of repository id 2 that directory was reused, so dirs and rows are consistent again (1.git-4.git <-> rows 1-4).
+E4/E8 probe on GET / as a fresh signed-in user (real Chrome): h1 'dashboard' with subtitle; exactly one PRIMARY 'New repository' action (ember button-styled <a href=/repositories/new>) beside the heading — the only other 'New repository' link is a small non-primary inline link inside the empty state, which reads 'Three steps and your work lands on passing evidence: 1 Open a change request 2 Commit in the browser 3 Land on passing evidence'. No 'journey' anywhere in the visible page text; page props (Inertia data-page) have keys change_requests/repositories/notifications only, no journey prop/feed.
+```
+
+```text
+E5/E6/E7/E8 probe on GET / as a signed-in user owning a repo with an OPEN change request whose fired build succeeded (real Chrome, full UI loop: create repo -> open CR -> worktree edit -> commit & fire checks -> build 'succeeded'): OPEN CHANGE REQUESTS row renders '#1 <title> <repo> · change/1 | open | succeeded' (title, repository, branch, state, latest check state) and its link lands on /change-requests/2. REPOSITORIES row renders '<name> <description> 1 open change' with link /repositories/5 (name, description, open-change count, link). NOTIFICATIONS shows unread items ('firing passed', 'firing started') each rendered as a working link to its target (/builds/2). Sections render in order heading -> open change requests -> repositories -> notifications. No 'journey' in visible text; props carry no journey feed/prop — the only 'journey' string in the raw HTML is the nested journey_event descriptor inside each notification item, not a feed. No page errors.
 ```
