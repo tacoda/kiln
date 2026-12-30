@@ -451,4 +451,54 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+Search page (GET /search, running release binary target/release/kiln) is an Inertia page whose props carry: q, filters{repository,type}, counts{sessions,logs,console}, pagination per type {page,per_page:20,total,prev,next}, repositories (the viewer's readable-repo list of {id,name}), and session_hits/log_hits/console_hits. Each hit carries its context (excerpt_before/excerpt_match/excerpt_after; command for console; name for log; prompt for session), repository name, and a link target id: console hits have console_run_id + change_request_id, log hits build_id, session hits agent_run_id.
+```
+
+```text
+E1 scope, observed live with three users on repos alpha (alice owner, bob member), sample and vault (alice only): as alice GET /search?q=needle returned session hits (agent_run_id 1 and 2, with prompt+excerpt+repository), log hits (build_id 2 and 3, name+excerpt+repository), and console hits (console_run_id 1 and 2, change_request_id, command, excerpt, repository) — one box, all three hit types, each with context, repository, and link ids. As bob the same query returned only alpha hits (2 sessions / 3 logs / 1 console, repositories list = [alpha]); as carol (no memberships) it returned zero hits and an empty repositories list. Vault-only needles (q=vault-log-needle-88, q=vault-console-needle-99, q=vault-session-needle-77) returned zero counts for both bob and carol. Crafted URL /search?q=needle&repository=vault as bob returned HTTP 200 with filters.repository echoed, all counts 0, no hits, and the readable-repository list still [alpha] — no widening, no leak. bob and carol GET /repositories/2 and /change-requests/2 (vault) received HTTP 403. Console hit from the alpha change-request worktree (S4): /search?q=needle-zq7_console_line as bob listed the console hit with command, excerpt, repository alpha, and change_request_id 1 (link target /change-requests/1).
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+E2 excerpt/highlight, observed live: a build-step log line of 600 chars (300 A's + needle-longline + 300 B's) searched with q=needle-longline returned excerpt_before of 81 chars ('…' + 80 A's), excerpt_match 'needle-longline', excerpt_after of 81 chars (80 B's + '…') — centered on the first match (~80 chars each side, ellipsized), not a raw prefix, and the long single-line log still excerpts around the match. The match is delivered as a distinct excerpt_match field (what the page wraps in <mark>). Hostile-input case: a log line 'safe prefix line <b>needle-html</b> tail <script>alert(1)</script> done' and a session line containing '<img src=x onerror=alert(2)>' are returned as plain excerpt strings; in the raw HTML response the payload appears only JSON-escaped (\u003cscript\u003e — zero occurrences of raw '<script>alert' in the response body), so log text and query cannot inject markup into the page payload. Queries that are themselves markup (q=<script>, q=alert(1), q=onerror=alert(2)) matched literally as text against the lines containing them.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+E3 filters/literals, observed live: /search?q=pageprobe&repository=alpha&type=logs (alice) returned exactly 25 log hits all from repository alpha with filters={repository:alpha,type:logs} and counts={sessions:0,logs:25,console:0} rendered in props; type=console and type=sessions narrowed to only those hit arrays (totals retained in counts). bob with q=pageprobe&repository=alpha saw the same 25 alpha hits; bob with repository=vault or repository=nonexistent got 0 hits everywhere and the readable list stayed [alpha] — an unreadable repository param neither widens scope nor leaks. Wildcards are literal: q=% matched only the 1 line containing a literal '%', q=_ matched only the 2 lines containing a literal '_' (not all 30+ rows), q='100%' matched only the line with '100%'. The query is trimmed: q='  needle-html  ' was echoed as q='needle-html' and matched. Empty query: /search and /search?q='   ' both render with q=null and zero counts, while /search?q=zzz-nothing-matches-this renders with q set and zero counts — the two states are distinguishable in the page data.
+```
+
+```text
+Edge-case defect observed (no leak): GET /search?repository=<any name> (with or without q) as a signed-in user who can read ZERO repositories (carol) returns HTTP 500 — the server log shows a sqlx error 'SQL expansion requires at least one value or row' in the search handler (empty readable-repo IN list). The error page lists no hits and the readable-repository list stays empty, so scope is not widened and nothing leaks; users with at least one readable repository (bob) get HTTP 200 with zero counts for unreadable or nonexistent repository params. Related refusal surfaces: unauthorized page access (bob GET /repositories/2, /change-requests/2) returns HTTP 403 with message 'This action is unauthorized.' — it says what failed but not why or how to fix.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+E4 pagination, observed live with 25 log hits (q=pageprobe): page 1 returned 20 hits with pagination.logs={page:1,per_page:20,total:25,next:'/search?q=pageprobe&page=2'}; ?page=2 returned hits 21-25 (5 hits) with prev='/search?q=pageprobe'; with filters, next/prev URLs carried query and filters ('/search?q=pageprobe&repository=alpha&type=logs&page=2', prev '/search?q=pageprobe&repository=alpha&type=logs'); each hit type (sessions/logs/console) has its own pagination block with per_page=20. Out-of-range page: ?page=99 returned page=99 with 0 hits while total stayed 25 and prev='/search?q=pageprobe&page=98' — it did not silently clamp. Truncation is indicated by total + next URL rather than rendering all hits (only 20 of 25 render on page 1). Empty query (q=null) and no-results (q set, zero counts) remain distinct states.
+```
+
+```text
+E3 filters/literals, observed live: /search?q=pageprobe&repository=alpha&type=logs (alice) returned exactly 25 log hits all from repository alpha with filters={repository:alpha,type:logs} and counts={sessions:0,logs:25,console:0} rendered in props; type=console and type=sessions narrowed to only those hit arrays (totals retained in counts). bob with q=pageprobe&repository=alpha saw the same 25 alpha hits; bob with repository=vault or repository=nonexistent got 0 hits everywhere and the readable list stayed [alpha] — an unreadable repository param neither widens scope nor leaks. Wildcards are literal: q=% matched only the 1 line containing a literal '%', q=_ matched only the 2 lines containing a literal '_' (not all 30+ rows), q='100%' matched only the line with '100%'. The query is trimmed: q='  needle-html  ' was echoed as q='needle-html' and matched. Empty query: /search and /search?q='   ' both render with q=null and zero counts, while /search?q=zzz-nothing-matches-this renders with q set and zero counts — the two states are distinguishable in the page data.
+```
