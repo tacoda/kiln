@@ -477,6 +477,7 @@ async fn the_admin_page_lists_users_repositories_invites_and_the_audit_trail(app
     })
     .await?;
     let _repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),
@@ -708,6 +709,7 @@ async fn a_disabled_users_git_push_is_challenged(app: Application) -> laravel::R
     })
     .await?;
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),
@@ -867,6 +869,7 @@ async fn an_admin_revokes_a_users_git_tokens_and_the_old_token_gets_401(app: App
     })
     .await?;
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),
