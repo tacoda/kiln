@@ -1,3 +1,4 @@
+import { usePage } from '@inertiajs/react';
 import { useId } from 'react';
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
 
@@ -25,6 +26,8 @@ export function FormField({
     hint,
     error,
     className = '',
+    name,
+    defaultValue,
     children,
     ...rest
 }: Common & { as?: FieldKind; id?: string } & Partial<
@@ -38,6 +41,11 @@ export function FormField({
     const errorId = `${fieldId}-error`;
     const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined;
 
+    // A submission that was sent back (a refusal or a validation error)
+    // flashes its input; restore it when no explicit default was given.
+    const { old } = usePage<{ old?: Record<string, unknown> | null }>().props;
+    const flashed = name != null && old && typeof old[name] === 'string' ? (old[name] as string) : undefined;
+
     const aria = {
         id: fieldId,
         'aria-invalid': error ? true : undefined,
@@ -45,21 +53,23 @@ export function FormField({
         className: CONTROL,
     };
 
+    const control = { name, defaultValue: defaultValue ?? flashed };
+
     return (
         <div className={className}>
             <label htmlFor={fieldId} className="mb-1 block font-mono text-xs uppercase tracking-wider text-kiln-muted">
                 {label}
             </label>
             {as === 'textarea' ? (
-                <textarea {...aria} {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}>
+                <textarea {...aria} {...control} {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}>
                     {children}
                 </textarea>
             ) : as === 'select' ? (
-                <select {...aria} {...(rest as SelectHTMLAttributes<HTMLSelectElement>)}>
+                <select {...aria} {...control} {...(rest as SelectHTMLAttributes<HTMLSelectElement>)}>
                     {children}
                 </select>
             ) : (
-                <input {...aria} {...(rest as InputHTMLAttributes<HTMLInputElement>)} />
+                <input {...aria} {...control} {...(rest as InputHTMLAttributes<HTMLInputElement>)} />
             )}
             {hint && (
                 <p id={hintId} className="mt-1 text-xs text-kiln-muted">

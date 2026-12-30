@@ -22,12 +22,17 @@ impl inertia::Middleware for HandleInertiaRequests {
         // layout still keys off auth.user.is_admin; this is the link itself.
         let admin_link: Option<&'static str> = user.as_ref().filter(|user| user.is_admin).map(|_| "/admin");
 
+        // The input a failed submission flashed, so a page the user is sent
+        // back to can restore what they had entered.
+        let old = request.session()?.get::<serde_json::Value>("_old_input");
+
         Ok(props! {
             name => laravel::config().app.name.clone(),
             auth => serde_json::json!({ "user": user }),
             admin_link,
             features => features,
             palette => palette,
+            old => old,
         })
     }
 

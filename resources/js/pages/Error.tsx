@@ -27,23 +27,22 @@ export default function Error({ error }: Props) {
             <main className="max-w-md rounded-lg border border-kiln-border bg-kiln-surface/60 p-8 text-center">
                 <KilnMark className="mx-auto h-10 w-10 text-ember" aria-hidden="true" />
                 <p className="mt-4 font-mono text-4xl text-ember-bright">{error.status}</p>
-                <p className="mt-2 font-mono text-xs uppercase tracking-wider text-kiln-muted">{error.message}</p>
+                <p className="mt-2 font-mono text-xs text-kiln-muted">{error.message}</p>
                 {HINTS[error.status] && <p className="mt-4 text-sm text-kiln-dim">{HINTS[error.status]}</p>}
                 <div className="mt-6 flex justify-center gap-3">
+                    <button
+                        type="button"
+                        onClick={() => window.history.back()}
+                        className="rounded-md bg-ember px-4 py-2 text-xs font-medium text-kiln-bg hover:bg-ember-bright"
+                    >
+                        back to where you were
+                    </button>
                     <Link
                         href="/"
-                        className="rounded-md bg-ember px-4 py-2 text-xs font-medium text-kiln-bg hover:bg-ember-bright"
+                        className="rounded-md border border-kiln-border-bright px-4 py-2 font-mono text-xs text-kiln-dim hover:border-ember"
                     >
                         back to the dashboard
                     </Link>
-                    {error.status === 409 && (
-                        <Link
-                            href="/settings"
-                            className="rounded-md border border-kiln-border-bright px-4 py-2 font-mono text-xs text-kiln-dim hover:border-ember"
-                        >
-                            settings
-                        </Link>
-                    )}
                 </div>
             </main>
         </div>

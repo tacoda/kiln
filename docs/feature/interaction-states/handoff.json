@@ -1,0 +1,325 @@
+{
+"counters": {
+"F": 42,
+"P": 10,
+"S": 5
+},
+"design": {
+"paradigm": "procedural",
+"slices": {
+"S1": {
+"oracle": "tests/interaction_states.rs",
+"public_oracle": {
+"expected": "F21",
+"falsifier": "F22",
+"promises": [
+"P6"
+],
+"stimulus": "F20"
+},
+"targets": [
+{
+"change": "Extend",
+"path": "src/app.rs"
+},
+{
+"change": "Extend",
+"path": "src/http/middleware/handle_inertia_requests.rs"
+},
+{
+"change": "Extend",
+"path": "resources/js/layouts/app_layout.tsx"
+},
+{
+"change": "Extend",
+"path": "resources/js/components/form_field.tsx"
+},
+{
+"change": "Extend",
+"path": "tests/interaction_states.rs"
+}
+],
+"verification": [
+"cargo test --test interaction_states -- --test-threads=1"
+]
+},
+"S2": {
+"oracle": "tests/e2e/core-loop.mjs",
+"public_oracle": {
+"expected": "F26",
+"falsifier": "F27",
+"promises": [
+"P7"
+],
+"stimulus": "F25"
+},
+"targets": [
+{
+"change": "Create",
+"path": "resources/js/components/confirm_form.tsx"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/ChangeRequests/Show.tsx"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/ChangeRequests/Files.tsx"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/Settings.tsx"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/Repositories/Show.tsx"
+},
+{
+"change": "Extend",
+"path": "tests/e2e/core-loop.mjs"
+}
+],
+"verification": [
+"npm run test:e2e"
+]
+},
+"S3": {
+"oracle": "tests/e2e/core-loop.mjs",
+"public_oracle": {
+"expected": "F31",
+"falsifier": "F32",
+"promises": [
+"P8"
+],
+"stimulus": "F30"
+},
+"targets": [
+{
+"change": "Extend",
+"path": "resources/js/pages/ChangeRequests/Show.tsx"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/ChangeRequests/Files.tsx"
+}
+],
+"verification": [
+"npm run test:e2e"
+]
+},
+"S4": {
+"oracle": "tests/e2e/core-loop.mjs",
+"public_oracle": {
+"expected": "F36",
+"falsifier": "F37",
+"promises": [
+"P9"
+],
+"stimulus": "F35"
+},
+"targets": [
+{
+"change": "Extend",
+"path": "resources/js/pages/ChangeRequests/Files.tsx"
+},
+{
+"change": "Extend",
+"path": "tests/e2e/core-loop.mjs"
+}
+],
+"verification": [
+"npm run test:e2e"
+]
+},
+"S5": {
+"oracle": "tests/interaction_states.rs",
+"public_oracle": {
+"expected": "F41",
+"falsifier": "F42",
+"promises": [
+"P10"
+],
+"stimulus": "F40"
+},
+"targets": [
+{
+"change": "Extend",
+"path": "src/app.rs"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/Error.tsx"
+},
+{
+"change": "Extend",
+"path": "tests/interaction_states.rs"
+}
+],
+"verification": [
+"cargo test --test interaction_states -- --test-threads=1"
+]
+}
+}
+},
+"facts": {
+"F1": "GitHub issue tacoda/kiln#6 — Interaction states: inline refusals, confirmations, loading, and unsaved guards.\n\n## Outcome\n\nFailed actions keep the user on the page with their input intact and an actionable message; destructive actions ask first; loading, empty and unsaved states are honest; inner errors and filesystem paths never leak.\n\n## Why now\n\nRefusals (land, approve, dispatch, rebase, save, environment/mirror/member operations) navigate to a full-page error and lose context; some errors leak absolute paths or are uppercased; destructive actions use bare `window.confirm` or none; the editor has no unsaved guard when switching files; double submits and stale loading states are possible. Review findings U-08, U-09, U-10, team finding 9, solo finding 9 and E-8 error handling remain open.\n\n## Requirements\n\n- Inline refusals: actions that are expected to fail with a user-fixable reason (landing without evidence, stale approval, dispatch without a provider, rebase conflict state, save/rename/delete failures, workflow validation, environment/mirror/member forms, workflow run validation) redirect back to the originating page with a flash error shown inline beside the action/form. Preserve entered input. Keep dedicated 403/404/500 pages for direct navigation.\n- Error pages and messages: human-size sentences (no uppercase transformations), a contextual next-step link (e.g., back to the change request, not always Settings), never show absolute filesystem paths or raw OS/DB errors; log the detail server-side and show a short reference. 500s must not leak internals.\n- Confirmations: replace browser `confirm()` and unconfirmed destructive forms with the shared accessible ConfirmDialog for at least: close change request, delete file, retire environment, delete/disable mirror, remove member, delete skill/plugin, replace git token, delete repository, cancel a run. Text names the exact consequence and whether it can be undone.\n- Loading and submissions: show a navigation progress indicator; every submit button disables and shows processing while in flight; no double submits; pages should render a loading state rather than blank when live props have not arrived; failures of background refreshes do not blank the page silently.\n- Unsaved guard in Files editor: browser `beforeunload` and in-app file switch/tab change when dirty; explicit \"unsaved\" indicator; after save it clears; failed content fetch shows an error with retry instead of a blank editor.\n- Tests: refusal stays on page with message and preserved input (at least dispatch-provider, land-stale, save failure); confirm dialog keyboard/focus; unsaved guard navigation; 500 page hides a temporary absolute path; E2E adapted.\n\n## Acceptance criteria\n\n- [ ] Call-out flows land back on their page with an inline message and no lost input.\n- [ ] Destructive actions use the accessible dialog; no `window.confirm` remains.\n- [ ] Loading/processing/empty/error states are distinct; no double-submit; unsaved guard works.\n- [ ] Error pages never expose absolute paths or internal messages.\n- [ ] Tests and E2E pass.\n\n## Out of scope\n\nTransactional conflict detection in the editor (separate worktree-safety issue), optimistic updates, new features.\n\n## Dependencies\n\nUses the components from `#2`.",
+"F11": "Confirmations are accessible and explicit",
+"F13": "Honest loading and processing states",
+"F15": "Unsaved-work guard in the editor",
+"F17": "Error pages never leak internals",
+"F18": "P1",
+"F19": "A refused action on an Inertia visit redirects back to the originating page with the reason in flash data and the submitted input preserved",
+"F2": "Failed actions keep the user on the page with input intact and an actionable inline message; destructive actions ask via the accessible ConfirmDialog; loading/processing/empty/error states are distinct with no double submits; the Files editor guards unsaved changes; error pages never leak paths or internals.",
+"F20": "POST an action that is refused (approve own change, land a decided request, dispatch without a provider, save without a worktree) with X-Inertia",
+"F21": "303 back to the originating page; the page's flash.error names the reason; the flashed input is restored",
+"F22": "The refusal renders a full-page 409 error or the input is lost",
+"F23": "P2",
+"F24": "Destructive actions ask through the shared accessible ConfirmDialog naming the exact consequence; no bare confirm() remains",
+"F25": "Click close change request, delete file, retire environment, disable mirror, remove member, delete skill/plugin, replace token, delete repository, cancel run",
+"F26": "An alertdialog opens; Escape cancels; confirming submits the action",
+"F27": "A destructive action runs without the dialog or a bare window.confirm remains",
+"F28": "P3",
+"F29": "Submit buttons disable and show processing while in flight; pages show loading states instead of blank; failed background refreshes keep the page and say so",
+"F3": "Failed actions (land, approve, dispatch, rebase, save/rename/delete, workflow/environment/mirror/member forms, workflow run validation) redirect back to the originating page with an inline flash error and preserved input; dedicated 403/404/500 pages remain for direct navigation.",
+"F30": "Submit any form; trigger the console refresh failure path",
+"F31": "The submit button is disabled and shows processing; no double submit; the page is never blank",
+"F32": "A submit can fire twice or a page blanks on a failed refresh",
+"F33": "P4",
+"F34": "The Files editor guards unsaved changes on file switch, tab navigation and page unload; the indicator clears on save; a failed fetch offers retry",
+"F35": "Edit a file, then click another file or a tab; reload the page; fail a content fetch",
+"F36": "A confirm dialog asks before discarding; beforeunload warns; the unsaved indicator clears after save; the fetch error shows a retry",
+"F37": "Dirty edits are silently discarded or a failed fetch blanks the editor",
+"F38": "P5",
+"F39": "Error pages render human-size messages with a contextual next-step link and never expose absolute paths or internals, including 500s in debug mode",
+"F4": "Destructive actions (close change request, delete file, retire environment, delete/disable mirror, remove member, delete skill/plugin, replace git token, delete repository, cancel a run) use the shared accessible ConfirmDialog; no window.confirm remains.",
+"F40": "Directly navigate to a missing page; trigger a 500 whose logged detail contains a temporary absolute path",
+"F41": "The 404 keeps the dedicated Error page; the 500 page shows the bare reason and never the path",
+"F42": "A 500 response body contains the absolute path or the message is uppercased",
+"F5": "Loading, processing, empty and error states are distinct: navigation progress indicator, submit buttons disable and show processing in flight, no double submits, pages render a loading state instead of blank, background refresh failures never blank the page silently.",
+"F6": "The Files editor guards unsaved changes: beforeunload and in-app file/tab switch when dirty, an explicit unsaved indicator that clears after save, and a failed content fetch shows an error with retry instead of a blank editor.",
+"F7": "Error pages and messages are human-size (no uppercase), give a contextual next-step link, and never expose absolute filesystem paths or raw OS/DB errors; 500s show a generic message with a server-side logged reference.",
+"F9": "Refusals land inline with context preserved"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F18"
+},
+{
+"id": "P7",
+"kind": "Outcome",
+"text": "F23"
+},
+{
+"id": "P8",
+"kind": "Outcome",
+"text": "F28"
+},
+{
+"id": "P9",
+"kind": "Outcome",
+"text": "F33"
+},
+{
+"id": "P10",
+"kind": "Outcome",
+"text": "F38"
+}
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F19",
+"promises": [
+"P6"
+],
+"work": {
+"size": "M",
+"value": "F9"
+}
+},
+{
+"id": "S2",
+"observation": "F24",
+"promises": [
+"P7"
+],
+"work": {
+"size": "M",
+"value": "F11"
+}
+},
+{
+"id": "S3",
+"observation": "F29",
+"promises": [
+"P8"
+],
+"work": {
+"size": "S",
+"value": "F13"
+}
+},
+{
+"id": "S4",
+"observation": "F34",
+"promises": [
+"P9"
+],
+"work": {
+"size": "M",
+"value": "F15"
+}
+},
+{
+"id": "S5",
+"observation": "F39",
+"promises": [
+"P10"
+],
+"work": {
+"size": "S",
+"value": "F17"
+}
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "interaction-states",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "L",
+"value": "F2"
+}
+}

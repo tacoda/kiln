@@ -39,13 +39,24 @@ pub fn configure() -> ApplicationBuilder {
             }
         })
         .with_errors(|errors, _| {
-            // The default error page shows a 4xx's status phrase; a refusal
-            // carries the reason a person can act on, so the page renders the
-            // Error component with the message the refusal came with.
-            // Non-Inertia requests fall back to the default rendering.
+            // A refusal from an action fired on a page (an Inertia visit) goes
+            // back to that page with the reason flashed inline, so the entered
+            // input and the page's context stay put. Direct navigation and
+            // non-Inertia clients keep the dedicated error page / JSON.
             errors.render(|refusal: &support::Refusal, request, status| {
                 let inertia = request.inertia()?;
 
+                if request.method() != &laravel::http::Method::GET && request.header("x-inertia").is_some() {
+                    inertia.flash("error", refusal.to_string());
+
+                    // The entered input is flashed too, so the page the user
+                    // lands back on can restore it.
+                    return Some(laravel::http::Redirect::back().status(303).with_input(request).into_response());
+                }
+
+                // The default error page shows a 4xx's status phrase; a refusal
+                // carries the reason a person can act on, so the page renders the
+                // Error component with the message the refusal came with.
                 Some(laravel::http::Response::new((
                     status,
                     inertia.render(
@@ -58,6 +69,34 @@ pub fn configure() -> ApplicationBuilder {
                         },
                     ),
                 )))
+            });
+
+            // A server failure never leaks its internals on a page, not even in
+            // debug mode: the detail is logged server-side (failures are
+            // reported automatically) and the page gets the bare reason phrase.
+            errors.respond(|response, _error, request| {
+                let status = response.status();
+
+                if !status.is_server_error() || request.expects_json() {
+                    return response;
+                }
+
+                let Some(inertia) = request.inertia() else {
+                    return response;
+                };
+
+                laravel::http::Response::new((
+                    status,
+                    inertia.render(
+                        "Error",
+                        inertia::props! {
+                            error => serde_json::json!({
+                                "status": status.as_u16(),
+                                "message": status.canonical_reason().unwrap_or("Server Error"),
+                            }),
+                        },
+                    ),
+                ))
             });
         })
 }

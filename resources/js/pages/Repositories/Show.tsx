@@ -6,6 +6,7 @@ import { EmptyState } from '../../components/empty_state';
 import { Chamber } from '../../components/chamber';
 import { Button } from '../../components/button';
 import { CoalBed } from '../../components/coal_bed';
+import { ConfirmForm } from '../../components/confirm_form';
 import { FormField } from '../../components/form_field';
 import { RepositoryTabs, REPOSITORY_TABS } from '../../components/repository_tabs';
 import { StatusBadge } from '../../components/status_badge';
@@ -331,17 +332,16 @@ export default function Show({
                                                 </Link>
                                             ))}
                                             {can_write && !branch.is_default && (
-                                                <Form
+                                                <ConfirmForm
                                                     action={`/repositories/${repository.id}/branches/${encodeURIComponent(branch.name)}`}
                                                     method="delete"
+                                                    title={`Delete branch ${branch.name}?`}
+                                                    body="Deletes the branch from the repository. Change requests and runs that cite it stay on the record. This cannot be undone."
+                                                    confirmLabel="delete branch"
+                                                    label="delete"
+                                                    variant="ghost"
                                                     className="ml-auto"
-                                                >
-                                                    {({ processing }) => (
-                                                        <Button type="submit" variant="ghost" processing={processing}>
-                                                            delete
-                                                        </Button>
-                                                    )}
-                                                </Form>
+                                                />
                                             )}
                                         </li>
                                     ))}
@@ -597,24 +597,18 @@ export default function Show({
                                     <div key={environment.id} className="mt-3 rounded-lg border border-kiln-border p-3">
                                         <div className="flex items-center justify-between">
                                             <span className="font-mono text-sm text-kiln-text">{environment.name}</span>
-                                            <Form
+                                            <ConfirmForm
                                                 action={`/repositories/${repository.id}/environments`}
                                                 method="delete"
-                                                className="flex items-center gap-2"
+                                                title={`Retire ${environment.name}?`}
+                                                body="Removes the deploy target and its stored variables from the repository. Deploys that already cite it stay on the record. This cannot be undone."
+                                                confirmLabel="retire target"
+                                                label="retire"
+                                                variant="ghost"
+                                                buttonClassName="font-mono text-xs text-kiln-muted hover:text-kiln-danger"
                                             >
-                                                {({ processing }) => (
-                                                    <>
-                                                        <input type="hidden" name="name" value={environment.name} />
-                                                        <button
-                                                            type="submit"
-                                                            disabled={processing}
-                                                            className="font-mono text-xs text-kiln-muted hover:text-kiln-danger disabled:opacity-40"
-                                                        >
-                                                            retire
-                                                        </button>
-                                                    </>
-                                                )}
-                                            </Form>
+                                                <input type="hidden" name="name" value={environment.name} />
+                                            </ConfirmForm>
                                         </div>
                                         <Form
                                             action={`/repositories/${repository.id}/environments`}
@@ -705,23 +699,17 @@ export default function Show({
                                             {member.role}
                                         </span>
                                         {can_admin && (
-                                            <Form
+                                            <ConfirmForm
                                                 action={`/repositories/${repository.id}/members/delete`}
-                                                method="post"
+                                                title={`Remove ${member.user.name}?`}
+                                                body="Removes them from the repository immediately; their past actions stay on the record. This cannot be undone."
+                                                confirmLabel="remove member"
+                                                label="remove"
+                                                variant="ghost"
+                                                buttonClassName="font-mono text-xs text-kiln-muted hover:text-kiln-danger"
                                             >
-                                                {({ processing }) => (
-                                                    <>
-                                                        <input type="hidden" name="user_id" value={member.user_id} />
-                                                        <button
-                                                            type="submit"
-                                                            disabled={processing}
-                                                            className="font-mono text-xs text-kiln-muted hover:text-kiln-danger disabled:opacity-40"
-                                                        >
-                                                            remove
-                                                        </button>
-                                                    </>
-                                                )}
-                                            </Form>
+                                                <input type="hidden" name="user_id" value={member.user_id} />
+                                            </ConfirmForm>
                                         )}
                                     </div>
                                 </li>
@@ -977,18 +965,16 @@ export default function Show({
                             {mirror && (
                                 <div className="mt-2 flex gap-2">
                                     {mirror.enabled ? (
-                                        <Form action={`/repositories/${repository.id}/mirrors`} method="delete">
-                                            {({ processing }) => (
-                                                <Button
-                                                    type="submit"
-                                                    variant="ghost"
-                                                    processing={processing}
-                                                    className="px-3 py-1.5 text-xs"
-                                                >
-                                                    disable mirror
-                                                </Button>
-                                            )}
-                                        </Form>
+                                        <ConfirmForm
+                                            action={`/repositories/${repository.id}/mirrors`}
+                                            method="delete"
+                                            title="Disable the mirror?"
+                                            body="Stops syncing to the remote. The mirror's settings and stored token stay, so you can enable it again — disabling is reversible."
+                                            confirmLabel="disable mirror"
+                                            label="disable mirror"
+                                            variant="ghost"
+                                            buttonClassName="px-3 py-1.5 text-xs"
+                                        />
                                     ) : (
                                         <Form action={`/repositories/${repository.id}/mirrors/enable`} method="post">
                                             {({ processing }) => (
@@ -1102,12 +1088,19 @@ export default function Show({
                                 </Form>
                             )}
 
-                            <Form
+                            <ConfirmForm
                                 action={`/repositories/${repository.id}/delete`}
                                 method="post"
+                                title={`Delete ${repository.name}?`}
+                                body="Deleting removes the repository, its storage, and all of its records. Runs still active block the deletion. This cannot be undone."
+                                confirmLabel="delete repository"
+                                label="delete repository"
+                                variant="danger"
+                                disabled={confirmDelete !== repository.name}
+                                buttonClassName="px-3 py-1.5 text-xs"
                                 className="mt-4 flex flex-wrap items-end gap-2"
                             >
-                                {({ processing, errors }) => (
+                                {({ errors }) => (
                                     <>
                                         <label className="flex-1">
                                             <span className="font-mono text-[10px] text-kiln-muted">
@@ -1120,21 +1113,12 @@ export default function Show({
                                                 className="mt-1 w-full rounded border border-kiln-border bg-kiln-surface2 px-2 py-1 font-mono text-xs"
                                             />
                                         </label>
-                                        <Button
-                                            type="submit"
-                                            variant="danger"
-                                            processing={processing}
-                                            disabled={confirmDelete !== repository.name}
-                                            className="px-3 py-1.5 text-xs"
-                                        >
-                                            delete repository
-                                        </Button>
                                         {errors.confirm && (
                                             <p className="w-full text-xs text-kiln-danger">{errors.confirm}</p>
                                         )}
                                     </>
                                 )}
-                            </Form>
+                            </ConfirmForm>
                             <p className="mt-1 font-mono text-[10px] text-kiln-muted">
                                 deleting removes the repository, its storage, and all of its records. Runs still active
                                 block the deletion.
