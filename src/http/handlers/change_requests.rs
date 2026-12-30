@@ -280,6 +280,20 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
         .explicit
         .map(|(approvals, agent)| ReviewPolicyProp { approvals, agent });
 
+    // A mid-flight rebase owns the change request's page too: it says so
+    // and names the conflicted files, with the files tab where they settle.
+    let (rebasing, conflicts) = if support::worktree_exists(&change_request).await {
+        let rebasing = support::rebase_in_progress(&change_request).await?;
+        let conflicts = if rebasing {
+            support::worktree_conflicts(&change_request).await?
+        } else {
+            Vec::new()
+        };
+        (rebasing, conflicts)
+    } else {
+        (false, Vec::new())
+    };
+
     Ok(inertia::render(
         "ChangeRequests/Show",
         props! {
@@ -306,6 +320,8 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
             review_reported,
             review_policy => review_policy_prop,
             landing_blockers,
+            rebasing,
+            conflicts,
         },
     ))
 }

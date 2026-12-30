@@ -164,6 +164,106 @@ pub async fn content(
     })))
 }
 
+/// The conflict state of one path during a mid-flight rebase: whole-file
+/// sides from the unmerged index, the hunks parsed from the marker file,
+/// whether the file is binary, and the paths still waiting. Read-only —
+/// any signed-in member may look.
+pub async fn conflict(
+    user: Authenticated<User>,
+    change_request: ChangeRequest,
+    query: Query<FilesQuery>,
+) -> laravel::Result<laravel::http::Json<serde_json::Value>> {
+    authorize(&user, &change_request).await?;
+
+    ensure_worktree(&change_request).await?;
+
+    let path = query.path.clone().or_abort(400)?;
+
+    if !support::rebase_in_progress(&change_request).await? {
+        return Err(support::refused("no rebase is in progress").into());
+    }
+
+    // Path safety first: a traversal attempt is a 400, not a conflict-state 409.
+    support::validate_conflict_path(&path)?;
+
+    let remaining = support::worktree_conflicts(&change_request).await?;
+
+    if !remaining.iter().any(|p| p == &path) {
+        return Err(support::refused(format!("'{path}' is not a conflicted path right now")).into());
+    }
+
+    let detail = support::conflict_detail(&change_request, &path).await?;
+
+    Ok(laravel::http::Json(serde_json::json!({
+        "path": detail.path,
+        "binary": detail.binary,
+        "base": detail.base,
+        "ours": detail.ours,
+        "theirs": detail.theirs,
+        "hunks": detail.hunks,
+        "remaining": remaining,
+    })))
+}
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct ResolveConflict {
+    #[validate(required, max_length(500))]
+    path: String,
+    #[validate(required, max_length(20))]
+    resolution: String,
+}
+
+/// Settles one conflicted path and stages it: ours, theirs, both, or a
+/// free edit (which is refused while conflict markers remain). Returns the
+/// paths still conflicted, so the page can show the remaining count.
+pub async fn resolve(
+    user: Authenticated<User>,
+    change_request: ChangeRequest,
+    input: ValidRequest<ResolveConflict>,
+) -> laravel::Result<laravel::http::Json<serde_json::Value>> {
+    let (input, request) = input.into_parts();
+
+    authorize_write(&user, &change_request).await?;
+
+    ensure_worktree(&change_request).await?;
+
+    // The edited content arrives base64-encoded in the raw JSON body:
+    // plain string inputs are trimmed by the framework, and a resolution must
+    // preserve the file byte for byte, trailing newline included.
+    let encoded = request.json::<serde_json::Value>().ok().and_then(|body| {
+        body.get("content_b64")
+            .and_then(|value| value.as_str())
+            .map(str::to_owned)
+    });
+
+    let content = match encoded {
+        Some(encoded) => {
+            use base64::Engine;
+
+            let bytes = match base64::engine::general_purpose::STANDARD.decode(&encoded) {
+                Ok(bytes) => bytes,
+                Err(error) => laravel::abort!(400, "content_b64 is not valid base64: {error}"),
+            };
+
+            match String::from_utf8(bytes) {
+                Ok(content) => Some(content),
+                Err(error) => laravel::abort!(400, "content_b64 is not UTF-8: {error}"),
+            }
+        }
+        None => None,
+    };
+
+    let remaining =
+        support::resolve_worktree_conflict(&change_request, &input.path, &input.resolution, content.as_deref()).await?;
+
+    Ok(laravel::http::Json(serde_json::json!({
+        "path": input.path,
+        "resolved": true,
+        "remaining": remaining,
+    })))
+}
+
 #[laravel::input]
 #[validate(authenticated)]
 pub struct SavedFile {

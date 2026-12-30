@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-const specs = ['core-loop.mjs', 'conflict-ui.mjs', 'responsive-shell.mjs'];
+const specs = ['core-loop.mjs', 'conflict-ui.mjs', 'responsive-shell.mjs', 'rebase-conflict.mjs'];
 
 let failures = 0;
 

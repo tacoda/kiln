@@ -521,6 +521,328 @@ pub async fn abort_rebase(change_request: &ChangeRequest) -> laravel::Result<()>
     Ok(())
 }
 
+/// A conflicted path, checked the way git addresses it: relative to the
+/// repository root, no traversal, no control characters. A bad path is a
+/// client error (400), not a conflict-state refusal (409).
+pub fn validate_conflict_path(path: &str) -> laravel::Result<()> {
+    if let Err(error) = super::git::validate_tree_path(path) {
+        laravel::abort!(400, "{}", error.message);
+    }
+
+    Ok(())
+}
+
+/// One side of a conflicted path, read from the unmerged index: stage 1 is
+/// the base, 2 ours (the base branch mid-rebase), 3 theirs (the change
+/// being replayed). `None` when the stage is absent — an add/add conflict
+/// has no base, a delete leaves only one side.
+pub async fn conflict_side(change_request: &ChangeRequest, stage: u8, path: &str) -> laravel::Result<Option<Vec<u8>>> {
+    validate_conflict_path(path)?;
+
+    let spec = format!(":{stage}:{path}");
+
+    let result = Process::new(["git", "show", &spec])
+        .path(worktree_dir(change_request.id))
+        .run()
+        .await?;
+
+    if result.successful() {
+        Ok(Some(result.output_bytes().to_vec()))
+    } else {
+        Ok(None)
+    }
+}
+
+/// Git's binary sniff: a NUL in the first 8000 bytes marks the blob binary.
+fn bytes_are_binary(bytes: &[u8]) -> bool {
+    bytes.iter().take(8000).any(|byte| *byte == 0)
+}
+
+/// One conflicted file as the resolution UI needs it: the three sides
+/// (absent sides are `None`), whether the file is binary, and the
+/// conflict hunks parsed from the worktree's marker file.
+#[derive(Clone, Serialize)]
+pub struct ConflictDetail {
+    pub path: String,
+    pub binary: bool,
+    pub base: Option<String>,
+    pub ours: Option<String>,
+    pub theirs: Option<String>,
+    pub hunks: Vec<ConflictHunk>,
+}
+
+/// One conflict hunk: the ours and theirs sections (and the base section
+/// when the merge style carries one).
+#[derive(Clone, Serialize)]
+pub struct ConflictHunk {
+    pub ours: String,
+    pub theirs: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub base: Option<String>,
+}
+
+/// Reads the resolution surface for one conflicted path: index stages for
+/// the whole-file sides, the worktree file for the parsed hunks.
+pub async fn conflict_detail(change_request: &ChangeRequest, path: &str) -> laravel::Result<ConflictDetail> {
+    validate_conflict_path(path)?;
+
+    let base = conflict_side(change_request, 1, path).await?;
+    let ours = conflict_side(change_request, 2, path).await?;
+    let theirs = conflict_side(change_request, 3, path).await?;
+
+    let binary = [&base, &ours, &theirs]
+        .into_iter()
+        .flatten()
+        .any(|bytes| bytes_are_binary(bytes));
+
+    let to_text = |bytes: &Option<Vec<u8>>| bytes.as_ref().map(|b| String::from_utf8_lossy(b).into_owned());
+
+    let (base, ours, theirs) = if binary {
+        (None, None, None)
+    } else {
+        (to_text(&base), to_text(&ours), to_text(&theirs))
+    };
+
+    let hunks = match read(change_request, path).await {
+        Ok(contents) if !binary => parse_conflict_hunks(&contents),
+        _ => Vec::new(),
+    };
+
+    Ok(ConflictDetail {
+        path: path.to_owned(),
+        binary,
+        base,
+        ours,
+        theirs,
+        hunks,
+    })
+}
+
+/// One parsed piece of a marker-laden file: plain text between hunks, or
+/// one conflict hunk.
+enum Segment {
+    Plain(String),
+    Hunk(ConflictHunk),
+}
+
+/// Splits a marker-laden file into plain and hunk segments. Markers are
+/// git's defaults: `<<<<<<< `, optional diff3 `||||||| `, `=======`,
+/// `>>>>>>> `.
+fn parse_segments(contents: &str) -> Vec<Segment> {
+    #[derive(PartialEq)]
+    enum Side {
+        Plain,
+        Base,
+        Ours,
+        Theirs,
+    }
+
+    let mut segments: Vec<Segment> = Vec::new();
+    let mut plain = String::new();
+    let mut side = Side::Plain;
+    let mut ours = String::new();
+    let mut theirs = String::new();
+    let mut base = String::new();
+    let mut in_hunk = false;
+
+    let flush_plain = |plain: &mut String, segments: &mut Vec<Segment>| {
+        if !plain.is_empty() {
+            segments.push(Segment::Plain(std::mem::take(plain)));
+        }
+    };
+
+    let flush_hunk =
+        |in_hunk: &mut bool, ours: &mut String, theirs: &mut String, base: &mut String, segments: &mut Vec<Segment>| {
+            if *in_hunk {
+                let base = if base.is_empty() {
+                    None
+                } else {
+                    Some(std::mem::take(base))
+                };
+                segments.push(Segment::Hunk(ConflictHunk {
+                    ours: std::mem::take(ours),
+                    theirs: std::mem::take(theirs),
+                    base,
+                }));
+                *in_hunk = false;
+            }
+        };
+
+    // split_inclusive keeps each line's own terminator, so a rebuilt
+    // resolution preserves the file byte for byte, trailing newline
+    // included.
+    for line in contents.split_inclusive('\n') {
+        let body = line
+            .strip_suffix('\n')
+            .map(|without_lf| without_lf.strip_suffix('\r').unwrap_or(without_lf))
+            .unwrap_or(line);
+
+        if body.starts_with("<<<<<<< ") {
+            flush_plain(&mut plain, &mut segments);
+            flush_hunk(&mut in_hunk, &mut ours, &mut theirs, &mut base, &mut segments);
+            in_hunk = true;
+            side = Side::Ours;
+        } else if body.starts_with(">>>>>>> ") {
+            flush_hunk(&mut in_hunk, &mut ours, &mut theirs, &mut base, &mut segments);
+            side = Side::Plain;
+        } else if in_hunk && body.starts_with("||||||| ") {
+            side = Side::Base;
+        } else if in_hunk && body == "=======" {
+            side = Side::Theirs;
+        } else {
+            match side {
+                Side::Plain => plain.push_str(line),
+                Side::Ours => ours.push_str(line),
+                Side::Theirs => theirs.push_str(line),
+                Side::Base => base.push_str(line),
+            }
+        }
+    }
+
+    flush_plain(&mut plain, &mut segments);
+    flush_hunk(&mut in_hunk, &mut ours, &mut theirs, &mut base, &mut segments);
+
+    segments
+}
+
+/// Parses a marker-laden file into its conflict hunks.
+pub fn parse_conflict_hunks(contents: &str) -> Vec<ConflictHunk> {
+    parse_segments(contents)
+        .into_iter()
+        .filter_map(|segment| match segment {
+            Segment::Hunk(hunk) => Some(hunk),
+            Segment::Plain(_) => None,
+        })
+        .collect()
+}
+
+/// Rebuilds a conflicted file's content for one whole-file resolution:
+/// plain text is kept, each hunk contributes its chosen side ("both" takes
+/// ours then theirs). `None` when the file carries no parsable hunks.
+pub fn resolved_content(contents: &str, resolution: &str) -> Option<String> {
+    let segments = parse_segments(contents);
+
+    if !segments.iter().any(|segment| matches!(segment, Segment::Hunk(_))) {
+        return None;
+    }
+
+    let mut out = String::new();
+
+    for segment in segments {
+        match segment {
+            Segment::Plain(text) => out.push_str(&text),
+            Segment::Hunk(hunk) => {
+                if resolution == "ours" || resolution == "both" {
+                    out.push_str(&hunk.ours);
+                }
+                if resolution == "theirs" || resolution == "both" {
+                    out.push_str(&hunk.theirs);
+                }
+            }
+        }
+    }
+
+    Some(out)
+}
+
+/// The resolution choices a conflicted file accepts.
+pub const RESOLUTIONS: [&str; 4] = ["ours", "theirs", "both", "edit"];
+
+/// Settles one conflicted path and stages it, so the rebase's continue can
+/// apply it. Text resolutions rebuild the file from its hunks (falling back
+/// to the index side when the markers are gone); an edit takes the given
+/// content and is refused while it still carries markers; a binary file
+/// takes exactly one side. Returns the paths still conflicted.
+pub async fn resolve_conflict(
+    change_request: &ChangeRequest,
+    path: &str,
+    resolution: &str,
+    content: Option<&str>,
+) -> laravel::Result<Vec<String>> {
+    if !RESOLUTIONS.contains(&resolution) {
+        return Err(refused(format!(
+            "unknown resolution '{resolution}' — ours, theirs, both, or edit"
+        ))
+        .into());
+    }
+
+    if !rebasing(change_request).await? {
+        return Err(refused("no rebase is in progress").into());
+    }
+
+    // The path is checked before anything is read or staged, so a traversal
+    // attempt is a 400, never a 409 about conflict state.
+    validate_conflict_path(path)?;
+
+    let unmerged = conflicts(change_request).await?;
+
+    if !unmerged.iter().any(|p| p == path) {
+        return Err(refused(format!("'{path}' is not a conflicted path right now")).into());
+    }
+
+    let worktree = worktree_dir(change_request.id);
+    let detail = conflict_detail(change_request, path).await?;
+
+    let resolved: Vec<u8> = if detail.binary {
+        if resolution != "ours" && resolution != "theirs" {
+            return Err(refused("a binary conflict takes exactly one side — ours or theirs").into());
+        }
+
+        let stage = if resolution == "ours" { 2 } else { 3 };
+
+        conflict_side(change_request, stage, path)
+            .await?
+            .ok_or_else(|| laravel::Error::msg(format!("the {resolution} side of '{path}' is missing")))?
+    } else {
+        match resolution {
+            "ours" | "theirs" | "both" => {
+                let working = read(change_request, path).await?;
+
+                match resolved_content(&working, resolution) {
+                    Some(text) => text.into_bytes(),
+                    None => {
+                        // The markers are already gone; the index side is the answer.
+                        let stage = if resolution == "theirs" { 3 } else { 2 };
+                        conflict_side(change_request, stage, path).await?.ok_or_else(|| {
+                            laravel::Error::msg(format!("the {resolution} side of '{path}' is missing"))
+                        })?
+                    }
+                }
+            }
+            _ => {
+                let content = content.ok_or_else(|| laravel::Error::msg("an edit resolution needs its content"))?;
+
+                if content.lines().any(|line| line.starts_with("<<<<<<< ")) {
+                    return Err(refused(format!(
+                        "'{path}' still carries conflict markers — resolve every hunk before staging"
+                    ))
+                    .into());
+                }
+
+                content.as_bytes().to_vec()
+            }
+        }
+    };
+
+    let _write_guard = worktree_write_lock(change_request.id).await;
+
+    let full = jail(&worktree, path)?;
+
+    if let Some(parent) = std::path::Path::new(&full).parent() {
+        tokio::fs::create_dir_all(parent).await?;
+    }
+
+    tokio::fs::write(&full, &resolved).await?;
+
+    Process::new(["git", "add", "--", path])
+        .path(&worktree)
+        .run()
+        .await?
+        .ensure_successful()?;
+
+    conflicts(change_request).await
+}
+
 /// Resolves a `--git-path` answer against the worktree and reports whether
 /// the file exists — an in-flight rebase leaves its marker files behind.
 fn git_dir_has(worktree: &str, line: &str) -> bool {
