@@ -794,6 +794,63 @@ pub async fn repository_dirs() -> laravel::Result<Vec<String>> {
     Ok(dirs)
 }
 
+/// Creates a fresh user for a one-click sample scenario.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn fresh_user(name: &str) -> laravel::Result<app::models::User> {
+    create!(app::models::User {
+        name: name.to_owned(),
+        email: format!("{name}@example.com"),
+        password: "password",
+    })
+    .await
+}
+
+/// Clicks "Try a sample repository" as `user`, through the public route.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn try_sample_repository(
+    app: &laravel::Application,
+    user: &app::models::User,
+) -> laravel::testing::TestResponse {
+    app.post("/sample-repository").acting_as(user).await
+}
+
+/// The repositories owned by `user_id`, oldest first.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn repositories_of(user_id: u64) -> laravel::Result<Vec<Repository>> {
+    Repository::query()
+        .filter(Repository::user_id.eq(user_id))
+        .order_by(Repository::id.asc())
+        .get()
+        .await
+}
+
+/// The runs of a repository, oldest first.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn builds_of(repository_id: u64) -> laravel::Result<Vec<app::models::Build>> {
+    app::models::Build::query()
+        .filter(app::models::Build::repository_id.eq(repository_id))
+        .order_by(app::models::Build::id.asc())
+        .get()
+        .await
+}
+
+/// The file paths at the repository's default-branch head, sorted, as the
+/// seeded tree comparison reads them.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn head_tree_paths(repository_id: u64) -> laravel::Result<Vec<String>> {
+    let branch = support::default_branch(repository_id).await?;
+
+    let mut paths: Vec<String> = support::files_at_ref(repository_id, &branch)
+        .await?
+        .into_iter()
+        .map(|file| file.path)
+        .collect();
+
+    paths.sort();
+
+    Ok(paths)
+}
+
 /// Adds a branch with the given files committed on top of the trunk, and
 /// pushes it to the bare repository.
 #[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
