@@ -1,6 +1,7 @@
 import { Form, Link } from '@inertiajs/react';
 
 import { Button } from '../components/button';
+import { ConfirmForm } from '../components/confirm_form';
 import { FormField } from '../components/form_field';
 import { KilnMark } from '../components/kiln_mark';
 
@@ -125,13 +126,24 @@ export default function Settings({
                     </div>
                 )}
 
-                <Form action="/settings/tokens" method="post">
-                    {({ processing }) => (
-                        <Button type="submit" processing={processing}>
-                            {has_git_token ? 'Replace token' : 'Create token'}
-                        </Button>
-                    )}
-                </Form>
+                {has_git_token ? (
+                    <ConfirmForm
+                        action="/settings/tokens"
+                        title="Replace the stored git token?"
+                        body="The old token stops working immediately and the new one is shown exactly once. Anything using the old token must be updated. This cannot be undone."
+                        confirmLabel="replace token"
+                        label="Replace token"
+                        variant="danger"
+                    />
+                ) : (
+                    <Form action="/settings/tokens" method="post">
+                        {({ processing }) => (
+                            <Button type="submit" processing={processing}>
+                                Create token
+                            </Button>
+                        )}
+                    </Form>
+                )}
             </section>
 
             <section id="agent-provider" className="mb-8 rounded-lg border border-kiln-border p-5">
@@ -254,15 +266,17 @@ export default function Settings({
                                 <p className="font-mono text-sm text-kiln-text">{skill.name}</p>
                                 <p className="font-mono text-xs text-kiln-muted">{skill.source}</p>
                             </div>
-                            <Form action="/settings/agent-skills/delete" method="post">
+                            <ConfirmForm
+                                action="/settings/agent-skills/delete"
+                                title={`Delete the skill “${skill.name}”?`}
+                                body="The skill is removed from every agent you dispatch from now on. This cannot be undone."
+                                confirmLabel="delete skill"
+                                label="remove"
+                                variant="ghost"
+                                buttonClassName="font-mono text-xs text-kiln-muted hover:text-kiln-danger"
+                            >
                                 <input type="hidden" name="name" value={skill.name} />
-                                <button
-                                    type="submit"
-                                    className="font-mono text-xs text-kiln-muted hover:text-kiln-danger"
-                                >
-                                    remove
-                                </button>
-                            </Form>
+                            </ConfirmForm>
                         </li>
                     ))}
                     {agent_skills.length === 0 && <li className="text-sm text-kiln-muted">No skills installed.</li>}
@@ -304,15 +318,17 @@ export default function Settings({
                                 </p>
                                 <p className="font-mono text-xs text-kiln-muted">{plugin.source}</p>
                             </div>
-                            <Form action="/settings/agent-plugins/delete" method="post">
+                            <ConfirmForm
+                                action="/settings/agent-plugins/delete"
+                                title={`Delete the plugin “${plugin.name}”?`}
+                                body="The plugin's instructions and tools are removed from every agent you dispatch from now on. This cannot be undone."
+                                confirmLabel="delete plugin"
+                                label="remove"
+                                variant="ghost"
+                                buttonClassName="font-mono text-xs text-kiln-muted hover:text-kiln-danger"
+                            >
                                 <input type="hidden" name="name" value={plugin.name} />
-                                <button
-                                    type="submit"
-                                    className="font-mono text-xs text-kiln-muted hover:text-kiln-danger"
-                                >
-                                    remove
-                                </button>
-                            </Form>
+                            </ConfirmForm>
                         </li>
                     ))}
                     {agent_plugins.length === 0 && (

@@ -96,6 +96,27 @@ try {
     const changeRequestUrl = page.url();
     const changeRequestId = changeRequestUrl.split('/').pop();
 
+    step('a refused dispatch stays on the page with an inline message and keeps the input');
+    await page.fill('textarea[name="prompt"]', 'E2E dispatch');
+    await page.getByRole('button', { name: 'Hand off to an agent' }).click();
+    await page.getByRole('alert').filter({ hasText: 'no LLM provider connected' }).waitFor({ timeout: 10_000 });
+    if (!page.url().startsWith(`${BASE}/change-requests/${changeRequestId}`)) {
+        throw new Error('the refused dispatch navigated away from the change request page');
+    }
+    if (!(await page.locator('textarea[name="prompt"]').inputValue()).includes('E2E dispatch')) {
+        throw new Error('the entered prompt was lost when the dispatch was refused');
+    }
+
+    step('close asks through the confirm dialog, and Escape cancels it');
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+    const closeDialog = page.getByRole('alertdialog');
+    await closeDialog.waitFor({ timeout: 10_000 });
+    await page.keyboard.press('Escape');
+    if ((await closeDialog.count()) !== 0) throw new Error('Escape did not close the confirm dialog');
+    if (!page.url().startsWith(`${BASE}/change-requests/${changeRequestId}`)) {
+        throw new Error('cancelling the close navigated away');
+    }
+
     step('change request primary tabs are URL-backed');
     await page.getByRole('tab', { name: 'Runs' }).click();
     await page.waitForURL(/\/change-requests\/\d+\?tab=runs/);
@@ -123,6 +144,26 @@ try {
     await page.locator('.cm-content').click();
     await page.keyboard.press('Control+End');
     await page.keyboard.type(`\n\nE2E edit ${stamp}\n`);
+    await page.getByText('unsaved').waitFor({ timeout: 10_000 });
+
+    step('switching files while dirty asks first');
+    await page.getByRole('button', { name: /ci\.toml/ }).click();
+    const switchDialog = page.getByRole('alertdialog');
+    await switchDialog.waitFor({ timeout: 10_000 });
+    if (!(await switchDialog.innerText()).includes('unsaved')) {
+        throw new Error('the switch dialog did not name the unsaved changes');
+    }
+    await page.getByRole('button', { name: 'keep editing' }).click();
+    if ((await switchDialog.count()) !== 0) throw new Error('the switch dialog did not close on cancel');
+    if (!page.url().includes('/files')) throw new Error('cancelling the switch navigated away');
+
+    step('leaving the tab while dirty asks first');
+    await page.getByRole('tab', { name: 'Overview' }).click();
+    const leaveDialog = page.getByRole('alertdialog');
+    await leaveDialog.waitFor({ timeout: 10_000 });
+    await page.getByRole('button', { name: 'keep editing' }).click();
+    if ((await leaveDialog.count()) !== 0) throw new Error('the leave dialog did not close on cancel');
+    if (!page.url().includes('/files')) throw new Error('cancelling the tab switch navigated away');
 
     step('save');
     await page.getByRole('button', { name: 'Save to worktree' }).click();
@@ -130,6 +171,9 @@ try {
     const saved = await page.locator('.cm-content').innerText();
     if (!saved.includes(`E2E edit ${stamp}`)) {
         throw new Error('the saved content did not survive the reload');
+    }
+    if ((await page.getByText('unsaved').count()) > 0) {
+        throw new Error('the unsaved indicator did not clear after a successful save');
     }
 
     step('commit and fire checks');

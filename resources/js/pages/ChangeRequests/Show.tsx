@@ -3,6 +3,7 @@ import { Form, Link, usePage } from '@inertiajs/react';
 import { ChangeRequestTabs } from '../../components/change_request_tabs';
 import { Cone, ConeState } from '../../components/cone';
 import { Button } from '../../components/button';
+import { ConfirmForm } from '../../components/confirm_form';
 import { FormField } from '../../components/form_field';
 import { kindLabel } from '../../components/kind_labels';
 import { StatusBadge } from '../../components/status_badge';
@@ -235,9 +236,15 @@ export default function Show({
                                         <button
                                             type="submit"
                                             disabled={processing}
+                                            aria-busy={processing || undefined}
                                             className="rounded-md border border-kiln-success/40 px-3 py-1.5 text-xs font-medium text-kiln-success hover:bg-kiln-success/10 disabled:opacity-50"
                                         >
                                             Approve
+                                            {processing && (
+                                                <span aria-hidden="true" className="animate-pulse">
+                                                    …
+                                                </span>
+                                            )}
                                         </button>
                                     )}
                                 </Form>
@@ -254,9 +261,15 @@ export default function Show({
                                         <button
                                             type="submit"
                                             disabled={processing || !landable}
+                                            aria-busy={processing || undefined}
                                             className="rounded-md bg-kiln-success px-3 py-1.5 text-xs font-medium text-kiln-bg hover:bg-kiln-success disabled:cursor-not-allowed disabled:opacity-40"
                                         >
                                             Land on {change_request.base_branch}
+                                            {processing && (
+                                                <span aria-hidden="true" className="animate-pulse">
+                                                    …
+                                                </span>
+                                            )}
                                         </button>
                                     )}
                                 </Form>
@@ -273,9 +286,15 @@ export default function Show({
                                         <button
                                             type="submit"
                                             disabled={processing}
+                                            aria-busy={processing || undefined}
                                             className="rounded-md border border-kiln-border-bright px-3 py-1.5 font-mono text-xs text-kiln-dim hover:border-ember disabled:opacity-50"
                                         >
                                             Rebase
+                                            {processing && (
+                                                <span aria-hidden="true" className="animate-pulse">
+                                                    …
+                                                </span>
+                                            )}
                                         </button>
                                     )}
                                 </Form>
@@ -313,26 +332,15 @@ export default function Show({
                         reason={writeReason ?? (open ? null : 'closed')}
                         form={
                             open && can_write ? (
-                                <Form action={`/change-requests/${change_request.id}/closes`} method="post">
-                                    {({ processing }) => (
-                                        <button
-                                            type="submit"
-                                            disabled={processing}
-                                            onClick={(event) => {
-                                                if (
-                                                    !confirm(
-                                                        'Close this change request and remove its worktree? The branch stays.',
-                                                    )
-                                                ) {
-                                                    event.preventDefault();
-                                                }
-                                            }}
-                                            className="rounded-md border border-kiln-danger/50 px-3 py-1.5 font-mono text-xs text-kiln-danger hover:border-kiln-danger/70 disabled:opacity-50"
-                                        >
-                                            Close
-                                        </button>
-                                    )}
-                                </Form>
+                                <ConfirmForm
+                                    action={`/change-requests/${change_request.id}/closes`}
+                                    title="Close this change request?"
+                                    body="Closes the change request and removes its worktree. The branch stays on the record. This cannot be undone."
+                                    confirmLabel="close it"
+                                    label="Close"
+                                    variant="danger"
+                                    buttonClassName="rounded-md px-3 py-1.5 font-mono text-xs"
+                                />
                             ) : undefined
                         }
                     />

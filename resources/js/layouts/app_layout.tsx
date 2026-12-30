@@ -10,7 +10,11 @@ type AuthUser = { name: string; email: string; is_admin: boolean } | null;
 /// The app shell: a fixed sidebar with the kiln mark, the history feed, and
 /// settings, with the user and sign-out at the bottom.
 export default function AppLayout({ children }: { children: ReactNode }) {
-    const { auth, admin_link } = usePage<{ auth: { user: AuthUser }; admin_link: string | null }>().props;
+    const page = usePage<{ auth: { user: AuthUser }; admin_link: string | null }>();
+    const { auth, admin_link } = page.props;
+    // A refused action flashes its reason here, inline on the page the action
+    // was fired from, instead of navigating to a full-page error.
+    const flashError = (page.flash as { error?: unknown } | undefined)?.error;
 
     return (
         <div className="min-h-screen bg-kiln-bg text-kiln-text">
@@ -84,7 +88,17 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 </div>
             </aside>
 
-            <main className="ml-56 px-8 py-10">{children}</main>
+            <main className="ml-56 px-8 py-10">
+                {typeof flashError === 'string' && (
+                    <div
+                        role="alert"
+                        className="mb-4 rounded-lg border border-kiln-danger/50 bg-kiln-danger/10 px-4 py-3 font-mono text-xs text-kiln-danger"
+                    >
+                        {flashError}
+                    </div>
+                )}
+                {children}
+            </main>
 
             <CommandPalette />
         </div>

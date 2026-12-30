@@ -1,11 +1,13 @@
 import { Form, Link, router } from '@inertiajs/react';
 import ReactCodeMirror from '@uiw/react-codemirror';
 import { EditorView } from '@codemirror/view';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useEcho } from '@laravel/echo-react';
 
 import { Button } from '../../components/button';
 import { ChangeRequestTabs } from '../../components/change_request_tabs';
+import { ConfirmDialog } from '../../components/confirm_dialog';
+import { ConfirmForm } from '../../components/confirm_form';
 import { FormField } from '../../components/form_field';
 import { KilnMark } from '../../components/kiln_mark';
 
@@ -60,6 +62,14 @@ export default function Files({
     const [binary, setBinary] = useState(false);
     const [loading, setLoading] = useState(false);
     const [loadError, setLoadError] = useState<string | null>(null);
+    const [retry, setRetry] = useState(0);
+    // Unsaved-guard dialogs: switching files in-app, and leaving via a tab or
+    // link, both ask before discarding the dirty buffer (beforeunload covers
+    // full page unloads).
+    const [confirmSwitch, setConfirmSwitch] = useState<string | null>(null);
+    const [confirmLeave, setConfirmLeave] = useState<string | null>(null);
+    const allowNavigation = useRef(false);
+    const [consoleRefreshFailed, setConsoleRefreshFailed] = useState(false);
 
     const selectedFile = files.find((file) => file.path === path);
 
@@ -108,7 +118,7 @@ export default function Files({
                 setLoadError(error.message);
             })
             .finally(() => setLoading(false));
-    }, [path, files]);
+    }, [path, files, retry]);
 
     // The console's live output: the run the page was opened for streams in
     // over the channel; when it finishes, the stored rows replace the tail.
@@ -119,7 +129,13 @@ export default function Files({
     });
 
     useEcho(`console.${change_request.id}`, '.console.finished', () => {
-        router.reload({ only: ['console_runs'] });
+        // A failed background refresh keeps the page and says so, instead of
+        // blanking silently.
+        router.reload({
+            only: ['console_runs'],
+            onError: () => setConsoleRefreshFailed(true),
+            onSuccess: () => setConsoleRefreshFailed(false),
+        });
     });
 
     useEffect(() => {
@@ -134,6 +150,22 @@ export default function Files({
         window.addEventListener('beforeunload', warn);
 
         return () => window.removeEventListener('beforeunload', warn);
+    }, [dirty]);
+
+    // In-app navigation (tabs, links) while the buffer is dirty asks first.
+    useEffect(() => {
+        if (!dirty) {
+            return;
+        }
+
+        return router.on('before', (event) => {
+            if (allowNavigation.current) {
+                return;
+            }
+
+            event.preventDefault();
+            setConfirmLeave(event.detail.visit.url.href);
+        });
     }, [dirty]);
 
     const isChanged = (file: WorktreeFile) => changed.some((line) => line.endsWith(file.path));
@@ -170,13 +202,13 @@ export default function Files({
                     </p>
                     <Form action={`/change-requests/${change_request.id}/worktrees`} method="post" className="mt-3">
                         {({ processing }) => (
-                            <button
+                            <Button
                                 type="submit"
-                                disabled={processing}
-                                className="rounded-md bg-ember px-4 py-1.5 font-mono text-xs font-medium text-kiln-bg hover:bg-ember-bright disabled:opacity-40"
+                                processing={processing}
+                                className="px-4 py-1.5 font-mono text-xs font-medium"
                             >
                                 recreate worktree
-                            </button>
+                            </Button>
                         )}
                     </Form>
                 </section>
@@ -194,24 +226,25 @@ export default function Files({
                     <div className="mt-3 flex gap-2">
                         <Form action={`/change-requests/${change_request.id}/rebases/continue`} method="post">
                             {({ processing }) => (
-                                <button
+                                <Button
                                     type="submit"
-                                    disabled={processing}
-                                    className="rounded-md bg-ember px-4 py-1.5 font-mono text-xs font-medium text-white hover:bg-ember-bright disabled:opacity-40"
+                                    processing={processing}
+                                    className="px-4 py-1.5 font-mono text-xs font-medium"
                                 >
                                     Continue rebase
-                                </button>
+                                </Button>
                             )}
                         </Form>
                         <Form action={`/change-requests/${change_request.id}/rebases/abort`} method="post">
                             {({ processing }) => (
-                                <button
+                                <Button
                                     type="submit"
-                                    disabled={processing}
-                                    className="rounded border border-kiln-border px-3 py-1.5 font-mono text-xs text-kiln-dim hover:text-kiln-text disabled:opacity-40"
+                                    processing={processing}
+                                    variant="secondary"
+                                    className="px-3 py-1.5 font-mono text-xs"
                                 >
                                     Abort rebase
-                                </button>
+                                </Button>
                             )}
                         </Form>
                     </div>
@@ -238,6 +271,11 @@ export default function Files({
                                                     type="button"
                                                     title={file.path}
                                                     onClick={() => {
+                                                        if (dirty && file.path !== path) {
+                                                            setConfirmSwitch(file.path);
+                                                            return;
+                                                        }
+
                                                         setPath(file.path);
                                                         setDirty(false);
                                                     }}
@@ -282,36 +320,29 @@ export default function Files({
                                         {errors.new_path && (
                                             <p className="text-xs text-kiln-danger">{errors.new_path}</p>
                                         )}
-                                        <button
+                                        <Button
                                             type="submit"
-                                            disabled={processing}
-                                            className="rounded border border-kiln-border px-2 py-1 font-mono text-xs text-kiln-dim hover:text-kiln-text disabled:opacity-40"
+                                            processing={processing}
+                                            variant="secondary"
+                                            className="px-2 py-1 font-mono text-xs"
                                         >
                                             rename
-                                        </button>
+                                        </Button>
                                     </>
                                 )}
                             </Form>
 
-                            <Form action={`/change-requests/${change_request.id}/files/delete`} method="post">
-                                {({ processing }) => (
-                                    <>
-                                        <input type="hidden" name="path" value={path} />
-                                        <button
-                                            type="submit"
-                                            disabled={processing}
-                                            onClick={(event) => {
-                                                if (!confirm(`Delete ${path} from the worktree?`)) {
-                                                    event.preventDefault();
-                                                }
-                                            }}
-                                            className="font-mono text-xs text-kiln-muted hover:text-kiln-danger disabled:opacity-40"
-                                        >
-                                            delete file
-                                        </button>
-                                    </>
-                                )}
-                            </Form>
+                            <ConfirmForm
+                                action={`/change-requests/${change_request.id}/files/delete`}
+                                title={`Delete ${path}?`}
+                                body="Removes the file from the worktree on the next commit; the file stays in git history. This cannot be undone."
+                                confirmLabel="delete file"
+                                label="delete file"
+                                variant="ghost"
+                                buttonClassName="font-mono text-xs"
+                            >
+                                <input type="hidden" name="path" value={path} />
+                            </ConfirmForm>
                         </div>
                     )}
 
@@ -353,7 +384,18 @@ export default function Files({
                         loading ? (
                             <div className="p-6 font-mono text-xs text-kiln-muted">loading…</div>
                         ) : loadError ? (
-                            <div className="p-6 font-mono text-xs text-kiln-danger">{loadError}</div>
+                            <div className="p-6">
+                                <p role="alert" className="font-mono text-xs text-kiln-danger">
+                                    {loadError}
+                                </p>
+                                <Button
+                                    variant="secondary"
+                                    className="mt-3 px-3 py-1 font-mono text-xs"
+                                    onClick={() => setRetry((current) => current + 1)}
+                                >
+                                    retry
+                                </Button>
+                            </div>
                         ) : (
                             <ReactCodeMirror
                                 value={content}
@@ -375,23 +417,26 @@ export default function Files({
                         <div className="p-6 font-mono text-xs text-kiln-muted">pick a file from the tree</div>
                     )}
 
-                    {/* Save: writes to the worktree; commit is separate and explicit. */}
+                    {/* Save: writes to the worktree; commit is separate and explicit. A
+                        successful save clears the unsaved indicator. */}
                     <Form
                         action={`/change-requests/${change_request.id}/files/save`}
                         method="post"
                         className="border-t border-kiln-border px-4 py-3"
+                        onSuccess={() => setDirty(false)}
                     >
                         {({ processing }) => (
                             <>
                                 <input type="hidden" name="path" value={path ?? ''} />
                                 <input type="hidden" name="content" value={content} />
-                                <button
+                                <Button
                                     type="submit"
-                                    disabled={processing || !path || binary || !dirty}
-                                    className="rounded-md bg-ember px-3 py-1.5 font-mono text-xs font-medium text-kiln-bg hover:bg-ember-bright disabled:opacity-40"
+                                    processing={processing}
+                                    disabled={!path || binary || !dirty}
+                                    className="px-3 py-1.5 font-mono text-xs font-medium"
                                 >
                                     Save to worktree
-                                </button>
+                                </Button>
                             </>
                         )}
                     </Form>
@@ -457,6 +502,11 @@ export default function Files({
                         )}
                     </Form>
                 )}
+                {consoleRefreshFailed && (
+                    <p role="alert" className="mt-2 font-mono text-[10px] text-kiln-danger">
+                        could not refresh the console — showing the last stored output
+                    </p>
+                )}
                 {console_runs.length > 0 && (
                     <ul className="mt-3 space-y-2">
                         {console_runs.map((run) => {
@@ -489,6 +539,47 @@ export default function Files({
                     </ul>
                 )}
             </section>
+
+            <ConfirmDialog
+                open={confirmSwitch !== null}
+                title={`Switch to ${confirmSwitch ?? ''}?`}
+                body={`Your changes in ${path ?? 'the open file'} are unsaved and will be lost.`}
+                confirmLabel="discard changes"
+                cancelLabel="keep editing"
+                danger
+                onConfirm={() => {
+                    const target = confirmSwitch;
+                    setConfirmSwitch(null);
+
+                    if (target) {
+                        setPath(target);
+                        setDirty(false);
+                    }
+                }}
+                onCancel={() => setConfirmSwitch(null)}
+            />
+            <ConfirmDialog
+                open={confirmLeave !== null}
+                title="Leave the worktree?"
+                body={`Your changes in ${path ?? 'the open file'} are unsaved and will be lost.`}
+                confirmLabel="leave anyway"
+                cancelLabel="keep editing"
+                danger
+                onConfirm={() => {
+                    const url = confirmLeave;
+                    setConfirmLeave(null);
+                    allowNavigation.current = true;
+
+                    if (url) {
+                        router.visit(url, {
+                            onFinish: () => {
+                                allowNavigation.current = false;
+                            },
+                        });
+                    }
+                }}
+                onCancel={() => setConfirmLeave(null)}
+            />
         </div>
     );
 }
