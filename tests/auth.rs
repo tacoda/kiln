@@ -193,7 +193,9 @@ async fn closed_registration_refuses_new_accounts_with_a_clear_message(app: Appl
 /// is refused with the invite-required message — no account is created and
 /// the requester stays a guest.
 #[laravel::test]
-async fn invite_only_registration_without_an_invite_is_refused_with_a_clear_message(app: Application) -> laravel::Result<()> {
+async fn invite_only_registration_without_an_invite_is_refused_with_a_clear_message(
+    app: Application,
+) -> laravel::Result<()> {
     common::set_registration_policy("invite", &[]).await?;
 
     let refused = common::attempt_registration(&app, "Taylor", "taylor@example.com", "kiln-password").await;
@@ -216,14 +218,17 @@ async fn invite_only_registration_without_an_invite_is_refused_with_a_clear_mess
 /// list is refused with the domain-not-allowed message — no account is created
 /// and the requester stays a guest.
 #[laravel::test]
-async fn open_registration_with_a_domain_allowlist_refuses_an_email_outside_the_list(app: Application) -> laravel::Result<()> {
+async fn open_registration_with_a_domain_allowlist_refuses_an_email_outside_the_list(
+    app: Application,
+) -> laravel::Result<()> {
     common::set_registration_policy("open", &["example.com"]).await?;
 
     let refused = common::attempt_registration(&app, "Taylor", "taylor@not-allowed.dev", "kiln-password").await;
 
     refused.assert_redirect_back_with_errors(&[]);
 
-    app.assert_database_missing("users", json!({ "email": "taylor@not-allowed.dev" })).await;
+    app.assert_database_missing("users", json!({ "email": "taylor@not-allowed.dev" }))
+        .await;
 
     app.get("/").with_cookies_from(&refused).await.assert_guest();
 
@@ -245,12 +250,10 @@ async fn open_registration_with_a_domain_allowlist_accepts_a_listed_domain(app: 
 
     registered.assert_redirect();
 
-    app.assert_database_has("users", json!({ "email": "taylor@example.com" })).await;
+    app.assert_database_has("users", json!({ "email": "taylor@example.com" }))
+        .await;
 
-    app.get("/")
-        .with_cookies_from(&registered)
-        .await
-        .assert_authenticated();
+    app.get("/").with_cookies_from(&registered).await.assert_authenticated();
 
     Ok(())
 }
@@ -266,16 +269,15 @@ async fn invite_only_registration_with_a_valid_invite_creates_the_account(app: A
     let created = common::create_invite(&app, &admin, None, 1).await;
     let token = common::invite_token_from(&created);
 
-    let registered = common::attempt_registration_with_invite(&app, &token, "Taylor", "taylor@example.com", "kiln-password").await;
+    let registered =
+        common::attempt_registration_with_invite(&app, &token, "Taylor", "taylor@example.com", "kiln-password").await;
 
     registered.assert_redirect();
 
-    app.assert_database_has("users", json!({ "email": "taylor@example.com" })).await;
+    app.assert_database_has("users", json!({ "email": "taylor@example.com" }))
+        .await;
 
-    app.get("/")
-        .with_cookies_from(&registered)
-        .await
-        .assert_authenticated();
+    app.get("/").with_cookies_from(&registered).await.assert_authenticated();
 
     let (used_by, used) = common::invite_consumption(common::latest_invite_id().await?).await?;
 
@@ -295,16 +297,15 @@ async fn closed_registration_with_a_valid_invite_creates_the_account(app: Applic
     let created = common::create_invite(&app, &admin, None, 1).await;
     let token = common::invite_token_from(&created);
 
-    let registered = common::attempt_registration_with_invite(&app, &token, "Taylor", "taylor@example.com", "kiln-password").await;
+    let registered =
+        common::attempt_registration_with_invite(&app, &token, "Taylor", "taylor@example.com", "kiln-password").await;
 
     registered.assert_redirect();
 
-    app.assert_database_has("users", json!({ "email": "taylor@example.com" })).await;
+    app.assert_database_has("users", json!({ "email": "taylor@example.com" }))
+        .await;
 
-    app.get("/")
-        .with_cookies_from(&registered)
-        .await
-        .assert_authenticated();
+    app.get("/").with_cookies_from(&registered).await.assert_authenticated();
 
     Ok(())
 }
@@ -320,16 +321,15 @@ async fn a_valid_invite_allows_registration_even_outside_the_domain_allowlist(ap
     let token = common::invite_token_from(&created);
 
     let registered =
-        common::attempt_registration_with_invite(&app, &token, "Taylor", "taylor@not-allowed.dev", "kiln-password").await;
+        common::attempt_registration_with_invite(&app, &token, "Taylor", "taylor@not-allowed.dev", "kiln-password")
+            .await;
 
     registered.assert_redirect();
 
-    app.assert_database_has("users", json!({ "email": "taylor@not-allowed.dev" })).await;
+    app.assert_database_has("users", json!({ "email": "taylor@not-allowed.dev" }))
+        .await;
 
-    app.get("/")
-        .with_cookies_from(&registered)
-        .await
-        .assert_authenticated();
+    app.get("/").with_cookies_from(&registered).await.assert_authenticated();
 
     Ok(())
 }
@@ -337,13 +337,22 @@ async fn a_valid_invite_allows_registration_even_outside_the_domain_allowlist(ap
 /// L3 / F114: an unknown invite token is refused with the invite-invalid
 /// message — no account is created and the requester stays a guest.
 #[laravel::test]
-async fn registering_with_an_unknown_invite_token_is_refused_with_a_clear_message(app: Application) -> laravel::Result<()> {
-    let refused =
-        common::attempt_registration_with_invite(&app, "kiln_invite_unknown", "Taylor", "taylor@example.com", "kiln-password").await;
+async fn registering_with_an_unknown_invite_token_is_refused_with_a_clear_message(
+    app: Application,
+) -> laravel::Result<()> {
+    let refused = common::attempt_registration_with_invite(
+        &app,
+        "kiln_invite_unknown",
+        "Taylor",
+        "taylor@example.com",
+        "kiln-password",
+    )
+    .await;
 
     refused.assert_redirect_back_with_errors(&[]);
 
-    app.assert_database_missing("users", json!({ "email": "taylor@example.com" })).await;
+    app.assert_database_missing("users", json!({ "email": "taylor@example.com" }))
+        .await;
 
     app.get("/").with_cookies_from(&refused).await.assert_guest();
 
@@ -364,14 +373,17 @@ async fn registering_twice_with_one_invite_creates_only_the_first_account(app: A
     let created = common::create_invite(&app, &admin, None, 1).await;
     let token = common::invite_token_from(&created);
 
-    let first = common::attempt_registration_with_invite(&app, &token, "Taylor", "taylor@example.com", "kiln-password").await;
+    let first =
+        common::attempt_registration_with_invite(&app, &token, "Taylor", "taylor@example.com", "kiln-password").await;
     first.assert_redirect();
 
-    let second = common::attempt_registration_with_invite(&app, &token, "Abigail", "abigail@example.com", "kiln-password").await;
+    let second =
+        common::attempt_registration_with_invite(&app, &token, "Abigail", "abigail@example.com", "kiln-password").await;
 
     second.assert_redirect_back_with_errors(&[]);
 
-    app.assert_database_missing("users", json!({ "email": "abigail@example.com" })).await;
+    app.assert_database_missing("users", json!({ "email": "abigail@example.com" }))
+        .await;
 
     app.get("/").with_cookies_from(&second).await.assert_guest();
 
@@ -384,7 +396,11 @@ async fn registering_twice_with_one_invite_creates_only_the_first_account(app: A
     let (used_by, used) = common::invite_consumption(invite_id).await?;
 
     assert!(used);
-    app.assert_database_has("users", json!({ "email": "taylor@example.com", "id": used_by.unwrap_or(0) })).await;
+    app.assert_database_has(
+        "users",
+        json!({ "email": "taylor@example.com", "id": used_by.unwrap_or(0) }),
+    )
+    .await;
 
     Ok(())
 }
@@ -400,11 +416,13 @@ async fn registering_with_a_revoked_invite_is_refused_with_a_clear_message(app: 
     let invite_id = common::latest_invite_id().await?;
     common::revoke_invite(&app, &admin, invite_id).await.assert_redirect();
 
-    let refused = common::attempt_registration_with_invite(&app, &token, "Taylor", "taylor@example.com", "kiln-password").await;
+    let refused =
+        common::attempt_registration_with_invite(&app, &token, "Taylor", "taylor@example.com", "kiln-password").await;
 
     refused.assert_redirect_back_with_errors(&[]);
 
-    app.assert_database_missing("users", json!({ "email": "taylor@example.com" })).await;
+    app.assert_database_missing("users", json!({ "email": "taylor@example.com" }))
+        .await;
 
     app.get("/").with_cookies_from(&refused).await.assert_guest();
 
@@ -430,11 +448,13 @@ async fn registering_with_an_expired_invite_is_refused_with_a_clear_message(app:
 
     app.travel(2.hours());
 
-    let refused = common::attempt_registration_with_invite(&app, &token, "Taylor", "taylor@example.com", "kiln-password").await;
+    let refused =
+        common::attempt_registration_with_invite(&app, &token, "Taylor", "taylor@example.com", "kiln-password").await;
 
     refused.assert_redirect_back_with_errors(&[]);
 
-    app.assert_database_missing("users", json!({ "email": "taylor@example.com" })).await;
+    app.assert_database_missing("users", json!({ "email": "taylor@example.com" }))
+        .await;
 
     app.get("/").with_cookies_from(&refused).await.assert_guest();
 
@@ -458,11 +478,13 @@ async fn an_email_bound_invite_refuses_a_mismatched_email(app: Application) -> l
     let created = common::create_invite(&app, &admin, Some("jess@example.com"), 1).await;
     let token = common::invite_token_from(&created);
 
-    let refused = common::attempt_registration_with_invite(&app, &token, "Taylor", "taylor@example.com", "kiln-password").await;
+    let refused =
+        common::attempt_registration_with_invite(&app, &token, "Taylor", "taylor@example.com", "kiln-password").await;
 
     refused.assert_redirect_back_with_errors(&[]);
 
-    app.assert_database_missing("users", json!({ "email": "taylor@example.com" })).await;
+    app.assert_database_missing("users", json!({ "email": "taylor@example.com" }))
+        .await;
 
     app.get("/").with_cookies_from(&refused).await.assert_guest();
 
@@ -486,16 +508,15 @@ async fn an_email_bound_invite_allows_the_matching_email(app: Application) -> la
     let created = common::create_invite(&app, &admin, Some("jess@example.com"), 1).await;
     let token = common::invite_token_from(&created);
 
-    let registered = common::attempt_registration_with_invite(&app, &token, "Jess", "jess@example.com", "kiln-password").await;
+    let registered =
+        common::attempt_registration_with_invite(&app, &token, "Jess", "jess@example.com", "kiln-password").await;
 
     registered.assert_redirect();
 
-    app.assert_database_has("users", json!({ "email": "jess@example.com" })).await;
+    app.assert_database_has("users", json!({ "email": "jess@example.com" }))
+        .await;
 
-    app.get("/")
-        .with_cookies_from(&registered)
-        .await
-        .assert_authenticated();
+    app.get("/").with_cookies_from(&registered).await.assert_authenticated();
 
     let (used_by, used) = common::invite_consumption(common::latest_invite_id().await?).await?;
 

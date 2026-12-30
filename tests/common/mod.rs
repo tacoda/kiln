@@ -10,11 +10,7 @@ use app::support;
 /// so a test can chain cookie and assertion calls on it. Each call is a
 /// separate session (a separate browser or device).
 #[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
-pub async fn sign_in(
-    app: &laravel::Application,
-    email: &str,
-    password: &str,
-) -> laravel::testing::TestResponse {
+pub async fn sign_in(app: &laravel::Application, email: &str, password: &str) -> laravel::testing::TestResponse {
     app.post("/login")
         .form([("email", email), ("password", password)])
         .await
@@ -76,7 +72,10 @@ pub async fn attempt_registration(
 /// every stimulus and result still goes through the public registration port.
 #[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
 pub async fn set_registration_policy(mode: &str, allowed_domains: &[&str]) -> laravel::Result<()> {
-    let domains = allowed_domains.iter().map(|domain| (*domain).to_owned()).collect::<Vec<_>>();
+    let domains = allowed_domains
+        .iter()
+        .map(|domain| (*domain).to_owned())
+        .collect::<Vec<_>>();
     let domains_json = serde_json::to_string(&domains).map_err(|error| laravel::Error::msg(error.to_string()))?;
 
     laravel::db::default_connection()?

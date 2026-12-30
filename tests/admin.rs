@@ -90,7 +90,8 @@ async fn bootstrap_admin_promotes_the_first_registered_user(app: Application) ->
     registered.assert_redirect();
 
     app.assert_database_count("users", 1).await;
-    app.assert_database_has("users", json!({ "email": "taylor@example.com", "is_admin": true })).await;
+    app.assert_database_has("users", json!({ "email": "taylor@example.com", "is_admin": true }))
+        .await;
 
     Ok(())
 }
@@ -107,8 +108,10 @@ async fn bootstrap_admin_does_not_promote_a_second_registered_user(app: Applicat
         .assert_redirect();
 
     app.assert_database_count("users", 2).await;
-    app.assert_database_has("users", json!({ "email": "taylor@example.com", "is_admin": true })).await;
-    app.assert_database_has("users", json!({ "email": "abigail@example.com", "is_admin": false })).await;
+    app.assert_database_has("users", json!({ "email": "taylor@example.com", "is_admin": true }))
+        .await;
+    app.assert_database_has("users", json!({ "email": "abigail@example.com", "is_admin": false }))
+        .await;
 
     Ok(())
 }
@@ -159,9 +162,12 @@ async fn upgrading_the_database_promotes_only_the_oldest_existing_account(app: A
     app.command("migrate --force").await.assert_successful();
 
     app.assert_database_count("users", 3).await;
-    app.assert_database_has("users", json!({ "id": oldest.id, "is_admin": true })).await;
-    app.assert_database_has("users", json!({ "id": middle.id, "is_admin": false })).await;
-    app.assert_database_has("users", json!({ "id": newest.id, "is_admin": false })).await;
+    app.assert_database_has("users", json!({ "id": oldest.id, "is_admin": true }))
+        .await;
+    app.assert_database_has("users", json!({ "id": middle.id, "is_admin": false }))
+        .await;
+    app.assert_database_has("users", json!({ "id": newest.id, "is_admin": false }))
+        .await;
 
     Ok(())
 }
@@ -182,11 +188,7 @@ async fn an_admin_creates_an_invite_and_sees_the_link_exactly_once(app: Applicat
     let token = common::invite_token_from(&created);
 
     // The link is flashed once: the first load of the admin page shows it.
-    let first_view = app
-        .get("/admin")
-        .with_cookies_from(&created)
-        .acting_as(&admin)
-        .await;
+    let first_view = app.get("/admin").with_cookies_from(&created).acting_as(&admin).await;
 
     first_view
         .assert_ok()
@@ -212,11 +214,20 @@ async fn an_admin_creates_an_invite_and_sees_the_link_exactly_once(app: Applicat
 
     assert_eq!(stored_hash.as_deref(), Some(expected_hash.as_str()));
 
-    app.assert_database_has("invites", json!({ "email": "jess@example.com", "created_by": admin.id })).await;
-    app.assert_database_missing("invites", json!({ "token_hash": token })).await;
+    app.assert_database_has(
+        "invites",
+        json!({ "email": "jess@example.com", "created_by": admin.id }),
+    )
+    .await;
+    app.assert_database_missing("invites", json!({ "token_hash": token }))
+        .await;
 
     // The creation is audited.
-    app.assert_database_has("audit_events", json!({ "actor_id": admin.id, "action": "admin.invite.created" })).await;
+    app.assert_database_has(
+        "audit_events",
+        json!({ "actor_id": admin.id, "action": "admin.invite.created" }),
+    )
+    .await;
 
     Ok(())
 }
@@ -248,7 +259,8 @@ async fn a_non_admin_cannot_reach_the_invite_routes(app: Application) -> laravel
     // non-admin wrote no audit row.
     app.assert_database_count("invites", 1).await;
     assert!(!common::invite_is_revoked(invite_id).await?);
-    app.assert_database_missing("audit_events", json!({ "actor_id": user.id })).await;
+    app.assert_database_missing("audit_events", json!({ "actor_id": user.id }))
+        .await;
 
     Ok(())
 }
@@ -268,7 +280,11 @@ async fn an_admin_revokes_an_invite_and_it_is_listed_as_revoked(app: Application
     revoked.assert_redirect();
 
     assert!(common::invite_is_revoked(invite_id).await?);
-    app.assert_database_has("audit_events", json!({ "actor_id": admin.id, "action": "admin.invite.revoked" })).await;
+    app.assert_database_has(
+        "audit_events",
+        json!({ "actor_id": admin.id, "action": "admin.invite.revoked" }),
+    )
+    .await;
 
     app.get("/admin")
         .with_cookies_from(&revoked)
@@ -335,7 +351,9 @@ async fn an_expired_invite_is_listed_as_expired(app: Application) -> laravel::Re
 /// exactly once by that account, and a later attempt with the same token is
 /// refused.
 #[laravel::test]
-async fn two_concurrent_registrations_with_one_invite_create_exactly_one_account(app: Application) -> laravel::Result<()> {
+async fn two_concurrent_registrations_with_one_invite_create_exactly_one_account(
+    app: Application,
+) -> laravel::Result<()> {
     let admin = common::create_admin("admin@example.com").await?;
 
     let created = common::create_invite(&app, &admin, None, 1).await;
@@ -381,7 +399,8 @@ async fn two_concurrent_registrations_with_one_invite_create_exactly_one_account
     assert_eq!(consumed, 1);
 
     // A later attempt with the same token is refused and creates nothing.
-    let refused = common::attempt_registration_with_invite(&app, &token, "Third", "third@example.com", "kiln-password").await;
+    let refused =
+        common::attempt_registration_with_invite(&app, &token, "Third", "third@example.com", "kiln-password").await;
 
     refused.assert_redirect_back_with_errors(&[]);
 
@@ -392,7 +411,8 @@ async fn two_concurrent_registrations_with_one_invite_create_exactly_one_account
         .await
         .assert_see("invite-invalid");
 
-    app.assert_database_missing("users", json!({ "email": "third@example.com" })).await;
+    app.assert_database_missing("users", json!({ "email": "third@example.com" }))
+        .await;
 
     Ok(())
 }
@@ -420,17 +440,25 @@ async fn a_non_admin_is_refused_on_every_admin_action_and_settings_route(app: Ap
     common::demote_user(&app, &user, other.id).await.assert_forbidden();
     common::disable_user(&app, &user, other.id).await.assert_forbidden();
     common::enable_user(&app, &user, other.id).await.assert_forbidden();
-    common::reset_user_password(&app, &user, other.id).await.assert_forbidden();
-    common::revoke_user_git_tokens(&app, &user, other.id).await.assert_forbidden();
-    common::update_instance_settings(&app, &user, "closed", &[]).await.assert_forbidden();
+    common::reset_user_password(&app, &user, other.id)
+        .await
+        .assert_forbidden();
+    common::revoke_user_git_tokens(&app, &user, other.id)
+        .await
+        .assert_forbidden();
+    common::update_instance_settings(&app, &user, "closed", &[])
+        .await
+        .assert_forbidden();
 
     // No state changed.
     assert!(!common::user_is_admin(other.id).await?);
     assert!(!common::user_is_disabled(other.id).await?);
     assert!(common::git_token_hash_of(other.id).await?.is_none());
-    app.assert_database_missing("audit_events", json!({ "actor_id": user.id })).await;
+    app.assert_database_missing("audit_events", json!({ "actor_id": user.id }))
+        .await;
     app.assert_database_count("audit_events", 0).await;
-    app.assert_database_has("instance_settings", json!({ "registration_mode": "open" })).await;
+    app.assert_database_has("instance_settings", json!({ "registration_mode": "open" }))
+        .await;
     assert!(common::user_is_admin(admin.id).await?);
 
     Ok(())
@@ -531,7 +559,8 @@ async fn demoting_the_sole_admin_is_refused(app: Application) -> laravel::Result
     refused.assert_redirect_back_with_errors(&[]);
     assert!(common::user_is_admin(admin.id).await?);
     assert_eq!(common::admin_count().await?, 1);
-    app.assert_database_missing("audit_events", json!({ "action": "admin.user.demoted" })).await;
+    app.assert_database_missing("audit_events", json!({ "action": "admin.user.demoted" }))
+        .await;
 
     Ok(())
 }
@@ -656,10 +685,7 @@ async fn a_disabled_users_old_session_is_invalidated_on_its_next_request(app: Ap
 
     assert_eq!(common::session_count_for(user.id).await?, 0);
 
-    app.get("/")
-        .with_cookies_from(&login)
-        .await
-        .assert_guest();
+    app.get("/").with_cookies_from(&login).await.assert_guest();
 
     // The dead session cannot register a new git token either.
     let mint = app.post("/settings/tokens").with_cookies_from(&login).await;
@@ -775,7 +801,9 @@ async fn an_admin_reenables_a_user_and_they_can_log_in_again(app: Application) -
 /// the action is audited, the temporary password signs the user in, and the
 /// old password no longer does.
 #[laravel::test]
-async fn an_admin_resets_a_users_password_and_the_temporary_password_is_shown_once(app: Application) -> laravel::Result<()> {
+async fn an_admin_resets_a_users_password_and_the_temporary_password_is_shown_once(
+    app: Application,
+) -> laravel::Result<()> {
     let admin = common::create_admin("admin@example.com").await?;
     let user = create!(User {
         name: "Taylor",
@@ -791,11 +819,7 @@ async fn an_admin_resets_a_users_password_and_the_temporary_password_is_shown_on
 
     // Shown once: the first admin page load after the reset shows it, a
     // reload does not.
-    let first_view = app
-        .get("/admin")
-        .with_cookies_from(&reset)
-        .acting_as(&admin)
-        .await;
+    let first_view = app.get("/admin").with_cookies_from(&reset).acting_as(&admin).await;
     first_view.assert_ok().assert_see(&temp_password);
 
     app.get("/admin")
@@ -895,7 +919,8 @@ async fn an_admin_updates_the_registration_settings_and_they_take_effect(app: Ap
         .await
         .assert_redirect();
 
-    app.assert_database_has("instance_settings", json!({ "registration_mode": "closed" })).await;
+    app.assert_database_has("instance_settings", json!({ "registration_mode": "closed" }))
+        .await;
 
     let domains = laravel::db::default_connection()?
         .query("SELECT allowed_domains::text FROM instance_settings")
@@ -914,7 +939,8 @@ async fn an_admin_updates_the_registration_settings_and_they_take_effect(app: Ap
     // Closed mode now refuses registration on the public port.
     let refused = common::attempt_registration(&app, "Taylor", "taylor@example.com", "kiln-password").await;
     refused.assert_redirect_back_with_errors(&[]);
-    app.assert_database_missing("users", json!({ "email": "taylor@example.com" })).await;
+    app.assert_database_missing("users", json!({ "email": "taylor@example.com" }))
+        .await;
     app.get("/register")
         .with_cookies_from(&refused)
         .await
@@ -954,7 +980,9 @@ async fn racing_demotes_cannot_leave_the_instance_without_an_admin(app: Applicat
 /// auth.user.is_admin shared prop), and neither role's page ever serializes
 /// the plain git token or its stored hash.
 #[laravel::test]
-async fn the_shell_shows_the_admin_link_only_to_admins_and_never_shows_secrets(app: Application) -> laravel::Result<()> {
+async fn the_shell_shows_the_admin_link_only_to_admins_and_never_shows_secrets(
+    app: Application,
+) -> laravel::Result<()> {
     let admin = common::create_admin("admin@example.com").await?;
     let user = create!(User {
         name: "Taylor",

@@ -316,10 +316,10 @@ pub async fn demote(user: Authenticated<User>, target: User) -> laravel::Result<
     if allowed {
         Ok(redirect!(crate::http::handlers::admin::show))
     } else {
-        Ok(Redirect::back().with_errors(InvalidInput::new().with(
-            "admin",
-            "the last instance admin cannot be demoted",
-        )))
+        Ok(
+            Redirect::back()
+                .with_errors(InvalidInput::new().with("admin", "the last instance admin cannot be demoted")),
+        )
     }
 }
 
@@ -341,9 +341,12 @@ pub async fn disable(user: Authenticated<User>, target: User) -> laravel::Result
 
         let email = User::find_or_fail(target_id).await?.email;
 
-        db::query!(tx, "UPDATE users SET disabled_at = NOW(), updated_at = NOW() WHERE id = {target_id}")
-            .statement()
-            .await?;
+        db::query!(
+            tx,
+            "UPDATE users SET disabled_at = NOW(), updated_at = NOW() WHERE id = {target_id}"
+        )
+        .statement()
+        .await?;
 
         // Best effort: drop the account's stored session rows; the
         // middleware invalidates whatever remains on its next request.
@@ -367,10 +370,8 @@ pub async fn disable(user: Authenticated<User>, target: User) -> laravel::Result
     if allowed {
         Ok(redirect!(crate::http::handlers::admin::show))
     } else {
-        Ok(Redirect::back().with_errors(InvalidInput::new().with(
-            "admin",
-            "the last instance admin cannot be disabled",
-        )))
+        Ok(Redirect::back()
+            .with_errors(InvalidInput::new().with("admin", "the last instance admin cannot be disabled")))
     }
 }
 
@@ -381,9 +382,12 @@ pub async fn enable(user: Authenticated<User>, target: User) -> laravel::Result<
     let target_id = target.id;
 
     db::transaction(async |tx| {
-        db::query!(tx, "UPDATE users SET disabled_at = NULL, updated_at = NOW() WHERE id = {target_id}")
-            .statement()
-            .await?;
+        db::query!(
+            tx,
+            "UPDATE users SET disabled_at = NULL, updated_at = NOW() WHERE id = {target_id}"
+        )
+        .statement()
+        .await?;
 
         audit(
             tx,
@@ -415,7 +419,10 @@ pub async fn reset_password(user: Authenticated<User>, target: User, request: Re
         let mut target = User::find_or_fail(target_id).await?;
 
         // A PasswordHash column stores the hash of the text it is given.
-        update!(target { password: temp_password.as_str() }).await?;
+        update!(target {
+            password: temp_password.as_str()
+        })
+        .await?;
 
         audit(
             tx,
@@ -444,16 +451,22 @@ pub async fn revoke_tokens(user: Authenticated<User>, target: User) -> laravel::
     let target_id = target.id;
 
     db::transaction(async |tx| {
-        db::query!(tx, "UPDATE users SET git_token_hash = NULL, updated_at = NOW() WHERE id = {target_id}")
-            .statement()
-            .await?;
+        db::query!(
+            tx,
+            "UPDATE users SET git_token_hash = NULL, updated_at = NOW() WHERE id = {target_id}"
+        )
+        .statement()
+        .await?;
 
         audit(
             tx,
             user.id,
             "admin.user.tokens_revoked",
             Some(target_id),
-            &format!("revoked the git tokens of {}", User::find_or_fail(target_id).await?.email),
+            &format!(
+                "revoked the git tokens of {}",
+                User::find_or_fail(target_id).await?.email
+            ),
         )
         .await?;
 
@@ -477,7 +490,10 @@ pub struct SettingsInput {
 /// Updates the instance registration settings (D5): the singleton row
 /// changes, the update is audited in the same transaction, and the new mode
 /// takes effect on the public register port (T2).
-pub async fn update_settings(user: Authenticated<User>, input: ValidRequest<SettingsInput>) -> laravel::Result<Redirect> {
+pub async fn update_settings(
+    user: Authenticated<User>,
+    input: ValidRequest<SettingsInput>,
+) -> laravel::Result<Redirect> {
     user.authorize(UserPolicy::admin, ()).await?;
 
     let mut domains = input
@@ -493,7 +509,11 @@ pub async fn update_settings(user: Authenticated<User>, input: ValidRequest<Sett
     domains.dedup();
 
     for domain in &domains {
-        if domain.len() > 255 || domain.chars().any(|c| c.is_whitespace() || matches!(c, '@' | '/' | '\\')) {
+        if domain.len() > 255
+            || domain
+                .chars()
+                .any(|c| c.is_whitespace() || matches!(c, '@' | '/' | '\\'))
+        {
             laravel::validation::invalid!(allowed_domains => "Each entry must be a bare domain, such as example.com.");
         }
     }
@@ -523,7 +543,10 @@ pub async fn update_settings(user: Authenticated<User>, input: ValidRequest<Sett
             user.id,
             "admin.settings.updated",
             None,
-            &format!("set registration mode to {mode} with {} allowed domain(s)", domains.len()),
+            &format!(
+                "set registration mode to {mode} with {} allowed domain(s)",
+                domains.len()
+            ),
         )
         .await?;
 

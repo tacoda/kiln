@@ -407,10 +407,7 @@ async fn a_signed_in_user_cannot_change_password_with_the_wrong_current_password
         .assert_authenticated_as(&user);
 
     let new_does_not_work = common::sign_in(&app, "taylor@example.com", "new-password-1").await;
-    app.get("/")
-        .with_cookies_from(&new_does_not_work)
-        .await
-        .assert_guest();
+    app.get("/").with_cookies_from(&new_does_not_work).await.assert_guest();
 
     Ok(())
 }
@@ -466,14 +463,7 @@ async fn a_signed_in_user_must_repeat_the_new_password_to_change_it(app: Applica
     let session = common::sign_in(&app, "taylor@example.com", "current-password").await;
     session.assert_redirect();
 
-    let refused = common::change_password(
-        &app,
-        &session,
-        "current-password",
-        "new-password-1",
-        "new-password-2",
-    )
-    .await;
+    let refused = common::change_password(&app, &session, "current-password", "new-password-1", "new-password-2").await;
 
     refused.assert_invalid(&["password"]);
 
@@ -525,14 +515,7 @@ async fn a_signed_in_user_changes_password_and_their_other_sessions_are_revoked(
         .await
         .assert_authenticated_as(&user);
 
-    let changed = common::change_password(
-        &app,
-        &first,
-        "current-password",
-        "new-password-1",
-        "new-password-1",
-    )
-    .await;
+    let changed = common::change_password(&app, &first, "current-password", "new-password-1", "new-password-1").await;
 
     changed.assert_redirect();
 
@@ -543,17 +526,11 @@ async fn a_signed_in_user_changes_password_and_their_other_sessions_are_revoked(
         .assert_authenticated_as(&user);
 
     // The other session is a guest on its next request.
-    app.get("/")
-        .with_cookies_from(&second)
-        .await
-        .assert_guest();
+    app.get("/").with_cookies_from(&second).await.assert_guest();
 
     // The old password no longer signs in; the new one does.
     let old_refused = common::sign_in(&app, "taylor@example.com", "current-password").await;
-    app.get("/")
-        .with_cookies_from(&old_refused)
-        .await
-        .assert_guest();
+    app.get("/").with_cookies_from(&old_refused).await.assert_guest();
 
     let new_accepted = common::sign_in(&app, "taylor@example.com", "new-password-1").await;
     new_accepted.assert_redirect();
@@ -586,10 +563,7 @@ async fn a_guest_cannot_change_any_password(app: Application) -> laravel::Result
         .await;
 
     refused.assert_redirect();
-    app.get("/")
-        .with_cookies_from(&refused)
-        .await
-        .assert_guest();
+    app.get("/").with_cookies_from(&refused).await.assert_guest();
 
     // Nothing changed: the old password still signs in.
     let old_still_works = common::sign_in(&app, "taylor@example.com", "current-password").await;
@@ -679,4 +653,3 @@ async fn the_settings_page_never_exposes_the_stored_api_key(app: Application) ->
 
     Ok(())
 }
-

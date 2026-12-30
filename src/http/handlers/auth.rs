@@ -192,10 +192,7 @@ pub async fn login(auth: Auth<User>, login: ValidRequest<Credentials>) -> larave
     if let Some(account) = User::first_where(User::email.eq(&login.email)).await?
         && account.disabled_at.is_some()
     {
-        login
-            .request()
-            .session()?
-            .put("login_refusal", "account-disabled");
+        login.request().session()?.put("login_refusal", "account-disabled");
         return Ok(Redirect::back().with_errors(InvalidInput::new().with("login", "account-disabled")));
     }
 
@@ -278,10 +275,10 @@ pub async fn register(
         // D6/L1: the invite is consumed by one atomic conditional UPDATE in
         // the same transaction as the account creation, so one invite never
         // authorizes two accounts — not even under two racing registrations.
-        if let Some(invite) = &invite_row {
-            if !invite.consume(tx, user.id).await? {
-                return Err(InviteConsumed.into());
-            }
+        if let Some(invite) = &invite_row
+            && !invite.consume(tx, user.id).await?
+        {
+            return Err(InviteConsumed.into());
         }
 
         Ok(user)
