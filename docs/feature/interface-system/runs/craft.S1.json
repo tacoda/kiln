@@ -1,1 +1,12 @@
-{"files": [{"path": "resources/css/app.css", "change": "Modified"}], "commands": [{"command": "npm run types:check", "exit": 0}, {"command": "npm run check", "exit": 0}, {"command": "npm run build", "exit": 0}], "outcome": "accepted", "diagnostic": "Implemented and verified slice S1 of the interface system (issue tacoda/kiln#2); types:check, check and build all exit 0.", "blocked_by": null, "slice": "S1"}
+{
+    "files": [{ "path": "resources/css/app.css", "change": "Modified" }],
+    "commands": [
+        { "command": "npm run types:check", "exit": 0 },
+        { "command": "npm run check", "exit": 0 },
+        { "command": "npm run build", "exit": 0 }
+    ],
+    "outcome": "accepted",
+    "diagnostic": "Implemented and verified slice S1 of the interface system (issue tacoda/kiln#2); types:check, check and build all exit 0.",
+    "blocked_by": null,
+    "slice": "S1"
+}

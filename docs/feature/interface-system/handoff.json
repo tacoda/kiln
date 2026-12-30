@@ -1,8 +1,388 @@
 {
     "counters": {
-        "F": 17,
+        "E": 5,
+        "F": 30,
         "P": 5,
         "S": 5
+    },
+    "design": {
+        "paradigm": "procedural",
+        "slices": {
+            "S1": {
+                "oracle": "docs/feature/interface-system/acceptance.md",
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "reuse",
+                            "reason": "F28"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F29"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F30"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F30"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F30"
+                        },
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F30"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "resources/css/app.css"
+                    }
+                ],
+                "verification": ["npm run types:check", "npm run check", "npm run build"]
+            },
+            "S2": {
+                "oracle": "docs/feature/interface-system/acceptance.md",
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "reuse",
+                            "reason": "F28"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F29"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F30"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F30"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F30"
+                        },
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F30"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "resources/js/components/alert.tsx"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "resources/js/components/button.tsx"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "resources/js/components/card.tsx"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "resources/js/components/confirm_dialog.tsx"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "resources/js/components/form_field.tsx"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "resources/js/components/tabs.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/components/status_badge.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/components/empty_state.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/components/copy_box.tsx"
+                    }
+                ],
+                "verification": ["npm run types:check", "npm run check", "npm run build"]
+            },
+            "S3": {
+                "oracle": "docs/feature/interface-system/acceptance.md",
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "reuse",
+                            "reason": "F28"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F29"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F30"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F30"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F30"
+                        },
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F30"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/layouts/app_layout.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Dashboard.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Repositories/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/ChangeRequests/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Builds/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Settings.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Auth/Login.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Auth/Register.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Error.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Search.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Notifications/Index.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/AgentRuns/Index.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/AgentRuns/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Issues/Index.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Issues/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/ChangeRequests/Index.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/ChangeRequests/Files.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/ChangeRequests/Diff.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/ChangeRequests/Plan.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Workflows/New.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/components/command_palette.tsx"
+                    }
+                ],
+                "verification": ["npm run types:check", "npm run check", "npm run build"]
+            },
+            "S4": {
+                "oracle": "docs/feature/interface-system/acceptance.md",
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "reuse",
+                            "reason": "F28"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F29"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F30"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F30"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F30"
+                        },
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F30"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/components/coal_bed.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/components/kind_labels.ts"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/ChangeRequests/Diff.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Workflows/New.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/components/command_palette.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Search.tsx"
+                    }
+                ],
+                "verification": ["npm run types:check", "npm run check", "npm run build"]
+            },
+            "S5": {
+                "oracle": "docs/feature/interface-system/acceptance.md",
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "reuse",
+                            "reason": "F28"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F29"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F30"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F30"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F30"
+                        },
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F30"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Builds/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/builds.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/build_deploy_approvals.rs"
+                    }
+                ],
+                "verification": ["npm run types:check", "npm run check", "npm run build"]
+            }
+        }
+    },
+    "expectations": {
+        "rows": [
+            {
+                "blocking": "yes",
+                "id": "E1",
+                "isolated": "no",
+                "lacuna": "F19",
+                "promises": ["P1"],
+                "text": "F18"
+            },
+            {
+                "blocking": "yes",
+                "id": "E2",
+                "isolated": "no",
+                "lacuna": "F21",
+                "promises": ["P2"],
+                "text": "F20"
+            },
+            {
+                "blocking": "yes",
+                "id": "E3",
+                "isolated": "no",
+                "lacuna": "F23",
+                "promises": ["P3"],
+                "text": "F22"
+            },
+            {
+                "blocking": "yes",
+                "id": "E4",
+                "isolated": "no",
+                "lacuna": "F25",
+                "promises": ["P4"],
+                "text": "F24"
+            },
+            {
+                "blocking": "yes",
+                "id": "E5",
+                "isolated": "no",
+                "lacuna": "F27",
+                "promises": ["P5"],
+                "text": "F26"
+            }
+        ]
     },
     "facts": {
         "F1": "Interface system: one kiln palette, accessible components, no broken visuals (GitHub issue tacoda/kiln#2). ## Outcome\n\nEvery screen uses one warm kiln visual language with readable contrast, shared components, and a sound accessibility baseline. The app reads as one product, not a warm editor bolted onto a cold zinc shell.\n\n## Why now\n\n`resources/css/app.css` defines kiln tokens, but the shell, Dashboard, Repository, ChangeRequest, Build, Issues, Settings and Auth pages use cold `zinc-*` surfaces. `zinc-600` metadata text is about 2.57:1 contrast. `CoalBed` references an undefined `status` variable. Inputs rely on placeholders, some actions are mouse-only, several pages render a second `<main>`, and motion ignores reduced-motion settings. This is the foundation every later UI issue builds on.\n\n## Requirements\n\n- Make the `app.css` tokens the only theme. Define the full scale in `:root` / `@theme`: background, surface, surface2, border, border-bright, text, dim, muted, ember, ember-bright, plus explicit success/warning/danger tokens. Body text and metadata must meet 4.5:1 against their surface; adjust token values as needed rather than keeping unreadable grays.\n- Migrate all of `resources/js` off `zinc-*` classes to the kiln tokens. On/off, success/failure and disabled states stay distinguishable without relying on colour alone.\n- Fix `components/coal_bed.tsx`: the undefined `status` reference, a visible legend/tooltips with status labels, keyboard-focusable embers, and readable labels (not hover-only).\n- Add shared primitives in `resources/js/components/` and use them on every core page: Button (primary/secondary/danger/ghost, with processing/disabled state), FormField (persistent label, hint and error wired with `aria-describedby` / `aria-invalid`, type-appropriate input/textarea/select), Card/Panel, Tabs (link/URL backed), StatusBadge, EmptyState, Alert, ConfirmDialog (focus trap, Escape, focus return). Keep the existing metaphor components as part of the system.\n- Accessibility baseline: every input has a persistent label (placeholder is an example, not a label); visible focus ring everywhere; keyboard operability for links, tabs, dialogs, diff line selection and palette; icon-only controls have accessible names; `@media (prefers-reduced-motion: reduce)` stops pulse/transition motion; one `<main>` landmark per page (the shell owns it); decorative art is hidden from assistive tech with meaningful alternatives.\n- Build page cleanup from the UX review: do not show a cone and dial as duplicate status, show the heat dial only while a run is running, show approver name/role/reason clearly, and show repository/change-request links.\n\n## Acceptance criteria\n\n- [ ] No `zinc-*` colour classes remain in `resources/js` (document any justified exception).\n- [ ] Core pages render on kiln tokens and use the shared primitives; contrast checked and noted in the PR.\n- [ ] CoalBed bug fixed with legends/tooltips and keyboard access.\n- [ ] Focus, labels, landmarks and reduced-motion checklist passes on Dashboard, Repository, ChangeRequest, Files, Diff, Build, Issue, Sessions, Search, Notifications, Settings, Auth, Error.\n- [ ] `npm run types:check`, `npm run check`, `npm run build`, and `npm run test:e2e` pass.\n\n## Out of scope\n\nPage layout/navigation changes, mobile shell layout, new features, visual redesign of the metaphor components' core idea.\n\n## Notes\n\nThis touches many files; merge it before parallel UI work. Later UI issues assume these primitives exist.",
@@ -14,8 +394,21 @@
         "F15": "Accessible, unbroken visuals on every core page",
         "F16": "Build page: heat dial only while running, no duplicate cone+dial status, approver name/role/reason shown, repository/change-request links shown",
         "F17": "Build page reads as one clear case file",
+        "F18": "Every screen of the app is dressed in one warm kiln theme: no cold zinc styling remains anywhere in the app's UI, and all body and small metadata text stays readable with at least 4.5:1 contrast against its background.",
+        "F19": "The oracle checks colour-class names and computed contrast ratios in the source, not the assembled rendered page; it does not see the perceived visual coherence and real-world readability that this row judges.",
         "F2": "Every screen uses one warm kiln visual language with readable contrast, shared accessible components, and a sound accessibility baseline, so the app reads as one product.",
+        "F20": "Every core page is built from the same shared controls - buttons with their distinct styles plus processing and disabled states, form fields with persistent labels, cards and panels, tabs, status badges, empty states, alerts and confirm dialogs - so forms and actions look and behave consistently across the whole app.",
+        "F21": "The oracle verifies the shared components exist and are referenced on core pages; it does not see whether pages actually render and behave consistently for a user, which is what this row judges at examine.",
+        "F22": "The ember panel renders without breaking, and is understandable without a mouse: a visible legend explains the ember colours, each ember shows a readable status label on hover or keyboard focus (labels are not hover-only), and the embers can be reached and focused with the keyboard.",
+        "F23": "The oracle checks that the broken status reference is gone and that legend/tooltip markup exists; it does not see live hover/focus rendering, actual label readability, or keyboard focus visibility on a real page.",
+        "F24": "On every core page the app meets the accessibility baseline: every input has a persistent visible label (a placeholder is only an example, not a label), focus is always visibly indicated, each page exposes exactly one main landmark, links, tabs, dialogs, diff line selection and the command palette are keyboard-operable, icon-only controls have accessible names, and the reduced-motion setting stops pulse and transition motion.",
+        "F25": "The oracle inspects markup attributes and CSS rules; it does not run a real screen reader or keyboard-only session, so genuine operability and what assistive technology actually announces are not seen by the oracle.",
+        "F26": "The build page tells one clear story: the run status is shown once (no duplicate cone-and-dial status), the heat dial appears only while a run is actually running, the approver's name, role and reason are clearly shown, and links to the repository and change request are visible.",
+        "F27": "The oracle checks rendered markup for status, approver fields and links; it does not observe live run timing - whether the heat dial is truly shown only during a running build - or how clearly the approval reads to a user.",
+        "F28": "Review-scope declaration only: this lane recorded no design phase (Request declared no paradigm/ADRs), so no reuse analysis was authored; targets are copied from the craft run records solely so the whole-candidate review can judge them.",
+        "F29": "Review-scope declaration only: no design phase was recorded in this lane; targets copied from the craft run records solely so the whole-candidate review can judge them.",
         "F3": "One kiln theme: no zinc-* colour classes remain in resources/js; the app.css kiln tokens are the only theme and body/metadata text meets 4.5:1 contrast against its surface.",
+        "F30": "Review-scope declaration only: this lane recorded no design phase (Request declared no paradigm/ADRs), so this analysis is not-applicable; targets copied from craft run records solely so the whole-candidate review can judge them.",
         "F4": "Shared primitives (Button, FormField, Card/Panel, Tabs, StatusBadge, EmptyState, Alert, ConfirmDialog) exist in resources/js/components/ and are used on every core page.",
         "F5": "CoalBed renders without the undefined status reference, with a visible legend and tooltips, keyboard-focusable embers and readable non-hover-only labels.",
         "F6": "Accessibility baseline passes on all core pages: persistent labels, visible focus rings, one main landmark per page, keyboard operability, named icon-only controls, prefers-reduced-motion honored.",
