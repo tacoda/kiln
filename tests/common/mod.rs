@@ -884,3 +884,32 @@ pub async fn seed_branch_with_files(
 
     Ok(())
 }
+
+/// Stores (or replaces) a git source credential for `host` from the settings
+/// page, as the signed-in `user`, and returns the response for chaining.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn store_git_source_credential(
+    app: &laravel::Application,
+    user: &app::models::User,
+    host: &str,
+    token: &str,
+) -> laravel::testing::TestResponse {
+    app.post("/settings/git-source-credentials")
+        .acting_as(user)
+        .form([("host", host), ("token", token)])
+        .await
+}
+
+/// Deletes the git source credential for `host` from the settings page, as the
+/// signed-in `user`, and returns the response for chaining.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn delete_git_source_credential(
+    app: &laravel::Application,
+    user: &app::models::User,
+    host: &str,
+) -> laravel::testing::TestResponse {
+    app.post("/settings/git-source-credentials/delete")
+        .acting_as(user)
+        .form([("host", host)])
+        .await
+}
