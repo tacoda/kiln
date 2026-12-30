@@ -1,8 +1,9 @@
 use laravel::inertia::{self, Page, props};
 use laravel::model::create;
 use laravel::prelude::*;
-use laravel::validation::Valid;
+use laravel::validation::{Valid, ValidRequest};
 
+use crate::http::handlers::change_request_presence;
 use crate::models::{Build, ChangeRequest, ChangeRequestState, ConsoleRun, RepositoryPolicy, User};
 use crate::support;
 
@@ -57,6 +58,27 @@ pub async fn show(
 
     let can_write = user.can(RepositoryPolicy::write, &repository).await?;
 
+    // The shared-worktree signals: who else is viewing this worktree right
+    // now (expired heartbeats are gone), and who wrote each file last.
+    let presence = change_request_presence::active_viewers(&change_request).await?;
+
+    let last_writers = crate::models::WorktreeFileEdit::query()
+        .filter(crate::models::WorktreeFileEdit::change_request_id.eq(change_request.id))
+        .get()
+        .await?
+        .into_iter()
+        .map(|row| {
+            (
+                row.path,
+                serde_json::json!({
+                    "writer": row.writer_name,
+                    "at": row.updated_at,
+                    "version": row.version,
+                }),
+            )
+        })
+        .collect::<std::collections::BTreeMap<_, _>>();
+
     Ok(inertia::render(
         "ChangeRequests/Files",
         props! {
@@ -71,6 +93,8 @@ pub async fn show(
             console_runs,
             can_write,
             worktree_missing,
+            presence,
+            last_writers,
         },
     ))
 }
@@ -131,10 +155,12 @@ pub async fn content(
     let path = query.path.clone().or_abort(400)?;
 
     let content = support::read_worktree_file(&change_request, &path).await?;
+    let version = support::version_of_worktree_file(&change_request, &path).await?;
 
     Ok(laravel::http::Json(serde_json::json!({
         "path": path,
         "content": content,
+        "version": version,
     })))
 }
 
@@ -145,25 +171,58 @@ pub struct SavedFile {
     path: String,
     #[validate(required)]
     content: String,
+    /// The content version the editor loaded; a stale one refuses the write
+    /// instead of silently clobbering newer content.
+    version: Option<String>,
 }
 
 /// Saves one worktree file. The commit is a separate, explicit action.
+/// A save whose loaded version no longer matches the file on disk is
+/// refused (409) with the current version, so the page can offer reload or
+/// an explicit overwrite.
 pub async fn save(
     user: Authenticated<User>,
     change_request: ChangeRequest,
-    Valid(input): Valid<SavedFile>,
-) -> laravel::Result<Redirect> {
+    input: ValidRequest<SavedFile>,
+) -> laravel::Result<laravel::http::Response> {
+    let (input, request) = input.into_parts();
+
     authorize_write(&user, &change_request).await?;
 
     ensure_worktree(&change_request).await?;
 
+    let current = support::version_of_worktree_file(&change_request, &input.path).await?;
+
+    // A loaded version that no longer matches refuses the write; a client
+    // that never loaded one (tests, API scripts) keeps the legacy behavior.
+    if let Some(loaded) = &input.version
+        && current.as_deref() != Some(loaded.as_str())
+    {
+        return stale_write_response(&request, &input.path, input.version.clone(), current);
+    }
+
     support::write_worktree_file(&change_request, &input.path, &input.content).await?;
+
+    let version = support::version_of_worktree_file(&change_request, &input.path).await?;
+
+    support::record_worktree_file_writer(&change_request, &input.path, &user.name, Some(user.id), version.clone())
+        .await?;
+
+    if request.wants_json() {
+        return Ok(laravel::http::Json(serde_json::json!({
+            "path": input.path,
+            "version": version,
+            "saved": true,
+        }))
+        .into_response());
+    }
 
     Ok(Redirect::to(format!(
         "/change-requests/{}/files?path={}",
         change_request.id,
         urlencode(&input.path)
-    )))
+    ))
+    .into_response())
 }
 
 #[laravel::input]
@@ -214,23 +273,49 @@ pub struct NewFile {
     path: String,
 }
 
-/// Creates an empty file in the worktree and opens it.
+/// Creates an empty file in the worktree and opens it. Creation refuses a
+/// path that now exists, so a file created outside the editor is not
+/// silently replaced by an empty one.
 pub async fn store(
     user: Authenticated<User>,
     change_request: ChangeRequest,
-    Valid(input): Valid<NewFile>,
-) -> laravel::Result<Redirect> {
+    input: ValidRequest<NewFile>,
+) -> laravel::Result<laravel::http::Response> {
+    let (input, request) = input.into_parts();
+
     authorize_write(&user, &change_request).await?;
 
     ensure_worktree(&change_request).await?;
 
+    if support::version_of_worktree_file(&change_request, &input.path)
+        .await?
+        .is_some()
+    {
+        return path_exists_response(&request, &input.path);
+    }
+
     support::write_worktree_file(&change_request, &input.path, "").await?;
+
+    let version = support::version_of_worktree_file(&change_request, &input.path).await?;
+
+    support::record_worktree_file_writer(&change_request, &input.path, &user.name, Some(user.id), version.clone())
+        .await?;
+
+    if request.wants_json() {
+        return Ok(laravel::http::Json(serde_json::json!({
+            "path": input.path,
+            "version": version,
+            "created": true,
+        }))
+        .into_response());
+    }
 
     Ok(Redirect::to(format!(
         "/change-requests/{}/files?path={}",
         change_request.id,
         urlencode(&input.path)
-    )))
+    ))
+    .into_response())
 }
 
 #[laravel::input]
@@ -254,7 +339,17 @@ pub async fn commit(
         return Err(crate::support::refused("this change request has already been decided").into());
     }
 
+    // The browser commit attributes the committed files to the signed-in user,
+    // replacing the name-only rows the commit itself recorded.
+    let changed_paths = support::worktree_changed_paths(&change_request).await?;
+
     let sha = support::commit_worktree_as(&change_request, &input.message, &user.name, &user.email).await?;
+
+    for path in &changed_paths {
+        let version = support::version_of_worktree_file(&change_request, path).await?;
+
+        support::record_worktree_file_writer(&change_request, path, &user.name, Some(user.id), version).await?;
+    }
 
     let build_id = support::fire_change_checks(&change_request).await?;
 
@@ -286,14 +381,19 @@ pub async fn commit(
 pub struct RemovedFile {
     #[validate(required, max_length(500))]
     path: String,
+    /// The content version the editor loaded; a stale one refuses the delete.
+    version: Option<String>,
 }
 
-/// Deletes one file from the worktree.
+/// Deletes one file from the worktree. A delete whose loaded version no
+/// longer matches the file on disk is refused (409) like a stale save.
 pub async fn destroy(
     user: Authenticated<User>,
     change_request: ChangeRequest,
-    Valid(input): Valid<RemovedFile>,
-) -> laravel::Result<Redirect> {
+    input: ValidRequest<RemovedFile>,
+) -> laravel::Result<laravel::http::Response> {
+    let (input, request) = input.into_parts();
+
     authorize_write(&user, &change_request).await?;
 
     ensure_worktree(&change_request).await?;
@@ -302,9 +402,27 @@ pub async fn destroy(
         return Err(crate::support::refused("this change request has already been decided").into());
     }
 
+    let current = support::version_of_worktree_file(&change_request, &input.path).await?;
+
+    if let Some(loaded) = &input.version
+        && current.as_deref() != Some(loaded.as_str())
+    {
+        return stale_write_response(&request, &input.path, input.version.clone(), current);
+    }
+
     support::delete_worktree_file(&change_request, &input.path).await?;
 
-    Ok(Redirect::to(format!("/change-requests/{}/files", change_request.id)))
+    support::forget_worktree_file_writer(&change_request, &input.path).await?;
+
+    if request.wants_json() {
+        return Ok(laravel::http::Json(serde_json::json!({
+            "path": input.path,
+            "deleted": true,
+        }))
+        .into_response());
+    }
+
+    Ok(Redirect::to(format!("/change-requests/{}/files", change_request.id)).into_response())
 }
 
 #[laravel::input]
@@ -314,14 +432,20 @@ pub struct RenamedFile {
     path: String,
     #[validate(required, max_length(500))]
     new_path: String,
+    /// The content version the editor loaded for the source; a stale one
+    /// refuses the rename.
+    version: Option<String>,
 }
 
-/// Renames one file in the worktree.
+/// Renames one file in the worktree. A rename whose loaded version no longer
+/// matches the source on disk is refused (409) like a stale save.
 pub async fn rename(
     user: Authenticated<User>,
     change_request: ChangeRequest,
-    Valid(input): Valid<RenamedFile>,
-) -> laravel::Result<Redirect> {
+    input: ValidRequest<RenamedFile>,
+) -> laravel::Result<laravel::http::Response> {
+    let (input, request) = input.into_parts();
+
     authorize_write(&user, &change_request).await?;
 
     ensure_worktree(&change_request).await?;
@@ -330,13 +454,86 @@ pub async fn rename(
         return Err(crate::support::refused("this change request has already been decided").into());
     }
 
+    let current = support::version_of_worktree_file(&change_request, &input.path).await?;
+
+    if let Some(loaded) = &input.version
+        && current.as_deref() != Some(loaded.as_str())
+    {
+        return stale_write_response(&request, &input.path, input.version.clone(), current);
+    }
+
     support::rename_worktree_file(&change_request, &input.path, &input.new_path).await?;
+
+    support::forget_worktree_file_writer(&change_request, &input.path).await?;
+
+    let version = support::version_of_worktree_file(&change_request, &input.new_path).await?;
+
+    support::record_worktree_file_writer(
+        &change_request,
+        &input.new_path,
+        &user.name,
+        Some(user.id),
+        version.clone(),
+    )
+    .await?;
+
+    if request.wants_json() {
+        return Ok(laravel::http::Json(serde_json::json!({
+            "path": input.new_path,
+            "version": version,
+            "renamed": true,
+        }))
+        .into_response());
+    }
 
     Ok(Redirect::to(format!(
         "/change-requests/{}/files?path={}",
         change_request.id,
         urlencode(&input.new_path)
-    )))
+    ))
+    .into_response())
+}
+
+/// The 409 a stale write gets: a JSON conflict payload carrying both versions
+/// for script clients (the Files page), the refusal error for everyone else.
+fn stale_write_response(
+    request: &Request,
+    path: &str,
+    loaded: Option<String>,
+    current: Option<String>,
+) -> laravel::Result<laravel::http::Response> {
+    if request.wants_json() {
+        let conflict = support::version_conflict(path, loaded, current);
+
+        return Ok(laravel::http::Json(serde_json::json!({
+            "message": conflict.message,
+            "path": conflict.path,
+            "conflict": true,
+            "loaded_version": conflict.loaded_version,
+            "current_version": conflict.current_version,
+        }))
+        .with_status(409)
+        .into_response());
+    }
+
+    Err(support::version_conflict(path, loaded, current).into())
+}
+
+/// The 409 file creation gets when the path now exists.
+fn path_exists_response(request: &Request, path: &str) -> laravel::Result<laravel::http::Response> {
+    let message = format!("{path} already exists — open it, or pick another path");
+
+    if request.wants_json() {
+        return Ok(laravel::http::Json(serde_json::json!({
+            "message": message,
+            "path": path,
+            "exists": true,
+        }))
+        .with_status(409)
+        .into_response());
+    }
+
+    Err(support::refused(message).into())
 }
 
 async fn ensure_worktree(change_request: &ChangeRequest) -> laravel::Result<()> {

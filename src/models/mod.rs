@@ -24,6 +24,8 @@ mod notification;
 mod repository;
 mod user;
 mod workflow_schedule;
+mod worktree_file_edit;
+mod worktree_presence;
 
 pub use agent_run::{AgentRun, AgentRunFactory, AgentStatus};
 pub use agent_session_line::{AgentSessionLine, AgentSessionLineFactory};
@@ -51,3 +53,5 @@ pub use notification::Notification;
 pub use repository::{Repository, RepositoryFactory, RepositoryPolicy};
 pub use user::{User, UserPolicy};
 pub use workflow_schedule::{WorkflowSchedule, WorkflowScheduleFactory};
+pub use worktree_file_edit::WorktreeFileEdit;
+pub use worktree_presence::WorktreePresence;

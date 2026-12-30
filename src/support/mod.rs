@@ -9,7 +9,7 @@ mod worktree;
 
 pub use agent_config::{AgentConfig, AgentPlugin, AgentSkill, INTERNAL_TOOLS, McpServer, PluginManifest};
 pub use artifacts as artifact_store;
-pub use refusal::{Refusal, refused};
+pub use refusal::{Refusal, VersionConflict, refused, version_conflict};
 pub use shell::shell;
 
 /// The commit identity for changes an agent files from a `kiln/agent` step:
@@ -36,10 +36,12 @@ pub use git_token::{
     issue as issue_git_token,
 };
 pub use worktree::{
-    DiffFile, DiffLine, abort_rebase as abort_rebase_worktree, commit_as as commit_worktree_as,
-    conflicts as worktree_conflicts, continue_rebase as continue_rebase_worktree, delete as delete_worktree_file,
-    diff as worktree_diff, dir as worktree_dir_of, exists as worktree_exists, files as worktree_files,
-    fire_checks as fire_change_checks, fire_config_check, jail as jail_to_worktree, parse_diff,
+    DiffFile, DiffLine, abort_rebase as abort_rebase_worktree, changed_paths as worktree_changed_paths,
+    commit_as as commit_worktree_as, conflicts as worktree_conflicts, continue_rebase as continue_rebase_worktree,
+    delete as delete_worktree_file, diff as worktree_diff, dir as worktree_dir_of, exists as worktree_exists,
+    files as worktree_files, fire_checks as fire_change_checks, fire_config_check,
+    forget_file_writer as forget_worktree_file_writer, jail as jail_to_worktree, parse_diff,
     read as read_worktree_file, rebase as rebase_worktree, rebasing as rebase_in_progress,
-    rename as rename_worktree_file, status as worktree_status, write as write_worktree_file,
+    record_file_writer as record_worktree_file_writer, rename as rename_worktree_file, status as worktree_status,
+    version_of as version_of_worktree_file, write as write_worktree_file,
 };
