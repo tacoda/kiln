@@ -1,1 +1,28 @@
-{"files": [{"path": "src/http/handlers/settings.rs", "change": "Modified"}, {"path": "src/routes/web.rs", "change": "Modified"}, {"path": "resources/js/pages/Settings.tsx", "change": "Modified"}], "commands": [{"command": "DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel CARGO_TARGET_DIR=/home/user/work/target cargo test --test settings password -- --test-threads=1", "exit": 0}, {"command": "DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel CARGO_TARGET_DIR=/home/user/work/target cargo test --test settings -- --test-threads=1", "exit": 0}, {"command": "DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel CARGO_TARGET_DIR=/home/user/work/target cargo test --test admin -- --test-threads=1", "exit": 0}, {"command": "DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel CARGO_TARGET_DIR=/home/user/work/target cargo test -- --test-threads=1", "exit": 0}, {"command": "npm run types:check", "exit": 0}, {"command": "npm run check", "exit": 1}], "outcome": "accepted", "diagnostic": "S2 implemented per D8: ChangePassword input (current_password required+current_password; password required+min_length(8)+confirmed — registration parity K2) + update_password handler in src/http/handlers/settings.rs calling Auth::update_password (single hash writer; framework password-hash fingerprint revokes other sessions); one POST /settings/password route inside the Authenticate group in src/routes/web.rs (guests redirected); change-password form with inline errors added to the Account section of resources/js/pages/Settings.tsx. Oracle tests/settings.rs untouched; all 5 S2 password tests GREEN, full suite 27/27 binaries ok (cargo test -- --test-threads=1), cargo test --test settings (12 ok) and --test admin (3 ok) GREEN, npm run types:check exit 0; npm run check exit 1 is pre-existing at baseline (same 11 unformatted files, unchanged count; Settings.tsx passes vp check individually). No refactor commits needed (no L1-L4 smell introduced). typesafe: unavailable (TYPESAFE_API_KEY unset) — no open choice remained; D8 pinned the input shape, so Jev was not needed. Changed files: src/http/handlers/settings.rs, src/routes/web.rs, resources/js/pages/Settings.tsx.", "blocked_by": null, "slice": "S2"}
+{
+    "files": [
+        { "path": "src/http/handlers/settings.rs", "change": "Modified" },
+        { "path": "src/routes/web.rs", "change": "Modified" },
+        { "path": "resources/js/pages/Settings.tsx", "change": "Modified" }
+    ],
+    "commands": [
+        {
+            "command": "DATABASE_URL=<test-dsn> CARGO_TARGET_DIR=<target> cargo test --test settings password -- --test-threads=1",
+            "exit": 0
+        },
+        {
+            "command": "DATABASE_URL=<test-dsn> CARGO_TARGET_DIR=<target> cargo test --test settings -- --test-threads=1",
+            "exit": 0
+        },
+        {
+            "command": "DATABASE_URL=<test-dsn> CARGO_TARGET_DIR=<target> cargo test --test admin -- --test-threads=1",
+            "exit": 0
+        },
+        { "command": "DATABASE_URL=<test-dsn> CARGO_TARGET_DIR=<target> cargo test -- --test-threads=1", "exit": 0 },
+        { "command": "npm run types:check", "exit": 0 },
+        { "command": "npm run check", "exit": 1 }
+    ],
+    "outcome": "accepted",
+    "diagnostic": "S2 implemented per D8: ChangePassword input (current_password required+current_password; password required+min_length(8)+confirmed — registration parity K2) + update_password handler in src/http/handlers/settings.rs calling Auth::update_password (single hash writer; framework password-hash fingerprint revokes other sessions); one POST /settings/password route inside the Authenticate group in src/routes/web.rs (guests redirected); change-password form with inline errors added to the Account section of resources/js/pages/Settings.tsx. Oracle tests/settings.rs untouched; all 5 S2 password tests GREEN, full suite 27/27 binaries ok (cargo test -- --test-threads=1), cargo test --test settings (12 ok) and --test admin (3 ok) GREEN, npm run types:check exit 0; npm run check exit 1 is pre-existing at baseline (same 11 unformatted files, unchanged count; Settings.tsx passes vp check individually). No refactor commits needed (no L1-L4 smell introduced). typesafe: unavailable (TYPESAFE_API_KEY unset) — no open choice remained; D8 pinned the input shape, so Jev was not needed. Changed files: src/http/handlers/settings.rs, src/routes/web.rs, resources/js/pages/Settings.tsx.",
+    "blocked_by": null,
+    "slice": "S2"
+}

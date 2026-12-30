@@ -48,15 +48,7 @@ type Props = {
     allowed_domains: string[];
 };
 
-function ActionButton({
-    action,
-    label,
-    danger,
-}: {
-    action: string;
-    label: string;
-    danger?: boolean;
-}) {
+function ActionButton({ action, label, danger }: { action: string; label: string; danger?: boolean }) {
     return (
         <Form action={action} method="post">
             {({ processing }) => (
@@ -129,8 +121,15 @@ export default function Admin({
                                 ) : (
                                     <ActionButton action={`/admin/users/${user.id}/disable`} label="disable" danger />
                                 )}
-                                <ActionButton action={`/admin/users/${user.id}/reset-password`} label="reset password" />
-                                <ActionButton action={`/admin/users/${user.id}/revoke-tokens`} label="revoke tokens" danger />
+                                <ActionButton
+                                    action={`/admin/users/${user.id}/reset-password`}
+                                    label="reset password"
+                                />
+                                <ActionButton
+                                    action={`/admin/users/${user.id}/revoke-tokens`}
+                                    label="revoke tokens"
+                                    danger
+                                />
                             </div>
                         </li>
                     ))}
@@ -177,7 +176,9 @@ export default function Admin({
                                 <option value="invite">invite — only with an invite link</option>
                                 <option value="closed">closed — no registration</option>
                             </select>
-                            {errors.registration_mode && <p className="text-xs text-red-400">{errors.registration_mode}</p>}
+                            {errors.registration_mode && (
+                                <p className="text-xs text-red-400">{errors.registration_mode}</p>
+                            )}
                             {allowed_domains.map((domain, index) => (
                                 <input
                                     key={index}
@@ -208,8 +209,8 @@ export default function Admin({
             <section className="mb-8 rounded-lg border border-zinc-800 p-5">
                 <h2 className="mb-3 text-sm font-medium text-zinc-300">Invites</h2>
                 <p className="mb-4 text-sm text-zinc-400">
-                    Single-use, expiring registration links. kiln stores only a SHA-256 of each token, so a minted
-                    link is shown exactly once.
+                    Single-use, expiring registration links. kiln stores only a SHA-256 of each token, so a minted link
+                    is shown exactly once.
                 </p>
 
                 {invite_link && (
