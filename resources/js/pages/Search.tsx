@@ -29,10 +29,19 @@ type ConsoleHit = Excerpt & {
     repository: string;
 };
 
+type PageBlock = {
+    page: number;
+    per_page: number;
+    total: number;
+    prev: string | null;
+    next: string | null;
+};
+
 type Props = {
     q: string | null;
     filters: { repository: string | null; type: string };
     counts: { sessions: number; logs: number; console: number };
+    pagination: { sessions: PageBlock; logs: PageBlock; console: PageBlock };
     repositories: { id: number; name: string }[];
     session_hits: SessionHit[];
     log_hits: LogHit[];
@@ -48,13 +57,41 @@ const TYPES = [
 
 /// One URL for the search page with the given filters applied, so the filter
 /// controls and the result links all keep the same state.
-function searchUrl(q: string, repository: string | null, type: string) {
+function searchUrl(q: string, repository: string | null, type: string, page?: number) {
     const params = new URLSearchParams();
     if (q.trim().length > 0) params.set('q', q);
     if (repository) params.set('repository', repository);
     if (type !== 'all') params.set('type', type);
+    if (page && page > 1) params.set('page', String(page));
     const query = params.toString();
     return `/search${query ? `?${query}` : ''}`;
+}
+
+/// Next/prev links plus a "showing X of Y" note, so truncation is never
+/// silent. The links carry the query and filters in the URL.
+function Pagination({ block }: { block: PageBlock }) {
+    if (block.total === 0) return null;
+
+    const from = (block.page - 1) * block.per_page + 1;
+    const to = Math.min(block.page * block.per_page, block.total);
+
+    return (
+        <div className="mt-3 flex flex-wrap items-center gap-3 font-mono text-xs text-kiln-muted">
+            <span>
+                showing {from}–{to} of {block.total}
+            </span>
+            {block.prev && (
+                <Link href={block.prev} className="text-ember-bright hover:underline">
+                    ← prev
+                </Link>
+            )}
+            {block.next && (
+                <Link href={block.next} className="text-ember-bright hover:underline">
+                    next →
+                </Link>
+            )}
+        </div>
+    );
 }
 
 /// One excerpt around the first match: the match is its own text node so the
@@ -69,7 +106,16 @@ function Excerpt({ before, match, after }: { before: string; match: string; afte
     );
 }
 
-export default function Search({ q, filters, counts, repositories, session_hits, log_hits, console_hits }: Props) {
+export default function Search({
+    q,
+    filters,
+    counts,
+    pagination,
+    repositories,
+    session_hits,
+    log_hits,
+    console_hits,
+}: Props) {
     const asked = q !== null && q.trim().length > 0;
     const filtered = filters.repository !== null || filters.type !== 'all';
     const noResults = asked && counts.sessions === 0 && counts.logs === 0 && counts.console === 0;
@@ -162,6 +208,7 @@ export default function Search({ q, filters, counts, repositories, session_hits,
                             </li>
                         ))}
                     </ul>
+                    <Pagination block={pagination.sessions} />
                 </section>
             )}
 
@@ -195,6 +242,7 @@ export default function Search({ q, filters, counts, repositories, session_hits,
                             </li>
                         ))}
                     </ul>
+                    <Pagination block={pagination.logs} />
                 </section>
             )}
 
@@ -229,6 +277,7 @@ export default function Search({ q, filters, counts, repositories, session_hits,
                             </li>
                         ))}
                     </ul>
+                    <Pagination block={pagination.console} />
                 </section>
             )}
         </div>

@@ -17,6 +17,7 @@ pub struct SearchQuery {
     q: Option<String>,
     repository: Option<String>,
     r#type: Option<String>,
+    page: Option<u64>,
 }
 
 /// One hit in a session transcript: the session it belongs to and what it
@@ -109,6 +110,63 @@ fn escape_like_literal(value: &str) -> String {
     out
 }
 
+/// Percent-encodes a query value so any byte survives the URL unchanged.
+fn url_encode(value: &str) -> String {
+    let mut out = String::new();
+
+    for byte in value.as_bytes() {
+        match byte {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(*byte as char),
+            _ => out.push_str(&format!("%{byte:02X}")),
+        }
+    }
+
+    out
+}
+
+/// One URL for the search page with the given page and the current query and
+/// filters, so next/prev links stay deep-linkable.
+fn page_url(q: &str, repository: Option<&str>, r#type: &str, page: u64) -> String {
+    let mut params = vec![format!("q={}", url_encode(q))];
+
+    if let Some(name) = repository {
+        params.push(format!("repository={}", url_encode(name)));
+    }
+
+    if r#type != "all" {
+        params.push(format!("type={}", url_encode(r#type)));
+    }
+
+    if page > 1 {
+        params.push(format!("page={page}"));
+    }
+
+    format!("/search?{}", params.join("&"))
+}
+
+/// The pagination block for one hit type: the current page, the per-type
+/// total, and next/prev URLs that carry the query and filters.
+fn pagination_block(
+    q: &str,
+    repository: Option<&str>,
+    r#type: &str,
+    page: u64,
+    total: i64,
+) -> serde_json::Value {
+    let per_page = PER_PAGE as u64;
+    let has_next = page.saturating_mul(per_page) < total as u64;
+    let next = has_next.then(|| page_url(q, repository, r#type, page + 1));
+    let prev = (page > 1).then(|| page_url(q, repository, r#type, page - 1));
+
+    json!({
+        "page": page,
+        "per_page": per_page,
+        "total": total,
+        "prev": prev,
+        "next": next,
+    })
+}
+
 /// The log house's search: one box over agent transcripts, firing logs and
 /// console output, reaching only the repositories the viewer can read. The
 /// repository and type narrow the lists; every filter lives in the URL.
@@ -167,7 +225,12 @@ pub async fn show(user: Authenticated<User>, query: Query<SearchQuery>) -> larav
 
     let echo_q = if needle.is_empty() { None } else { Some(needle.clone()) };
 
-    let filters = json!({ "repository": query.repository, "type": r#type });
+    let repository_param = query.repository.clone();
+    let filters = json!({ "repository": repository_param.clone(), "type": r#type });
+
+    // The page param is 1-based and clamps to at least 1.
+    let page = query.page.unwrap_or(1).max(1);
+    let offset = page.saturating_sub(1).saturating_mul(PER_PAGE as u64).min(i64::MAX as u64) as i64;
 
     // An empty-after-trim query runs no hit queries at all.
     if needle.is_empty() || scope_ids.is_empty() {
@@ -177,6 +240,11 @@ pub async fn show(user: Authenticated<User>, query: Query<SearchQuery>) -> larav
                 q => echo_q,
                 filters => filters,
                 counts => json!({ "sessions": 0, "logs": 0, "console": 0 }),
+                pagination => json!({
+                    "sessions": pagination_block(&needle, repository_param.as_deref(), &r#type, page, 0),
+                    "logs": pagination_block(&needle, repository_param.as_deref(), &r#type, page, 0),
+                    "console": pagination_block(&needle, repository_param.as_deref(), &r#type, page, 0),
+                }),
                 repositories => repositories,
                 session_hits => Vec::<SessionHit>::new(),
                 log_hits => Vec::<LogHit>::new(),
@@ -251,7 +319,7 @@ pub async fn show(user: Authenticated<User>, query: Query<SearchQuery>) -> larav
             WHERE r.repository_id IN ({...scope_ids})
               AND l.content ILIKE {pattern}
             ORDER BY l.agent_run_id DESC, l.sequence ASC
-            LIMIT {per_page}
+            LIMIT {per_page} OFFSET {offset}
             "#,
         )
         .select_as::<SessionHit>()
@@ -278,7 +346,7 @@ pub async fn show(user: Authenticated<User>, query: Query<SearchQuery>) -> larav
             WHERE b.repository_id IN ({...scope_ids})
               AND s.output ILIKE {pattern}
             ORDER BY s.build_id DESC, s.id ASC
-            LIMIT {per_page}
+            LIMIT {per_page} OFFSET {offset}
             "#,
         )
         .select_as::<LogHit>()
@@ -305,7 +373,7 @@ pub async fn show(user: Authenticated<User>, query: Query<SearchQuery>) -> larav
             WHERE cr.repository_id IN ({...scope_ids})
               AND c.output ILIKE {pattern}
             ORDER BY c.id DESC
-            LIMIT {per_page}
+            LIMIT {per_page} OFFSET {offset}
             "#,
         )
         .select_as::<ConsoleHit>()
@@ -314,12 +382,19 @@ pub async fn show(user: Authenticated<User>, query: Query<SearchQuery>) -> larav
         Vec::new()
     };
 
+    let pagination = json!({
+        "sessions": pagination_block(&needle, repository_param.as_deref(), &r#type, page, session_count),
+        "logs": pagination_block(&needle, repository_param.as_deref(), &r#type, page, log_count),
+        "console": pagination_block(&needle, repository_param.as_deref(), &r#type, page, console_count),
+    });
+
     Ok(inertia::render(
         "Search",
         props! {
             q => echo_q,
             filters => filters,
             counts => counts,
+            pagination => pagination,
             repositories => repositories,
             session_hits,
             log_hits,
