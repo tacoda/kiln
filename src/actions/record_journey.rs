@@ -84,11 +84,7 @@ pub async fn record_review_request(
     })
     .await?;
 
-    let url = format!(
-        "{}{}",
-        laravel::config::config().app.url,
-        event.link()
-    );
+    let url = format!("{}{}", laravel::config::config().app.url, event.link());
 
     for reviewer in reviewers {
         if reviewer.id == actor.id || !reviewer.allows_notification(NotificationCategory::CommentsReviews) {

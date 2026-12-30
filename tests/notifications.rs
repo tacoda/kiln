@@ -141,7 +141,11 @@ async fn a_change_request_event_notifies_only_its_participants(app: Application)
         (&owner, 0),
     ] {
         let count = notifications_for(user.id).await?.len();
-        assert_eq!(count, expected, "participant {} gets {expected} notifications", user.name);
+        assert_eq!(
+            count, expected,
+            "participant {} gets {expected} notifications",
+            user.name
+        );
     }
 
     Ok(())
@@ -238,7 +242,16 @@ async fn a_run_on_the_default_branch_notifies_owner_and_admins_only(app: Applica
 
     let run = firing(&repository, "main", "push").await?;
 
-    app::actions::record_journey(&repository, "firing.failed", "firing #1 failed", None, Some(&run), None, None).await?;
+    app::actions::record_journey(
+        &repository,
+        "firing.failed",
+        "firing #1 failed",
+        None,
+        Some(&run),
+        None,
+        None,
+    )
+    .await?;
 
     assert_eq!(notifications_for(owner.id).await?.len(), 1);
     assert_eq!(notifications_for(admin.id).await?.len(), 1);
@@ -278,7 +291,16 @@ async fn a_manual_run_on_another_branch_notifies_the_triggerer_and_owner(app: Ap
     // A re-run of a manual run keeps the manual trigger, so its result
     // recorded by the system (no actor) still reaches the owner.
     let rerun = firing(&repository, "side-branch", "manual").await?;
-    app::actions::record_journey(&repository, "firing.failed", "firing #2 failed", None, Some(&rerun), None, None).await?;
+    app::actions::record_journey(
+        &repository,
+        "firing.failed",
+        "firing #2 failed",
+        None,
+        Some(&rerun),
+        None,
+        None,
+    )
+    .await?;
 
     assert_eq!(notifications_for(triggerer.id).await?.len(), 0);
     assert_eq!(notifications_for(owner.id).await?.len(), 2);
@@ -296,8 +318,16 @@ async fn an_admin_event_notifies_owner_and_admins_not_readers(app: Application) 
     let admin = add_member(&repository, "Admin", Role::Admin).await?;
     let writer = add_member(&repository, "Writer", Role::Write).await?;
 
-    app::actions::record_journey(&repository, "repository.renamed", "the repository was renamed", None, None, None, None)
-        .await?;
+    app::actions::record_journey(
+        &repository,
+        "repository.renamed",
+        "the repository was renamed",
+        None,
+        None,
+        None,
+        None,
+    )
+    .await?;
 
     assert_eq!(notifications_for(owner.id).await?.len(), 1);
     assert_eq!(notifications_for(admin.id).await?.len(), 1);
@@ -344,7 +374,11 @@ async fn an_agent_session_notifies_the_dispatcher_and_attached_participants(app:
     .await?;
 
     assert_eq!(notifications_for(dispatcher.id).await?.len(), 1);
-    assert_eq!(notifications_for(author.id).await?.len(), 1, "attached change participants are notified");
+    assert_eq!(
+        notifications_for(author.id).await?.len(),
+        1,
+        "attached change participants are notified"
+    );
     assert_eq!(notifications_for(bystander.id).await?.len(), 0);
 
     Ok(())
@@ -384,8 +418,26 @@ async fn every_notification_links_to_its_target(app: Application) -> laravel::Re
     })
     .await?;
 
-    app::actions::record_journey(&repository, "change_request.opened", "opened", Some(&change), None, None, Some(&owner)).await?;
-    app::actions::record_journey(&repository, "firing.failed", "failed", None, Some(&run), None, Some(&owner)).await?;
+    app::actions::record_journey(
+        &repository,
+        "change_request.opened",
+        "opened",
+        Some(&change),
+        None,
+        None,
+        Some(&owner),
+    )
+    .await?;
+    app::actions::record_journey(
+        &repository,
+        "firing.failed",
+        "failed",
+        None,
+        Some(&run),
+        None,
+        Some(&owner),
+    )
+    .await?;
     app::actions::record_event(
         &repository,
         "issue.opened",
@@ -397,7 +449,16 @@ async fn every_notification_links_to_its_target(app: Application) -> laravel::Re
         Some(&owner),
     )
     .await?;
-    app::actions::record_journey(&repository, "agent.session_finished", "agent done", None, None, Some(&agent_run), Some(&owner)).await?;
+    app::actions::record_journey(
+        &repository,
+        "agent.session_finished",
+        "agent done",
+        None,
+        None,
+        Some(&agent_run),
+        Some(&owner),
+    )
+    .await?;
     // No actor: the kiln itself speaks, so the owner hears the note.
     app::actions::record_journey(&repository, "note.added", "a note", None, None, None, None).await?;
 
@@ -435,7 +496,12 @@ async fn every_notification_links_to_its_target(app: Application) -> laravel::Re
     let response = app.get("/notifications").acting_as(&owner).await;
     response.assert_ok();
     let page = response.assert_inertia();
-    let items = page.prop("notification_items").expect("the list").as_object().unwrap().clone();
+    let items = page
+        .prop("notification_items")
+        .expect("the list")
+        .as_object()
+        .unwrap()
+        .clone();
     let data = items["data"].as_array().unwrap().clone();
     let note = data
         .iter()
@@ -455,8 +521,26 @@ async fn opening_a_notification_marks_it_read_and_opens_the_target(app: Applicat
     let member = add_member(&repository, "Abigail", Role::Write).await?;
 
     let change = open_change(&repository, &member, "feature/fix").await?;
-    app::actions::record_journey(&repository, "change_request.opened", "opened", Some(&change), None, None, Some(&owner)).await?;
-    app::actions::record_journey(&repository, "discussion.comment", "commented", Some(&change), None, None, Some(&owner)).await?;
+    app::actions::record_journey(
+        &repository,
+        "change_request.opened",
+        "opened",
+        Some(&change),
+        None,
+        None,
+        Some(&owner),
+    )
+    .await?;
+    app::actions::record_journey(
+        &repository,
+        "discussion.comment",
+        "commented",
+        Some(&change),
+        None,
+        None,
+        Some(&owner),
+    )
+    .await?;
 
     // Viewing the list marks nothing read.
     app.get("/notifications").acting_as(&member).await.assert_ok();
@@ -531,7 +615,16 @@ async fn marking_all_read_clears_the_unread_list(app: Application) -> laravel::R
     let member = add_member(&repository, "Abigail", Role::Write).await?;
 
     let change = open_change(&repository, &member, "feature/fix").await?;
-    app::actions::record_journey(&repository, "change_request.opened", "opened", Some(&change), None, None, Some(&owner)).await?;
+    app::actions::record_journey(
+        &repository,
+        "change_request.opened",
+        "opened",
+        Some(&change),
+        None,
+        None,
+        Some(&owner),
+    )
+    .await?;
 
     app.get("/notifications").acting_as(&member).await.assert_ok();
 
@@ -579,7 +672,12 @@ async fn the_list_paginates_twenty_five_per_page(app: Application) -> laravel::R
     let response = app.get("/notifications").acting_as(&member).await;
     response.assert_ok();
     let page = response.assert_inertia();
-    let paginator = page.prop("notification_items").expect("the list").as_object().unwrap().clone();
+    let paginator = page
+        .prop("notification_items")
+        .expect("the list")
+        .as_object()
+        .unwrap()
+        .clone();
     assert_eq!(paginator["data"].as_array().unwrap().len(), 25, "page one holds 25");
     assert_eq!(paginator["total"], 30);
     assert_eq!(paginator["per_page"], 25);
@@ -590,10 +688,22 @@ async fn the_list_paginates_twenty_five_per_page(app: Application) -> laravel::R
     let response = app.get("/notifications?page=2").acting_as(&member).await;
     response.assert_ok();
     let page = response.assert_inertia();
-    let paginator = page.prop("notification_items").expect("the list").as_object().unwrap().clone();
-    assert_eq!(paginator["data"].as_array().unwrap().len(), 5, "page two holds the remaining 5");
+    let paginator = page
+        .prop("notification_items")
+        .expect("the list")
+        .as_object()
+        .unwrap()
+        .clone();
+    assert_eq!(
+        paginator["data"].as_array().unwrap().len(),
+        5,
+        "page two holds the remaining 5"
+    );
     assert_eq!(paginator["current_page"], 2);
-    assert!(paginator["prev_page_url"].as_str().unwrap().contains("page=1") || paginator["prev_page_url"].as_str().unwrap().ends_with("/notifications"));
+    assert!(
+        paginator["prev_page_url"].as_str().unwrap().contains("page=1")
+            || paginator["prev_page_url"].as_str().unwrap().ends_with("/notifications")
+    );
 
     Ok(())
 }
@@ -630,12 +740,38 @@ async fn preferences_suppress_a_category_at_creation(app: Application) -> larave
     let mails = mail::fake();
 
     // A comment (comments_reviews, off): nothing.
-    app::actions::record_journey(&repository, "discussion.comment", "commented", Some(&change), None, None, Some(&owner)).await?;
-    assert_eq!(notifications_for(member.id).await?.len(), 0, "suppressed category writes no notification");
+    app::actions::record_journey(
+        &repository,
+        "discussion.comment",
+        "commented",
+        Some(&change),
+        None,
+        None,
+        Some(&owner),
+    )
+    .await?;
+    assert_eq!(
+        notifications_for(member.id).await?.len(),
+        0,
+        "suppressed category writes no notification"
+    );
 
     // A firing failure (run_results, on): notification plus queued mail.
-    app::actions::record_journey(&repository, "firing.failed", "failed", None, Some(&run), None, Some(&owner)).await?;
-    assert_eq!(notifications_for(member.id).await?.len(), 1, "other categories still arrive");
+    app::actions::record_journey(
+        &repository,
+        "firing.failed",
+        "failed",
+        None,
+        Some(&run),
+        None,
+        Some(&owner),
+    )
+    .await?;
+    assert_eq!(
+        notifications_for(member.id).await?.len(),
+        1,
+        "other categories still arrive"
+    );
     mails.assert_queued_times::<app::mail::NotificationMail>(1);
 
     Ok(())
@@ -653,7 +789,16 @@ async fn notification_mail_is_queued_with_the_target_url_and_never_fatal(app: Ap
 
     let mails = mail::fake();
 
-    app::actions::record_journey(&repository, "discussion.comment", "commented", Some(&change), None, None, Some(&owner)).await?;
+    app::actions::record_journey(
+        &repository,
+        "discussion.comment",
+        "commented",
+        Some(&change),
+        None,
+        None,
+        Some(&owner),
+    )
+    .await?;
 
     // Queued on the queue, not sent inline during the action.
     mails.assert_queued_times::<app::mail::NotificationMail>(1);
@@ -697,7 +842,11 @@ async fn notification_mail_is_queued_with_the_target_url_and_never_fatal(app: Ap
         Some(&owner),
     )
     .await?;
-    assert_eq!(notifications_for(broken.id).await?.len(), 1, "the notification is written even when mail fails");
+    assert_eq!(
+        notifications_for(broken.id).await?.len(),
+        1,
+        "the notification is written even when mail fails"
+    );
     assert_eq!(event.summary, "commented again");
 
     Ok(())
@@ -711,8 +860,26 @@ async fn every_page_shares_the_unread_notifications_count(app: Application) -> l
     let member = add_member(&repository, "Abigail", Role::Write).await?;
 
     let change = open_change(&repository, &member, "feature/fix").await?;
-    app::actions::record_journey(&repository, "discussion.comment", "one", Some(&change), None, None, Some(&owner)).await?;
-    app::actions::record_journey(&repository, "discussion.comment", "two", Some(&change), None, None, Some(&owner)).await?;
+    app::actions::record_journey(
+        &repository,
+        "discussion.comment",
+        "one",
+        Some(&change),
+        None,
+        None,
+        Some(&owner),
+    )
+    .await?;
+    app::actions::record_journey(
+        &repository,
+        "discussion.comment",
+        "two",
+        Some(&change),
+        None,
+        None,
+        Some(&owner),
+    )
+    .await?;
 
     let unread_in_db = Notification::query()
         .filter(Notification::user_id.eq(member.id) & Notification::read_at.is_null())

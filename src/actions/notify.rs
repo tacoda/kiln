@@ -138,9 +138,7 @@ async fn run_participants(repository: &Repository, build_id: u64, event: &Journe
     let build = Build::find_or_fail(build_id).await?;
 
     let on_change_request = ChangeRequest::query()
-        .filter(
-            ChangeRequest::repository_id.eq(repository.id) & ChangeRequest::head_branch.eq(&build.branch),
-        )
+        .filter(ChangeRequest::repository_id.eq(repository.id) & ChangeRequest::head_branch.eq(&build.branch))
         .first()
         .await?;
 

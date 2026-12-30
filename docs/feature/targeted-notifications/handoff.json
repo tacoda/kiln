@@ -1,491 +1,421 @@
 {
-"counters": {
-"E": 8,
-"F": 57,
-"P": 8,
-"S": 6
-},
-"design": {
-"paradigm": "object_oriented",
-"slices": {
-"S1": {
-"oracle": "tests/notifications.rs",
-"public_oracle": {
-"expected": "F21",
-"falsifier": "F22",
-"promises": [
-"P5"
-],
-"stimulus": "F20"
-},
-"targets": [
-{
-"change": "Create",
-"path": "src/actions/notify.rs"
-},
-{
-"change": "Extend",
-"path": "src/actions/record_journey.rs"
-}
-],
-"verification": [
-"cargo test --test notifications -- --test-threads=1"
-]
-},
-"S2": {
-"oracle": "tests/notifications.rs",
-"public_oracle": {
-"expected": "F25",
-"falsifier": "F26",
-"promises": [
-"P6"
-],
-"stimulus": "F24"
-},
-"targets": [
-{
-"change": "Extend",
-"path": "src/models/journey_event.rs"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/notifications.rs"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/dashboard.rs"
-},
-{
-"change": "Extend",
-"path": "src/mail/notification_mail.rs"
-}
-],
-"verification": [
-"cargo test --test notifications -- --test-threads=1"
-]
-},
-"S3": {
-"oracle": "tests/notifications.rs",
-"public_oracle": {
-"expected": "F28",
-"falsifier": "F29",
-"promises": [
-"P6"
-],
-"stimulus": "F27"
-},
-"targets": [
-{
-"change": "Extend",
-"path": "src/http/handlers/notifications.rs"
-},
-{
-"change": "Extend",
-"path": "src/routes/web.rs"
-}
-],
-"verification": [
-"cargo test --test notifications -- --test-threads=1"
-]
-},
-"S4": {
-"oracle": "tests/notifications.rs",
-"public_oracle": {
-"expected": "F32",
-"falsifier": "F33",
-"promises": [
-"P7"
-],
-"stimulus": "F31"
-},
-"targets": [
-{
-"change": "Create",
-"path": "database/migrations/2026_12_30_000002_add_notification_preferences_to_users_table.rs"
-},
-{
-"change": "Create",
-"path": "src/support/notification_preferences.rs"
-},
-{
-"change": "Extend",
-"path": "src/models/user.rs"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/settings.rs"
-}
-],
-"verification": [
-"cargo test --test notifications -- --test-threads=1"
-]
-},
-"S5": {
-"oracle": "tests/notifications.rs",
-"public_oracle": {
-"expected": "F36",
-"falsifier": "F37",
-"promises": [
-"P8"
-],
-"stimulus": "F35"
-},
-"targets": [
-{
-"change": "Extend",
-"path": "src/actions/notify.rs"
-},
-{
-"change": "Extend",
-"path": "src/actions/record_journey.rs"
-},
-{
-"change": "Extend",
-"path": "resources/views/mail/notification-mail.html"
-},
-{
-"change": "Extend",
-"path": "README.md"
-},
-{
-"change": "Extend",
-"path": ".env.example"
-}
-],
-"verification": [
-"cargo test --test notifications -- --test-threads=1"
-]
-},
-"S6": {
-"oracle": "tests/notifications.rs",
-"public_oracle": {
-"expected": "F39",
-"falsifier": "F40",
-"promises": [
-"P6",
-"P7"
-],
-"stimulus": "F38"
-},
-"targets": [
-{
-"change": "Extend",
-"path": "resources/js/pages/Notifications/Index.tsx"
-},
-{
-"change": "Extend",
-"path": "resources/js/pages/Dashboard.tsx"
-},
-{
-"change": "Extend",
-"path": "resources/js/pages/Settings.tsx"
-}
-],
-"verification": [
-"npm run check && npm run types:check"
-]
-}
-}
-},
-"examination": {
-"E1": {
-"observations": [
-"F57"
-],
-"verdict": "met"
-},
-"E2": {
-"observations": [
-"F57"
-],
-"verdict": "met"
-},
-"E3": {
-"observations": [
-"F57"
-],
-"verdict": "met"
-},
-"E4": {
-"observations": [
-"F57"
-],
-"verdict": "met"
-},
-"E5": {
-"observations": [
-"F57"
-],
-"verdict": "met"
-},
-"E6": {
-"observations": [
-"F57"
-],
-"verdict": "met"
-},
-"E7": {
-"observations": [
-"F57"
-],
-"verdict": "met"
-},
-"E8": {
-"observations": [
-"F57"
-],
-"verdict": "met"
-}
-},
-"expectations": {
-"rows": [
-{
-"id": "E1",
-"lacuna": "F42",
-"promises": [
-"P1"
-],
-"text": "F41"
-},
-{
-"id": "E2",
-"lacuna": "F44",
-"promises": [
-"P2"
-],
-"text": "F43"
-},
-{
-"id": "E3",
-"lacuna": "F46",
-"promises": [
-"P3"
-],
-"text": "F45"
-},
-{
-"id": "E4",
-"lacuna": "F48",
-"promises": [
-"P4"
-],
-"text": "F47"
-},
-{
-"id": "E5",
-"lacuna": "F50",
-"promises": [
-"P5"
-],
-"text": "F49"
-},
-{
-"id": "E6",
-"lacuna": "F52",
-"promises": [
-"P6"
-],
-"text": "F51"
-},
-{
-"id": "E7",
-"lacuna": "F54",
-"promises": [
-"P7"
-],
-"text": "F53"
-},
-{
-"id": "E8",
-"lacuna": "F56",
-"promises": [
-"P8"
-],
-"text": "F55"
-}
-]
-},
-"facts": {
-"F1": "## Outcome\n\nNotifications reach only the people party to the work, link to the exact item that needs them, and cannot drown the inbox — so a review request or waiting deploy is seen and routine activity is quiet.\n\n## Why now\n\n`notify_participants` currently notifies the owner and every member for every journey event, including firing start/pass; emails are sent inline during the request; the list is capped at 50 with no pagination or links; there is no unread badge in the shell. Review T-07 and plan R12 remain open.\n\n## Requirements\n\n- **Recipient scoping**: replace \"all members\" with a participant resolver. Notify only people party to the event, excluding the actor:\n  - change request: author, commenters (CR/issue/diff), requested reviewers, approvers, agent dispatcher; new comment -> those participants.\n  - review request/decision, approval, landing -> CR participants and relevant reviewers.\n  - run failure/pass on a CR branch -> CR participants; on the default branch -> repository owner/admins responsible; manual/re-run -> triggerer plus owner.\n  - waiting deploy/person gate -> members whose role can decide (write/admin as gate requires) or owner.\n  - agent session finished/failed -> dispatcher, CR participants if attached; duty agent filing -> CR participants/owner.\n  - new issue/comment -> issue author, commenters.\n  - repository admin events (settings/member) -> owner/admins, not every reader.\n  Add an explicit mapping in one place with tests proving an unrelated member receives nothing.\n- **Links and unread state**: every notification links to its target (change request, run, issue, agent session, deployment, settings area); add target fields/derivation on the notification/journey record as needed. The shell shows an unread count that updates after reads; the list paginates (e.g., 25/page) with next/prev; clicking a notification opens the target and marks that notification read; \"mark all read\" stays explicit. Document the read semantics (do not silently mark everything read on page view unless chosen).\n- **Preferences**: per-user notification categories in Settings/account (comments & reviews, run results, waiting approvals/deploys, agent sessions, repository/admin changes); default on for actionable items, off or low for routine; stored reliably (JSON column); preference respected at creation time and tested. \n- **Email**: queue notification mail on the queue instead of sending inline during the action; include target URL; a mail failure must not fail the action; document SMTP env configuration (and leave SMTP UI to ops/admin as appropriate). Respect preferences.\n- **UI**: Dashboard notification section and Notifications page use links, unread styling, empty states, pagination, and the shared components.\n- Tests: participant resolution for each category (actor excluded, unrelated member excluded), links, individual/all read, pagination, preference suppression, queued mail, admin settings events.\n\n## Acceptance criteria\n\n- [ ] Unrelated members receive no notifications; participants do; actor excluded.\n- [ ] Every notification links to its target and read state updates honestly; badge and pagination work.\n- [ ] Per-category preferences exist and are honoured; mail is queued and non-fatal.\n- [ ] Tests and E2E pass.\n\n## Out of scope\n\nDigests, push/browser notifications, webhooks, mention parsing beyond obvious @mentions if not already supported.\n\n## Dependencies\n\nCoordinates with `#13` history events and `#15` review notifications; badge placement is in the shell (`#5`). Do `#2` components first.",
-"F10": "Every notification deep-links its target",
-"F11": "The notifications list paginates 25 per page with next/prev in the URL; clicking a notification marks it read and opens the target; mark-all-read stays explicit; viewing the list never silently marks read; the shell badge counts unread honestly.",
-"F12": "Honest unread state with pagination",
-"F13": "Users store per-category notification preferences in a JSON column (comments & reviews, run results, approvals/deploys, agent sessions, repository/admin), editable in Settings/account, default on for actionable items, consulted at creation time so suppressed categories write no notification and send no mail.",
-"F14": "Preferences that actually suppress",
-"F15": "Notification mail goes through the mail queue instead of inline send, carries the target URL, a queue/mail failure never fails the triggering action, and mail env configuration (MAIL_MAILER/RESEND_API_KEY, log default) is documented.",
-"F16": "Queued, non-fatal, linked mail",
-"F17": "The Notifications page and the dashboard notification section render links, unread styling, empty states and pagination with the shared components; Settings/account has a notification preferences section.",
-"F18": "UI that links, paginates and shows unread honestly",
-"F19": "P1",
-"F2": "Notifications reach only the people party to the work, link to the exact item that needs them, respect per-user category preferences, and keep routine activity quiet — with queued, non-fatal mail and an honest unread badge.",
-"F20": "record a journey event",
-"F21": "only the resolved participants hold a notification row",
-"F22": "an unrelated member holds a row",
-"F23": "P2",
-"F24": "open the notifications list",
-"F25": "every item carries the link to its target, or the history fallback",
-"F26": "an item with a target carries no link",
-"F27": "open a notification",
-"F28": "that notification is read and the target opens; the list page itself marks nothing",
-"F29": "viewing the list marks all read",
-"F3": "Recipient scoping: only people party to the event are notified (per-kind participant resolver), excluding the actor; unrelated members receive nothing.",
-"F30": "P3",
-"F31": "save preferences with a category off, then record an event of that category",
-"F32": "no notification row and no queued mail for the suppressed category",
-"F33": "a suppressed category still notifies",
-"F34": "P4",
-"F35": "record an event that notifies someone",
-"F36": "a NotificationMail job is queued with the absolute target URL; a mail failure leaves the action Ok",
-"F37": "mail is sent inline during the request",
-"F38": "render the notifications page and settings",
-"F39": "links, unread styling, empty state, pagination and preference checkboxes render from the payload",
-"F4": "Every notification links to its target (change request, run, issue, agent session, deployment, settings area); the shell shows an honest unread badge; the list paginates 25/page with next/prev; clicking a notification opens the target and marks it read; mark-all-read stays explicit and viewing the list does not silently mark read.",
-"F40": "a notification row is not clickable to its target",
-"F41": "A member who is not party to an event (no change request involvement, no issue authorship/comment, not owner/admin for repo events, not a gate decider or agent dispatcher) receives no notification for it, and the actor never does.",
-"F42": "The public docs do not enumerate every event kind; the examiner probes the resolver behaviour through the public pages and docs.",
-"F43": "Every notification the user sees links to its target (change request, run, issue, agent session, or the repository history), the shell shows the unread count, the list paginates with next/prev, opening a notification marks it read and opens the target, and mark-all-read is explicit; viewing the list never silently marks read.",
-"F44": "Read semantics are documented in the README and enforced server-side; the examiner reads them from the public docs.",
-"F45": "Per-category notification preferences (comments & reviews, run results, waiting approvals/deploys, agent sessions, repository/admin changes) exist in Settings/account, default on, and a turned-off category produces no notification and no mail.",
-"F46": "Preference storage is a JSON column; the examiner judges the public settings surface and docs, not the schema.",
-"F47": "Notification mail is queued on the queue rather than sent during the action, carries a link to the item it is about, a mail failure never fails the action that triggered it, and the mail transport and sender are configured through environment variables (documented for operators, log mailer by default).",
-"F48": "Actual SMTP delivery is out of scope (no bundled SMTP transport); the examiner judges the documented configuration and the queued, non-fatal behaviour from the public docs.",
-"F49": "When something happens to a change request, the people party to it — its author, commenters, requested reviewers, approvers and agent dispatcher — are the only ones notified, never the actor or an uninvolved member.",
-"F5": "Per-user notification category preferences (comments & reviews, run results, waiting approvals/deploys, agent sessions, repository/admin changes) are stored in a JSON column, default on for actionable items, and respected at notification creation time.",
-"F50": "The kind-to-recipient mapping lives in the server; the examiner judges it through the public notifications surface.",
-"F51": "Every notification opens the exact item it is about when it has one, and otherwise the repository history; the list pages with next and previous controls and the shell shows how many are unread.",
-"F52": "Link targets are judged from the public pages; the examiner cannot see the mail body without a configured mailer.",
-"F53": "Opening one notification marks only that one read; marking all read is a separate explicit action; browsing the list never marks anything read on its own.",
-"F54": "Read state is judged through the public list and shell badge.",
-"F55": "The user can turn notification categories on and off in their account settings, every category is on by default, and a category that is off produces neither a notification nor a mail.",
-"F56": "Storage details are server-side; the public surface is the settings page.",
-"F57": "README 'Notifications and mail' section (public workspace copy) documents the full user-visible contract: notifications go only to people party to an event (CR author/commenters/reviewers/approvers/agent dispatcher; issue author/commenters; owner+admins for repo admin events), never to the actor; each notification links to its target; the shell shows the unread count; the notifications page paginates 25 per page; opening a notification marks that one read and opens its target, mark-all-read is the only bulk action and viewing the list never marks anything read; each of the five categories (comments & reviews, run results, waiting approvals & deploys, agent sessions, repository & admin changes) can be turned off per user in Settings > Notifications and a turned-off category writes no notification and sends no mail; notification mail is queued on the queue (worker required), includes the target URL, and a mail failure never fails the triggering action; mailer configured via env vars (MAIL_MAILER log default / resend with RESEND_API_KEY, MAIL_FROM_*, MAIL_QUEUE_*), no bundled SMTP.",
-"F6": "Notification mail is queued on the queue (not sent inline), includes the target URL, a mail failure never fails the action, preferences are respected, and SMTP/mail env configuration is documented.",
-"F7": "Participant resolver: each journey event kind maps to its recipients (CR participants+reviewers, owner/admins, issue author+commenters, gate deciders, agent dispatcher), actor excluded; tests prove an unrelated member receives nothing.",
-"F8": "Scoped notifications replace notify-all-members",
-"F9": "Journey events derive a target URL (CR/run/issue/agent session/deployment/settings) carried on the notification payload and in the email; dashboard and notifications page link every item to its target."
-},
-"product": {
-"promises": [
-{
-"id": "P1",
-"kind": "Outcome",
-"text": "F3"
-},
-{
-"id": "P2",
-"kind": "Outcome",
-"text": "F4"
-},
-{
-"id": "P3",
-"kind": "Outcome",
-"text": "F5"
-},
-{
-"id": "P4",
-"kind": "Outcome",
-"text": "F6"
-},
-{
-"id": "P5",
-"kind": "Outcome",
-"text": "F19"
-},
-{
-"id": "P6",
-"kind": "Outcome",
-"text": "F23"
-},
-{
-"id": "P7",
-"kind": "Outcome",
-"text": "F30"
-},
-{
-"id": "P8",
-"kind": "Outcome",
-"text": "F34"
-}
-],
-"slices": [
-{
-"id": "S1",
-"observation": "F7",
-"promises": [
-"P5"
-],
-"work": {
-"size": "M",
-"value": "F8"
-}
-},
-{
-"id": "S2",
-"observation": "F9",
-"promises": [
-"P6"
-],
-"work": {
-"size": "M",
-"value": "F10"
-}
-},
-{
-"id": "S3",
-"observation": "F11",
-"promises": [
-"P6"
-],
-"work": {
-"size": "M",
-"value": "F12"
-}
-},
-{
-"id": "S4",
-"observation": "F13",
-"promises": [
-"P7"
-],
-"work": {
-"size": "M",
-"value": "F14"
-}
-},
-{
-"id": "S5",
-"observation": "F15",
-"promises": [
-"P8"
-],
-"work": {
-"size": "S",
-"value": "F16"
-}
-},
-{
-"id": "S6",
-"observation": "F17",
-"promises": [
-"P6",
-"P7"
-],
-"work": {
-"size": "M",
-"value": "F18"
-}
-}
-]
-},
-"request": "F1",
-"schema": "nwdes.handoff",
-"scope": {
-"id": "targeted-notifications",
-"kind": "Feature"
-},
-"version": 4,
-"work": {
-"size": "L",
-"value": "F2"
-}
+    "counters": {
+        "E": 8,
+        "F": 57,
+        "P": 8,
+        "S": 6
+    },
+    "design": {
+        "paradigm": "object_oriented",
+        "slices": {
+            "S1": {
+                "oracle": "tests/notifications.rs",
+                "public_oracle": {
+                    "expected": "F21",
+                    "falsifier": "F22",
+                    "promises": ["P5"],
+                    "stimulus": "F20"
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "src/actions/notify.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/actions/record_journey.rs"
+                    }
+                ],
+                "verification": ["cargo test --test notifications -- --test-threads=1"]
+            },
+            "S2": {
+                "oracle": "tests/notifications.rs",
+                "public_oracle": {
+                    "expected": "F25",
+                    "falsifier": "F26",
+                    "promises": ["P6"],
+                    "stimulus": "F24"
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "src/models/journey_event.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/notifications.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/dashboard.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/mail/notification_mail.rs"
+                    }
+                ],
+                "verification": ["cargo test --test notifications -- --test-threads=1"]
+            },
+            "S3": {
+                "oracle": "tests/notifications.rs",
+                "public_oracle": {
+                    "expected": "F28",
+                    "falsifier": "F29",
+                    "promises": ["P6"],
+                    "stimulus": "F27"
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/notifications.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/routes/web.rs"
+                    }
+                ],
+                "verification": ["cargo test --test notifications -- --test-threads=1"]
+            },
+            "S4": {
+                "oracle": "tests/notifications.rs",
+                "public_oracle": {
+                    "expected": "F32",
+                    "falsifier": "F33",
+                    "promises": ["P7"],
+                    "stimulus": "F31"
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "database/migrations/2026_12_30_000002_add_notification_preferences_to_users_table.rs"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "src/support/notification_preferences.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/models/user.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/settings.rs"
+                    }
+                ],
+                "verification": ["cargo test --test notifications -- --test-threads=1"]
+            },
+            "S5": {
+                "oracle": "tests/notifications.rs",
+                "public_oracle": {
+                    "expected": "F36",
+                    "falsifier": "F37",
+                    "promises": ["P8"],
+                    "stimulus": "F35"
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "src/actions/notify.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/actions/record_journey.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/views/mail/notification-mail.html"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "README.md"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": ".env.example"
+                    }
+                ],
+                "verification": ["cargo test --test notifications -- --test-threads=1"]
+            },
+            "S6": {
+                "oracle": "tests/notifications.rs",
+                "public_oracle": {
+                    "expected": "F39",
+                    "falsifier": "F40",
+                    "promises": ["P6", "P7"],
+                    "stimulus": "F38"
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Notifications/Index.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Dashboard.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Settings.tsx"
+                    }
+                ],
+                "verification": ["npm run check && npm run types:check"]
+            }
+        }
+    },
+    "examination": {
+        "E1": {
+            "observations": ["F57"],
+            "verdict": "met"
+        },
+        "E2": {
+            "observations": ["F57"],
+            "verdict": "met"
+        },
+        "E3": {
+            "observations": ["F57"],
+            "verdict": "met"
+        },
+        "E4": {
+            "observations": ["F57"],
+            "verdict": "met"
+        },
+        "E5": {
+            "observations": ["F57"],
+            "verdict": "met"
+        },
+        "E6": {
+            "observations": ["F57"],
+            "verdict": "met"
+        },
+        "E7": {
+            "observations": ["F57"],
+            "verdict": "met"
+        },
+        "E8": {
+            "observations": ["F57"],
+            "verdict": "met"
+        }
+    },
+    "expectations": {
+        "rows": [
+            {
+                "id": "E1",
+                "lacuna": "F42",
+                "promises": ["P1"],
+                "text": "F41"
+            },
+            {
+                "id": "E2",
+                "lacuna": "F44",
+                "promises": ["P2"],
+                "text": "F43"
+            },
+            {
+                "id": "E3",
+                "lacuna": "F46",
+                "promises": ["P3"],
+                "text": "F45"
+            },
+            {
+                "id": "E4",
+                "lacuna": "F48",
+                "promises": ["P4"],
+                "text": "F47"
+            },
+            {
+                "id": "E5",
+                "lacuna": "F50",
+                "promises": ["P5"],
+                "text": "F49"
+            },
+            {
+                "id": "E6",
+                "lacuna": "F52",
+                "promises": ["P6"],
+                "text": "F51"
+            },
+            {
+                "id": "E7",
+                "lacuna": "F54",
+                "promises": ["P7"],
+                "text": "F53"
+            },
+            {
+                "id": "E8",
+                "lacuna": "F56",
+                "promises": ["P8"],
+                "text": "F55"
+            }
+        ]
+    },
+    "facts": {
+        "F1": "## Outcome\n\nNotifications reach only the people party to the work, link to the exact item that needs them, and cannot drown the inbox — so a review request or waiting deploy is seen and routine activity is quiet.\n\n## Why now\n\n`notify_participants` currently notifies the owner and every member for every journey event, including firing start/pass; emails are sent inline during the request; the list is capped at 50 with no pagination or links; there is no unread badge in the shell. Review T-07 and plan R12 remain open.\n\n## Requirements\n\n- **Recipient scoping**: replace \"all members\" with a participant resolver. Notify only people party to the event, excluding the actor:\n  - change request: author, commenters (CR/issue/diff), requested reviewers, approvers, agent dispatcher; new comment -> those participants.\n  - review request/decision, approval, landing -> CR participants and relevant reviewers.\n  - run failure/pass on a CR branch -> CR participants; on the default branch -> repository owner/admins responsible; manual/re-run -> triggerer plus owner.\n  - waiting deploy/person gate -> members whose role can decide (write/admin as gate requires) or owner.\n  - agent session finished/failed -> dispatcher, CR participants if attached; duty agent filing -> CR participants/owner.\n  - new issue/comment -> issue author, commenters.\n  - repository admin events (settings/member) -> owner/admins, not every reader.\n  Add an explicit mapping in one place with tests proving an unrelated member receives nothing.\n- **Links and unread state**: every notification links to its target (change request, run, issue, agent session, deployment, settings area); add target fields/derivation on the notification/journey record as needed. The shell shows an unread count that updates after reads; the list paginates (e.g., 25/page) with next/prev; clicking a notification opens the target and marks that notification read; \"mark all read\" stays explicit. Document the read semantics (do not silently mark everything read on page view unless chosen).\n- **Preferences**: per-user notification categories in Settings/account (comments & reviews, run results, waiting approvals/deploys, agent sessions, repository/admin changes); default on for actionable items, off or low for routine; stored reliably (JSON column); preference respected at creation time and tested. \n- **Email**: queue notification mail on the queue instead of sending inline during the action; include target URL; a mail failure must not fail the action; document SMTP env configuration (and leave SMTP UI to ops/admin as appropriate). Respect preferences.\n- **UI**: Dashboard notification section and Notifications page use links, unread styling, empty states, pagination, and the shared components.\n- Tests: participant resolution for each category (actor excluded, unrelated member excluded), links, individual/all read, pagination, preference suppression, queued mail, admin settings events.\n\n## Acceptance criteria\n\n- [ ] Unrelated members receive no notifications; participants do; actor excluded.\n- [ ] Every notification links to its target and read state updates honestly; badge and pagination work.\n- [ ] Per-category preferences exist and are honoured; mail is queued and non-fatal.\n- [ ] Tests and E2E pass.\n\n## Out of scope\n\nDigests, push/browser notifications, webhooks, mention parsing beyond obvious @mentions if not already supported.\n\n## Dependencies\n\nCoordinates with `#13` history events and `#15` review notifications; badge placement is in the shell (`#5`). Do `#2` components first.",
+        "F10": "Every notification deep-links its target",
+        "F11": "The notifications list paginates 25 per page with next/prev in the URL; clicking a notification marks it read and opens the target; mark-all-read stays explicit; viewing the list never silently marks read; the shell badge counts unread honestly.",
+        "F12": "Honest unread state with pagination",
+        "F13": "Users store per-category notification preferences in a JSON column (comments & reviews, run results, approvals/deploys, agent sessions, repository/admin), editable in Settings/account, default on for actionable items, consulted at creation time so suppressed categories write no notification and send no mail.",
+        "F14": "Preferences that actually suppress",
+        "F15": "Notification mail goes through the mail queue instead of inline send, carries the target URL, a queue/mail failure never fails the triggering action, and mail env configuration (MAIL_MAILER/RESEND_API_KEY, log default) is documented.",
+        "F16": "Queued, non-fatal, linked mail",
+        "F17": "The Notifications page and the dashboard notification section render links, unread styling, empty states and pagination with the shared components; Settings/account has a notification preferences section.",
+        "F18": "UI that links, paginates and shows unread honestly",
+        "F19": "P1",
+        "F2": "Notifications reach only the people party to the work, link to the exact item that needs them, respect per-user category preferences, and keep routine activity quiet — with queued, non-fatal mail and an honest unread badge.",
+        "F20": "record a journey event",
+        "F21": "only the resolved participants hold a notification row",
+        "F22": "an unrelated member holds a row",
+        "F23": "P2",
+        "F24": "open the notifications list",
+        "F25": "every item carries the link to its target, or the history fallback",
+        "F26": "an item with a target carries no link",
+        "F27": "open a notification",
+        "F28": "that notification is read and the target opens; the list page itself marks nothing",
+        "F29": "viewing the list marks all read",
+        "F3": "Recipient scoping: only people party to the event are notified (per-kind participant resolver), excluding the actor; unrelated members receive nothing.",
+        "F30": "P3",
+        "F31": "save preferences with a category off, then record an event of that category",
+        "F32": "no notification row and no queued mail for the suppressed category",
+        "F33": "a suppressed category still notifies",
+        "F34": "P4",
+        "F35": "record an event that notifies someone",
+        "F36": "a NotificationMail job is queued with the absolute target URL; a mail failure leaves the action Ok",
+        "F37": "mail is sent inline during the request",
+        "F38": "render the notifications page and settings",
+        "F39": "links, unread styling, empty state, pagination and preference checkboxes render from the payload",
+        "F4": "Every notification links to its target (change request, run, issue, agent session, deployment, settings area); the shell shows an honest unread badge; the list paginates 25/page with next/prev; clicking a notification opens the target and marks it read; mark-all-read stays explicit and viewing the list does not silently mark read.",
+        "F40": "a notification row is not clickable to its target",
+        "F41": "A member who is not party to an event (no change request involvement, no issue authorship/comment, not owner/admin for repo events, not a gate decider or agent dispatcher) receives no notification for it, and the actor never does.",
+        "F42": "The public docs do not enumerate every event kind; the examiner probes the resolver behaviour through the public pages and docs.",
+        "F43": "Every notification the user sees links to its target (change request, run, issue, agent session, or the repository history), the shell shows the unread count, the list paginates with next/prev, opening a notification marks it read and opens the target, and mark-all-read is explicit; viewing the list never silently marks read.",
+        "F44": "Read semantics are documented in the README and enforced server-side; the examiner reads them from the public docs.",
+        "F45": "Per-category notification preferences (comments & reviews, run results, waiting approvals/deploys, agent sessions, repository/admin changes) exist in Settings/account, default on, and a turned-off category produces no notification and no mail.",
+        "F46": "Preference storage is a JSON column; the examiner judges the public settings surface and docs, not the schema.",
+        "F47": "Notification mail is queued on the queue rather than sent during the action, carries a link to the item it is about, a mail failure never fails the action that triggered it, and the mail transport and sender are configured through environment variables (documented for operators, log mailer by default).",
+        "F48": "Actual SMTP delivery is out of scope (no bundled SMTP transport); the examiner judges the documented configuration and the queued, non-fatal behaviour from the public docs.",
+        "F49": "When something happens to a change request, the people party to it — its author, commenters, requested reviewers, approvers and agent dispatcher — are the only ones notified, never the actor or an uninvolved member.",
+        "F5": "Per-user notification category preferences (comments & reviews, run results, waiting approvals/deploys, agent sessions, repository/admin changes) are stored in a JSON column, default on for actionable items, and respected at notification creation time.",
+        "F50": "The kind-to-recipient mapping lives in the server; the examiner judges it through the public notifications surface.",
+        "F51": "Every notification opens the exact item it is about when it has one, and otherwise the repository history; the list pages with next and previous controls and the shell shows how many are unread.",
+        "F52": "Link targets are judged from the public pages; the examiner cannot see the mail body without a configured mailer.",
+        "F53": "Opening one notification marks only that one read; marking all read is a separate explicit action; browsing the list never marks anything read on its own.",
+        "F54": "Read state is judged through the public list and shell badge.",
+        "F55": "The user can turn notification categories on and off in their account settings, every category is on by default, and a category that is off produces neither a notification nor a mail.",
+        "F56": "Storage details are server-side; the public surface is the settings page.",
+        "F57": "README 'Notifications and mail' section (public workspace copy) documents the full user-visible contract: notifications go only to people party to an event (CR author/commenters/reviewers/approvers/agent dispatcher; issue author/commenters; owner+admins for repo admin events), never to the actor; each notification links to its target; the shell shows the unread count; the notifications page paginates 25 per page; opening a notification marks that one read and opens its target, mark-all-read is the only bulk action and viewing the list never marks anything read; each of the five categories (comments & reviews, run results, waiting approvals & deploys, agent sessions, repository & admin changes) can be turned off per user in Settings > Notifications and a turned-off category writes no notification and sends no mail; notification mail is queued on the queue (worker required), includes the target URL, and a mail failure never fails the triggering action; mailer configured via env vars (MAIL_MAILER log default / resend with RESEND_API_KEY, MAIL_FROM_*, MAIL_QUEUE_*), no bundled SMTP.",
+        "F6": "Notification mail is queued on the queue (not sent inline), includes the target URL, a mail failure never fails the action, preferences are respected, and SMTP/mail env configuration is documented.",
+        "F7": "Participant resolver: each journey event kind maps to its recipients (CR participants+reviewers, owner/admins, issue author+commenters, gate deciders, agent dispatcher), actor excluded; tests prove an unrelated member receives nothing.",
+        "F8": "Scoped notifications replace notify-all-members",
+        "F9": "Journey events derive a target URL (CR/run/issue/agent session/deployment/settings) carried on the notification payload and in the email; dashboard and notifications page link every item to its target."
+    },
+    "product": {
+        "promises": [
+            {
+                "id": "P1",
+                "kind": "Outcome",
+                "text": "F3"
+            },
+            {
+                "id": "P2",
+                "kind": "Outcome",
+                "text": "F4"
+            },
+            {
+                "id": "P3",
+                "kind": "Outcome",
+                "text": "F5"
+            },
+            {
+                "id": "P4",
+                "kind": "Outcome",
+                "text": "F6"
+            },
+            {
+                "id": "P5",
+                "kind": "Outcome",
+                "text": "F19"
+            },
+            {
+                "id": "P6",
+                "kind": "Outcome",
+                "text": "F23"
+            },
+            {
+                "id": "P7",
+                "kind": "Outcome",
+                "text": "F30"
+            },
+            {
+                "id": "P8",
+                "kind": "Outcome",
+                "text": "F34"
+            }
+        ],
+        "slices": [
+            {
+                "id": "S1",
+                "observation": "F7",
+                "promises": ["P5"],
+                "work": {
+                    "size": "M",
+                    "value": "F8"
+                }
+            },
+            {
+                "id": "S2",
+                "observation": "F9",
+                "promises": ["P6"],
+                "work": {
+                    "size": "M",
+                    "value": "F10"
+                }
+            },
+            {
+                "id": "S3",
+                "observation": "F11",
+                "promises": ["P6"],
+                "work": {
+                    "size": "M",
+                    "value": "F12"
+                }
+            },
+            {
+                "id": "S4",
+                "observation": "F13",
+                "promises": ["P7"],
+                "work": {
+                    "size": "M",
+                    "value": "F14"
+                }
+            },
+            {
+                "id": "S5",
+                "observation": "F15",
+                "promises": ["P8"],
+                "work": {
+                    "size": "S",
+                    "value": "F16"
+                }
+            },
+            {
+                "id": "S6",
+                "observation": "F17",
+                "promises": ["P6", "P7"],
+                "work": {
+                    "size": "M",
+                    "value": "F18"
+                }
+            }
+        ]
+    },
+    "request": "F1",
+    "schema": "nwdes.handoff",
+    "scope": {
+        "id": "targeted-notifications",
+        "kind": "Feature"
+    },
+    "version": 4,
+    "work": {
+        "size": "L",
+        "value": "F2"
+    }
 }

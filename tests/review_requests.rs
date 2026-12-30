@@ -188,7 +188,12 @@ async fn a_review_request_notifies_the_named_reviewers_only(app: Application) ->
 
     // Mails were queued to the named reviewers only, linked to the change.
     let queued = mails.queued::<app::mail::NotificationMail>();
-    assert_eq!(queued.len(), 2, "one queued mail per named reviewer, got {}", queued.len());
+    assert_eq!(
+        queued.len(),
+        2,
+        "one queued mail per named reviewer, got {}",
+        queued.len()
+    );
     assert!(queued.iter().any(|message| message.has_to("one@example.com")));
     assert!(queued.iter().any(|message| message.has_to("two@example.com")));
     assert!(!queued.iter().any(|message| message.has_to("bystander@example.com")));

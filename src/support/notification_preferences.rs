@@ -58,10 +58,7 @@ impl NotificationCategory {
             NotificationCategory::ApprovalsDeploys
         } else if kind.starts_with("agent.") || kind == "change_request.agent_filed" {
             NotificationCategory::AgentSessions
-        } else if kind.starts_with("issue.")
-            || kind.starts_with("discussion.")
-            || kind.starts_with("change_request.")
-        {
+        } else if kind.starts_with("issue.") || kind.starts_with("discussion.") || kind.starts_with("change_request.") {
             NotificationCategory::CommentsReviews
         } else {
             // repository.*, member.*, mirror.*, environment.*, workflow.*,
