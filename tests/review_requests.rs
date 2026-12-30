@@ -2,9 +2,86 @@ use laravel::mail;
 use laravel::model::create;
 use laravel::testing::prelude::*;
 
-use app::models::{ChangeRequestReviewRequest, JourneyEvent, Membership, Notification, Repository, Role, User};
+use app::models::{
+    Build, BuildStatus, ChangeRequest, ChangeRequestReviewRequest, JourneyEvent, Membership, Notification, Repository,
+    Role, User,
+};
 
 mod common;
+
+/// An explicit [review] policy of two human approvals, agent report not
+/// counting.
+const POLICY_TWO_HUMANS: &str = r#"
+name = "CI"
+on = ["push", "change_request"]
+
+[review]
+approvals = 2
+agent = false
+
+[jobs.test]
+steps = [
+    { run = "echo testing" },
+]
+"#;
+
+/// Seeds a repository, opens change request #1, writes the given workflow
+/// onto its head branch, and records a passing firing at the tip, as a push
+/// would have fired it. Returns the repository, the author, the request, and
+/// the tip sha.
+async fn seed_policy_change_request(
+    app: &Application,
+    workflow: &str,
+) -> laravel::Result<(Repository, User, ChangeRequest, String)> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let author = create!(User {
+        name: "Abigail".to_owned(),
+        email: "abigail@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    create!(Membership {
+        repository_id: repository.id,
+        user_id: author.id,
+        role: Role::Write,
+    })
+    .await?;
+
+    app.post(format!("/repositories/{}/change-requests", repository.id))
+        .acting_as(&author)
+        .form([("title", "Policy on the page")])
+        .await
+        .assert_redirect();
+
+    let change_request = ChangeRequest::first_where(ChangeRequest::repository_id.eq(repository.id))
+        .await?
+        .unwrap();
+
+    common::seed_branch_with_files(
+        &repository,
+        &change_request.head_branch,
+        &[(".kiln/workflows/ci.toml", workflow)],
+    )
+    .await?;
+
+    let tip = app::support::head_sha(repository.id, &change_request.head_branch)
+        .await?
+        .unwrap();
+
+    create!(Build {
+        repository_id: repository.id,
+        branch: change_request.head_branch.clone(),
+        sha: tip.clone(),
+        status: BuildStatus::Succeeded,
+        trigger: "push".to_owned(),
+        inputs: None,
+    })
+    .await?;
+
+    Ok((repository, author, change_request, tip))
+}
 
 /// Creates another member of the repository with the given role.
 async fn member(repository: &Repository, name: &str, email: &str, role: Role) -> laravel::Result<User> {
@@ -326,6 +403,94 @@ async fn an_approval_at_the_tip_shows_the_reviewer_as_approved(app: Application)
         .await
         .assert_see("Reviewer")
         .assert_see(r#""state":"approved""#);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_page_carries_the_declared_review_policy(app: Application) -> laravel::Result<()> {
+    let (_repository, author, change_request, _tip) = seed_policy_change_request(&app, POLICY_TWO_HUMANS).await?;
+
+    // The page's evidence area reads the explicit [review] table the branch
+    // declares: approvals = 2, agent report not counting.
+    app.get(format!("/change-requests/{}", change_request.id))
+        .acting_as(&author)
+        .await
+        .assert_see(r#""review_policy":{"approvals":2,"agent":false}"#);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_page_lists_each_missing_landing_requirement_as_text(app: Application) -> laravel::Result<()> {
+    let (repository, author, change_request, _tip) = seed_policy_change_request(&app, POLICY_TWO_HUMANS).await?;
+
+    let reviewer_one = write_member(&repository, "Reviewer One", "one@example.com").await?;
+    let reviewer_two = write_member(&repository, "Reviewer Two", "two@example.com").await?;
+
+    // No approvals at the tip: the page names the exact count missing.
+    app.get(format!("/change-requests/{}", change_request.id))
+        .acting_as(&author)
+        .await
+        .assert_see("approvals 0 of 2");
+
+    // One approval at the tip: still one short, named as text.
+    app.post(format!("/change-requests/{}/approvals", change_request.id))
+        .acting_as(&reviewer_one)
+        .await
+        .assert_redirect();
+
+    app.get(format!("/change-requests/{}", change_request.id))
+        .acting_as(&author)
+        .await
+        .assert_see("approvals 1 of 2");
+
+    // A request for changes at the same tip is named with its note too.
+    app.post(format!("/change-requests/{}/decisions", change_request.id))
+        .acting_as(&reviewer_two)
+        .form([("decision", "changes_requested"), ("note", "rename the variable")])
+        .await
+        .assert_redirect();
+
+    app.get(format!("/change-requests/{}", change_request.id))
+        .acting_as(&author)
+        .await
+        .assert_see("Reviewer Two requested changes at")
+        .assert_see("rename the variable")
+        .assert_see(r#""decision":"changes_requested""#)
+        .assert_see(r#""note":"rename the variable""#);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_page_carries_the_review_forms_for_the_right_people(app: Application) -> laravel::Result<()> {
+    let (repository, author, change_request) = common::seed_reviewed_change_request(&app).await?;
+
+    let reviewer = write_member(&repository, "Reviewer", "reviewer@example.com").await?;
+
+    request_review(&app, &author, change_request.id, &[reviewer.id])
+        .await
+        .assert_redirect();
+
+    // The author can request reviews (and not decide on their own change):
+    // the page carries the request flag, the withdraw-able request row, and
+    // the write members the review can be sent to.
+    app.get(format!("/change-requests/{}", change_request.id))
+        .acting_as(&author)
+        .await
+        .assert_see(r#""can_request_review":true"#)
+        .assert_see(r#""can_decide":false"#)
+        .assert_see(r#""write_members":[{"id":"#)
+        .assert_see("Reviewer")
+        .assert_see(r#""state":"requested""#);
+
+    // The named reviewer is a write member who is not the author: they get
+    // the decision form on this open change.
+    app.get(format!("/change-requests/{}", change_request.id))
+        .acting_as(&reviewer)
+        .await
+        .assert_see(r#""can_decide":true"#);
 
     Ok(())
 }
