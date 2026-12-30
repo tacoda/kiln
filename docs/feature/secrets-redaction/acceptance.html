@@ -1010,6 +1010,91 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S5</h3>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>An admin creates an environment, adds a key, rotates it, deletes it, then retires the environment
+</code></pre>
+
+<pre><code>The repository history shows environment.added, environment.key.added, environment.key.rotated, environment.key.deleted and environment.retired, each with actor and time and names/counts only
+</code></pre>
+
+<pre><code>RED observed for the promised events: docker cargo test --test history environment -- --test-threads=1 fails 2 of 2 environment tests because the stored kinds are environment.added, environment.updated, environment.removed (update path) and ... environment.removed on retire instead of environment.key.rotated / environment.retired; the other 8 history tests pass, so the failure is the missing promised events, not a broken fixture
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/history.rs</p>
+
+<p>managing_an_environment_key_by_key_leaves_a_complete_audit_trail</p>
+
+<pre><code>the history page listed the five events in an order different from the recorded order (the page assertions check per-row presence of kind, actor and time, not their display order)
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>An admin creates an environment holding a secret, adds, rotates and deletes one key, then retires it, while another member is party to the repository
+</code></pre>
+
+<pre><code>Each of the five changes notifies the member and mails them the event summary; the stored events, the rendered notifications page and the mail bodies carry names/counts, actor and time only — never a value
+</code></pre>
+
+<pre><code>GREEN on the declared command (docker cargo test --test notifications -- --test-threads=1: 7 passed, 0 failed): every mutation produced one notification and one mail for the member, each event carried actor and time, and no secret or key value appeared in any summary, the notifications page, or the mail
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/notifications.rs</p>
+
+<p>environment_change_notifications_and_mails_carry_names_only_never_a_value</p>
+
+<pre><code>the repository history page carrying a value is asserted in tests/history.rs (managing_an_environment_key_by_key_leaves_a_complete_audit_trail), not by this support row
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>An admin creates an environment with two variables, posts one key to the existing environment, then retires it
+</code></pre>
+
+<pre><code>The history records the creation with the posted variable count, the per-key change on the existing environment naming the key, and the retire — each with actor and without any value
+</code></pre>
+
+<pre><code>RED observed on the declared command (docker cargo test --test history environment -- --test-threads=1): the stored kinds are environment.added, environment.updated, environment.removed — the update path records a whole-environment kind instead of the promised key-level environment.key.rotated and the retire records environment.removed instead of environment.retired; value-absence assertions pass, so only the promised kinds are missing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/history.rs</p>
+
+<p>environment_changes_record_history_without_secret_values</p>
+
+<pre><code>a retire event with the right kind but a missing actor would be caught by the actor assertion; a summary that dropped the environment name on the retire would pass the page scan but fail the per-event name assertion only on the create row
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
