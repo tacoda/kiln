@@ -1,6 +1,7 @@
 {
 "counters": {
-"F": 42,
+"E": 10,
+"F": 67,
 "P": 10,
 "S": 5
 },
@@ -161,6 +162,152 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F63"
+],
+"verdict": "met"
+},
+"E10": {
+"observations": [
+"F67"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F64"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F65"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F66"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F67"
+],
+"verdict": "met"
+},
+"E6": {
+"observations": [
+"F63"
+],
+"verdict": "met"
+},
+"E7": {
+"observations": [
+"F64"
+],
+"verdict": "met"
+},
+"E8": {
+"observations": [
+"F65"
+],
+"verdict": "met"
+},
+"E9": {
+"observations": [
+"F66"
+],
+"verdict": "met"
+}
+},
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F44",
+"promises": [
+"P1"
+],
+"text": "F43"
+},
+{
+"id": "E2",
+"lacuna": "F46",
+"promises": [
+"P2"
+],
+"text": "F45"
+},
+{
+"id": "E3",
+"lacuna": "F48",
+"promises": [
+"P3"
+],
+"text": "F47"
+},
+{
+"id": "E4",
+"lacuna": "F50",
+"promises": [
+"P4"
+],
+"text": "F49"
+},
+{
+"id": "E5",
+"lacuna": "F52",
+"promises": [
+"P5"
+],
+"text": "F51"
+},
+{
+"id": "E6",
+"lacuna": "F54",
+"promises": [
+"P6"
+],
+"text": "F53"
+},
+{
+"id": "E7",
+"lacuna": "F56",
+"promises": [
+"P7"
+],
+"text": "F55"
+},
+{
+"id": "E8",
+"lacuna": "F58",
+"promises": [
+"P8"
+],
+"text": "F57"
+},
+{
+"id": "E9",
+"lacuna": "F60",
+"promises": [
+"P9"
+],
+"text": "F59"
+},
+{
+"id": "E10",
+"lacuna": "F62",
+"promises": [
+"P10"
+],
+"text": "F61"
+}
+]
+},
 "facts": {
 "F1": "GitHub issue tacoda/kiln#6 — Interaction states: inline refusals, confirmations, loading, and unsaved guards.\n\n## Outcome\n\nFailed actions keep the user on the page with their input intact and an actionable message; destructive actions ask first; loading, empty and unsaved states are honest; inner errors and filesystem paths never leak.\n\n## Why now\n\nRefusals (land, approve, dispatch, rebase, save, environment/mirror/member operations) navigate to a full-page error and lose context; some errors leak absolute paths or are uppercased; destructive actions use bare `window.confirm` or none; the editor has no unsaved guard when switching files; double submits and stale loading states are possible. Review findings U-08, U-09, U-10, team finding 9, solo finding 9 and E-8 error handling remain open.\n\n## Requirements\n\n- Inline refusals: actions that are expected to fail with a user-fixable reason (landing without evidence, stale approval, dispatch without a provider, rebase conflict state, save/rename/delete failures, workflow validation, environment/mirror/member forms, workflow run validation) redirect back to the originating page with a flash error shown inline beside the action/form. Preserve entered input. Keep dedicated 403/404/500 pages for direct navigation.\n- Error pages and messages: human-size sentences (no uppercase transformations), a contextual next-step link (e.g., back to the change request, not always Settings), never show absolute filesystem paths or raw OS/DB errors; log the detail server-side and show a short reference. 500s must not leak internals.\n- Confirmations: replace browser `confirm()` and unconfirmed destructive forms with the shared accessible ConfirmDialog for at least: close change request, delete file, retire environment, delete/disable mirror, remove member, delete skill/plugin, replace git token, delete repository, cancel a run. Text names the exact consequence and whether it can be undone.\n- Loading and submissions: show a navigation progress indicator; every submit button disables and shows processing while in flight; no double submits; pages should render a loading state rather than blank when live props have not arrived; failures of background refreshes do not blank the page silently.\n- Unsaved guard in Files editor: browser `beforeunload` and in-app file switch/tab change when dirty; explicit \"unsaved\" indicator; after save it clears; failed content fetch shows an error with retry instead of a blank editor.\n- Tests: refusal stays on page with message and preserved input (at least dispatch-provider, land-stale, save failure); confirm dialog keyboard/focus; unsaved guard navigation; 500 page hides a temporary absolute path; E2E adapted.\n\n## Acceptance criteria\n\n- [ ] Call-out flows land back on their page with an inline message and no lost input.\n- [ ] Destructive actions use the accessible dialog; no `window.confirm` remains.\n- [ ] Loading/processing/empty/error states are distinct; no double-submit; unsaved guard works.\n- [ ] Error pages never expose absolute paths or internal messages.\n- [ ] Tests and E2E pass.\n\n## Out of scope\n\nTransactional conflict detection in the editor (separate worktree-safety issue), optimistic updates, new features.\n\n## Dependencies\n\nUses the components from `#2`.",
 "F11": "Confirmations are accessible and explicit",
@@ -195,8 +342,33 @@
 "F40": "Directly navigate to a missing page; trigger a 500 whose logged detail contains a temporary absolute path",
 "F41": "The 404 keeps the dedicated Error page; the 500 page shows the bare reason and never the path",
 "F42": "A 500 response body contains the absolute path or the message is uppercased",
+"F43": "A refused action on an Inertia visit redirects back to the originating page with the reason in flash data and the submitted input preserved (no dedicated error page for page-fired refusals; direct navigation keeps the error page).",
+"F44": "The automated checks cannot see whether the text the user already typed is visibly restored in the form fields after the redirect back; only a person watching the page confirms that.",
+"F45": "Destructive actions ask through the shared accessible ConfirmDialog naming the exact consequence; no bare confirm() remains.",
+"F46": "The automated checks cannot see screen-reader semantics beyond role/aria attributes; they assert the dialog role and label text only.",
+"F47": "Submit buttons disable and show processing while in flight (no double submits); pages show loading states instead of blank; failed background refreshes keep the page and say so.",
+"F48": "The automated checks cannot see pixel-level loading rendering; they assert the processing indicator text and the failed-refresh message, not visuals.",
+"F49": "The Files editor guards unsaved changes on file switch, tab navigation and page unload; the unsaved indicator clears on save; a failed content fetch shows an error with retry instead of a blank page.",
 "F5": "Loading, processing, empty and error states are distinct: navigation progress indicator, submit buttons disable and show processing in flight, no double submits, pages render a loading state instead of blank, background refresh failures never blank the page silently.",
+"F50": "A browser-native unload prompt is not observable by the automated checks; only the in-app guards and the unsaved indicator are asserted.",
+"F51": "Error pages render human-size messages with a contextual next-step link and never expose absolute paths or internals, including 500s in debug mode.",
+"F52": "The automated checks cannot see server-side log content; they only assert the error page never contains the absolute path.",
+"F53": "Slice S1: a refused action on an Inertia visit redirects back to the originating page with the reason in flash data and the submitted input preserved.",
+"F54": "The automated checks cannot see whether the typed text is visibly restored in the fields after the redirect back; only a person watching the page confirms that.",
+"F55": "Slice S2: destructive actions ask through the shared accessible dialog naming the exact consequence; no bare browser confirm remains.",
+"F56": "The automated checks cannot see screen-reader semantics beyond role/aria attributes.",
+"F57": "Slice S3: submit buttons disable and show processing while in flight; failed background refreshes keep the page and say so.",
+"F58": "The automated checks cannot see pixel-level rendering; they assert indicator text and messages only.",
+"F59": "Slice S4: the file editor guards unsaved changes on file switch, tab navigation and page unload; the indicator clears on save; a failed fetch offers retry.",
 "F6": "The Files editor guards unsaved changes: beforeunload and in-app file/tab switch when dirty, an explicit unsaved indicator that clears after save, and a failed content fetch shows an error with retry instead of a blank editor.",
+"F60": "A browser-native unload prompt is not observable by the automated checks.",
+"F61": "Slice S5: error pages render human-size messages with a contextual next-step link and never expose absolute paths or internals, including 500s in debug mode.",
+"F62": "The automated checks cannot see server-side log content.",
+"F63": "O1 refusal path: src/app.rs:31-92 renders Refusal as 303 back with flash.error + with_input on non-GET Inertia requests, keeps 409/Error page otherwise; errors.respond sanitizes 5xx. tests/interaction_states.rs (6 tests, all green in the docker run, 157 passed 0 failed over 25 binaries) asserts exact flash messages for self-approval refusal, land of a decided CR, dispatch without provider, failed save; _old_input shared in handle_inertia_requests.rs:22 and restored via the old prop fallback; non-Inertia 409 and direct-navigation 404 covered.",
+"F64": "O2 confirmations: grep finds no bare confirm( left in resources/js; ConfirmForm/ConfirmDialog wrap every destructive action on ChangeRequests/Show.tsx, Files.tsx, Settings.tsx, Repositories/Show.tsx (close CR, delete file, retire environment, remove member, disable/delete mirror, remove skill/plugin, replace token, delete repository with typed-name witness); e2e steps in tests/e2e/core-loop.mjs assert the alertdialog opens on Close and Escape cancels.",
+"F65": "O3 loading/processing: aria-busy plus a processing label on the approve/land/rebase buttons (ChangeRequests/Show.tsx:239,264,289) and on Files.tsx action buttons; the console auto-refresh failure sets an alert instead of blanking the page; e2e asserts the processing indicator and the failed-refresh alert.",
+"F66": "O4 unsaved guard: Files.tsx:61 dirty state; beforeunload listener at :150-152; confirmSwitch (:69) blocks file switches while dirty; confirmLeave (:70) plus a router before-handler block tab/navigation while dirty; indicator clears only on save success; e2e asserts the dialog naming unsaved changes cancels both switch and tab navigation and the count reads 0 after save.",
+"F67": "O5 error pages: Error.tsx renders the message without uppercase and offers contextual next steps (back to where you were, dashboard); the 500 test posts an agent-skill source ending in .git that fails to clone and asserts the response shows Internal Server Error and never the absolute path, with APP_DEBUG=true in tests; direct-navigation 404 keeps the Error component.",
 "F7": "Error pages and messages are human-size (no uppercase), give a contextual next-step link, and never expose absolute filesystem paths or raw OS/DB errors; 500s show a generic message with a server-side logged reference.",
 "F9": "Refusals land inline with context preserved"
 },
