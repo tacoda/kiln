@@ -1,1 +1,67 @@
-{"answers": {"TEST-1": {"answer": "yes", "locator": "tests/search.rs:545"}, "TEST-2": {"answer": "yes", "locator": "docs/feature/search/architecture.md:1347"}, "TEST-3": {"answer": "yes", "locator": "tests/search.rs:555"}, "TEST-4": {"answer": "yes", "locator": "tests/search.rs:562"}, "TEST-5": {"answer": "yes", "locator": "tests/search.rs:568"}, "TEST-9": {"answer": "yes", "locator": "tests/search.rs:555"}, "TEST-11": {"answer": "yes", "locator": "docs/feature/search/architecture.md:1363"}, "TEST-12": {"answer": "yes", "locator": "docs/feature/search/acceptance.md:290"}, "TEST-13": {"answer": "yes", "locator": "tests/search.rs:568"}, "TEST-16": {"answer": "not-judged", "locator": "docs/feature/search/architecture.md:1363", "reason": "No timing receipt was supplied for the search oracle and the bundle default budgets declare no statement/measurement; the row's When-condition (a timing receipt is supplied) is absent."}, "TEST-20": {"answer": "yes", "locator": "tests/search.rs:544"}, "PRD-ORC-1": {"answer": "yes", "locator": "docs/feature/search/architecture.md:1393"}, "PRD-ORC-2": {"answer": "yes", "locator": "docs/feature/search/acceptance.md:290"}, "PRD-ORC-3": {"answer": "not-judged", "locator": "docs/feature/search/architecture.md:1363", "reason": "The S4 design declares no laws (architecture.md:1363 Laws: None; bundle S4 properties: None), so the row's When-condition (the design declares laws) is absent for this slice."}, "PRD-ORC-6": {"answer": "yes", "locator": "tests/search.rs:545"}, "PRD-ORC-8": {"answer": "yes", "locator": "docs/feature/search/acceptance.md:444"}, "PRD-ORC-10": {"answer": "yes", "locator": "tests/search.rs:1"}, "PRD-ORC-11": {"answer": "yes", "locator": "tests/search.rs:415"}, "PRD-ORC-13": {"answer": "not-judged", "locator": "docs/feature/search/brief.md:53", "reason": "brief.md promises P1-P8 declare no no-retry, recovery or discovery promise, so the row's When-condition is absent."}, "PRD-ORC-14": {"answer": "yes", "locator": "tests/search.rs:545"}, "PRD-ORC-15": {"answer": "yes", "locator": "docs/feature/search/architecture.md:11"}, "OBL-ORACLE-1": {"answer": "yes", "locator": "src/routes/web.rs:106"}, "OBL-ORACLE-2": {"answer": "yes", "locator": "docs/feature/search/acceptance.md:444"}}, "findings": [], "notes": [], "observations": [{"id": "R3", "text": "S4 oracle re-approval at HEAD 970f01fca7177882758dec54724f25265abc9d02: the slice's only declared oracle is tests/search.rs, current committed bytes 1212 lines / 42670 bytes (sha256 a8a7094367a066e7b7a270201d75d4ea879eb008bb9fe840a8bb3f91f471a0b2), byte-identical to the 6546b6c revision; the only delta since this slice's b335e8c approval is the S1 L1 defect fix, which touched no S4 scenario. S4 scenarios at current lines: a_console_hit_from_a_change_request_worktree_appears_with_command_repository_excerpt_and_a_link_to_the_change_request (tests/search.rs:545) and a_viewer_who_cannot_read_the_repository_gets_zero_hits_of_every_type_console_included (tests/search.rs:578). Architectural test T2 at docs/feature/search/architecture.md:1393; acceptance rows acceptance.md:290 (obligations T2, T1); boundaries architecture.md:1347, laws none at :1363; public driving port GET /search (src/routes/web.rs:106).\n", "commit": "970f01fca7177882758dec54724f25265abc9d02", "clean": true, "content": "bb6be9af69065a7cf66df6732b7277566aa5b8879bc319db09a48b5e31b6ecf5"}, {"id": "R4", "text": "Run evidence at HEAD 970f01f: argv DATABASE_URL=postgres://postgres:kiln@172.18.0.2:5432/kiln DB_CONNECTION=postgres INERTIA_SSR=false cargo test --ignore-rust-version --test search -- --test-threads=1 -> exit 0, 'test result: ok. 11 passed; 0 failed' in 10.25s, including both S4 scenarios (console hit with change-request link; stranger gets zero hits of every type). The semantic RED of this oracle remains the recorded b335e8c run preserved in this record's git history (exit 101; S4 test RED at old tests/search.rs:596: console_hits.0.excerpt_match prop missing against the raw-prefix handler; negative permission test passed). cargo fmt --check exit 0 and npm run check exit 0 at 970f01f on the oracle bytes.\n", "commit": "970f01fca7177882758dec54724f25265abc9d02", "clean": true, "content": "bb6be9af69065a7cf66df6732b7277566aa5b8879bc319db09a48b5e31b6ecf5"}], "commit": "970f01fca7177882758dec54724f25265abc9d02", "outcome": "accepted", "diagnostic": "S4 oracle re-approved at HEAD 970f01fca7177882758dec54724f25265abc9d02. All 23 printed questions answered (20 yes, 3 not-judged with reasons: TEST-16 no timing receipt, PRD-ORC-3/PRD-ORC-13 When-conditions absent). The oracle bytes are tests/search.rs at 1212 lines / 42670 bytes, unchanged since 6546b6c; the only delta since this slice's original b335e8c approval touches no S4 scenario. Run evidence at 970f01f: DATABASE_URL=postgres://postgres:kiln@172.18.0.2:5432/kiln DB_CONNECTION=postgres INERTIA_SSR=false cargo test --ignore-rust-version --test search -- --test-threads=1 exits 0, 11/11 passed in 10.25s, including the console-hit test (tests/search.rs:545) and the no-access zero-hits test (:578); the semantic RED stays the recorded b335e8c run in this record's git history. No findings; promises P5/T2/T1 have falsifying scenarios through the public port GET /search (src/routes/web.rs:106).\n", "content": "bb6be9af69065a7cf66df6732b7277566aa5b8879bc319db09a48b5e31b6ecf5", "prefix": {"tests/search.rs": {"length": 42670, "digest": "a8a7094367a066e7b7a270201d75d4ea879eb008bb9fe840a8bb3f91f471a0b2"}}}
+{
+    "answers": {
+        "TEST-1": { "answer": "yes", "locator": "tests/search.rs:545" },
+        "TEST-2": { "answer": "yes", "locator": "docs/feature/search/architecture.md:1347" },
+        "TEST-3": { "answer": "yes", "locator": "tests/search.rs:555" },
+        "TEST-4": { "answer": "yes", "locator": "tests/search.rs:562" },
+        "TEST-5": { "answer": "yes", "locator": "tests/search.rs:568" },
+        "TEST-9": { "answer": "yes", "locator": "tests/search.rs:555" },
+        "TEST-11": { "answer": "yes", "locator": "docs/feature/search/architecture.md:1363" },
+        "TEST-12": { "answer": "yes", "locator": "docs/feature/search/acceptance.md:290" },
+        "TEST-13": { "answer": "yes", "locator": "tests/search.rs:568" },
+        "TEST-16": {
+            "answer": "not-judged",
+            "locator": "docs/feature/search/architecture.md:1363",
+            "reason": "No timing receipt was supplied for the search oracle and the bundle default budgets declare no statement/measurement; the row's When-condition (a timing receipt is supplied) is absent."
+        },
+        "TEST-20": { "answer": "yes", "locator": "tests/search.rs:544" },
+        "PRD-ORC-1": { "answer": "yes", "locator": "docs/feature/search/architecture.md:1393" },
+        "PRD-ORC-2": { "answer": "yes", "locator": "docs/feature/search/acceptance.md:290" },
+        "PRD-ORC-3": {
+            "answer": "not-judged",
+            "locator": "docs/feature/search/architecture.md:1363",
+            "reason": "The S4 design declares no laws (architecture.md:1363 Laws: None; bundle S4 properties: None), so the row's When-condition (the design declares laws) is absent for this slice."
+        },
+        "PRD-ORC-6": { "answer": "yes", "locator": "tests/search.rs:545" },
+        "PRD-ORC-8": { "answer": "yes", "locator": "docs/feature/search/acceptance.md:444" },
+        "PRD-ORC-10": { "answer": "yes", "locator": "tests/search.rs:1" },
+        "PRD-ORC-11": { "answer": "yes", "locator": "tests/search.rs:415" },
+        "PRD-ORC-13": {
+            "answer": "not-judged",
+            "locator": "docs/feature/search/brief.md:53",
+            "reason": "brief.md promises P1-P8 declare no no-retry, recovery or discovery promise, so the row's When-condition is absent."
+        },
+        "PRD-ORC-14": { "answer": "yes", "locator": "tests/search.rs:545" },
+        "PRD-ORC-15": { "answer": "yes", "locator": "docs/feature/search/architecture.md:11" },
+        "OBL-ORACLE-1": { "answer": "yes", "locator": "src/routes/web.rs:106" },
+        "OBL-ORACLE-2": { "answer": "yes", "locator": "docs/feature/search/acceptance.md:444" }
+    },
+    "findings": [],
+    "notes": [],
+    "observations": [
+        {
+            "id": "R3",
+            "text": "S4 oracle re-approval at HEAD 970f01fca7177882758dec54724f25265abc9d02: the slice's only declared oracle is tests/search.rs, current committed bytes 1212 lines / 42670 bytes (sha256 a8a7094367a066e7b7a270201d75d4ea879eb008bb9fe840a8bb3f91f471a0b2), byte-identical to the 6546b6c revision; the only delta since this slice's b335e8c approval is the S1 L1 defect fix, which touched no S4 scenario. S4 scenarios at current lines: a_console_hit_from_a_change_request_worktree_appears_with_command_repository_excerpt_and_a_link_to_the_change_request (tests/search.rs:545) and a_viewer_who_cannot_read_the_repository_gets_zero_hits_of_every_type_console_included (tests/search.rs:578). Architectural test T2 at docs/feature/search/architecture.md:1393; acceptance rows acceptance.md:290 (obligations T2, T1); boundaries architecture.md:1347, laws none at :1363; public driving port GET /search (src/routes/web.rs:106).\n",
+            "commit": "970f01fca7177882758dec54724f25265abc9d02",
+            "clean": true,
+            "content": "bb6be9af69065a7cf66df6732b7277566aa5b8879bc319db09a48b5e31b6ecf5"
+        },
+        {
+            "id": "R4",
+            "text": "Run evidence at HEAD 970f01f: argv DATABASE_URL=postgres://postgres:kiln@172.18.0.2:5432/kiln DB_CONNECTION=postgres INERTIA_SSR=false cargo test --ignore-rust-version --test search -- --test-threads=1 -> exit 0, 'test result: ok. 11 passed; 0 failed' in 10.25s, including both S4 scenarios (console hit with change-request link; stranger gets zero hits of every type). The semantic RED of this oracle remains the recorded b335e8c run preserved in this record's git history (exit 101; S4 test RED at old tests/search.rs:596: console_hits.0.excerpt_match prop missing against the raw-prefix handler; negative permission test passed). cargo fmt --check exit 0 and npm run check exit 0 at 970f01f on the oracle bytes.\n",
+            "commit": "970f01fca7177882758dec54724f25265abc9d02",
+            "clean": true,
+            "content": "bb6be9af69065a7cf66df6732b7277566aa5b8879bc319db09a48b5e31b6ecf5"
+        }
+    ],
+    "commit": "970f01fca7177882758dec54724f25265abc9d02",
+    "outcome": "accepted",
+    "diagnostic": "S4 oracle re-approved at HEAD 970f01fca7177882758dec54724f25265abc9d02. All 23 printed questions answered (20 yes, 3 not-judged with reasons: TEST-16 no timing receipt, PRD-ORC-3/PRD-ORC-13 When-conditions absent). The oracle bytes are tests/search.rs at 1212 lines / 42670 bytes, unchanged since 6546b6c; the only delta since this slice's original b335e8c approval touches no S4 scenario. Run evidence at 970f01f: DATABASE_URL=postgres://postgres:kiln@172.18.0.2:5432/kiln DB_CONNECTION=postgres INERTIA_SSR=false cargo test --ignore-rust-version --test search -- --test-threads=1 exits 0, 11/11 passed in 10.25s, including the console-hit test (tests/search.rs:545) and the no-access zero-hits test (:578); the semantic RED stays the recorded b335e8c run in this record's git history. No findings; promises P5/T2/T1 have falsifying scenarios through the public port GET /search (src/routes/web.rs:106).\n",
+    "content": "bb6be9af69065a7cf66df6732b7277566aa5b8879bc319db09a48b5e31b6ecf5",
+    "prefix": {
+        "tests/search.rs": {
+            "length": 42670,
+            "digest": "a8a7094367a066e7b7a270201d75d4ea879eb008bb9fe840a8bb3f91f471a0b2"
+        }
+    }
+}
