@@ -1512,4 +1512,94 @@ None.
 
 ## Examination
 
+### E1
+
+not_examined
+
+#### Observations
+
+```text
+Declared e2e suite (kept output at scratch/suite-output/e2e.status|stdout|stderr) exited 1: '2 of 2 e2e specs failed'. core-loop.mjs failed at step 'a refused dispatch stays on the page with an inline message and keeps the input' with 'the entered prompt was lost when the dispatch was refused' (page /change-requests/1); responsive-shell.mjs failed with 'locator.click: Timeout 30000ms exceeded waiting for getByRole(button, {name: README.md})' (page /change-requests/2/files, browser error: You must pass your app key when you instantiate Pusher). Neither spec's kept stdout contains any git-source-credentials step (no /settings credential save, no private import, no skill/plugin install): the suite's specs are core-loop and responsive-shell only, so slices S1-S4 are not exercised by the declared suite.
+```
+
+```text
+Probe 'kiln route:list' (admitted probe command; only 'kiln' is admitted) lists the feature's HTTP surface as registered routes: POST /settings/git-source-credentials (settings::store_git_source_credential), POST /settings/git-source-credentials/delete (settings::destroy_git_source_credential), POST /settings/agent-skills (+/delete), POST /settings/agent-plugins (+/delete), POST /repositories (repositories::store). Route registration shows the surface exists; it does not show behavior.
+```
+
+```text
+Public projection read once each (README.md, docs/plan.md, docs/review.md via nwdes examine read): the packet's public projection index contains no git-source-credentials document, and none of the read public documents mentions git source credentials, private import, or skill/plugin install from private git. docs/review.md finding 5 records that a refused dispatch shows only the word 'Conflict' in the browser, which matches the core-loop e2e failure in O1.
+```
+
+```text
+unobservable: no recorded user-visible evidence that a stored per-user host credential completes a private repository import and a private skill/plugin install over HTTPS end to end. The declared e2e suite (run once, kept at scratch/suite-output) contains only core-loop.mjs and responsive-shell.mjs, both failed, and neither exercises credential save, private import, or skill/plugin install (O1). Admitted probes admit only the 'kiln' console, which cannot drive an HTTPS clone; route:list shows the routes exist but not behavior (O2). Public projection has no git-source-credentials document (O4).
+```
+
+#### Waiver
+
+None.
+
+### E2
+
+not_examined
+
+#### Observations
+
+```text
+Declared e2e suite (kept output at scratch/suite-output/e2e.status|stdout|stderr) exited 1: '2 of 2 e2e specs failed'. core-loop.mjs failed at step 'a refused dispatch stays on the page with an inline message and keeps the input' with 'the entered prompt was lost when the dispatch was refused' (page /change-requests/1); responsive-shell.mjs failed with 'locator.click: Timeout 30000ms exceeded waiting for getByRole(button, {name: README.md})' (page /change-requests/2/files, browser error: You must pass your app key when you instantiate Pusher). Neither spec's kept stdout contains any git-source-credentials step (no /settings credential save, no private import, no skill/plugin install): the suite's specs are core-loop and responsive-shell only, so slices S1-S4 are not exercised by the declared suite.
+```
+
+```text
+Probe 'kiln route:list' (admitted probe command; only 'kiln' is admitted) lists the feature's HTTP surface as registered routes: POST /settings/git-source-credentials (settings::store_git_source_credential), POST /settings/git-source-credentials/delete (settings::destroy_git_source_credential), POST /settings/agent-skills (+/delete), POST /settings/agent-plugins (+/delete), POST /repositories (repositories::store). Route registration shows the surface exists; it does not show behavior.
+```
+
+```text
+Probe 'kiln migrate:status' in the probe environment (only PATH/LANG/HOME/TMPDIR reach it, no DATABASE_URL) printed no migration lines matching credential/source/Ran/Pending. Supplementary lane-root run with DATABASE_URL set shows migration '2026_12_14_000000_create_git_source_credentials_table  1  ran' (batch 1) against the serving database, so the git_source_credentials table exists in the applied schema with columns id, user_id, host, token(text), created_at, updated_at (column list read from information_schema in the lane-root run).
+```
+
+```text
+unobservable: no admitted evidence covers the token-leak surfaces (argv, logs, errors, Inertia props, DB). The declared e2e suite never stores or uses a credential (O1); probes admit only the kiln console (O2); migrate:status in the probe env printed no migration lines, and the public projection carries no credential-handling facts (O3, O4). The token column exists in the applied schema (text) but no admitted observation shows a stored row's ciphertext or any surface free of plaintext.
+```
+
+#### Waiver
+
+None.
+
+### E3
+
+not_examined
+
+#### Observations
+
+```text
+Declared e2e suite (kept output at scratch/suite-output/e2e.status|stdout|stderr) exited 1: '2 of 2 e2e specs failed'. core-loop.mjs failed at step 'a refused dispatch stays on the page with an inline message and keeps the input' with 'the entered prompt was lost when the dispatch was refused' (page /change-requests/1); responsive-shell.mjs failed with 'locator.click: Timeout 30000ms exceeded waiting for getByRole(button, {name: README.md})' (page /change-requests/2/files, browser error: You must pass your app key when you instantiate Pusher). Neither spec's kept stdout contains any git-source-credentials step (no /settings credential save, no private import, no skill/plugin install): the suite's specs are core-loop and responsive-shell only, so slices S1-S4 are not exercised by the declared suite.
+```
+
+```text
+Probe 'kiln route:list' (admitted probe command; only 'kiln' is admitted) lists the feature's HTTP surface as registered routes: POST /settings/git-source-credentials (settings::store_git_source_credential), POST /settings/git-source-credentials/delete (settings::destroy_git_source_credential), POST /settings/agent-skills (+/delete), POST /settings/agent-plugins (+/delete), POST /repositories (repositories::store). Route registration shows the surface exists; it does not show behavior.
+```
+
+```text
+unobservable: no recorded evidence of failure cleanup (failed import/install leaves no row or directory) or of a real-git import test exercising the import path. The declared e2e suite does not cover import failure cleanup or a real-git file:// import (O1); admitted probes (kiln console only) cannot run tests or drive imports (O2).
+```
+
+#### Waiver
+
+None.
+
+### E4
+
+not_examined
+
+#### Observations
+
+```text
+Declared e2e suite (kept output at scratch/suite-output/e2e.status|stdout|stderr) exited 1: '2 of 2 e2e specs failed'. core-loop.mjs failed at step 'a refused dispatch stays on the page with an inline message and keeps the input' with 'the entered prompt was lost when the dispatch was refused' (page /change-requests/1); responsive-shell.mjs failed with 'locator.click: Timeout 30000ms exceeded waiting for getByRole(button, {name: README.md})' (page /change-requests/2/files, browser error: You must pass your app key when you instantiate Pusher). Neither spec's kept stdout contains any git-source-credentials step (no /settings credential save, no private import, no skill/plugin install): the suite's specs are core-loop and responsive-shell only, so slices S1-S4 are not exercised by the declared suite.
+```
+
+```text
+unobservable through the declared evidence: the only declared suite is e2e (browser specs core-loop + responsive-shell, both failed 2/2, O1) and does not run cargo fmt/clippy/test or the frontend types:check/check/build; admitted probes are kiln console commands only and cannot run those checks. Supplementary lane-root manual runs are recorded as a note (not a probe): fmt/clippy/types:check/build pass, vp check fails only on nwdes-owned record JSONs, cargo test passes only with DATABASE_URL and the CI serial invocation against an isolated DB.
+```
+
+#### Waiver
+
 None.

@@ -1,1801 +1,1565 @@
 <!doctype html>
-<html>
-    <head>
-        <meta charset="utf-8" />
-        <style>
-            :root {
-                /* The font stack is inlined here because the nwdes renderer injects only
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
      this stylesheet; the nwave_ai page builder takes the same stack from
      manifest.json. Both carriers are pinned by tests. */
-                --nwave-font-stack: 'Lato', -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-                --paper: #131316;
-                --ink: #f2f2f2;
-                --muted: #a3a3a8;
-                --rule: #313135;
-                --panel: #181820;
-                --raised: #1f1f24;
-                --accent: #fbcf09;
-                --accent-soft: rgba(251, 207, 9, 0.14);
-                --ready: #0f766e;
-                --wip: #1d4ed8;
-                --done: #15803d;
-                --quar: #a16207;
-                --cont: #7e22ce;
-                --guard: #475569;
-                --dsn: #c2410c;
-                --keep: #15803d;
-                --simp: #1d4ed8;
-                --drop: #b91c1c;
-                --unk: #6b7280;
-            }
-            @media (prefers-color-scheme: dark) {
-                :root {
-                    --paper: #131316;
-                    --ink: #f2f2f2;
-                    --muted: #a3a3a8;
-                    --rule: #313135;
-                    --panel: #181820;
-                    --raised: #1f1f24;
-                    --accent: #fbcf09;
-                    --accent-soft: rgba(251, 207, 9, 0.14);
-                    --ready: #5eead4;
-                    --wip: #93c5fd;
-                    --done: #86efac;
-                    --quar: #fcd34d;
-                    --cont: #d8b4fe;
-                    --guard: #94a3b8;
-                    --dsn: #fb923c;
-                    --keep: #86efac;
-                    --simp: #93c5fd;
-                    --drop: #fca5a5;
-                    --unk: #9ca3af;
-                }
-            }
-            :root[data-theme='light'] {
-                --paper: #131316;
-                --ink: #f2f2f2;
-                --muted: #a3a3a8;
-                --rule: #313135;
-                --panel: #181820;
-                --raised: #1f1f24;
-                --accent: #fbcf09;
-                --accent-soft: rgba(251, 207, 9, 0.14);
-                --ready: #0f766e;
-                --wip: #1d4ed8;
-                --done: #15803d;
-                --quar: #a16207;
-                --cont: #7e22ce;
-                --guard: #475569;
-                --dsn: #c2410c;
-                --keep: #15803d;
-                --simp: #1d4ed8;
-                --drop: #b91c1c;
-                --unk: #6b7280;
-            }
-            :root[data-theme='dark'] {
-                --paper: #131316;
-                --ink: #f2f2f2;
-                --muted: #a3a3a8;
-                --rule: #313135;
-                --panel: #181820;
-                --raised: #1f1f24;
-                --accent: #fbcf09;
-                --accent-soft: rgba(251, 207, 9, 0.14);
-                --ready: #5eead4;
-                --wip: #93c5fd;
-                --done: #86efac;
-                --quar: #fcd34d;
-                --cont: #d8b4fe;
-                --guard: #94a3b8;
-                --dsn: #fb923c;
-                --keep: #86efac;
-                --simp: #93c5fd;
-                --drop: #fca5a5;
-                --unk: #9ca3af;
-            }
-            * {
-                box-sizing: border-box;
-            }
-            body {
-                margin: 0;
-                background: var(--paper);
-                color: var(--ink);
-                font-family: var(--nwave-font-stack);
-                font-size: 15px;
-                line-height: 1.62;
-                -webkit-font-smoothing: antialiased;
-            }
-            .wrap {
-                max-width: 1180px;
-                margin: 0 auto;
-                padding: 2.5rem 1.5rem 6rem;
-                display: flex;
-                flex-direction: column;
-                gap: 1.1rem;
-            }
-            .brandbar {
-                background: #131316;
-                border-radius: 4px;
-                padding: 0.7rem 1rem;
-                display: flex;
-                align-items: center;
-            }
-            .brandbar-logo {
-                height: 1.9rem;
-                width: auto;
-                display: block;
-            }
-            .provenance {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 0.5rem 0.9rem;
-                align-items: baseline;
-                background: var(--accent-soft);
-                border-left: 3px solid var(--accent);
-                padding: 0.7rem 0.95rem;
-                border-radius: 0 4px 4px 0;
-                font-size: 0.8rem;
-                color: var(--muted);
-            }
-            .provenance strong {
-                color: var(--ink);
-                font-weight: 600;
-            }
-            .provenance code {
-                background: none;
-                padding: 0;
-                color: var(--accent);
-            }
-            h1,
-            h2,
-            h3,
-            h4 {
-                text-wrap: balance;
-                line-height: 1.22;
-                margin: 0;
-                font-weight: 640;
-            }
-            h1 {
-                font-size: 1.9rem;
-                letter-spacing: -0.018em;
-                margin-top: 0.6rem;
-            }
-            h2 {
-                font-size: 1.28rem;
-                letter-spacing: -0.01em;
-                margin-top: 2.2rem;
-                padding-bottom: 0.4rem;
-                border-bottom: 1px solid var(--rule);
-            }
-            h3 {
-                font-size: 1.02rem;
-                margin-top: 1.5rem;
-                color: var(--accent);
-            }
-            h4 {
-                font-size: 0.9rem;
-                margin-top: 1.1rem;
-                text-transform: uppercase;
-                letter-spacing: 0.07em;
-                color: var(--muted);
-            }
-            p {
-                margin: 0;
-                max-width: 74ch;
-            }
-            ul,
-            ol {
-                margin: 0;
-                padding-left: 1.3rem;
-                display: flex;
-                flex-direction: column;
-                gap: 0.35rem;
-                max-width: 74ch;
-            }
-            hr {
-                border: 0;
-                border-top: 1px solid var(--rule);
-                margin: 1.6rem 0;
-                width: 100%;
-            }
-            a {
-                color: var(--accent);
-                text-decoration-thickness: 1px;
-                text-underline-offset: 2px;
-            }
-            a:focus-visible,
-            summary:focus-visible {
-                outline: 2px solid var(--accent);
-                outline-offset: 2px;
-            }
-            code {
-                font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-                font-size: 0.86em;
-                background: var(--accent-soft);
-                padding: 0.1em 0.34em;
-                border-radius: 3px;
-            }
-            pre {
-                background: var(--panel);
-                border: 1px solid var(--rule);
-                border-radius: 5px;
-                padding: 1rem 1.1rem;
-                overflow-x: auto;
-                margin: 0;
-                font-size: 0.78rem;
-                line-height: 1.5;
-            }
-            pre code {
-                background: none;
-                padding: 0;
-                font-size: inherit;
-            }
-            blockquote {
-                margin: 0;
-                padding: 0.75rem 1rem;
-                background: var(--panel);
-                border-left: 3px solid var(--quar);
-                border-radius: 0 4px 4px 0;
-                color: var(--muted);
-                max-width: 74ch;
-            }
-            .tablewrap {
-                overflow-x: auto;
-                border: 1px solid var(--rule);
-                border-radius: 5px;
-                background: var(--panel);
-            }
-            table {
-                border-collapse: collapse;
-                width: 100%;
-                font-size: 0.83rem;
-                font-variant-numeric: tabular-nums;
-            }
-            th {
-                position: sticky;
-                top: 0;
-                background: var(--panel);
-                text-align: left;
-                font-size: 0.72rem;
-                text-transform: uppercase;
-                letter-spacing: 0.06em;
-                color: var(--muted);
-                font-weight: 620;
-                padding: 0.6rem 0.75rem;
-                border-bottom: 1px solid var(--rule);
-                white-space: nowrap;
-            }
-            td {
-                padding: 0.55rem 0.75rem;
-                border-bottom: 1px solid var(--rule);
-                vertical-align: top;
-            }
-            tbody tr:last-child td {
-                border-bottom: 0;
-            }
-            .chip {
-                display: inline-block;
-                padding: 0.12em 0.55em;
-                border-radius: 100px;
-                font-size: 0.7rem;
-                font-weight: 650;
-                letter-spacing: 0.03em;
-                white-space: nowrap;
-                border: 1px solid currentColor;
-            }
-            .s-ready {
-                color: var(--ready);
-            }
-            .s-wip {
-                color: var(--wip);
-            }
-            .s-done {
-                color: var(--done);
-            }
-            .s-quar {
-                color: var(--quar);
-            }
-            .s-cont {
-                color: var(--cont);
-            }
-            .s-guard {
-                color: var(--guard);
-            }
-            .s-dsn {
-                color: var(--dsn);
-            }
-            .v-keep {
-                color: var(--keep);
-            }
-            .v-simp {
-                color: var(--simp);
-            }
-            .v-drop {
-                color: var(--drop);
-            }
-            .v-unk {
-                color: var(--unk);
-            }
-            /* --- directory tree: connectors drawn with borders, not characters,
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
    so the chips stay aligned regardless of name length --- */
-            .treewrap {
-                border: 1px solid var(--rule);
-                border-radius: 5px;
-                background: var(--panel);
-                padding: 0.9rem 1.1rem;
-                overflow-x: auto;
-            }
-            ul.tree {
-                list-style: none;
-                margin: 0;
-                padding: 0;
-                display: block;
-                max-width: none;
-                font-size: 0.83rem;
-                line-height: 1.5;
-            }
-            ul.tree ul.tree {
-                margin-left: 0.62rem;
-                padding-left: 0.95rem;
-                border-left: 1px solid var(--rule);
-            }
-            ul.tree li {
-                position: relative;
-                padding: 0.16rem 0 0.16rem 0.95rem;
-                margin: 0;
-            }
-            ul.tree ul.tree > li::before {
-                content: '';
-                position: absolute;
-                left: -0.95rem;
-                top: 0.72rem;
-                width: 0.82rem;
-                border-top: 1px solid var(--rule);
-            }
-            ul.tree ul.tree > li:last-child::after {
-                content: '';
-                position: absolute;
-                left: -1.02rem;
-                top: 0.75rem;
-                bottom: 0;
-                width: 1px;
-                background: var(--panel);
-            }
-            ul.tree summary {
-                cursor: pointer;
-                list-style: none;
-                padding: 0.16rem 0;
-                margin-left: -0.95rem;
-                padding-left: 0.95rem;
-                border-radius: 3px;
-            }
-            ul.tree summary::-webkit-details-marker {
-                display: none;
-            }
-            ul.tree summary::before {
-                content: '▾';
-                position: absolute;
-                left: -0.15rem;
-                color: var(--muted);
-                font-size: 0.7rem;
-                transition: transform 0.12s ease;
-            }
-            ul.tree details:not([open]) > summary::before {
-                content: '▸';
-            }
-            ul.tree summary:hover {
-                background: var(--accent-soft);
-            }
-            ul.tree summary:focus-visible {
-                outline: 2px solid var(--accent);
-                outline-offset: 1px;
-            }
-            .t-id {
-                font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-                font-weight: 650;
-                color: var(--accent);
-                margin-right: 0.55rem;
-                white-space: nowrap;
-            }
-            .t-name {
-                color: var(--ink);
-                margin-right: 0.55rem;
-            }
-            .t-badge {
-                display: inline-block;
-                font-size: 0.7rem;
-                color: var(--muted);
-                border: 1px solid var(--rule);
-                border-radius: 3px;
-                padding: 0.02em 0.4em;
-                margin-right: 0.35rem;
-                white-space: nowrap;
-            }
-            li.t-branch > details > summary .t-id {
-                font-size: 0.86rem;
-                letter-spacing: 0.01em;
-            }
-            /* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
-            li.row-s-done > .t-name,
-            li.row-s-done > details > summary .t-name {
-                color: var(--done);
-                text-decoration: line-through;
-                text-decoration-thickness: 1px;
-                opacity: 0.82;
-            }
-            li.row-s-done > .t-id,
-            li.row-s-done > details > summary .t-id {
-                color: var(--done);
-            }
-            li.row-s-wip > .t-name,
-            li.row-s-wip > details > summary .t-name {
-                color: var(--wip);
-                font-weight: 560;
-            }
-            li.row-s-wip > .t-id,
-            li.row-s-wip > details > summary .t-id {
-                color: var(--wip);
-            }
-            li.row-s-wip > details > summary {
-                background: color-mix(in srgb, var(--wip) 9%, transparent);
-                border-left: 2px solid var(--wip);
-                margin-left: -1.15rem;
-                padding-left: 1.1rem;
-            }
-            li.row-s-quar > .t-name,
-            li.row-s-quar > details > summary .t-name {
-                color: var(--muted);
-                opacity: 0.72;
-            }
-            li.row-s-cont > .t-name,
-            li.row-s-cont > details > summary .t-name {
-                color: var(--cont);
-            }
-            li.row-s-dsn > .t-name,
-            li.row-s-dsn > details > summary .t-name {
-                color: var(--dsn);
-            }
-            li.row-s-dsn > .t-id,
-            li.row-s-dsn > details > summary .t-id {
-                color: var(--dsn);
-            }
-            /* leaf with detail: closed by default, so the tree stays scannable
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
    and the full row is a click away instead of a table to search */
-            li.t-has-detail > details > summary::before {
-                content: '›';
-                font-size: 0.85rem;
-            }
-            li.t-has-detail > details[open] > summary::before {
-                content: '⌄';
-                font-size: 0.7rem;
-            }
-            li.t-has-detail > details[open] > summary {
-                background: var(--accent-soft);
-            }
-            dl.t-detail {
-                display: grid;
-                grid-template-columns: auto 1fr;
-                gap: 0.28rem 0.9rem;
-                margin: 0.45rem 0 0.6rem 0.3rem;
-                padding: 0.6rem 0.8rem;
-                font-size: 0.78rem;
-                background: var(--paper);
-                border: 1px solid var(--rule);
-                border-radius: 4px;
-            }
-            dl.t-detail dt {
-                color: var(--muted);
-                font-size: 0.7rem;
-                text-transform: uppercase;
-                letter-spacing: 0.05em;
-                font-weight: 620;
-                white-space: nowrap;
-                padding-top: 0.06rem;
-            }
-            dl.t-detail dd {
-                margin: 0;
-                color: var(--ink);
-            }
-            @media (max-width: 640px) {
-                .wrap {
-                    padding: 1.5rem 1rem 4rem;
-                }
-                h1 {
-                    font-size: 1.5rem;
-                }
-            }
-            @media (prefers-reduced-motion: reduce) {
-                * {
-                    animation: none !important;
-                    transition: none !important;
-                }
-            }
-        </style>
-    </head>
-    <body>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
-            <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
-            <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
-                <path
-                    d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
-                    fill="#fbcf09"
-                    aria-label="n"
-                />
-                <path
-                    fill="#ffffff"
-                    d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
-                    aria-label="Wave"
-                />
-            </g>
-        </svg>
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
 
-        <h1>Acceptance brief: git-source-credentials</h1>
+<h1>Acceptance brief: git-source-credentials</h1>
 
-        <h2>Slices</h2>
+<h2>Slices</h2>
 
-        <h3>S1</h3>
+<h3>S1</h3>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P1</p>
+<p>P1</p>
 
-        <p>P2</p>
+<p>P2</p>
 
-        <pre><code>A signed-in user stores a git source credential on the settings page with host GitHub.COM and a secret token, then opens the settings page
+<pre><code>A signed-in user stores a git source credential on the settings page with host GitHub.COM and a secret token, then opens the settings page
 </code></pre>
 
-        <pre><code>The credential is stored under the normalized host github.com, the page lists github.com and never the token value, and the raw database column is ciphertext that decrypts back to the entered token
+<pre><code>The credential is stored under the normalized host github.com, the page lists github.com and never the token value, and the raw database column is ciphertext that decrypts back to the entered token
 </code></pre>
 
-        <pre><code>The user sees github.com in their git source credentials list and their token nowhere on the page or in the stored column
+<pre><code>The user sees github.com in their git source credentials list and their token nowhere on the page or in the stored column
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>storing_a_host_credential_lists_only_the_normalized_host_and_never_the_token</p>
+<p>storing_a_host_credential_lists_only_the_normalized_host_and_never_the_token</p>
 
-        <pre><code>the token were encrypted with a key other than the app key while still decryptable in-process
+<pre><code>the token were encrypted with a key other than the app key while still decryptable in-process
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P1</p>
 
-        <pre><code>A signed-in user stores a credential for a host and then stores the same host again written in uppercase with surrounding whitespace and one trailing dot, using a different token
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A signed-in user stores a credential for a host and then stores the same host again written in uppercase with surrounding whitespace and one trailing dot, using a different token
 </code></pre>
 
-        <pre><code>Exactly one row remains for that host, the stored host is normalized, and the stored token is the second one; the settings page lists the host once and no token
+<pre><code>Exactly one row remains for that host, the stored host is normalized, and the stored token is the second one; the settings page lists the host once and no token
 </code></pre>
 
-        <pre><code>The user sees one entry for the host with the new token in effect and no duplicate
+<pre><code>The user sees one entry for the host with the new token in effect and no duplicate
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>storing_the_same_host_again_replaces_the_token_instead_of_adding_a_row</p>
+<p>storing_the_same_host_again_replaces_the_token_instead_of_adding_a_row</p>
 
-        <pre><code>two rows were kept and only the page deduplicated the display
+<pre><code>two rows were kept and only the page deduplicated the display
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P1</p>
+<h5>Covers</h5>
 
-        <pre><code>A signed-in user deletes a stored host credential, naming the host in a different case
+<p>P1</p>
+
+<pre><code>A signed-in user deletes a stored host credential, naming the host in a different case
 </code></pre>
 
-        <pre><code>The credential row is removed, the host disappears from the settings page list, and no token appears anywhere on the page
+<pre><code>The credential row is removed, the host disappears from the settings page list, and no token appears anywhere on the page
 </code></pre>
 
-        <pre><code>The user no longer sees the host in their git source credentials list
+<pre><code>The user no longer sees the host in their git source credentials list
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>deleting_a_host_credential_removes_it_from_the_store_and_the_page</p>
+<p>deleting_a_host_credential_removes_it_from_the_store_and_the_page</p>
 
-        <pre><code>the row were deleted but the host still listed from another source
+<pre><code>the row were deleted but the host still listed from another source
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>A signed-in user tries to store a credential whose host is a full URL with a scheme, contains embedded user and password, has a path, or is empty or has spaces
+<p>P2</p>
+
+<pre><code>A signed-in user tries to store a credential whose host is a full URL with a scheme, contains embedded user and password, has a path, or is empty or has spaces
 </code></pre>
 
-        <pre><code>Each attempt is refused with an inline error on the host field and no credential row is stored
+<pre><code>Each attempt is refused with an inline error on the host field and no credential row is stored
 </code></pre>
 
-        <pre><code>The user sees an inline error on the host field and their credential list stays empty
+<pre><code>The user sees an inline error on the host field and their credential list stays empty
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>a_host_that_is_not_a_bare_host_is_refused_with_an_inline_error_and_stores_nothing</p>
+<p>a_host_that_is_not_a_bare_host_is_refused_with_an_inline_error_and_stores_nothing</p>
 
-        <pre><code>a scheme-only or path-only host were accepted while the page still rendered
+<pre><code>a scheme-only or path-only host were accepted while the page still rendered
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P2</p>
+<p>P2</p>
 
-        <pre><code>A signed-in user submits a host credential without a token
+<pre><code>A signed-in user submits a host credential without a token
 </code></pre>
 
-        <pre><code>The submission is refused with an inline error on the token field and no credential row is stored
+<pre><code>The submission is refused with an inline error on the token field and no credential row is stored
 </code></pre>
 
-        <pre><code>The user sees an inline error on the token field and nothing is saved
+<pre><code>The user sees an inline error on the token field and nothing is saved
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>a_credential_without_a_token_is_refused_with_an_inline_error_and_stores_nothing</p>
+<p>a_credential_without_a_token_is_refused_with_an_inline_error_and_stores_nothing</p>
 
-        <pre><code>an empty token were stored while the page hid it
+<pre><code>an empty token were stored while the page hid it
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P1</p>
+<h5>Covers</h5>
 
-        <p>P2</p>
+<p>P1</p>
 
-        <pre><code>A signed-in user stores credentials for a mixed-case host with a trailing dot and for the same host with a port
+<p>P2</p>
+
+<pre><code>A signed-in user stores credentials for a mixed-case host with a trailing dot and for the same host with a port
 </code></pre>
 
-        <pre><code>The stored hosts are github.com and github.com:8443 as two distinct rows; the settings page lists both normalized hosts and no token
+<pre><code>The stored hosts are github.com and github.com:8443 as two distinct rows; the settings page lists both normalized hosts and no token
 </code></pre>
 
-        <pre><code>The user sees both hosts in their list, normalized, with the port kept distinct
+<pre><code>The user sees both hosts in their list, normalized, with the port kept distinct
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>host_matching_normalizes_case_and_one_trailing_dot_but_keeps_ports_distinct</p>
+<p>host_matching_normalizes_case_and_one_trailing_dot_but_keeps_ports_distinct</p>
 
-        <pre><code>the port were stripped so github.com:8443 collided with github.com
+<pre><code>the port were stripped so github.com:8443 collided with github.com
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P1</p>
+<h5>Covers</h5>
 
-        <pre><code>A second signed-in user opens the settings page and tries to delete the first user&#x27;s stored host credential
+<p>P1</p>
+
+<pre><code>A second signed-in user opens the settings page and tries to delete the first user&#x27;s stored host credential
 </code></pre>
 
-        <pre><code>The second user&#x27;s host list is empty and never contains the first user&#x27;s host or token, and the first user&#x27;s credential row remains stored
+<pre><code>The second user&#x27;s host list is empty and never contains the first user&#x27;s host or token, and the first user&#x27;s credential row remains stored
 </code></pre>
 
-        <pre><code>The second user sees no credentials of the first user and cannot remove them
+<pre><code>The second user sees no credentials of the first user and cannot remove them
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>one_users_host_credentials_are_never_listed_for_or_removed_by_another_user</p>
+<p>one_users_host_credentials_are_never_listed_for_or_removed_by_another_user</p>
 
-        <pre><code>the host names were shared across users while token values stayed hidden
+<pre><code>the host names were shared across users while token values stayed hidden
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>A signed-out visitor tries to store or delete a host credential and to open the settings page
+<p>P2</p>
+
+<pre><code>A signed-out visitor tries to store or delete a host credential and to open the settings page
 </code></pre>
 
-        <pre><code>Each request is redirected to the login page and no credential row is stored
+<pre><code>Each request is redirected to the login page and no credential row is stored
 </code></pre>
 
-        <pre><code>The visitor is sent to the login page and nothing is saved
+<pre><code>The visitor is sent to the login page and nothing is saved
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>guests_are_sent_to_login_when_managing_host_credentials</p>
+<p>guests_are_sent_to_login_when_managing_host_credentials</p>
 
-        <pre><code>a guest could reach the handler and only the page render was blocked
+<pre><code>a guest could reach the handler and only the page render was blocked
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h3>S2</h3>
+<h3>S2</h3>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P1</p>
+<p>P1</p>
 
-        <p>P2</p>
+<p>P2</p>
 
-        <pre><code>A signed-in user with a stored credential for GitHub.COM. posts import_url https://github.com/tacoda/kiln-private to POST /repositories while a fake git clone records the child process argv and env
+<pre><code>A signed-in user with a stored credential for GitHub.COM. posts import_url https://github.com/tacoda/kiln-private to POST /repositories while a fake git clone records the child process argv and env
 </code></pre>
 
-        <pre><code>The clone succeeds; its command line carries the per-invocation credential helper and the plain URL, the token reaches the git child only through the KILN_GIT_SOURCE_TOKEN env pair, and no argv element contains the token
+<pre><code>The clone succeeds; its command line carries the per-invocation credential helper and the plain URL, the token reaches the git child only through the KILN_GIT_SOURCE_TOKEN env pair, and no argv element contains the token
 </code></pre>
 
-        <pre><code>The private import succeeds and the token is visible nowhere in the process command line
+<pre><code>The private import succeeds and the token is visible nowhere in the process command line
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>a_matching_https_import_host_gets_the_token_via_credential_helper_and_argv_carries_no_token</p>
+<p>a_matching_https_import_host_gets_the_token_via_credential_helper_and_argv_carries_no_token</p>
 
-        <pre><code>the token were embedded in the clone URL instead of the env, so the argv itself would expose it
+<pre><code>the token were embedded in the clone URL instead of the env, so the argv itself would expose it
 </code></pre>
+
+<h6>Obligations</h6>
+
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <p>P3</p>
+<p>P2</p>
 
-        <pre><code>A signed-in user with a stored github.com credential posts import_url https://github.com/tacoda/kiln-private while a fake clone fails with exit 128 and stderr quoting the token raw and percent-encoded plus 192.168.1.10 and 10.0.0.5
+<p>P3</p>
+
+<pre><code>A signed-in user with a stored github.com credential posts import_url https://github.com/tacoda/kiln-private while a fake clone fails with exit 128 and stderr quoting the token raw and percent-encoded plus 192.168.1.10 and 10.0.0.5
 </code></pre>
 
-        <pre><code>A 409 refusal whose body contains none of the token forms or private IPs, and no repository row, repository directory or import staging directory remains
+<pre><code>A 409 refusal whose body contains none of the token forms or private IPs, and no repository row, repository directory or import staging directory remains
 </code></pre>
 
-        <pre><code>The failed private import shows a clean error that names no secret and leaves nothing behind
+<pre><code>The failed private import shows a clean error that names no secret and leaves nothing behind
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>a_failed_private_import_returns_an_error_without_the_token_or_private_ips_and_leaves_nothing_behind</p>
+<p>a_failed_private_import_returns_an_error_without_the_token_or_private_ips_and_leaves_nothing_behind</p>
 
-        <pre><code>the raw git output were passed through unsanitized, leaking the token and private IPs into the refusal
+<pre><code>the raw git output were passed through unsanitized, leaking the token and private IPs into the refusal
 </code></pre>
+
+<h6>Obligations</h6>
+
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P2</p>
+<p>P2</p>
 
-        <pre><code>A signed-in user with a stored credential for github.com posts import_url http://github.com/tacoda/kiln and then https://gitlab.com/tacoda/kiln to POST /repositories while a fake git clone records argv and env
+<pre><code>A signed-in user with a stored credential for github.com posts import_url http://github.com/tacoda/kiln and then https://gitlab.com/tacoda/kiln to POST /repositories while a fake git clone records argv and env
 </code></pre>
 
-        <pre><code>Both clones run with no credential env attached and no token in any argv element, and both public-style imports succeed unchanged
+<pre><code>Both clones run with no credential env attached and no token in any argv element, and both public-style imports succeed unchanged
 </code></pre>
 
-        <pre><code>Public and non-matching imports work exactly as before, with no credential sent
+<pre><code>Public and non-matching imports work exactly as before, with no credential sent
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>an_import_url_without_a_matching_https_credential_gets_no_credential_env</p>
+<p>an_import_url_without_a_matching_https_credential_gets_no_credential_env</p>
 
-        <pre><code>a credential were attached to a non-https URL or sent to a non-matching host
+<pre><code>a credential were attached to a non-https URL or sent to a non-matching host
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P3</p>
 
-        <pre><code>A signed-in user posts import_url pointing at a local file:// bare repository fixture to POST /repositories with no process fake active
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A signed-in user posts import_url pointing at a local file:// bare repository fixture to POST /repositories with no process fake active
 </code></pre>
 
-        <pre><code>The real git binary clones the fixture: a repository row and directory exist holding the fixture own commit and README, and the import is on the history record
+<pre><code>The real git binary clones the fixture: a repository row and directory exist holding the fixture own commit and README, and the import is on the history record
 </code></pre>
 
-        <pre><code>The local import really lands in kiln with the fixture history, not a faked one
+<pre><code>The local import really lands in kiln with the fixture history, not a faked one
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>importing_a_local_file_repository_runs_the_real_git_import_path</p>
+<p>importing_a_local_file_repository_runs_the_real_git_import_path</p>
 
-        <pre><code>the import path were only exercised by a faked git process, so a broken real clone would go unnoticed
+<pre><code>the import path were only exercised by a faked git process, so a broken real clone would go unnoticed
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P3</p>
+<h5>Covers</h5>
 
-        <pre><code>A signed-in user posts import_url file:///nonexistent/kiln-fixture-that-does-not-exist.git to POST /repositories with no process fake active
+<p>P3</p>
+
+<pre><code>A signed-in user posts import_url file:///nonexistent/kiln-fixture-that-does-not-exist.git to POST /repositories with no process fake active
 </code></pre>
 
-        <pre><code>A 409 from the real git failure, and no repository row, repository directory or import staging directory remains
+<pre><code>A 409 from the real git failure, and no repository row, repository directory or import staging directory remains
 </code></pre>
 
-        <pre><code>A failed real import leaves kiln exactly as it was
+<pre><code>A failed real import leaves kiln exactly as it was
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>a_real_git_import_failure_leaves_no_row_and_no_directory</p>
+<p>a_real_git_import_failure_leaves_no_row_and_no_directory</p>
 
-        <pre><code>the failed real clone left a partial directory or row behind
+<pre><code>the failed real clone left a partial directory or row behind
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P2</p>
+<p>P2</p>
 
-        <pre><code>A signed-in user with a stored github.com credential posts import_url https://user:pw@github.com/tacoda/kiln-private to POST /repositories
+<pre><code>A signed-in user with a stored github.com credential posts import_url https://user:pw@github.com/tacoda/kiln-private to POST /repositories
 </code></pre>
 
-        <pre><code>A validation refusal on import_url before any clone runs: no git clone is attempted and no repository row is stored
+<pre><code>A validation refusal on import_url before any clone runs: no git clone is attempted and no repository row is stored
 </code></pre>
 
-        <pre><code>A URL with embedded credentials is refused inline instead of being cloned with secrets in argv
+<pre><code>A URL with embedded credentials is refused inline instead of being cloned with secrets in argv
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/repositories.rs</p>
+<p>tests/repositories.rs</p>
 
-        <p>an_import_url_with_embedded_user_credentials_is_refused_before_any_clone</p>
+<p>an_import_url_with_embedded_user_credentials_is_refused_before_any_clone</p>
 
-        <pre><code>the userinfo URL were cloned as-is, putting the embedded credentials in the process argv
+<pre><code>the userinfo URL were cloned as-is, putting the embedded credentials in the process argv
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>A signed-in user with a stored GitHub.COM. credential opens GET /repositories/new; a second user without credentials opens the same page
+<p>P2</p>
+
+<pre><code>A signed-in user with a stored GitHub.COM. credential opens GET /repositories/new; a second user without credentials opens the same page
 </code></pre>
 
-        <pre><code>The page props carry git_source_hosts as [&quot;github.com&quot;] for the first user and [] for the second, host strings only, with no token anywhere in the payload
+<pre><code>The page props carry git_source_hosts as [&quot;github.com&quot;] for the first user and [] for the second, host strings only, with no token anywhere in the payload
 </code></pre>
 
-        <pre><code>The import form can hint that the typed URL host has a stored credential, and the token never reaches the page
+<pre><code>The import form can hint that the typed URL host has a stored credential, and the token never reaches the page
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/repositories.rs</p>
+<p>tests/repositories.rs</p>
 
-        <p>the_new_repository_page_passes_the_users_git_source_hosts_as_the_import_hint_prop</p>
+<p>the_new_repository_page_passes_the_users_git_source_hosts_as_the_import_hint_prop</p>
 
-        <pre><code>the hosts prop also carried the token value to the browser
+<pre><code>the hosts prop also carried the token value to the browser
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h3>S3</h3>
 
-        <h5>Covers</h5>
+<h3>S3</h3>
 
-        <p>P1</p>
+<h5>Covers</h5>
 
-        <p>P2</p>
+<p>P1</p>
 
-        <pre><code>A signed-in user who stored a credential for github.com (saved in another case with a trailing dot) installs an agent skill named review from the private URL https://github.com/tacoda/kiln-skill-private
+<p>P2</p>
+
+<pre><code>A signed-in user who stored a credential for github.com (saved in another case with a trailing dot) installs an agent skill named review from the private URL https://github.com/tacoda/kiln-skill-private
 </code></pre>
 
-        <pre><code>The install clone runs with the per-invocation credential helper and the plain URL on its command line, the token reaches the git process only through its environment together with the normalized host, no command-line argument carries the token, the skill lands as a real directory under the configured agent-skills base, and the user&#x27;s agent configuration records the skill with its credential-free source
+<pre><code>The install clone runs with the per-invocation credential helper and the plain URL on its command line, the token reaches the git process only through its environment together with the normalized host, no command-line argument carries the token, the skill lands as a real directory under the configured agent-skills base, and the user&#x27;s agent configuration records the skill with its credential-free source
 </code></pre>
 
-        <pre><code>The user sees the private skill installed in their settings, and their token appears nowhere they can observe
+<pre><code>The user sees the private skill installed in their settings, and their token appears nowhere they can observe
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>installing_a_skill_from_a_private_https_url_uses_the_host_credential_via_env_and_never_argv</p>
+<p>installing_a_skill_from_a_private_https_url_uses_the_host_credential_via_env_and_never_argv</p>
 
-        <pre><code>the token were also put on the git command line while still present in the environment
+<pre><code>the token were also put on the git command line while still present in the environment
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P1</p>
+<h5>Covers</h5>
 
-        <p>P2</p>
+<p>P1</p>
 
-        <pre><code>A signed-in user with a stored credential for github.com installs an agent plugin from the private URL https://github.com/tacoda/kiln-plugin-private.git whose package manifest names it release-kit
+<p>P2</p>
+
+<pre><code>A signed-in user with a stored credential for github.com installs an agent plugin from the private URL https://github.com/tacoda/kiln-plugin-private.git whose package manifest names it release-kit
 </code></pre>
 
-        <pre><code>The install clone carries the per-invocation credential helper and the plain URL on its command line, the token reaches the git process only through its environment, no command-line argument carries the token, and the package lands as a real directory under the configured agent-plugins base under its manifest name with the manifest and instructions readable
+<pre><code>The install clone carries the per-invocation credential helper and the plain URL on its command line, the token reaches the git process only through its environment, no command-line argument carries the token, and the package lands as a real directory under the configured agent-plugins base under its manifest name with the manifest and instructions readable
 </code></pre>
 
-        <pre><code>The user sees the private plugin installed in their settings, and their token appears nowhere they can observe
+<pre><code>The user sees the private plugin installed in their settings, and their token appears nowhere they can observe
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>installing_a_plugin_from_a_private_https_url_uses_the_host_credential_and_lands_under_the_plugins_base</p>
+<p>installing_a_plugin_from_a_private_https_url_uses_the_host_credential_and_lands_under_the_plugins_base</p>
 
-        <pre><code>the token were also put on the git command line while still present in the environment
+<pre><code>the token were also put on the git command line while still present in the environment
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P1</p>
+<h5>Covers</h5>
 
-        <p>P2</p>
+<p>P1</p>
 
-        <pre><code>A signed-in user with a credential for github.com installs skills from http://github.com/tacoda/kiln-skill and from https://gitlab.com/tacoda/kiln-skill, neither an exact https host match for the stored credential
+<p>P2</p>
+
+<pre><code>A signed-in user with a credential for github.com installs skills from http://github.com/tacoda/kiln-skill and from https://gitlab.com/tacoda/kiln-skill, neither an exact https host match for the stored credential
 </code></pre>
 
-        <pre><code>Both clones run with the plain URL and no credential helper or credential environment attached, no token appears on any command line, and both installs succeed exactly as before
+<pre><code>Both clones run with the plain URL and no credential helper or credential environment attached, no token appears on any command line, and both installs succeed exactly as before
 </code></pre>
 
-        <pre><code>The user&#x27;s public skill sources keep installing exactly as before, with no credential attached
+<pre><code>The user&#x27;s public skill sources keep installing exactly as before, with no credential attached
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>a_skill_install_without_a_matching_https_credential_gets_no_credential_env_and_behaves_as_before</p>
+<p>a_skill_install_without_a_matching_https_credential_gets_no_credential_env_and_behaves_as_before</p>
 
-        <pre><code>a credential environment were attached to a non-https or non-matching host clone
+<pre><code>a credential environment were attached to a non-https or non-matching host clone
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P2</p>
+<p>P2</p>
 
-        <pre><code>A signed-in user with a credential for github.com tries to install an agent skill from https://user:pw@github.com/tacoda/kiln-skill-private, a URL with embedded user and password
+<pre><code>A signed-in user with a credential for github.com tries to install an agent skill from https://user:pw@github.com/tacoda/kiln-skill-private, a URL with embedded user and password
 </code></pre>
 
-        <pre><code>The install is refused with 422 before any git clone runs, the response does not echo the embedded credentials, and no install directory or agent config entry is left
+<pre><code>The install is refused with 422 before any git clone runs, the response does not echo the embedded credentials, and no install directory or agent config entry is left
 </code></pre>
 
-        <pre><code>The user sees a refusal and learns the source URL itself must not carry credentials
+<pre><code>The user sees a refusal and learns the source URL itself must not carry credentials
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>a_skill_source_with_embedded_user_credentials_is_refused_before_any_clone</p>
+<p>a_skill_source_with_embedded_user_credentials_is_refused_before_any_clone</p>
 
-        <pre><code>a clone were attempted for the URL with embedded credentials
+<pre><code>a clone were attempted for the URL with embedded credentials
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>A signed-in user with a credential for github.com tries to install an agent plugin from https://user:pw@github.com/tacoda/kiln-plugin-private.git, a URL with embedded user and password
+<p>P2</p>
+
+<pre><code>A signed-in user with a credential for github.com tries to install an agent plugin from https://user:pw@github.com/tacoda/kiln-plugin-private.git, a URL with embedded user and password
 </code></pre>
 
-        <pre><code>The install is refused with 422 before any git clone runs, the response does not echo the embedded credentials, and no install directory or agent config entry is left
+<pre><code>The install is refused with 422 before any git clone runs, the response does not echo the embedded credentials, and no install directory or agent config entry is left
 </code></pre>
 
-        <pre><code>The user sees a refusal and learns the source URL itself must not carry credentials
+<pre><code>The user sees a refusal and learns the source URL itself must not carry credentials
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>a_plugin_source_with_embedded_user_credentials_is_refused_before_any_clone</p>
+<p>a_plugin_source_with_embedded_user_credentials_is_refused_before_any_clone</p>
 
-        <pre><code>a clone were attempted for the URL with embedded credentials
+<pre><code>a clone were attempted for the URL with embedded credentials
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <p>P3</p>
+<p>P2</p>
 
-        <pre><code>A signed-in user with a credential for github.com installs a skill from https://github.com/tacoda/kiln-skill-private and the clone fails with git output quoting the token raw and percent-encoded plus private IP addresses
+<p>P3</p>
+
+<pre><code>A signed-in user with a credential for github.com installs a skill from https://github.com/tacoda/kiln-skill-private and the clone fails with git output quoting the token raw and percent-encoded plus private IP addresses
 </code></pre>
 
-        <pre><code>The refusal is a 409 that names the source URL without credentials and contains no token in raw or percent-encoded form and no private IP address, and no install directory or agent config entry remains
+<pre><code>The refusal is a 409 that names the source URL without credentials and contains no token in raw or percent-encoded form and no private IP address, and no install directory or agent config entry remains
 </code></pre>
 
-        <pre><code>The user sees a clear failure naming the source, no secret in it, and nothing installed
+<pre><code>The user sees a clear failure naming the source, no secret in it, and nothing installed
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>a_failed_private_skill_install_returns_a_sanitized_error_and_leaves_no_directory_or_config_entry</p>
+<p>a_failed_private_skill_install_returns_a_sanitized_error_and_leaves_no_directory_or_config_entry</p>
 
-        <pre><code>the raw git output with the token and private IPs were passed through unsanitized
+<pre><code>the raw git output with the token and private IPs were passed through unsanitized
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P2</p>
+<p>P2</p>
 
-        <p>P3</p>
+<p>P3</p>
 
-        <pre><code>A signed-in user with a credential for github.com installs a plugin from https://github.com/tacoda/kiln-plugin-private.git and the clone fails with git output quoting the token raw and percent-encoded plus a link-local IP address
+<pre><code>A signed-in user with a credential for github.com installs a plugin from https://github.com/tacoda/kiln-plugin-private.git and the clone fails with git output quoting the token raw and percent-encoded plus a link-local IP address
 </code></pre>
 
-        <pre><code>The refusal is a 409 that names the source URL without credentials and contains no token in raw or percent-encoded form and no private IP address, and no install directory or agent config entry remains
+<pre><code>The refusal is a 409 that names the source URL without credentials and contains no token in raw or percent-encoded form and no private IP address, and no install directory or agent config entry remains
 </code></pre>
 
-        <pre><code>The user sees a clear failure naming the source, no secret in it, and nothing installed
+<pre><code>The user sees a clear failure naming the source, no secret in it, and nothing installed
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>a_failed_private_plugin_install_returns_a_sanitized_error_and_leaves_no_directory_or_config_entry</p>
+<p>a_failed_private_plugin_install_returns_a_sanitized_error_and_leaves_no_directory_or_config_entry</p>
 
-        <pre><code>the raw git output with the token and private IPs were passed through unsanitized
+<pre><code>the raw git output with the token and private IPs were passed through unsanitized
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P3</p>
+<h5>Covers</h5>
 
-        <pre><code>A signed-in user installs an agent skill named ../escape-s3 from a valid local source directory
+<p>P3</p>
+
+<pre><code>A signed-in user installs an agent skill named ../escape-s3 from a valid local source directory
 </code></pre>
 
-        <pre><code>The install is refused with 422 and nothing appears under the user&#x27;s install directory or at the install base root, and no agent config entry is recorded
+<pre><code>The install is refused with 422 and nothing appears under the user&#x27;s install directory or at the install base root, and no agent config entry is recorded
 </code></pre>
 
-        <pre><code>The user sees the name refused and nothing installed
+<pre><code>The user sees the name refused and nothing installed
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>a_skill_name_with_a_dotdot_segment_is_refused_and_installs_nothing</p>
+<p>a_skill_name_with_a_dotdot_segment_is_refused_and_installs_nothing</p>
 
-        <pre><code>a name with a dotdot segment were accepted and wrote outside the base
+<pre><code>a name with a dotdot segment were accepted and wrote outside the base
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P3</p>
+<p>P3</p>
 
-        <pre><code>A signed-in user installs a skill from a local source directory that contains a symlink pointing to a file outside the source
+<pre><code>A signed-in user installs a skill from a local source directory that contains a symlink pointing to a file outside the source
 </code></pre>
 
-        <pre><code>The install is refused with 422, no install directory is left, no agent config entry is recorded, and the outside file&#x27;s content appears nowhere under the install base
+<pre><code>The install is refused with 422, no install directory is left, no agent config entry is recorded, and the outside file&#x27;s content appears nowhere under the install base
 </code></pre>
 
-        <pre><code>The user sees the symlink source refused and nothing installed
+<pre><code>The user sees the symlink source refused and nothing installed
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>a_skill_source_containing_a_symlink_escape_is_refused_and_copies_nothing</p>
+<p>a_skill_source_containing_a_symlink_escape_is_refused_and_copies_nothing</p>
 
-        <pre><code>the symlink were followed and the outside content copied into the install
+<pre><code>the symlink were followed and the outside content copied into the install
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P3</p>
+<h5>Covers</h5>
 
-        <pre><code>A signed-in user installs a skill named review from a local source while the install directory already exists as a symlink to a directory outside the configured base
+<p>P3</p>
+
+<pre><code>A signed-in user installs a skill named review from a local source while the install directory already exists as a symlink to a directory outside the configured base
 </code></pre>
 
-        <pre><code>The install is refused with 422, the symlink&#x27;s target outside the base is not written into, no skill file lands at the install directory, and no agent config entry is recorded
+<pre><code>The install is refused with 422, the symlink&#x27;s target outside the base is not written into, no skill file lands at the install directory, and no agent config entry is recorded
 </code></pre>
 
-        <pre><code>The user sees the install refused and the outside location untouched
+<pre><code>The user sees the install refused and the outside location untouched
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>an_install_dir_that_is_a_symlink_to_outside_the_base_is_refused_and_the_target_stays_untouched</p>
+<p>an_install_dir_that_is_a_symlink_to_outside_the_base_is_refused_and_the_target_stays_untouched</p>
 
-        <pre><code>the install were written through the symlink into the outside directory
+<pre><code>the install were written through the symlink into the outside directory
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P3</p>
+<p>P3</p>
 
-        <pre><code>A signed-in user installs a plugin from a private URL whose package manifest names the plugin ../escape-s3, so the manifest rename would move the install outside the configured base
+<pre><code>A signed-in user installs a plugin from a private URL whose package manifest names the plugin ../escape-s3, so the manifest rename would move the install outside the configured base
 </code></pre>
 
-        <pre><code>The install is refused with 422, nothing appears outside the user&#x27;s directory at the install base root, and no agent config entry is recorded
+<pre><code>The install is refused with 422, nothing appears outside the user&#x27;s directory at the install base root, and no agent config entry is recorded
 </code></pre>
 
-        <pre><code>The user sees the install refused and nothing written outside their directory
+<pre><code>The user sees the install refused and nothing written outside their directory
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>a_plugin_manifest_whose_name_escapes_the_base_is_refused_and_leaves_nothing_outside</p>
+<p>a_plugin_manifest_whose_name_escapes_the_base_is_refused_and_leaves_nothing_outside</p>
 
-        <pre><code>the manifest rename were allowed to move the package outside the base
+<pre><code>the manifest rename were allowed to move the package outside the base
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P1</p>
+<h5>Covers</h5>
 
-        <p>P2</p>
+<p>P1</p>
 
-        <pre><code>Two signed-in users install the same private skill URL https://github.com/tacoda/kiln-skill-private; only the first user has a stored credential for github.com
+<p>P2</p>
+
+<pre><code>Two signed-in users install the same private skill URL https://github.com/tacoda/kiln-skill-private; only the first user has a stored credential for github.com
 </code></pre>
 
-        <pre><code>The first user&#x27;s clone carries the token only in its environment with the credential helper on its command line; the second user&#x27;s clone carries no credential at all; each install lands in that user&#x27;s own directory under the base
+<pre><code>The first user&#x27;s clone carries the token only in its environment with the credential helper on its command line; the second user&#x27;s clone carries no credential at all; each install lands in that user&#x27;s own directory under the base
 </code></pre>
 
-        <pre><code>Each user gets the install in their own storage, authenticated only with their own credential
+<pre><code>Each user gets the install in their own storage, authenticated only with their own credential
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>another_users_install_uses_only_their_own_credentials_and_their_own_install_dir</p>
+<p>another_users_install_uses_only_their_own_credentials_and_their_own_install_dir</p>
 
-        <pre><code>one user&#x27;s stored credential were attached to another user&#x27;s clone
+<pre><code>one user&#x27;s stored credential were attached to another user&#x27;s clone
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P1</p>
+<h5>Covers</h5>
 
-        <p>P3</p>
+<p>P1</p>
 
-        <pre><code>A signed-in user installs a skill from a real local git remote, a bare repository seeded on disk, cloned by the real git binary over a file URL with no process fake
+<p>P3</p>
+
+<pre><code>A signed-in user installs a skill from a real local git remote, a bare repository seeded on disk, cloned by the real git binary over a file URL with no process fake
 </code></pre>
 
-        <pre><code>The install succeeds into a real directory under the configured agent-skills base holding the remote&#x27;s own SKILL.md, and the agent configuration records the credential-free file URL
+<pre><code>The install succeeds into a real directory under the configured agent-skills base holding the remote&#x27;s own SKILL.md, and the agent configuration records the credential-free file URL
 </code></pre>
 
-        <pre><code>The user sees the skill installed from the real repository
+<pre><code>The user sees the skill installed from the real repository
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/settings.rs</p>
+<p>tests/settings.rs</p>
 
-        <p>a_skill_installed_from_a_real_local_git_remote_lands_under_the_skills_base</p>
+<p>a_skill_installed_from_a_real_local_git_remote_lands_under_the_skills_base</p>
 
-        <pre><code>the real clone were skipped or faked and the install still reported success
+<pre><code>the real clone were skipped or faked and the install still reported success
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P1</p>
+<p>P1</p>
 
-        <p>P3</p>
+<p>P3</p>
 
-        <pre><code>A signed-in user installs a plugin from a real local git remote, a bare repository seeded on disk with a package manifest, cloned by the real git binary over a file URL with no process fake
+<pre><code>A signed-in user installs a plugin from a real local git remote, a bare repository seeded on disk with a package manifest, cloned by the real git binary over a file URL with no process fake
 </code></pre>
 
-        <pre><code>The install succeeds into a real directory under the configured agent-plugins base under the manifest name, with the manifest and instructions readable there, and the agent configuration records the credential-free file URL
+<pre><code>The install succeeds into a real directory under the configured agent-plugins base under the manifest name, with the manifest and instructions readable there, and the agent configuration records the credential-free file URL
 </code></pre>
 
-        <pre><code>The user sees the plugin installed from the real repository
+<pre><code>The user sees the plugin installed from the real repository
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/settings.rs</p>
+<p>tests/settings.rs</p>
 
-        <p>a_plugin_installed_from_a_real_local_git_remote_lands_under_the_plugins_base</p>
+<p>a_plugin_installed_from_a_real_local_git_remote_lands_under_the_plugins_base</p>
 
-        <pre><code>the real clone were skipped or faked and the install still reported success
+<pre><code>the real clone were skipped or faked and the install still reported success
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P3</p>
+<h5>Covers</h5>
 
-        <pre><code>A signed-in user installs a skill from a file URL pointing at a path that is not a git repository, with the real git binary and no process fake
+<p>P3</p>
+
+<pre><code>A signed-in user installs a skill from a file URL pointing at a path that is not a git repository, with the real git binary and no process fake
 </code></pre>
 
-        <pre><code>The install is refused with a 409 naming the source, and no install directory or agent config entry remains
+<pre><code>The install is refused with a 409 naming the source, and no install directory or agent config entry remains
 </code></pre>
 
-        <pre><code>The user sees a clear refusal and nothing left behind
+<pre><code>The user sees a clear refusal and nothing left behind
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/settings.rs</p>
+<p>tests/settings.rs</p>
 
-        <p>a_real_git_failure_installing_a_skill_is_refused_and_leaves_no_directory_or_config_entry</p>
+<p>a_real_git_failure_installing_a_skill_is_refused_and_leaves_no_directory_or_config_entry</p>
 
-        <pre><code>the failed real install returned a bare 500 or left its directory behind
+<pre><code>the failed real install returned a bare 500 or left its directory behind
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P3</p>
+<p>P3</p>
 
-        <pre><code>A signed-in user installs a plugin from a file URL pointing at a path that is not a git repository, with the real git binary and no process fake
+<pre><code>A signed-in user installs a plugin from a file URL pointing at a path that is not a git repository, with the real git binary and no process fake
 </code></pre>
 
-        <pre><code>The install is refused with a 409 naming the source, and no install directory or agent config entry remains
+<pre><code>The install is refused with a 409 naming the source, and no install directory or agent config entry remains
 </code></pre>
 
-        <pre><code>The user sees a clear refusal and nothing left behind
+<pre><code>The user sees a clear refusal and nothing left behind
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/settings.rs</p>
+<p>tests/settings.rs</p>
 
-        <p>a_real_git_failure_installing_a_plugin_is_refused_and_leaves_no_directory_or_config_entry</p>
+<p>a_real_git_failure_installing_a_plugin_is_refused_and_leaves_no_directory_or_config_entry</p>
 
-        <pre><code>the failed real install returned a bare 500 or left its directory behind
+<pre><code>the failed real install returned a bare 500 or left its directory behind
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h3>S4</h3>
 
-        <h5>Covers</h5>
+<h3>S4</h3>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>A signed-in user with a stored credential for github.com submits import URLs whose scheme is outside the http, https and file allowlist: ftp, git, ssh, and ssh with an embedded user name
+<p>P2</p>
+
+<pre><code>A signed-in user with a stored credential for github.com submits import URLs whose scheme is outside the http, https and file allowlist: ftp, git, ssh, and ssh with an embedded user name
 </code></pre>
 
-        <pre><code>Each is refused at validation with an inline error on the import URL field before any network call: no git clone process runs and no repository row is stored
+<pre><code>Each is refused at validation with an inline error on the import URL field before any network call: no git clone process runs and no repository row is stored
 </code></pre>
 
-        <pre><code>Observed GREEN: all four refused with the import URL field error, no clone ran, no repository row stored
+<pre><code>Observed GREEN: all four refused with the import URL field error, no clone ran, no repository row stored
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>import_urls_with_schemes_outside_the_allowlist_are_refused_before_any_network_call</p>
+<p>import_urls_with_schemes_outside_the_allowlist_are_refused_before_any_network_call</p>
 
-        <pre><code>a git clone ran for any of the refused scheme URLs or a repository row was stored
+<pre><code>a git clone ran for any of the refused scheme URLs or a repository row was stored
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>A signed-in user with a stored credential for github.com submits skill and plugin source URLs with git, ssh and ftp schemes
+<p>P2</p>
+
+<pre><code>A signed-in user with a stored credential for github.com submits skill and plugin source URLs with git, ssh and ftp schemes
 </code></pre>
 
-        <pre><code>Each is refused with 422 before any clone runs; no install directory or agent config entry is left behind
+<pre><code>Each is refused with 422 before any clone runs; no install directory or agent config entry is left behind
 </code></pre>
 
-        <pre><code>Observed GREEN: all six refused with 422, no clone ran, nothing installed or recorded
+<pre><code>Observed GREEN: all six refused with 422, no clone ran, nothing installed or recorded
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>skill_and_plugin_sources_with_schemes_outside_the_allowlist_are_refused_before_any_clone</p>
+<p>skill_and_plugin_sources_with_schemes_outside_the_allowlist_are_refused_before_any_clone</p>
 
-        <pre><code>a clone ran for a refused scheme source or an install directory or config entry remained
+<pre><code>a clone ran for a refused scheme source or an install directory or config entry remained
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>A signed-in user with a stored credential for github.com submits a skill source in scp-like form (user at github dot com, colon, path) and the clone fails with git output quoting the stored token raw and percent-encoded plus a private IP
+<p>P2</p>
+
+<pre><code>A signed-in user with a stored credential for github.com submits a skill source in scp-like form (user at github dot com, colon, path) and the clone fails with git output quoting the stored token raw and percent-encoded plus a private IP
 </code></pre>
 
-        <pre><code>The source is refused with 422 before any clone runs, no git process carries the stored credential in its environment or command line, and the refusal carries no token in any encoding and no private IP
+<pre><code>The source is refused with 422 before any clone runs, no git process carries the stored credential in its environment or command line, and the refusal carries no token in any encoding and no private IP
 </code></pre>
 
-        <pre><code>Observed RED: the source passed validation and a git clone ran (the answer was a server error, not 422), and the failure page echoed the raw git output containing the token raw and percent-encoded and the private IP, because the non-scheme clone failure path is not sanitized; the stored credential itself was never attached to the clone environment or command line
+<pre><code>Observed RED: the source passed validation and a git clone ran (the answer was a server error, not 422), and the failure page echoed the raw git output containing the token raw and percent-encoded and the private IP, because the non-scheme clone failure path is not sanitized; the stored credential itself was never attached to the clone environment or command line
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>an_scp_style_skill_source_is_refused_before_any_clone_and_never_receives_the_stored_credential</p>
+<p>an_scp_style_skill_source_is_refused_before_any_clone_and_never_receives_the_stored_credential</p>
 
-        <pre><code>the scp-style source were refused with 422 before any clone ran and its failure message were sanitized
+<pre><code>the scp-style source were refused with 422 before any clone ran and its failure message were sanitized
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>A signed-in user with a stored credential for github.com imports https URLs whose host is written in upper case and with one trailing dot
+<p>P2</p>
+
+<pre><code>A signed-in user with a stored credential for github.com imports https URLs whose host is written in upper case and with one trailing dot
 </code></pre>
 
-        <pre><code>Both URL hosts normalize to the stored host, so each clone carries the host-gated credential helper and the token only in its environment, never in its command line
+<pre><code>Both URL hosts normalize to the stored host, so each clone carries the host-gated credential helper and the token only in its environment, never in its command line
 </code></pre>
 
-        <pre><code>Observed GREEN: both clones carried the credential in the environment only, with the normalized host, and a clean command line
+<pre><code>Observed GREEN: both clones carried the credential in the environment only, with the normalized host, and a clean command line
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>an_import_url_host_written_in_any_case_or_with_a_trailing_dot_matches_the_stored_credential</p>
+<p>an_import_url_host_written_in_any_case_or_with_a_trailing_dot_matches_the_stored_credential</p>
 
-        <pre><code>the credential were withheld for a case variant or trailing-dot host that normalizes to the stored host
+<pre><code>the credential were withheld for a case variant or trailing-dot host that normalizes to the stored host
 </code></pre>
+
+<h6>Obligations</h6>
+
+
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>A signed-in user stores credentials for github.com and for github.com on port 8443, then imports and installs from URLs on the plain host, on port 8443 and on port 9999
+<p>P2</p>
+
+<pre><code>A signed-in user stores credentials for github.com and for github.com on port 8443, then imports and installs from URLs on the plain host, on port 8443 and on port 9999
 </code></pre>
 
-        <pre><code>The URL on port 8443 gets that port&#x27;s credential, the plain host gets its own, and port 9999 gets no credential helper, no credential environment and no token in the command line
+<pre><code>The URL on port 8443 gets that port&#x27;s credential, the plain host gets its own, and port 9999 gets no credential helper, no credential environment and no token in the command line
 </code></pre>
 
-        <pre><code>Observed GREEN: exact port-distinct matching on both the import and the install path, with no credential attached to the unmatched port
+<pre><code>Observed GREEN: exact port-distinct matching on both the import and the install path, with no credential attached to the unmatched port
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>a_port_in_the_source_url_is_part_of_the_host_key_for_credential_matching</p>
+<p>a_port_in_the_source_url_is_part_of_the_host_key_for_credential_matching</p>
 
-        <pre><code>a credential were attached to a URL whose port does not match the stored host key
+<pre><code>a credential were attached to a URL whose port does not match the stored host key
 </code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>A signed-in user with a stored credential for github.com imports a local file URL
+<p>P2</p>
+
+<pre><code>A signed-in user with a stored credential for github.com imports a local file URL
 </code></pre>
 
-        <pre><code>The clone runs with no credential helper and no credential environment, and no token in the command line, because stored credentials ride https only
+<pre><code>The clone runs with no credential helper and no credential environment, and no token in the command line, because stored credentials ride https only
 </code></pre>
 
-        <pre><code>Observed GREEN: the file URL clone carried no credential environment and no token in its command line
+<pre><code>Observed GREEN: the file URL clone carried no credential environment and no token in its command line
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>a_file_url_import_never_receives_a_stored_credential</p>
+<p>a_file_url_import_never_receives_a_stored_credential</p>
 
-        <pre><code>a credential environment were attached to a non-https URL
+<pre><code>a credential environment were attached to a non-https URL
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>A signed-in user with a stored credential for github.com installs a plugin from a plain http URL on github.com
+<p>P2</p>
+
+<pre><code>A signed-in user with a stored credential for github.com installs a plugin from a plain http URL on github.com
 </code></pre>
 
-        <pre><code>The clone runs with the plain URL, no credential helper, no credential environment and no token in the command line, and the public install succeeds unchanged
+<pre><code>The clone runs with the plain URL, no credential helper, no credential environment and no token in the command line, and the public install succeeds unchanged
 </code></pre>
 
-        <pre><code>Observed GREEN: no credential attached to the http clone and the plugin installed as before
+<pre><code>Observed GREEN: no credential attached to the http clone and the plugin installed as before
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>a_plugin_source_over_plain_http_gets_no_stored_credential</p>
+<p>a_plugin_source_over_plain_http_gets_no_stored_credential</p>
 
-        <pre><code>a credential environment were attached to the plain http clone
+<pre><code>a credential environment were attached to the plain http clone
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>A signed-in user with a stored credential for github.com imports a private https URL whose clone fails with git output quoting the token at the start of the output, in the middle of a fatal line, percent-encoded inside a URL echo, plus a user-and-password URL, and naming private, loopback and link-local IP addresses
+<p>P2</p>
+
+<pre><code>A signed-in user with a stored credential for github.com imports a private https URL whose clone fails with git output quoting the token at the start of the output, in the middle of a fatal line, percent-encoded inside a URL echo, plus a user-and-password URL, and naming private, loopback and link-local IP addresses
 </code></pre>
 
-        <pre><code>The refusal names the host but contains no token in any position or encoding, no user-and-password fragment, and no private IP in any range, and no log file holds the token
+<pre><code>The refusal names the host but contains no token in any position or encoding, no user-and-password fragment, and no private IP in any range, and no log file holds the token
 </code></pre>
 
-        <pre><code>Observed GREEN: the refusal named the host and carried none of the token forms, the user-and-password fragment or the six IP literals, and no log file contained the token
+<pre><code>Observed GREEN: the refusal named the host and carried none of the token forms, the user-and-password fragment or the six IP literals, and no log file contained the token
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>a_failed_import_refusal_names_the_host_and_carries_no_token_no_userinfo_and_no_private_ip_in_any_range</p>
+<p>a_failed_import_refusal_names_the_host_and_carries_no_token_no_userinfo_and_no_private_ip_in_any_range</p>
 
-        <pre><code>any token form, the user-and-password fragment, or a private IP literal survived into the refusal or a log file
+<pre><code>any token form, the user-and-password fragment, or a private IP literal survived into the refusal or a log file
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
 
-        <pre><code>A signed-in user with a stored credential for github.com installs a skill from a private https URL whose clone fails with git output echoing a user-and-password URL and the percent-encoded token
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A signed-in user with a stored credential for github.com installs a skill from a private https URL whose clone fails with git output echoing a user-and-password URL and the percent-encoded token
+</code></pre>
+
+<pre><code>The refusal names the credential-free source but carries neither the user-and-password fragment nor the token in any encoding, and leaves no directory or config entry
 </code></pre>
 
-        <pre><code>The refusal names the credential-free source but carries neither the user-and-password fragment nor the token in any encoding, and leaves no directory or config entry
+<pre><code>Observed GREEN: the refusal named the source, stripped the user-and-password fragment and the encoded token, and left no directory or config entry
 </code></pre>
 
-        <pre><code>Observed GREEN: the refusal named the source, stripped the user-and-password fragment and the encoded token, and left no directory or config entry
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/git_source_credentials.rs</p>
+
+<p>a_failed_skill_install_refusal_strips_userinfo_and_the_percent_encoded_token_from_git_output</p>
+
+<pre><code>the user-and-password fragment or the encoded token survived into the refusal
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h5>Disposition</h5>
 
-        <p>Tested</p>
+<h5>Covers</h5>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>P4</p>
+
+<pre><code>The standard checks run over the lane after the oracle is authored: Rust formatting check, Rust lint over all targets, and the acceptance oracle test target plus the settings and repositories supports
+</code></pre>
 
-        <p>a_failed_skill_install_refusal_strips_userinfo_and_the_percent_encoded_token_from_git_output</p>
+<pre><code>Formatting and lint are clean and the test suites pass
+</code></pre>
 
-        <pre><code>the user-and-password fragment or the encoded token survived into the refusal
+<pre><code>Observed: formatting check and lint over all targets are clean; the oracle target runs 35 tests with 34 passed and 1 failed (the recorded RED row on the scp-like source); the settings and repositories supports pass 41 tests; the frontend scripts were not run because the lane has no installed node modules and no frontend file changed
 </code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/git_source_credentials.rs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
+<p>None.</p>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P4</p>
+<p>P2</p>
 
-        <pre><code>The standard checks run over the lane after the oracle is authored: Rust formatting check, Rust lint over all targets, and the acceptance oracle test target plus the settings and repositories supports
+<pre><code>A signed-in user stores two host credentials through the settings page: one token is kiln-prefixed with 32 characters and the other contains quotes, a backslash and a percent sign
 </code></pre>
 
-        <pre><code>Formatting and lint are clean and the test suites pass
+<pre><code>Each raw token column is ciphertext that decrypts back to the entered value, and the settings page lists only the two hosts, never either token value
 </code></pre>
 
-        <pre><code>Observed: formatting check and lint over all targets are clean; the oracle target runs 35 tests with 34 passed and 1 failed (the recorded RED row on the scp-like source); the settings and repositories supports pass 41 tests; the frontend scripts were not run because the lane has no installed node modules and no frontend file changed
+<pre><code>Observed GREEN: both raw columns were ciphertext round-tripping to the entered tokens, and the page props held the hosts only
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>None.</p>
+<p>awkward_token_shapes_round_trip_through_the_encrypted_column_and_never_reach_the_page</p>
 
-        <p>None.</p>
+<pre><code>an awkward token were stored in plaintext or echoed back to the page
+</code></pre>
 
-        <h6>Obligations</h6>
+<h6>Obligations</h6>
 
-        <p>None.</p>
 
-        <h5>Covers</h5>
 
-        <p>P2</p>
+<h5>Covers</h5>
 
-        <pre><code>A signed-in user stores two host credentials through the settings page: one token is kiln-prefixed with 32 characters and the other contains quotes, a backslash and a percent sign
+<p>P3</p>
+
+<pre><code>A signed-in user installs an agent skill whose name carries a dotdot segment, observed through the S4 oracle file
 </code></pre>
 
-        <pre><code>Each raw token column is ciphertext that decrypts back to the entered value, and the settings page lists only the two hosts, never either token value
+<pre><code>The install is refused with 422 and nothing appears under the install base or at the base root, and no agent config entry is recorded
 </code></pre>
 
-        <pre><code>Observed GREEN: both raw columns were ciphertext round-tripping to the entered tokens, and the page props held the hosts only
+<pre><code>Observed GREEN: the dotdot name was refused with 422 and left no directory and no config entry
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>awkward_token_shapes_round_trip_through_the_encrypted_column_and_never_reach_the_page</p>
+<p>a_skill_name_with_a_dotdot_segment_is_refused_and_installs_nothing</p>
 
-        <pre><code>an awkward token were stored in plaintext or echoed back to the page
+<pre><code>a dotdot name escaped the install base or left a directory behind
 </code></pre>
+
+<h6>Obligations</h6>
 
-        <h6>Obligations</h6>
 
-        <h5>Covers</h5>
+<h5>Covers</h5>
 
-        <p>P3</p>
+<p>P3</p>
 
-        <pre><code>A signed-in user installs an agent skill whose name carries a dotdot segment, observed through the S4 oracle file
+<pre><code>A signed-in user installs an agent skill whose install directory already exists as a symlink pointing outside the configured base, observed through the S4 oracle file
 </code></pre>
 
-        <pre><code>The install is refused with 422 and nothing appears under the install base or at the base root, and no agent config entry is recorded
+<pre><code>The install is refused with 422, the symlink target outside the base is never written into, and no config entry is recorded
 </code></pre>
 
-        <pre><code>Observed GREEN: the dotdot name was refused with 422 and left no directory and no config entry
+<pre><code>Observed GREEN: the symlinked install dir was refused with 422 and the outside target stayed untouched
 </code></pre>
 
-        <h5>Disposition</h5>
+<h5>Disposition</h5>
 
-        <p>Tested</p>
+<p>Tested</p>
 
-        <p>tests/git_source_credentials.rs</p>
+<p>tests/git_source_credentials.rs</p>
 
-        <p>a_skill_name_with_a_dotdot_segment_is_refused_and_installs_nothing</p>
+<p>an_install_dir_that_is_a_symlink_to_outside_the_base_is_refused_and_the_target_stays_untouched</p>
 
-        <pre><code>a dotdot name escaped the install base or left a directory behind
+<pre><code>content were written through the symlink outside the base or a config entry remained
 </code></pre>
+
+<h6>Obligations</h6>
+
+
+<h2>Expectations</h2>
+
+<h3>Rows</h3>
 
-        <h6>Obligations</h6>
+<h4>E1</h4>
 
-        <h5>Covers</h5>
+<h5>Promises</h5>
 
-        <p>P3</p>
+<p>P1</p>
 
-        <pre><code>A signed-in user installs an agent skill whose install directory already exists as a symlink pointing outside the configured base, observed through the S4 oracle file
+<pre><code>As a user, I can store my host credentials once (encrypted at rest, never sent back) and have them authenticate private repository import and private skill/plugin install over HTTPS.
 </code></pre>
 
-        <pre><code>The install is refused with 422, the symlink target outside the base is never written into, and no config entry is recorded
+<pre><code>No recorded user-visible evidence yet that a stored per-user host credential completes a private repository import and a private skill/plugin install over HTTPS end to end.
 </code></pre>
 
-        <pre><code>Observed GREEN: the symlinked install dir was refused with 422 and the outside target stayed untouched
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>As a user, my token never appears in process argv, logs, error messages, Inertia props, or the database in plaintext.
+</code></pre>
+
+<pre><code>No recorded evidence yet that every surface a user or operator can observe (argv, logs, errors, Inertia props, database) is free of the plaintext token.
 </code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
 
-        <h5>Disposition</h5>
+<p>None.</p>
 
-        <p>Tested</p>
+<h4>E3</h4>
 
-        <p>tests/git_source_credentials.rs</p>
+<h5>Promises</h5>
 
-        <p>an_install_dir_that_is_a_symlink_to_outside_the_base_is_refused_and_the_target_stays_untouched</p>
+<p>P3</p>
 
-        <pre><code>content were written through the symlink outside the base or a config entry remained
+<pre><code>As a user, a failed import or install leaves no credential row and no directory behind, and the import path is exercised by a real-git import test, not only a faked one.
 </code></pre>
 
-        <h6>Obligations</h6>
+<pre><code>No recorded evidence yet of failure cleanup (failed import/install leaves no row or directory) or of a real-git import test exercising the import path.
+</code></pre>
+
+<p>yes</p>
 
-        <h2>Expectations</h2>
+<p>None.</p>
 
-        <h3>Rows</h3>
+<p>None.</p>
 
-        <h4>E1</h4>
+<h4>E4</h4>
 
-        <h5>Promises</h5>
+<h5>Promises</h5>
 
-        <p>P1</p>
+<p>P4</p>
 
-        <pre><code>As a user, I can store my host credentials once (encrypted at rest, never sent back) and have them authenticate private repository import and private skill/plugin install over HTTPS.
+<pre><code>As a user, the standard checks pass: cargo fmt, cargo clippy, cargo test, and the frontend types:check, check and build.
 </code></pre>
 
-        <pre><code>No recorded user-visible evidence yet that a stored per-user host credential completes a private repository import and a private skill/plugin install over HTTPS end to end.
+<pre><code>No recorded evidence yet that the project&#x27;s standard checks all pass for this feature, so a user cannot yet rely on the delivered state being verified.
 </code></pre>
+
+<p>no</p>
+
+<p>None.</p>
 
-        <p>yes</p>
+<p>None.</p>
 
-        <p>None.</p>
+<h3>Waivers</h3>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>E2</h4>
+<h2>Charter</h2>
 
-        <h5>Promises</h5>
+<p>None.</p>
 
-        <p>P2</p>
+<h2>Examination</h2>
 
-        <pre><code>As a user, my token never appears in process argv, logs, error messages, Inertia props, or the database in plaintext.
+<h3>E1</h3>
+
+<p>not_examined</p>
+
+<h4>Observations</h4>
+
+<pre><code>Declared e2e suite (kept output at scratch/suite-output/e2e.status|stdout|stderr) exited 1: &#x27;2 of 2 e2e specs failed&#x27;. core-loop.mjs failed at step &#x27;a refused dispatch stays on the page with an inline message and keeps the input&#x27; with &#x27;the entered prompt was lost when the dispatch was refused&#x27; (page /change-requests/1); responsive-shell.mjs failed with &#x27;locator.click: Timeout 30000ms exceeded waiting for getByRole(button, {name: README.md})&#x27; (page /change-requests/2/files, browser error: You must pass your app key when you instantiate Pusher). Neither spec&#x27;s kept stdout contains any git-source-credentials step (no /settings credential save, no private import, no skill/plugin install): the suite&#x27;s specs are core-loop and responsive-shell only, so slices S1-S4 are not exercised by the declared suite.
+</code></pre>
+
+<pre><code>Probe &#x27;kiln route:list&#x27; (admitted probe command; only &#x27;kiln&#x27; is admitted) lists the feature&#x27;s HTTP surface as registered routes: POST /settings/git-source-credentials (settings::store_git_source_credential), POST /settings/git-source-credentials/delete (settings::destroy_git_source_credential), POST /settings/agent-skills (+/delete), POST /settings/agent-plugins (+/delete), POST /repositories (repositories::store). Route registration shows the surface exists; it does not show behavior.
+</code></pre>
+
+<pre><code>Public projection read once each (README.md, docs/plan.md, docs/review.md via nwdes examine read): the packet&#x27;s public projection index contains no git-source-credentials document, and none of the read public documents mentions git source credentials, private import, or skill/plugin install from private git. docs/review.md finding 5 records that a refused dispatch shows only the word &#x27;Conflict&#x27; in the browser, which matches the core-loop e2e failure in O1.
 </code></pre>
 
-        <pre><code>No recorded evidence yet that every surface a user or operator can observe (argv, logs, errors, Inertia props, database) is free of the plaintext token.
+<pre><code>unobservable: no recorded user-visible evidence that a stored per-user host credential completes a private repository import and a private skill/plugin install over HTTPS end to end. The declared e2e suite (run once, kept at scratch/suite-output) contains only core-loop.mjs and responsive-shell.mjs, both failed, and neither exercises credential save, private import, or skill/plugin install (O1). Admitted probes admit only the &#x27;kiln&#x27; console, which cannot drive an HTTPS clone; route:list shows the routes exist but not behavior (O2). Public projection has no git-source-credentials document (O4).
 </code></pre>
 
-        <p>yes</p>
+<h4>Waiver</h4>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <p>None.</p>
+<h3>E2</h3>
 
-        <h4>E3</h4>
+<p>not_examined</p>
 
-        <h5>Promises</h5>
+<h4>Observations</h4>
 
-        <p>P3</p>
+<pre><code>Declared e2e suite (kept output at scratch/suite-output/e2e.status|stdout|stderr) exited 1: &#x27;2 of 2 e2e specs failed&#x27;. core-loop.mjs failed at step &#x27;a refused dispatch stays on the page with an inline message and keeps the input&#x27; with &#x27;the entered prompt was lost when the dispatch was refused&#x27; (page /change-requests/1); responsive-shell.mjs failed with &#x27;locator.click: Timeout 30000ms exceeded waiting for getByRole(button, {name: README.md})&#x27; (page /change-requests/2/files, browser error: You must pass your app key when you instantiate Pusher). Neither spec&#x27;s kept stdout contains any git-source-credentials step (no /settings credential save, no private import, no skill/plugin install): the suite&#x27;s specs are core-loop and responsive-shell only, so slices S1-S4 are not exercised by the declared suite.
+</code></pre>
+
+<pre><code>Probe &#x27;kiln route:list&#x27; (admitted probe command; only &#x27;kiln&#x27; is admitted) lists the feature&#x27;s HTTP surface as registered routes: POST /settings/git-source-credentials (settings::store_git_source_credential), POST /settings/git-source-credentials/delete (settings::destroy_git_source_credential), POST /settings/agent-skills (+/delete), POST /settings/agent-plugins (+/delete), POST /repositories (repositories::store). Route registration shows the surface exists; it does not show behavior.
+</code></pre>
 
-        <pre><code>As a user, a failed import or install leaves no credential row and no directory behind, and the import path is exercised by a real-git import test, not only a faked one.
+<pre><code>Probe &#x27;kiln migrate:status&#x27; in the probe environment (only PATH/LANG/HOME/TMPDIR reach it, no DATABASE_URL) printed no migration lines matching credential/source/Ran/Pending. Supplementary lane-root run with DATABASE_URL set shows migration &#x27;2026_12_14_000000_create_git_source_credentials_table  1  ran&#x27; (batch 1) against the serving database, so the git_source_credentials table exists in the applied schema with columns id, user_id, host, token(text), created_at, updated_at (column list read from information_schema in the lane-root run).
 </code></pre>
 
-        <pre><code>No recorded evidence yet of failure cleanup (failed import/install leaves no row or directory) or of a real-git import test exercising the import path.
+<pre><code>unobservable: no admitted evidence covers the token-leak surfaces (argv, logs, errors, Inertia props, DB). The declared e2e suite never stores or uses a credential (O1); probes admit only the kiln console (O2); migrate:status in the probe env printed no migration lines, and the public projection carries no credential-handling facts (O3, O4). The token column exists in the applied schema (text) but no admitted observation shows a stored row&#x27;s ciphertext or any surface free of plaintext.
 </code></pre>
 
-        <p>yes</p>
+<h4>Waiver</h4>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <p>None.</p>
+<h3>E3</h3>
 
-        <h4>E4</h4>
+<p>not_examined</p>
 
-        <h5>Promises</h5>
+<h4>Observations</h4>
 
-        <p>P4</p>
+<pre><code>Declared e2e suite (kept output at scratch/suite-output/e2e.status|stdout|stderr) exited 1: &#x27;2 of 2 e2e specs failed&#x27;. core-loop.mjs failed at step &#x27;a refused dispatch stays on the page with an inline message and keeps the input&#x27; with &#x27;the entered prompt was lost when the dispatch was refused&#x27; (page /change-requests/1); responsive-shell.mjs failed with &#x27;locator.click: Timeout 30000ms exceeded waiting for getByRole(button, {name: README.md})&#x27; (page /change-requests/2/files, browser error: You must pass your app key when you instantiate Pusher). Neither spec&#x27;s kept stdout contains any git-source-credentials step (no /settings credential save, no private import, no skill/plugin install): the suite&#x27;s specs are core-loop and responsive-shell only, so slices S1-S4 are not exercised by the declared suite.
+</code></pre>
 
-        <pre><code>As a user, the standard checks pass: cargo fmt, cargo clippy, cargo test, and the frontend types:check, check and build.
+<pre><code>Probe &#x27;kiln route:list&#x27; (admitted probe command; only &#x27;kiln&#x27; is admitted) lists the feature&#x27;s HTTP surface as registered routes: POST /settings/git-source-credentials (settings::store_git_source_credential), POST /settings/git-source-credentials/delete (settings::destroy_git_source_credential), POST /settings/agent-skills (+/delete), POST /settings/agent-plugins (+/delete), POST /repositories (repositories::store). Route registration shows the surface exists; it does not show behavior.
 </code></pre>
 
-        <pre><code>No recorded evidence yet that the project&#x27;s standard checks all pass for this feature, so a user cannot yet rely on the delivered state being verified.
+<pre><code>unobservable: no recorded evidence of failure cleanup (failed import/install leaves no row or directory) or of a real-git import test exercising the import path. The declared e2e suite does not cover import failure cleanup or a real-git file:// import (O1); admitted probes (kiln console only) cannot run tests or drive imports (O2).
 </code></pre>
+
+<h4>Waiver</h4>
 
-        <p>no</p>
+<p>None.</p>
 
-        <p>None.</p>
+<h3>E4</h3>
 
-        <p>None.</p>
+<p>not_examined</p>
 
-        <h3>Waivers</h3>
+<h4>Observations</h4>
 
-        <p>None.</p>
+<pre><code>Declared e2e suite (kept output at scratch/suite-output/e2e.status|stdout|stderr) exited 1: &#x27;2 of 2 e2e specs failed&#x27;. core-loop.mjs failed at step &#x27;a refused dispatch stays on the page with an inline message and keeps the input&#x27; with &#x27;the entered prompt was lost when the dispatch was refused&#x27; (page /change-requests/1); responsive-shell.mjs failed with &#x27;locator.click: Timeout 30000ms exceeded waiting for getByRole(button, {name: README.md})&#x27; (page /change-requests/2/files, browser error: You must pass your app key when you instantiate Pusher). Neither spec&#x27;s kept stdout contains any git-source-credentials step (no /settings credential save, no private import, no skill/plugin install): the suite&#x27;s specs are core-loop and responsive-shell only, so slices S1-S4 are not exercised by the declared suite.
+</code></pre>
 
-        <h2>Charter</h2>
+<pre><code>unobservable through the declared evidence: the only declared suite is e2e (browser specs core-loop + responsive-shell, both failed 2/2, O1) and does not run cargo fmt/clippy/test or the frontend types:check/check/build; admitted probes are kiln console commands only and cannot run those checks. Supplementary lane-root manual runs are recorded as a note (not a probe): fmt/clippy/types:check/build pass, vp check fails only on nwdes-owned record JSONs, cargo test passes only with DATABASE_URL and the CI serial invocation against an isolated DB.
+</code></pre>
 
-        <p>None.</p>
+<h4>Waiver</h4>
 
-        <h2>Examination</h2>
+<p>None.</p>
 
-        <p>None.</p>
-    </body>
-</html>
+</body></html>
