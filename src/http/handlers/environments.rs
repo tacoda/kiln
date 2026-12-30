@@ -3,7 +3,7 @@ use laravel::prelude::*;
 use laravel::validation::Valid;
 
 use crate::models::{Environment, JourneyEvent, MergeOutcome, Repository, RepositoryPolicy, User, VariableName};
-use crate::support::refused;
+use crate::support::{Redactor, refused};
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -16,10 +16,21 @@ pub struct NewEnvironment {
     variables: Option<String>,
 }
 
+/// Masks a refusal's message with the repository's redactor before it is
+/// returned: a refused submit that quoted a current secret value shows
+/// `[redacted]` in the 409 body, never the raw value (E3/T2).
+fn mask_refusal(redactor: &Redactor, refusal: crate::support::Refusal) -> crate::support::Refusal {
+    refused(redactor.mask(&refusal.message))
+}
+
 /// One parsed `KEY=value` line: a validated name, its value and its secret
 /// flag. The `secret:` prefix and the credential-name heuristic keep marking
-/// secrets exactly as before.
-fn parse_variables(text: Option<&str>) -> Result<Vec<(VariableName, String, bool)>, crate::support::Refusal> {
+/// secrets exactly as before. Every refusal is masked with `redactor`, since
+/// the refused input may quote a stored secret value.
+fn parse_variables(
+    text: Option<&str>,
+    redactor: &Redactor,
+) -> Result<Vec<(VariableName, String, bool)>, crate::support::Refusal> {
     let mut entries = Vec::new();
 
     for line in text.unwrap_or_default().lines() {
@@ -35,12 +46,15 @@ fn parse_variables(text: Option<&str>) -> Result<Vec<(VariableName, String, bool
             .unwrap_or((false, line));
 
         let Some((name, value)) = line.split_once('=') else {
-            return Err(crate::support::refused(format!(
-                "the variables are one KEY=value per line (prefix a line with `secret:`) — {line:?} has no '='"
-            )));
+            return Err(mask_refusal(
+                redactor,
+                crate::support::refused(format!(
+                    "the variables are one KEY=value per line (prefix a line with `secret:`) — {line:?} has no '='"
+                )),
+            ));
         };
 
-        let name = VariableName::parse(name.trim())?;
+        let name = VariableName::parse(name.trim()).map_err(|refusal| mask_refusal(redactor, refusal))?;
         let secret = forced_secret || Environment::looks_secret(name.as_str());
 
         entries.push((name, value.trim().to_owned(), secret));
@@ -50,14 +64,17 @@ fn parse_variables(text: Option<&str>) -> Result<Vec<(VariableName, String, bool
 }
 
 /// The per-key input of the key endpoints: a `secret:`-prefixed or plain key
-/// name, validated as a variable name.
-fn parse_key(raw: &str) -> Result<(VariableName, bool), crate::support::Refusal> {
+/// name, validated as a variable name. A refused name is masked with
+/// `redactor`, since the raw input may quote a stored secret value.
+fn parse_key(raw: &str, redactor: &Redactor) -> Result<(VariableName, bool), crate::support::Refusal> {
     let (forced_secret, rest) = raw
         .strip_prefix("secret:")
         .map(|rest| (true, rest.trim()))
         .unwrap_or((false, raw.trim()));
 
-    Ok((VariableName::parse(rest)?, forced_secret))
+    let name = VariableName::parse(rest).map_err(|refusal| mask_refusal(redactor, refusal))?;
+
+    Ok((name, forced_secret))
 }
 
 /// The blob a brand-new environment starts with: one encrypted JSON object in
@@ -110,17 +127,29 @@ enum KeyOp {
 
 /// Applies one per-key operation inside a locked transaction (D6/L1): the
 /// merge runs on the locked row, a refusal rolls back leaving the stored blob
-/// byte-identical, and only a changed blob is written.
-async fn apply_key_op(repository: &Repository, environment_name: &str, op: KeyOp) -> laravel::Result<MergeOutcome> {
+/// byte-identical, and only a changed blob is written. Every refusal is
+/// masked with `redactor` before it is returned, since the refused input may
+/// quote a stored secret value.
+async fn apply_key_op(
+    repository: &Repository,
+    redactor: &Redactor,
+    environment_name: &str,
+    op: KeyOp,
+) -> laravel::Result<MergeOutcome> {
     let existing = Environment::query()
         .filter(Environment::repository_id.eq(repository.id) & Environment::name.eq(environment_name))
         .first()
-        .await?
-        .ok_or_else(|| {
+        .await?;
+
+    let Some(existing) = existing else {
+        return Err(mask_refusal(
+            redactor,
             refused(format!(
                 "environment `{environment_name}` does not exist on this repository"
-            ))
-        })?;
+            )),
+        )
+        .into());
+    };
 
     let id = existing.id;
     let environment_name = environment_name.to_owned();
@@ -136,10 +165,13 @@ async fn apply_key_op(repository: &Repository, environment_name: &str, op: KeyOp
         let outcome = match op {
             KeyOp::Add { key, value, secret } => {
                 if original.has_key(&key) {
-                    return Err(refused(format!(
-                        "the key `{}` already exists in environment `{environment_name}` — set or rotate it instead of adding it",
-                        key.as_str()
-                    ))
+                    return Err(mask_refusal(
+                        redactor,
+                        refused(format!(
+                            "the key `{}` already exists in environment `{environment_name}` — set or rotate it instead of adding it",
+                            key.as_str()
+                        )),
+                    )
                     .into());
                 }
                 merged.merge_key(key, &value, secret).await?
@@ -169,7 +201,8 @@ pub async fn store(
 ) -> laravel::Result<Redirect> {
     user.authorize(RepositoryPolicy::admin, &repository).await?;
 
-    let entries = parse_variables(input.variables.as_deref())?;
+    let redactor = Redactor::for_repository(&repository).await?;
+    let entries = parse_variables(input.variables.as_deref(), &redactor)?;
     let count = entries.len();
 
     let existing = Environment::query()
@@ -263,12 +296,14 @@ pub async fn key_add(
 ) -> laravel::Result<Redirect> {
     user.authorize(RepositoryPolicy::admin, &repository).await?;
 
-    let (key, forced_secret) = parse_key(&input.key)?;
+    let redactor = Redactor::for_repository(&repository).await?;
+    let (key, forced_secret) = parse_key(&input.key, &redactor)?;
     let value = input.value.unwrap_or_default();
     let secret = forced_secret || Environment::looks_secret(key.as_str());
 
     let outcome = apply_key_op(
         &repository,
+        &redactor,
         &input.name,
         KeyOp::Add {
             key: key.clone(),
@@ -308,12 +343,14 @@ pub async fn key_set(
 ) -> laravel::Result<Redirect> {
     user.authorize(RepositoryPolicy::admin, &repository).await?;
 
-    let (key, forced_secret) = parse_key(&input.key)?;
+    let redactor = Redactor::for_repository(&repository).await?;
+    let (key, forced_secret) = parse_key(&input.key, &redactor)?;
     let value = input.value.unwrap_or_default();
     let secret = forced_secret || Environment::looks_secret(key.as_str());
 
     let outcome = apply_key_op(
         &repository,
+        &redactor,
         &input.name,
         KeyOp::Set {
             key: key.clone(),
@@ -353,9 +390,10 @@ pub async fn key_delete(
 ) -> laravel::Result<Redirect> {
     user.authorize(RepositoryPolicy::admin, &repository).await?;
 
-    let (key, _forced_secret) = parse_key(&input.key)?;
+    let redactor = Redactor::for_repository(&repository).await?;
+    let (key, _forced_secret) = parse_key(&input.key, &redactor)?;
 
-    let outcome = apply_key_op(&repository, &input.name, KeyOp::Delete { key: key.clone() }).await?;
+    let outcome = apply_key_op(&repository, &redactor, &input.name, KeyOp::Delete { key: key.clone() }).await?;
 
     if matches!(outcome, MergeOutcome::Deleted) {
         crate::actions::record_journey(
