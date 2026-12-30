@@ -84,4 +84,32 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+E1 evidence: declared e2e suite at the release build (target/release/kiln on 127.0.0.1:8002, DB laravel_examine): conflict-ui.mjs PASSED - two tabs edit one file, first save ok, stale save refused inline with Reload latest / Overwrite with my version behind an explicit confirm, conflicted-path marker, new-path refusal covered by the worktree oracle. Suite exit carried by core-loop pre-existing failure on main.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+E2 evidence: same suite run - conflict-ui.mjs step "presence and last-writer info show on the page" PASSED; heartbeat/poll list active viewers, 30s TTL expiry covered by the presence oracle.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+E3 evidence: conflict-ui.mjs PASSED - a file changed outside the editor (second session write) is caught: the stale editor save is refused and the alert names the change with recovery actions.
+```
