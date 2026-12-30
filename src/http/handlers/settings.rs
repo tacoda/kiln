@@ -1,7 +1,9 @@
+use laravel::auth::Auth;
+use laravel::hash::Password;
 use laravel::inertia::{self, Page, props};
 use laravel::model::update;
 use laravel::prelude::*;
-use laravel::validation::invalid;
+use laravel::validation::{Valid, invalid};
 
 use crate::models::User;
 use crate::support::{self, AgentConfig, INTERNAL_TOOLS};
@@ -44,6 +46,26 @@ pub async fn store(user: Authenticated<User>, request: Request) -> laravel::Resu
     update!(user { git_token_hash: hash }).await?;
 
     request.session()?.flash("git_token", token);
+
+    Ok(redirect!(crate::http::handlers::settings::show))
+}
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct ChangePassword {
+    #[validate(required, current_password)]
+    current_password: Password,
+    // The same rules registration applies to NewUser.password, plus
+    // confirmation (password-strength parity constraint K2).
+    #[validate(required, min_length(8), confirmed)]
+    password: Password,
+}
+
+/// Changes the signed-in user's password. Auth::update_password is the single
+/// writer of the new hash; the password-hash fingerprint in each session then
+/// revokes the user's other sessions automatically.
+pub async fn update_password(auth: Auth<User>, Valid(input): Valid<ChangePassword>) -> laravel::Result<Redirect> {
+    auth.update_password(&input.password).await?;
 
     Ok(redirect!(crate::http::handlers::settings::show))
 }

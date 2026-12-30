@@ -43,9 +43,50 @@ export default function Settings({
 
             <section className="mb-8 rounded-lg border border-kiln-border p-5">
                 <h2 className="mb-3 text-sm font-medium text-kiln-dim">Account</h2>
-                <p className="font-mono text-sm text-kiln-dim">
+                <p className="mb-4 font-mono text-sm text-kiln-dim">
                     {name} · {email}
                 </p>
+
+                <Form action="/settings/password" method="post" className="space-y-3">
+                    {({ errors, processing, recentlySuccessful }) => (
+                        <>
+                            <h3 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">
+                                Change password
+                            </h3>
+                            <FormField
+                                name="current_password"
+                                type="password"
+                                label="Current password"
+                                placeholder="Current password"
+                                autoComplete="current-password"
+                                error={errors.current_password}
+                            />
+                            <FormField
+                                name="password"
+                                type="password"
+                                label="New password"
+                                hint="8+ characters"
+                                placeholder="New password (8+ characters)"
+                                autoComplete="new-password"
+                                error={errors.password}
+                            />
+                            <FormField
+                                name="password_confirmation"
+                                type="password"
+                                label="Confirm new password"
+                                placeholder="Confirm new password"
+                                autoComplete="new-password"
+                                error={errors.password_confirmation}
+                            />
+                            <Button type="submit" processing={processing}>
+                                Change password
+                            </Button>
+                            {recentlySuccessful && (
+                                <p className="text-xs text-emerald-400">Password updated.</p>
+                            )}
+                        </>
+                    )}
+                </Form>
             </section>
 
             <section className="rounded-lg border border-kiln-border p-5">

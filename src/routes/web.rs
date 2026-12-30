@@ -140,6 +140,7 @@ pub fn routes(route: &mut Router) {
         route.get("/settings", settings::show);
         route.get("/notifications", notifications::index);
         route.post("/notifications/read-all", notifications::read_all);
+        route.post("/settings/password", settings::update_password);
         route.post("/settings/tokens", settings::store);
         route.post("/settings/llm", settings::store_llm);
         route.post("/settings/agents", settings::store_agents);
