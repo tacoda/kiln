@@ -2,7 +2,100 @@
 
 ## Slices
 
-None.
+### S1
+
+##### Covers
+
+P1
+
+```text
+A write-role (non-admin) member posts a new environment (name plus variables) to POST /repositories/{id}/environments
+```
+
+```text
+HTTP 403 with no environment row created and no history event recorded for the repository
+```
+
+```text
+RED observed with cargo test --test secrets (exit 101, 3 failed of 5, 0 setup failures): assertion expected status 403 Forbidden, got 302 Found, so the write member create was accepted
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+a\_write\_member\_cannot\_create\_an\_environment\_and\_nothing\_is\_recorded
+
+```text
+a blanket 403 that also refuses the owner would still pass this row; ruled out by the owner create in the retire test and the owner can_admin=true page assertions
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+A write-role (non-admin) member deletes an existing environment by name at DELETE /repositories/{id}/environments
+```
+
+```text
+HTTP 403; the environment row and its stored variables stay unchanged and no new history event is recorded
+```
+
+```text
+RED observed with cargo test --test secrets (exit 101, 3 failed of 5, 0 setup failures): assertion expected status 403 Forbidden, got 302 Found, so the write member retire was accepted
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+a\_write\_member\_cannot\_retire\_an\_environment\_and\_the\_target\_stays\_on\_record
+
+```text
+a 403 that still deleted or rewrote the row would fail the row and variable assertions; a blanket 403 for all roles would still pass here and is ruled out by the owner create in the same test
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+A write-role (non-admin) member opens the repository page and the workflow builder (GET /repositories/{id} and GET /repositories/{id}/workflows/new); the owner opens both as the positive control
+```
+
+```text
+the member pages key the deploy-target controls and the deploy-gate field on admin rights: can_write true with can_admin false on the repository page, can_admin false on the builder page; the owner pages show can_admin true
+```
+
+```text
+RED observed with cargo test --test secrets (exit 101, 3 failed of 5, 0 setup failures): Workflows/New has no can_admin prop (expected false) while Repositories/Show already reports can_write true and can_admin false for the member
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+a\_write\_member\_is\_not\_offered\_the\_deploy\_target\_or\_deploy\_gate\_controls
+
+```text
+page data cannot observe rendered pixels (declared lacuna for E1): a UI that still rendered the controls for the member while the prop reads false would still pass this row
+```
+
+###### Obligations
+
 
 ## Expectations
 

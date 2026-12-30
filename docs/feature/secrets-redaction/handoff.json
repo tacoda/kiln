@@ -1,10 +1,65 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F277",
+"test": "a_write_member_cannot_create_an_environment_and_nothing_is_recorded",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F275",
+"stimulus": "F274",
+"user_result": "F276"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F281",
+"test": "a_write_member_cannot_retire_an_environment_and_the_target_stays_on_record",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F279",
+"stimulus": "F278",
+"user_result": "F280"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F285",
+"test": "a_write_member_is_not_offered_the_deploy_target_or_deploy_gate_controls",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F283",
+"stimulus": "F282",
+"user_result": "F284"
+}
+]
+},
 "counters": {
 "B": 3,
 "C": 3,
 "D": 9,
 "E": 5,
-"F": 273,
+"F": 285,
 "K": 8,
 "L": 4,
 "P": 5,
@@ -1527,7 +1582,19 @@
 "F271": "The oracle reads the recorded history events and their fields; it does not observe the originating UI action itself, only the persisted event.",
 "F272": "Job and environment delivery is preserved: any job can still be given an environment and receive its values when it runs, a deploy job that uses an environment still waits for a person's approval before it runs, and secret values are passed only to child jobs, as before.",
 "F273": "The oracle runs jobs and observes delivered values and the approval gate from the outside; it does not inspect queue or scheduler internals.",
+"F274": "A write-role (non-admin) member posts a new environment (name plus variables) to POST /repositories/{id}/environments",
+"F275": "HTTP 403 with no environment row created and no history event recorded for the repository",
+"F276": "RED observed with cargo test --test secrets (exit 101, 3 failed of 5, 0 setup failures): assertion expected status 403 Forbidden, got 302 Found, so the write member create was accepted",
+"F277": "a blanket 403 that also refuses the owner would still pass this row; ruled out by the owner create in the retire test and the owner can_admin=true page assertions",
+"F278": "A write-role (non-admin) member deletes an existing environment by name at DELETE /repositories/{id}/environments",
+"F279": "HTTP 403; the environment row and its stored variables stay unchanged and no new history event is recorded",
 "F28": "Every environment mutation (create, key add/rotate/delete, retire) authorizes RepositoryPolicy::admin server-side; a write member receives 403.",
+"F280": "RED observed with cargo test --test secrets (exit 101, 3 failed of 5, 0 setup failures): assertion expected status 403 Forbidden, got 302 Found, so the write member retire was accepted",
+"F281": "a 403 that still deleted or rewrote the row would fail the row and variable assertions; a blanket 403 for all roles would still pass here and is ruled out by the owner create in the same test",
+"F282": "A write-role (non-admin) member opens the repository page and the workflow builder (GET /repositories/{id} and GET /repositories/{id}/workflows/new); the owner opens both as the positive control",
+"F283": "the member pages key the deploy-target controls and the deploy-gate field on admin rights: can_write true with can_admin false on the repository page, can_admin false on the builder page; the owner pages show can_admin true",
+"F284": "RED observed with cargo test --test secrets (exit 101, 3 failed of 5, 0 setup failures): Workflows/New has no can_admin prop (expected false) while Repositories/Show already reports can_write true and can_admin false for the member",
+"F285": "page data cannot observe rendered pixels (declared lacuna for E1): a UI that still rendered the controls for the member while the prop reads false would still pass this row",
 "F29": "Job/env delivery semantics are unchanged: any job may use environment_vars, a deploy job with environment keeps its person-approval gate (definition.rs deploy rules, build_deploy_approvals.rs), and values pass only to child jobs as before.",
 "F3": "Only repository admins manage environments/secrets: the server enforces RepositoryPolicy::admin on create/update/destroy (a write member gets 403) and the UI gates the controls by can_admin.",
 "F30": "Out of scope: external secret managers (Vault/1Password/SOPS), per-workflow/per-job secret namespaces beyond environments and environment_vars, and MCP/provider credential storage (#17); binary artifacts are documented as not practically redactable.",
