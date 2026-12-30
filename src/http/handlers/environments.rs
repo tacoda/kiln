@@ -2,7 +2,7 @@ use laravel::db::{self, AnyTransaction};
 use laravel::prelude::*;
 use laravel::validation::Valid;
 
-use crate::models::{Environment, MergeOutcome, Repository, RepositoryPolicy, User, VariableName};
+use crate::models::{Environment, JourneyEvent, MergeOutcome, Repository, RepositoryPolicy, User, VariableName};
 use crate::support::refused;
 
 #[laravel::input]
@@ -180,39 +180,57 @@ pub async fn store(
     if let Some(existing) = existing {
         let id = existing.id;
 
-        db::transaction(async move |tx| {
+        // Each posted key that changed leaves its own key-level event; an
+        // empty value is a no-op and records nothing.
+        let outcomes = db::transaction(async move |tx| {
             lock_environment(tx, id).await?;
 
             let original = Environment::find_or_fail(id).await?;
             let mut merged = original.clone();
-            let mut changed = false;
+            let mut outcomes = Vec::new();
 
             for (name, value, secret) in &entries {
-                changed |= merged.merge_key(name.clone(), value, *secret).await?.changed();
+                let outcome = merged.merge_key(name.clone(), value, *secret).await?;
+                outcomes.push((name.clone(), outcome));
             }
 
-            if changed {
+            if outcomes.iter().any(|(_, outcome)| outcome.changed()) {
                 let blob = merged.variables.as_ref().to_owned();
                 let mut environment = original;
                 laravel::model::update!(environment { variables: blob }).await?;
             }
 
-            Ok(changed)
+            Ok(outcomes)
         })
         .await?;
 
-        // The history names the environment and how many variables were
-        // posted — never a value.
-        crate::actions::record_journey(
-            &repository,
-            "environment.updated",
-            &format!("{} updated environment `{}` ({count} variables)", user.name, input.name),
-            None,
-            None,
-            None,
-            Some(&user),
-        )
-        .await?;
+        // The history names each key that was added or rotated and the
+        // environment — never a value (K5).
+        for (key, outcome) in outcomes {
+            let (kind, summary) = match outcome {
+                MergeOutcome::Added => (
+                    "environment.key.added",
+                    format!(
+                        "{} added key `{}` to environment `{}`",
+                        user.name,
+                        key.as_str(),
+                        input.name
+                    ),
+                ),
+                MergeOutcome::Rotated => (
+                    "environment.key.rotated",
+                    format!(
+                        "{} rotated key `{}` of environment `{}`",
+                        user.name,
+                        key.as_str(),
+                        input.name
+                    ),
+                ),
+                _ => continue,
+            };
+
+            crate::actions::record_journey(&repository, kind, &summary, None, None, None, Some(&user)).await?;
+        }
     } else {
         laravel::model::create!(Environment {
             repository: &repository,
@@ -360,7 +378,54 @@ pub async fn key_delete(
     Ok(redirect!(crate::http::handlers::repositories::show, &repository))
 }
 
-/// Retires a deploy target: its deployments stay on the record.
+/// The key a key-level audit summary names — the `DEPLOY_HOST` in "Taylor
+/// rotated key `DEPLOY_HOST` of environment `production`". This handler writes
+/// every `environment.key.*` summary in that shape, so the reader and the
+/// writers share one contract (names only, never a value — K5).
+fn audited_key_name(summary: &str) -> Option<&str> {
+    let (_, rest) = summary.split_once("key `")?;
+    let end = rest.find('`')?;
+    Some(&rest[..end])
+}
+
+/// The keys an environment carried over its life: the ones still stored
+/// plus the ones its key-level audit trail names, deduplicated and sorted.
+async fn carried_keys(
+    repository: &Repository,
+    environment: Option<&Environment>,
+    name: &str,
+) -> laravel::Result<Vec<String>> {
+    let mut keys: Vec<String> = environment
+        .map(|environment| environment.entries().into_iter().map(|(name, _, _)| name).collect())
+        .unwrap_or_default();
+
+    let key_events = JourneyEvent::query()
+        .filter(
+            JourneyEvent::repository_id.eq(repository.id)
+                & JourneyEvent::kind.starts_with("environment.key.")
+                & JourneyEvent::summary.contains(format!("environment `{name}`")),
+        )
+        .order_by(JourneyEvent::id.asc())
+        .get()
+        .await?;
+
+    for event in &key_events {
+        if let Some(key) = audited_key_name(&event.summary) {
+            let key = key.to_owned();
+            if !keys.contains(&key) {
+                keys.push(key);
+            }
+        }
+    }
+
+    keys.sort();
+
+    Ok(keys)
+}
+
+/// Retires a deploy target: its deployments stay on the record, and the
+/// retire entry names the environment and every key it carried — names
+/// and counts only, never a value (K5).
 pub async fn destroy(
     user: Authenticated<User>,
     repository: Repository,
@@ -368,15 +433,33 @@ pub async fn destroy(
 ) -> laravel::Result<Redirect> {
     user.authorize(RepositoryPolicy::admin, &repository).await?;
 
-    Environment::query()
+    let environment = Environment::query()
         .filter(Environment::repository_id.eq(repository.id) & Environment::name.eq(&input.name))
-        .delete()
+        .first()
         .await?;
+
+    let keys = carried_keys(&repository, environment.as_ref(), &input.name).await?;
+
+    let summary = if keys.is_empty() {
+        format!("{} retired environment `{}`", user.name, input.name)
+    } else {
+        format!(
+            "{} retired environment `{}` ({} keys: {})",
+            user.name,
+            input.name,
+            keys.len(),
+            keys.join(", ")
+        )
+    };
+
+    if let Some(environment) = environment {
+        environment.delete().await?;
+    }
 
     crate::actions::record_journey(
         &repository,
-        "environment.removed",
-        &format!("{} removed environment `{}`", user.name, input.name),
+        "environment.retired",
+        &summary,
         None,
         None,
         None,
