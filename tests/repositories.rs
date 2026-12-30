@@ -232,7 +232,10 @@ async fn a_failed_import_leaves_nothing_behind(app: Application) -> laravel::Res
         .into_iter()
         .filter(|dir| !dirs_before.contains(dir))
         .collect();
-    assert!(new_dirs.is_empty(), "a failed import left no directory behind: {new_dirs:?}");
+    assert!(
+        new_dirs.is_empty(),
+        "a failed import left no directory behind: {new_dirs:?}"
+    );
 
     Ok(())
 }
@@ -305,7 +308,10 @@ async fn users_create_repositories_from_the_new_page_without_commands(app: Appli
     let readme = common::file_on_branch(repository.id, "main", "README.md")
         .await?
         .expect("the seeded trunk holds a README");
-    assert!(readme.contains("# kiln-demo"), "the README names the repository: {readme}");
+    assert!(
+        readme.contains("# kiln-demo"),
+        "the README names the repository: {readme}"
+    );
     assert!(
         readme.contains("A demo repository"),
         "the README carries the description: {readme}"
@@ -391,7 +397,9 @@ async fn an_import_from_the_new_page_needs_no_commands(app: Application) -> lara
         .expect("an import without commands left a row");
 
     assert!(
-        tokio::fs::metadata(support::repository_dir(repository.id)).await.is_ok(),
+        tokio::fs::metadata(support::repository_dir(repository.id))
+            .await
+            .is_ok(),
         "the import cloned into a directory"
     );
 
@@ -440,7 +448,9 @@ async fn a_failed_create_leaves_no_row_and_no_directory(app: Application) -> lar
         .assert_status(409);
 
     assert!(
-        Repository::first_where(Repository::name.eq("doomed-seed")).await?.is_none(),
+        Repository::first_where(Repository::name.eq("doomed-seed"))
+            .await?
+            .is_none(),
         "a failed create left no row"
     );
 

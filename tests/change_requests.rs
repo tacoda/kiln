@@ -760,12 +760,12 @@ async fn the_journey_log_records_the_change_requests_whole_life(app: Application
 
     assert_eq!(kinds, vec!["change_request.opened", "discussion.comment"]);
 
-    // The dashboard feed carries the events.
+    // The record is kept, but the home no longer carries the journey feed.
     app.get("/")
         .acting_as(&author)
         .await
         .assert_ok()
-        .assert_see("change request #1 opened");
+        .assert_dont_see("change request #1 opened");
 
     Ok(())
 }
