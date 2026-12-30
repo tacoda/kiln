@@ -5,7 +5,8 @@ use crate::http::handlers::{
     admin, agent_plugins, agent_runs, agent_skills, auth, branches, build_agent_fixes, build_cancels,
     build_deploy_approvals, builds, change_request_agent_runs, change_request_approvals, change_request_closes,
     change_request_diffs, change_request_files, change_request_lands, change_request_plans, change_request_presence,
-    change_request_rebases, change_requests, code, commits, dashboard, environments, history, issue_change_requests,
+    change_request_rebases, change_request_reviews, change_requests, code, commits, dashboard, environments, history,
+    issue_change_requests,
     issue_comments, issues, members, mirror_syncs, mirrors, notifications, repositories, repository_settings,
     sample_repository, search, settings, workflow_builder, workflow_runs,
 };
@@ -62,6 +63,14 @@ pub fn routes(route: &mut Router) {
         route.post(
             "/change-requests/{change_request}/approvals",
             change_request_approvals::store,
+        );
+        route.post(
+            "/change-requests/{change_request}/reviews",
+            change_request_reviews::store,
+        );
+        route.delete(
+            "/change-requests/{change_request}/reviews/{change_request_review_request}",
+            change_request_reviews::destroy,
         );
         route.post("/change-requests/{change_request}/closes", change_request_closes::store);
         route.post(

@@ -14,6 +14,8 @@ export const KIND_LABELS: Record<string, string> = {
     'change_request.rebase_aborted': 'rebase aborted',
     'change_request.rebase_conflict': 'rebase conflict',
     'change_request.rebased': 'rebased',
+    'change_request.review_requested': 'review requested',
+    'change_request.review_withdrawn': 'review withdrawn',
     'change_request.worktree_recreated': 'worktree recreated',
     'deploy.approved': 'deploy approved',
     'deploy.rejected': 'deploy rejected',

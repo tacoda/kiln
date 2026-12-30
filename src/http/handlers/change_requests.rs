@@ -1,12 +1,48 @@
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
+use serde::Serialize;
 
 use crate::actions;
 use crate::models::{
-    AgentRun, AgentStatus, Build, BuildStatus, ChangeRequest, Issue, IssueComment, JourneyEvent, Repository,
-    RepositoryPolicy, User,
+    AgentRun, AgentStatus, Build, BuildStatus, ChangeRequest, ChangeRequestApproval, ChangeRequestReviewRequest,
+    ChangeRequestState, Issue, IssueComment, JourneyEvent, Repository, RepositoryPolicy, Role, User,
 };
 use crate::support;
+
+/// One review request as the change request page lists it: the request row
+/// (with its reviewer and requester) plus the derived state at the current tip.
+#[derive(Serialize)]
+struct ReviewRequestRow {
+    #[serde(flatten)]
+    request: ChangeRequestReviewRequest,
+    state: &'static str,
+}
+
+/// One person a review can be requested from, as the page's picker lists them.
+#[derive(Serialize)]
+struct WriteMember {
+    id: u64,
+    name: String,
+}
+
+/// One review request's state at the tip: a current approval by the reviewer
+/// wins; otherwise the request is `requested` at the tip or `stale` behind it.
+fn review_request_state(
+    request: &ChangeRequestReviewRequest,
+    tip: Option<&str>,
+    approvals: &[ChangeRequestApproval],
+) -> &'static str {
+    if approvals
+        .iter()
+        .any(|approval| approval.user_id == request.reviewer_id && approval.sha.as_deref() == tip)
+    {
+        "approved"
+    } else if request.sha.as_deref() == tip {
+        "requested"
+    } else {
+        "stale"
+    }
+}
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -121,7 +157,59 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
         .get()
         .await?;
 
+    // The review requests sent on this change, each with its state at the
+    // current tip: approved when the reviewer approved at the tip, requested
+    // when the request names the tip, stale once a new commit moved the tip.
+    let head_tip = support::head_sha(repository.id, &change_request.head_branch).await?;
+
+    let review_requests: Vec<ReviewRequestRow> = ChangeRequestReviewRequest::query()
+        .filter(ChangeRequestReviewRequest::change_request_id.eq(change_request.id))
+        .order_by(ChangeRequestReviewRequest::id.asc())
+        .with(ChangeRequestReviewRequest::reviewer)
+        .with(ChangeRequestReviewRequest::requested_by)
+        .get()
+        .await?
+        .into_iter()
+        .map(|request| ReviewRequestRow {
+            state: review_request_state(&request, head_tip.as_deref(), &approvals),
+            request,
+        })
+        .collect();
+
+    // The people a review can be requested from: the owner plus the
+    // Admin/Write members, minus the author.
+    let mut write_member_ids: Vec<u64> = Vec::new();
+
+    let owner = repository.user().first_or_fail().await?;
+    if owner.id != change_request.user_id && !write_member_ids.contains(&owner.id) {
+        write_member_ids.push(owner.id);
+    }
+
+    for membership in repository.members().get().await? {
+        if membership.user_id == change_request.user_id || write_member_ids.contains(&membership.user_id) {
+            continue;
+        }
+
+        if matches!(membership.role, Role::Admin | Role::Write) {
+            write_member_ids.push(membership.user_id);
+        }
+    }
+
+    let write_members: Vec<WriteMember> = User::query()
+        .filter(User::id.is_in(write_member_ids))
+        .order_by(User::id.asc())
+        .get()
+        .await?
+        .into_iter()
+        .map(|person| WriteMember {
+            id: person.id,
+            name: person.name,
+        })
+        .collect();
+
     let can_write = user.can(RepositoryPolicy::write, &repository).await?;
+
+    let can_request_review = can_write && change_request.state == ChangeRequestState::Open;
 
     // The commits this change carries, from the base branch to the head
     // branch, with their authors — empty when either branch is gone.
@@ -177,8 +265,11 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
             commits,
             has_ci,
             approvals,
+            review_requests,
+            write_members,
             can_write,
             can_approve,
+            can_request_review,
             approval_current,
             review_required,
             review_reported,

@@ -110,6 +110,52 @@ async fn notify_participants(
     Ok(())
 }
 
+/// A review request goes to the named reviewers only: one journey entry on
+/// the change, then a notification and an email for each reviewer — never to
+/// the other parties of the repository. The actor is skipped when they are
+/// among the named reviewers.
+pub async fn record_review_request(
+    repository: &Repository,
+    change_request: &ChangeRequest,
+    summary: &str,
+    actor: &User,
+    reviewers: &[User],
+) -> laravel::Result<JourneyEvent> {
+    let event = create!(JourneyEvent {
+        repository,
+        change_request_id: Some(change_request.id),
+        user_id: Some(actor.id),
+        kind: "change_request.review_requested".to_owned(),
+        summary: summary.to_owned(),
+    })
+    .await?;
+
+    for reviewer in reviewers {
+        if reviewer.id == actor.id {
+            continue;
+        }
+
+        create!(Notification {
+            user: reviewer,
+            journey_event: &event,
+        })
+        .await?;
+
+        // The same record emails the reviewer; the mailer's driver decides
+        // whether that means the postbox or the log.
+        mail::to(&reviewer.email)
+            .send(NotificationMail {
+                repository: repository.name.clone(),
+                summary: event.summary.clone(),
+                change_request_id: event.change_request_id,
+                build_id: event.build_id,
+            })
+            .await?;
+    }
+
+    Ok(event)
+}
+
 /// Marks one notification read.
 pub async fn mark_read(notification: &mut Notification) -> laravel::Result<()> {
     update!(notification {
