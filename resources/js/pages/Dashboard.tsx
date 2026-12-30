@@ -65,12 +65,10 @@ export default function Dashboard({ change_requests, repositories, notifications
                     <EmptyState hint="Three steps and your work lands on passing evidence:">
                         <ol className="space-y-1 text-left text-sm text-kiln-dim">
                             <li>
-                                <span className="mr-2 font-mono text-xs text-ember-bright">1</span>Open a change
-                                request
+                                <span className="mr-2 font-mono text-xs text-ember-bright">1</span>Open a change request
                             </li>
                             <li>
-                                <span className="mr-2 font-mono text-xs text-ember-bright">2</span>Commit in the
-                                browser
+                                <span className="mr-2 font-mono text-xs text-ember-bright">2</span>Commit in the browser
                             </li>
                             <li>
                                 <span className="mr-2 font-mono text-xs text-ember-bright">3</span>Land on passing
@@ -179,7 +177,10 @@ export default function Dashboard({ change_requests, repositories, notifications
                                 className="flex items-baseline gap-2 border-l-2 border-ember/50 pl-3"
                             >
                                 {notification.link ? (
-                                    <Link href={notification.link} className="flex flex-1 items-baseline gap-2 hover:underline">
+                                    <Link
+                                        href={notification.link}
+                                        className="flex flex-1 items-baseline gap-2 hover:underline"
+                                    >
                                         {body}
                                     </Link>
                                 ) : (
