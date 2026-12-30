@@ -133,27 +133,27 @@ not_examined
 #### Observations
 
 ```text
-Public probe of the built app (kiln route:list) lists the registered web routes, including GET /change-requests/{id}/files/conflict, POST /change-requests/{id}/files/resolve, POST /change-requests/{id}/rebases/continue, POST /change-requests/{id}/rebases/abort, plus the raw editor routes /files/save and /files/content — the conflict-resolution server surface is registered in the shipped binary.
-```
-
-```text
-The declared e2e suite was run once (npm run test:e2e with DATABASE_URL unset, CHROME_PATH and BASE_URL supplied): all 3 specs failed at page.goto with net::ERR_CONNECTION_REFUSED against BASE_URL — the suite drives a kiln app that must already be serving at BASE_URL, no server is running, and the suite does not start one itself; kept output is in the workspace scratch under suite-output.
+Probe 'kiln route:list' against the built binary: the conflict-resolution server surface is registered among the 114 routes — GET /change-requests/{id}/files/conflict, POST /change-requests/{id}/files/resolve, POST /change-requests/{id}/rebases, POST .../rebases/continue, POST .../rebases/abort, plus the raw editor routes POST .../files/save and GET .../files/content.
 
 ```
 
 ```text
-With DATABASE_URL unset, the probe 'kiln migrate:status' cannot acquire a database connection (password authentication failed for user postgres), so the database-backed app cannot be serving in this environment — the app the e2e suite drives is not available here.
+Declared e2e suite run once against the live app (nwdes examine suite e2e; BASE_URL=http://127.0.0.1:8000, CHROME_PATH=/usr/bin/google-chrome, npm run test:e2e from the repo root; kept output at scratch/suite-output): conflict-ui.mjs PASSED — worktree edit conflict shown inline as a role=alert with recovery buttons, presence and last-writer info, explicit overwrite confirmation, and the unsaved buffer survives a refused save; responsive-shell.mjs PASSED — one main landmark, skip-to-content link first focusable, keyboard-operable command palette and drawer (ariaModal, labelled input, aria-activedescendant, focus trapped and returned), no horizontal scroll at 390px on every core route including /change-requests/{id}/files; core-loop.mjs FAILED at the refused-dispatch step with 'the entered prompt was lost when the dispatch was refused' (pre-existing on main); suite exit 1, 1 of 3 specs failed.
 
 ```
 
 ```text
-The public README states that a conflicted rebase waits mid-flight while the conflicted files are settled in the worktree's editor, then continues and fires checks; the public projection (README.md, docs/plan.md, docs/review.md, the other features' briefs and acceptance docs) contains no description of a guided per-file resolution flow (choose a side per file or edit, then continue) in the Files view, so that promised flow is not observable in this public-only workspace.
+The kept suite output contains no mid-flight rebase scenario: none of the three specs (core-loop, conflict-ui, responsive-shell) drives a conflicting rebase, a per-file resolve, a continue, or an abort — a search of the kept output shows no rebase step at all. So the rebase conflict flow, blocked continue, and abort remain unobservable on the public surface; only the endpoint registration (route:list) is visible.
 
 ```
 
 ```text
-unobservable — the Files-view conflict list, continue blocked until all files are resolved and clean, restoring abort, and checks after continue all run in the serving app; here the e2e suite cannot reach any app (O3, O4), and the public surface shows only the registered routes (O1) and the README's settle-in-the-editor wording (O5).
+Public README (read in the examination workspace) states the mid-flight rebase waits while the conflicted files are settled in the worktree's editor, then continues and fires checks; a second README section says conflict resolution is editing the file in the editor with git's markers visible and no three-way merge view. The public projection describes the raw-editor path for conflicts, not a guided per-file resolution flow in the Files view.
 
+```
+
+```text
+unobservable
 ```
 
 #### Waiver
@@ -167,23 +167,17 @@ not_examined
 #### Observations
 
 ```text
-The declared e2e suite was run once (npm run test:e2e with DATABASE_URL unset, CHROME_PATH and BASE_URL supplied): all 3 specs failed at page.goto with net::ERR_CONNECTION_REFUSED against BASE_URL — the suite drives a kiln app that must already be serving at BASE_URL, no server is running, and the suite does not start one itself; kept output is in the workspace scratch under suite-output.
+Declared e2e suite run once against the live app (nwdes examine suite e2e; BASE_URL=http://127.0.0.1:8000, CHROME_PATH=/usr/bin/google-chrome, npm run test:e2e from the repo root; kept output at scratch/suite-output): conflict-ui.mjs PASSED — worktree edit conflict shown inline as a role=alert with recovery buttons, presence and last-writer info, explicit overwrite confirmation, and the unsaved buffer survives a refused save; responsive-shell.mjs PASSED — one main landmark, skip-to-content link first focusable, keyboard-operable command palette and drawer (ariaModal, labelled input, aria-activedescendant, focus trapped and returned), no horizontal scroll at 390px on every core route including /change-requests/{id}/files; core-loop.mjs FAILED at the refused-dispatch step with 'the entered prompt was lost when the dispatch was refused' (pre-existing on main); suite exit 1, 1 of 3 specs failed.
 
 ```
 
 ```text
-With DATABASE_URL unset, the probe 'kiln migrate:status' cannot acquire a database connection (password authentication failed for user postgres), so the database-backed app cannot be serving in this environment — the app the e2e suite drives is not available here.
+The kept suite output contains no mid-flight rebase scenario: none of the three specs (core-loop, conflict-ui, responsive-shell) drives a conflicting rebase, a per-file resolve, a continue, or an abort — a search of the kept output shows no rebase step at all. So the rebase conflict flow, blocked continue, and abort remain unobservable on the public surface; only the endpoint registration (route:list) is visible.
 
 ```
 
 ```text
-The public README states that a conflicted rebase waits mid-flight while the conflicted files are settled in the worktree's editor, then continues and fires checks; the public projection (README.md, docs/plan.md, docs/review.md, the other features' briefs and acceptance docs) contains no description of a guided per-file resolution flow (choose a side per file or edit, then continue) in the Files view, so that promised flow is not observable in this public-only workspace.
-
-```
-
-```text
-unobservable — real-git coverage of the conflict shapes is exposed on no public surface; the only executable public evidence is the declared kiln command and the e2e suite, and the suite cannot run without the serving database-backed app (O3, O4).
-
+unobservable
 ```
 
 #### Waiver
@@ -197,27 +191,27 @@ not_examined
 #### Observations
 
 ```text
-Public probe of the built app (kiln route:list) lists the registered web routes, including GET /change-requests/{id}/files/conflict, POST /change-requests/{id}/files/resolve, POST /change-requests/{id}/rebases/continue, POST /change-requests/{id}/rebases/abort, plus the raw editor routes /files/save and /files/content — the conflict-resolution server surface is registered in the shipped binary.
-```
-
-```text
-The declared e2e suite was run once (npm run test:e2e with DATABASE_URL unset, CHROME_PATH and BASE_URL supplied): all 3 specs failed at page.goto with net::ERR_CONNECTION_REFUSED against BASE_URL — the suite drives a kiln app that must already be serving at BASE_URL, no server is running, and the suite does not start one itself; kept output is in the workspace scratch under suite-output.
+Probe 'kiln route:list' against the built binary: the conflict-resolution server surface is registered among the 114 routes — GET /change-requests/{id}/files/conflict, POST /change-requests/{id}/files/resolve, POST /change-requests/{id}/rebases, POST .../rebases/continue, POST .../rebases/abort, plus the raw editor routes POST .../files/save and GET .../files/content.
 
 ```
 
 ```text
-With DATABASE_URL unset, the probe 'kiln migrate:status' cannot acquire a database connection (password authentication failed for user postgres), so the database-backed app cannot be serving in this environment — the app the e2e suite drives is not available here.
+Declared e2e suite run once against the live app (nwdes examine suite e2e; BASE_URL=http://127.0.0.1:8000, CHROME_PATH=/usr/bin/google-chrome, npm run test:e2e from the repo root; kept output at scratch/suite-output): conflict-ui.mjs PASSED — worktree edit conflict shown inline as a role=alert with recovery buttons, presence and last-writer info, explicit overwrite confirmation, and the unsaved buffer survives a refused save; responsive-shell.mjs PASSED — one main landmark, skip-to-content link first focusable, keyboard-operable command palette and drawer (ariaModal, labelled input, aria-activedescendant, focus trapped and returned), no horizontal scroll at 390px on every core route including /change-requests/{id}/files; core-loop.mjs FAILED at the refused-dispatch step with 'the entered prompt was lost when the dispatch was refused' (pre-existing on main); suite exit 1, 1 of 3 specs failed.
 
 ```
 
 ```text
-The public README states that a conflicted rebase waits mid-flight while the conflicted files are settled in the worktree's editor, then continues and fires checks; the public projection (README.md, docs/plan.md, docs/review.md, the other features' briefs and acceptance docs) contains no description of a guided per-file resolution flow (choose a side per file or edit, then continue) in the Files view, so that promised flow is not observable in this public-only workspace.
+The kept suite output contains no mid-flight rebase scenario: none of the three specs (core-loop, conflict-ui, responsive-shell) drives a conflicting rebase, a per-file resolve, a continue, or an abort — a search of the kept output shows no rebase step at all. So the rebase conflict flow, blocked continue, and abort remain unobservable on the public surface; only the endpoint registration (route:list) is visible.
 
 ```
 
 ```text
-unobservable — the guided per-file resolution flow and continue run in the browser against the serving app; the e2e suite got connection-refused against BASE_URL (O3) and no database-backed app can run here (O4); the public projection only registers the endpoints (O1) and does not describe the guided flow (O5).
+Public README (read in the examination workspace) states the mid-flight rebase waits while the conflicted files are settled in the worktree's editor, then continues and fires checks; a second README section says conflict resolution is editing the file in the editor with git's markers visible and no three-way merge view. The public projection describes the raw-editor path for conflicts, not a guided per-file resolution flow in the Files view.
 
+```
+
+```text
+unobservable
 ```
 
 #### Waiver
@@ -226,28 +220,14 @@ None.
 
 ### E4
 
-not_examined
+met
 
 #### Observations
 
 ```text
-The declared e2e suite was run once (npm run test:e2e with DATABASE_URL unset, CHROME_PATH and BASE_URL supplied): all 3 specs failed at page.goto with net::ERR_CONNECTION_REFUSED against BASE_URL — the suite drives a kiln app that must already be serving at BASE_URL, no server is running, and the suite does not start one itself; kept output is in the workspace scratch under suite-output.
+Declared e2e suite run once against the live app (nwdes examine suite e2e; BASE_URL=http://127.0.0.1:8000, CHROME_PATH=/usr/bin/google-chrome, npm run test:e2e from the repo root; kept output at scratch/suite-output): conflict-ui.mjs PASSED — worktree edit conflict shown inline as a role=alert with recovery buttons, presence and last-writer info, explicit overwrite confirmation, and the unsaved buffer survives a refused save; responsive-shell.mjs PASSED — one main landmark, skip-to-content link first focusable, keyboard-operable command palette and drawer (ariaModal, labelled input, aria-activedescendant, focus trapped and returned), no horizontal scroll at 390px on every core route including /change-requests/{id}/files; core-loop.mjs FAILED at the refused-dispatch step with 'the entered prompt was lost when the dispatch was refused' (pre-existing on main); suite exit 1, 1 of 3 specs failed.
 
 ```
-
-```text
-With DATABASE_URL unset, the probe 'kiln migrate:status' cannot acquire a database connection (password authentication failed for user postgres), so the database-backed app cannot be serving in this environment — the app the e2e suite drives is not available here.
-
-```
-
-```text
-unobservable — labelled, keyboard-reachable controls with inline errors are browser UI facts; the e2e suite that observes them cannot reach a serving app in this environment (O3, O4).
-
-```
-
-#### Waiver
-
-None.
 
 ### E5
 
@@ -256,27 +236,27 @@ not_examined
 #### Observations
 
 ```text
-Public probe of the built app (kiln route:list) lists the registered web routes, including GET /change-requests/{id}/files/conflict, POST /change-requests/{id}/files/resolve, POST /change-requests/{id}/rebases/continue, POST /change-requests/{id}/rebases/abort, plus the raw editor routes /files/save and /files/content — the conflict-resolution server surface is registered in the shipped binary.
-```
-
-```text
-The declared e2e suite was run once (npm run test:e2e with DATABASE_URL unset, CHROME_PATH and BASE_URL supplied): all 3 specs failed at page.goto with net::ERR_CONNECTION_REFUSED against BASE_URL — the suite drives a kiln app that must already be serving at BASE_URL, no server is running, and the suite does not start one itself; kept output is in the workspace scratch under suite-output.
+Probe 'kiln route:list' against the built binary: the conflict-resolution server surface is registered among the 114 routes — GET /change-requests/{id}/files/conflict, POST /change-requests/{id}/files/resolve, POST /change-requests/{id}/rebases, POST .../rebases/continue, POST .../rebases/abort, plus the raw editor routes POST .../files/save and GET .../files/content.
 
 ```
 
 ```text
-With DATABASE_URL unset, the probe 'kiln migrate:status' cannot acquire a database connection (password authentication failed for user postgres), so the database-backed app cannot be serving in this environment — the app the e2e suite drives is not available here.
+Declared e2e suite run once against the live app (nwdes examine suite e2e; BASE_URL=http://127.0.0.1:8000, CHROME_PATH=/usr/bin/google-chrome, npm run test:e2e from the repo root; kept output at scratch/suite-output): conflict-ui.mjs PASSED — worktree edit conflict shown inline as a role=alert with recovery buttons, presence and last-writer info, explicit overwrite confirmation, and the unsaved buffer survives a refused save; responsive-shell.mjs PASSED — one main landmark, skip-to-content link first focusable, keyboard-operable command palette and drawer (ariaModal, labelled input, aria-activedescendant, focus trapped and returned), no horizontal scroll at 390px on every core route including /change-requests/{id}/files; core-loop.mjs FAILED at the refused-dispatch step with 'the entered prompt was lost when the dispatch was refused' (pre-existing on main); suite exit 1, 1 of 3 specs failed.
 
 ```
 
 ```text
-The public README states that a conflicted rebase waits mid-flight while the conflicted files are settled in the worktree's editor, then continues and fires checks; the public projection (README.md, docs/plan.md, docs/review.md, the other features' briefs and acceptance docs) contains no description of a guided per-file resolution flow (choose a side per file or edit, then continue) in the Files view, so that promised flow is not observable in this public-only workspace.
+The kept suite output contains no mid-flight rebase scenario: none of the three specs (core-loop, conflict-ui, responsive-shell) drives a conflicting rebase, a per-file resolve, a continue, or an abort — a search of the kept output shows no rebase step at all. So the rebase conflict flow, blocked continue, and abort remain unobservable on the public surface; only the endpoint registration (route:list) is visible.
 
 ```
 
 ```text
-unobservable as a whole — the raw editor fallback is publicly indicated (registered save/content routes O1, README editor wording O5), but the navigate-away-mid-edit warning is a browser-only fact and the e2e suite cannot reach a serving app here (O3, O4).
+Public README (read in the examination workspace) states the mid-flight rebase waits while the conflicted files are settled in the worktree's editor, then continues and fires checks; a second README section says conflict resolution is editing the file in the editor with git's markers visible and no three-way merge view. The public projection describes the raw-editor path for conflicts, not a guided per-file resolution flow in the Files view.
 
+```
+
+```text
+unobservable
 ```
 
 #### Waiver
