@@ -71,7 +71,7 @@ async fn notifications_for(user_id: u64) -> laravel::Result<Vec<Notification>> {
 /// commenters, requested reviewers, approvers, agent dispatcher — and never
 /// the actor or an unrelated member.
 #[laravel::test]
-async fn a_change_request_event_notifies_only_its_participants(app: Application) -> laravel::Result<()> {
+async fn a_change_request_event_notifies_only_its_participants(_app: Application) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
     let owner = repository.user().first_or_fail().await?;
 
@@ -153,7 +153,7 @@ async fn a_change_request_event_notifies_only_its_participants(app: Application)
 
 /// An issue event reaches the issue's author and commenters, not anyone else.
 #[laravel::test]
-async fn an_issue_event_notifies_the_author_and_commenters_only(app: Application) -> laravel::Result<()> {
+async fn an_issue_event_notifies_the_author_and_commenters_only(_app: Application) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 
     let author = add_member(&repository, "Abigail", Role::Write).await?;
@@ -198,7 +198,7 @@ async fn an_issue_event_notifies_the_author_and_commenters_only(app: Application
 
 /// A firing on a change request's branch reaches the request's participants.
 #[laravel::test]
-async fn a_run_on_a_change_request_branch_notifies_the_request_participants(app: Application) -> laravel::Result<()> {
+async fn a_run_on_a_change_request_branch_notifies_the_request_participants(_app: Application) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
     let owner = repository.user().first_or_fail().await?;
 
@@ -232,7 +232,7 @@ async fn a_run_on_a_change_request_branch_notifies_the_request_participants(app:
 /// A firing on the default branch reaches the owner and the admins, not every
 /// reader.
 #[laravel::test]
-async fn a_run_on_the_default_branch_notifies_owner_and_admins_only(app: Application) -> laravel::Result<()> {
+async fn a_run_on_the_default_branch_notifies_owner_and_admins_only(_app: Application) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
     let owner = repository.user().first_or_fail().await?;
 
@@ -264,7 +264,7 @@ async fn a_run_on_the_default_branch_notifies_owner_and_admins_only(app: Applica
 /// A manual run on a branch with no change request reaches the triggerer and
 /// the owner.
 #[laravel::test]
-async fn a_manual_run_on_another_branch_notifies_the_triggerer_and_owner(app: Application) -> laravel::Result<()> {
+async fn a_manual_run_on_another_branch_notifies_the_triggerer_and_owner(_app: Application) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
     let owner = repository.user().first_or_fail().await?;
 
@@ -311,7 +311,7 @@ async fn a_manual_run_on_another_branch_notifies_the_triggerer_and_owner(app: Ap
 /// Repository admin events (settings, members, mirrors) reach the owner and
 /// admins — never every reader.
 #[laravel::test]
-async fn an_admin_event_notifies_owner_and_admins_not_readers(app: Application) -> laravel::Result<()> {
+async fn an_admin_event_notifies_owner_and_admins_not_readers(_app: Application) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
     let owner = repository.user().first_or_fail().await?;
 
@@ -339,7 +339,7 @@ async fn an_admin_event_notifies_owner_and_admins_not_readers(app: Application) 
 /// An agent session reaches its dispatcher, plus the change request's
 /// participants when attached.
 #[laravel::test]
-async fn an_agent_session_notifies_the_dispatcher_and_attached_participants(app: Application) -> laravel::Result<()> {
+async fn an_agent_session_notifies_the_dispatcher_and_attached_participants(_app: Application) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 
     let author = add_member(&repository, "Abigail", Role::Write).await?;
@@ -780,7 +780,7 @@ async fn preferences_suppress_a_category_at_creation(app: Application) -> larave
 /// Notification mail is queued (not sent inline), carries the absolute
 /// target URL, and a queueing failure never fails the action.
 #[laravel::test]
-async fn notification_mail_is_queued_with_the_target_url_and_never_fatal(app: Application) -> laravel::Result<()> {
+async fn notification_mail_is_queued_with_the_target_url_and_never_fatal(_app: Application) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
     let owner = repository.user().first_or_fail().await?;
     let member = add_member(&repository, "Abigail", Role::Write).await?;

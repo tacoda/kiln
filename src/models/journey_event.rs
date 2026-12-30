@@ -74,10 +74,8 @@ impl JourneyEvent {
             Some(format!("/builds/{id}"))
         } else if let Some(id) = self.agent_run_id {
             Some(format!("/agent-runs/{id}"))
-        } else if let Some(id) = self.issue_id {
-            Some(format!("/issues/{id}"))
         } else {
-            None
+            self.issue_id.map(|id| format!("/issues/{id}"))
         }
     }
 
