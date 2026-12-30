@@ -1916,3 +1916,572 @@ async fn a_manual_run_can_target_a_chosen_branch(app: Application) -> laravel::R
 
     Ok(())
 }
+
+#[laravel::test]
+async fn workflow_page_shows_definition_last_run_and_only_its_runs(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let owner = repository.user().first_or_fail().await?;
+
+    common::seed_branch_with_files(
+        &repository,
+        "main",
+        &[
+            (".kiln/workflows/ci.toml", CI_TOML),
+            (
+                ".kiln/workflows/manual.toml",
+                "name = \"manual\"\non = \"manual\"\n\n[jobs.build]\nsteps = [{ run = \"echo manual\" }]\n",
+            ),
+        ],
+    )
+    .await?;
+
+    // A push fires the CI workflow, so it has one run; the manual one has none.
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+        branches: Vec::new(),
+    })
+    .await;
+
+    let response = app
+        .get(format!(
+            "/repositories/{}/workflows/.kiln/workflows/ci.toml",
+            repository.id
+        ))
+        .acting_as(&owner)
+        .await;
+
+    response.assert_ok();
+
+    let page = response.assert_inertia();
+
+    page.component("Workflows/Show")
+        .equals("path", ".kiln/workflows/ci.toml")
+        .equals("workflow.name", "CI")
+        .equals("definition.name", "CI")
+        .has("definition.jobs.test")
+        .has("definition.jobs.review")
+        .has("runs.data");
+
+    let props = &page.page().props;
+
+    // The run list is filtered to this workflow's path.
+    let runs = props
+        .get("runs")
+        .and_then(|value| value.get("data"))
+        .and_then(|value| value.as_array())
+        .cloned()
+        .unwrap_or_default();
+
+    assert_eq!(runs.len(), 1, "only this workflow's runs: {runs:?}");
+    assert_eq!(
+        runs[0].get("trigger").and_then(|trigger| trigger.as_str()),
+        Some("push")
+    );
+    assert_eq!(
+        runs[0].get("status").and_then(|status| status.as_str()),
+        Some("succeeded")
+    );
+
+    assert!(
+        props.get("last_run").is_some_and(|value| !value.is_null()),
+        "the latest run shows with a link"
+    );
+
+    // The manual workflow's own page shows its empty run list.
+    let response = app
+        .get(format!(
+            "/repositories/{}/workflows/.kiln/workflows/manual.toml",
+            repository.id
+        ))
+        .acting_as(&owner)
+        .await;
+
+    let page = response.assert_inertia();
+
+    page.component("Workflows/Show").equals("workflow.manual", true);
+
+    let runs = page
+        .page()
+        .props
+        .get("runs")
+        .and_then(|value| value.get("data"))
+        .and_then(|value| value.as_array())
+        .cloned()
+        .unwrap_or_default();
+
+    assert!(runs.is_empty(), "the manual workflow has no runs yet");
+
+    // An unknown path is a 404; a stranger cannot view the page.
+    app.get(format!(
+        "/repositories/{}/workflows/.kiln/workflows/nope.toml",
+        repository.id
+    ))
+    .acting_as(&owner)
+    .await
+    .assert_status(404);
+
+    let stranger = create!(app::models::User {
+        name: "Mallory".to_owned(),
+        email: "mallory@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    app.get(format!(
+        "/repositories/{}/workflows/.kiln/workflows/ci.toml",
+        repository.id
+    ))
+    .acting_as(&stranger)
+    .await
+    .assert_status(403);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn workflow_page_names_the_file_when_the_workflow_is_broken(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let owner = repository.user().first_or_fail().await?;
+
+    common::seed_branch_with_files(
+        &repository,
+        "main",
+        &[(
+            ".kiln/workflows/bad.toml",
+            "on = \"push\"\n\n[jobs.build]\nsteps = \"nope\"",
+        )],
+    )
+    .await?;
+
+    let response = app
+        .get(format!(
+            "/repositories/{}/workflows/.kiln/workflows/bad.toml",
+            repository.id
+        ))
+        .acting_as(&owner)
+        .await;
+
+    response.assert_ok();
+
+    let page = response.assert_inertia();
+
+    page.component("Workflows/Show");
+
+    let props = &page.page().props;
+
+    let error = props
+        .get("parse_error")
+        .and_then(|value| value.as_str())
+        .unwrap_or_default();
+
+    assert!(
+        error.contains(".kiln/workflows/bad.toml"),
+        "the parse error names the file: {error}"
+    );
+
+    assert!(
+        props.get("definition").is_none_or(|value| value.is_null()),
+        "no definition for a broken file"
+    );
+
+    let workflow_error = props
+        .get("workflow")
+        .and_then(|workflow| workflow.get("error"))
+        .and_then(|error| error.as_str())
+        .unwrap_or_default();
+
+    assert!(
+        workflow_error.contains(".kiln/workflows/bad.toml"),
+        "the card summary carries the same loud error: {workflow_error}"
+    );
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_paused_workflow_skips_push_schedule_and_manual_until_resumed(app: Application) -> laravel::Result<()> {
+    use laravel::time::ToSpan;
+
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let owner = repository.user().first_or_fail().await?;
+
+    common::seed_branch_with_files(
+        &repository,
+        "main",
+        &[
+            (
+                ".kiln/workflows/ci.toml",
+                "name = \"CI\"\non = [\"push\", \"manual\"]\n\n[jobs.build]\nsteps = [{ run = \"echo ci\" }]\n",
+            ),
+            (
+                ".kiln/workflows/nightly.toml",
+                "name = \"nightly\"\non = { schedule = { cron = \"* * * * *\" } }\n\n[jobs.sweep]\nsteps = [{ run = \"echo sweep\" }]\n",
+            ),
+        ],
+    )
+    .await?;
+
+    // Pause both workflows through the public endpoint.
+    for path in [".kiln/workflows/ci.toml", ".kiln/workflows/nightly.toml"] {
+        app.post(format!("/repositories/{}/workflows/pause", repository.id))
+            .acting_as(&owner)
+            .form([("path", path)])
+            .await
+            .assert_redirect();
+    }
+
+    assert!(
+        app::models::WorkflowPause::is_paused(repository.id, ".kiln/workflows/ci.toml").await?,
+        "the pause row persists"
+    );
+
+    // Push dispatch skips the paused workflow: no run for its path (the
+    // legacy commands may still fire — they are not a workflow file).
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+        branches: Vec::new(),
+    })
+    .await;
+
+    let fired = Build::query()
+        .filter(Build::repository_id.eq(repository.id) & Build::workflow_path.eq(".kiln/workflows/ci.toml"))
+        .count()
+        .await?;
+
+    assert_eq!(fired, 0, "a paused workflow does not fire on push");
+
+    // The schedule tick skips it too.
+    app::jobs::fire_due_workflows().await?;
+
+    let mut schedule = app::models::WorkflowSchedule::query()
+        .filter(
+            app::models::WorkflowSchedule::repository_id.eq(repository.id)
+                & app::models::WorkflowSchedule::path.eq(".kiln/workflows/nightly.toml"),
+        )
+        .first_or_fail()
+        .await?;
+
+    laravel::model::update!(schedule {
+        last_fired_at: laravel::now().minus(2.minutes()).timestamp(),
+    })
+    .await?;
+
+    app::jobs::fire_due_workflows().await?;
+
+    let fired = Build::query()
+        .filter(Build::repository_id.eq(repository.id) & Build::workflow_path.eq(".kiln/workflows/nightly.toml"))
+        .count()
+        .await?;
+
+    assert_eq!(fired, 0, "a paused schedule does not fire");
+
+    // A manual run is refused with the explanation, not silently dropped.
+    app.post(format!("/repositories/{}/workflow-runs", repository.id))
+        .acting_as(&owner)
+        .form([("workflow", ".kiln/workflows/ci.toml")])
+        .await
+        .assert_status(409);
+
+    // Both pauses are on the record in the journey.
+    let events = app::models::JourneyEvent::query()
+        .filter(
+            app::models::JourneyEvent::repository_id.eq(repository.id)
+                & app::models::JourneyEvent::kind.eq("workflow.paused"),
+        )
+        .count()
+        .await?;
+
+    assert_eq!(events, 2, "each pause lands in the history");
+
+    // The repository Workflows tab badges the paused workflow.
+    let response = app
+        .get(format!("/repositories/{}", repository.id))
+        .acting_as(&owner)
+        .await;
+
+    let page = response.assert_inertia();
+
+    let workflows = page
+        .page()
+        .props
+        .get("workflows")
+        .and_then(|value| value.as_array())
+        .cloned()
+        .unwrap_or_default();
+
+    let ci = workflows
+        .iter()
+        .find(|workflow| workflow.get("path").and_then(|path| path.as_str()) == Some(".kiln/workflows/ci.toml"))
+        .expect("the ci card is on the repo page");
+
+    assert_eq!(ci.get("paused").and_then(|paused| paused.as_bool()), Some(true));
+
+    // Resuming allows starts again.
+    app.post(format!("/repositories/{}/workflows/resume", repository.id))
+        .acting_as(&owner)
+        .form([("path", ".kiln/workflows/ci.toml")])
+        .await
+        .assert_redirect();
+
+    assert!(
+        !app::models::WorkflowPause::is_paused(repository.id, ".kiln/workflows/ci.toml").await?,
+        "the pause row is gone after resume"
+    );
+
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+        branches: Vec::new(),
+    })
+    .await;
+
+    let build = Build::query()
+        .filter(Build::repository_id.eq(repository.id) & Build::workflow_path.eq(".kiln/workflows/ci.toml"))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(build.status, BuildStatus::Succeeded, "push fires again after resume");
+
+    app.post(format!("/repositories/{}/workflow-runs", repository.id))
+        .acting_as(&owner)
+        .form([("workflow", ".kiln/workflows/ci.toml")])
+        .await
+        .assert_redirect();
+
+    let manual = Build::query()
+        .filter(Build::repository_id.eq(repository.id) & Build::trigger.eq("manual"))
+        .count()
+        .await?;
+
+    assert_eq!(manual, 1, "a manual run works after resume");
+
+    // The nightly workflow is still paused; the resume is on the record.
+    assert!(
+        app::models::WorkflowPause::is_paused(repository.id, ".kiln/workflows/nightly.toml").await?,
+        "the other pause row is untouched"
+    );
+
+    let events = app::models::JourneyEvent::query()
+        .filter(
+            app::models::JourneyEvent::repository_id.eq(repository.id)
+                & app::models::JourneyEvent::kind.eq("workflow.resumed"),
+        )
+        .count()
+        .await?;
+
+    assert_eq!(events, 1, "the resume lands in the history");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_paused_change_request_workflow_is_skipped_on_the_requests_head(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let author = create!(app::models::User {
+        name: "Abigail".to_owned(),
+        email: "abigail@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    create!(app::models::Membership {
+        repository_id: repository.id,
+        user_id: author.id,
+        role: app::models::Role::Write,
+    })
+    .await?;
+
+    // The workflow file lands on the default branch first, so the change
+    // request's head (cut from it) carries it and the pause endpoint can name
+    // it by path.
+    common::seed_branch_with_files(
+        &repository,
+        "main",
+        &[(
+            ".kiln/workflows/ci.toml",
+            "name = \"CI\"\non = [\"change_request\"]\n\n[jobs.build]\nsteps = [{ run = \"echo ci\" }]\n",
+        )],
+    )
+    .await?;
+
+    app.post(format!("/repositories/{}/change-requests", repository.id))
+        .acting_as(&author)
+        .form([("title", "Add the feature")])
+        .await
+        .assert_redirect();
+
+    let change_request = ChangeRequest::first_where(ChangeRequest::repository_id.eq(repository.id))
+        .await?
+        .unwrap();
+
+    app.post(format!("/repositories/{}/workflows/pause", repository.id))
+        .acting_as(&author)
+        .form([("path", ".kiln/workflows/ci.toml")])
+        .await
+        .assert_redirect();
+
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+        branches: vec![change_request.head_branch.clone()],
+    })
+    .await;
+
+    let fired = Build::query()
+        .filter(Build::repository_id.eq(repository.id) & Build::workflow_path.eq(".kiln/workflows/ci.toml"))
+        .count()
+        .await?;
+
+    assert_eq!(
+        fired, 0,
+        "a paused change_request workflow does not fire on the head branch"
+    );
+
+    // Unpaused, the same push fires it as a change request.
+    app.post(format!("/repositories/{}/workflows/resume", repository.id))
+        .acting_as(&author)
+        .form([("path", ".kiln/workflows/ci.toml")])
+        .await
+        .assert_redirect();
+
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+        branches: vec![change_request.head_branch.clone()],
+    })
+    .await;
+
+    let build = Build::query()
+        .filter(Build::repository_id.eq(repository.id) & Build::workflow_path.eq(".kiln/workflows/ci.toml"))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(build.trigger, "change_request");
+    assert_eq!(build.status, BuildStatus::Succeeded);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_paused_workflow_refuses_a_rerun_until_resumed(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let owner = repository.user().first_or_fail().await?;
+
+    common::seed_branch_with_files(&repository, "main", &[(".kiln/workflows/ci.toml", CI_TOML)]).await?;
+
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+        branches: Vec::new(),
+    })
+    .await;
+
+    let build = Build::query()
+        .filter(Build::repository_id.eq(repository.id) & Build::workflow_path.eq(".kiln/workflows/ci.toml"))
+        .first_or_fail()
+        .await?;
+
+    app.post(format!("/repositories/{}/workflows/pause", repository.id))
+        .acting_as(&owner)
+        .form([("path", ".kiln/workflows/ci.toml")])
+        .await
+        .assert_redirect();
+
+    // A re-run is a new manual start: refused while paused.
+    app.post(format!("/builds/{}/re-runs", build.id))
+        .acting_as(&owner)
+        .await
+        .assert_status(409);
+
+    app.post(format!("/repositories/{}/workflows/resume", repository.id))
+        .acting_as(&owner)
+        .form([("path", ".kiln/workflows/ci.toml")])
+        .await
+        .assert_redirect();
+
+    app.post(format!("/builds/{}/re-runs", build.id))
+        .acting_as(&owner)
+        .await
+        .assert_redirect();
+
+    let runs = Build::query()
+        .filter(Build::repository_id.eq(repository.id) & Build::workflow_path.eq(".kiln/workflows/ci.toml"))
+        .count()
+        .await?;
+
+    assert_eq!(runs, 2, "the re-run starts after resume");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn pausing_requires_write_and_a_real_workflow_path(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let owner = repository.user().first_or_fail().await?;
+
+    common::seed_branch_with_files(&repository, "main", &[(".kiln/workflows/ci.toml", CI_TOML)]).await?;
+
+    let reader = create!(app::models::User {
+        name: "Rita".to_owned(),
+        email: "rita@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    create!(app::models::Membership {
+        repository_id: repository.id,
+        user_id: reader.id,
+        role: app::models::Role::Read,
+    })
+    .await?;
+
+    // A read-only member cannot pause.
+    app.post(format!("/repositories/{}/workflows/pause", repository.id))
+        .acting_as(&reader)
+        .form([("path", ".kiln/workflows/ci.toml")])
+        .await
+        .assert_status(403);
+
+    // A path that isn't a workflow file on the default branch is refused.
+    app.post(format!("/repositories/{}/workflows/pause", repository.id))
+        .acting_as(&owner)
+        .form([("path", ".kiln/workflows/nope.toml")])
+        .await
+        .assert_status(409);
+
+    // The owner pauses: the row records who and when.
+    app.post(format!("/repositories/{}/workflows/pause", repository.id))
+        .acting_as(&owner)
+        .form([("path", ".kiln/workflows/ci.toml")])
+        .await
+        .assert_redirect();
+
+    let pause = app::models::WorkflowPause::query()
+        .filter(
+            app::models::WorkflowPause::repository_id.eq(repository.id)
+                & app::models::WorkflowPause::path.eq(".kiln/workflows/ci.toml"),
+        )
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(pause.paused_by, Some(owner.id));
+    assert!(pause.paused_at.as_second() > 0);
+
+    // Pausing twice keeps one row.
+    app.post(format!("/repositories/{}/workflows/pause", repository.id))
+        .acting_as(&owner)
+        .form([("path", ".kiln/workflows/ci.toml")])
+        .await
+        .assert_redirect();
+
+    let rows = app::models::WorkflowPause::query()
+        .filter(app::models::WorkflowPause::repository_id.eq(repository.id))
+        .count()
+        .await?;
+
+    assert_eq!(rows, 1, "one pause row per repository + path");
+
+    Ok(())
+}

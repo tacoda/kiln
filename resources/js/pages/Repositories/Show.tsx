@@ -11,6 +11,8 @@ import { FormField } from '../../components/form_field';
 import { RepositoryTabs, REPOSITORY_TABS } from '../../components/repository_tabs';
 import { SampleChecklist } from '../../components/sample_checklist';
 import { StatusBadge } from '../../components/status_badge';
+import { WorkflowRunForm } from '../../components/workflow_run_form';
+import type { WorkflowInput } from '../../components/workflow_run_form';
 
 type Build = {
     id: number;
@@ -19,6 +21,7 @@ type Build = {
     status: string;
     trigger: string;
     workflow_name: string | null;
+    workflow_path: string | null;
 };
 type Issue = { id: number; number: number; title: string; state: string };
 type ChangeRequest = { id: number; number: number; title: string; state: string; head_branch: string };
@@ -36,15 +39,6 @@ type Branch = {
     change_requests: { id: number; number: number; state: string; title: string }[];
 };
 
-type WorkflowInput = {
-    name: string;
-    type: string;
-    required: boolean;
-    default: unknown;
-    choices: string[] | null;
-    description: string | null;
-};
-
 type Workflow = {
     path: string;
     name: string | null;
@@ -52,6 +46,7 @@ type Workflow = {
     manual: boolean;
     inputs: WorkflowInput[];
     error: string | null;
+    paused: boolean;
 };
 
 type Environment = { id: number; name: string };
@@ -397,8 +392,13 @@ export default function Show({
                                             {build.trigger}
                                         </span>
                                     )}
-                                    {build.workflow_name && (
-                                        <span className="font-mono text-xs text-kiln-dim">{build.workflow_name}</span>
+                                    {build.workflow_path && (
+                                        <Link
+                                            href={`/repositories/${repository.id}/workflows/${build.workflow_path}`}
+                                            className="font-mono text-xs text-kiln-dim hover:text-ember-bright hover:underline"
+                                        >
+                                            {build.workflow_name ?? build.workflow_path}
+                                        </Link>
                                     )}
                                     <span className="break-all font-mono text-xs text-kiln-muted">{build.branch}</span>
                                     <span className="font-mono text-xs text-kiln-muted">{build.sha.slice(0, 7)}</span>
@@ -429,12 +429,20 @@ export default function Show({
                             {workflows.map((workflow) => (
                                 <li key={workflow.path} className="rounded-lg border border-kiln-border p-3">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <span className="break-words text-sm text-kiln-text">
+                                        <Link
+                                            href={`/repositories/${repository.id}/workflows/${workflow.path}`}
+                                            className="break-words text-sm text-kiln-text hover:text-ember-bright hover:underline"
+                                        >
                                             {workflow.name ?? workflow.path}
-                                        </span>
+                                        </Link>
                                         <span className="min-w-0 break-all font-mono text-xs text-kiln-muted">
                                             {workflow.path}
                                         </span>
+                                        {workflow.paused && (
+                                            <span className="rounded bg-kiln-surface2 px-1.5 py-0.5 font-mono text-xs text-kiln-dim">
+                                                paused
+                                            </span>
+                                        )}
                                         {can_write && !workflow.error && (
                                             <Link
                                                 href={`/repositories/${repository.id}/workflows/edit/${workflow.path}`}
@@ -459,11 +467,17 @@ export default function Show({
                                     )}
                                     {workflow.manual && can_write && !workflow.error && (
                                         <div className="mt-3">
-                                            <RunForm
+                                            <WorkflowRunForm
                                                 repositoryId={repository.id}
                                                 workflow={workflow}
                                                 branches={branches}
                                                 defaultBranch={default_branch}
+                                                disabled={workflow.paused}
+                                                disabledReason={
+                                                    workflow.paused
+                                                        ? 'this workflow is paused — open its page to resume it'
+                                                        : undefined
+                                                }
                                             />
                                         </div>
                                     )}
@@ -1298,112 +1312,6 @@ function SampleActionButton({ action }: { action: SampleAction }) {
             <Button type="submit" variant="secondary" className="px-3 py-1.5 text-xs">
                 {action.label}
             </Button>
-        </Form>
-    );
-}
-
-function RunForm({
-    repositoryId,
-    workflow,
-    branches,
-    defaultBranch,
-}: {
-    repositoryId: number;
-    workflow: Workflow;
-    branches: Branch[];
-    defaultBranch: string;
-}) {
-    const [values, setValues] = useState<Record<string, string>>(() => {
-        const initial: Record<string, string> = {};
-
-        for (const input of workflow.inputs) {
-            const initialText = (value: unknown): string => {
-                if (typeof value === 'string') return value;
-                if (typeof value === 'number' || typeof value === 'boolean') return String(value);
-                return value == null ? '' : JSON.stringify(value);
-            };
-
-            initial[input.name] = input.default == null ? '' : initialText(input.default);
-        }
-
-        return initial;
-    });
-
-    const payload = JSON.stringify(
-        Object.fromEntries(
-            workflow.inputs
-                .filter((input) => values[input.name] !== '')
-                .map((input) => [
-                    input.name,
-                    input.type === 'number'
-                        ? Number(values[input.name])
-                        : input.type === 'boolean'
-                          ? values[input.name] === 'true'
-                          : values[input.name],
-                ]),
-        ),
-    );
-
-    const field = 'rounded border border-kiln-border-bright bg-kiln-surface px-2 py-1 font-mono text-xs text-kiln-text';
-
-    return (
-        <Form action={`/repositories/${repositoryId}/workflow-runs`} method="post" className="space-y-2">
-            {({ processing }) => (
-                <>
-                    <label className="flex flex-wrap items-center gap-2">
-                        <span className="shrink-0 font-mono text-xs text-zinc-500">branch</span>
-                        <select name="branch" defaultValue={defaultBranch} className={`${field} min-w-0 max-w-full`}>
-                            {branches.map((branch) => (
-                                <option key={branch.name} value={branch.name}>
-                                    {branch.name}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-                    {workflow.inputs.map((input) => (
-                        <label
-                            key={input.name}
-                            className="flex flex-wrap items-center gap-2"
-                            title={input.description ?? undefined}
-                        >
-                            <span className="shrink-0 font-mono text-xs text-kiln-muted">{input.name}</span>
-                            {input.type === 'choice' ? (
-                                <select
-                                    className={`${field} min-w-0 max-w-full`}
-                                    value={values[input.name]}
-                                    onChange={(event) => setValues({ ...values, [input.name]: event.target.value })}
-                                >
-                                    {(input.choices ?? []).map((choice) => (
-                                        <option key={choice}>{choice}</option>
-                                    ))}
-                                </select>
-                            ) : input.type === 'boolean' ? (
-                                <select
-                                    className={`${field} min-w-0 max-w-full`}
-                                    value={values[input.name] || 'false'}
-                                    onChange={(event) => setValues({ ...values, [input.name]: event.target.value })}
-                                >
-                                    <option>true</option>
-                                    <option>false</option>
-                                </select>
-                            ) : (
-                                <input
-                                    type={input.type === 'number' ? 'number' : 'text'}
-                                    className={`${field} min-w-0 max-w-full`}
-                                    required={input.required}
-                                    value={values[input.name]}
-                                    onChange={(event) => setValues({ ...values, [input.name]: event.target.value })}
-                                />
-                            )}
-                        </label>
-                    ))}
-                    <input type="hidden" name="workflow" value={workflow.path} />
-                    <input type="hidden" name="inputs" value={payload} />
-                    <Button type="submit" processing={processing} className="px-4 py-1.5 text-xs">
-                        Run
-                    </Button>
-                </>
-            )}
         </Form>
     );
 }

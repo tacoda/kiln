@@ -7,7 +7,9 @@ use laravel::process::Process;
 use laravel::time::ToSpan;
 use serde_json::json;
 
-use crate::models::{Build, ChangeRequest, Forge, Issue, Membership, Mirror, Repository, RepositoryPolicy, User};
+use crate::models::{
+    Build, ChangeRequest, Forge, Issue, Membership, Mirror, Repository, RepositoryPolicy, User, WorkflowPause,
+};
 use crate::support;
 use crate::workflows::definition;
 
@@ -248,7 +250,17 @@ pub async fn show(user: Authenticated<User>, repository: Repository, request: Re
 
     // The workflows the default branch declares, with their triggers and the
     // inputs a manual run must carry. A file that doesn't parse shows its
-    // error — the same loud failure the firing would raise.
+    // error — the same loud failure the firing would raise. Each card also
+    // carries its pause state, so the Workflows tab can badge paused
+    // workflows and link to their pages.
+    let paused_paths: Vec<String> = WorkflowPause::query()
+        .filter(WorkflowPause::repository_id.eq(repository.id))
+        .get()
+        .await?
+        .into_iter()
+        .map(|pause| pause.path)
+        .collect();
+
     let mut workflows = Vec::new();
 
     for (path, text) in support::workflow_files(repository.id, &default_branch).await? {
@@ -275,10 +287,12 @@ pub async fn show(user: Authenticated<User>, repository: Repository, request: Re
                         "description": input.description,
                     }))
                     .collect::<Vec<_>>(),
+                "paused": paused_paths.contains(&path),
             })),
             Err(error) => workflows.push(json!({
                 "path": path,
                 "error": error.to_string(),
+                "paused": paused_paths.contains(&path),
             })),
         }
     }

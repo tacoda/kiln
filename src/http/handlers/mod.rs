@@ -40,4 +40,6 @@ pub mod sample_repository;
 pub mod search;
 pub mod settings;
 pub mod workflow_builder;
+pub mod workflow_pauses;
 pub mod workflow_runs;
+pub mod workflows;

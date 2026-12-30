@@ -1,7 +1,7 @@
 use laravel::prelude::*;
 use laravel::validation::Valid;
 
-use crate::models::{Repository, RepositoryPolicy, User};
+use crate::models::{Repository, RepositoryPolicy, User, WorkflowPause};
 use crate::support;
 use crate::workflows::definition;
 
@@ -59,6 +59,16 @@ pub async fn store(
         .iter()
         .find(|(path, _)| path == &input.workflow)
         .ok_or_else(|| support::refused(format!("no workflow named {} on {branch}", input.workflow)))?;
+
+    // A paused workflow refuses a manual run with the reason, instead of
+    // silently starting nothing.
+    if WorkflowPause::is_paused(repository.id, &input.workflow).await? {
+        return Err(support::refused(format!(
+            "{} is paused — resume it on its workflow page to run it by hand",
+            input.workflow
+        ))
+        .into());
+    }
 
     let workflow = definition::parse(&input.workflow, text)?;
 
