@@ -288,6 +288,16 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
         .first()
         .await?;
 
+    // The Code tab reads the root tree of the default branch. An empty
+    // repository (no commits yet) shows an empty tree.
+    let code = match support::resolve_branch(repository.id, &default_branch).await? {
+        Some(_) => json!({
+            "ref": default_branch,
+            "entries": support::tree_at_ref(repository.id, &default_branch, "").await?,
+        }),
+        None => json!({ "ref": default_branch, "entries": Vec::<support::TreeEntry>::new() }),
+    };
+
     // The deploy story: the repository's targets, and what is live where.
     let environments = crate::models::Environment::query()
         .filter(crate::models::Environment::repository_id.eq(repository.id))
@@ -321,6 +331,7 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
             default_branch,
             branches,
             mirror,
+            code,
         },
     ))
 }

@@ -12,20 +12,30 @@ pub use artifacts as artifact_store;
 pub use refusal::{Refusal, refused};
 pub use shell::shell;
 
+/// The commit identity for changes an agent files from a `kiln/agent` step:
+/// distinct from any person so history shows the agent origin, while the
+/// change-request and run linkage on the record ties the commit to the
+/// request it belongs to. Browser commits use the signed-in user instead.
+pub const AGENT_COMMIT_NAME: &str = "kiln-agent";
+pub const AGENT_COMMIT_EMAIL: &str = "agent@kiln.local";
+
 pub use code_plan::{CodePlan, code_plan};
 pub use git::{
-    BranchInfo, CommitInfo, RefFile, ahead_behind, attach_worktree, branch_commits, branch_diff, branch_exists,
-    build_dir, configure_repository, create_branch, create_change_branch, create_repository, default_branch,
+    BlobAtRef, BranchInfo, CommitDetails, CommitInfo, MAX_INLINE_TEXT_BYTES, RefFile, RefPathKind, TreeEntry,
+    ahead_behind, attach_worktree, blob_at_ref, branch_commits, branch_diff, branch_exists, build_dir, commit_details,
+    commit_diff, configure_repository, create_branch, create_change_branch, create_repository, default_branch,
     delete_branch, delete_branch_lease, ensure_repository_dir, files_at_ref, head_commit, head_sha,
-    install_default_branch_hook, is_ancestor, list_branches, merge_base, merge_dir, remove_worktree, repository_dir,
-    seed_repository, set_default_branch, update_branch_ref, validate_branch_name, workflow_files, worktree_dir,
+    install_default_branch_hook, is_ancestor, list_branches, list_commits, merge_base, merge_dir, raw_blob_at_ref,
+    ref_path_kind, remove_worktree, repository_dir, resolve_branch, resolve_commit, seed_repository, set_default_branch,
+    tree_at_ref, update_branch_ref, validate_branch_name, validate_ref_name, validate_tree_path, workflow_files,
+    worktree_dir,
 };
 pub use git_token::{
     authenticate as authenticate_git_token, authenticate_bearer as authenticate_api_token, hash as git_token_hash,
     issue as issue_git_token,
 };
 pub use worktree::{
-    DiffFile, DiffLine, abort_rebase as abort_rebase_worktree, commit as commit_worktree,
+    DiffFile, DiffLine, abort_rebase as abort_rebase_worktree, commit_as as commit_worktree_as,
     conflicts as worktree_conflicts, continue_rebase as continue_rebase_worktree, delete as delete_worktree_file,
     diff as worktree_diff, dir as worktree_dir_of, exists as worktree_exists, files as worktree_files,
     fire_checks as fire_change_checks, fire_config_check, jail as jail_to_worktree, parse_diff,

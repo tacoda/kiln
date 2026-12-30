@@ -87,7 +87,7 @@ async fn a_moved_base_rebases_in_the_worktree(app: Application) -> laravel::Resu
 
     // The author commits a non-conflicting change in the worktree.
     support::write_worktree_file(&change_request, "docs/notes.md", "fresh\n").await?;
-    support::commit_worktree(&change_request, "the change").await?;
+    support::commit_worktree_as(&change_request, "the change", "Taylor", "taylor@kiln.test").await?;
 
     push_commit_onto_base(&repository).await?;
 
@@ -146,7 +146,8 @@ async fn a_conflicting_rebase_waits_in_the_files_tab(app: Application) -> larave
 
     // Both sides rewrite the same file: the rebase cannot apply cleanly.
     support::write_worktree_file(&change_request, "README.md", "changed by the change\n").await?;
-    let before = support::commit_worktree(&change_request, "rewrites the readme").await?;
+    let before =
+        support::commit_worktree_as(&change_request, "rewrites the readme", "Taylor", "taylor@kiln.test").await?;
 
     push_commit_onto_base(&repository).await?;
 
@@ -236,7 +237,7 @@ async fn an_aborted_rebase_returns_the_branch(app: Application) -> laravel::Resu
         .unwrap();
 
     support::write_worktree_file(&change_request, "README.md", "changed by the change\n").await?;
-    support::commit_worktree(&change_request, "rewrites the readme").await?;
+    support::commit_worktree_as(&change_request, "rewrites the readme", "Taylor", "taylor@kiln.test").await?;
 
     push_commit_onto_base(&repository).await?;
 
@@ -354,7 +355,7 @@ async fn a_rebase_against_a_non_default_base_branch(app: Application) -> laravel
 
     // A non-conflicting change in the worktree.
     support::write_worktree_file(&change_request, "docs/notes.md", "fresh\n").await?;
-    support::commit_worktree(&change_request, "the change").await?;
+    support::commit_worktree_as(&change_request, "the change", "Taylor", "taylor@kiln.test").await?;
 
     // The base branch (not the default branch) moves.
     push_commit_onto_branch(&repository, "release").await?;

@@ -40,7 +40,7 @@ pub async fn create_workflow(
 
     support::write_worktree_file(&change_request, &path, toml).await?;
 
-    support::commit_worktree(&change_request, &title).await?;
+    support::commit_worktree_as(&change_request, &title, &author.name, &author.email).await?;
 
     let build_id = support::fire_config_check(&change_request, &path).await?;
 

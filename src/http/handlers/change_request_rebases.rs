@@ -18,7 +18,7 @@ pub async fn store(user: Authenticated<User>, change_request: ChangeRequest) -> 
         return Err(crate::support::refused("this change request has already been decided").into());
     }
 
-    let conflicted = support::rebase_worktree(&change_request).await?;
+    let conflicted = support::rebase_worktree(&change_request, &user.name, &user.email).await?;
 
     if conflicted {
         crate::actions::record_journey(
@@ -53,7 +53,7 @@ pub async fn continue_rebase(user: Authenticated<User>, change_request: ChangeRe
         return Err(crate::support::refused("this change request has already been decided").into());
     }
 
-    let still = support::continue_rebase_worktree(&change_request).await?;
+    let still = support::continue_rebase_worktree(&change_request, &user.name, &user.email).await?;
 
     if still {
         return Ok(Redirect::to(format!("/change-requests/{}/files", change_request.id)));

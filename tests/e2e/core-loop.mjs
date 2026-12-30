@@ -57,6 +57,22 @@ try {
     await page.getByRole('tab', { name: 'Changes' }).click();
     await page.waitForURL(/\/repositories\/\d+(\?|$)/);
 
+    step('browse the repository code in the browser');
+    await page.getByRole('tab', { name: 'Code' }).click();
+    await page.waitForURL(/\/repositories\/\d+\?tab=code/);
+    await page.getByRole('link', { name: 'README.md' }).click();
+    await page.waitForURL(/\/repositories\/\d+\/code\/README\.md/);
+    await page.getByText(`# ${repoName}`).waitFor({ timeout: 10_000 });
+
+    step('browse commits and a commit diff');
+    await page.goto(`${repositoryUrl}?tab=code`);
+    await page.getByRole('link', { name: /main · commits/ }).click();
+    await page.waitForURL(/\/repositories\/\d+\/commits\/main/);
+    await page.locator('a[href*="/commit/"]').first().click();
+    await page.waitForURL(/\/repositories\/\d+\/commit\/[0-9a-f]{40}/);
+    await page.getByText('diff against').waitFor({ timeout: 10_000 });
+    await page.getByText('README.md').first().waitFor({ timeout: 10_000 });
+
     step('open a change request');
     await page.fill('input[name="title"]', `E2E change ${stamp}`);
     await page.getByRole('button', { name: 'Open change request' }).click();

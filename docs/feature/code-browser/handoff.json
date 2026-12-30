@@ -1,0 +1,297 @@
+{
+    "counters": {
+        "F": 32,
+        "P": 8,
+        "S": 4
+    },
+    "design": {
+        "paradigm": "procedural",
+        "slices": {
+            "S1": {
+                "oracle": "tests/code_browser.rs",
+                "public_oracle": {
+                    "expected": "F18",
+                    "falsifier": "F19",
+                    "promises": ["P5"],
+                    "stimulus": "F17"
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "src/http/handlers/code.rs"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "resources/js/pages/Code/Show.tsx"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "tests/code_browser.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/git.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/routes/web.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/mod.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/repositories.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Repositories/Show.tsx"
+                    }
+                ],
+                "verification": ["cargo test --test code_browser -- --test-threads=1"]
+            },
+            "S2": {
+                "oracle": "tests/commits.rs",
+                "public_oracle": {
+                    "expected": "F22",
+                    "falsifier": "F23",
+                    "promises": ["P6"],
+                    "stimulus": "F21"
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "src/http/handlers/commits.rs"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "resources/js/pages/Commits/Show.tsx"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "tests/commits.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/git.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/routes/web.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/mod.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/branches.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/change_requests.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Branches/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/ChangeRequests/Show.tsx"
+                    }
+                ],
+                "verification": ["cargo test --test commits -- --test-threads=1"]
+            },
+            "S3": {
+                "oracle": "tests/attribution.rs",
+                "public_oracle": {
+                    "expected": "F27",
+                    "falsifier": "F28",
+                    "promises": ["P7"],
+                    "stimulus": "F26"
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "tests/attribution.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/worktree.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/mod.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/change_request_files.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/change_request_rebases.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/workflows/agent_session.rs"
+                    }
+                ],
+                "verification": ["cargo test --test attribution -- --test-threads=1"]
+            },
+            "S4": {
+                "oracle": "tests/diffs.rs",
+                "public_oracle": {
+                    "expected": "F31",
+                    "falsifier": "F32",
+                    "promises": ["P8"],
+                    "stimulus": "F30"
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "src/support/worktree.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/git.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/mod.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/diffs.rs"
+                    }
+                ],
+                "verification": ["cargo test --test diffs -- --test-threads=1"]
+            }
+        }
+    },
+    "facts": {
+        "F1": "GitHub issue tacoda/kiln#7: Browse repository code, commits, and branches in the browser. A person can open a repository, read files on any branch, browse commit history and a commit's diff, see who authored each commit, and follow a commit or change-request branch. Requirements: (1) Repository Code view (?tab=code, deep-linkable path): file tree for the selected ref (default branch), directory navigation and breadcrumbs, file viewer with line numbers, markdown preview toggle, image preview, binary download, size guard for huge text files (download instead); deep link to a file path; missing path/ref is a clean refusal; enforce RepositoryPolicy::view; reject path traversal. (2) Branches: list branches (default marked, short SHA, latest commit summary/time, link to browse at that ref); change-request branches link to their change request. (3) Commits: list recent commits on the selected ref (short SHA, subject, author name/email, relative/absolute date, link to commit); commit page shows metadata and the diff against its parent; the change-request page lists its commits (base..head). (4) Commit attribution: browser commits use the signed-in user's name/email (-c user.name/email); agent commits from kiln/agent steps use a distinct documented agent identity (kiln-agent <agent@kiln.local>); existing tests asserting the old kiln identity are updated; history views show authors. (5) Diff robustness: fix the hand-rolled diff parser or pass suitable git flags so renames, quoted paths and hunk headers don't break commit/CR diffs; merge-commit and root-commit diffs handle no parent cleanly. (6) Tests: real git fixture with branches, multiple files, commits, markdown/binary files; route permission tests; path traversal refusal; missing file; commit diff; CR commit list; author attribution for browser and agent commits; E2E browse smoke.",
+        "F10": "See what changed and who did it",
+        "F12": "Honest authorship in history",
+        "F13": "Diff robustness: renamed, quoted, binary, root and merge commit diffs render correctly",
+        "F14": "Diffs that don't corrupt",
+        "F15": "P1",
+        "F16": "Browse code: the Code tab and /code deep links show the tree and file viewer on any branch",
+        "F17": "GET /repositories/:id?tab=code and /repositories/:id/code/<path>?ref=<branch>",
+        "F18": "Tree entries, breadcrumbs, file content with line numbers, markdown/image/binary handling, size guard, download",
+        "F19": "Missing tree, missing file viewer, traversal accepted, or permission bypass",
+        "F2": "Read hosted code in the browser",
+        "F20": "P2",
+        "F21": "GET /repositories/:id/commits/<branch>, /repositories/:id/commit/<sha>, /change-requests/:id",
+        "F22": "Commit list with authors and links, commit page with metadata and parent diff, CR page lists base..head commits",
+        "F23": "Missing commit list, wrong diff, missing authors, or CR without commits",
+        "F24": "P3",
+        "F25": "Commit attribution: browser commit shows the signed-in user as author, agent commit shows kiln-agent",
+        "F26": "POST /change-requests/:id/files/commit by a user; kiln/agent step with file = true",
+        "F27": "git log author is the user's name/email for browser commits and kiln-agent <agent@kiln.local> for agent commits",
+        "F28": "Browser commit authored as kiln, or agent commit without the agent identity",
+        "F29": "P4",
+        "F3": "A person can browse a repository's code in the browser on any branch: file tree, directory navigation, breadcrumbs, file viewer with line numbers, markdown and image previews, binary and oversized-file download, deep-linkable paths, with view permission enforced and path traversal refused",
+        "F30": "git diff output with renames, quoted paths, binary files, root and merge commits",
+        "F31": "parse_diff and commit diffs attribute every line to the right file with correct paths and line numbers",
+        "F32": "A renamed, quoted, or binary file corrupts the file list or line numbers",
+        "F4": "A person can browse branches and commit history with authors: branch list with default marked and change-request links, recent commits on a ref, a commit page with metadata and diff against its parent, and the change-request page listing its commits from base to head",
+        "F5": "Commits carry honest attribution: browser commits use the signed-in user's name and email, agent commits from kiln/agent steps use the documented kiln-agent identity, and history views show authors",
+        "F6": "Diffs render correctly for renames, quoted paths, binary files, hunk headers, and root or merge commits without a parent",
+        "F8": "Read hosted code without cloning",
+        "F9": "Browse history: list branches and commits on a ref, open a commit's diff, see CR commits"
+    },
+    "product": {
+        "promises": [
+            {
+                "id": "P1",
+                "kind": "Outcome",
+                "text": "F3"
+            },
+            {
+                "id": "P2",
+                "kind": "Outcome",
+                "text": "F4"
+            },
+            {
+                "id": "P3",
+                "kind": "Outcome",
+                "text": "F5"
+            },
+            {
+                "id": "P4",
+                "kind": "Outcome",
+                "text": "F6"
+            },
+            {
+                "id": "P5",
+                "kind": "Outcome",
+                "text": "F15"
+            },
+            {
+                "id": "P6",
+                "kind": "Outcome",
+                "text": "F20"
+            },
+            {
+                "id": "P7",
+                "kind": "Outcome",
+                "text": "F24"
+            },
+            {
+                "id": "P8",
+                "kind": "Outcome",
+                "text": "F29"
+            }
+        ],
+        "slices": [
+            {
+                "id": "S1",
+                "observation": "F16",
+                "promises": ["P5"],
+                "work": {
+                    "size": "M",
+                    "value": "F8"
+                }
+            },
+            {
+                "id": "S2",
+                "observation": "F9",
+                "promises": ["P6"],
+                "work": {
+                    "size": "M",
+                    "value": "F10"
+                }
+            },
+            {
+                "id": "S3",
+                "observation": "F25",
+                "promises": ["P7"],
+                "work": {
+                    "size": "S",
+                    "value": "F12"
+                }
+            },
+            {
+                "id": "S4",
+                "observation": "F13",
+                "promises": ["P8"],
+                "work": {
+                    "size": "S",
+                    "value": "F14"
+                }
+            }
+        ]
+    },
+    "request": "F1",
+    "schema": "nwdes.handoff",
+    "scope": {
+        "id": "code-browser",
+        "kind": "Feature"
+    },
+    "version": 4,
+    "work": {
+        "size": "L",
+        "value": "F2"
+    }
+}

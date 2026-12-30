@@ -72,6 +72,12 @@ encodes:
   direct pushes.
 - **Browser-first.** All development happens on the server, reached from
   the browser; cloning stays as the optional path.
+- **Commit attribution.** Commits made from the browser (worktree commits,
+  rebases) are authored by the signed-in user. Commits made by kiln itself —
+  agent steps and workflow-driven operations — use the dedicated agent
+  identity `kiln-agent <agent@kiln.local>` (constants `AGENT_COMMIT_NAME` /
+  `AGENT_COMMIT_EMAIL` in `src/support/mod.rs`), so agent work is always
+  distinguishable in the history.
 
 ## Evidence before the decision
 

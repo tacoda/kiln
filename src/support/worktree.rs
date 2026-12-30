@@ -109,45 +109,97 @@ pub async fn diff(change_request: &ChangeRequest) -> laravel::Result<Vec<DiffFil
         .await?
         .ensure_successful()?;
 
-    let output = Process::new(["git", "diff", &change_request.base_branch])
-        .path(&worktree)
-        .run()
-        .await?
-        .ensure_successful()?
-        .output()
-        .to_string();
+    // `--no-renames` keeps renames as delete+add (the parser's bread and
+    // butter); `core.quotePath=false` keeps non-ASCII paths unquoted.
+    let output = Process::new([
+        "git",
+        "-c",
+        "core.quotePath=false",
+        "diff",
+        "--no-renames",
+        "--no-ext-diff",
+        &change_request.base_branch,
+    ])
+    .path(&worktree)
+    .run()
+    .await?
+    .ensure_successful()?
+    .output()
+    .to_string();
 
     Ok(parse_diff(&output))
 }
 
-/// Parses `git diff` text into files and lines. Shared by the worktree diff
-/// and the branch diff against a base ref.
+/// Extended diff headers carry no content. Content lines always start with
+/// `+`, `-`, or a space, so these prefixes never match one.
+const EXTENDED_HEADERS: [&str; 12] = [
+    "index ",
+    "old mode ",
+    "new mode ",
+    "deleted file ",
+    "new file ",
+    "copy from ",
+    "copy to ",
+    "rename from ",
+    "rename to ",
+    "similarity index ",
+    "dissimilarity index ",
+    "\\ No newline",
+];
+
+/// Parses `git diff` text into files and lines. Shared by the worktree diff,
+/// the branch diff against a base ref, and a commit's diff against its parent.
+/// Callers pass `--no-renames -c core.quotePath=false` so paths arrive raw;
+/// C-quoted paths (control characters in a name) are still unquoted here.
 pub fn parse_diff(output: &str) -> Vec<DiffFile> {
     let mut files = Vec::<DiffFile>::new();
 
     // The new side's line counter, restarted by every hunk header.
     let mut new_line: Option<u64> = None;
+    // Whether the current file has seen a hunk: `---`/`+++` name the file
+    // only in the header block, before the first `@@` (a deleted line whose
+    // text starts with `-- ` would otherwise look like a header).
+    let mut seen_hunk = false;
 
     for line in output.lines() {
-        if let Some(rest) = line.strip_prefix("diff --git a/") {
-            let path = rest.rsplit(" b/").next().unwrap_or(rest).to_owned();
+        if let Some(rest) = line.strip_prefix("diff --git ") {
             files.push(DiffFile {
-                path,
+                path: diff_header_path(rest),
                 lines: Vec::new(),
             });
+            seen_hunk = false;
             continue;
         }
 
         let Some(file) = files.last_mut() else { continue };
 
-        if let Some(header) = line.strip_prefix("@@") {
-            // `@@ -1,2 +3,4 @@`: the new side starts at the number after
-            // the `+`.
-            new_line = header
-                .split('+')
-                .nth(1)
-                .and_then(|rest| rest.split(',').next())
-                .and_then(|start| start.trim().parse().ok());
+        if !seen_hunk {
+            if let Some(rest) = line.strip_prefix("+++ ") {
+                if rest != "/dev/null" {
+                    file.path = strip_diff_prefix(rest);
+                }
+                continue;
+            }
+
+            if let Some(rest) = line.strip_prefix("--- ") {
+                if rest != "/dev/null" {
+                    file.path = strip_diff_prefix(rest);
+                }
+                continue;
+            }
+        }
+
+        if line.starts_with("@@") {
+            // `@@ -oldStart[,oldCount] +newStart[,newCount] @@ section`:
+            // the new side starts at the number in the second range.
+            new_line = line
+                .split_whitespace()
+                .nth(2)
+                .and_then(|range| range.strip_prefix('+'))
+                .and_then(|range| range.split(',').next())
+                .and_then(|start| start.parse().ok());
+
+            seen_hunk = true;
 
             file.lines.push(DiffLine {
                 kind: "hunk".to_owned(),
@@ -158,26 +210,25 @@ pub fn parse_diff(output: &str) -> Vec<DiffFile> {
             continue;
         }
 
-        let kind = if line.starts_with("+++")
-            || line.starts_with("---")
-            || line.starts_with("index ")
-            || line.starts_with("new file")
-            || line.starts_with("\\ No newline")
-        {
+        if line.starts_with("Binary files ") {
+            file.lines.push(DiffLine {
+                kind: "binary".to_owned(),
+                text: line.to_owned(),
+                number: None,
+            });
             continue;
-        } else if line.starts_with('+') {
-            "add"
-        } else if line.starts_with('-') {
-            "del"
-        } else {
-            "context"
-        };
+        }
 
-        let text = match kind {
-            "add" => line.strip_prefix('+').unwrap_or(line),
-            "del" => line.strip_prefix('-').unwrap_or(line),
-            "context" => line.strip_prefix(' ').unwrap_or(line),
-            _ => line,
+        if EXTENDED_HEADERS.iter().any(|prefix| line.starts_with(prefix)) {
+            continue;
+        }
+
+        let (kind, text) = if let Some(text) = line.strip_prefix('+') {
+            ("add", text)
+        } else if let Some(text) = line.strip_prefix('-') {
+            ("del", text)
+        } else {
+            ("context", line.strip_prefix(' ').unwrap_or(line))
         };
 
         // Additions and context sit on the new side; deletions don't.
@@ -197,19 +248,90 @@ pub fn parse_diff(output: &str) -> Vec<DiffFile> {
     files
 }
 
-/// Rebases the change branch onto the base branch. On a conflict the rebase
-/// stays mid-flight: the conflicted files sit in the worktree with their
-/// markers, and the Files tab settles them — continue or abort there.
-/// Returns whether the rebase is waiting for resolution.
-pub async fn rebase(change_request: &ChangeRequest) -> laravel::Result<bool> {
+/// The path from a `diff --git a/<old> b/<new>` header line, used until the
+/// `---`/`+++` lines name the file properly. Splits at the last ` b/` so a
+/// space in the old path does not break it.
+fn diff_header_path(rest: &str) -> String {
+    // Git terminates a header path containing whitespace with a tab.
+    let rest = rest.strip_suffix('\t').unwrap_or(rest);
+
+    match rest.rfind(" b/") {
+        Some(index) => unquote_diff_path(&rest[index + 3..]),
+        None => unquote_diff_path(rest),
+    }
+}
+
+/// Strips the `a/`/`b/` prefix a `---`/`+++` header line carries.
+fn strip_diff_prefix(path: &str) -> String {
+    // A quoted path carries the prefix inside the quotes; a path with
+    // whitespace is tab-terminated outside them.
+    let path = unquote_diff_path(path.strip_suffix('\t').unwrap_or(path));
+
+    path.strip_prefix("a/")
+        .or_else(|| path.strip_prefix("b/"))
+        .unwrap_or(&path)
+        .to_owned()
+}
+
+/// Unquotes git's C-style quoted path (`"caf\303\251.txt"` → `café.txt`).
+fn unquote_diff_path(path: &str) -> String {
+    let Some(inner) = path.strip_prefix('"').and_then(|rest| rest.strip_suffix('"')) else {
+        return path.to_owned();
+    };
+
+    let mut out: Vec<u8> = Vec::new();
+    let mut rest = inner.as_bytes().iter();
+
+    while let Some(&byte) = rest.next() {
+        if byte != b'\\' {
+            out.push(byte);
+            continue;
+        }
+
+        match rest.next() {
+            Some(b'n') => out.push(b'\n'),
+            Some(b't') => out.push(b'\t'),
+            Some(b'r') => out.push(b'\r'),
+            Some(b'"') => out.push(b'"'),
+            Some(b'\\') => out.push(b'\\'),
+            Some(&digit @ b'0'..=b'7') => {
+                let mut octal = vec![digit];
+                for _ in 0..2 {
+                    match rest.next() {
+                        Some(&next @ b'0'..=b'7') => octal.push(next),
+                        _ => break,
+                    }
+                }
+                let text = std::str::from_utf8(&octal).unwrap_or("0");
+                if let Ok(value) = u8::from_str_radix(text, 8) {
+                    out.push(value);
+                }
+            }
+            Some(&other) => {
+                out.push(b'\\');
+                out.push(other);
+            }
+            None => out.push(b'\\'),
+        }
+    }
+
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// Rebases the change branch onto the base branch as `name <email>` (the
+/// signed-in person in the browser). On a conflict the rebase stays mid-flight:
+/// the conflicted files sit in the worktree with their markers, and the Files
+/// tab settles them — continue or abort there. Returns whether the rebase is
+/// waiting for resolution.
+pub async fn rebase(change_request: &ChangeRequest, name: &str, email: &str) -> laravel::Result<bool> {
     let worktree = worktree_dir(change_request.id);
 
     let result = Process::new([
         "git",
         "-c",
-        "user.name=kiln",
+        &format!("user.name={}", sanitize_identity(name, "kiln")),
         "-c",
-        "user.email=kiln@localhost",
+        &format!("user.email={}", sanitize_identity(email, "kiln@localhost")),
         "rebase",
         &change_request.base_branch,
     ])
@@ -274,10 +396,10 @@ pub async fn conflicts(change_request: &ChangeRequest) -> laravel::Result<Vec<St
         .collect())
 }
 
-/// Continues the mid-flight rebase: stages the settled files and asks git
-/// to apply them. Returns whether the rebase still runs — the next commit
-/// of a multi-commit change can conflict in turn.
-pub async fn continue_rebase(change_request: &ChangeRequest) -> laravel::Result<bool> {
+/// Continues the mid-flight rebase as `name <email>`: stages the settled
+/// files and asks git to apply them. Returns whether the rebase still runs —
+/// the next commit of a multi-commit change can conflict in turn.
+pub async fn continue_rebase(change_request: &ChangeRequest, name: &str, email: &str) -> laravel::Result<bool> {
     let worktree = worktree_dir(change_request.id);
 
     if !rebasing(change_request).await? {
@@ -320,9 +442,9 @@ pub async fn continue_rebase(change_request: &ChangeRequest) -> laravel::Result<
     let result = Process::new([
         "git",
         "-c",
-        "user.name=kiln",
+        &format!("user.name={}", sanitize_identity(name, "kiln")),
         "-c",
-        "user.email=kiln@localhost",
+        &format!("user.email={}", sanitize_identity(email, "kiln@localhost")),
         "-c",
         "core.editor=true",
         "rebase",
@@ -483,10 +605,33 @@ pub async fn status(change_request: &ChangeRequest) -> laravel::Result<Vec<Strin
         .collect())
 }
 
-/// Commits everything in the worktree and returns the new tip. The caller
-/// fires checks on it. Refused while a rebase is mid-flight: the commit
-/// would trample the rebase's state.
-pub async fn commit(change_request: &ChangeRequest, message: &str) -> laravel::Result<String> {
+/// Git `-c user.name=...` values must be single-line and non-empty; a person
+/// whose name cleans up to nothing still gets a valid identity.
+fn sanitize_identity(value: &str, fallback: &str) -> String {
+    let cleaned: String = value
+        .chars()
+        .filter(|c| !c.is_control())
+        .collect::<String>()
+        .trim()
+        .to_owned();
+
+    if cleaned.is_empty() {
+        fallback.to_owned()
+    } else {
+        cleaned
+    }
+}
+
+/// Commits everything in the worktree as `name <email>` and returns the new
+/// tip. The caller fires checks on it. Browser commits pass the signed-in
+/// user; agent-filed work passes the agent identity. Refused while a rebase is
+/// mid-flight: the commit would trample the rebase's state.
+pub async fn commit_as(
+    change_request: &ChangeRequest,
+    message: &str,
+    name: &str,
+    email: &str,
+) -> laravel::Result<String> {
     let worktree = worktree_dir(change_request.id);
 
     if rebasing(change_request).await? {
@@ -508,9 +653,9 @@ pub async fn commit(change_request: &ChangeRequest, message: &str) -> laravel::R
     Process::new([
         "git",
         "-c",
-        "user.name=kiln",
+        &format!("user.name={}", sanitize_identity(name, "kiln")),
         "-c",
-        "user.email=kiln@localhost",
+        &format!("user.email={}", sanitize_identity(email, "kiln@localhost")),
         "commit",
         "-m",
         message,

@@ -254,7 +254,7 @@ pub async fn commit(
         return Err(crate::support::refused("this change request has already been decided").into());
     }
 
-    let sha = support::commit_worktree(&change_request, &input.message).await?;
+    let sha = support::commit_worktree_as(&change_request, &input.message, &user.name, &user.email).await?;
 
     let build_id = support::fire_change_checks(&change_request).await?;
 
