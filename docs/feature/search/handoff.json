@@ -1,0 +1,264 @@
+{
+"counters": {
+"F": 35,
+"P": 8,
+"S": 4
+},
+"design": {
+"paradigm": "object_oriented",
+"slices": {
+"S1": {
+"oracle": "tests/search.rs",
+"public_oracle": {
+"expected": "F26",
+"falsifier": "F27",
+"promises": [
+"P6"
+],
+"stimulus": "F25"
+},
+"targets": [
+{
+"change": "Extend",
+"path": "tests/search.rs"
+},
+{
+"change": "Extend",
+"path": "src/http/handlers/search.rs"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/Search.tsx"
+}
+],
+"verification": [
+"cargo test --test search -- --test-threads=1"
+]
+},
+"S2": {
+"oracle": "tests/search.rs",
+"public_oracle": {
+"expected": "F30",
+"falsifier": "F31",
+"promises": [
+"P7"
+],
+"stimulus": "F29"
+},
+"targets": [
+{
+"change": "Extend",
+"path": "tests/search.rs"
+},
+{
+"change": "Extend",
+"path": "src/http/handlers/search.rs"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/Search.tsx"
+}
+],
+"verification": [
+"cargo test --test search -- --test-threads=1"
+]
+},
+"S3": {
+"oracle": "tests/search.rs",
+"public_oracle": {
+"expected": "F34",
+"falsifier": "F35",
+"promises": [
+"P8"
+],
+"stimulus": "F33"
+},
+"targets": [
+{
+"change": "Extend",
+"path": "tests/search.rs"
+},
+{
+"change": "Extend",
+"path": "src/http/handlers/search.rs"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/Search.tsx"
+}
+],
+"verification": [
+"cargo test --test search -- --test-threads=1"
+]
+},
+"S4": {
+"oracle": "tests/search.rs",
+"public_oracle": {
+"expected": "F22",
+"falsifier": "F23",
+"promises": [
+"P5"
+],
+"stimulus": "F21"
+},
+"targets": [
+{
+"change": "Create",
+"path": "tests/search.rs"
+},
+{
+"change": "Extend",
+"path": "src/http/handlers/search.rs"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/Search.tsx"
+}
+],
+"verification": [
+"cargo test --test search -- --test-threads=1"
+]
+}
+}
+},
+"facts": {
+"F1": "## Outcome\n\nOne search box finds agent transcripts, firing logs and console output across repositories you can read, shows the matching context, and lets you narrow by repository and type.\n\n## Why now\n\nThe backend already returns `console_hits` but `Search.tsx` drops them; excerpts are the first 240 characters of the text rather than around the match; there are no filters or pagination. Review T-08/I-3 and plan R18/R19 remain open.\n\n## Requirements\n\n- Display console hits in the Search page with command, match excerpt, repository, and link to the change request/console context.\n- Excerpts centered on the first match (e.g., ~80 chars before/after) with a safe highlighted `<mark>` rendering (escape HTML; never inject query as HTML). Handle long single-line logs safely.\n- Filters via query params: repository (only readable repos), type (all/sessions/logs/console), and maybe date range if cheap; show current filter state, clear filters, result counts. Pagination with page size (e.g., 20 per type or combined) and next/prev; no silent hard limits without indication.\n- Query handling: trim whitespace, treat `%`/`_` safely for LIKE (literal search semantics); empty query shows helpful state; no results state distinct from empty query; enforce readable-repository scope for all hit types (existing).\n- Keep search fast enough for trigram-indexed substring matching; add indexes if needed (pg_trgm exists). Use server-side parameterized queries.\n- Tests: console hits rendered/present; excerpt includes the match with expected context; filters and pagination; permission scoping; special characters/HTML escaped; empty/no-result states.\n\n## Acceptance criteria\n\n- [ ] Console hits appear with correct links.\n- [ ] Match-centered, highlighted excerpts; safe escaping.\n- [ ] Repository/type filters and pagination work via URL.\n- [ ] Permissions/security tests pass; types/check/build/E2E pass.\n\n## Out of scope\n\nCode search (`#33`), semantic/ranking search, saved searches, highlighting entire log page.\n\n## Dependencies\n\nIndependent; coordinates with code search `#33` if the search page gains a code tab.",
+"F10": "the Search page loads",
+"F11": "results narrow to that repository (among readable repositories only) and hit type, the current filter state and result counts are shown, filters can be cleared, the query is trimmed, and % and _ in the query match literally",
+"F12": "Pagination",
+"F13": "a query with more hits than one page",
+"F14": "the URL carries a page param",
+"F15": "each hit type paginates (20 per page) with next/previous navigation via URL, truncation is indicated rather than silent, an empty query shows a helpful empty state distinct from the no-results state",
+"F16": "Every hit's excerpt is centered on the first match with the match highlighted safely",
+"F17": "Repository and type query params narrow results, show filter state, counts, and a way to clear; queries are trimmed and LIKE-special characters match literally",
+"F18": "Results paginate 20 per type per page via URL with next/prev, truncation is shown, and empty query and no-results render distinct states",
+"F19": "Console hits from change-request worktrees appear on the Search page with command, excerpt, repository, and a link to the change request",
+"F2": "Find",
+"F20": "P1",
+"F21": "GET /search?q=<fragment of console output> as a user who can read the change request's repository",
+"F22": "the rendered Search page lists the console hit with its command, repository, excerpt, and a link to /change-requests/<id>",
+"F23": "the console hit is absent, or its link does not point at the change request",
+"F24": "P2",
+"F25": "GET /search?q=<needle appearing mid-line> in a session line, step log, or console output",
+"F26": "each hit's excerpt is centered on the first match (~80 chars before/after) and the match is highlighted with <mark>; log HTML and the query are escaped",
+"F27": "the excerpt is a raw prefix of the text, the match is not marked, or markup from the log/query is injected unescaped",
+"F28": "P3",
+"F29": "GET /search?q=...&repository=<name>&type=console (and type=sessions/logs/all) with % or _ in q",
+"F3": "One search box returns session, log, and console hits from only the repositories the viewer can read, each hit carrying its matching context, repository, and a link to the run, change request, or console it came from.",
+"F30": "only hits from the readable chosen repository and type are listed; the current filters, result counts, and a clear-filters control render; q is trimmed; % and _ match literally; an empty query shows a helpful state",
+"F31": "hits from other repositories or types appear, filters/counts are missing, or % / _ act as wildcards",
+"F32": "P4",
+"F33": "GET /search?q=<needle matching >20 hits of one type>&page=2",
+"F34": "page 2 shows hits 21-40 of that type, next/prev links carry the query and filters in the URL, a truncation note appears when more hits exist, and no-results differs from empty-query",
+"F35": "all hits render on one page silently, page param is ignored, or next/prev drop the query/filters",
+"F4": "Match-centered highlighted excerpts",
+"F5": "a query matches a transcript, step log, or console output line",
+"F6": "the Search page renders the hit",
+"F7": "the excerpt is centered on the first match (~80 characters before and after) and the match is shown highlighted in a <mark>, with all HTML escaped so log text or the query can never inject markup",
+"F8": "Repository and type filters",
+"F9": "the URL carries repository and/or type query params and a query"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"given": "F5",
+"id": "P2",
+"kind": "Scenario",
+"then": "F7",
+"title": "F4",
+"when": "F6"
+},
+{
+"given": "F9",
+"id": "P3",
+"kind": "Scenario",
+"then": "F11",
+"title": "F8",
+"when": "F10"
+},
+{
+"given": "F13",
+"id": "P4",
+"kind": "Scenario",
+"then": "F15",
+"title": "F12",
+"when": "F14"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F20"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F24"
+},
+{
+"id": "P7",
+"kind": "Outcome",
+"text": "F28"
+},
+{
+"id": "P8",
+"kind": "Outcome",
+"text": "F32"
+}
+],
+"slices": [
+{
+"id": "S4",
+"observation": "F19",
+"promises": [
+"P5"
+]
+},
+{
+"depends_on": [
+"S4"
+],
+"id": "S1",
+"observation": "F16",
+"promises": [
+"P6"
+]
+},
+{
+"depends_on": [
+"S4"
+],
+"id": "S2",
+"observation": "F17",
+"promises": [
+"P7"
+]
+},
+{
+"depends_on": [
+"S4"
+],
+"id": "S3",
+"observation": "F18",
+"promises": [
+"P8"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "search",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}
