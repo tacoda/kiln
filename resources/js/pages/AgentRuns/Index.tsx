@@ -25,7 +25,7 @@ type Props = {
     status: string | null;
 };
 
-const FILTERS = ['all', 'running', 'succeeded', 'failed'] as const;
+const FILTERS = ['all', 'running', 'succeeded', 'failed', 'cancelled'] as const;
 
 export default function Index({ sessions, repository_id, status }: Props) {
     const active = status ?? 'all';

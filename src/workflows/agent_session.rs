@@ -1,9 +1,12 @@
 use laravel::broadcast;
 use laravel::config::Section;
 use laravel::model::{create, update};
+use laravel::process::Process;
 use laravel::queue::Queueable;
+use laravel::task;
 use laravel::time::ToSpan;
 use laravel::workflow::{Run, workflow};
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::config::llm::Llm;
@@ -14,6 +17,29 @@ use crate::support::{AgentConfig, Redactor};
 
 const MAX_EXCHANGES: usize = 12;
 const TOOL_OUTPUT_LIMIT: usize = 4_000;
+
+/// The message carried by the error a cancelled agent loop raises. The loop
+/// checks for a cancellation between LLM turns and tool calls, so a cancel
+/// request is noticed without waiting for the current call to finish.
+const CANCELLED_MESSAGE: &str = "the agent session was cancelled";
+
+fn cancellation() -> laravel::Error {
+    laravel::Error::msg(CANCELLED_MESSAGE)
+}
+
+fn is_cancellation(error: &laravel::Error) -> bool {
+    error.to_string().contains(CANCELLED_MESSAGE)
+}
+
+/// What a session did with its leftover work when it ended: nothing to file,
+/// a clean worktree that leaves no change request, or a change request filed
+/// from the work. Recorded as the workflow step's output.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub enum FileOutcome {
+    NotFiling,
+    NoChanges,
+    Filed { change_request_id: u64, number: i64 },
+}
 
 /// Runs one agent session: a tool-use loop against the LLM provider, with
 /// every exchange recorded on the run's session and streamed live.
@@ -39,6 +65,17 @@ impl AgentSession {
 
     async fn failed(self, error: &laravel::Error) -> laravel::Result<()> {
         let agent_run = AgentRun::find_or_fail(self.agent_run_id).await?;
+
+        // A cancelled session keeps its cancelled terminal status.
+        if agent_run.status == AgentStatus::Cancelled {
+            AgentSessionAppended {
+                agent_run_id: agent_run.id,
+            }
+            .dispatch()
+            .await?;
+
+            return Ok(());
+        }
 
         // The stored failure message is masked like every other text surface.
         let repository = agent_run.repository().first_or_fail().await?;
@@ -66,20 +103,28 @@ impl AgentSession {
 impl AgentSession {
     /// Runs a session inline, for a workflow's agent step. The build waits for
     /// the terminal status instead of marking the step succeeded at dispatch.
-    pub async fn execute(&self, llm: Section<Llm>, model: Option<&str>) -> laravel::Result<()> {
+    pub async fn execute(&self, llm: Section<Llm>, model: Option<&str>) -> laravel::Result<FileOutcome> {
         let result = async {
             self.converse(llm, model).await?;
-            self.file_the_work().await?;
-            self.finish(AgentStatus::Succeeded).await
+            let outcome = self.file_the_work().await?;
+            self.finish(AgentStatus::Succeeded).await?;
+
+            Ok(outcome)
         }
         .await;
 
         if let Err(error) = &result {
-            let _ = AgentSession {
-                agent_run_id: self.agent_run_id,
+            // A cancelled session keeps its cancelled terminal status; the
+            // failure hook must not overwrite it with a failure.
+            let agent_run = AgentRun::find_or_fail(self.agent_run_id).await?;
+
+            if agent_run.status != AgentStatus::Cancelled {
+                let _ = AgentSession {
+                    agent_run_id: self.agent_run_id,
+                }
+                .failed(error)
+                .await;
             }
-            .failed(error)
-            .await;
         }
 
         result
@@ -87,6 +132,12 @@ impl AgentSession {
 
     async fn converse(&self, llm: Section<Llm>, model: Option<&str>) -> laravel::Result<()> {
         let mut agent_run = AgentRun::find_or_fail(self.agent_run_id).await?;
+
+        // A retry after a cancel request finds the terminal status already
+        // recorded and stops without talking to the provider again.
+        if agent_run.status == AgentStatus::Cancelled {
+            return Ok(());
+        }
 
         let owner = agent_run.user().first_or_fail().await?;
         let repository = agent_run.repository().first_or_fail().await?;
@@ -169,6 +220,11 @@ impl AgentSession {
         let mut tokens = services::llm::Usage::default();
 
         for _ in 0..MAX_EXCHANGES {
+            // A cancel request stops the loop between LLM turns.
+            if self.record_if_cancelled().await? {
+                return Ok(());
+            }
+
             // The stored key must never end up in the session record, so
             // provider errors are redacted before they are stored.
             let (blocks, stop, usage) = llm::messages(&credentials, &system, &messages, &tools)
@@ -208,7 +264,21 @@ impl AgentSession {
                     continue;
                 };
 
-                let output = self.execute_tool(&agent_run, &name, &input).await;
+                // ...and between tool calls, so a long-running command is
+                // the only thing a cancel waits on (it is terminated there).
+                if self.record_if_cancelled().await? {
+                    return Ok(());
+                }
+
+                let output = match self.execute_tool(&agent_run, &name, &input).await {
+                    Ok(output) => output,
+                    Err(error) if is_cancellation(&error) => {
+                        self.record_if_cancelled().await?;
+
+                        return Ok(());
+                    }
+                    Err(error) => return Err(error),
+                };
 
                 results.push(json!({
                     "type": "tool_result",
@@ -277,32 +347,30 @@ impl AgentSession {
         Ok(Value::Array(tools))
     }
 
-    async fn execute_tool(&self, agent_run: &AgentRun, name: &str, input: &Value) -> String {
+    async fn execute_tool(&self, agent_run: &AgentRun, name: &str, input: &Value) -> laravel::Result<String> {
         let dir = self.working_dir(agent_run);
 
         if let Some((server_name, tool_name)) = name.strip_prefix("mcp__").and_then(|rest| rest.split_once("__")) {
-            return self.tool_call_mcp(agent_run, server_name, tool_name, input).await;
+            return Ok(self.tool_call_mcp(agent_run, server_name, tool_name, input).await);
         }
 
         match name {
-            "list_files" => self.tool_list_files(&dir).await,
-            "read_file" => {
-                self.tool_read_file(&dir, input["path"].as_str().unwrap_or_default())
-                    .await
-            }
+            "list_files" => Ok(self.tool_list_files(&dir).await),
+            "read_file" => Ok(self
+                .tool_read_file(&dir, input["path"].as_str().unwrap_or_default())
+                .await),
             "run_command" => {
                 self.tool_run_command(&dir, input["command"].as_str().unwrap_or_default())
                     .await
             }
-            "file_issue" => {
-                self.tool_file_issue(
+            "file_issue" => Ok(self
+                .tool_file_issue(
                     agent_run,
                     input["title"].as_str().unwrap_or_default(),
                     input["body"].as_str().unwrap_or_default(),
                 )
-                .await
-            }
-            _ => format!("unknown tool {name}"),
+                .await),
+            _ => Ok(format!("unknown tool {name}")),
         }
     }
 
@@ -391,28 +459,43 @@ impl AgentSession {
         }
     }
 
-    async fn tool_run_command(&self, dir: &str, command: &str) -> String {
-        let result = crate::support::shell(command)
+    /// Runs one shell command in the working directory. While it runs, the
+    /// loop polls the run's status so a cancel request terminates the child
+    /// process instead of waiting out the command.
+    async fn tool_run_command(&self, dir: &str, command: &str) -> laravel::Result<String> {
+        let process = crate::support::shell(command)
             .path(dir)
             .timeout(5.minutes())
             .idle_timeout(2.minutes())
-            .run()
-            .await;
+            .start()?;
 
-        match result {
-            Ok(result) => {
-                let mut output = result.output().to_string();
-
-                if result.failed() {
-                    output.push_str(result.error_output().as_ref());
-                }
-
-                truncate(&mut output, TOOL_OUTPUT_LIMIT);
-
-                output
+        loop {
+            if !process.running() {
+                break;
             }
-            Err(error) => format!("the command failed to start: {error}"),
+
+            if self.cancel_requested().await? {
+                // Terminates the child and its process group, then reports
+                // the cancellation to the loop.
+                let _ = process.stop(2.seconds()).await;
+
+                return Err(cancellation());
+            }
+
+            task::sleep(250.milliseconds()).await;
         }
+
+        let result = process.wait().await?;
+
+        let mut output = result.output().to_string();
+
+        if result.failed() {
+            output.push_str(result.error_output().as_ref());
+        }
+
+        truncate(&mut output, TOOL_OUTPUT_LIMIT);
+
+        Ok(output)
     }
 
     async fn tool_file_issue(&self, agent_run: &AgentRun, title: &str, body: &str) -> String {
@@ -439,19 +522,30 @@ impl AgentSession {
         }
     }
 
-    /// A filing agent's leftovers land as a change: whatever the session
-    /// left in the worktree commits, checks fire on it, and the history
-    /// ties the agent's work to the request. A clean worktree means the
-    /// agent found nothing to change.
-    async fn file_the_work(&self) -> laravel::Result<()> {
+    /// A filing agent's leftovers land as a change — but only when there are
+    /// leftovers. A duty agent works in a temporary branch/worktree; a clean
+    /// worktree (or a cancelled or failed session) removes it and leaves no
+    /// change request behind. When the session did change files, the work
+    /// commits, the temporary branch becomes a change request's head, checks
+    /// fire on it, and the history ties the run, the firing, and the request
+    /// to each other.
+    async fn file_the_work(&self) -> laravel::Result<FileOutcome> {
         let agent_run = AgentRun::find_or_fail(self.agent_run_id).await?;
 
         if !agent_run.file {
-            return Ok(());
+            return Ok(FileOutcome::NotFiling);
+        }
+
+        // A cancelled duty agent leaves no change request: its temporary
+        // branch and worktree are cleaned up.
+        if agent_run.status == AgentStatus::Cancelled {
+            self.cleanup_duty().await?;
+
+            return Ok(FileOutcome::NotFiling);
         }
 
         let Some(change_request_id) = agent_run.change_request_id else {
-            return Ok(());
+            return self.file_duty_work(&agent_run).await;
         };
 
         let change_request = crate::models::ChangeRequest::find_or_fail(change_request_id).await?;
@@ -459,7 +553,7 @@ impl AgentSession {
         let changed = crate::support::worktree_status(&change_request).await?;
 
         if changed.is_empty() {
-            return Ok(());
+            return Ok(FileOutcome::NoChanges);
         }
 
         let message = format!("agent: {}", agent_run.prompt.chars().take(60).collect::<String>());
@@ -493,11 +587,176 @@ impl AgentSession {
         )
         .await?;
 
+        Ok(FileOutcome::Filed {
+            change_request_id: change_request.id,
+            number: change_request.number,
+        })
+    }
+
+    /// The duty path of `file_the_work`: no change request exists yet, so the
+    /// session's worktree decides — clean means no request (and the temporary
+    /// branch/worktree are removed), changed means the branch converts into a
+    /// change request's head and the work files on it.
+    async fn file_duty_work(&self, agent_run: &AgentRun) -> laravel::Result<FileOutcome> {
+        let repository = agent_run.repository().first_or_fail().await?;
+        let owner = agent_run.user().first_or_fail().await?;
+
+        let branch = crate::support::duty_branch(agent_run.id);
+        let dir = crate::support::duty_worktree_dir(agent_run.id);
+
+        let changed = dir_status(&dir).await?;
+
+        if changed.is_empty() {
+            self.cleanup_duty().await?;
+
+            let build = agent_run.build().first().await?;
+
+            crate::actions::record_journey(
+                &repository,
+                "agent.finished",
+                &format!("agent run #{} left no changes — no change request opened", agent_run.id),
+                None,
+                build.as_ref(),
+                Some(agent_run),
+                Some(&owner),
+            )
+            .await?;
+
+            return Ok(FileOutcome::NoChanges);
+        }
+
+        // The session's work commits as the agent first, so the branch can
+        // be handed to a change request with the work already on it.
+        let message = format!("agent: {}", agent_run.prompt.chars().take(60).collect::<String>());
+
+        let sha = commit_dir_as(
+            &dir,
+            &message,
+            crate::support::AGENT_COMMIT_NAME,
+            crate::support::AGENT_COMMIT_EMAIL,
+        )
+        .await?;
+
+        // The duty worktree comes off the branch before the request's own
+        // worktree attaches to it.
+        crate::support::remove_duty_worktree(repository.id, agent_run.id).await?;
+
+        let title = format!("duty: {}", agent_run.prompt.chars().take(60).collect::<String>());
+
+        let change_request = crate::actions::open_change_request_with_branches(
+            &repository,
+            &owner,
+            &title,
+            &Some(agent_run.prompt.clone()),
+            None,
+            None,
+            Some(&branch),
+        )
+        .await?;
+
+        let mut agent_run = AgentRun::find_or_fail(agent_run.id).await?;
+
+        update!(agent_run {
+            change_request_id: Some(change_request.id),
+        })
+        .await?;
+
+        let build_id = crate::support::fire_change_checks(&change_request).await?;
+
+        let build = crate::models::Build::find_or_fail(build_id).await?;
+
+        crate::actions::record_journey(
+            &repository,
+            "change_request.agent_filed",
+            &format!(
+                "the agent filed its work as {} — checks firing as firing #{}",
+                &sha[..7.min(sha.len())],
+                build_id
+            ),
+            Some(&change_request),
+            Some(&build),
+            Some(&agent_run),
+            Some(&owner),
+        )
+        .await?;
+
+        Ok(FileOutcome::Filed {
+            change_request_id: change_request.id,
+            number: change_request.number,
+        })
+    }
+
+    /// Removes a duty agent's temporary worktree and branch, so a session that
+    /// filed nothing (or was cancelled) leaves nothing behind.
+    pub async fn cleanup_duty(&self) -> laravel::Result<()> {
+        let agent_run = AgentRun::find_or_fail(self.agent_run_id).await?;
+
+        let repository_id = agent_run.repository_id;
+        let branch = crate::support::duty_branch(agent_run.id);
+
+        crate::support::remove_duty_worktree(repository_id, agent_run.id).await?;
+
+        if crate::support::branch_exists(repository_id, &branch).await? {
+            let _ = crate::support::delete_branch(repository_id, &branch).await;
+        }
+
         Ok(())
+    }
+
+    /// Whether a cancel request marked this run — the loop's cooperative stop
+    /// signal, checked between LLM turns, tool calls, and command polls.
+    async fn cancel_requested(&self) -> laravel::Result<bool> {
+        let agent_run = AgentRun::find_or_fail(self.agent_run_id).await?;
+
+        Ok(agent_run.status == AgentStatus::Cancelled)
+    }
+
+    /// When the run was marked cancelled, records the terminal status (the
+    /// cancel request sets the status; the loop adds the finish and reason)
+    /// and reports true so the caller stops.
+    async fn record_if_cancelled(&self) -> laravel::Result<bool> {
+        let mut agent_run = AgentRun::find_or_fail(self.agent_run_id).await?;
+
+        if agent_run.status != AgentStatus::Cancelled {
+            return Ok(false);
+        }
+
+        update!(agent_run {
+            status: AgentStatus::Cancelled,
+            result: Some("cancelled".to_owned()),
+            finished_at: Some(laravel::now()),
+        })
+        .await?;
+
+        AgentSessionAppended {
+            agent_run_id: agent_run.id,
+        }
+        .dispatch()
+        .await?;
+
+        Ok(true)
     }
 
     async fn finish(&self, status: AgentStatus) -> laravel::Result<()> {
         let mut agent_run = AgentRun::find_or_fail(self.agent_run_id).await?;
+
+        // A cancelled session keeps its cancelled terminal status.
+        if agent_run.status == AgentStatus::Cancelled {
+            if agent_run.finished_at.is_none() {
+                update!(agent_run {
+                    finished_at: Some(laravel::now()),
+                })
+                .await?;
+            }
+
+            AgentSessionAppended {
+                agent_run_id: agent_run.id,
+            }
+            .dispatch()
+            .await?;
+
+            return Ok(());
+        }
 
         update!(agent_run {
             status: status,
@@ -557,12 +816,66 @@ impl AgentSession {
     fn working_dir(&self, agent_run: &AgentRun) -> String {
         if let Some(change_request_id) = agent_run.change_request_id {
             crate::support::worktree_dir(change_request_id)
+        } else if agent_run.file {
+            // A duty agent works in its temporary worktree until its changes
+            // file as a change request.
+            crate::support::duty_worktree_dir(agent_run.id)
         } else if let Some(build_id) = agent_run.build_id {
             crate::support::build_dir(build_id)
         } else {
             crate::support::repository_dir(agent_run.repository_id)
         }
     }
+}
+
+/// The changed paths of a duty worktree, as `git status --porcelain` reports
+/// them: untracked files expand individually.
+async fn dir_status(dir: &str) -> laravel::Result<Vec<String>> {
+    let result = Process::new(["git", "status", "--porcelain", "-uall"])
+        .path(dir)
+        .run()
+        .await?
+        .ensure_successful()?;
+
+    Ok(result
+        .output()
+        .lines()
+        .map(|line| line.trim().to_owned())
+        .filter(|line| !line.is_empty())
+        .collect())
+}
+
+/// Commits everything in `dir` as `name <email>` and returns the new tip.
+async fn commit_dir_as(dir: &str, message: &str, name: &str, email: &str) -> laravel::Result<String> {
+    Process::new(["git", "add", "-A"])
+        .path(dir)
+        .run()
+        .await?
+        .ensure_successful()?;
+
+    Process::new([
+        "git",
+        "-c",
+        &format!("user.name={name}"),
+        "-c",
+        &format!("user.email={email}"),
+        "commit",
+        "-m",
+        message,
+    ])
+    .path(dir)
+    .run()
+    .await?
+    .ensure_successful()?;
+
+    Ok(Process::new(["git", "rev-parse", "HEAD"])
+        .path(dir)
+        .run()
+        .await?
+        .ensure_successful()?
+        .output()
+        .trim()
+        .to_owned())
 }
 
 /// The definition of one of kiln's internal agent tools, by name.

@@ -1,5 +1,6 @@
 pub mod admin;
 pub mod agent_plugins;
+pub mod agent_run_cancels;
 pub mod agent_runs;
 pub mod agent_skills;
 pub mod api;

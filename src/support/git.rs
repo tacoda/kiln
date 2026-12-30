@@ -361,6 +361,62 @@ pub async fn remove_worktree(repository_id: u64, change_request_id: u64) -> lara
     Ok(())
 }
 
+/// The temporary branch a duty agent (a `kiln/agent` step with `file = true`)
+/// works on before any change request exists: cut from the default branch, it
+/// becomes the request's head branch only when the session actually changed
+/// files. Keyed by the agent run so two duty agents never share a branch.
+pub fn duty_branch(agent_run_id: u64) -> String {
+    format!("kiln/agent-{agent_run_id}")
+}
+
+/// The temporary worktree a duty agent works in before its work files as a
+/// change request, keyed by the agent run so it never collides with a change
+/// request's own worktree.
+pub fn duty_worktree_dir(agent_run_id: u64) -> String {
+    let path = config().app.storage_path(format!("agent-worktrees/{agent_run_id}"));
+
+    // Same absolutizing as `worktree_dir`: git commands run from other
+    // directories must resolve the path as-is.
+    let absolute = if path.is_absolute() {
+        path
+    } else {
+        std::env::current_dir().unwrap_or_default().join(path)
+    };
+
+    absolute.display().to_string()
+}
+
+/// Attaches the duty worktree for `branch` (the duty branch cut from the base).
+pub async fn attach_duty_worktree(repository_id: u64, agent_run_id: u64, branch: &str) -> laravel::Result<()> {
+    let dir = duty_worktree_dir(agent_run_id);
+
+    tokio::fs::remove_dir_all(&dir).await.ok();
+
+    Process::new(["git", "worktree", "add", &dir, branch])
+        .path(repository_dir(repository_id))
+        .run()
+        .await?
+        .ensure_successful()?;
+
+    Ok(())
+}
+
+/// Removes the duty worktree and its on-disk directory; the branch itself is
+/// removed separately by `delete_branch` when the session leaves no change.
+pub async fn remove_duty_worktree(repository_id: u64, agent_run_id: u64) -> laravel::Result<()> {
+    let dir = duty_worktree_dir(agent_run_id);
+
+    Process::new(["git", "worktree", "remove", "--force", &dir])
+        .path(repository_dir(repository_id))
+        .run()
+        .await
+        .ok();
+
+    tokio::fs::remove_dir_all(&dir).await.ok();
+
+    Ok(())
+}
+
 pub fn worktree_dir(change_request_id: u64) -> String {
     let path = config().app.storage_path(format!("worktrees/{change_request_id}"));
 

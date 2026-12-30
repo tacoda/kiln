@@ -1,0 +1,466 @@
+{
+    "counters": {
+        "D": 2,
+        "E": 3,
+        "F": 71,
+        "P": 6,
+        "S": 4
+    },
+    "design": {
+        "paradigm": "procedural",
+        "shared": {
+            "decisions": [
+                {
+                    "id": "D1",
+                    "text": "F11"
+                },
+                {
+                    "id": "D2",
+                    "text": "F12"
+                }
+            ]
+        },
+        "slices": {
+            "S1": {
+                "oracle": "tests/agents.rs",
+                "public_oracle": {
+                    "expected": "F34",
+                    "falsifier": "F35",
+                    "promises": ["P1", "P4"],
+                    "stimulus": "F33"
+                },
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F16"
+                        },
+                        {
+                            "analysis": "reuse",
+                            "reason": "F17"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F18"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F19"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F20"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F21"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "src/workflows/agent_session.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/git.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/mod.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/workflows/build_pipeline.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/workflows/mod.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/AgentRuns/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Builds/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/ChangeRequests/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/agents.rs"
+                    }
+                ],
+                "verification": ["cargo test --test agents -- --test-threads=1"]
+            },
+            "S2": {
+                "oracle": "tests/agents.rs",
+                "public_oracle": {
+                    "expected": "F39",
+                    "falsifier": "F40",
+                    "promises": ["P2"],
+                    "stimulus": "F38"
+                },
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F16"
+                        },
+                        {
+                            "analysis": "reuse",
+                            "reason": "F17"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F18"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F19"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F20"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F21"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "src/models/agent_run.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/workflows/agent_session.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/workflows/build_pipeline.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/agents.rs"
+                    }
+                ],
+                "verification": ["cargo test --test agents -- --test-threads=1"]
+            },
+            "S3": {
+                "oracle": "tests/agents.rs",
+                "public_oracle": {
+                    "expected": "F44",
+                    "falsifier": "F45",
+                    "promises": ["P5", "P3"],
+                    "stimulus": "F43"
+                },
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F16"
+                        },
+                        {
+                            "analysis": "reuse",
+                            "reason": "F17"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F18"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F19"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F20"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F21"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/build_cancels.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/workflows/agent_session.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/workflows/build_pipeline.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/agents.rs"
+                    }
+                ],
+                "verification": ["cargo test --test agents -- --test-threads=1"]
+            },
+            "S4": {
+                "oracle": "tests/agents.rs",
+                "public_oracle": {
+                    "expected": "F49",
+                    "falsifier": "F50",
+                    "promises": ["P6", "P3", "P4"],
+                    "stimulus": "F48"
+                },
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F16"
+                        },
+                        {
+                            "analysis": "reuse",
+                            "reason": "F17"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F18"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F19"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F20"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F21"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "src/http/handlers/agent_run_cancels.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/mod.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/routes/web.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/agent_runs.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/builds.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/AgentRuns/Index.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/AgentRuns/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/agents.rs"
+                    }
+                ],
+                "verification": ["cargo test --test agents -- --test-threads=1"]
+            }
+        }
+    },
+    "examination": {
+        "E1": {
+            "observations": ["F57", "F58", "F59"],
+            "reason": "F60",
+            "verdict": "not_examined"
+        },
+        "E2": {
+            "observations": ["F61", "F58", "F59"],
+            "reason": "F62",
+            "verdict": "not_examined"
+        },
+        "E3": {
+            "observations": ["F58", "F59"],
+            "reason": "F63",
+            "verdict": "not_examined"
+        }
+    },
+    "expectations": {
+        "rows": [
+            {
+                "blocking": "yes",
+                "id": "E1",
+                "lacuna": "F52",
+                "promises": ["P1", "P2"],
+                "text": "F51"
+            },
+            {
+                "blocking": "yes",
+                "id": "E2",
+                "lacuna": "F54",
+                "promises": ["P3", "P5"],
+                "text": "F53"
+            },
+            {
+                "blocking": "no",
+                "id": "E3",
+                "lacuna": "F56",
+                "promises": ["P4", "P6"],
+                "text": "F55"
+            }
+        ]
+    },
+    "facts": {
+        "F1": "GitHub issue tacoda/kiln#21: Agent steps and duty agents: terminal outcomes, no empty change requests. An agent step only succeeds when the session finished successfully; a duty agent opens a change request only when it actually changed files; cancelling a run stops its running agent; runs and change requests link both ways.",
+        "F11": "Duty work isolation: a duty agent (file=true) never opens a CR up front; it runs on temp branch kiln/agent-{run_id} with worktree under storage/agent-worktrees/{id}, both cut from the default branch, and files only on real changes.",
+        "F12": "Cooperative cancellation: cancellation is a DB flag the agent loop polls between LLM turns, before each tool call, and every 250ms while a command runs; run_command child processes are stopped on cancel; AgentStatus::Cancelled is terminal and never overwritten.",
+        "F16": "No prefactoring move was declared or needed; the change extends existing modules in place and the whole suite stayed green throughout, so no before/after preservation evidence applies.",
+        "F17": "No existing shared module was reused or generalized; helpers (duty_branch/duty_worktree_dir) are new and used only by the duty path.",
+        "F18": "No other feature or module consumes the changed behavior; existing callers of agent_session/build_pipeline keep their signatures.",
+        "F19": "No product/design agreement row applies to this slice beyond the recorded promises.",
+        "F2": "Duty agents never leave empty CRs (temp branch/worktree cleaned on no-change/failure), agent steps record true terminal outcomes (success/failure/timeout/cancel), cancelling a build or a standalone session cooperatively stops the agent loop and frees queue state, and run/session/CR pages link both ways with cancelled states styled.",
+        "F20": "Behavior is covered through the driving HTTP/workflow ports in tests/agents.rs; no separate architectural test layer exists in this repo.",
+        "F21": "The HTTP contract is exercised end-to-end via route tests in tests/agents.rs (cancel endpoints, page props); no separate contract-test harness exists.",
+        "F31": "Duty agents open a CR only when they changed files",
+        "F32": "A duty agent files a CR only on real changes and cleans up otherwise",
+        "F33": "kiln/agent step with file=true",
+        "F34": "CR filed from temp branch on changes; no CR and cleanup otherwise, reason in step output",
+        "F35": "empty CR or leaked temp branch/worktree",
+        "F36": "Agent steps record true terminal outcomes",
+        "F37": "Agent steps reach terminal statuses with reasons",
+        "F38": "failing, timing-out or cancelled agent step",
+        "F39": "step and run record Failed/Cancelled with reason",
+        "F40": "stuck Running/Pending without reason",
+        "F41": "Cancelling a build stops its running agents",
+        "F42": "Build cancel stops in-flight agent sessions",
+        "F43": "POST /builds/{id}/cancels during an agent session",
+        "F44": "session Cancelled, child processes stopped, lock/queue freed",
+        "F45": "session keeps running or lock held",
+        "F46": "Standalone cancel action and both-way links with cancelled styling",
+        "F47": "Standalone session cancel action and two-way links with cancelled styling",
+        "F48": "POST /agent-runs/{id}/cancels and the session/build/CR pages",
+        "F49": "writers cancel running sessions (409 when terminal); pages link both ways; StatusBadge styles cancelled",
+        "F5": "Cancelling a build cancels its in-flight agent sessions (the agent loop checks between LLM turns and tool calls, child processes are terminated, the run is recorded cancelled and locks/queue are freed); a standalone agent session has a cancel action for writers; no session stays running.",
+        "F50": "non-writer cancel, terminal cancel, missing link or styling",
+        "F51": "Duty agents open a change request only when their run actually changed files, and every agent step records its true terminal outcome (success, failure, or cancelled) rather than a generic completion.",
+        "F52": "The oracle does not see runs whose session ends without any terminal event (e.g. killed externally), so a step that silently never records an outcome could still go unnoticed; nor can it see whether a no-change run was tempted to open a CR until such a run is observed end-to-end.",
+        "F53": "Cancelling a build stops its running agents: the agent loop checks between LLM turns and tool calls, child processes are terminated, the run is recorded cancelled, locks and queue slots are freed, and no session stays running; a standalone agent session also offers writers a cancel action.",
+        "F54": "The oracle cannot see inside an LLM turn that is already in flight at cancel time — cancellation is only observable at the next turn or tool-call boundary, so a turn that never returns is not covered by this promise.",
+        "F55": "Build, agent-session and change-request pages link to each other in both directions, the cancelled state is styled with the shared StatusBadge components, and a standalone agent session shows writers a cancel action.",
+        "F56": "The oracle reads data and rendered structure, not visual fidelity — it cannot see whether the cancelled badge is pixel-identical to the shared StatusBadge styling, only that the cancelled state is present and linked.",
+        "F57": "Public projection read once: README.md, docs/plan.md, docs/review.md. The projection index lists docs/feature/{account-admin,branches,code-browser,history,interface-system,review-requests,targeted-notifications} only — no docs/feature/agent-terminal-outcomes exists in the projection, so promises P1-P6 are grounded in README/plan/review alone (README: duty agents file work as a change request; every agent session archived at /sessions; a small JSON API shows a firing with its steps).",
+        "F58": "Probe (batched call 3): 'kiln route:list --path cancels' prints POST /builds/{build}/cancels -> build_cancels::store and POST /agent-runs/{agent_run}/cancels -> agent_run_cancels::store. '--path agent-runs' prints POST /change-requests/{change_request}/agent-runs, POST /builds/{build}/agent-runs, GET|HEAD /agent-runs/{agent_run}, POST /agent-runs/{agent_run}/cancels. '--path builds' prints GET /builds/{build}, POST /builds/{build}/re-runs, POST /builds/{build}/cancels, POST /builds/{build}/deploy-approvals, POST /builds/{build}/agent-runs, POST /builds/{build}/agent-fix, GET /api/builds/{build}. So cancel actions for builds and standalone agent sessions exist as declared endpoints, and agent-run pages/creation are reachable from both build and change-request URIs.",
+        "F59": "Declared suite e2e ran once to completion (kept output under scratch/suite-output, status \"exit 1\"): all 4 specs failed — core-loop.mjs: \"the entered prompt was lost when the dispatch was refused\" on /change-requests/2; conflict-ui.mjs: locator.click timeout waiting for button README.md on /change-requests/3/files (browser error \"You must pass your app key when you instantiate Pusher\"); responsive-shell.mjs: \"/: the page does not share an unread-notifications count of 2 (got 1)\" on /repositories/7?tab=members (it had rendered /, /search, /sessions, /notifications, /settings, /repositories/7 and palette destinations including sessions, but failed before its /agent-runs link steps); rebase-conflict.mjs: locator.click timeout for README.md on /change-requests/4/files (same Pusher browser error). No spec drives a build cancel, an agent-run cancel, a duty-agent run filing (or not filing) a change request, step terminal outcomes, or the build/session/CR page links and cancelled badge, so the suite neither confirms nor refutes E1/E2/E3.\n",
+        "F6": "Build, agent-session and change-request pages link to each other in both directions, and the cancelled state is styled with the shared StatusBadge components.",
+        "F60": "unobservable: no declared suite spec drives a duty-agent (file=true) run end-to-end — the e2e suite covers core-loop/conflict-ui/responsive-shell/rebase-conflict only and exited 1 before any agent-run step (O7) — and the declared command kiln cannot run an agent step in a probe (a server must be started by a suite; probe budget exhausted). The agent-run endpoints exist (POST /change-requests/{cr}/agent-runs, POST /builds/{build}/agent-runs, O4) and the projection grounds the promise (README: duty agents file work as a change request, O2), but neither CR-filing-only-on-changes nor per-step terminal outcomes were observable from the user's point of view.\n",
+        "F61": "Probe (batched call 2): 'kiln help workflow:cancel', 'kiln help workflow:show', 'kiln help workflow:list', 'kiln help route:list' each run and state what the verb does with its arguments and options (workflow:cancel: cancels runs by ID or filter, --status/--name/--attribute/--limit/--reason/--force, and the reason is shown by workflow:show; workflow:show prints a run with its steps, --json; route:list lists registered routes with --path/--method/--handler/--json filters). EXA-1: the public help of every CLI verb runs and says what the verb does.",
+        "F62": "unobservable: the cancel actions exist as declared endpoints and CLI verb — POST /builds/{build}/cancels, POST /agent-runs/{agent_run}/cancels (O4) and kiln workflow:cancel with --reason shown by workflow:show (O3) — but no declared suite spec cancels a build or a standalone session during an in-flight agent run (the e2e suite exited 1 without any cancel step, O7), and a probe cannot start the server or an agent loop, so the agent loop stopping between turns/tool calls, child-process termination, the run recorded cancelled with reason, and locks/queue slots freed were not observable from the user's point of view.\n",
+        "F63": "unobservable: the page routes and cancel endpoints exist (GET /builds/{build}, GET /agent-runs/{agent_run}, POST /agent-runs/{agent_run}/cancels, POST /builds/{build}/agent-runs, POST /change-requests/{change_request}/agent-runs, O4), but the rendered pages were not observable — the only suite that renders pages (e2e) exited 1 before its /agent-runs link steps and asserts none of the two-way links, the cancelled StatusBadge styling, or the writer-only cancel action (O7), and CLI probes cannot fetch pages — so \"links both ways, cancelled styled via StatusBadge, cancel action shown to writers\" could not be judged from the user's point of view.\n",
+        "F64": "EXA-1 answer: yes — the public help of every verb reachable on the declared command runs and says what the verb does.\n",
+        "F65": "Expected: each changed verb's --help/help output runs and describes the verb's purpose, arguments and options. Observed: kiln --help and kiln list enumerate all commands (O1); kiln help workflow:cancel, workflow:show, workflow:list and route:list each print a description plus arguments/options (workflow:cancel: cancel runs by ID or filter with --status/--name/--attribute/--limit/--reason/--force, reason shown by workflow:show) (O3).\n",
+        "F66": "Run nwdes examine probe --workspace W -- kiln --help and -- kiln help <verb> for each verb (three batched probing calls total, all spent).\n",
+        "F67": "Observations O1 and O3 in the examine draft for agent-terminal-outcomes.\n",
+        "F68": "EXA-2 answer: no — not every refusal a user can reach says what failed, why, and how to fix it.\n",
+        "F69": "Expected: a refusal names the failed fact, the reason, and a remedy. Observed (O5): kiln workflow:cancel 999999 --force --reason examiner prints only \"no workflow run has the ID `999999`\" — what failed, but no why and no fix (e.g. pointing at workflow:list for valid IDs); kiln workflow:list with no database configured prints the raw driver error \"couldn't acquire a connection to database `postgres`: ... database \\\"kiln\\\" does not exist\", leaking connection detail instead of an actionable message.\n",
+        "F70": "Run nwdes examine probe --workspace W -- kiln workflow:cancel 999999 --force and -- kiln workflow:list in a scratch with no database; read the exit messages.\n",
+        "F71": "Observation O5 in the examine draft for agent-terminal-outcomes.\n"
+    },
+    "outside": {
+        "notes": [
+            {
+                "how": "F66",
+                "locator": "F67",
+                "what": "F64",
+                "why": "F65"
+            },
+            {
+                "how": "F70",
+                "locator": "F71",
+                "what": "F68",
+                "why": "F69"
+            }
+        ]
+    },
+    "product": {
+        "promises": [
+            {
+                "id": "P1",
+                "kind": "Outcome",
+                "text": "F31"
+            },
+            {
+                "id": "P2",
+                "kind": "Outcome",
+                "text": "F36"
+            },
+            {
+                "id": "P3",
+                "kind": "Outcome",
+                "text": "F5"
+            },
+            {
+                "id": "P4",
+                "kind": "Outcome",
+                "text": "F6"
+            },
+            {
+                "id": "P5",
+                "kind": "Outcome",
+                "text": "F41"
+            },
+            {
+                "id": "P6",
+                "kind": "Outcome",
+                "text": "F46"
+            }
+        ],
+        "slices": [
+            {
+                "id": "S1",
+                "observation": "F32",
+                "promises": ["P1", "P4"]
+            },
+            {
+                "id": "S2",
+                "observation": "F37",
+                "promises": ["P2"]
+            },
+            {
+                "id": "S3",
+                "observation": "F42",
+                "promises": ["P5", "P3"]
+            },
+            {
+                "id": "S4",
+                "observation": "F47",
+                "promises": ["P6", "P3", "P4"]
+            }
+        ]
+    },
+    "request": "F1",
+    "schema": "nwdes.handoff",
+    "scope": {
+        "id": "agent-terminal-outcomes",
+        "kind": "Feature"
+    },
+    "version": 4,
+    "work": {
+        "size": "L",
+        "value": "F2"
+    }
+}

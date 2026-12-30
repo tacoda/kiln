@@ -2,6 +2,7 @@ import { useEcho } from '@laravel/echo-react';
 import { Link } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
+import { ConfirmForm } from '../../components/confirm_form';
 import { StatusBadge } from '../../components/status_badge';
 
 type SessionLine = { id: number; sequence: number; role: string; content: string };
@@ -15,11 +16,12 @@ type AgentRun = {
     result: string | null;
     repository: { name: string };
     user: { name: string };
+    build?: { id: number; branch: string } | null;
     change_request?: { id: number; number: number; title: string } | null;
     session_lines: SessionLine[];
 };
 
-export default function Show({ agent_run }: { agent_run?: AgentRun | null }) {
+export default function Show({ agent_run, can_write }: { agent_run?: AgentRun | null; can_write?: boolean }) {
     const runId = agent_run?.id ?? 0;
     const [lines, setLines] = useState<SessionLine[]>(agent_run?.session_lines ?? []);
 
@@ -56,18 +58,39 @@ export default function Show({ agent_run }: { agent_run?: AgentRun | null }) {
             <p className="mt-1 break-words font-mono text-xs text-kiln-muted">
                 {agent_run.user.name} · {agent_run.provider}/{agent_run.model} ·{' '}
                 <StatusBadge status={agent_run.status} />
+                {agent_run.build && (
+                    <>
+                        {' · on '}
+                        <Link href={`/builds/${agent_run.build.id}`} className="text-ember-bright hover:underline">
+                            firing #{agent_run.build.id}
+                        </Link>
+                    </>
+                )}
                 {agent_run.change_request && (
                     <>
                         {' · on '}
                         <Link
                             href={`/change-requests/${agent_run.change_request.id}`}
-                            className="text-ember-bright hover:text-ember-bright"
+                            className="text-ember-bright hover:underline"
                         >
                             change request #{agent_run.change_request.number}
                         </Link>
                     </>
                 )}
             </p>
+            {agent_run.status === 'running' && can_write && (
+                <div className="mt-4">
+                    <ConfirmForm
+                        action={`/agent-runs/${agent_run.id}/cancels`}
+                        title="Cancel this agent session?"
+                        body="Stops the agent between its turns and tool calls, terminating any command it is running, and records the session as cancelled. This cannot be undone."
+                        confirmLabel="cancel the session"
+                        label="cancel the session"
+                        variant="danger"
+                        buttonClassName="rounded-md px-3 py-1.5 font-mono text-xs"
+                    />
+                </div>
+            )}
             <p className="mt-3 break-words rounded-md border border-kiln-border bg-kiln-surface p-3 text-sm text-kiln-dim">
                 {agent_run.prompt}
             </p>

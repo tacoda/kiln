@@ -2,11 +2,13 @@ use laravel::model::{create, update};
 use laravel::testing::prelude::*;
 
 use app::models::{
-    AgentRun, AgentSessionLine, AgentStatus, Build, BuildStatus, BuildStep, Issue, Repository, StepStatus, User,
+    AgentRun, AgentSessionLine, AgentStatus, Build, BuildStatus, BuildStep, ChangeRequest, Issue, JourneyEvent,
+    Repository, StepStatus, User,
 };
 use app::support;
 use app::workflows::definition;
 use app::workflows::{AgentSession, BuildPipeline};
+use laravel::workflow::Workflow;
 
 mod common;
 
@@ -615,11 +617,21 @@ steps = [{ uses = "kiln/agent", with = { prompt = "bump the version stamp", file
     assert!(agent_run.file);
     let change_request_id = agent_run.change_request_id.expect("the run filed a change request");
 
-    // The run filed a change request for the agent's work.
+    // The run filed a change request for the agent's work, on the temporary
+    // duty branch the session worked in.
     let change_request = app::models::ChangeRequest::find_or_fail(change_request_id).await?;
 
     assert!(change_request.title.starts_with("duty: "));
     assert_eq!(change_request.state, app::models::ChangeRequestState::Open);
+    assert_eq!(change_request.head_branch, support::duty_branch(agent_run.id));
+
+    // The temporary duty worktree is gone; the request owns its worktree now.
+    assert!(
+        !tokio::fs::metadata(support::duty_worktree_dir(agent_run.id))
+            .await
+            .is_ok()
+    );
+    assert!(support::worktree_exists(&change_request).await);
 
     // The session's work committed and checks fired on the new tip.
     let firings = Build::query()
@@ -633,17 +645,46 @@ steps = [{ uses = "kiln/agent", with = { prompt = "bump the version stamp", file
 
     assert_eq!(content, "stamped\n");
 
-    // The history ties the agent's work to the request.
+    // The history ties the agent's work to the request, the run, and the
+    // checks that fired — both directions of the link.
     let journey = app::models::JourneyEvent::query()
         .filter(app::models::JourneyEvent::change_request_id.eq(change_request.id))
         .get()
         .await?;
 
     assert!(
-        journey.iter().any(|event| event.kind == "change_request.agent_filed"),
-        "the filing is on the record: {:?}",
-        journey.iter().map(|event| &event.kind).collect::<Vec<_>>()
+        journey.iter().any(|event| event.kind == "change_request.agent_filed"
+            && event.agent_run_id == Some(agent_run.id)
+            && event.build_id.is_some()),
+        "the filing is on the record with both links: {:?}",
+        journey
+            .iter()
+            .map(|event| (&event.kind, event.agent_run_id, event.build_id))
+            .collect::<Vec<_>>()
     );
+
+    // The pages link both ways: the run's session carries its request, the
+    // session carries its run and request, the request lists the run.
+    app.get(format!("/builds/{}", build.id))
+        .acting_as(&owner)
+        .await
+        .assert_ok()
+        .assert_see("\"sessions\":[{\"id\":")
+        .assert_see(&format!("\"id\":{},", agent_run.id))
+        .assert_see(&format!("\"change_request\":{{\"id\":{}", change_request.id));
+
+    app.get(format!("/agent-runs/{}", agent_run.id))
+        .acting_as(&owner)
+        .await
+        .assert_ok()
+        .assert_see(&format!("\"build\":{{\"id\":{}", build.id))
+        .assert_see(&format!("\"change_request\":{{\"id\":{}", change_request.id));
+
+    app.get(format!("/change-requests/{}", change_request.id))
+        .acting_as(&owner)
+        .await
+        .assert_ok()
+        .assert_see(&format!("\"agent_runs\":[{{\"id\":{}", agent_run.id));
 
     let _ = http;
 
@@ -1134,5 +1175,781 @@ async fn a_failed_provider_call_is_recorded_without_the_api_key(app: Application
     );
 
     let _ = http;
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_duty_agent_with_a_clean_worktree_leaves_no_change_request(app: Application) -> laravel::Result<()> {
+    let (repository, sha) = common::seed_repository("Ada", "kiln-demo").await?;
+
+    let build = create!(Build {
+        repository: &repository,
+        branch: "main".to_owned(),
+        sha,
+        status: BuildStatus::Succeeded,
+        trigger: "manual".to_owned(),
+        inputs: None,
+    })
+    .await?;
+
+    let mut owner = repository.user().first_or_fail().await?;
+
+    update!(owner {
+        llm_api_key: "sk-test-key"
+    })
+    .await?;
+
+    let workflow = definition::parse(
+        ".kiln/workflows/nightly.toml",
+        r#"name = "nightly"
+on = "manual"
+
+[jobs.sweep]
+steps = [{ uses = "kiln/agent", with = { prompt = "tidy the README", file = true } }]
+"#,
+    )
+    .unwrap();
+
+    let jobs = workflow.into_job_plans(true).unwrap();
+
+    // The agent answers without touching anything.
+    let http = laravel::http::client::fake().with(
+        "api.anthropic.com/*",
+        laravel::http::client::sequence().push(anthropic_response(serde_json::json!({
+            "content": [{ "type": "text", "text": "Nothing to change." }],
+        }))),
+    );
+
+    let run = app
+        .workflow(BuildPipeline {
+            build_id: build.id,
+            commands: Vec::new(),
+            jobs,
+            runner_limit: 4,
+            verbose_logs: true,
+            inputs: None,
+        })
+        .await;
+
+    run.assert_completed();
+
+    let agent_run = AgentRun::query()
+        .filter(AgentRun::build_id.eq(build.id))
+        .first_or_fail()
+        .await?;
+
+    assert!(agent_run.file);
+    assert_eq!(agent_run.status, AgentStatus::Succeeded);
+    assert_eq!(agent_run.change_request_id, None, "a clean worktree files nothing");
+
+    // No change request, no leftover duty branch or worktree.
+    assert_eq!(
+        ChangeRequest::query()
+            .filter(ChangeRequest::repository_id.eq(repository.id))
+            .count()
+            .await?,
+        0
+    );
+
+    let branch = support::duty_branch(agent_run.id);
+
+    assert!(!support::branch_exists(repository.id, &branch).await?);
+    assert!(
+        !tokio::fs::metadata(support::duty_worktree_dir(agent_run.id))
+            .await
+            .is_ok()
+    );
+
+    // The step states the reason: no changes.
+    let step = BuildStep::query()
+        .filter(BuildStep::build_id.eq(build.id) & BuildStep::name.eq("sweep / kiln/agent"))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(step.status, StepStatus::Succeeded);
+
+    let output = step.output.unwrap_or_default();
+
+    assert!(output.contains("no changes"), "the step output says why: {output}");
+
+    let build = Build::find_or_fail(build.id).await?;
+
+    assert_eq!(build.status, BuildStatus::Succeeded);
+
+    // The no-change outcome is on the record, linked to the run.
+    let journey = JourneyEvent::query()
+        .filter(JourneyEvent::agent_run_id.eq(agent_run.id))
+        .get()
+        .await?;
+
+    assert!(
+        journey.iter().any(|event| event.kind == "agent.finished"),
+        "the no-change outcome is on the record: {:?}",
+        journey.iter().map(|event| &event.kind).collect::<Vec<_>>()
+    );
+
+    let _ = http;
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_failed_duty_agent_leaves_no_change_request(app: Application) -> laravel::Result<()> {
+    let (repository, sha) = common::seed_repository("Ada", "kiln-demo").await?;
+
+    let build = create!(Build {
+        repository: &repository,
+        branch: "main".to_owned(),
+        sha,
+        status: BuildStatus::Succeeded,
+        trigger: "manual".to_owned(),
+        inputs: None,
+    })
+    .await?;
+
+    let mut owner = repository.user().first_or_fail().await?;
+
+    update!(owner {
+        llm_api_key: "sk-test-key"
+    })
+    .await?;
+
+    let workflow = definition::parse(
+        ".kiln/workflows/sweep.toml",
+        r#"name = "sweep"
+on = "manual"
+
+[jobs.sweep]
+steps = [{ uses = "kiln/agent", with = { prompt = "look around", file = true }, required = true }]
+"#,
+    )
+    .unwrap();
+
+    let jobs = workflow.into_job_plans(true).unwrap();
+
+    // The provider refuses every call.
+    let _http = laravel::http::client::fake().with("api.anthropic.com/*", 401);
+
+    let run = app
+        .workflow(BuildPipeline {
+            build_id: build.id,
+            commands: Vec::new(),
+            jobs,
+            runner_limit: 4,
+            verbose_logs: true,
+            inputs: None,
+        })
+        .await;
+
+    app.travel(2.minutes());
+    run.advance().await;
+    app.travel(2.minutes());
+    run.advance().await;
+    run.assert_failed();
+
+    let build = Build::find_or_fail(build.id).await?;
+
+    assert_eq!(build.status, BuildStatus::Failed);
+
+    // No change request was opened, and every duty branch/worktree the
+    // retries prepared is cleaned up.
+    assert_eq!(
+        ChangeRequest::query()
+            .filter(ChangeRequest::repository_id.eq(repository.id))
+            .count()
+            .await?,
+        0
+    );
+
+    let branches = support::list_branches(repository.id).await?;
+
+    assert!(
+        branches.iter().all(|branch| !branch.name.starts_with("kiln/agent-")),
+        "duty branches left behind: {:?}",
+        branches.iter().map(|branch| &branch.name).collect::<Vec<_>>()
+    );
+
+    // Every agent session the retries dispatched reached a terminal status —
+    // none stuck running — and none filed anything.
+    let agent_runs = AgentRun::query().filter(AgentRun::build_id.eq(build.id)).get().await?;
+
+    assert!(!agent_runs.is_empty());
+
+    for agent_run in &agent_runs {
+        assert_eq!(agent_run.status, AgentStatus::Failed);
+        assert!(agent_run.finished_at.is_some());
+        assert_eq!(agent_run.change_request_id, None);
+        assert!(
+            !tokio::fs::metadata(support::duty_worktree_dir(agent_run.id))
+                .await
+                .is_ok()
+        );
+    }
+
+    // The step carries the failure reason.
+    let step = BuildStep::query()
+        .filter(BuildStep::build_id.eq(build.id) & BuildStep::name.eq("sweep / kiln/agent"))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(step.status, StepStatus::Failed);
+
+    let output = step.output.unwrap_or_default();
+
+    assert!(
+        output.contains("failed"),
+        "the failure reason reaches the step: {output}"
+    );
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_required_duty_agent_without_a_provider_leaves_nothing(app: Application) -> laravel::Result<()> {
+    let (repository, sha) = common::seed_repository("Ada", "kiln-demo").await?;
+
+    let build = create!(Build {
+        repository: &repository,
+        branch: "main".to_owned(),
+        sha,
+        status: BuildStatus::Succeeded,
+        trigger: "manual".to_owned(),
+        inputs: None,
+    })
+    .await?;
+
+    // No LLM provider is connected anywhere.
+    let workflow = definition::parse(
+        ".kiln/workflows/sweep.toml",
+        r#"name = "sweep"
+on = "manual"
+
+[jobs.sweep]
+steps = [{ uses = "kiln/agent", with = { prompt = "look around", file = true }, required = true }]
+"#,
+    )
+    .unwrap();
+
+    let jobs = workflow.into_job_plans(true).unwrap();
+
+    let run = app
+        .workflow(BuildPipeline {
+            build_id: build.id,
+            commands: Vec::new(),
+            jobs,
+            runner_limit: 4,
+            verbose_logs: true,
+            inputs: None,
+        })
+        .await;
+
+    app.travel(2.minutes());
+    run.advance().await;
+    app.travel(2.minutes());
+    run.advance().await;
+    run.assert_failed();
+
+    let build = Build::find_or_fail(build.id).await?;
+
+    assert_eq!(build.status, BuildStatus::Failed);
+    assert_eq!(
+        AgentRun::query()
+            .filter(AgentRun::build_id.eq(build.id))
+            .count()
+            .await?,
+        0
+    );
+    assert_eq!(
+        ChangeRequest::query()
+            .filter(ChangeRequest::repository_id.eq(repository.id))
+            .count()
+            .await?,
+        0
+    );
+
+    let branches = support::list_branches(repository.id).await?;
+
+    assert!(branches.iter().all(|branch| !branch.name.starts_with("kiln/agent-")));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_optional_duty_agent_without_a_provider_is_skipped(app: Application) -> laravel::Result<()> {
+    let (repository, sha) = common::seed_repository("Ada", "kiln-demo").await?;
+
+    let build = create!(Build {
+        repository: &repository,
+        branch: "main".to_owned(),
+        sha,
+        status: BuildStatus::Succeeded,
+        trigger: "manual".to_owned(),
+        inputs: None,
+    })
+    .await?;
+
+    let workflow = definition::parse(
+        ".kiln/workflows/sweep.toml",
+        r#"name = "sweep"
+on = "manual"
+
+[jobs.sweep]
+steps = [{ uses = "kiln/agent", with = { prompt = "look around", file = true } }]
+"#,
+    )
+    .unwrap();
+
+    let jobs = workflow.into_job_plans(true).unwrap();
+
+    let run = app
+        .workflow(BuildPipeline {
+            build_id: build.id,
+            commands: Vec::new(),
+            jobs,
+            runner_limit: 4,
+            verbose_logs: true,
+            inputs: None,
+        })
+        .await;
+
+    run.assert_completed();
+
+    let build = Build::find_or_fail(build.id).await?;
+
+    assert_eq!(build.status, BuildStatus::Succeeded);
+    assert_eq!(
+        AgentRun::query()
+            .filter(AgentRun::build_id.eq(build.id))
+            .count()
+            .await?,
+        0
+    );
+    assert_eq!(
+        ChangeRequest::query()
+            .filter(ChangeRequest::repository_id.eq(repository.id))
+            .count()
+            .await?,
+        0
+    );
+
+    let step = BuildStep::query()
+        .filter(BuildStep::build_id.eq(build.id) & BuildStep::name.eq("sweep / kiln/agent"))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(step.status, StepStatus::Succeeded);
+    assert!(
+        step.output
+            .unwrap_or_default()
+            .contains("skipped: no LLM provider connected")
+    );
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn cancelling_a_firing_stops_its_running_agent_session(app: Application) -> laravel::Result<()> {
+    let (repository, sha) = common::seed_repository("Ada", "kiln-demo").await?;
+
+    let build = create!(Build {
+        repository: &repository,
+        branch: "main".to_owned(),
+        sha,
+        status: BuildStatus::Queued,
+        trigger: "manual".to_owned(),
+        inputs: None,
+    })
+    .await?;
+
+    let mut owner = repository.user().first_or_fail().await?;
+
+    update!(owner {
+        llm_api_key: "sk-test-key"
+    })
+    .await?;
+
+    let workflow = definition::parse(
+        ".kiln/workflows/sweep.toml",
+        r#"name = "sweep"
+on = "manual"
+
+[jobs.sweep]
+steps = [{ uses = "kiln/agent", with = { prompt = "dawdle in the worktree", file = true } }]
+"#,
+    )
+    .unwrap();
+
+    let jobs = workflow.into_job_plans(true).unwrap();
+
+    // The agent starts a long-running command and stays in it.
+    let mut sequence = laravel::http::client::sequence();
+
+    for turn in 0..6 {
+        sequence = sequence.push(anthropic_response(serde_json::json!({
+            "content": [tool_use(&format!("tool_{turn}"), "run_command", serde_json::json!({ "command": "sleep 30" }))],
+        })));
+    }
+
+    let http = laravel::http::client::fake().with("api.anthropic.com/*", sequence);
+
+    let app2 = app.clone();
+    let build_id = build.id;
+
+    let handle = laravel::task::spawn(async move {
+        app2.workflow(BuildPipeline {
+            build_id,
+            commands: Vec::new(),
+            jobs,
+            runner_limit: 4,
+            verbose_logs: true,
+            inputs: None,
+        })
+        .await
+    });
+
+    // Wait until the pipeline owns the firing and its agent session is in flight.
+    for _ in 0..100 {
+        if Build::find_or_fail(build.id).await?.run_id.is_some() {
+            break;
+        }
+
+        laravel::task::sleep(100.milliseconds()).await;
+    }
+
+    assert!(
+        Build::find_or_fail(build.id).await?.run_id.is_some(),
+        "the pipeline never started"
+    );
+
+    laravel::task::sleep(500.milliseconds()).await;
+
+    app.post(format!("/builds/{}/cancels", build.id))
+        .acting_as(&owner)
+        .await
+        .assert_redirect();
+
+    let _run = handle.await.expect("the workflow task panicked");
+
+    let build = Build::find_or_fail(build.id).await?;
+
+    assert_eq!(build.status, BuildStatus::Cancelled);
+
+    // The in-flight session stopped with a cancelled terminal status — no
+    // session stays running after the cancel.
+    let agent_runs = AgentRun::query().filter(AgentRun::build_id.eq(build.id)).get().await?;
+
+    assert_eq!(agent_runs.len(), 1);
+
+    let agent_run = &agent_runs[0];
+
+    assert_eq!(agent_run.status, AgentStatus::Cancelled);
+    assert!(agent_run.finished_at.is_some());
+    assert_eq!(agent_run.change_request_id, None);
+
+    assert_eq!(
+        AgentRun::query()
+            .filter(AgentRun::build_id.eq(build.id) & AgentRun::status.eq(AgentStatus::Running))
+            .count()
+            .await?,
+        0
+    );
+
+    // The duty agent's temporary branch and worktree are cleaned up; no
+    // empty change request remains.
+    assert_eq!(
+        ChangeRequest::query()
+            .filter(ChangeRequest::repository_id.eq(repository.id))
+            .count()
+            .await?,
+        0
+    );
+    assert!(!support::branch_exists(repository.id, &support::duty_branch(agent_run.id)).await?);
+    assert!(
+        !tokio::fs::metadata(support::duty_worktree_dir(agent_run.id))
+            .await
+            .is_ok()
+    );
+
+    // The agent step records the cancel.
+    let step = BuildStep::query()
+        .filter(BuildStep::build_id.eq(build.id) & BuildStep::name.eq("sweep / kiln/agent"))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(step.status, StepStatus::Cancelled);
+
+    let _ = http;
+    Ok(())
+}
+
+#[laravel::test]
+async fn cancelling_a_standalone_session_stops_the_agent(app: Application) -> laravel::Result<()> {
+    let (repository, sha) = common::seed_repository("Ada", "kiln-demo").await?;
+
+    let build = create!(Build {
+        repository: &repository,
+        branch: "main".to_owned(),
+        sha,
+        status: BuildStatus::Succeeded,
+        trigger: "push".to_owned(),
+        inputs: None,
+    })
+    .await?;
+
+    let mut owner = repository.user().first_or_fail().await?;
+
+    update!(owner {
+        llm_api_key: "sk-test-key"
+    })
+    .await?;
+
+    let agent_run = create!(AgentRun {
+        user: &owner,
+        repository: &repository,
+        build: &build,
+        provider: "anthropic".to_owned(),
+        model: "claude-sonnet-4-5".to_owned(),
+        prompt: "dawdle on the build".to_owned(),
+        status: AgentStatus::Running,
+        file: false,
+        input_tokens: 0,
+        output_tokens: 0,
+    })
+    .await?;
+
+    // The agent's working directory is the build's checkout.
+    tokio::fs::create_dir_all(support::build_dir(build.id)).await?;
+
+    // The agent starts a long-running command and stays in it.
+    let mut sequence = laravel::http::client::sequence();
+
+    for turn in 0..6 {
+        sequence = sequence.push(anthropic_response(serde_json::json!({
+            "content": [tool_use(&format!("tool_{turn}"), "run_command", serde_json::json!({ "command": "sleep 30" }))],
+        })));
+    }
+
+    let http = laravel::http::client::fake().with("api.anthropic.com/*", sequence);
+
+    let app2 = app.clone();
+    let agent_run_id = agent_run.id;
+
+    let handle = laravel::task::spawn(async move {
+        let run = app2.workflow(AgentSession { agent_run_id }).await;
+
+        run.assert_completed();
+    });
+
+    // Wait until the session is actually in flight.
+    for _ in 0..100 {
+        if AgentRun::find_or_fail(agent_run_id).await?.started_at.is_some() {
+            break;
+        }
+
+        laravel::task::sleep(100.milliseconds()).await;
+    }
+
+    assert!(
+        AgentRun::find_or_fail(agent_run_id).await?.started_at.is_some(),
+        "the session never started"
+    );
+
+    laravel::task::sleep(300.milliseconds()).await;
+
+    // A stranger cannot cancel someone else's session.
+    let stranger = create!(User {
+        name: "Mallory",
+        email: "mallory@example.com",
+        password: "password",
+    })
+    .await?;
+
+    app.post(format!("/agent-runs/{}/cancels", agent_run.id))
+        .acting_as(&stranger)
+        .await
+        .assert_client_error();
+
+    app.post(format!("/agent-runs/{}/cancels", agent_run.id))
+        .acting_as(&owner)
+        .await
+        .assert_redirect();
+
+    handle.await.expect("the session task panicked");
+
+    let agent_run = AgentRun::find_or_fail(agent_run.id).await?;
+
+    assert_eq!(agent_run.status, AgentStatus::Cancelled);
+    assert!(agent_run.finished_at.is_some());
+
+    assert_eq!(
+        AgentRun::query()
+            .filter(AgentRun::repository_id.eq(repository.id) & AgentRun::status.eq(AgentStatus::Running))
+            .count()
+            .await?,
+        0,
+        "no session stays stuck running"
+    );
+
+    // Cancelling a finished session is refused.
+    app.post(format!("/agent-runs/{}/cancels", agent_run.id))
+        .acting_as(&owner)
+        .await
+        .assert_status(409);
+
+    let _ = http;
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_agent_step_timeout_fails_the_run_with_the_timeout_reason(app: Application) -> laravel::Result<()> {
+    let (repository, sha) = common::seed_repository("Ada", "kiln-demo").await?;
+
+    let build = create!(Build {
+        repository: &repository,
+        branch: "main".to_owned(),
+        sha,
+        status: BuildStatus::Succeeded,
+        trigger: "manual".to_owned(),
+        inputs: None,
+    })
+    .await?;
+
+    let mut owner = repository.user().first_or_fail().await?;
+
+    update!(owner {
+        llm_api_key: "sk-test-key"
+    })
+    .await?;
+
+    let workflow = definition::parse(
+        ".kiln/workflows/sweep.toml",
+        r#"name = "sweep"
+on = "manual"
+
+[jobs.sweep]
+timeout_minutes = 5
+steps = [{ uses = "kiln/agent", with = { prompt = "dawdle" } }]
+"#,
+    )
+    .unwrap();
+
+    let mut jobs = workflow.into_job_plans(true).unwrap();
+
+    // A zero timeout stands in for the engine's step timeout elapsing while
+    // the agent step is mid-flight: the step's future is dropped, the engine
+    // fails the step and the run, and the reason is on the run's record.
+    jobs[0].timeout_minutes = Some(0);
+
+    let mut sequence = laravel::http::client::sequence();
+
+    for turn in 0..6 {
+        sequence = sequence.push(anthropic_response(serde_json::json!({
+            "content": [tool_use(&format!("tool_{turn}"), "run_command", serde_json::json!({ "command": "sleep 30" }))],
+        })));
+    }
+
+    let _http = laravel::http::client::fake().with("api.anthropic.com/*", sequence);
+
+    let run = app
+        .workflow(BuildPipeline {
+            build_id: build.id,
+            commands: Vec::new(),
+            jobs,
+            runner_limit: 4,
+            verbose_logs: true,
+            inputs: None,
+        })
+        .await;
+
+    app.travel(2.minutes());
+    run.advance().await;
+    app.travel(2.minutes());
+    run.advance().await;
+    run.assert_failed_with("ran longer than its timeout");
+
+    Ok(())
+}
+
+/// The failure hook marks the rows a dropped step future never marked: the
+/// step carries the reason, and the firing's agent sessions reach a terminal
+/// status instead of staying stuck running.
+#[laravel::test]
+async fn a_failed_firing_marks_its_running_steps_and_sessions(_app: Application) -> laravel::Result<()> {
+    let (repository, sha) = common::seed_repository("Ada", "kiln-demo").await?;
+
+    let build = create!(Build {
+        repository: &repository,
+        branch: "main".to_owned(),
+        sha,
+        status: BuildStatus::Running,
+        trigger: "manual".to_owned(),
+        inputs: None,
+    })
+    .await?;
+
+    let owner = repository.user().first_or_fail().await?;
+
+    create!(BuildStep {
+        build: &build,
+        name: "sweep / kiln/agent".to_owned(),
+        status: StepStatus::Running,
+    })
+    .await?;
+
+    let agent_run = create!(AgentRun {
+        user: &owner,
+        repository: &repository,
+        build: &build,
+        provider: "anthropic".to_owned(),
+        model: "claude-sonnet-4-5".to_owned(),
+        prompt: "dawdle".to_owned(),
+        status: AgentStatus::Running,
+        file: false,
+        input_tokens: 0,
+        output_tokens: 0,
+    })
+    .await?;
+
+    let timeout = laravel::Error::msg("the step `job sweep` failed: the step ran longer than its timeout of 1 minute");
+
+    BuildPipeline {
+        build_id: build.id,
+        commands: Vec::new(),
+        jobs: Vec::new(),
+        runner_limit: 4,
+        verbose_logs: true,
+        inputs: None,
+    }
+    .failed(&timeout)
+    .await?;
+
+    let build = Build::find_or_fail(build.id).await?;
+
+    assert_eq!(build.status, BuildStatus::Failed);
+
+    let step = BuildStep::query()
+        .filter(BuildStep::build_id.eq(build.id) & BuildStep::name.eq("sweep / kiln/agent"))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(step.status, StepStatus::Failed);
+
+    let output = step.output.unwrap_or_default();
+
+    assert!(
+        output.contains("ran longer than its timeout"),
+        "the timeout reason reaches the step: {output}"
+    );
+
+    let agent_run = AgentRun::find_or_fail(agent_run.id).await?;
+
+    assert_eq!(agent_run.status, AgentStatus::Failed);
+    assert!(agent_run.finished_at.is_some());
+    assert!(
+        agent_run
+            .result
+            .unwrap_or_default()
+            .contains("ran longer than its timeout")
+    );
+
     Ok(())
 }

@@ -31,10 +31,12 @@ pub async fn show(user: Authenticated<User>, build: Build) -> laravel::Result<Pa
     };
 
     // The sessions this run spawned: the run page reads as the timeline of
-    // everything that happened, agents included.
+    // everything that happened, agents included. Each session carries its
+    // change request when the agent filed one, so the run links both ways.
     let sessions = AgentRun::query()
         .filter(AgentRun::build_id.eq(build.id))
         .order_by(AgentRun::id.asc())
+        .with(AgentRun::change_request)
         .get()
         .await?;
 

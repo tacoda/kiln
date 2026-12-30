@@ -10,6 +10,7 @@ pub enum AgentStatus {
     Running,
     Succeeded,
     Failed,
+    Cancelled,
 }
 
 #[model]
