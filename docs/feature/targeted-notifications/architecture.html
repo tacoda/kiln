@@ -156,13 +156,385 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Paradigm</h2>
 
-<p>None.</p>
+<p>object_oriented</p>
 
 <h2>Shared records</h2>
 
 <p>None.</p>
 
 <h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>src/actions/notify.rs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>src/actions/record_journey.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>tests/notifications.rs</p>
+
+<h4>Verification</h4>
+
+<pre><code>cargo test --test notifications -- --test-threads=1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>record a journey event
+</code></pre>
+
+<pre><code>only the resolved participants hold a notification row
+</code></pre>
+
+<pre><code>an unrelated member holds a row
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>src/models/journey_event.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>src/http/handlers/notifications.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>src/http/handlers/dashboard.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>src/mail/notification_mail.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>tests/notifications.rs</p>
+
+<h4>Verification</h4>
+
+<pre><code>cargo test --test notifications -- --test-threads=1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>open the notifications list
+</code></pre>
+
+<pre><code>every item carries the link to its target, or the history fallback
+</code></pre>
+
+<pre><code>an item with a target carries no link
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>src/http/handlers/notifications.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>src/routes/web.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>tests/notifications.rs</p>
+
+<h4>Verification</h4>
+
+<pre><code>cargo test --test notifications -- --test-threads=1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>open a notification
+</code></pre>
+
+<pre><code>that notification is read and the target opens; the list page itself marks nothing
+</code></pre>
+
+<pre><code>viewing the list marks all read
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<p>None.</p>
+
+<h3>S4</h3>
+
+<h4>Targets</h4>
+
+<p>database/migrations/2026_12_30_000002_add_notification_preferences_to_users_table.rs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>src/support/notification_preferences.rs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>src/models/user.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>src/http/handlers/settings.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>tests/notifications.rs</p>
+
+<h4>Verification</h4>
+
+<pre><code>cargo test --test notifications -- --test-threads=1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>save preferences with a category off, then record an event of that category
+</code></pre>
+
+<pre><code>no notification row and no queued mail for the suppressed category
+</code></pre>
+
+<pre><code>a suppressed category still notifies
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<p>None.</p>
+
+<h3>S5</h3>
+
+<h4>Targets</h4>
+
+<p>src/actions/notify.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>src/actions/record_journey.rs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>resources/views/mail/notification-mail.html</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>README.md</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>.env.example</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>tests/notifications.rs</p>
+
+<h4>Verification</h4>
+
+<pre><code>cargo test --test notifications -- --test-threads=1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>record an event that notifies someone
+</code></pre>
+
+<pre><code>a NotificationMail job is queued with the absolute target URL; a mail failure leaves the action Ok
+</code></pre>
+
+<pre><code>mail is sent inline during the request
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<p>None.</p>
+
+<h3>S6</h3>
+
+<h4>Targets</h4>
+
+<p>resources/js/pages/Notifications/Index.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>resources/js/pages/Dashboard.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>resources/js/pages/Settings.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>tests/notifications.rs</p>
+
+<h4>Verification</h4>
+
+<pre><code>npm run check &amp;&amp; npm run types:check
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>render the notifications page and settings
+</code></pre>
+
+<pre><code>links, unread styling, empty state, pagination and preference checkboxes render from the payload
+</code></pre>
+
+<pre><code>a notification row is not clickable to its target
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<p>P7</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
 
 <p>None.</p>
 

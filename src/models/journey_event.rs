@@ -65,6 +65,29 @@ pub const KIND_GROUPS: &[(&str, &str, &[&str])] = &[
 ];
 
 impl JourneyEvent {
+    /// Where a notification about this event opens: the exact item the
+    /// event concerns, when it has one.
+    pub fn target_url(&self) -> Option<String> {
+        if let Some(id) = self.change_request_id {
+            Some(format!("/change-requests/{id}"))
+        } else if let Some(id) = self.build_id {
+            Some(format!("/builds/{id}"))
+        } else if let Some(id) = self.agent_run_id {
+            Some(format!("/agent-runs/{id}"))
+        } else if let Some(id) = self.issue_id {
+            Some(format!("/issues/{id}"))
+        } else {
+            None
+        }
+    }
+
+    /// The link every notification carries: the target item, or the
+    /// repository history the event is logged in when there is no item.
+    pub fn link(&self) -> String {
+        self.target_url()
+            .unwrap_or_else(|| format!("/repositories/{}/history", self.repository_id))
+    }
+
     /// The filter group a kind belongs to; unknown kinds count as admin.
     pub fn group_of(kind: &str) -> &'static str {
         KIND_GROUPS

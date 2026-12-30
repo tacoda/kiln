@@ -21,7 +21,9 @@
             "docs/feature/account-admin/brief.md",
             "docs/feature/account-admin/acceptance.md",
             "docs/feature/review-requests/brief.md",
-            "docs/feature/review-requests/acceptance.md"
+            "docs/feature/review-requests/acceptance.md",
+            "docs/feature/targeted-notifications/brief.md",
+            "docs/feature/targeted-notifications/acceptance.md"
         ]
     },
     "lanes": {

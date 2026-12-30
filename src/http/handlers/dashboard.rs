@@ -110,11 +110,6 @@ pub async fn show(user: Authenticated<User>) -> laravel::Result<Page> {
             .get(&notification.journey_event_id)
             .expect("a notification's journey event is in the fetched set");
 
-        let link = event
-            .change_request_id
-            .map(|id| format!("/change-requests/{id}"))
-            .or_else(|| event.build_id.map(|id| format!("/builds/{id}")));
-
         notification_items.push(json!({
             "id": notification.id,
             "read_at": notification.read_at,
@@ -124,7 +119,9 @@ pub async fn show(user: Authenticated<User>) -> laravel::Result<Page> {
                 "summary": event.summary,
                 "created_at": event.created_at,
             },
-            "link": link,
+            // Every notification links to its target; without a specific
+            // target it opens the history the event is logged in.
+            "link": event.link(),
         }));
     }
 

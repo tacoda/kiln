@@ -345,7 +345,8 @@ async fn unread_notifications_are_listed_most_recent_first_each_linked_to_its_ta
 ) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
     let owner = repository.user().first_or_fail().await?;
-    let member = add_member(&repository, "Abigail", Role::Write).await?;
+    // An admin member: the no-target note below reaches owner and admins.
+    let member = add_member(&repository, "Abigail", Role::Admin).await?;
 
     let change = open_change(&repository, &member, 1, "Fix the thing", "feature/fix").await?;
     let run = firing(&repository, "feature/fix", BuildStatus::Failed).await?;
@@ -432,10 +433,12 @@ async fn unread_notifications_are_listed_most_recent_first_each_linked_to_its_ta
         "only unread notifications are listed: {notifications:?}"
     );
 
-    // Each item links to its target when one exists.
-    assert!(
-        notifications[0].get("link").is_none() || notifications[0]["link"].is_null(),
-        "a notification without a target offers no link: {}",
+    // Each item links to its target; one without a target links to the
+    // repository history the event is logged in.
+    assert_eq!(
+        notifications[0]["link"],
+        format!("/repositories/{}/history", repository.id),
+        "a notification without a target links to the history: {}",
         notifications[0]
     );
     assert_eq!(

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { Form, Link } from '@inertiajs/react';
 
 import { Button } from '../components/button';
@@ -22,12 +24,24 @@ type Props = {
     mcp_servers_with_auth: string[];
     agent_skills: { name: string; source: string; enabled: boolean }[];
     agent_plugins: { name: string; version: string; source: string; enabled: boolean }[];
+    notification_preferences: Record<string, boolean>;
 };
 
-/// The five anchored sections of the settings page; the nav links to each
+/// The notification categories, in display order, with their JSON key and
+/// label. Unchecked categories write no notification and send no mail.
+const NOTIFICATION_CATEGORIES = [
+    { key: 'comments_reviews', label: 'Comments & reviews' },
+    { key: 'run_results', label: 'Run results' },
+    { key: 'approvals_deploys', label: 'Waiting approvals & deploys' },
+    { key: 'agent_sessions', label: 'Agent sessions' },
+    { key: 'repository_admin', label: 'Repository & admin changes' },
+] as const;
+
+/// The six anchored sections of the settings page; the nav links to each
 /// section's anchor.
 const SECTIONS = [
     { id: 'account-security', label: 'Account & security' },
+    { id: 'notifications', label: 'Notifications' },
     { id: 'git-token', label: 'Git access tokens' },
     { id: 'agent-provider', label: 'Agent provider' },
     { id: 'agent-capabilities', label: 'Agent capabilities' },
@@ -51,6 +65,7 @@ export default function Settings({
     mcp_servers_with_auth,
     agent_skills,
     agent_plugins,
+    notification_preferences,
 }: Props) {
     return (
         <div className="mx-auto max-w-2xl">
@@ -114,6 +129,15 @@ export default function Settings({
                         </>
                     )}
                 </Form>
+            </section>
+
+            <section id="notifications" className="mb-8 rounded-lg border border-kiln-border p-5">
+                <h2 className="mb-3 text-sm font-medium text-kiln-dim">Notifications</h2>
+                <p className="mb-4 text-sm text-kiln-dim">
+                    What the kiln tells you about, in the app and by mail. Every category is on unless you turn it off
+                    here.
+                </p>
+                <NotificationPreferencesForm initial={notification_preferences} />
             </section>
 
             <section id="git-token" className="mb-8 rounded-lg border border-kiln-border p-5">
@@ -390,5 +414,54 @@ export default function Settings({
                 </Form>
             </section>
         </div>
+    );
+}
+
+/// The notification category checkboxes. State is local until saved, and the
+/// submitted payload carries real booleans for every category, so an
+/// unchecked box lands as `false`, not as a missing key.
+function NotificationPreferencesForm({ initial }: { initial: Record<string, boolean> }) {
+    const [categories, setCategories] = useState<Record<string, boolean>>(() => {
+        const state: Record<string, boolean> = {};
+        for (const { key } of NOTIFICATION_CATEGORIES) {
+            state[key] = initial[key] ?? true;
+        }
+        return state;
+    });
+
+    return (
+        <Form
+            action="/settings/notifications"
+            method="post"
+            transform={() => ({ ...categories })}
+            className="space-y-3"
+        >
+            {({ errors, processing, recentlySuccessful }) => (
+                <>
+                    <fieldset className="space-y-2">
+                        {NOTIFICATION_CATEGORIES.map(({ key, label }) => (
+                            <label key={key} className="flex flex-wrap items-center gap-2 text-sm text-kiln-dim">
+                                <input
+                                    type="checkbox"
+                                    checked={categories[key]}
+                                    onChange={(event) => setCategories({ ...categories, [key]: event.target.checked })}
+                                    className="accent-ember"
+                                />
+                                {label}
+                            </label>
+                        ))}
+                    </fieldset>
+                    {Object.entries(errors).map(([field, message]) => (
+                        <p key={field} className="text-xs text-kiln-danger">
+                            {message}
+                        </p>
+                    ))}
+                    <Button type="submit" processing={processing}>
+                        Save notification preferences
+                    </Button>
+                    {recentlySuccessful && <p className="text-xs text-kiln-success">Preferences saved.</p>}
+                </>
+            )}
+        </Form>
     );
 }

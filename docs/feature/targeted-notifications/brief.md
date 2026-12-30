@@ -106,6 +106,54 @@ Notification mail is queued on the queue (not sent inline), includes the target 
 
 None.
 
+### P5
+
+Outcome
+
+```text
+P1
+```
+
+#### Amendment
+
+None.
+
+### P6
+
+Outcome
+
+```text
+P2
+```
+
+#### Amendment
+
+None.
+
+### P7
+
+Outcome
+
+```text
+P3
+```
+
+#### Amendment
+
+None.
+
+### P8
+
+Outcome
+
+```text
+P4
+```
+
+#### Amendment
+
+None.
+
 ## Scope
 
 None.
@@ -128,7 +176,7 @@ Participant resolver: each journey event kind maps to its recipients (CR partici
 
 #### Promises
 
-P1
+P5
 
 #### Depends on
 
@@ -154,7 +202,7 @@ Journey events derive a target URL (CR/run/issue/agent session/deployment/settin
 
 #### Promises
 
-P2
+P6
 
 #### Depends on
 
@@ -180,7 +228,7 @@ The notifications list paginates 25 per page with next/prev in the URL; clicking
 
 #### Promises
 
-P2
+P6
 
 #### Depends on
 
@@ -206,7 +254,7 @@ Users store per-category notification preferences in a JSON column (comments & r
 
 #### Promises
 
-P3
+P7
 
 #### Depends on
 
@@ -232,7 +280,7 @@ Notification mail goes through the mail queue instead of inline send, carries th
 
 #### Promises
 
-P4
+P8
 
 #### Depends on
 
@@ -258,9 +306,9 @@ The Notifications page and the dashboard notification section render links, unre
 
 #### Promises
 
-P2
+P6
 
-P3
+P7
 
 #### Depends on
 

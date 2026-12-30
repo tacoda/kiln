@@ -3,10 +3,8 @@
 
     <p>{{ summary }}</p>
 
-    {% if change_request_id %}
-        <p><a href="/change-requests/{{ change_request_id }}">Open the change request in kiln</a></p>
-    {% elif build_id %}
-        <p><a href="/builds/{{ build_id }}">Open the firing in kiln</a></p>
+    {% if url %}
+        <p><a href="{{ url }}">Open it in kiln</a></p>
     {% else %}
         <p><a href="/">Open kiln</a></p>
     {% endif %}
