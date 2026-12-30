@@ -8,7 +8,10 @@
             "docs/plan.md",
             "docs/review.md",
             "docs/feature/branches/brief.md",
-            "docs/feature/branches/acceptance.md"
+            "docs/feature/branches/acceptance.md",
+            "docs/feature/interface-system/brief.md",
+            "docs/feature/interface-system/acceptance.md",
+            "docs/feature/interface-system/architecture.md"
         ]
     },
     "lanes": {

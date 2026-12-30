@@ -2,8 +2,16 @@
     "commands": [
         {
             "name": "kiln",
-            "path": "target/debug/kiln"
+            "path": "target/release/kiln"
         }
     ],
-    "build": "cargo build"
+    "build": "npm ci && npm run build && cargo build --release",
+    "suites": [
+        {
+            "name": "e2e",
+            "argv": ["npm", "run", "test:e2e"],
+            "forward": ["CHROME_PATH", "BASE_URL"],
+            "timeout": 600
+        }
+    ]
 }
