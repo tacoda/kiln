@@ -36,7 +36,7 @@ impl SyncMirror {
         // show, through a credential helper: the command line carries only
         // the variable names. The empty helper first clears any the
         // machine's git config would otherwise fall back to.
-        Process::new([
+        let pushed = Process::new([
             "git",
             "-c",
             "credential.helper=",
@@ -51,7 +51,26 @@ impl SyncMirror {
         .timeout(30.minutes())
         .run()
         .await?
-        .ensure_successful()?;
+        .ensure_successful();
+
+        // A failed sync lands in the history with the error — the error
+        // names the masked URL, never the token.
+        if let Err(error) = pushed {
+            if let Some(repository) = mirror.repository().first().await? {
+                crate::actions::record_journey(
+                    &repository,
+                    "mirror.sync_failed",
+                    &format!("mirror sync to {} failed: {error}", mirror.clean_url()),
+                    None,
+                    None,
+                    None,
+                    None,
+                )
+                .await?;
+            }
+
+            return Err(laravel::Error::from(error));
+        }
 
         Ok(())
     }
@@ -63,6 +82,19 @@ impl SyncMirror {
             last_synced_at: laravel::now()
         })
         .await?;
+
+        if let Some(repository) = mirror.repository().first().await? {
+            crate::actions::record_journey(
+                &repository,
+                "mirror.synced",
+                &format!("mirror synced to {}", mirror.clean_url()),
+                None,
+                None,
+                None,
+                None,
+            )
+            .await?;
+        }
 
         Ok(())
     }

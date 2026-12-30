@@ -148,6 +148,17 @@ pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>
             ))
             .into());
         }
+
+        crate::actions::record_journey(
+            &repository,
+            "repository.created",
+            &format!("{} created the repository", user.name),
+            None,
+            None,
+            None,
+            Some(&*user),
+        )
+        .await?;
     }
 
     support::install_default_branch_hook(repository.id).await?;

@@ -38,7 +38,7 @@ pub use diff_comment::{DiffComment, DiffCommentFactory};
 pub use environment::{Environment, EnvironmentFactory};
 pub use issue::{Issue, IssueFactory, IssueState};
 pub use issue_comment::{IssueComment, IssueCommentFactory};
-pub use journey_event::{JourneyEvent, JourneyEventFactory};
+pub use journey_event::{JourneyEvent, JourneyEventFactory, KIND_GROUPS};
 pub use membership::{Membership, MembershipFactory, Role};
 pub use mirror::{Forge, Mirror, MirrorFactory};
 pub use notification::Notification;

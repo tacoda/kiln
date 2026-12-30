@@ -1,0 +1,25 @@
+{
+    "files": [
+        { "path": "src/http/handlers/history.rs", "change": "Created" },
+        { "path": "src/http/handlers/mod.rs", "change": "Modified" },
+        { "path": "src/routes/web.rs", "change": "Modified" },
+        { "path": "src/models/journey_event.rs", "change": "Modified" },
+        { "path": "resources/js/pages/Repositories/History.tsx", "change": "Created" },
+        { "path": "resources/js/components/repository_tabs.tsx", "change": "Created" },
+        { "path": "resources/js/pages/Repositories/Show.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Builds/Show.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/ChangeRequests/Show.tsx", "change": "Modified" },
+        { "path": "resources/js/components/kind_labels.ts", "change": "Modified" },
+        { "path": "tests/history.rs", "change": "Created" }
+    ],
+    "commands": [
+        {
+            "command": "DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel cargo test --test history -- --test-threads=1",
+            "exit": 0
+        }
+    ],
+    "outcome": "accepted",
+    "diagnostic": "S1 implemented: history route+handler with 50/page pagination and kind/actor URL filters, History page, shared repository tabs with the History link, history links on run/change pages, extended kind label map; tests/history.rs green (9 tests)",
+    "blocked_by": null,
+    "slice": "S1"
+}

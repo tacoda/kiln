@@ -20,6 +20,7 @@ pub mod change_requests;
 pub mod dashboard;
 pub mod environments;
 pub mod git;
+pub mod history;
 pub mod issue_change_requests;
 pub mod issue_comments;
 pub mod issues;

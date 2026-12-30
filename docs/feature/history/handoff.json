@@ -1,0 +1,815 @@
+{
+    "acceptance": {
+        "S1": [
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "the_history_page_renders_events_with_labels_actors_and_target_links",
+                    "test_path": "tests/history.rs"
+                },
+                "expected": "F71",
+                "stimulus": "F70",
+                "user_result": "F72"
+            },
+            {
+                "covers": ["P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "the_history_paginates_newest_first_50_per_page",
+                    "test_path": "tests/history.rs"
+                },
+                "expected": "F74",
+                "stimulus": "F73",
+                "user_result": "F75"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T1"],
+                    "test": "the_history_matches_repository_view_permissions",
+                    "test_path": "tests/history.rs"
+                },
+                "expected": "F77",
+                "stimulus": "F76",
+                "user_result": "F78"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T2"],
+                    "test": "the_history_page_renders_events_with_labels_actors_and_target_links",
+                    "test_path": "tests/history.rs"
+                },
+                "expected": "F80",
+                "stimulus": "F79",
+                "user_result": "F81"
+            }
+        ],
+        "S2": [
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "environment_changes_record_history_without_secret_values",
+                    "test_path": "tests/history.rs"
+                },
+                "expected": "F83",
+                "stimulus": "F82",
+                "user_result": "F84"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["T3"],
+                    "test": "issue_actions_record_history_linked_to_the_issue",
+                    "test_path": "tests/history.rs"
+                },
+                "expected": "F86",
+                "stimulus": "F85",
+                "user_result": "F87"
+            }
+        ]
+    },
+    "counters": {
+        "D": 2,
+        "E": 5,
+        "F": 99,
+        "K": 1,
+        "P": 6,
+        "S": 2,
+        "T": 3
+    },
+    "design": {
+        "paradigm": "object_oriented",
+        "shared": {
+            "architectural_tests": [
+                {
+                    "command": "cargo test --test history -- --test-threads=1",
+                    "id": "T1",
+                    "obligation": "F39",
+                    "oracle": "tests/history.rs"
+                }
+            ],
+            "constraints": [
+                {
+                    "id": "K1",
+                    "text": "F38"
+                }
+            ],
+            "decisions": [
+                {
+                    "id": "D1",
+                    "text": "F36"
+                },
+                {
+                    "id": "D2",
+                    "text": "F37"
+                }
+            ]
+        },
+        "slices": {
+            "S1": {
+                "oracle": "tests/history.rs",
+                "public_oracle": {
+                    "expected": "F41",
+                    "falsifier": "F42",
+                    "promises": ["P1", "P3"],
+                    "stimulus": "F40"
+                },
+                "records": {
+                    "agreement": [
+                        {
+                            "contract": "Inertia props from history::index: repository, events[{id,kind,label,group,summary,actor,created_at,target links}], kind_groups, actors, filters{kind,actor}, page, per_page, total_pages",
+                            "decision": "Migrated",
+                            "locator": "src/http/handlers/history.rs -> resources/js/pages/Repositories/History.tsx",
+                            "party": "Producer",
+                            "reason": "F54"
+                        }
+                    ],
+                    "contract_tests": [
+                        {
+                            "command": "cargo test --test history -- --test-threads=1",
+                            "consumer": "resources/js/pages/Repositories/History.tsx",
+                            "contract": "Inertia props events[] -> Repositories/History rows",
+                            "id": "T2",
+                            "obligation": "F56",
+                            "observation": "F57",
+                            "oracle": "tests/history.rs",
+                            "producer": "src/http/handlers/history.rs"
+                        }
+                    ],
+                    "impact": [
+                        {
+                            "decision": "Changed",
+                            "kind": "Route",
+                            "locator": "src/routes/web.rs",
+                            "reason": "F52"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "src/http/handlers/history.rs",
+                            "reason": "F53"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "src/http/handlers/mod.rs",
+                            "reason": "F53"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "src/routes/web.rs",
+                            "reason": "F53"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "src/models/journey_event.rs",
+                            "reason": "F53"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "resources/js/pages/Repositories/History.tsx",
+                            "reason": "F53"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "resources/js/components/repository_tabs.tsx",
+                            "reason": "F53"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "resources/js/pages/Repositories/Show.tsx",
+                            "reason": "F53"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "resources/js/pages/Builds/Show.tsx",
+                            "reason": "F53"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "resources/js/pages/ChangeRequests/Show.tsx",
+                            "reason": "F53"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "tests/history.rs",
+                            "reason": "F53"
+                        }
+                    ],
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F55"
+                        }
+                    ],
+                    "reuse": [
+                        {
+                            "decision": "Reuse",
+                            "locator": "src/models/repository.rs:34",
+                            "reason": "F43",
+                            "symbol": "pub async fn view"
+                        },
+                        {
+                            "decision": "Reuse",
+                            "locator": "resources/js/components/tabs.tsx:9",
+                            "reason": "F44",
+                            "symbol": "export function Tabs"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "src/http/handlers/mod.rs:1",
+                            "reason": "F45",
+                            "symbol": "pub mod"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "src/routes/web.rs:12",
+                            "reason": "F46",
+                            "symbol": "pub fn routes"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "src/models/journey_event.rs:9",
+                            "reason": "F47",
+                            "symbol": "pub struct JourneyEvent"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "resources/js/pages/Builds/Show.tsx:153",
+                            "reason": "F48",
+                            "symbol": "export default function"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "resources/js/pages/ChangeRequests/Show.tsx:121",
+                            "reason": "F49",
+                            "symbol": "export default function"
+                        },
+                        {
+                            "decision": "CreateNew",
+                            "locator": "src/http/handlers/history.rs:21",
+                            "reason": "F50",
+                            "symbol": "pub async fn index"
+                        },
+                        {
+                            "decision": "CreateNew",
+                            "locator": "resources/js/pages/Repositories/History.tsx:52",
+                            "reason": "F50",
+                            "symbol": "export default function History"
+                        },
+                        {
+                            "decision": "CreateNew",
+                            "locator": "resources/js/components/repository_tabs.tsx:18",
+                            "reason": "F50",
+                            "symbol": "export function RepositoryTabs"
+                        },
+                        {
+                            "decision": "CreateNew",
+                            "locator": "tests/history.rs:17",
+                            "reason": "F50",
+                            "symbol": "async fn the_history_page_renders_events_with_labels_actors_and_target_links"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "resources/js/pages/Repositories/Show.tsx:98",
+                            "reason": "F51",
+                            "symbol": "const PAGE_TABS"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "src/http/handlers/history.rs"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "resources/js/pages/Repositories/History.tsx"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "resources/js/components/repository_tabs.tsx"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "tests/history.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/mod.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/routes/web.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/models/journey_event.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Builds/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/ChangeRequests/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Repositories/Show.tsx"
+                    }
+                ],
+                "verification": ["cargo test --test history -- --test-threads=1"]
+            },
+            "S2": {
+                "oracle": "tests/history.rs",
+                "public_oracle": {
+                    "expected": "F34",
+                    "falsifier": "F35",
+                    "promises": ["P2"],
+                    "stimulus": "F33"
+                },
+                "records": {
+                    "agreement": [
+                        {
+                            "contract": "journey_events gains a nullable issue_id FK (null_on_delete); issue.* events carry it so history rows link to /issues/{id}",
+                            "decision": "Migrated",
+                            "locator": "migration + src/models/journey_event.rs -> src/http/handlers/history.rs",
+                            "party": "Producer",
+                            "reason": "F66"
+                        }
+                    ],
+                    "constraints": ["F58"],
+                    "contract_tests": [
+                        {
+                            "command": "cargo test --test history -- --test-threads=1",
+                            "consumer": "src/http/handlers/history.rs",
+                            "contract": "handlers/workflows -> record_journey -> journey_events rows",
+                            "id": "T3",
+                            "obligation": "F68",
+                            "observation": "F69",
+                            "oracle": "tests/history.rs",
+                            "producer": "src/actions/record_journey.rs and call sites"
+                        }
+                    ],
+                    "impact": [
+                        {
+                            "decision": "Changed",
+                            "kind": "Signature",
+                            "locator": "src/actions/record_journey.rs",
+                            "reason": "F64"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "database/migrations/2026_12_12_000001_add_issue_id_to_journey_events.rs",
+                            "reason": "F65"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "src/actions/record_journey.rs",
+                            "reason": "F65"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "src/http/handlers/members.rs",
+                            "reason": "F65"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "src/http/handlers/environments.rs",
+                            "reason": "F65"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "src/http/handlers/mirrors.rs",
+                            "reason": "F65"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "src/http/handlers/mirror_syncs.rs",
+                            "reason": "F65"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "src/http/handlers/issues.rs",
+                            "reason": "F65"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "src/http/handlers/issue_comments.rs",
+                            "reason": "F65"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "src/http/handlers/repositories.rs",
+                            "reason": "F65"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "src/workflows/sync_mirror.rs",
+                            "reason": "F65"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "src/workflows/build_pipeline.rs",
+                            "reason": "F65"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "Code",
+                            "locator": "tests/history.rs",
+                            "reason": "F65"
+                        }
+                    ],
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F67"
+                        }
+                    ],
+                    "reuse": [
+                        {
+                            "decision": "Extend",
+                            "locator": "src/http/handlers/members.rs:17",
+                            "reason": "F59",
+                            "symbol": "pub async fn store"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "src/http/handlers/environments.rs:54",
+                            "reason": "F59",
+                            "symbol": "pub async fn store"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "src/http/handlers/mirrors.rs:18",
+                            "reason": "F59",
+                            "symbol": "pub async fn store"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "src/http/handlers/mirror_syncs.rs:8",
+                            "reason": "F59",
+                            "symbol": "pub async fn store"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "src/http/handlers/issues.rs:48",
+                            "reason": "F59",
+                            "symbol": "pub async fn store"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "src/http/handlers/issue_comments.rs:15",
+                            "reason": "F59",
+                            "symbol": "pub async fn store"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "src/http/handlers/repositories.rs:36",
+                            "reason": "F59",
+                            "symbol": "pub async fn store"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "src/workflows/sync_mirror.rs:13",
+                            "reason": "F60",
+                            "symbol": "pub struct SyncMirror"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "src/workflows/build_pipeline.rs:367",
+                            "reason": "F61",
+                            "symbol": "async fn record_deployment"
+                        },
+                        {
+                            "decision": "CreateNew",
+                            "locator": "database/migrations/2026_12_12_000001_add_issue_id_to_journey_events.rs:3",
+                            "reason": "F62",
+                            "symbol": "pub async fn migrate"
+                        },
+                        {
+                            "decision": "Reuse",
+                            "locator": "src/actions/record_journey.rs:20",
+                            "reason": "F63",
+                            "symbol": "pub async fn record_journey"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "database/migrations/2026_12_12_000001_add_issue_id_to_journey_events.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/actions/record_journey.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/members.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/environments.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/mirrors.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/mirror_syncs.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/issues.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/issue_comments.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/repositories.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/workflows/sync_mirror.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/workflows/build_pipeline.rs"
+                    }
+                ],
+                "verification": ["cargo test --test history -- --test-threads=1"]
+            }
+        }
+    },
+    "examination": {
+        "E1": {
+            "observations": ["F88"],
+            "verdict": "met"
+        },
+        "E2": {
+            "observations": ["F89"],
+            "verdict": "met"
+        },
+        "E3": {
+            "observations": ["F90"],
+            "verdict": "met"
+        },
+        "E4": {
+            "observations": ["F88", "F91"],
+            "verdict": "met"
+        },
+        "E5": {
+            "observations": ["F90"],
+            "verdict": "met"
+        }
+    },
+    "expectations": {
+        "rows": [
+            {
+                "id": "E1",
+                "lacuna": "F25",
+                "promises": ["P1"],
+                "text": "F24"
+            },
+            {
+                "id": "E2",
+                "lacuna": "F27",
+                "promises": ["P1"],
+                "text": "F26"
+            },
+            {
+                "id": "E3",
+                "lacuna": "F29",
+                "promises": ["P3"],
+                "text": "F28"
+            },
+            {
+                "id": "E4",
+                "lacuna": "F31",
+                "promises": ["P2"],
+                "text": "F30"
+            },
+            {
+                "id": "E5",
+                "lacuna": "F29",
+                "promises": ["P3"],
+                "text": "F32"
+            }
+        ]
+    },
+    "facts": {
+        "F1": "Repository History tab (issue tacoda/kiln#13): each repository gets a History tab — URL-backed, deep-linkable, paginated newest-first (50/page) — showing its event log: human label (shared label map), summary, actor (or 'system'), timestamp, and links to the change request / run / issue / agent session / deployment it concerns when applicable. Filters via query params: kind group (changes, runs, issues, agents, reviews, deploys, admin) and actor; clear filter; empty state. All significant actions write history events: repository settings/lifecycle, mirror changes/sync failures, member add/remove/role change, review request/decision/approval, secret/environment changes (names and counts only, never values), workflow pause/resume, deployment/rollback, agent filing, land — reuse record_journey/event model, add missing ones. Repo history link in the repository tabs; link event targets from run/build/change pages. No cross-repo journey feed on the Dashboard. Tests: pagination/filter/permissions; events for settings/member/secret/review actions; summaries never contain secret values; UI renders links.",
+        "F10": "Significant repo-scoped actions emit journey events: repository created, mirror added/changed/disabled and sync failures, member added/removed/role changed, environment (secret) added/updated/removed with names and counts only, issue opened/commented, review approval, deployment recorded, agent filing and land; summaries never contain secret values and issue targets link to the issue",
+        "F11": "P1",
+        "F12": "P3",
+        "F16": "P2",
+        "F2": "The forge holds all the information: one filterable record of every change and decision per repository",
+        "F20": "root orchestrator",
+        "F21": "Duplicate promise accidentally created by slice set --promise; S2 cites P2",
+        "F22": "Duplicate promise accidentally created by slice set --promise; S1 cites P3",
+        "F23": "Duplicate promise accidentally created by slice set --promise; S1 cites P1",
+        "F24": "Opening /repositories/{id}/history as someone who can view the repository shows its event log newest-first, 50 per page, each row with kind, summary, actor (or system), timestamp, and links to the change request / run / issue / agent session it concerns",
+        "F25": "The oracle sees the page's HTTP props (kind, summary, actor, links); the human label text itself renders client-side through the shared label map, which the oracle does not execute",
+        "F26": "A guest is redirected to login and a non-member gets 403 on the history page; one repository's events never appear in another's history",
+        "F27": "The oracle covers owner, read member, and stranger; it does not enumerate every membership role combination",
+        "F28": "Kind-group and actor filters and the page number are URL query parameters: the page reflects them, page links keep them, and an empty result renders an empty state",
+        "F29": "The empty-state copy and the clear-filter control render client-side; the oracle sees the empty data page and the filter props",
+        "F3": "Each repository's History tab (/repositories/{id}/history) is URL-backed and deep-linkable and renders its event log paginated newest-first, 50 per page, each row with human label, summary, actor (or 'system'), timestamp, and links to the change request / run / issue / agent session it concerns; permissions match repository view.",
+        "F30": "Each significant action — creating the repository, adding, re-roling or removing a member, adding or disabling a mirror, saving or removing an environment, opening or commenting on an issue, approving a deploy — shows up in the repository's history, and a secret value never appears in it",
+        "F31": "The oracle plants one known secret value and asserts its absence; it cannot prove no other secret encoding leaks",
+        "F32": "Filtering the history by kind group or actor and moving between pages all happen through the URL: the address bar carries the state, the rows match the filter, and an empty result shows an empty state",
+        "F33": "repo-scoped actions as their actors: POST /repositories, /members, /members/delete, /mirrors, /mirror-syncs, /environments, /issues, /issues/{id}/comments, deploy approval; SyncMirror push failure; deploy recording",
+        "F34": "each action appends a journey event with the promised kind; environment summaries carry name and variable count only; issue events carry issue_id",
+        "F35": "an action completes with no event, an event of the wrong kind, or a secret value present in any summary",
+        "F36": "History is a dedicated route GET /repositories/{repository}/history handled by a new history::index rendering the Inertia page Repositories/History; the repository tabs gain a History entry linking to it. URL state (kind group, actor, page) lives in query parameters, so every view is deep-linkable.",
+        "F37": "The shared label map lives on the JourneyEvent model as label(kind), group(kind) and GROUPS (kind groups: changes, runs, issues, agents, reviews, deploys, admin); the handler serializes each row's label and group plus the group list and actor list as props, and the frontend renders from props only — one map, no duplicate table in TS.",
+        "F38": "history::index authorizes RepositoryPolicy::view, exactly matching the repository page. No secret value may appear in any journey summary: environment events record the environment name and variable count only.",
+        "F39": "History visibility equals repository view permission",
+        "F4": "Repository settings/lifecycle, mirror changes and sync failures, member add/remove/role change, review decision/approval, secret/environment changes (names and counts only, never values), deployment, agent filing and land all write journey events; no secret value ever lands in a summary.",
+        "F40": "GET /repositories/{id}/history with optional ?kind=<group>&actor=<id|system>&page=<n> as the signed-in viewer",
+        "F41": "200 page with the repository's journey events newest-first, 50 per page, each row labeled with actor (or 'system'), timestamp and target links; kind/actor filters and page reflected in the URL; empty state when nothing matches",
+        "F42": "rows missing labels/links/actor, filters or pagination ignored, a non-viewer seeing the page, or events from other repositories leaking in",
+        "F43": "History visibility must equal repository-page visibility; the policy already encodes owner-or-member.",
+        "F44": "URL-backed tab list with keyboard navigation is reused via a shared repository_tabs component wrapping it.",
+        "F45": "The new history handler module is registered in the existing handler registry.",
+        "F46": "One authenticated GET route is added to the existing route table.",
+        "F47": "The model gains the shared label/group map and the issue relation.",
+        "F48": "The run page links to the repository history.",
+        "F49": "The change page links to the repository history.",
+        "F5": "Filter and paginate the history",
+        "F50": "Created by this slice as the history page surface; the oracle tests/history.rs covers it.",
+        "F51": "The existing tab list gains the History entry via the shared repository_tabs component.",
+        "F52": "One authenticated GET route added for /repositories/{repository}/history; no existing route touched.",
+        "F53": "Created or extended for the history page: route, handler, label map, page, shared tabs, tab links and a history link on run/change pages; tests/history.rs is the oracle.",
+        "F54": "Handler serializes rows with the model's label map; the page renders props only, keeping one label source.",
+        "F55": "No behavior is moved before the change; the label map is added as new code on the model, existing record_journey calls keep working and gain only an issue argument.",
+        "F56": "The history page renders exactly the rows the handler serializes, with labels from the shared map and target links",
+        "F57": "Feature tests assert the page HTML contains label, summary, actor, timestamp and /change-requests|/builds|/issues|/agent-runs links",
+        "F58": "Environment (secret) events record only the environment name and the number of variables; the summary is built before any value can reach it and tests assert a known secret value never appears.",
+        "F59": "The action appends its journey event at the existing store site; no behavior moves.",
+        "F6": "the History tab is open",
+        "F60": "A failed push appends mirror.sync_failed with the error, never the token.",
+        "F61": "record_deployment appends deployment.created linked to the build, actor = approver.",
+        "F62": "Forward-only migration adding the nullable issue_id column the issue links need.",
+        "F63": "The existing append-only journey action is reused; record_event adds the issue target without changing existing call sites.",
+        "F64": "record_journey gains an Option<&Issue> parameter; every call site is updated mechanically to pass None except issue actions, which pass the issue.",
+        "F65": "Extended to append the missing journey events (and the issue_id target); existing behavior unchanged.",
+        "F66": "The link target for issue events needs the column; the handler serializes it as the issue link.",
+        "F67": "Events are appended at the action sites; no existing behavior moves, so no before-move evidence is needed.",
+        "F68": "Actions emit journey events with the promised kinds and no secret values in summaries",
+        "F69": "Feature tests assert event kinds per action and that a planted secret value never appears in any summary",
+        "F7": "the viewer filters by kind group or actor via query parameters, clears the filter, or moves between pages",
+        "F70": "GET /repositories/{id}/history as the owner, a read member, a stranger, and a guest",
+        "F71": "owner and read member get 200 with the events newest-first; stranger gets 403; guest redirects to login; rows carry kind, summary, actor-or-null, timestamp and target links",
+        "F72": "tests/history.rs: the_history_page_renders_events_with_labels_actors_and_target_links and the_history_matches_repository_view_permissions",
+        "F73": "GET /repositories/{id}/history?page=2 and with ?kind=admin / ?kind=runs / ?actor=system / ?actor=<id> / ?kind=deploys",
+        "F74": "50 rows per page newest-first, page 2 holds the remaining rows, kind/actor filters apply, page links keep the query string, empty filter result renders an empty page",
+        "F75": "tests/history.rs: the_history_paginates_newest_first_50_per_page and the_history_filters_by_kind_group_and_actor_via_the_url",
+        "F76": "GET /repositories/{id}/history as guest, stranger, read member, owner",
+        "F77": "guest redirected, stranger 403, member and owner 200 — history visibility equals repository view",
+        "F78": "tests/history.rs: the_history_matches_repository_view_permissions",
+        "F79": "GET /repositories/{id}/history after opening a change request, filing an issue, commenting, and a run",
+        "F8": "the URL carries the state, the rows match the filter, an empty state shows when nothing matches, and 50 events per page render newest-first",
+        "F80": "the page props carry each event's kind, summary, actor, timestamp and /change-requests|/builds|/issues links matching the handler's serialization",
+        "F81": "tests/history.rs: the_history_page_renders_events_with_labels_actors_and_target_links",
+        "F82": "POST /repositories, /members (add then re-role), /members/delete, /environments (with a planted secret), DELETE /environments, /mirrors, DELETE /mirrors, /issues, /issues/{id}/comments",
+        "F83": "each action appends its promised event kind; environment events name the environment and variable count; no secret value appears in any summary or on the history page; issue events carry the issue link",
+        "F84": "tests/history.rs: creating_a_repository_records_history, member_actions_record_history, environment_changes_record_history_without_secret_values, mirror_changes_record_history_without_the_token, issue_actions_record_history_linked_to_the_issue",
+        "F85": "the same action set as above",
+        "F86": "the events land on the repository's journey log and render on /history, the handler-consumer contract holds",
+        "F87": "tests/history.rs: issue_actions_record_history_linked_to_the_issue asserts the /issues link renders",
+        "F88": "O3: browser probe against the running lane build: repository tab bar reads Changes, Issues, Runs, Workflows, Deploys, Members, Branches, Mirror, History; deep link GET /repositories/10/history renders event row 'repository created' / 'HistProbe created the repository' / actor HistProbe / timestamp, plus filter chips all+Changes+Runs+Issues+Agents+Reviews+Deploys+Admin and an actor select with 'every actor', 'system', and the user. No page errors.",
+        "F89": "O5: permissions observed live: a guest hitting /repositories/10/history is redirected to /login; a second registered account gets HTTP 403 with copy 'THIS ACTION IS UNAUTHORIZED. You are not allowed to do that in this repository.' plus a 'back to the dashboard' affordance.",
+        "F9": "The repository page's tabs link to a History page that renders the repository's journey events newest-first, 50 per page, each row showing a human label, summary, actor or 'system', timestamp and links to its change request / run / issue / agent session; the page is URL-backed with kind-group and actor filters, a clear filter, an empty state and pagination, all via query parameters; viewers are exactly those who can view the repository",
+        "F90": "O4: URL state observed live: /repositories/10/history?kind=admin keeps the 'repository created' row; ?kind=runs removes it and renders the empty state 'Nothing matches this filter - clear it to see the whole history.' with a clear-filter control; the address bar carries the filter. ?kind=bogus is rejected by query validation (redirect); ?actor=bogus returns HTTP 400.",
+        "F91": "O6: public projection read (README.md, docs/feature/history/brief|acceptance|architecture.md): acceptance record lists every slice row (page render, pagination 50/page newest-first, kind/actor URL filters + empty result, guest/stranger/member/owner permissions, repository.created, member events, environment events without secret values, mirror events without token, issue events with links) with disposition Tested; architecture states the single label/group map on the model and RepositoryPolicy::view authorization.",
+        "F92": "Declared e2e suite fails at the pre-existing 'commit in the worktree' step",
+        "F93": "getByText('commit in the worktree') resolves to two elements on base code (header land-reason span and runs empty-state paragraph): strict-mode violation; tests/e2e/core-loop.mjs is unchanged by this diff and ci.yml does not run e2e",
+        "F94": "Confirm the same failure on base 031b515, then fix the selector (e.g. getByText('No runs yet')) in a separate issue",
+        "F95": "tests/e2e/core-loop.mjs:75",
+        "F96": "HTTP 400 refusal page for ?actor=bogus renders the generic 'BAD REQUEST' page without the 'unknown actor' cause in the body",
+        "F97": "All aborts render through the same generic error page app-wide in non-debug mode; the app standard, not a regression of this diff",
+        "F98": "If user-facing causes are wanted on 400s, surface the abort message in the error page app-wide in a separate issue",
+        "F99": "src/http/handlers/history.rs:58"
+    },
+    "outside": {
+        "notes": [
+            {
+                "how": "F94",
+                "locator": "F95",
+                "what": "F92",
+                "why": "F93"
+            },
+            {
+                "how": "F98",
+                "locator": "F99",
+                "what": "F96",
+                "why": "F97"
+            }
+        ]
+    },
+    "product": {
+        "promises": [
+            {
+                "id": "P1",
+                "kind": "Outcome",
+                "text": "F3"
+            },
+            {
+                "id": "P2",
+                "kind": "Outcome",
+                "text": "F4"
+            },
+            {
+                "given": "F6",
+                "id": "P3",
+                "kind": "Scenario",
+                "then": "F8",
+                "title": "F5",
+                "when": "F7"
+            }
+        ],
+        "retired": [
+            {
+                "amendment": {
+                    "authority": "F20",
+                    "reason": "F21"
+                },
+                "id": "P6",
+                "kind": "Outcome",
+                "text": "F16"
+            },
+            {
+                "amendment": {
+                    "authority": "F20",
+                    "reason": "F22"
+                },
+                "id": "P5",
+                "kind": "Outcome",
+                "text": "F12"
+            },
+            {
+                "amendment": {
+                    "authority": "F20",
+                    "reason": "F23"
+                },
+                "id": "P4",
+                "kind": "Outcome",
+                "text": "F11"
+            }
+        ],
+        "slices": [
+            {
+                "id": "S1",
+                "observation": "F9",
+                "promises": ["P1", "P3"]
+            },
+            {
+                "id": "S2",
+                "observation": "F10",
+                "promises": ["P2"]
+            }
+        ]
+    },
+    "request": "F1",
+    "schema": "nwdes.handoff",
+    "scope": {
+        "id": "history",
+        "kind": "Feature"
+    },
+    "version": 4,
+    "work": {
+        "size": "L",
+        "value": "F2"
+    }
+}

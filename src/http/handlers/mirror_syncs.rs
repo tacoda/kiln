@@ -14,6 +14,17 @@ pub async fn store(user: Authenticated<crate::models::User>, repository: Reposit
         .await?
     {
         SyncMirror { mirror_id: mirror.id }.start().await?;
+
+        crate::actions::record_journey(
+            &repository,
+            "mirror.sync_requested",
+            &format!("{} asked for a mirror sync now", user.name),
+            None,
+            None,
+            None,
+            Some(&user),
+        )
+        .await?;
     }
 
     Ok(redirect!(repositories::show, &repository))

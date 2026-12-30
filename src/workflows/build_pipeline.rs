@@ -378,13 +378,33 @@ impl BuildPipeline {
             .first()
             .await?;
 
+        let environment = job.environment.clone().unwrap_or_else(|| job.name.clone());
+
+        let approver_id = approver.as_ref().and_then(|gate| gate.user_id);
+
+        let approver_user = match approver_id {
+            Some(user_id) => crate::models::User::find(user_id).await?,
+            None => None,
+        };
+
         laravel::model::create!(crate::models::Deployment {
             repository: &repository,
             build: &build,
-            user_id: approver.and_then(|gate| gate.user_id),
-            environment: job.environment.clone().unwrap_or_else(|| job.name.clone()),
+            user_id: approver_id,
+            environment: environment.clone(),
             sha: build.sha.clone(),
         })
+        .await?;
+
+        crate::actions::record_journey(
+            &repository,
+            "deployment.created",
+            &format!("deployed {} to `{}`", &build.sha[..7.min(build.sha.len())], environment),
+            None,
+            Some(&build),
+            None,
+            approver_user.as_ref(),
+        )
         .await?;
 
         Ok(())

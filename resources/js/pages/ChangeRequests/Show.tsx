@@ -195,7 +195,13 @@ export default function Show({
                 <Link href={`/repositories/${repository.id}`} className="text-ember-bright hover:underline">
                     {repository.name}
                 </Link>{' '}
-                · {change_request.base_branch} ← {change_request.head_branch}
+                · {change_request.base_branch} ← {change_request.head_branch} ·{' '}
+                <Link
+                    href={`/repositories/${repository.id}/history`}
+                    className="text-kiln-muted hover:text-ember-bright"
+                >
+                    history
+                </Link>
             </p>
             {issue && (
                 <p className="mt-1 font-mono text-xs text-kiln-muted">
