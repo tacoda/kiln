@@ -662,6 +662,321 @@ the browser oracle reads the rendered DOM, so a component that keeps key names o
 
 None.
 
+### S4
+
+##### Covers
+
+P3
+
+```text
+A known secret value held by the repository's production environment is echoed through a console command in a change request worktree
+```
+
+```text
+The stored console row (command and output), the history summary, the files page and the history page show [redacted] and never the raw value
+```
+
+```text
+RED observed: the raw value is stored on the console row and in the history summary and shown on the files page
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+redaction\_masks\_a\_known\_secret\_echoed\_through\_a\_console\_command
+
+```text
+the live console broadcast chunk carries the raw value while every stored row and page is masked, because the broadcast payload is not observable through the public port
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+A known secret held by the repository's environment is echoed back by an agent tool result and repeated in the agent's final answer
+```
+
+```text
+Every stored session line and the stored run result show [redacted] instead of the raw value, and the session page never contains it
+```
+
+```text
+RED observed: the tool-result session line and the run result store the raw value
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+redaction\_masks\_a\_known\_secret\_echoed\_through\_an\_agent\_tool\_result
+
+```text
+the live session broadcast carries the raw value while every stored row and page is masked, because the broadcast payload is not observable through the public port
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+A known secret echoed through a console command is found again through the repository search box
+```
+
+```text
+The search result excerpt shows [redacted] and the response never contains the raw value
+```
+
+```text
+RED observed: the console excerpt in the search response shows the raw value
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+redaction\_masks\_a\_known\_secret\_in\_search\_results
+
+```text
+the search page masks excerpts only at render time while the underlying stored row keeps the raw value, as long as the response itself is clean
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A console row stored before redaction existed still holds the raw secret in its output, and the search box finds it
+```
+
+```text
+The search excerpt re-masks the legacy row and shows [redacted], and the response never contains the raw value
+```
+
+```text
+RED observed: the legacy row's excerpt in the search response shows the raw value
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+redaction\_re\_masks\_a\_legacy\_unmasked\_row\_in\_search\_excerpts
+
+```text
+the legacy database row itself keeps the raw value and only the returned excerpt is masked, which is the declared defense-in-depth scope
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A build step echoes a secret value shorter than four bytes delivered through its environment
+```
+
+```text
+The stored step output keeps the short value and the surrounding text unchanged, with no [redacted] blanket masking
+```
+
+```text
+RED observed: the current masking replaces the three-byte value, blanketing the text
+```
+
+##### Disposition
+
+Tested
+
+tests\/workflows\.rs
+
+masking\_ignores\_a\_secret\_shorter\_than\_four\_bytes\_in\_a\_build\_step
+
+```text
+a masker that treats every non-empty secret as a needle, masking the three-byte value everywhere it appears
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A console command echoes a secret value shorter than four bytes stored in the repository's environment
+```
+
+```text
+The stored console output keeps the short value and all ordinary text, with no [redacted]
+```
+
+```text
+GREEN guard: the console surface currently stores text unmasked, so the short value survives; the test pins the no-blanketing law against over-masking
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+redaction\_keeps\_a\_short\_secret\_value\_from\_blanketing\_the\_text
+
+```text
+a redactor that uses the three-byte value as a needle and replaces every occurrence in the output
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A build step in a job that names no environment echoes a secret held by another environment of the same repository
+```
+
+```text
+The stored step output and the run page show [redacted] while the surrounding text survives, and never the raw value
+```
+
+```text
+RED observed: the step output stores the raw value because only the job's own environment feeds today's masking
+```
+
+##### Disposition
+
+Tested
+
+tests\/workflows\.rs
+
+masking\_covers\_a\_secret\_held\_by\_another\_environment\_of\_the\_repository
+
+```text
+the step output is masked only when the secret also arrives as an environment variable of that job
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+A console command runs ordinary output while the repository holds a legacy environment entry whose secret value is empty
+```
+
+```text
+The stored console output is unchanged, with no [redacted] inserted anywhere
+```
+
+```text
+GREEN guard: an empty secret value is already skipped by today's masking; the test pins the law against an empty-needle masker that would insert the mask between every character
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+redaction\_treats\_an\_empty\_secret\_value\_as\_no\_needle
+
+```text
+a masker that treats the empty string as a needle and blanks the whole output
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A console command echoes the environment secret, the mirror token configured through the mirror form, and the provider key configured on the dispatching account, all at once
+```
+
+```text
+The stored console output shows [redacted] for each of the three values and never contains any of them raw
+```
+
+```text
+RED observed: all three values are stored raw in the console output
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+redaction\_masks\_mirror\_and\_provider\_tokens\_echoed\_through\_a\_console\_command
+
+```text
+the live console broadcast chunk carries the credentials raw while the stored row is masked, because the broadcast payload is not observable through the public port
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A git access token is minted through the settings port and ordinary console activity runs afterwards
+```
+
+```text
+The account stores only the token's SHA-256 hash, the plain token appears only in the one-shot flash, and no console row or history summary contains the raw token
+```
+
+```text
+GREEN guard: the token is never stored raw today; the test pins the hash-only storage and the log scan against a regression
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+redaction\_never\_stores\_a\_git\_token\_raw
+
+```text
+a git token pasted into a console command is not masked, because only its hash is stored and the raw value is never a needle — the accepted documented limit
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

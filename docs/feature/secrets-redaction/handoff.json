@@ -352,6 +352,181 @@
 "stimulus": "F372",
 "user_result": "F374"
 }
+],
+"S4": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1",
+"T2"
+],
+"still_passes_if": "F379",
+"test": "redaction_masks_a_known_secret_echoed_through_a_console_command",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F377",
+"stimulus": "F376",
+"user_result": "F378"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1",
+"T2"
+],
+"still_passes_if": "F383",
+"test": "redaction_masks_a_known_secret_echoed_through_an_agent_tool_result",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F381",
+"stimulus": "F380",
+"user_result": "F382"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F387",
+"test": "redaction_masks_a_known_secret_in_search_results",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F385",
+"stimulus": "F384",
+"user_result": "F386"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F391",
+"test": "redaction_re_masks_a_legacy_unmasked_row_in_search_excerpts",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F389",
+"stimulus": "F388",
+"user_result": "F390"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F395",
+"test": "masking_ignores_a_secret_shorter_than_four_bytes_in_a_build_step",
+"test_path": "tests/workflows.rs"
+},
+"expected": "F393",
+"stimulus": "F392",
+"user_result": "F394"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F399",
+"test": "redaction_keeps_a_short_secret_value_from_blanketing_the_text",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F397",
+"stimulus": "F396",
+"user_result": "F398"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1",
+"T2"
+],
+"still_passes_if": "F403",
+"test": "masking_covers_a_secret_held_by_another_environment_of_the_repository",
+"test_path": "tests/workflows.rs"
+},
+"expected": "F401",
+"stimulus": "F400",
+"user_result": "F402"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F407",
+"test": "redaction_treats_an_empty_secret_value_as_no_needle",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F405",
+"stimulus": "F404",
+"user_result": "F406"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F411",
+"test": "redaction_masks_mirror_and_provider_tokens_echoed_through_a_console_command",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F409",
+"stimulus": "F408",
+"user_result": "F410"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F415",
+"test": "redaction_never_stores_a_git_token_raw",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F413",
+"stimulus": "F412",
+"user_result": "F414"
+}
 ]
 },
 "counters": {
@@ -359,7 +534,7 @@
 "C": 3,
 "D": 9,
 "E": 5,
-"F": 375,
+"F": 415,
 "K": 8,
 "L": 4,
 "P": 5,
@@ -1973,11 +2148,51 @@
 "F373": "Each key is listed with its name, secret/plain badge and last-updated stamp; the per-key action forms posting to the key endpoints are offered; the whole-blob variables textarea is gone; no stored value is ever rendered",
 "F374": "RED observed against a live server (BASE_URL=http://localhost:8000 CHROME_PATH=/usr/bin/google-chrome node tests/e2e/core-loop.mjs, exit 1): fails at the new deploy-target step with 'the deploy-target editor is still the whole-blob variables textarea' — no /environments/key/* action forms are rendered either, while the page-data half (names, indicator, no values) is already green under the declared cargo command",
 "F375": "the browser oracle reads the rendered DOM, so a component that keeps key names only in the embedded page JSON while rendering the old editor still fails here; the HTTP rows alone would pass it (rendered-pixel lacuna closed by this row)",
+"F376": "A known secret value held by the repository's production environment is echoed through a console command in a change request worktree",
+"F377": "The stored console row (command and output), the history summary, the files page and the history page show [redacted] and never the raw value",
+"F378": "RED observed: the raw value is stored on the console row and in the history summary and shown on the files page",
+"F379": "the live console broadcast chunk carries the raw value while every stored row and page is masked, because the broadcast payload is not observable through the public port",
 "F38": "A key submit carries an invalid name (outside the env-var grammar, over 64 chars) or a duplicate name on add",
+"F380": "A known secret held by the repository's environment is echoed back by an agent tool result and repeated in the agent's final answer",
+"F381": "Every stored session line and the stored run result show [redacted] instead of the raw value, and the session page never contains it",
+"F382": "RED observed: the tool-result session line and the run result store the raw value",
+"F383": "the live session broadcast carries the raw value while every stored row and page is masked, because the broadcast payload is not observable through the public port",
+"F384": "A known secret echoed through a console command is found again through the repository search box",
+"F385": "The search result excerpt shows [redacted] and the response never contains the raw value",
+"F386": "RED observed: the console excerpt in the search response shows the raw value",
+"F387": "the search page masks excerpts only at render time while the underlying stored row keeps the raw value, as long as the response itself is clean",
+"F388": "A console row stored before redaction existed still holds the raw secret in its output, and the search box finds it",
+"F389": "The search excerpt re-masks the legacy row and shows [redacted], and the response never contains the raw value",
 "F39": "refusal with the reason in the response; entries() of the blob byte-identical afterwards",
+"F390": "RED observed: the legacy row's excerpt in the search response shows the raw value",
+"F391": "the legacy database row itself keeps the raw value and only the returned excerpt is masked, which is the declared defense-in-depth scope",
+"F392": "A build step echoes a secret value shorter than four bytes delivered through its environment",
+"F393": "The stored step output keeps the short value and the surrounding text unchanged, with no [redacted] blanket masking",
+"F394": "RED observed: the current masking replaces the three-byte value, blanketing the text",
+"F395": "a masker that treats every non-empty secret as a needle, masking the three-byte value everywhere it appears",
+"F396": "A console command echoes a secret value shorter than four bytes stored in the repository's environment",
+"F397": "The stored console output keeps the short value and all ordinary text, with no [redacted]",
+"F398": "GREEN guard: the console surface currently stores text unmasked, so the short value survives; the test pins the no-blanketing law against over-masking",
+"F399": "a redactor that uses the three-byte value as a needle and replaces every occurrence in the output",
 "F4": "Per-key secret management never wipes other keys and never exposes values: the server merges per key (add, set/rotate one value, delete one key, optional plain edit), an empty submit is a no-op, names match env-var format with no duplicates, values are write-only and never sent to the browser, and older encrypted rows keep working.",
 "F40": "A key submit carries an empty value",
+"F400": "A build step in a job that names no environment echoes a secret held by another environment of the same repository",
+"F401": "The stored step output and the run page show [redacted] while the surrounding text survives, and never the raw value",
+"F402": "RED observed: the step output stores the raw value because only the job's own environment feeds today's masking",
+"F403": "the step output is masked only when the secret also arrives as an environment variable of that job",
+"F404": "A console command runs ordinary output while the repository holds a legacy environment entry whose secret value is empty",
+"F405": "The stored console output is unchanged, with no [redacted] inserted anywhere",
+"F406": "GREEN guard: an empty secret value is already skipped by today's masking; the test pins the law against an empty-needle masker that would insert the mask between every character",
+"F407": "a masker that treats the empty string as a needle and blanks the whole output",
+"F408": "A console command echoes the environment secret, the mirror token configured through the mirror form, and the provider key configured on the dispatching account, all at once",
+"F409": "The stored console output shows [redacted] for each of the three values and never contains any of them raw",
 "F41": "no-op: response succeeds, the stored blob and all other keys are unchanged, no wipe",
+"F410": "RED observed: all three values are stored raw in the console output",
+"F411": "the live console broadcast chunk carries the credentials raw while the stored row is masked, because the broadcast payload is not observable through the public port",
+"F412": "A git access token is minted through the settings port and ordinary console activity runs afterwards",
+"F413": "The account stores only the token's SHA-256 hash, the plain token appears only in the one-shot flash, and no console row or history summary contains the raw token",
+"F414": "GREEN guard: the token is never stored raw today; the test pins the hash-only storage and the log scan against a regression",
+"F415": "a git token pasted into a console command is not masked, because only its hash is stored and the raw value is never a needle — the accepted documented limit",
 "F42": "Scan of HTTP response bodies and DB rows (environments.variables aside, build_steps.output, console_runs.output, agent_session_lines.content, agent_runs.result, journey_events.summary, notifications) for the raw known secret value",
 "F43": "a present value that was masked vs never present; also cannot see values that were never stored",
 "F44": "Environment summary prop: per-key name, secret/plain flag, last-updated metadata as rendered/serialized",

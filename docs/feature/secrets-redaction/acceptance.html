@@ -735,6 +735,281 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A known secret value held by the repository&#x27;s production environment is echoed through a console command in a change request worktree
+</code></pre>
+
+<pre><code>The stored console row (command and output), the history summary, the files page and the history page show [redacted] and never the raw value
+</code></pre>
+
+<pre><code>RED observed: the raw value is stored on the console row and in the history summary and shown on the files page
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>redaction_masks_a_known_secret_echoed_through_a_console_command</p>
+
+<pre><code>the live console broadcast chunk carries the raw value while every stored row and page is masked, because the broadcast payload is not observable through the public port
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A known secret held by the repository&#x27;s environment is echoed back by an agent tool result and repeated in the agent&#x27;s final answer
+</code></pre>
+
+<pre><code>Every stored session line and the stored run result show [redacted] instead of the raw value, and the session page never contains it
+</code></pre>
+
+<pre><code>RED observed: the tool-result session line and the run result store the raw value
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>redaction_masks_a_known_secret_echoed_through_an_agent_tool_result</p>
+
+<pre><code>the live session broadcast carries the raw value while every stored row and page is masked, because the broadcast payload is not observable through the public port
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A known secret echoed through a console command is found again through the repository search box
+</code></pre>
+
+<pre><code>The search result excerpt shows [redacted] and the response never contains the raw value
+</code></pre>
+
+<pre><code>RED observed: the console excerpt in the search response shows the raw value
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>redaction_masks_a_known_secret_in_search_results</p>
+
+<pre><code>the search page masks excerpts only at render time while the underlying stored row keeps the raw value, as long as the response itself is clean
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A console row stored before redaction existed still holds the raw secret in its output, and the search box finds it
+</code></pre>
+
+<pre><code>The search excerpt re-masks the legacy row and shows [redacted], and the response never contains the raw value
+</code></pre>
+
+<pre><code>RED observed: the legacy row&#x27;s excerpt in the search response shows the raw value
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>redaction_re_masks_a_legacy_unmasked_row_in_search_excerpts</p>
+
+<pre><code>the legacy database row itself keeps the raw value and only the returned excerpt is masked, which is the declared defense-in-depth scope
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A build step echoes a secret value shorter than four bytes delivered through its environment
+</code></pre>
+
+<pre><code>The stored step output keeps the short value and the surrounding text unchanged, with no [redacted] blanket masking
+</code></pre>
+
+<pre><code>RED observed: the current masking replaces the three-byte value, blanketing the text
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/workflows.rs</p>
+
+<p>masking_ignores_a_secret_shorter_than_four_bytes_in_a_build_step</p>
+
+<pre><code>a masker that treats every non-empty secret as a needle, masking the three-byte value everywhere it appears
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A console command echoes a secret value shorter than four bytes stored in the repository&#x27;s environment
+</code></pre>
+
+<pre><code>The stored console output keeps the short value and all ordinary text, with no [redacted]
+</code></pre>
+
+<pre><code>GREEN guard: the console surface currently stores text unmasked, so the short value survives; the test pins the no-blanketing law against over-masking
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>redaction_keeps_a_short_secret_value_from_blanketing_the_text</p>
+
+<pre><code>a redactor that uses the three-byte value as a needle and replaces every occurrence in the output
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A build step in a job that names no environment echoes a secret held by another environment of the same repository
+</code></pre>
+
+<pre><code>The stored step output and the run page show [redacted] while the surrounding text survives, and never the raw value
+</code></pre>
+
+<pre><code>RED observed: the step output stores the raw value because only the job&#x27;s own environment feeds today&#x27;s masking
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/workflows.rs</p>
+
+<p>masking_covers_a_secret_held_by_another_environment_of_the_repository</p>
+
+<pre><code>the step output is masked only when the secret also arrives as an environment variable of that job
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A console command runs ordinary output while the repository holds a legacy environment entry whose secret value is empty
+</code></pre>
+
+<pre><code>The stored console output is unchanged, with no [redacted] inserted anywhere
+</code></pre>
+
+<pre><code>GREEN guard: an empty secret value is already skipped by today&#x27;s masking; the test pins the law against an empty-needle masker that would insert the mask between every character
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>redaction_treats_an_empty_secret_value_as_no_needle</p>
+
+<pre><code>a masker that treats the empty string as a needle and blanks the whole output
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A console command echoes the environment secret, the mirror token configured through the mirror form, and the provider key configured on the dispatching account, all at once
+</code></pre>
+
+<pre><code>The stored console output shows [redacted] for each of the three values and never contains any of them raw
+</code></pre>
+
+<pre><code>RED observed: all three values are stored raw in the console output
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>redaction_masks_mirror_and_provider_tokens_echoed_through_a_console_command</p>
+
+<pre><code>the live console broadcast chunk carries the credentials raw while the stored row is masked, because the broadcast payload is not observable through the public port
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A git access token is minted through the settings port and ordinary console activity runs afterwards
+</code></pre>
+
+<pre><code>The account stores only the token&#x27;s SHA-256 hash, the plain token appears only in the one-shot flash, and no console row or history summary contains the raw token
+</code></pre>
+
+<pre><code>GREEN guard: the token is never stored raw today; the test pins the hash-only storage and the log scan against a regression
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>redaction_never_stores_a_git_token_raw</p>
+
+<pre><code>a git token pasted into a console command is not masked, because only its hash is stored and the raw value is never a needle — the accepted documented limit
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
