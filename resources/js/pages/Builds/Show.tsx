@@ -2,7 +2,9 @@ import { useEcho } from '@laravel/echo-react';
 import { Form, Link } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
+import { Alert } from '../../components/alert';
 import { Button } from '../../components/button';
+import { Card } from '../../components/card';
 import { Cone, ConeState } from '../../components/cone';
 import { ConfirmDialog } from '../../components/confirm_dialog';
 import { FormField } from '../../components/form_field';
@@ -309,8 +311,7 @@ export default function Show({
                 })}
 
                 {(outputs?.length ?? 0) > 0 && (
-                    <section className="mt-8 rounded-lg border border-kiln-border p-5">
-                        <h2 className="mb-3 text-sm font-medium text-kiln-dim">job outputs</h2>
+                    <Card className="mt-8" title="job outputs">
                         <ul className="space-y-1">
                             {outputs?.map((output) => (
                                 <li key={output.id} className="flex items-baseline gap-2 text-sm">
@@ -321,12 +322,11 @@ export default function Show({
                                 </li>
                             ))}
                         </ul>
-                    </section>
+                    </Card>
                 )}
 
                 {(artifacts?.length ?? 0) > 0 && (
-                    <section className="mt-8 rounded-lg border border-kiln-border p-5">
-                        <h2 className="mb-3 text-sm font-medium text-kiln-dim">artifacts</h2>
+                    <Card className="mt-8" title="artifacts">
                         <ul className="space-y-1">
                             {artifacts?.map((artifact) => (
                                 <li key={artifact.id} className="flex items-baseline gap-3 text-sm">
@@ -341,12 +341,11 @@ export default function Show({
                                 </li>
                             ))}
                         </ul>
-                    </section>
+                    </Card>
                 )}
 
                 {sessions.length > 0 && (
-                    <section className="mt-8 rounded-lg border border-kiln-border p-5">
-                        <h2 className="mb-3 text-sm font-medium text-kiln-dim">the sessions this run spawned</h2>
+                    <Card className="mt-8" title="the sessions this run spawned">
                         <ul className="space-y-2">
                             {sessions.map((session) => (
                                 <li key={session.id} className="flex items-center gap-3 text-sm">
@@ -364,12 +363,11 @@ export default function Show({
                                 </li>
                             ))}
                         </ul>
-                    </section>
+                    </Card>
                 )}
 
                 {can_write && (build.status === 'queued' || build.status === 'running') && (
-                    <section className="rounded-lg border border-kiln-border p-5">
-                        <h2 className="mb-3 text-sm font-medium text-kiln-dim">cancel this run</h2>
+                    <Card title="cancel this run">
                         <p className="mb-3 text-xs text-kiln-dim">
                             Stops the workflow and marks pending and running steps cancelled.
                         </p>
@@ -400,12 +398,11 @@ export default function Show({
                             }}
                             onCancel={() => setConfirmCancel(false)}
                         />
-                    </section>
+                    </Card>
                 )}
 
                 {can_write && (build.status === 'failed' || build.status === 'succeeded') && (
-                    <section className="rounded-lg border border-kiln-border p-5">
-                        <h2 className="mb-3 text-sm font-medium text-kiln-dim">run it again</h2>
+                    <Card title="run it again">
                         <p className="mb-3 text-xs text-kiln-dim">
                             The same commit, the same trigger
                             {build.inputs && Object.keys(build.inputs).length > 0 && ', the same inputs'} — a new
@@ -418,16 +415,15 @@ export default function Show({
                                 </Button>
                             )}
                         </Form>
-                    </section>
+                    </Card>
                 )}
 
                 {fixable_change_request_id && (
-                    <section className="rounded-lg border border-ember/50 bg-ember/10 p-5">
-                        <h2 className="mb-3 text-sm font-medium text-ember-bright">let the kiln heal this</h2>
-                        <p className="mb-3 text-xs text-kiln-dim">
+                    <Card>
+                        <Alert tone="warning" title="let the kiln heal this" className="mb-3">
                             An agent gets the failing logs and works in the change request's worktree — its fix commits
                             and re-fires the checks.
-                        </p>
+                        </Alert>
                         <Form action={`/builds/${build.id}/agent-fix`} method="post">
                             {({ processing }) => (
                                 <Button type="submit" processing={processing}>
@@ -435,11 +431,10 @@ export default function Show({
                                 </Button>
                             )}
                         </Form>
-                    </section>
+                    </Card>
                 )}
 
-                <section className="mt-8 rounded-lg border border-kiln-border p-5">
-                    <h2 className="mb-3 text-sm font-medium text-kiln-dim">Dispatch an agent</h2>
+                <Card className="mt-8" title="Dispatch an agent">
                     <Form action={`/builds/${build.id}/agent-runs`} method="post" className="space-y-2">
                         {({ processing }) => (
                             <>
@@ -456,11 +451,11 @@ export default function Show({
                             </>
                         )}
                     </Form>
-                </section>
+                </Card>
             </div>
             {pending_deploy_jobs.length > 0 && (
-                <section className="mt-8 rounded-lg border border-ember/50 bg-ember/10 p-4">
-                    <p className="font-mono text-xs text-ember-bright">awaiting a person&apos;s decision</p>
+                <section className="mt-8">
+                    <Alert tone="warning" title="awaiting a person's decision" />
                     {pending_deploy_jobs.map((job) => {
                         const gate = deploy_approvals.find(
                             (approval) => approval.job === job && approval.decision === 'pending',
@@ -518,8 +513,7 @@ export default function Show({
             )}
 
             {deploy_approvals.some((approval) => approval.decision !== 'pending') && (
-                <section className="mt-8 rounded-lg border border-kiln-border p-5">
-                    <h2 className="mb-3 text-sm font-medium text-kiln-dim">deploy gate decisions</h2>
+                <Card className="mt-8" title="deploy gate decisions">
                     <ul className="space-y-2">
                         {deploy_approvals
                             .filter((approval) => approval.decision !== 'pending')
@@ -535,7 +529,7 @@ export default function Show({
                                 </li>
                             ))}
                     </ul>
-                </section>
+                </Card>
             )}
 
             <section className="mt-8">
