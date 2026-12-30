@@ -668,37 +668,33 @@ fn parse_segments(contents: &str) -> Vec<Segment> {
             }
         };
 
-    for line in contents.lines() {
-        if line.starts_with("<<<<<<< ") {
+    // split_inclusive keeps each line's own terminator, so a rebuilt
+    // resolution preserves the file byte for byte, trailing newline
+    // included.
+    for line in contents.split_inclusive('\n') {
+        let body = line
+            .strip_suffix('\n')
+            .map(|without_lf| without_lf.strip_suffix('\r').unwrap_or(without_lf))
+            .unwrap_or(line);
+
+        if body.starts_with("<<<<<<< ") {
             flush_plain(&mut plain, &mut segments);
             flush_hunk(&mut in_hunk, &mut ours, &mut theirs, &mut base, &mut segments);
             in_hunk = true;
             side = Side::Ours;
-        } else if line.starts_with(">>>>>>> ") {
+        } else if body.starts_with(">>>>>>> ") {
             flush_hunk(&mut in_hunk, &mut ours, &mut theirs, &mut base, &mut segments);
             side = Side::Plain;
-        } else if in_hunk && line.starts_with("||||||| ") {
+        } else if in_hunk && body.starts_with("||||||| ") {
             side = Side::Base;
-        } else if in_hunk && line == "=======" {
+        } else if in_hunk && body == "=======" {
             side = Side::Theirs;
         } else {
             match side {
-                Side::Plain => {
-                    plain.push_str(line);
-                    plain.push('\n');
-                }
-                Side::Ours => {
-                    ours.push_str(line);
-                    ours.push('\n');
-                }
-                Side::Theirs => {
-                    theirs.push_str(line);
-                    theirs.push('\n');
-                }
-                Side::Base => {
-                    base.push_str(line);
-                    base.push('\n');
-                }
+                Side::Plain => plain.push_str(line),
+                Side::Ours => ours.push_str(line),
+                Side::Theirs => theirs.push_str(line),
+                Side::Base => base.push_str(line),
             }
         }
     }

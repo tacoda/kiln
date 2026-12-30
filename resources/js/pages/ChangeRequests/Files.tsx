@@ -158,6 +158,9 @@ export default function Files({
     const [resolving, setResolving] = useState(false);
     const [editMode, setEditMode] = useState(false);
     const [editText, setEditText] = useState('');
+    // The raw marker file as loaded, so the guard can tell an edited
+    // resolution buffer from an untouched one.
+    const [rawEditText, setRawEditText] = useState('');
 
     // Presence: heartbeat every 10s and poll the viewer list; a failed
     // heartbeat or poll is graceful — the viewer just expires server-side.
@@ -285,8 +288,13 @@ export default function Files({
         });
     });
 
+    // The unsaved-changes guard covers both buffers: the editor's dirty flag
+    // and an edited resolution buffer in the conflict panel.
+    const resolveDirty = editMode && editText !== rawEditText;
+    const guardDirty = dirty || resolveDirty;
+
     useEffect(() => {
-        if (!dirty) {
+        if (!guardDirty) {
             return;
         }
 
@@ -297,11 +305,11 @@ export default function Files({
         window.addEventListener('beforeunload', warn);
 
         return () => window.removeEventListener('beforeunload', warn);
-    }, [dirty]);
+    }, [guardDirty]);
 
-    // In-app navigation (tabs, links) while the buffer is dirty asks first.
+    // In-app navigation (tabs, links) while a buffer is dirty asks first.
     useEffect(() => {
-        if (!dirty) {
+        if (!guardDirty) {
             return;
         }
 
@@ -315,7 +323,7 @@ export default function Files({
             event.preventDefault();
             setConfirmLeave(event.detail.visit.url.href);
         });
-    }, [dirty]);
+    }, [guardDirty]);
 
     const isChanged = (file: WorktreeFile) => changed.some((line) => line.endsWith(file.path));
     const isConflicted = (file: WorktreeFile) => conflicts.includes(file.path);
@@ -538,7 +546,7 @@ export default function Files({
     };
 
     const switchTo = (target: string) => {
-        if (dirty && target !== path) {
+        if (guardDirty && target !== path) {
             setConfirmSwitch(target);
             return;
         }
@@ -591,6 +599,7 @@ export default function Files({
             if (raw.ok) {
                 const data = (await raw.json()) as { content?: string };
                 setEditText(data.content ?? '');
+                setRawEditText(data.content ?? '');
             }
         } catch {
             setResolveError('could not reach the server');
