@@ -4,17 +4,43 @@ import { useState } from 'react';
 import { Button } from '../../components/button';
 import { FormField } from '../../components/form_field';
 
+/// The normalized host of a typed URL — lowercased, one trailing dot
+/// stripped, userinfo ignored — matching how hosts are stored server-side,
+/// so the hint compares like with like. Null until the URL has a scheme.
+function urlHost(url: string): string | null {
+    const match = /^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)/i.exec(url.trim());
+    if (!match) return null;
+
+    let authority = match[1];
+    const at = authority.lastIndexOf('@');
+    if (at >= 0) authority = authority.slice(at + 1);
+
+    authority = authority.toLowerCase();
+    if (authority.endsWith('.')) authority = authority.slice(0, -1);
+
+    return authority === '' ? null : authority;
+}
+
 /// The focused create/import page for a new repository. The create form
 /// offers a name, an optional description and the starter-CI checkbox — no
 /// legacy per-line commands field, no inline mirror fields. The import
-/// section brings in an existing public URL. Both sections post to
-/// POST /repositories; the server branches on import_url.
+/// section brings in an existing URL, public or private: when the typed
+/// URL's host has a stored credential, the field hints at it inline. Both
+/// sections post to POST /repositories; the server branches on import_url.
 export default function New() {
     const [starterCi, setStarterCi] = useState(true);
+    const [importUrl, setImportUrl] = useState('');
     // Validation errors arrive in the shared page props; reading them from the
     // page (not the form state) keeps them visible after the response swaps the
     // page in, because this shell re-resolves the page component on every visit.
-    const { errors } = usePage<{ errors: Record<string, string> }>().props;
+    // git_source_hosts carries host strings only, never a token.
+    const { errors, git_source_hosts } = usePage<{ errors: Record<string, string>; git_source_hosts: string[] }>().props;
+
+    const importHost = urlHost(importUrl);
+    const importHint =
+        importHost !== null && git_source_hosts.includes(importHost)
+            ? `A stored credential for ${importHost} will authenticate this import — the token never leaves the server.`
+            : "The remote's history is cloned into kiln. For a private HTTPS URL, store a host credential in Settings first.";
 
     return (
         <div className="mx-auto max-w-3xl">
@@ -91,10 +117,11 @@ export default function New() {
                             </h2>
                             <FormField
                                 name="import_url"
-                                label="Public URL"
+                                label="URL"
                                 placeholder="https://github.com/owner/repo"
-                                hint="The remote's history is cloned into kiln. Private URLs with credentials are a separate flow."
+                                hint={importHint}
                                 error={errors.import_url}
+                                onChange={(event) => setImportUrl(event.currentTarget.value)}
                             />
                             <div className="mt-5">
                                 <Button type="submit" variant="secondary" processing={processing}>

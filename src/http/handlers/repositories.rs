@@ -3,12 +3,11 @@ use laravel::db::Json;
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
 use laravel::prelude::*;
-use laravel::process::Process;
-use laravel::time::ToSpan;
 use serde_json::json;
 
 use crate::models::{
-    Build, ChangeRequest, Forge, Issue, Membership, Mirror, Repository, RepositoryPolicy, User, WorkflowPause,
+    Build, ChangeRequest, Forge, GitSourceCredential, Issue, Membership, Mirror, Repository, RepositoryPolicy, User,
+    WorkflowPause,
 };
 use crate::support;
 use crate::workflows::definition;
@@ -26,8 +25,10 @@ pub struct NewRepository {
     /// on unless the form says otherwise.
     starter_ci: Option<bool>,
     /// An existing repository to import: its history is cloned into kiln
-    /// and the change cycle starts in the browser.
-    #[validate(regex(r"\Ahttps?://\S+\z"))]
+    /// and the change cycle starts in the browser. http(s) and local
+    /// file:// URLs only; a URL with embedded user:pass@ credentials is
+    /// refused here, before any clone runs (K2).
+    #[validate(regex(r"\A(?:https?|file)://[^\s@]+\z"))]
     import_url: Option<String>,
     /// Mirror settings; leave the forge empty for a repo that stays local.
     #[validate(one_of("github", "gitlab", "bitbucket", "gitea"))]
@@ -40,9 +41,18 @@ pub struct NewRepository {
 }
 
 /// The focused create/import page at its own address. It advertises no
-/// legacy per-line commands field.
-pub async fn new(_user: Authenticated<User>) -> laravel::Result<Page> {
-    Ok(inertia::render("Repositories/New", props! {}))
+/// legacy per-line commands field. The user's stored git source hosts ride
+/// along as host strings only, so the import field can hint when the typed
+/// URL's host has a credential — no token ever crosses this prop (K1/K4).
+pub async fn new(user: Authenticated<User>) -> laravel::Result<Page> {
+    let git_source_hosts = GitSourceCredential::hosts_of(&user.0).await?;
+
+    Ok(inertia::render(
+        "Repositories/New",
+        props! {
+            git_source_hosts => &git_source_hosts,
+        },
+    ))
 }
 
 pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>) -> laravel::Result<Redirect> {
@@ -105,19 +115,31 @@ pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>
     // repository is seeded with a first commit and a starter workflow, so a
     // browser-only user can cut the first change request from a real default branch.
     if let Some(url) = &import_url {
-        tokio::fs::remove_dir_all(support::repository_dir(repository.id))
-            .await
-            .ok();
+        // Scheme and userinfo rules run before any network call (K2); the
+        // input regex already gates the shape, this is the second gate.
+        let parsed = support::git_source::parse_import_url(url)?;
 
-        let clone = Process::new(["git", "clone", "--bare", url, &support::repository_dir(repository.id)])
-            .timeout(10.minutes())
-            .run()
-            .await;
-
-        let cloned = match clone {
-            Ok(process) => process.ensure_successful().map_err(laravel::Error::from),
-            Err(error) => Err(error),
+        // A stored credential attaches only to an exact https host match
+        // (L1); http and file URLs, and hosts without a stored credential,
+        // clone exactly as before with no credential env (K11).
+        let credential = if parsed.scheme == "https" {
+            GitSourceCredential::query()
+                .filter(GitSourceCredential::user_id.eq(user.id) & GitSourceCredential::host.eq(&parsed.host))
+                .first()
+                .await?
+                .map(|credential| (credential.host.clone(), (*credential.token).clone()))
+        } else {
+            None
         };
+
+        // The clone lands in a staging directory and moves into place, so a
+        // failure leaves no repository directory and no staging directory (K7).
+        let cloned = support::git_source::clone_bare(
+            url,
+            repository.id,
+            credential.as_ref().map(|(host, token)| (host.as_str(), token.as_str())),
+        )
+        .await;
 
         if let Err(error) = cloned {
             tokio::fs::remove_dir_all(support::repository_dir(repository.id))
@@ -126,10 +148,16 @@ pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>
 
             repository.delete().await?;
 
-            return Err(support::refused(format!(
-                "the import from {url} failed — is the URL reachable and public? ({error})"
-            ))
-            .into());
+            // The refusal is sanitized: no token (raw or percent-encoded),
+            // no userinfo, no private IP metadata survives in it (K8, L2).
+            let secrets: Vec<&str> = credential
+                .as_ref()
+                .map(|(_, token)| token.as_str())
+                .into_iter()
+                .collect();
+            let message = format!("the import from {url} failed — is the URL reachable and public? ({error})");
+
+            return Err(support::refused(support::git_source::sanitize_error(&message, &secrets)).into());
         }
 
         support::configure_repository(repository.id).await?;

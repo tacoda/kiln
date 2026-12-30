@@ -24,11 +24,10 @@ pub struct GitSourceCredential {
 
 impl GitSourceCredential {
     /// Normalizes a host for storage and matching (K3): trimmed, lowercased,
-    /// with one trailing dot removed. A port stays part of the key.
+    /// with one trailing dot removed. A port stays part of the key. The
+    /// normalization itself lives in the shared git source channel.
     pub fn normalize_host(host: &str) -> String {
-        let host = host.trim().to_lowercase();
-
-        host.strip_suffix('.').unwrap_or(&host).to_owned()
+        crate::support::git_source::normalize_host(host)
     }
 
     /// Whether a normalized value is a bare host: labels of letters, digits,
