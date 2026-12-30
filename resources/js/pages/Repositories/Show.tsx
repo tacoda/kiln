@@ -49,7 +49,21 @@ type Workflow = {
     paused: boolean;
 };
 
-type Environment = { id: number; name: string };
+/// The write-only projection of one deploy-target key (D4/K1): its name, its
+/// masked/plain flag and its last-updated stamp — never its value.
+type EnvironmentKey = { name: string; masked: boolean; updated_at: string };
+
+/// The write-only projection of a deploy target: per-key names, flags and
+/// last-updated metadata plus the row timestamps. No value ever rides this
+/// prop, so none can reach the browser.
+type Environment = {
+    id: number;
+    repository_id: number;
+    name: string;
+    keys: EnvironmentKey[];
+    created_at: string;
+    updated_at: string;
+};
 
 type Member = {
     id: number;
@@ -655,82 +669,7 @@ export default function Show({
                                 <h3 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">
                                     deploy targets
                                 </h3>
-                                {environments.map((environment) => (
-                                    <div key={environment.id} className="mt-3 rounded-lg border border-kiln-border p-3">
-                                        <div className="flex flex-wrap items-center justify-between gap-2">
-                                            <span className="min-w-0 break-words font-mono text-sm text-kiln-text">
-                                                {environment.name}
-                                            </span>
-                                            <ConfirmForm
-                                                action={`/repositories/${repository.id}/environments`}
-                                                method="delete"
-                                                title={`Retire ${environment.name}?`}
-                                                body="Removes the deploy target and its stored variables from the repository. Deploys that already cite it stay on the record. This cannot be undone."
-                                                confirmLabel="retire target"
-                                                label="retire"
-                                                variant="ghost"
-                                                buttonClassName="font-mono text-xs text-kiln-muted hover:text-kiln-danger"
-                                            >
-                                                <input type="hidden" name="name" value={environment.name} />
-                                            </ConfirmForm>
-                                        </div>
-                                        <Form
-                                            action={`/repositories/${repository.id}/environments`}
-                                            method="post"
-                                            className="mt-2 space-y-2"
-                                        >
-                                            {({ processing }) => (
-                                                <>
-                                                    <input type="hidden" name="name" value={environment.name} />
-                                                    <FormField
-                                                        as="textarea"
-                                                        name="variables"
-                                                        label="Variables"
-                                                        rows={3}
-                                                        placeholder={'KEY=value — one per line, stored encrypted'}
-                                                        className="[&_textarea]:font-mono [&_textarea]:text-xs"
-                                                    />
-                                                    <p className="font-mono text-[10px] text-kiln-muted">
-                                                        Prefix a line with <code>secret:</code> to mask its value in
-                                                        logs. Credential-like names such as TOKEN or PASSWORD are masked
-                                                        automatically.
-                                                    </p>
-                                                    <Button
-                                                        type="submit"
-                                                        processing={processing}
-                                                        className="px-3 py-1.5 text-xs"
-                                                    >
-                                                        save target
-                                                    </Button>
-                                                </>
-                                            )}
-                                        </Form>
-                                    </div>
-                                ))}
-                                <Form
-                                    action={`/repositories/${repository.id}/environments`}
-                                    method="post"
-                                    className="mt-4 flex flex-wrap gap-2"
-                                >
-                                    {({ processing }) => (
-                                        <>
-                                            <FormField
-                                                name="name"
-                                                label="Environment name"
-                                                placeholder="environment — e.g. production"
-                                                className="[&_input]:font-mono"
-                                            />
-                                            <Button
-                                                type="submit"
-                                                variant="secondary"
-                                                processing={processing}
-                                                className="px-3 py-2 text-xs"
-                                            >
-                                                add target
-                                            </Button>
-                                        </>
-                                    )}
-                                </Form>
+                                <DeployTargets repositoryId={repository.id} environments={environments} />
                             </section>
                         )}
                     </>
@@ -1301,6 +1240,175 @@ export default function Show({
                 )}
             </section>
         </div>
+    );
+}
+
+/// A last-updated stamp in the reader's locale; the raw prop value is the
+/// fallback so the stamp always renders.
+function formatStamp(value: string): string {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+}
+
+/// The deploy-target manager (D9): each environment lists its variable names
+/// with a masked/plain indicator and a last-updated stamp — never a value —
+/// and every key is managed one action at a time through the per-key
+/// endpoints. Values are write-only: a value input is never pre-filled and
+/// no stored value is ever rendered back.
+function DeployTargets({ repositoryId, environments }: { repositoryId: number; environments: Environment[] }) {
+    return (
+        <>
+            {environments.map((environment) => (
+                <div key={environment.id} className="mt-3 rounded-lg border border-kiln-border p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="min-w-0 break-words font-mono text-sm text-kiln-text">{environment.name}</span>
+                        <ConfirmForm
+                            action={`/repositories/${repositoryId}/environments`}
+                            method="delete"
+                            title={`Retire ${environment.name}?`}
+                            body="Removes the deploy target and its stored variables from the repository. Deploys that already cite it stay on the record. This cannot be undone."
+                            confirmLabel="retire target"
+                            label="retire"
+                            variant="ghost"
+                            buttonClassName="font-mono text-xs text-kiln-muted hover:text-kiln-danger"
+                        >
+                            <input type="hidden" name="name" value={environment.name} />
+                        </ConfirmForm>
+                    </div>
+                    {environment.keys.length === 0 ? (
+                        <p className="mt-2 font-mono text-[10px] text-kiln-muted">
+                            no keys yet — add one below; stored values never come back to this page.
+                        </p>
+                    ) : (
+                        <ul className="mt-2 space-y-1">
+                            {environment.keys.map((key) => (
+                                <li
+                                    key={key.name}
+                                    className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-kiln-border px-2 py-1.5"
+                                >
+                                    <span className="break-all font-mono text-xs text-kiln-text">{key.name}</span>
+                                    <span
+                                        className={`rounded px-1.5 py-0.5 font-mono text-[10px] ${
+                                            key.masked
+                                                ? 'bg-kiln-surface2 text-ember-bright'
+                                                : 'bg-kiln-surface2 text-kiln-muted'
+                                        }`}
+                                    >
+                                        {key.masked ? 'masked' : 'plain'}
+                                    </span>
+                                    <span className="font-mono text-[10px] text-kiln-muted">
+                                        updated {formatStamp(key.updated_at)}
+                                    </span>
+                                    <div className="ml-auto flex flex-wrap items-center gap-2">
+                                        <Form
+                                            action={`/repositories/${repositoryId}/environments/key/set`}
+                                            method="post"
+                                            className="flex flex-wrap items-center gap-2"
+                                        >
+                                            {({ processing, errors }) => (
+                                                <>
+                                                    <input type="hidden" name="name" value={environment.name} />
+                                                    <input type="hidden" name="key" value={key.name} />
+                                                    <input
+                                                        type="password"
+                                                        name="value"
+                                                        autoComplete="new-password"
+                                                        placeholder="value (write-only)"
+                                                        className="w-44 rounded border border-kiln-border bg-kiln-surface2 px-2 py-1 font-mono text-xs"
+                                                    />
+                                                    <Button
+                                                        type="submit"
+                                                        variant="ghost"
+                                                        processing={processing}
+                                                        className="px-2 py-1 text-[10px]"
+                                                    >
+                                                        {key.masked ? 'rotate' : 'edit'}
+                                                    </Button>
+                                                    {errors.value && (
+                                                        <p className="w-full text-xs text-kiln-danger">
+                                                            {errors.value}
+                                                        </p>
+                                                    )}
+                                                </>
+                                            )}
+                                        </Form>
+                                        <ConfirmForm
+                                            action={`/repositories/${repositoryId}/environments/key/delete`}
+                                            method="post"
+                                            title={`Delete key ${key.name}?`}
+                                            body={`Removes only ${key.name} from ${environment.name}; every other key stays exactly as it is. This cannot be undone.`}
+                                            confirmLabel="delete key"
+                                            label="delete"
+                                            variant="ghost"
+                                            buttonClassName="px-2 py-1 font-mono text-[10px] text-kiln-muted hover:text-kiln-danger"
+                                        >
+                                            <input type="hidden" name="name" value={environment.name} />
+                                            <input type="hidden" name="key" value={key.name} />
+                                        </ConfirmForm>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    <Form
+                        action={`/repositories/${repositoryId}/environments/key/add`}
+                        method="post"
+                        className="mt-2 flex flex-wrap items-end gap-2"
+                    >
+                        {({ processing, errors }) => (
+                            <>
+                                <input type="hidden" name="name" value={environment.name} />
+                                <FormField
+                                    name="key"
+                                    label="key"
+                                    placeholder="NEW_KEY"
+                                    className="[&_input]:font-mono [&_input]:text-xs"
+                                />
+                                <label>
+                                    <span className="font-mono text-[10px] text-kiln-muted">value (write-only)</span>
+                                    <input
+                                        type="password"
+                                        name="value"
+                                        autoComplete="new-password"
+                                        placeholder="never shown on this page"
+                                        className="mt-1 w-44 rounded border border-kiln-border bg-kiln-surface2 px-2 py-1 font-mono text-xs"
+                                    />
+                                </label>
+                                <Button
+                                    type="submit"
+                                    variant="secondary"
+                                    processing={processing}
+                                    className="px-3 py-1.5 text-xs"
+                                >
+                                    add key
+                                </Button>
+                                {errors.key && <p className="w-full text-xs text-kiln-danger">{errors.key}</p>}
+                                {errors.value && <p className="w-full text-xs text-kiln-danger">{errors.value}</p>}
+                            </>
+                        )}
+                    </Form>
+                </div>
+            ))}
+            <Form
+                action={`/repositories/${repositoryId}/environments`}
+                method="post"
+                className="mt-4 flex flex-wrap gap-2"
+            >
+                {({ processing }) => (
+                    <>
+                        <FormField
+                            name="name"
+                            label="Environment name"
+                            placeholder="environment — e.g. production"
+                            className="[&_input]:font-mono"
+                        />
+                        <Button type="submit" variant="secondary" processing={processing} className="px-3 py-2 text-xs">
+                            add target
+                        </Button>
+                    </>
+                )}
+            </Form>
+        </>
     );
 }
 
