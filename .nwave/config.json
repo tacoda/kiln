@@ -19,11 +19,19 @@
             "docs/feature/code-browser/acceptance.md",
             "docs/feature/code-browser/architecture.md",
             "docs/feature/account-admin/brief.md",
-            "docs/feature/account-admin/acceptance.md"
+            "docs/feature/account-admin/acceptance.md",
+            "docs/feature/review-requests/brief.md",
+            "docs/feature/review-requests/acceptance.md"
         ]
     },
     "lanes": {
         "trunk": "main",
-        "disposable": ["target", "node_modules", "public/build", ".vite", "bootstrap/ssr"]
+        "disposable": [
+            "target",
+            "node_modules",
+            "public/build",
+            ".vite",
+            "bootstrap/ssr"
+        ]
     }
 }
