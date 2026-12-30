@@ -263,6 +263,70 @@ the palette prop lists repositories without their code and history destinations,
 ###### Obligations
 
 
+### S4
+
+##### Covers
+
+P1
+
+```text
+at a 390x844 phone viewport, a signed-in person visits every read-only core route with seeded data (home, repository show, repository code and file view, history, change-request overview/files/diff/plan, a fired run, a filed issue, sessions, search, notifications, settings) and a signed-out person visits sign-in and register
+```
+
+```text
+the document scroll width stays at 390 on every route and no element sticks out past the screen edge or is cut off by the shell (constraint K1): grids and flex rows stack or shrink, tab rows wrap, and all content stays reachable
+```
+
+```text
+RED observed at the dev server (BASE_URL=http://127.0.0.1:8010): BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh node tests/e2e/responsive-shell.mjs exits 1 at the first route-sweep assertion — document scrollWidth is 390 on every route only because the shell clips, while the repository page carries 9 elements cut off past the 390px screen (the non-wrapping tab row needs 831px in a 358px box and its tabs reach right=847), with the same clipped overflow on history, on every change-request page (tab row 363>310, the Runs tab at right=403, the fixed two-column files grid needing 480px), and on the run page header (right=400); all S1-S3 assertions pass before it
+```
+
+##### Disposition
+
+Tested
+
+tests\/e2e\/responsive\-shell\.mjs
+
+390px route sweep over every read\-only core route asserting document scrollWidth \<\= 390\, zero elements exposed past the screen or clipped outside self\-scrolling containers\, and every tab row fitting its own width
+
+```text
+a page whose document scroll width is 390 only because the shell clips its inner content would still pass the page-scroll assertion alone, but fails the per-element exposed-overflow and tab-row assertions
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+at a 390x844 phone viewport, on the change-request files and diff pages and the repository file view, code and diff blocks hold lines wider than the screen
+```
+
+```text
+every code/diff block wider than its box scrolls horizontally only inside its own overflow container (decision D8) and that container itself fits within the 390px screen
+```
+
+```text
+RED observed at the dev server (BASE_URL=http://127.0.0.1:8010): the same run exits 1 at the route sweep — on the change-request files page the fixed two-column file-tree/editor grid needs 480px in a 358px box, so the editor box reaches right=495 past the 390px screen and is clipped by the shell instead of scrolling inside its own container; the sweep asserts every wide pre/editor block is a self-scrolling container whose box fits the viewport
+```
+
+##### Disposition
+
+Tested
+
+tests\/e2e\/responsive\-shell\.mjs
+
+on every swept route\, any pre\/editor block wider than its box must be contained by a horizontal self\-scrolling box whose own box fits within the 390px viewport \(code\/diff scroll only inside their own container\)
+
+```text
+a code block that grows its parent grid until the shell clips it passes a naive page-scroll check but fails the self-scrolling-container and fits-the-viewport assertions
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

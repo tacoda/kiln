@@ -212,6 +212,83 @@ export async function movePaletteSelectionTo(page, pattern, maxPresses = 40) {
     return null;
 }
 
+// Reads the phone-width fit facts of the current page: the document's own
+// scroll width, every element that sticks out past the screen edge or whose
+// content is clipped by the shell instead of wrapping, stacking, or scrolling
+// inside its own container, every tab row and whether it fits its own width,
+// and every code/diff block that is wider than its box (which must then
+// scroll inside its own container). Pure observation; the oracle asserts on
+// the returned fields.
+export async function routeOverflowDiagnostics(page) {
+    return page.evaluate(() => {
+        const viewport = window.innerWidth;
+        const doc = document.documentElement;
+        const isScroller = (el) => {
+            const ox = getComputedStyle(el).overflowX;
+            return ox === 'auto' || ox === 'scroll';
+        };
+        const describe = (el) => {
+            let sel = el.tagName.toLowerCase();
+            if (el.id) sel += `#${el.id}`;
+            const role = el.getAttribute('role');
+            if (role) sel += `[role="${role}"]`;
+            const text = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 48);
+            return text ? `${sel} "${text}"` : sel;
+        };
+        // True when some ancestor (optionally the element itself) is a
+        // horizontal self-scrolling box, so this element's overflow stays
+        // reachable by scrolling that box instead of leaking toward the page.
+        const insideScroller = (el, includeSelf = false) => {
+            let node = includeSelf ? el : el.parentElement;
+            while (node && node !== doc) {
+                if (isScroller(node)) return true;
+                node = node.parentElement;
+            }
+            return false;
+        };
+        const exposedOverflow = [];
+        for (const el of document.querySelectorAll('body *')) {
+            const rect = el.getBoundingClientRect();
+            if (rect.width === 0 && rect.height === 0) continue;
+            if (typeof el.checkVisibility === 'function' && !el.checkVisibility({ checkVisibilityCSS: true })) continue;
+            const sticksOut = rect.right > viewport + 1 || rect.left < -1;
+            const ownOx = getComputedStyle(el).overflowX;
+            const contentClippedByShell = ownOx === 'visible' && el.scrollWidth > el.clientWidth + 1;
+            if ((sticksOut && !insideScroller(el)) || (contentClippedByShell && !insideScroller(el, true))) {
+                exposedOverflow.push({
+                    element: describe(el),
+                    right: Math.round(rect.right),
+                    left: Math.round(rect.left),
+                    scrollWidth: el.scrollWidth,
+                    clientWidth: el.clientWidth,
+                });
+            }
+        }
+        const tabRows = [...document.querySelectorAll('[role="tablist"]')].map((tablist) => ({
+            element: describe(tablist),
+            scrollWidth: tablist.scrollWidth,
+            clientWidth: tablist.clientWidth,
+            fits: tablist.scrollWidth <= tablist.clientWidth + 1,
+        }));
+        const wideCodeBlocks = [...document.querySelectorAll('pre, .cm-editor')]
+            .filter((el) => el.scrollWidth > el.clientWidth + 1)
+            .map((el) => ({
+                element: describe(el),
+                scrollWidth: el.scrollWidth,
+                clientWidth: el.clientWidth,
+                selfScrolling: isScroller(el) || insideScroller(el),
+                fitsViewport: el.getBoundingClientRect().right <= viewport + 1,
+            }));
+        return {
+            scrollWidth: doc.scrollWidth,
+            viewportWidth: viewport,
+            exposedOverflow,
+            tabRows,
+            wideCodeBlocks,
+        };
+    });
+}
+
 // Reads the account block of a shell region (the sidebar or the open
 // drawer): whether the region's last block shows the signed-in user's name
 // and email and holds the sign-out control, i.e. the account area is pinned

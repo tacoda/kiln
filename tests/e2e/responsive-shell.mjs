@@ -23,6 +23,15 @@
 // Escape closes the dialog and returns focus to the element focused before
 // it opened.
 
+// The same run also sweeps every read-only core route at 390px with seeded
+// data (a repository, an open change request with a real diff, a fired run,
+// a filed issue, an agent session when one exists) and asserts the page
+// never scrolls horizontally and nothing is clipped off-screen: the
+// document scroll width stays at 390, no element sticks out past the screen
+// edge or is cut off by the shell (grids and flex rows must stack or shrink,
+// tab rows must wrap), and any code/diff block wider than its box scrolls
+// only inside its own container. Fails (RED) while any route overflows.
+
 import {
     BASE_URL,
     PHONE_VIEWPORT,
@@ -32,6 +41,7 @@ import {
     movePaletteSelectionTo,
     paletteDiagnostics,
     registerAndSignIn,
+    routeOverflowDiagnostics,
     shellDiagnostics,
     shellNavDiagnostics,
     step,
@@ -403,6 +413,135 @@ try {
 
     await teammateContext.close();
 
+    step('seed a change request with a real diff, a fired run, and a filed issue (seeding at desktop width, then back to phone width)');
+    const stamp = Date.now();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${base}${repositoryPath}?tab=changes`);
+    await page.fill('input[name="title"]', `E2E responsive change ${stamp}`);
+    await page.getByRole('button', { name: 'Open change request' }).click();
+    await page.waitForURL(/\/change-requests\/\d+/);
+    const changeRequestPath = new URL(page.url()).pathname;
+
+    await page.getByRole('link', { name: 'open the worktree' }).click();
+    await page.waitForURL(/\/change-requests\/\d+\/files/);
+    await page.getByRole('button', { name: 'README.md' }).click();
+    await page.locator('.cm-content').waitFor();
+    await page.locator('.cm-content').click();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type(`\n\nE2E responsive edit ${stamp}\n`);
+    await page.getByRole('button', { name: 'Save to worktree' }).click();
+    await page.waitForURL(/\/change-requests\/\d+\/files\?path=/);
+    await page.fill('input[name="message"]', `E2E responsive commit ${stamp}`);
+    await page.getByRole('button', { name: 'Commit & fire checks' }).click();
+    await page.waitForURL(/\/builds\/\d+/);
+    const buildPath = new URL(page.url()).pathname;
+
+    await page.goto(`${base}${repositoryPath}?tab=issues`);
+    await page.fill('input[name="title"]', `E2E responsive issue ${stamp}`);
+    await page.getByRole('button', { name: 'File' }).click();
+    await page.waitForURL(/\/issues\/\d+/);
+    const issuePath = new URL(page.url()).pathname;
+
+    let agentRunPath = null;
+    await page.goto(`${base}${buildPath}`);
+    await page.waitForLoadState('domcontentloaded');
+    const agentPrompt = page.locator('textarea[name="prompt"]');
+    if (await agentPrompt.count()) {
+        await agentPrompt.fill(`E2E responsive agent task ${stamp}`);
+        await page.getByRole('button', { name: 'Dispatch' }).click();
+        await page.waitForURL(/\/agent-runs\/\d+/, { timeout: 8_000 }).catch(() => {});
+        if (new URL(page.url()).pathname.startsWith('/agent-runs/')) {
+            agentRunPath = new URL(page.url()).pathname;
+        }
+    }
+    if (!agentRunPath) {
+        await page.goto(`${base}/sessions`);
+        const sessionLink = page.locator('a[href^="/agent-runs/"]').first();
+        if (await sessionLink.count()) {
+            agentRunPath = new URL(await sessionLink.getAttribute('href'), base).pathname;
+        }
+    }
+
+    step('at 390px every read-only core route fits the screen: no horizontal page scroll, nothing clipped off-screen, tab rows wrap, code/diff scroll only inside their own container');
+    await page.setViewportSize(PHONE_VIEWPORT);
+    const coreRoutes = [
+        '/',
+        repositoryPath,
+        `${repositoryPath}/code`,
+        `${repositoryPath}/code/README.md`,
+        `${repositoryPath}/history`,
+        changeRequestPath,
+        `${changeRequestPath}/files`,
+        `${changeRequestPath}/diff`,
+        `${changeRequestPath}/plan`,
+        buildPath,
+        issuePath,
+        '/sessions',
+        ...(agentRunPath ? [agentRunPath] : []),
+        '/search',
+        '/notifications',
+        '/settings',
+    ];
+    const sweep = [];
+    for (const route of coreRoutes) {
+        await page.goto(`${base}${route}`);
+        await page.waitForTimeout(350);
+        const d = await routeOverflowDiagnostics(page);
+        sweep.push({ route, d });
+        console.log(
+            `   ${route}: docScrollWidth=${d.scrollWidth} exposed=${d.exposedOverflow.length} tabRows=${d.tabRows
+                .map((tab) => `${tab.fits ? 'fits' : `overflows ${tab.scrollWidth}>${tab.clientWidth}`}`)
+                .join(',') || 'none'} wideCodeBlocks=${d.wideCodeBlocks.length}`,
+        );
+        for (const offender of d.exposedOverflow.slice(0, 4)) {
+            console.log(
+                `      clipped: ${offender.element} (right=${offender.right}, needs ${offender.scrollWidth}px in a ${offender.clientWidth}px box)`,
+            );
+        }
+    }
+    for (const { route, d } of sweep) {
+        assert(
+            d.scrollWidth <= 390,
+            `${route}: the page scrolls horizontally at 390px (document scroll width ${d.scrollWidth})`,
+        );
+        assert(
+            d.exposedOverflow.length === 0,
+            `${route}: ${d.exposedOverflow.length} element(s) stick out past the 390px screen or are cut off by the shell instead of stacking/wrapping — first: ${
+                d.exposedOverflow[0] && d.exposedOverflow[0].element
+            } (right=${d.exposedOverflow[0] && d.exposedOverflow[0].right}, needs ${d.exposedOverflow[0] && d.exposedOverflow[0].scrollWidth}px in a ${d.exposedOverflow[0] && d.exposedOverflow[0].clientWidth}px box)`,
+        );
+        for (const tab of d.tabRows) {
+            assert(
+                tab.fits,
+                `${route}: a tab row does not fit 390px and neither wraps nor scrolls inside itself (needs ${tab.scrollWidth}px, has ${tab.clientWidth}px): ${tab.element}`,
+            );
+        }
+        for (const block of d.wideCodeBlocks) {
+            assert(
+                block.selfScrolling && block.fitsViewport,
+                `${route}: a code/diff block is wider than its container but does not scroll inside its own box (needs ${block.scrollWidth}px, has ${block.clientWidth}px, right edge ${block.fitsViewport ? 'fits' : 'past the screen'}): ${block.element}`,
+            );
+        }
+    }
+
+    step('signed out, the sign-in and register pages at 390px also fit with nothing clipped off-screen');
+    const anonContext = await browser.newContext({ viewport: PHONE_VIEWPORT });
+    const anonPage = await anonContext.newPage();
+    for (const route of ['/login', '/register']) {
+        await anonPage.goto(`${base}${route}`);
+        await anonPage.waitForTimeout(350);
+        const d = await routeOverflowDiagnostics(anonPage);
+        console.log(`   ${route}: docScrollWidth=${d.scrollWidth} exposed=${d.exposedOverflow.length}`);
+        assert(d.scrollWidth <= 390, `${route}: the page scrolls horizontally at 390px (document scroll width ${d.scrollWidth})`);
+        assert(
+            d.exposedOverflow.length === 0,
+            `${route}: ${d.exposedOverflow.length} element(s) stick out past the 390px screen or are cut off — first: ${
+                d.exposedOverflow[0] && d.exposedOverflow[0].element
+            }`,
+        );
+    }
+    await anonContext.close();
+
     if (pageErrors.length > 0) {
         throw new Error(`browser errors: ${pageErrors.join('; ')}`);
     }
@@ -410,6 +549,7 @@ try {
     console.log('\n✓ responsive shell at 390px: top bar, drawer with focus handling, one main, skip link, no horizontal scroll');
     console.log('✓ shell navigation at 390px: current nav item per route, unread badge that clears after read-all, account block at the bottom of sidebar and drawer');
     console.log('✓ command palette: Ctrl-K modal dialog with labelled input and focus inside, arrows move aria-activedescendant, Enter routes to new repository/code/history, Tab trapped, Escape closes and returns focus');
+    console.log('✓ 390px route sweep: every read-only core route fits the screen with no horizontal page scroll, no clipped content, wrapping tab rows, and code/diff blocks scrolling only inside their own container');
 } catch (error) {
     await page.screenshot({ path: 'tests/e2e/failure.png', fullPage: true }).catch(() => {});
     console.error(`\n✗ ${error.message}`);
