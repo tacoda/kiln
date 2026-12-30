@@ -1427,6 +1427,299 @@ None.
 ###### Obligations
 
 
+### S6
+
+##### Covers
+
+P6
+
+```text
+A user signs in through the public login page, stores an agent provider connection (provider anthropic, base URL https://gateway.example.test, model claude-sonnet-4-5) through the settings provider form, mints a git access token through the settings token form, and opens GET /settings
+```
+
+```text
+The settings page carries the stored provider, base URL and model values together with the git token state for the signed-in user
+```
+
+```text
+The settings page delivers the stored provider, base URL and model values and the token state to the signed-in user. Status: authored oracle, observed GREEN at the port on cargo test --test settings settings_page -- --test-threads=1 (the show handler already passes these props); a deliberate wrong-value probe confirmed the prop assertion fails when a stored value is not delivered
+```
+
+##### Disposition
+
+Tested
+
+tests\/settings\.rs
+
+the\_settings\_page\_shows\_the\_stored\_provider\_base\_url\_and\_model
+
+```text
+the page could still deliver the stored values without being regrouped into the five anchored sections with a section nav; that layout renders client-side and is not observable through the Inertia props port in the test harness (no server-side rendering), so it is judged in the browser, not by this test
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+A user signs in through the public login page, stores an API key through the settings provider form, and opens GET /settings
+```
+
+```text
+The stored API key value appears nowhere on the settings page — neither as a page prop nor inside the shared signed-in user — only the flag that a key is stored
+```
+
+```text
+The settings page never shows the stored API key value, only that one is stored. Status: authored oracle, observed GREEN on cargo test --test settings settings_page -- --test-threads=1; the assertion fails if the key value is ever serialized into the page
+```
+
+##### Disposition
+
+Tested
+
+tests\/settings\.rs
+
+the\_settings\_page\_never\_exposes\_the\_stored\_api\_key
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+A user opens GET /settings in a real browser after the page is regrouped into sections
+```
+
+```text
+The page renders five anchored sections (Account/security, Git access tokens, Agent provider, Agent capabilities, Skills and plugins) with a section nav linking to each anchor
+```
+
+```text
+Not observable through the cargo test port: the test harness serves the Inertia shell with the page props JSON only (no server-side rendering is configured), so the rendered section anchors and nav are visible only in a browser
+```
+
+##### Disposition
+
+NotTested
+
+```text
+the driving port GET /settings exposes only the Inertia page JSON in the test harness; the anchored-section layout is a client-side render, so the public alternative is the browser E2E observation, not a cargo assertion
+```
+
+host\-run browser E2E \(tests\/e2e\) with the design owner judging the rendered layout
+
+##### Covers
+
+P3
+
+```text
+The sole instance admin tries to demote their own account from the admin page
+```
+
+```text
+The demotion is refused with a message, the account stays admin, exactly one admin remains, and no demotion is audited
+```
+
+```text
+The last admin cannot be demoted. Status: authored oracle, observed GREEN on cargo test --test admin demoting_the_sole_admin -- --test-threads=1; bound here to close the last-admin falsifier
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+demoting\_the\_sole\_admin\_is\_refused
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+After a refused demotion, the sole instance admin tries to disable their own account from the admin page
+```
+
+```text
+The disable is also refused with a message, the account stays admin and active, exactly one admin remains, and no admin action is audited
+```
+
+```text
+The last admin cannot be disabled either, even right after a refused demotion. Status: authored oracle, observed GREEN on cargo test --test admin disabling_the_sole_admin -- --test-threads=1; bound here to close the disable-last-admin and demote-then-disable falsifiers
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+disabling\_the\_sole\_admin\_is\_refused\_even\_after\_a\_refused\_demote
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A disabled account reuses its old session cookie on the dashboard and then tries to mint a git access token with the same cookie
+```
+
+```text
+The next request redirects to the login page, the session row is gone, a further request with the same cookie is signed out, and no new token is minted
+```
+
+```text
+A disabled account old session is invalidated on its next request and cannot register new tokens. Status: authored oracle, observed GREEN on cargo test --test admin a_disabled_users_old_session -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+a\_disabled\_users\_old\_session\_is\_invalidated\_on\_its\_next\_request
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A disabled account submits the login form with its correct password
+```
+
+```text
+The login is refused with the account-disabled message and the person stays signed out
+```
+
+```text
+A disabled account cannot log in. Status: authored oracle, observed GREEN on cargo test --test admin a_disabled_user_cannot_log_in -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+a\_disabled\_user\_cannot\_log\_in
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A disabled account calls the JSON API with its bearer token, the same token the API accepted before the disable
+```
+
+```text
+The API answers 401
+```
+
+```text
+A disabled account bearer token is refused by the API. Status: authored oracle, observed GREEN on cargo test --test admin a_disabled_users_api_token -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+a\_disabled\_users\_api\_token\_is\_refused
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+An instance admin re-enables a disabled account from the admin page
+```
+
+```text
+The account is active again, the enable is audited against that account, and the person can log in with their password again
+```
+
+```text
+A re-enabled account can log in again and the enable is audited. Status: authored oracle, observed GREEN on cargo test --test admin an_admin_reenables -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+an\_admin\_reenables\_a\_user\_and\_they\_can\_log\_in\_again
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A disabled account pushes to a repository with its git access token and fetches refs with the same token
+```
+
+```text
+Both git requests are answered 401 with the basic-auth challenge
+```
+
+```text
+A disabled account git token is refused on the git port. Status: authored oracle, observed GREEN on cargo test --test admin a_disabled_users_git_push -- --test-threads=1
+```
+
+##### Disposition
+
+Tested
+
+tests\/admin\.rs
+
+a\_disabled\_users\_git\_push\_is\_challenged
+
+None.
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

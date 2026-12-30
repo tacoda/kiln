@@ -12,6 +12,23 @@
 //! change (kept) and a second active session (a guest afterwards), observed
 //! through GET / with each login response's cookies; O4 the inline field
 //! errors on current_password / password in the response error bag.
+//!
+//! Extended for the S6 observation (promise P6): the settings page hands the
+//! signed-in user the stored provider, base URL and model values together
+//! with the git token state, and the stored API key value never appears on
+//! the page — only the flag that a key is stored. Stimuli enter only through
+//! the declared boundaries: POST /login (public sign-in), POST /settings/llm
+//! and POST /settings/tokens (the public settings ports that store the
+//! fixture values and mint the token), and GET /settings — the driving port
+//! (F244) whose Inertia page props are the observation channel (F231,
+//! settings-page-props agreement, producer src/http/handlers/settings.rs:9).
+//! Payload positions used, citing the S6 DESIGN records: O1 the provider /
+//! base_url / api_key / model form fields of POST /settings/llm; O2 the
+//! git-token mint of POST /settings/tokens with its one-shot flashed token;
+//! O3 the GET /settings page props llm_provider / llm_base_url / llm_model /
+//! llm_api_key_set / has_git_token; O4 the api_key plaintext that must never
+//! appear anywhere in the GET /settings body; O5 the email / password fields
+//! of POST /login.
 
 mod common;
 
@@ -584,3 +601,82 @@ async fn a_guest_cannot_change_any_password(app: Application) -> laravel::Result
 
     Ok(())
 }
+
+/// S6 oracle (P6, O3): after storing an agent provider connection and
+/// minting a git token through the public settings ports, the settings page
+/// carries the stored provider, base URL and model values plus the git token
+/// state for the signed-in user.
+#[laravel::test]
+async fn the_settings_page_shows_the_stored_provider_base_url_and_model(app: Application) -> laravel::Result<()> {
+    create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let session = common::sign_in(&app, "taylor@example.com", "password").await;
+    session.assert_redirect();
+
+    let connected = common::connect_llm_provider(
+        &app,
+        &session,
+        "anthropic",
+        Some("https://gateway.example.test"),
+        Some("sk-ant-secret-9f8e7d6c5b4a"),
+        Some("claude-sonnet-4-5"),
+    )
+    .await;
+    connected.assert_redirect();
+
+    let minted = common::mint_git_token(&app, &session).await;
+    minted.assert_redirect();
+
+    let page = app.get("/settings").with_cookies_from(&minted).await;
+
+    page.assert_ok();
+    page.assert_inertia()
+        .component("Settings")
+        .equals("name", "Taylor")
+        .equals("email", "taylor@example.com")
+        .equals("llm_provider", "anthropic")
+        .equals("llm_base_url", "https://gateway.example.test")
+        .equals("llm_model", "claude-sonnet-4-5")
+        .equals("llm_api_key_set", true)
+        .equals("has_git_token", true);
+
+    Ok(())
+}
+
+/// S6 oracle (P6, O4): the stored API key value never reaches the settings
+/// page — neither as a page prop nor inside the shared signed-in user — only
+/// the flag that a key is stored.
+#[laravel::test]
+async fn the_settings_page_never_exposes_the_stored_api_key(app: Application) -> laravel::Result<()> {
+    let api_key = "sk-ant-secret-9f8e7d6c5b4a";
+
+    create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let session = common::sign_in(&app, "taylor@example.com", "password").await;
+    session.assert_redirect();
+
+    let connected = common::connect_llm_provider(&app, &session, "anthropic", None, Some(api_key), None).await;
+    connected.assert_redirect();
+
+    let page = app.get("/settings").with_cookies_from(&session).await;
+
+    page.assert_ok().assert_dont_see(api_key);
+    page.assert_inertia()
+        .component("Settings")
+        .missing("llm_api_key")
+        .missing("auth.user.llm_api_key")
+        .equals("llm_api_key_set", true);
+
+    Ok(())
+}
+

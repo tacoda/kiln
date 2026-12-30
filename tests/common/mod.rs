@@ -215,6 +215,45 @@ pub async fn invite_is_revoked(invite_id: u64) -> laravel::Result<bool> {
         .unwrap_or(false))
 }
 
+/// Connects an LLM provider through the public settings port, carrying the
+/// given session, and returns the response so a test can chain assertions on
+/// it. Any omitted field is left out of the form, so the stored value stays.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn connect_llm_provider(
+    app: &laravel::Application,
+    session: &laravel::testing::TestResponse,
+    provider: &str,
+    base_url: Option<&str>,
+    api_key: Option<&str>,
+    model: Option<&str>,
+) -> laravel::testing::TestResponse {
+    let mut fields = vec![("provider".to_owned(), provider.to_owned())];
+
+    if let Some(base_url) = base_url {
+        fields.push(("base_url".to_owned(), base_url.to_owned()));
+    }
+
+    if let Some(api_key) = api_key {
+        fields.push(("api_key".to_owned(), api_key.to_owned()));
+    }
+
+    if let Some(model) = model {
+        fields.push(("model".to_owned(), model.to_owned()));
+    }
+
+    app.post("/settings/llm").with_cookies_from(session).form(fields).await
+}
+
+/// Mints a git access token through the public settings port, carrying the
+/// given session; the plain token is flashed once on the response.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn mint_git_token(
+    app: &laravel::Application,
+    session: &laravel::testing::TestResponse,
+) -> laravel::testing::TestResponse {
+    app.post("/settings/tokens").with_cookies_from(session).await
+}
+
 /// Builds the HTTP basic authorization header a git client sends with a kiln
 /// access token (the token rides the password field).
 #[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
