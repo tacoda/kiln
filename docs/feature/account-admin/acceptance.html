@@ -239,6 +239,148 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A signed-in user with an active session submits a password change from Settings with a wrong current password, a valid new password, and its confirmation
+</code></pre>
+
+<pre><code>The change is refused with an inline error on the current-password field and nothing changes: the old password still signs the user in and the attempted new password does not
+</code></pre>
+
+<pre><code>A signed-in user cannot change their password without entering the current one; the refusal shows an inline field error and changes nothing. Status: authored oracle, observed RED (the password-change run failed at the business assertion - the settings password endpoint is not implemented yet)
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/settings.rs</p>
+
+<p>a_signed_in_user_cannot_change_password_with_the_wrong_current_password</p>
+
+<pre><code>A password change with a wrong current password is accepted
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A signed-in user submits a password change from Settings with the correct current password but a new password shorter than the registration minimum of 8 characters, confirmed
+</code></pre>
+
+<pre><code>The change is refused with an inline error on the password field and nothing changes: the old password still signs the user in and the short password does not
+</code></pre>
+
+<pre><code>A new password that breaks the registration password rules is refused with an inline error and the stored password is unchanged. Status: authored oracle, observed RED (the password-change run failed at the business assertion - the settings password endpoint is not implemented yet)
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/settings.rs</p>
+
+<p>a_signed_in_user_cannot_change_password_to_a_too_short_one</p>
+
+<pre><code>A new password shorter than 8 characters is accepted
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A signed-in user submits a password change from Settings with the correct current password and a valid new password whose confirmation does not match
+</code></pre>
+
+<pre><code>The change is refused with an inline error on the password field and nothing changes: the old password still signs the user in and the unconfirmed new password does not
+</code></pre>
+
+<pre><code>A new password must be entered twice to be accepted; a mismatched confirmation is refused with an inline error and the stored password is unchanged. Status: authored oracle, observed RED (the password-change run failed at the business assertion - the settings password endpoint is not implemented yet)
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/settings.rs</p>
+
+<p>a_signed_in_user_must_repeat_the_new_password_to_change_it</p>
+
+<pre><code>An unconfirmed new password is accepted
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A signed-in user with a second active session on another device submits a valid password change from Settings: correct current password, a valid new password, and its confirmation
+</code></pre>
+
+<pre><code>The change redirects; the session that submitted it stays signed in on its next request; the user&#x27;s other session is a guest on its next request; the old password no longer signs in and the new password does
+</code></pre>
+
+<pre><code>Changing the password in Settings keeps the current session and revokes the user&#x27;s other sessions, and replaces the credential. Status: authored oracle, observed RED (the password-change run failed at the business assertion - the settings password endpoint is not implemented yet)
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/settings.rs</p>
+
+<p>a_signed_in_user_changes_password_and_their_other_sessions_are_revoked</p>
+
+<pre><code>The user&#x27;s other session is still signed in after the password change
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A guest who is not signed in posts a password change to the settings password endpoint
+</code></pre>
+
+<pre><code>The request is redirected away from the signed-in area, no one is signed in afterwards, and the stored password is unchanged (the old password still signs in)
+</code></pre>
+
+<pre><code>The password change is only reachable for a signed-in user; a guest is redirected away and nothing changes. Status: authored oracle, observed RED (the password-change run failed at the business assertion - the settings password endpoint is not implemented yet)
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/settings.rs</p>
+
+<p>a_guest_cannot_change_any_password</p>
+
+<pre><code>A guest can change a password without signing in
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

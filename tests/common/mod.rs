@@ -5,6 +5,41 @@ use laravel::testing::prelude::*;
 use app::models::Repository;
 use app::support;
 
+/// Signs a user in through the public login page and returns the response,
+/// so a test can chain cookie and assertion calls on it. Each call is a
+/// separate session (a separate browser or device).
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn sign_in(
+    app: &laravel::Application,
+    email: &str,
+    password: &str,
+) -> laravel::testing::TestResponse {
+    app.post("/login")
+        .form([("email", email), ("password", password)])
+        .await
+}
+
+/// Posts a password change from the settings page, carrying the session of
+/// the given login response, and returns the response so a test can chain
+/// cookie and assertion calls on it.
+#[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
+pub async fn change_password(
+    app: &laravel::Application,
+    session: &laravel::testing::TestResponse,
+    current_password: &str,
+    new_password: &str,
+    new_password_confirmation: &str,
+) -> laravel::testing::TestResponse {
+    app.post("/settings/password")
+        .with_cookies_from(session)
+        .form([
+            ("current_password", current_password),
+            ("password", new_password),
+            ("password_confirmation", new_password_confirmation),
+        ])
+        .await
+}
+
 /// Registers a user through the public registration page and returns the
 /// response, so a test can chain cookie and assertion calls on it.
 #[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]

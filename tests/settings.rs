@@ -1,3 +1,20 @@
+//! Public oracle for the settings page, extended for the S2 observation:
+//! a signed-in user changes their password from Settings (promise P1).
+//!
+//! Stimuli enter only through the declared boundary POST /settings/password
+//! (authenticated web) plus the public login page used to observe the stored
+//! credential and session effects. Payload positions used, citing the S2
+//! DESIGN records: O1 the form fields current_password / password /
+//! password_confirmation of POST /settings/password (wire, same-deployable,
+//! per the S2 password-validation-rules agreement and decision D8); O2 the
+//! stored credential, observed only through POST /login (never read from the
+//! database); O3 the two sessions of one user — the session that submits the
+//! change (kept) and a second active session (a guest afterwards), observed
+//! through GET / with each login response's cookies; O4 the inline field
+//! errors on current_password / password in the response error bag.
+
+mod common;
+
 use base64::Engine;
 use laravel::model::create;
 use laravel::process;
@@ -350,6 +367,239 @@ async fn agent_plugins_are_installed_from_a_package_directory(app: Application) 
     let config = app::support::AgentConfig::for_user(user.agent_config.as_ref());
 
     assert!(config.plugins.is_empty());
+
+    Ok(())
+}
+
+/// S2 oracle (O1/O4): a password change with the wrong current password is
+/// refused with an inline error on the current-password field, and the
+/// stored credential is unchanged.
+#[laravel::test]
+async fn a_signed_in_user_cannot_change_password_with_the_wrong_current_password(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "current-password",
+    })
+    .await?;
+
+    let session = common::sign_in(&app, "taylor@example.com", "current-password").await;
+    session.assert_redirect();
+
+    let refused = common::change_password(
+        &app,
+        &session,
+        "not-the-current-password",
+        "new-password-1",
+        "new-password-1",
+    )
+    .await;
+
+    refused.assert_invalid(&["current_password"]);
+
+    // Nothing changed: the old password still signs in, the attempted new
+    // one does not.
+    let old_still_works = common::sign_in(&app, "taylor@example.com", "current-password").await;
+    old_still_works.assert_redirect();
+    app.get("/")
+        .with_cookies_from(&old_still_works)
+        .await
+        .assert_authenticated_as(&user);
+
+    let new_does_not_work = common::sign_in(&app, "taylor@example.com", "new-password-1").await;
+    app.get("/")
+        .with_cookies_from(&new_does_not_work)
+        .await
+        .assert_guest();
+
+    Ok(())
+}
+
+/// S2 oracle (O1/O4): a new password that breaks the registration password
+/// rules (shorter than 8 characters) is refused with an inline error on the
+/// password field, and the stored credential is unchanged.
+#[laravel::test]
+async fn a_signed_in_user_cannot_change_password_to_a_too_short_one(app: Application) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "current-password",
+    })
+    .await?;
+
+    let session = common::sign_in(&app, "taylor@example.com", "current-password").await;
+    session.assert_redirect();
+
+    let refused = common::change_password(&app, &session, "current-password", "short", "short").await;
+
+    refused.assert_invalid(&["password"]);
+
+    // Nothing changed: the old password still signs in, the short one does not.
+    let old_still_works = common::sign_in(&app, "taylor@example.com", "current-password").await;
+    old_still_works.assert_redirect();
+    app.get("/")
+        .with_cookies_from(&old_still_works)
+        .await
+        .assert_authenticated_as(&user);
+
+    let short_does_not_work = common::sign_in(&app, "taylor@example.com", "short").await;
+    app.get("/")
+        .with_cookies_from(&short_does_not_work)
+        .await
+        .assert_guest();
+
+    Ok(())
+}
+
+/// S2 oracle (O1/O4): a new password that is not repeated in the confirmation
+/// field is refused with an inline error on the password field, and the
+/// stored credential is unchanged.
+#[laravel::test]
+async fn a_signed_in_user_must_repeat_the_new_password_to_change_it(app: Application) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "current-password",
+    })
+    .await?;
+
+    let session = common::sign_in(&app, "taylor@example.com", "current-password").await;
+    session.assert_redirect();
+
+    let refused = common::change_password(
+        &app,
+        &session,
+        "current-password",
+        "new-password-1",
+        "new-password-2",
+    )
+    .await;
+
+    refused.assert_invalid(&["password"]);
+
+    // Nothing changed: the old password still signs in, the unconfirmed new
+    // one does not.
+    let old_still_works = common::sign_in(&app, "taylor@example.com", "current-password").await;
+    old_still_works.assert_redirect();
+    app.get("/")
+        .with_cookies_from(&old_still_works)
+        .await
+        .assert_authenticated_as(&user);
+
+    let unconfirmed_does_not_work = common::sign_in(&app, "taylor@example.com", "new-password-1").await;
+    app.get("/")
+        .with_cookies_from(&unconfirmed_does_not_work)
+        .await
+        .assert_guest();
+
+    Ok(())
+}
+
+/// S2 oracle (O1/O2/O3): a valid password change redirects, keeps the
+/// session that submitted it signed in, makes the user's other active
+/// session a guest on its next request, and replaces the credential — the
+/// old password no longer signs in and the new one does.
+#[laravel::test]
+async fn a_signed_in_user_changes_password_and_their_other_sessions_are_revoked(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "current-password",
+    })
+    .await?;
+
+    // Two active sessions for the same user: this browser and another device.
+    let first = common::sign_in(&app, "taylor@example.com", "current-password").await;
+    first.assert_redirect();
+    let second = common::sign_in(&app, "taylor@example.com", "current-password").await;
+    second.assert_redirect();
+
+    app.get("/")
+        .with_cookies_from(&first)
+        .await
+        .assert_authenticated_as(&user);
+    app.get("/")
+        .with_cookies_from(&second)
+        .await
+        .assert_authenticated_as(&user);
+
+    let changed = common::change_password(
+        &app,
+        &first,
+        "current-password",
+        "new-password-1",
+        "new-password-1",
+    )
+    .await;
+
+    changed.assert_redirect();
+
+    // The session that submitted the change stays signed in.
+    app.get("/")
+        .with_cookies_from(&changed)
+        .await
+        .assert_authenticated_as(&user);
+
+    // The other session is a guest on its next request.
+    app.get("/")
+        .with_cookies_from(&second)
+        .await
+        .assert_guest();
+
+    // The old password no longer signs in; the new one does.
+    let old_refused = common::sign_in(&app, "taylor@example.com", "current-password").await;
+    app.get("/")
+        .with_cookies_from(&old_refused)
+        .await
+        .assert_guest();
+
+    let new_accepted = common::sign_in(&app, "taylor@example.com", "new-password-1").await;
+    new_accepted.assert_redirect();
+    app.get("/")
+        .with_cookies_from(&new_accepted)
+        .await
+        .assert_authenticated_as(&user);
+
+    Ok(())
+}
+
+/// S2 boundary: the password change lives behind sign-in — a guest posting it
+/// is redirected away and the stored credential is unchanged.
+#[laravel::test]
+async fn a_guest_cannot_change_any_password(app: Application) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "current-password",
+    })
+    .await?;
+
+    let refused = app
+        .post("/settings/password")
+        .form([
+            ("current_password", "current-password"),
+            ("password", "new-password-1"),
+            ("password_confirmation", "new-password-1"),
+        ])
+        .await;
+
+    refused.assert_redirect();
+    app.get("/")
+        .with_cookies_from(&refused)
+        .await
+        .assert_guest();
+
+    // Nothing changed: the old password still signs in.
+    let old_still_works = common::sign_in(&app, "taylor@example.com", "current-password").await;
+    old_still_works.assert_redirect();
+    app.get("/")
+        .with_cookies_from(&old_still_works)
+        .await
+        .assert_authenticated_as(&user);
 
     Ok(())
 }

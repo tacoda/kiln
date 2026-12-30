@@ -52,13 +52,85 @@
 "stimulus": "F387",
 "user_result": "F389"
 }
+],
+"S2": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F393",
+"test": "a_signed_in_user_cannot_change_password_with_the_wrong_current_password",
+"test_path": "tests/settings.rs"
+},
+"expected": "F391",
+"stimulus": "F390",
+"user_result": "F392"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F397",
+"test": "a_signed_in_user_cannot_change_password_to_a_too_short_one",
+"test_path": "tests/settings.rs"
+},
+"expected": "F395",
+"stimulus": "F394",
+"user_result": "F396"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F401",
+"test": "a_signed_in_user_must_repeat_the_new_password_to_change_it",
+"test_path": "tests/settings.rs"
+},
+"expected": "F399",
+"stimulus": "F398",
+"user_result": "F400"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F405",
+"test": "a_signed_in_user_changes_password_and_their_other_sessions_are_revoked",
+"test_path": "tests/settings.rs"
+},
+"expected": "F403",
+"stimulus": "F402",
+"user_result": "F404"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F409",
+"test": "a_guest_cannot_change_any_password",
+"test_path": "tests/settings.rs"
+},
+"expected": "F407",
+"stimulus": "F406",
+"user_result": "F408"
+}
 ]
 },
 "counters": {
 "C": 4,
 "D": 11,
 "E": 6,
-"F": 389,
+"F": 409,
 "K": 8,
 "L": 5,
 "P": 6,
@@ -2179,8 +2251,28 @@
 "F388": "The oldest existing account (lowest id) is the only admin after the upgrade: it carries the admin flag and the other two accounts do not, with exactly three accounts present",
 "F389": "Upgrading an existing kiln instance makes the oldest existing account the sole instance admin. Status: authored oracle, observed RED (test failed: the users table has no admin flag yet) on cargo test --test admin -- --test-threads=1",
 "F39": "Registration handler gains the registration-mode/domain/invite policy check, first-user-admin bootstrap in a transaction, and invite consumption; login gains the disabled refusal; show_register passes mode/invite state to the page.",
+"F390": "A signed-in user with an active session submits a password change from Settings with a wrong current password, a valid new password, and its confirmation",
+"F391": "The change is refused with an inline error on the current-password field and nothing changes: the old password still signs the user in and the attempted new password does not",
+"F392": "A signed-in user cannot change their password without entering the current one; the refusal shows an inline field error and changes nothing. Status: authored oracle, observed RED (the password-change run failed at the business assertion - the settings password endpoint is not implemented yet)",
+"F393": "A password change with a wrong current password is accepted",
+"F394": "A signed-in user submits a password change from Settings with the correct current password but a new password shorter than the registration minimum of 8 characters, confirmed",
+"F395": "The change is refused with an inline error on the password field and nothing changes: the old password still signs the user in and the short password does not",
+"F396": "A new password that breaks the registration password rules is refused with an inline error and the stored password is unchanged. Status: authored oracle, observed RED (the password-change run failed at the business assertion - the settings password endpoint is not implemented yet)",
+"F397": "A new password shorter than 8 characters is accepted",
+"F398": "A signed-in user submits a password change from Settings with the correct current password and a valid new password whose confirmation does not match",
+"F399": "The change is refused with an inline error on the password field and nothing changes: the old password still signs the user in and the unconfirmed new password does not",
 "F4": "The instance has an admin role: the oldest existing user becomes admin via forward-only migration, and on a fresh install the first registered user is admin",
 "F40": "Settings handler gains the change-password action and the grouped-section props; existing git-token mint (flash once) and LLM/agent config actions are the pattern reused for the admin temp password and invite link.",
+"F400": "A new password must be entered twice to be accepted; a mismatched confirmation is refused with an inline error and the stored password is unchanged. Status: authored oracle, observed RED (the password-change run failed at the business assertion - the settings password endpoint is not implemented yet)",
+"F401": "An unconfirmed new password is accepted",
+"F402": "A signed-in user with a second active session on another device submits a valid password change from Settings: correct current password, a valid new password, and its confirmation",
+"F403": "The change redirects; the session that submitted it stays signed in on its next request; the user's other session is a guest on its next request; the old password no longer signs in and the new password does",
+"F404": "Changing the password in Settings keeps the current session and revokes the user's other sessions, and replaces the credential. Status: authored oracle, observed RED (the password-change run failed at the business assertion - the settings password endpoint is not implemented yet)",
+"F405": "The user's other session is still signed in after the password change",
+"F406": "A guest who is not signed in posts a password change to the settings password endpoint",
+"F407": "The request is redirected away from the signed-in area, no one is signed in afterwards, and the stored password is unchanged (the old password still signs in)",
+"F408": "The password change is only reachable for a signed-in user; a guest is redirected away and nothing changes. Status: authored oracle, observed RED (the password-change run failed at the business assertion - the settings password endpoint is not implemented yet)",
+"F409": "A guest can change a password without signing in",
 "F41": "The framework Auth<User> extractor and its update_password capability (documented in laravel-rust-0.1.6 authentication.md#changing-a-password) are reused for the password change; the per-session password-hash fingerprint revokes other sessions automatically.",
 "F42": "Shared auth.user prop already serializes the whole User (secrets skipped); is_admin flows to the shell for the admin-only link with no producer change.",
 "F43": "Token issue/hash pattern is reused for invite tokens (SHA-256 at rest, plain shown once); authenticate and authenticate_bearer gain the disabled-user refusal so git.rs:115 and api.rs:15 need no change.",
