@@ -30,7 +30,12 @@ branch of any repository to GitHub, GitLab, Bitbucket, or Gitea later.
   and `environment` for deploy jobs that wait for a person's approval. The
   parser is strict — unknown keys fail the firing loudly with the file named,
   so a typo'd gate can't silently skip one. `laravel kiln:init <repository>
-  "cargo test" "npm run build"` writes a starter.
+  "cargo test" "npm run build"` writes a starter. A `[review]` table declares
+  the landing's review policy authoritatively: `approvals = N` requires N
+  distinct non-author approvals at the current tip, and `agent = true` lets
+  a succeeded agent report on the passing firing fill one of those slots;
+  without the table, a `kiln/agent` step anywhere keeps the legacy
+  declared-review behaviour.
 - **Everything is a workflow**: a script, an agent run, and a human
   checkpoint are the same object. Workflows fire on pushes, change
   requests, schedules (a cron in the file), or by hand with typed inputs

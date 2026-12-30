@@ -128,11 +128,12 @@ pub async fn show(user: Authenticated<User>, change_request: ChangeRequest) -> l
     let commits =
         support::branch_commits(repository.id, &change_request.base_branch, &change_request.head_branch).await?;
 
-    // The evidence the land decision reads: whether the branch's workflow
-    // declares an agent review, and whether one reported on the latest
-    // firing.
-    let review_required =
-        crate::workflows::declared_review::declared(repository.id, &change_request.head_branch).await?;
+    // The evidence the land decision reads: the review policy the branch's
+    // workflow declares — an explicit [review] table or a kiln/agent step —
+    // and whether an agent reported on the latest firing.
+    let review_policy = crate::workflows::declared_review::policy(repository.id, &change_request.head_branch).await?;
+
+    let review_required = review_policy.legacy_declared || review_policy.explicit.is_some();
 
     let passing = checks.first().filter(|firing| firing.status == BuildStatus::Succeeded);
 
