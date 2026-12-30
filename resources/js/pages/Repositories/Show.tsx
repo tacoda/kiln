@@ -182,25 +182,27 @@ export default function Show({
                                                 ))}
                                             </select>
                                         </label>
-                                        <button
-                                            type="submit"
-                                            disabled={processing}
-                                            className="rounded-md bg-amber-500 px-3 py-1.5 font-mono text-xs font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-40"
-                                        >
+                                        <Button type="submit" processing={processing}>
                                             create branch
-                                        </button>
-                                        {errors.name && <p className="w-full text-xs text-red-400">{errors.name}</p>}
-                                        {errors.start && <p className="w-full text-xs text-red-400">{errors.start}</p>}
+                                        </Button>
+                                        {errors.name && (
+                                            <p className="w-full text-xs text-kiln-danger">{errors.name}</p>
+                                        )}
+                                        {errors.start && (
+                                            <p className="w-full text-xs text-kiln-danger">{errors.start}</p>
+                                        )}
                                     </>
                                 )}
                             </Form>
                         )}
                         {branches.length > 1 && (
-                            <input
+                            <FormField
+                                name="branchFilter"
+                                label="filter branches"
                                 value={branchFilter}
                                 onChange={(event) => setBranchFilter(event.target.value)}
                                 placeholder="filter branches"
-                                className="mb-3 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 font-mono text-xs"
+                                className="mb-3 w-full"
                             />
                         )}
                         {branches.length === 0 ? (
@@ -216,24 +218,24 @@ export default function Show({
                                         >
                                             <Link
                                                 href={`/repositories/${repository.id}/branches/${encodeURIComponent(branch.name)}`}
-                                                className="font-mono text-sm text-amber-300 hover:underline"
+                                                className="font-mono text-sm text-ember-bright hover:underline"
                                             >
                                                 {branch.name}
                                             </Link>
                                             {branch.is_default && (
-                                                <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-amber-300">
+                                                <span className="rounded bg-kiln-surface2 px-1.5 py-0.5 font-mono text-xs text-ember-bright">
                                                     default
                                                 </span>
                                             )}
-                                            <span className="text-sm text-zinc-300">{branch.subject}</span>
-                                            <span className="font-mono text-xs text-zinc-600">
+                                            <span className="text-sm text-kiln-dim">{branch.subject}</span>
+                                            <span className="font-mono text-xs text-kiln-muted">
                                                 {branch.sha.slice(0, 7)}
                                             </span>
-                                            <span className="font-mono text-xs text-zinc-500">{branch.author}</span>
-                                            <span className="font-mono text-xs text-zinc-600">
+                                            <span className="font-mono text-xs text-kiln-muted">{branch.author}</span>
+                                            <span className="font-mono text-xs text-kiln-muted">
                                                 {new Date(branch.date * 1000).toLocaleString()}
                                             </span>
-                                            <span className="font-mono text-xs text-zinc-500">
+                                            <span className="font-mono text-xs text-kiln-muted">
                                                 +{branch.ahead}/-{branch.behind}
                                             </span>
                                             {branch.latest_run && <StatusBadge status={branch.latest_run.status} />}
@@ -241,7 +243,7 @@ export default function Show({
                                                 <Link
                                                     key={change_request.id}
                                                     href={`/change-requests/${change_request.id}`}
-                                                    className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-zinc-400 hover:text-amber-300"
+                                                    className="rounded bg-kiln-surface2 px-1.5 py-0.5 font-mono text-xs text-kiln-dim hover:text-ember-bright"
                                                 >
                                                     #{change_request.number} {change_request.state}
                                                 </Link>
@@ -253,13 +255,9 @@ export default function Show({
                                                     className="ml-auto"
                                                 >
                                                     {({ processing }) => (
-                                                        <button
-                                                            type="submit"
-                                                            disabled={processing}
-                                                            className="font-mono text-xs text-zinc-500 hover:text-red-400 disabled:opacity-40"
-                                                        >
+                                                        <Button type="submit" variant="ghost" processing={processing}>
                                                             delete
-                                                        </button>
+                                                        </Button>
                                                     )}
                                                 </Form>
                                             )}
@@ -358,7 +356,7 @@ export default function Show({
                                             name="title"
                                             label="Issue title"
                                             placeholder="Issue title"
-                                            className="flex-1 [&>label]:sr-only"
+                                            className="flex-1 "
                                         />
                                         <Button type="submit" processing={processing} className="px-3 py-1.5 text-xs">
                                             File
@@ -398,7 +396,7 @@ export default function Show({
                                             name="title"
                                             label="Change request title"
                                             placeholder="Change request title — kiln cuts the branch from the trunk"
-                                            className="[&>label]:sr-only"
+                                            className=""
                                         />
                                         <Button type="submit" processing={processing} className="px-3 py-1.5 text-xs">
                                             Open change request
@@ -514,7 +512,7 @@ export default function Show({
                                                         label="Variables"
                                                         rows={3}
                                                         placeholder={'KEY=value — one per line, stored encrypted'}
-                                                        className="[&>label]:sr-only [&_textarea]:font-mono [&_textarea]:text-xs"
+                                                        className="[&_textarea]:font-mono [&_textarea]:text-xs"
                                                     />
                                                     <p className="font-mono text-[10px] text-kiln-muted">
                                                         Prefix a line with <code>secret:</code> to mask its value in
@@ -544,7 +542,7 @@ export default function Show({
                                                 name="name"
                                                 label="Environment name"
                                                 placeholder="environment — e.g. production"
-                                                className="[&>label]:sr-only [&_input]:font-mono"
+                                                className="[&_input]:font-mono"
                                             />
                                             <Button
                                                 type="submit"

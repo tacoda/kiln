@@ -274,7 +274,7 @@ export default function Files({
                                             name="new_path"
                                             label="New path"
                                             defaultValue={path}
-                                            className="[&>label]:sr-only [&_input]:rounded [&_input]:border-kiln-border [&_input]:bg-kiln-surface2 [&_input]:px-2 [&_input]:py-1 [&_input]:font-mono [&_input]:text-xs"
+                                            className="[&_input]:rounded [&_input]:border-kiln-border [&_input]:bg-kiln-surface2 [&_input]:px-2 [&_input]:py-1 [&_input]:font-mono [&_input]:text-xs"
                                         />
                                         {errors.new_path && (
                                             <p className="text-xs text-kiln-danger">{errors.new_path}</p>
@@ -323,7 +323,7 @@ export default function Files({
                                     name="path"
                                     label="New file path"
                                     placeholder="new/file.txt"
-                                    className="min-w-0 flex-1 [&>label]:sr-only [&_input]:rounded [&_input]:border-kiln-border [&_input]:bg-kiln-surface2 [&_input]:px-2 [&_input]:py-1 [&_input]:font-mono [&_input]:text-xs"
+                                    className="min-w-0 flex-1 [&_input]:rounded [&_input]:border-kiln-border [&_input]:bg-kiln-surface2 [&_input]:px-2 [&_input]:py-1 [&_input]:font-mono [&_input]:text-xs"
                                 />
                                 <Button
                                     type="submit"
@@ -414,7 +414,7 @@ export default function Files({
                                 name="message"
                                 label="Commit message"
                                 placeholder="Commit message"
-                                className="flex-1 [&>label]:sr-only [&_input]:rounded [&_input]:border-kiln-border [&_input]:bg-kiln-surface2 [&_input]:px-3 [&_input]:py-1.5 [&_input]:font-mono [&_input]:text-sm"
+                                className="flex-1 [&_input]:rounded [&_input]:border-kiln-border [&_input]:bg-kiln-surface2 [&_input]:px-3 [&_input]:py-1.5 [&_input]:font-mono [&_input]:text-sm"
                             />
                             <Button
                                 type="submit"
@@ -445,7 +445,7 @@ export default function Files({
                                     name="command"
                                     label="Console command"
                                     placeholder="cargo test"
-                                    className="flex-1 [&>label]:sr-only [&_input]:rounded [&_input]:border-kiln-border [&_input]:bg-kiln-surface2 [&_input]:px-3 [&_input]:py-1.5 [&_input]:font-mono [&_input]:text-sm"
+                                    className="flex-1 [&_input]:rounded [&_input]:border-kiln-border [&_input]:bg-kiln-surface2 [&_input]:px-3 [&_input]:py-1.5 [&_input]:font-mono [&_input]:text-sm"
                                 />
                                 <Button type="submit" processing={processing} className="px-4 py-1.5 text-xs">
                                     Run

@@ -174,12 +174,7 @@ export default function Dashboard({ repositories, change_requests, notifications
                             <fieldset className="rounded-md border border-kiln-border p-3">
                                 <legend className="px-1 font-mono text-xs text-kiln-muted">Mirror (optional)</legend>
                                 <div className="flex gap-3">
-                                    <FormField
-                                        as="select"
-                                        name="mirror_forge"
-                                        label="Forge"
-                                        className="[&>label]:sr-only"
-                                    >
+                                    <FormField as="select" name="mirror_forge" label="Forge" className="">
                                         <option value="">no mirror</option>
                                         <option value="github">GitHub</option>
                                         <option value="gitlab">GitLab</option>
@@ -190,20 +185,20 @@ export default function Dashboard({ repositories, change_requests, notifications
                                         name="mirror_remote"
                                         label="Remote"
                                         placeholder="owner/repo"
-                                        className="flex-1 [&>label]:sr-only"
+                                        className="flex-1 "
                                     />
                                     <FormField
                                         name="mirror_token"
                                         type="password"
                                         label="Access token"
                                         placeholder="Access token"
-                                        className="flex-1 [&>label]:sr-only"
+                                        className="flex-1 "
                                     />
                                     <FormField
                                         name="mirror_branch"
                                         label="Branch (defaults to the trunk)"
                                         placeholder="Branch (defaults to the trunk)"
-                                        className="flex-1 [&>label]:sr-only"
+                                        className="flex-1 "
                                     />
                                 </div>
                             </fieldset>

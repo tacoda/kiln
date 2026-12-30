@@ -136,7 +136,7 @@ export default function Diff({ change_request, repository, files, comments, can_
                                                             label={`comment on ${file.path}:${anchor.line}`}
                                                             rows={2}
                                                             placeholder={`on ${file.path}:${anchor.line}`}
-                                                            className="[&>label]:sr-only [&_textarea]:rounded [&_textarea]:border-kiln-border [&_textarea]:bg-kiln-surface2 [&_textarea]:px-2 [&_textarea]:py-1 [&_textarea]:font-mono [&_textarea]:text-xs"
+                                                            className="[&_textarea]:rounded [&_textarea]:border-kiln-border [&_textarea]:bg-kiln-surface2 [&_textarea]:px-2 [&_textarea]:py-1 [&_textarea]:font-mono [&_textarea]:text-xs"
                                                         />
                                                         <div className="mt-1 flex gap-2">
                                                             <button

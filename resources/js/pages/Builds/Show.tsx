@@ -498,7 +498,7 @@ export default function Show({
                                                 name="reason"
                                                 label="Reason"
                                                 placeholder="why (recorded on the firing)"
-                                                className="w-64 [&>label]:sr-only"
+                                                className="w-64 "
                                             />
                                             <Button type="submit" variant="danger" className="px-3 py-1.5 text-xs">
                                                 Reject
