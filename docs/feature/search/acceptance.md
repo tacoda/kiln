@@ -73,7 +73,7 @@ P6
 ```
 
 ```text
-for every non-empty trimmed needle occurring in the text, the single hit's excerpt triple equals the independently computed first case-insensitive occurrence with each side at most 80 chars, ellipsis markers exactly when truncated, the total bounded, and the unmarked triple a substring of the text; when the needle does not occur or trims to empty, zero hits are returned
+for every non-empty trimmed needle occurring in the text, the single hit's excerpt_before, excerpt_match and excerpt_after equal the char-exact expected strings computed from the first case-insensitive occurrence (excerpt_before is '…' plus the last 80 chars of the prefix when the prefix exceeds 80 chars, else the whole prefix; excerpt_after is the first 80 chars of the suffix plus '…' when the suffix exceeds 80 chars, else the whole suffix), with each side at most 80 chars, the total bounded to 80+match+80 plus ellipsis markers, and before+match+after a substring of the text; when the needle does not occur or trims to empty, zero hits are returned
 ```
 
 ```text

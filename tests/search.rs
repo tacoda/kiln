@@ -55,22 +55,31 @@ fn first_ci_occurrence(text: &[char], needle: &[char]) -> Option<usize> {
     None
 }
 
-/// Strips a leading or trailing ellipsis marker ("…" or "...") from an
-/// excerpt side, returning whether a marker was present.
-fn strip_marker(side: &str, at_start: bool) -> (bool, &str) {
-    for marker in ["…", "..."] {
-        let stripped = if at_start {
-            side.strip_prefix(marker)
-        } else {
-            side.strip_suffix(marker)
-        };
-
-        if let Some(rest) = stripped {
-            return (true, rest);
-        }
+/// The exact expected before-side of an excerpt: when the whole prefix is
+/// longer than EXCERPT_SIDE chars, an ellipsis marker plus its last
+/// EXCERPT_SIDE chars; otherwise the whole prefix.
+fn expected_before_side(before_full: &str) -> String {
+    if before_full.chars().count() > EXCERPT_SIDE {
+        let core: String = before_full
+            .chars()
+            .skip(before_full.chars().count() - EXCERPT_SIDE)
+            .collect();
+        format!("…{core}")
+    } else {
+        before_full.to_owned()
     }
+}
 
-    (false, side)
+/// The exact expected after-side of an excerpt: when the whole suffix is
+/// longer than EXCERPT_SIDE chars, its first EXCERPT_SIDE chars plus an
+/// ellipsis marker; otherwise the whole suffix.
+fn expected_after_side(after_full: &str) -> String {
+    if after_full.chars().count() > EXCERPT_SIDE {
+        let core: String = after_full.chars().take(EXCERPT_SIDE).collect();
+        format!("{core}…")
+    } else {
+        after_full.to_owned()
+    }
 }
 
 /// Checks one hit's excerpt triple against the declared law: the match is
@@ -106,60 +115,26 @@ fn assert_excerpt_law(text: &str, needle: &str, hit: &Value, context: &str) {
         .as_str()
         .unwrap_or_else(|| panic!("{context}: excerpt_after is missing: {hit}"));
 
-    let (before_marked, before_core) = strip_marker(got_before, true);
+    // Char-exact expected sides, compared directly so a natural "…" inside
+    // the text is never mistaken for a truncation marker.
+    let expected_before = expected_before_side(&before_full);
+    let expected_after = expected_after_side(&after_full);
 
-    if before_full.chars().count() > EXCERPT_SIDE {
-        assert!(
-            before_marked,
-            "{context}: a truncated excerpt_before must start with an ellipsis marker: {got_before:?}"
-        );
+    assert_eq!(
+        got_before, expected_before,
+        "{context}: excerpt_before must equal the expected before-side char-exactly ('…' + last 80 chars when truncated, else the whole prefix)"
+    );
 
-        let expected_core: String = before_full
-            .chars()
-            .skip(before_full.chars().count() - EXCERPT_SIDE)
-            .collect();
+    assert_eq!(
+        got_after, expected_after,
+        "{context}: excerpt_after must equal the expected after-side char-exactly (first 80 chars + '…' when truncated, else the whole suffix)"
+    );
 
-        assert_eq!(
-            before_core, expected_core,
-            "{context}: excerpt_before must carry the 80 chars right before the match"
-        );
-    } else {
-        assert!(
-            !before_marked,
-            "{context}: an untruncated excerpt_before must not carry a marker: {got_before:?}"
-        );
-
-        assert_eq!(
-            got_before, before_full,
-            "{context}: the whole prefix fits, so excerpt_before must be it"
-        );
-    }
-
-    let (after_marked, after_core) = strip_marker(got_after, false);
-
-    if after_full.chars().count() > EXCERPT_SIDE {
-        assert!(
-            after_marked,
-            "{context}: a truncated excerpt_after must end with an ellipsis marker: {got_after:?}"
-        );
-
-        let expected_core: String = after_full.chars().take(EXCERPT_SIDE).collect();
-
-        assert_eq!(
-            after_core, expected_core,
-            "{context}: excerpt_after must carry the 80 chars right after the match"
-        );
-    } else {
-        assert!(
-            !after_marked,
-            "{context}: an untruncated excerpt_after must not carry a marker: {got_after:?}"
-        );
-
-        assert_eq!(
-            got_after, after_full,
-            "{context}: the whole suffix fits, so excerpt_after must be it"
-        );
-    }
+    let before_core: String = before_full
+        .chars()
+        .skip(before_full.chars().count().saturating_sub(EXCERPT_SIDE))
+        .collect();
+    let after_core: String = after_full.chars().take(EXCERPT_SIDE).collect();
 
     assert!(
         before_core.chars().count() <= EXCERPT_SIDE && after_core.chars().count() <= EXCERPT_SIDE,
@@ -382,32 +357,29 @@ async fn run_excerpt_case(
 
             let before_full: String = text_chars[..start].iter().collect();
             let after_full: String = text_chars[start + trimmed.len()..].iter().collect();
-            let (before_marked, before_core) = strip_marker(before, true);
-            let (after_marked, after_core) = strip_marker(after, false);
 
-            if before_full.chars().count() > EXCERPT_SIDE {
-                if !before_marked || before_core.chars().count() != EXCERPT_SIDE {
-                    return Err(format!(
-                        "truncated excerpt_before must be a marker plus 80 chars: {before:?}"
-                    ));
-                }
-            } else if before_marked || before != before_full {
+            // Char-exact expected sides, compared directly so a natural "…"
+            // inside the text is never mistaken for a truncation marker.
+            let expected_before = expected_before_side(&before_full);
+            let expected_after = expected_after_side(&after_full);
+
+            if before != expected_before {
                 return Err(format!(
-                    "untruncated excerpt_before must equal the whole prefix: {before:?}"
+                    "excerpt_before {before:?} must equal the expected before-side {expected_before:?} char-exactly"
                 ));
             }
 
-            if after_full.chars().count() > EXCERPT_SIDE {
-                if !after_marked || after_core.chars().count() != EXCERPT_SIDE {
-                    return Err(format!(
-                        "truncated excerpt_after must be 80 chars plus a marker: {after:?}"
-                    ));
-                }
-            } else if after_marked || after != after_full {
+            if after != expected_after {
                 return Err(format!(
-                    "untruncated excerpt_after must equal the whole suffix: {after:?}"
+                    "excerpt_after {after:?} must equal the expected after-side {expected_after:?} char-exactly"
                 ));
             }
+
+            let before_core: String = before_full
+                .chars()
+                .skip(before_full.chars().count().saturating_sub(EXCERPT_SIDE))
+                .collect();
+            let after_core: String = after_full.chars().take(EXCERPT_SIDE).collect();
 
             let total = before.chars().count() + got_match.chars().count() + after.chars().count();
 
