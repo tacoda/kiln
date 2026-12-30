@@ -51,6 +51,7 @@ pub async fn index(user: Authenticated<User>, query: Query<SessionsQuery>) -> la
             "running" => AgentStatus::Running,
             "succeeded" => AgentStatus::Succeeded,
             "failed" => AgentStatus::Failed,
+            "cancelled" => AgentStatus::Cancelled,
             other => laravel::abort!(400, "unknown session status {other:?}"),
         };
 
@@ -92,12 +93,14 @@ pub async fn show(user: Authenticated<User>, agent_run: AgentRun) -> laravel::Re
     user.authorize(RepositoryPolicy::view, &repository).await?;
 
     let agent_run_id = agent_run.id;
+    let can_write = user.can(RepositoryPolicy::write, &repository).await?;
 
     Ok(inertia::render(
         "AgentRuns/Show",
         props! {
             agent_run => inertia::lazy(async move || load_agent_run(agent_run_id).await)
                 .live(inertia::on(&AgentSessionAppended { agent_run_id })?),
+            can_write,
         },
     ))
 }
@@ -107,6 +110,7 @@ async fn load_agent_run(agent_run_id: u64) -> laravel::Result<AgentRun> {
         .with(AgentRun::session_lines)
         .with(AgentRun::repository)
         .with(AgentRun::user)
+        .with(AgentRun::build)
         .with(AgentRun::change_request)
         .find_or_fail(agent_run_id)
         .await

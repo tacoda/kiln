@@ -121,8 +121,6 @@ type Props = {
     conflicts: string[];
 };
 
-const statusIcon = (status: string) => (status === 'succeeded' ? '✓' : status === 'failed' ? '✗' : '●');
-
 const toConeState = (status: string): ConeState =>
     status === 'succeeded'
         ? 'succeeded'
@@ -724,9 +722,7 @@ export default function Show({
                                     >
                                         agent run #{run.id} · {run.user?.name ?? 'unknown'}
                                     </Link>
-                                    <span className={`font-mono text-xs ${statusColor(run.status)}`}>
-                                        {statusIcon(run.status)} {run.status}
-                                    </span>
+                                    <StatusBadge status={run.status} />
                                 </div>
                             ))}
                             {agent_runs.length === 0 && <p className="text-sm text-kiln-muted">No agent runs yet.</p>}

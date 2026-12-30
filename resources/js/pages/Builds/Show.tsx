@@ -64,6 +64,7 @@ type Session = {
     status: string;
     input_tokens: number;
     output_tokens: number;
+    change_request?: { id: number; number: number; title: string } | null;
 };
 
 type BuildOutput = {
@@ -394,6 +395,14 @@ export default function Show({
                                         {session.input_tokens + session.output_tokens} tokens
                                     </span>
                                     <StatusBadge status={session.status} />
+                                    {session.change_request && (
+                                        <Link
+                                            href={`/change-requests/${session.change_request.id}`}
+                                            className="font-mono text-xs text-ember-bright hover:underline"
+                                        >
+                                            → change request #{session.change_request.number}
+                                        </Link>
+                                    )}
                                 </li>
                             ))}
                         </ul>

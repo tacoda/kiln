@@ -16,8 +16,8 @@ use crate::mail::BuildFailed;
 use crate::models::{AgentRun, AgentStatus, Build, BuildArtifact, BuildOutput, BuildStatus, BuildStep, StepStatus};
 use crate::services;
 use crate::support::{Redactor, build_dir, repository_dir};
-use crate::workflows::AgentSession;
 use crate::workflows::definition::{JobPlan, StepKind, StepPlan};
+use crate::workflows::{AgentSession, FileOutcome};
 
 /// Runs one build: fetches the repository, runs its commands or workflow
 /// jobs, and reports the result back to any mirror. Workflow jobs win when
@@ -94,6 +94,55 @@ impl BuildPipeline {
         })
         .await?;
 
+        let repository = build.repository().first_or_fail().await?;
+
+        // A step whose future the engine dropped mid-flight (a timeout, for
+        // example) never marked its own row: running steps carry the failure
+        // reason here, while steps that never started stay pending. Agent
+        // sessions owned by this firing reach a terminal status too, so none
+        // stay stuck running.
+        let redactor = Redactor::for_repository(&repository).await?;
+        let reason = redactor.mask(&error.to_string());
+
+        let steps = BuildStep::query()
+            .filter(BuildStep::build_id.eq(build.id))
+            .get()
+            .await?;
+
+        for mut step in steps {
+            if matches!(step.status, StepStatus::Running) {
+                update!(step {
+                    status: StepStatus::Failed,
+                    output: Some(reason.clone()),
+                    finished_at: Some(laravel::now()),
+                })
+                .await?;
+            }
+        }
+
+        let agent_runs = AgentRun::query()
+            .filter(AgentRun::build_id.eq(build.id) & AgentRun::status.eq(AgentStatus::Running))
+            .get()
+            .await?;
+
+        for mut agent_run in agent_runs {
+            update!(agent_run {
+                status: AgentStatus::Failed,
+                result: Some(reason.clone()),
+                finished_at: Some(laravel::now()),
+            })
+            .await?;
+
+            if let Err(dispatch_error) = (crate::events::AgentSessionAppended {
+                agent_run_id: agent_run.id,
+            })
+            .dispatch()
+            .await
+            {
+                tracing::warn!(agent_run_id = agent_run.id, %dispatch_error, "couldn't broadcast the session update");
+            }
+        }
+
         crate::actions::concurrency::release_and_start_next(&build).await?;
 
         if let Err(error) = (BuildUpdated { build_id: build.id }).dispatch().await {
@@ -104,7 +153,6 @@ impl BuildPipeline {
             tracing::warn!(build_id = build.id, %report_error, "couldn't report the failure to the mirror");
         }
 
-        let repository = build.repository().first_or_fail().await?;
         let owner = repository.user().first_or_fail().await?;
 
         mail::to(&owner.email)
@@ -618,7 +666,9 @@ impl BuildPipeline {
         }
     }
 
-    /// An agent step dispatches an agent onto the build's working directory.
+    /// An agent step dispatches an agent and stays running until the session
+    /// reaches a terminal status, recording the outcome on the step: success
+    /// with the agent's result, failure with its reason, or cancellation.
     /// Without a connected provider the step is skipped with a recorded
     /// notice, unless the workflow marks it required.
     async fn run_agent_step(
@@ -631,6 +681,13 @@ impl BuildPipeline {
         llm: &Section<Llm>,
     ) -> laravel::Result<()> {
         let build = Build::find_or_fail(self.build_id).await?;
+
+        // A cancelled firing dispatches no new agent work, not even on a
+        // retry of this step.
+        if build.status == BuildStatus::Cancelled {
+            return Err(laravel::Error::msg(format!("{name}: the firing was cancelled")));
+        }
+
         let repository = build.repository().first_or_fail().await?;
         let owner = repository.user().first_or_fail().await?;
 
@@ -649,25 +706,11 @@ impl BuildPipeline {
             return Ok(());
         };
 
-        // A filing agent works in a change request's worktree cut from the
-        // base branch, so what it leaves behind lands as a change on the record.
-        let change_request = if file {
-            let title = format!("duty: {}", prompt.chars().take(60).collect::<String>());
-
-            let change_request =
-                crate::actions::open_change_request(&repository, &owner, &title, &Some(prompt.to_owned()), None)
-                    .await?;
-
-            Some(change_request)
-        } else {
-            None
-        };
-
         let agent_run = create!(AgentRun {
             user: &owner,
             repository: &repository,
             build: &build,
-            change_request_id: change_request.as_ref().map(|change_request| change_request.id),
+            change_request_id: None,
             provider: "anthropic",
             model: credentials.model,
             prompt: prompt.to_owned(),
@@ -678,38 +721,110 @@ impl BuildPipeline {
         })
         .await?;
 
-        let note = match &change_request {
-            Some(change_request) => format!(
-                "agent run #{} started — its work files as change request #{}",
-                agent_run.id, change_request.number
-            ),
-            None => format!("agent run #{} started", agent_run.id),
-        };
+        // A filing (duty) agent works in a temporary branch/worktree cut from
+        // the default branch. The change request opens only once the session
+        // actually changed files — never up front, so a no-change or failed
+        // session leaves no empty change request behind.
+        if file {
+            let branch = crate::support::duty_branch(agent_run.id);
+            let base = crate::support::default_branch(repository.id).await?;
 
-        self.mark_step(name, StepStatus::Running, &note).await?;
+            let prepared = async {
+                crate::support::create_change_branch(repository.id, &branch, &base).await?;
+                crate::support::attach_duty_worktree(repository.id, agent_run.id, &branch).await
+            }
+            .await;
+
+            if let Err(error) = prepared {
+                let _ = crate::support::remove_duty_worktree(repository.id, agent_run.id).await;
+                let _ = crate::support::delete_branch(repository.id, &branch).await;
+
+                self.mark_step(
+                    name,
+                    StepStatus::Failed,
+                    &format!("agent run #{} could not start: {error}", agent_run.id),
+                )
+                .await?;
+
+                return Err(error);
+            }
+        }
+
+        self.mark_step(
+            name,
+            StepStatus::Running,
+            &format!("agent run #{} started", agent_run.id),
+        )
+        .await?;
 
         let session = AgentSession {
             agent_run_id: agent_run.id,
         };
 
-        if let Err(error) = session.execute(llm.clone(), model).await {
-            self.mark_step(
-                name,
-                StepStatus::Failed,
-                &format!("agent run #{} failed: {error}", agent_run.id),
-            )
-            .await?;
+        let outcome = match session.execute(llm.clone(), model).await {
+            Ok(outcome) => outcome,
+            Err(error) => {
+                let finished = AgentRun::find_or_fail(agent_run.id).await?;
 
-            return Err(error);
-        }
+                if finished.status == AgentStatus::Cancelled {
+                    self.mark_step(
+                        name,
+                        StepStatus::Cancelled,
+                        &format!("agent run #{} cancelled", agent_run.id),
+                    )
+                    .await?;
+
+                    return Err(error);
+                }
+
+                // A failed duty agent leaves no change request: its temporary
+                // branch and worktree are removed.
+                if file {
+                    let _ = session.cleanup_duty().await;
+                }
+
+                self.mark_step(
+                    name,
+                    StepStatus::Failed,
+                    &format!("agent run #{} failed: {error}", agent_run.id),
+                )
+                .await?;
+
+                return Err(error);
+            }
+        };
 
         let finished = AgentRun::find_or_fail(agent_run.id).await?;
 
-        let summary = finished
-            .result
-            .clone()
-            .filter(|result| !result.trim().is_empty())
-            .unwrap_or_else(|| format!("agent run #{} finished", agent_run.id));
+        if finished.status == AgentStatus::Cancelled {
+            if file {
+                let _ = session.cleanup_duty().await;
+            }
+
+            self.mark_step(
+                name,
+                StepStatus::Cancelled,
+                &format!("agent run #{} cancelled", agent_run.id),
+            )
+            .await?;
+
+            return Err(laravel::Error::msg(format!(
+                "{name}: agent run #{} was cancelled",
+                agent_run.id
+            )));
+        }
+
+        let summary = match &outcome {
+            FileOutcome::Filed { number, .. } => {
+                format!("agent run #{} filed change request #{number}", agent_run.id)
+            }
+            FileOutcome::NoChanges => format!("agent run #{}: no changes — no change request opened", agent_run.id),
+            FileOutcome::NotFiling => finished
+                .result
+                .clone()
+                .filter(|result| !result.trim().is_empty())
+                .unwrap_or_else(|| format!("agent run #{} finished", agent_run.id)),
+        };
 
         self.mark_step(name, StepStatus::Succeeded, &summary).await?;
 
