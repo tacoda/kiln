@@ -38,8 +38,9 @@ branch of any repository to GitHub, GitLab, Bitbucket, or Gitea later.
   so a typo'd gate can't silently skip one. `laravel kiln:init <repository>
   "cargo test" "npm run build"` writes a starter. A `[review]` table declares
   the landing's review policy authoritatively: `approvals = N` requires N
-  distinct non-author approvals at the current tip, and `agent = true` lets
-  a succeeded agent report on the passing firing fill one of those slots;
+  distinct non-author approvals at the current tip, and `agent = true`
+  additionally requires a succeeded agent report on the passing firing, which
+  fills one of those N slots (`agent = false` counts humans only);
   several files declaring it merge to the strictest policy (max `approvals`,
   `agent` if any file sets it). Without the table, a `kiln/agent` step
   anywhere keeps the legacy declared-review behaviour.
