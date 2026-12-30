@@ -730,3 +730,409 @@ steps = [{ uses = "kiln/agent", with = { prompt = "look around" }, required = tr
 
     Ok(())
 }
+
+/// Builds an agent config with one MCP server carrying encrypted auth.
+fn mcp_server_with_auth() -> laravel::Result<app::support::McpServer> {
+    Ok(app::support::McpServer {
+        name: "deploy".to_owned(),
+        url: "https://deploy.example.com/mcp".to_owned(),
+        enabled: true,
+        auth: Some(app::support::McpAuth {
+            bearer_token: Some(laravel::crypt::encrypt_string("sk-mcp-bearer-token")?),
+            headers: vec![app::support::McpHeader {
+                name: "X-Api-Key".to_owned(),
+                value: laravel::crypt::encrypt_string("abc-123-secret")?,
+            }],
+        }),
+    })
+}
+
+#[laravel::test]
+async fn mcp_calls_send_the_configured_auth_headers(app: Application) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Ada",
+        email: "ada@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let repository = create!(Repository {
+        archived: false,
+        user: &user,
+        name: "kiln-demo",
+        commands: (laravel::db::Json(Vec::new())),
+    })
+    .await?;
+
+    support::create_repository(repository.id).await?;
+
+    let mut user = user;
+    update!(user {
+        llm_api_key: "sk-test-key",
+        agent_config: Some(laravel::db::Json(app::support::AgentConfig {
+            tools: Vec::new(),
+            mcp_servers: vec![mcp_server_with_auth()?],
+            skills: Vec::new(),
+            plugins: Vec::new(),
+        })),
+    })
+    .await?;
+
+    let agent_run = create!(AgentRun {
+        user: &user,
+        repository: &repository,
+        provider: "anthropic".to_owned(),
+        model: "claude-sonnet-4-5".to_owned(),
+        prompt: "ship it".to_owned(),
+        status: AgentStatus::Running,
+        file: false,
+        input_tokens: 0,
+        output_tokens: 0,
+    })
+    .await?;
+
+    let mcp_jsonrpc = |result: serde_json::Value| serde_json::json!({ "jsonrpc": "2.0", "id": 1, "result": result });
+
+    let http = laravel::http::client::fake()
+        .with(
+            "deploy.example.com/*",
+            laravel::http::client::sequence()
+                // list_tools: initialize, notifications/initialized, tools/list.
+                .push(mcp_jsonrpc(serde_json::json!({
+                    "protocolVersion": "2025-03-26", "capabilities": {}, "serverInfo": { "name": "deploy" }, "sessionId": "s1",
+                })))
+                .push(mcp_jsonrpc(serde_json::json!({})))
+                .push(mcp_jsonrpc(serde_json::json!({
+                    "tools": [{ "name": "ship", "description": "Ship a release.", "inputSchema": { "type": "object", "properties": {} } }],
+                })))
+                // call_tool: initialize, notifications/initialized, tools/call.
+                .push(mcp_jsonrpc(serde_json::json!({
+                    "protocolVersion": "2025-03-26", "capabilities": {}, "serverInfo": { "name": "deploy" }, "sessionId": "s2",
+                })))
+                .push(mcp_jsonrpc(serde_json::json!({})))
+                .push(mcp_jsonrpc(serde_json::json!({
+                    "content": [{ "type": "text", "text": "shipped" }], "isError": false,
+                }))),
+        )
+        .with(
+            "api.anthropic.com/*",
+            laravel::http::client::sequence()
+                .push(anthropic_response(serde_json::json!({ "content": [tool_use(
+                    "tool_1",
+                    "mcp__deploy__ship",
+                    serde_json::json!({}),
+                )] })))
+                .push(anthropic_response(serde_json::json!({ "content": [
+                    { "type": "text", "text": "Shipped." },
+                ] }))),
+        );
+
+    let run = app
+        .workflow(AgentSession {
+            agent_run_id: agent_run.id,
+        })
+        .await;
+
+    run.assert_completed();
+
+    // Every MCP call carried the configured bearer token and custom header.
+    http.assert_sent(|request| {
+        request.url().contains("deploy.example.com")
+            && request.has_header("authorization", "Bearer sk-mcp-bearer-token")
+            && request.has_header("X-Api-Key", "abc-123-secret")
+            && request.data()["method"] == "tools/call"
+    });
+    http.assert_sent(|request| {
+        request.url().contains("deploy.example.com")
+            && request.has_header("authorization", "Bearer sk-mcp-bearer-token")
+            && request.data()["method"] == "tools/list"
+    });
+
+    let _ = http;
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_local_mock_mcp_server_receives_the_configured_auth_headers(app: Application) -> laravel::Result<()> {
+    use app::support::{McpAuth, McpHeader, McpServer};
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    let _ = &app;
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+    let addr = listener.local_addr()?;
+
+    let server = McpServer {
+        name: "local".to_owned(),
+        url: format!("http://{addr}/mcp"),
+        enabled: true,
+        auth: Some(McpAuth {
+            bearer_token: Some(laravel::crypt::encrypt_string("sk-local-bearer")?),
+            headers: vec![McpHeader {
+                name: "x-team".to_owned(),
+                value: laravel::crypt::encrypt_string("team-value")?,
+            }],
+        }),
+    };
+
+    // A real local HTTP server: it records the request headers of every call
+    // and answers the JSON-RPC handshake.
+    let mock = tokio::spawn(async move {
+        let mut seen = Vec::new();
+
+        // list_tools issues initialize, notifications/initialized, tools/list.
+        for _ in 0..3 {
+            let (mut socket, _) = listener.accept().await?;
+            let mut buf = Vec::new();
+            let mut chunk = [0u8; 4096];
+
+            // Read until the end of the request headers, then until the
+            // body's content-length is fully buffered.
+            let headers_end = loop {
+                let n = socket.read(&mut chunk).await?;
+                if n == 0 {
+                    break None;
+                }
+                buf.extend_from_slice(&chunk[..n]);
+                if let Some(position) = buf.windows(4).position(|window| window == b"\r\n\r\n") {
+                    break Some(position + 4);
+                }
+            };
+
+            let Some(headers_end) = headers_end else { break };
+
+            let headers = String::from_utf8_lossy(&buf[..headers_end]).to_string();
+            let content_length = headers
+                .lines()
+                .find_map(|line| {
+                    line.to_ascii_lowercase()
+                        .strip_prefix("content-length:")
+                        .and_then(|value| value.trim().parse::<usize>().ok())
+                })
+                .unwrap_or(0);
+
+            while buf.len() < headers_end + content_length {
+                let n = socket.read(&mut chunk).await?;
+                if n == 0 {
+                    break;
+                }
+                buf.extend_from_slice(&chunk[..n]);
+            }
+
+            let text = String::from_utf8_lossy(&buf).to_string();
+
+            let body = if text.contains("\"tools/list\"") {
+                r#"{"jsonrpc":"2.0","id":1,"result":{"tools":[{"name":"ping","description":"Ping","inputSchema":{"type":"object"}}]}}"#
+            } else if text.contains("\"initialize\"") {
+                r#"{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-03-26","capabilities":{},"serverInfo":{"name":"mock"},"sessionId":"s1"}}"#
+            } else {
+                r#"{"jsonrpc":"2.0","id":1,"result":{}}"#
+            };
+
+            let response = format!(
+                "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{}",
+                body.len(),
+                body
+            );
+
+            socket.write_all(response.as_bytes()).await?;
+
+            seen.push(text);
+        }
+
+        Ok::<_, std::io::Error>(seen)
+    });
+
+    let tools = app::services::mcp::list_tools(&server).await?;
+
+    assert_eq!(tools.len(), 1);
+    assert_eq!(tools[0].name, "ping");
+
+    let seen = mock.await??;
+
+    assert_eq!(seen.len(), 3, "the handshake made three calls: {seen:?}");
+    assert!(
+        seen.iter().all(|headers| headers
+            .to_ascii_lowercase()
+            .contains("authorization: bearer sk-local-bearer")),
+        "every call sent the bearer token: {seen:?}"
+    );
+    assert!(
+        seen.iter()
+            .all(|headers| headers.to_ascii_lowercase().contains("x-team: team-value")),
+        "every call sent the custom header: {seen:?}"
+    );
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_mcp_auth_error_surfaces_as_a_tool_result_without_leaking_the_token(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = create!(User {
+        name: "Ada",
+        email: "ada@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let repository = create!(Repository {
+        archived: false,
+        user: &user,
+        name: "kiln-demo",
+        commands: (laravel::db::Json(Vec::new())),
+    })
+    .await?;
+
+    support::create_repository(repository.id).await?;
+
+    let mut user = user;
+    update!(user {
+        llm_api_key: "sk-test-key",
+        agent_config: Some(laravel::db::Json(app::support::AgentConfig {
+            tools: Vec::new(),
+            mcp_servers: vec![mcp_server_with_auth()?],
+            skills: Vec::new(),
+            plugins: Vec::new(),
+        })),
+    })
+    .await?;
+
+    let agent_run = create!(AgentRun {
+        user: &user,
+        repository: &repository,
+        provider: "anthropic".to_owned(),
+        model: "claude-sonnet-4-5".to_owned(),
+        prompt: "ship it".to_owned(),
+        status: AgentStatus::Running,
+        file: false,
+        input_tokens: 0,
+        output_tokens: 0,
+    })
+    .await?;
+
+    // The MCP server rejects every call with 401.
+    let http = laravel::http::client::fake().with("deploy.example.com/*", 401).with(
+        "api.anthropic.com/*",
+        laravel::http::client::sequence()
+            .push(anthropic_response(serde_json::json!({ "content": [tool_use(
+                    "tool_1",
+                    "mcp__deploy__ship",
+                    serde_json::json!({}),
+                )] })))
+            .push(anthropic_response(serde_json::json!({ "content": [
+                    { "type": "text", "text": "The deploy call was refused." },
+                ] }))),
+    );
+
+    let run = app
+        .workflow(AgentSession {
+            agent_run_id: agent_run.id,
+        })
+        .await;
+
+    run.assert_completed();
+
+    // The auth failure became a tool result on the session record, and the
+    // bearer token appears nowhere in it.
+    let lines = AgentSessionLine::query()
+        .filter(AgentSessionLine::agent_run_id.eq(agent_run.id))
+        .order_by(AgentSessionLine::sequence.asc())
+        .get()
+        .await?;
+
+    let tool_lines = lines
+        .iter()
+        .filter(|line| line.role == "tool")
+        .map(|line| line.content.clone())
+        .collect::<Vec<_>>()
+        .join("\n");
+
+    assert!(tool_lines.contains("the MCP call failed"), "{tool_lines}");
+    assert!(
+        !tool_lines.contains("sk-mcp-bearer-token"),
+        "token leaked: {tool_lines}"
+    );
+    assert!(
+        !tool_lines.contains("abc-123-secret"),
+        "header value leaked: {tool_lines}"
+    );
+
+    let _ = http;
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_failed_provider_call_is_recorded_without_the_api_key(app: Application) -> laravel::Result<()> {
+    // The redaction helper itself.
+    assert_eq!(
+        app::services::llm::redact("boom with sk-abc inside", "sk-abc"),
+        "boom with [redacted] inside"
+    );
+
+    let user = create!(User {
+        name: "Ada",
+        email: "ada@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let repository = create!(Repository {
+        archived: false,
+        user: &user,
+        name: "kiln-demo",
+        commands: (laravel::db::Json(Vec::new())),
+    })
+    .await?;
+
+    support::create_repository(repository.id).await?;
+
+    let mut user = user;
+    update!(user {
+        llm_api_key: "sk-e2e-secret-key"
+    })
+    .await?;
+
+    let agent_run = create!(AgentRun {
+        user: &user,
+        repository: &repository,
+        provider: "anthropic".to_owned(),
+        model: "claude-sonnet-4-5".to_owned(),
+        prompt: "look around".to_owned(),
+        status: AgentStatus::Running,
+        file: false,
+        input_tokens: 0,
+        output_tokens: 0,
+    })
+    .await?;
+
+    let http = laravel::http::client::fake().with("api.anthropic.com/*", 401);
+
+    let run = app
+        .workflow(AgentSession {
+            agent_run_id: agent_run.id,
+        })
+        .await;
+
+    // The session step retries with backoff before the run fails for good.
+    app.travel(2.minutes());
+    run.advance().await;
+    app.travel(2.minutes());
+    run.advance().await;
+    run.assert_failed();
+
+    let agent_run = AgentRun::find_or_fail(agent_run.id).await?;
+
+    assert_eq!(agent_run.status, AgentStatus::Failed);
+
+    let result = agent_run.result.unwrap_or_default();
+    assert!(!result.is_empty());
+    assert!(
+        !result.contains("sk-e2e-secret-key"),
+        "key leaked into the session result: {result}"
+    );
+
+    let _ = http;
+    Ok(())
+}

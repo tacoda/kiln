@@ -1,280 +1,262 @@
 {
-"counters": {
-"F": 26,
-"P": 7,
-"S": 4
-},
-"design": {
-"paradigm": "object_oriented",
-"slices": {
-"S1": {
-"oracle": "tests/agents.rs",
-"public_oracle": {
-"expected": "F21",
-"falsifier": "F22",
-"promises": [
-"P6"
-],
-"stimulus": "F20"
-},
-"targets": [
-{
-"change": "Extend",
-"path": "src/support/agent_config.rs"
-},
-{
-"change": "Extend",
-"path": "src/services/mcp.rs"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/settings.rs"
-},
-{
-"change": "Extend",
-"path": "src/workflows/agent_session.rs"
-},
-{
-"change": "Extend",
-"path": "resources/js/pages/Settings.tsx"
-},
-{
-"change": "Extend",
-"path": "tests/agents.rs"
-},
-{
-"change": "Extend",
-"path": "tests/settings.rs"
-}
-],
-"verification": [
-"cargo test -- --test-threads=1 --test agents --test settings"
-]
-},
-"S2": {
-"oracle": "tests/repository_settings.rs",
-"public_oracle": {
-"expected": "F17",
-"falsifier": "F18",
-"promises": [
-"P5"
-],
-"stimulus": "F16"
-},
-"targets": [
-{
-"change": "Create",
-"path": "database/migrations/2026_12_13_000000_add_llm_provider_to_repositories_table.rs"
-},
-{
-"change": "Extend",
-"path": "src/models/repository.rs"
-},
-{
-"change": "Extend",
-"path": "src/services/llm.rs"
-},
-{
-"change": "Extend",
-"path": "src/workflows/build_pipeline.rs"
-},
-{
-"change": "Extend",
-"path": "src/actions/dispatch_agent.rs"
-},
-{
-"change": "Extend",
-"path": "src/workflows/agent_session.rs"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/repository_settings.rs"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/repositories.rs"
-},
-{
-"change": "Extend",
-"path": "src/routes/web.rs"
-},
-{
-"change": "Extend",
-"path": "resources/js/pages/Repositories/Show.tsx"
-},
-{
-"change": "Extend",
-"path": "tests/repository_settings.rs"
-},
-{
-"change": "Extend",
-"path": "tests/agents.rs"
-}
-],
-"verification": [
-"cargo test -- --test-threads=1 --test repository_settings --test agents"
-]
-},
-"S3": {
-"oracle": "tests/settings.rs",
-"public_oracle": {
-"expected": "F25",
-"falsifier": "F26",
-"promises": [
-"P7"
-],
-"stimulus": "F24"
-},
-"targets": [
-{
-"change": "Extend",
-"path": "src/workflows/agent_session.rs"
-},
-{
-"change": "Extend",
-"path": "src/support/agent_config.rs"
-},
-{
-"change": "Extend",
-"path": "src/http/handlers/settings.rs"
-},
-{
-"change": "Extend",
-"path": "tests/settings.rs"
-},
-{
-"change": "Extend",
-"path": "tests/agents.rs"
-}
-],
-"verification": [
-"cargo test -- --test-threads=1 --test settings --test agents --test repository_settings"
-]
-}
-}
-},
-"facts": {
-"F1": "GitHub issue tacoda/kiln#17: ## Outcome\n\nA repository can own the LLM and tool credentials its workflows and agents use, so every member's agent runs use the team's provider and authenticated MCP servers work; user credentials remain the fallback.\n\n## Why now\n\nProvider settings are per-user only; workflow agent steps use the repository owner's key; MCP servers are `name url` with no auth; there is no test-connection action and stored values are not shown. Review F-20/F-21/S-4/S-5/U-08 remain open.\n\n## Requirements\n\n- **Repository provider** (admin-only in repository settings):\n  - Store `provider`, `base_url`, `model`, `api_key` encrypted on the repository (migration); never serialize the key to the browser; show whether set and current base URL/model; allow clearing/replacing the key without wiping other fields.\n  - Resolution for a `kiln/agent` workflow step: repository provider credential if set, else the repository owner's credential (current behaviour). For a manually dispatched agent on a change request/build: repository credential if set, else the dispatcher's credential. A workflow step `with.model` overrides the model only.\n  - Keep existing Anthropic-compatible-only constraint; base URL honoured as today.\n  - \"Test connection\" action for repo provider (and the user provider in Settings): make a small safe request to verify URL/key/model and report success/failure inline without storing extra data. Handle failures clearly.\n- **MCP server authentication**:\n  - Extend agent MCP server configuration (Settings and repo config if added) to accept per-server auth (bearer token and/or custom headers) stored encrypted and never shown; UI to set/replace. Keep existing plain `name url` config readable or migrate it.\n  - `services/mcp.rs` sends the configured auth on calls; test against a local mock HTTP server asserting headers; auth errors surface as a tool result without leaking the token.\n  - Scope: personal MCP servers with auth; OAuth flows are out of scope.\n- **Errors/redaction**: provider/MCP keys never appear in logs, agent session errors, or Inertia props; reuse masking.\n- Tests: repo provider preferred for workflow agents and dispatches; fallback to user; model override; admin-only changes; stored values/never serialized; test connection success/failure; MCP header sent; old config compatible.\n\n## Acceptance criteria\n\n- [ ] Repository provider configured by an admin is used by workflow agents and dispatches, with documented fallback order.\n- [ ] User/repo test connection works and shows stored settings without exposing keys.\n- [ ] Authenticated MCP server calls send configured headers; token stays secret.\n- [ ] Tests and standard checks pass.\n\n## Out of scope\n\nOpenAI message path (still not implemented), OAuth device/browser flows, per-workflow provider resources, repo-level MCP server catalog (unless chosen as part of this UI; document if added).\n\n## Dependencies\n\nRecommended after `#11` (settings grouping/admin) and `#2` components.",
-"F10": "Repo-owned provider credentials drive every agent run on the repository",
-"F11": "Provider and MCP secrets stay out of logs, session errors and Inertia props; plain name-url MCP config keeps working",
-"F12": "Secrets are redacted everywhere and old config stays readable",
-"F13": "The user settings page and the repository settings page each offer a test-connection action that verifies URL/key/model with a small safe request and reports inline",
-"F14": "Provider connections are verified before they are relied on",
-"F15": "P1",
-"F16": "POST /repositories/{id}/settings/llm with provider/base_url/api_key/model by an admin; agent dispatch and kiln/agent workflow step on the repository",
-"F17": "The agent run uses the repository's base URL, model and key; without a repo key it falls back to the user credential; with.model changes only the model; the key never appears in page props",
-"F18": "A non-admin can change it, the key appears in props, or the run uses the user key while a repo key is set",
-"F19": "P3",
-"F2": "A repository can own the LLM and tool credentials its agents use: every member's agent runs use the team's provider and authenticated MCP servers work, with user credentials as the fallback.",
-"F20": "POST /settings/agents with an MCP server entry carrying auth; an agent tool call mcp__{server}__{tool} against a local mock HTTP server",
-"F21": "The mock server receives the bearer token and custom headers; the stored token is encrypted and never serialized to the browser; a 401 surfaces as a tool result without the token",
-"F22": "Headers are not sent, the plaintext token appears in props/logs/tool results, or old name-url config breaks",
-"F23": "P4",
-"F24": "GET /settings and GET /repositories/{id} with stored keys; an agent session whose provider call fails",
-"F25": "Page props and session errors contain no provider or MCP key material; masking is reused; name-url MCP lines parse as before",
-"F26": "Any key plaintext appears in props, the session result, or logs",
-"F3": "A repository admin can configure a repository-level LLM provider (provider, base URL, model, encrypted API key) that workflow agent steps and manually dispatched agents use first, with the user credential as fallback and with.model overriding only the model",
-"F4": "Both the repository provider and the user provider have a test-connection action that makes a small safe request and reports success or failure inline without storing extra data",
-"F5": "MCP servers can carry per-server auth (bearer token and/or custom headers) stored encrypted and never shown; calls send the configured headers and auth errors surface as tool results without leaking the token",
-"F6": "Provider and MCP keys never appear in logs, agent session errors, or Inertia props, and the old plain name-url MCP config stays compatible",
-"F7": "An MCP server entry can carry a bearer token and/or custom headers, stored encrypted and never shown; agent MCP calls send them and auth failures surface as tool results without the token",
-"F8": "Authenticated MCP servers work for every member's agents",
-"F9": "A repository admin configures the repository's LLM provider in repository settings; workflow agent steps and dispatched agents resolve the repository credential first, then the user credential, with with.model overriding only the model"
-},
-"product": {
-"promises": [
-{
-"id": "P1",
-"kind": "Outcome",
-"text": "F3"
-},
-{
-"id": "P2",
-"kind": "Outcome",
-"text": "F4"
-},
-{
-"id": "P3",
-"kind": "Outcome",
-"text": "F5"
-},
-{
-"id": "P4",
-"kind": "Outcome",
-"text": "F6"
-},
-{
-"id": "P5",
-"kind": "Outcome",
-"text": "F15"
-},
-{
-"id": "P6",
-"kind": "Outcome",
-"text": "F19"
-},
-{
-"id": "P7",
-"kind": "Outcome",
-"text": "F23"
-}
-],
-"slices": [
-{
-"id": "S1",
-"observation": "F7",
-"promises": [
-"P6"
-],
-"work": {
-"size": "L",
-"value": "F8"
-}
-},
-{
-"id": "S2",
-"observation": "F9",
-"promises": [
-"P5"
-],
-"work": {
-"size": "L",
-"value": "F10"
-}
-},
-{
-"id": "S3",
-"observation": "F11",
-"promises": [
-"P7"
-],
-"work": {
-"size": "S",
-"value": "F12"
-}
-},
-{
-"id": "S4",
-"observation": "F13",
-"promises": [
-"P2"
-],
-"work": {
-"size": "M",
-"value": "F14"
-}
-}
-]
-},
-"request": "F1",
-"schema": "nwdes.handoff",
-"scope": {
-"id": "repo-agent-credentials",
-"kind": "Feature"
-},
-"version": 4,
-"work": {
-"size": "L",
-"value": "F2"
-}
+    "counters": {
+        "F": 26,
+        "P": 7,
+        "S": 4
+    },
+    "design": {
+        "paradigm": "object_oriented",
+        "slices": {
+            "S1": {
+                "oracle": "tests/agents.rs",
+                "public_oracle": {
+                    "expected": "F21",
+                    "falsifier": "F22",
+                    "promises": ["P6"],
+                    "stimulus": "F20"
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "src/support/agent_config.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/services/mcp.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/settings.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/workflows/agent_session.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Settings.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/agents.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/settings.rs"
+                    }
+                ],
+                "verification": ["cargo test -- --test-threads=1 --test agents --test settings"]
+            },
+            "S2": {
+                "oracle": "tests/repository_settings.rs",
+                "public_oracle": {
+                    "expected": "F17",
+                    "falsifier": "F18",
+                    "promises": ["P5"],
+                    "stimulus": "F16"
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "database/migrations/2026_12_13_000000_add_llm_provider_to_repositories_table.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/models/repository.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/services/llm.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/workflows/build_pipeline.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/actions/dispatch_agent.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/workflows/agent_session.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/repository_settings.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/repositories.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/routes/web.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Repositories/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/repository_settings.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/agents.rs"
+                    }
+                ],
+                "verification": ["cargo test -- --test-threads=1 --test repository_settings --test agents"]
+            },
+            "S3": {
+                "oracle": "tests/settings.rs",
+                "public_oracle": {
+                    "expected": "F25",
+                    "falsifier": "F26",
+                    "promises": ["P7"],
+                    "stimulus": "F24"
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "src/workflows/agent_session.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/agent_config.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/settings.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/settings.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/agents.rs"
+                    }
+                ],
+                "verification": [
+                    "cargo test -- --test-threads=1 --test settings --test agents --test repository_settings"
+                ]
+            }
+        }
+    },
+    "facts": {
+        "F1": "GitHub issue tacoda/kiln#17: ## Outcome\n\nA repository can own the LLM and tool credentials its workflows and agents use, so every member's agent runs use the team's provider and authenticated MCP servers work; user credentials remain the fallback.\n\n## Why now\n\nProvider settings are per-user only; workflow agent steps use the repository owner's key; MCP servers are `name url` with no auth; there is no test-connection action and stored values are not shown. Review F-20/F-21/S-4/S-5/U-08 remain open.\n\n## Requirements\n\n- **Repository provider** (admin-only in repository settings):\n  - Store `provider`, `base_url`, `model`, `api_key` encrypted on the repository (migration); never serialize the key to the browser; show whether set and current base URL/model; allow clearing/replacing the key without wiping other fields.\n  - Resolution for a `kiln/agent` workflow step: repository provider credential if set, else the repository owner's credential (current behaviour). For a manually dispatched agent on a change request/build: repository credential if set, else the dispatcher's credential. A workflow step `with.model` overrides the model only.\n  - Keep existing Anthropic-compatible-only constraint; base URL honoured as today.\n  - \"Test connection\" action for repo provider (and the user provider in Settings): make a small safe request to verify URL/key/model and report success/failure inline without storing extra data. Handle failures clearly.\n- **MCP server authentication**:\n  - Extend agent MCP server configuration (Settings and repo config if added) to accept per-server auth (bearer token and/or custom headers) stored encrypted and never shown; UI to set/replace. Keep existing plain `name url` config readable or migrate it.\n  - `services/mcp.rs` sends the configured auth on calls; test against a local mock HTTP server asserting headers; auth errors surface as a tool result without leaking the token.\n  - Scope: personal MCP servers with auth; OAuth flows are out of scope.\n- **Errors/redaction**: provider/MCP keys never appear in logs, agent session errors, or Inertia props; reuse masking.\n- Tests: repo provider preferred for workflow agents and dispatches; fallback to user; model override; admin-only changes; stored values/never serialized; test connection success/failure; MCP header sent; old config compatible.\n\n## Acceptance criteria\n\n- [ ] Repository provider configured by an admin is used by workflow agents and dispatches, with documented fallback order.\n- [ ] User/repo test connection works and shows stored settings without exposing keys.\n- [ ] Authenticated MCP server calls send configured headers; token stays secret.\n- [ ] Tests and standard checks pass.\n\n## Out of scope\n\nOpenAI message path (still not implemented), OAuth device/browser flows, per-workflow provider resources, repo-level MCP server catalog (unless chosen as part of this UI; document if added).\n\n## Dependencies\n\nRecommended after `#11` (settings grouping/admin) and `#2` components.",
+        "F10": "Repo-owned provider credentials drive every agent run on the repository",
+        "F11": "Provider and MCP secrets stay out of logs, session errors and Inertia props; plain name-url MCP config keeps working",
+        "F12": "Secrets are redacted everywhere and old config stays readable",
+        "F13": "The user settings page and the repository settings page each offer a test-connection action that verifies URL/key/model with a small safe request and reports inline",
+        "F14": "Provider connections are verified before they are relied on",
+        "F15": "P1",
+        "F16": "POST /repositories/{id}/settings/llm with provider/base_url/api_key/model by an admin; agent dispatch and kiln/agent workflow step on the repository",
+        "F17": "The agent run uses the repository's base URL, model and key; without a repo key it falls back to the user credential; with.model changes only the model; the key never appears in page props",
+        "F18": "A non-admin can change it, the key appears in props, or the run uses the user key while a repo key is set",
+        "F19": "P3",
+        "F2": "A repository can own the LLM and tool credentials its agents use: every member's agent runs use the team's provider and authenticated MCP servers work, with user credentials as the fallback.",
+        "F20": "POST /settings/agents with an MCP server entry carrying auth; an agent tool call mcp__{server}__{tool} against a local mock HTTP server",
+        "F21": "The mock server receives the bearer token and custom headers; the stored token is encrypted and never serialized to the browser; a 401 surfaces as a tool result without the token",
+        "F22": "Headers are not sent, the plaintext token appears in props/logs/tool results, or old name-url config breaks",
+        "F23": "P4",
+        "F24": "GET /settings and GET /repositories/{id} with stored keys; an agent session whose provider call fails",
+        "F25": "Page props and session errors contain no provider or MCP key material; masking is reused; name-url MCP lines parse as before",
+        "F26": "Any key plaintext appears in props, the session result, or logs",
+        "F3": "A repository admin can configure a repository-level LLM provider (provider, base URL, model, encrypted API key) that workflow agent steps and manually dispatched agents use first, with the user credential as fallback and with.model overriding only the model",
+        "F4": "Both the repository provider and the user provider have a test-connection action that makes a small safe request and reports success or failure inline without storing extra data",
+        "F5": "MCP servers can carry per-server auth (bearer token and/or custom headers) stored encrypted and never shown; calls send the configured headers and auth errors surface as tool results without leaking the token",
+        "F6": "Provider and MCP keys never appear in logs, agent session errors, or Inertia props, and the old plain name-url MCP config stays compatible",
+        "F7": "An MCP server entry can carry a bearer token and/or custom headers, stored encrypted and never shown; agent MCP calls send them and auth failures surface as tool results without the token",
+        "F8": "Authenticated MCP servers work for every member's agents",
+        "F9": "A repository admin configures the repository's LLM provider in repository settings; workflow agent steps and dispatched agents resolve the repository credential first, then the user credential, with with.model overriding only the model"
+    },
+    "product": {
+        "promises": [
+            {
+                "id": "P1",
+                "kind": "Outcome",
+                "text": "F3"
+            },
+            {
+                "id": "P2",
+                "kind": "Outcome",
+                "text": "F4"
+            },
+            {
+                "id": "P3",
+                "kind": "Outcome",
+                "text": "F5"
+            },
+            {
+                "id": "P4",
+                "kind": "Outcome",
+                "text": "F6"
+            },
+            {
+                "id": "P5",
+                "kind": "Outcome",
+                "text": "F15"
+            },
+            {
+                "id": "P6",
+                "kind": "Outcome",
+                "text": "F19"
+            },
+            {
+                "id": "P7",
+                "kind": "Outcome",
+                "text": "F23"
+            }
+        ],
+        "slices": [
+            {
+                "id": "S1",
+                "observation": "F7",
+                "promises": ["P6"],
+                "work": {
+                    "size": "L",
+                    "value": "F8"
+                }
+            },
+            {
+                "id": "S2",
+                "observation": "F9",
+                "promises": ["P5"],
+                "work": {
+                    "size": "L",
+                    "value": "F10"
+                }
+            },
+            {
+                "id": "S3",
+                "observation": "F11",
+                "promises": ["P7"],
+                "work": {
+                    "size": "S",
+                    "value": "F12"
+                }
+            },
+            {
+                "id": "S4",
+                "observation": "F13",
+                "promises": ["P2"],
+                "work": {
+                    "size": "M",
+                    "value": "F14"
+                }
+            }
+        ]
+    },
+    "request": "F1",
+    "schema": "nwdes.handoff",
+    "scope": {
+        "id": "repo-agent-credentials",
+        "kind": "Feature"
+    },
+    "version": 4,
+    "work": {
+        "size": "L",
+        "value": "F2"
+    }
 }

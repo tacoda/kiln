@@ -14,9 +14,12 @@ type Props = {
     llm_base_url: string | null;
     llm_model: string | null;
     llm_api_key_set: boolean;
+    llm_test_ok: boolean | null;
+    llm_test_error: string | null;
     agent_tools: string[];
     available_tools: string[];
     mcp_servers_text: string;
+    mcp_servers_with_auth: string[];
     agent_skills: { name: string; source: string; enabled: boolean }[];
     agent_plugins: { name: string; version: string; source: string; enabled: boolean }[];
 };
@@ -40,9 +43,12 @@ export default function Settings({
     llm_base_url,
     llm_model,
     llm_api_key_set,
+    llm_test_ok,
+    llm_test_error,
     agent_tools,
     available_tools,
     mcp_servers_text,
+    mcp_servers_with_auth,
     agent_skills,
     agent_plugins,
 }: Props) {
@@ -160,6 +166,22 @@ export default function Settings({
 
                 {llm_api_key_set && <p className="mb-3 font-mono text-xs text-kiln-success">A key is stored.</p>}
 
+                {llm_test_ok !== null && (
+                    <p className={`mb-3 font-mono text-xs ${llm_test_ok ? 'text-kiln-success' : 'text-kiln-danger'}`}>
+                        {llm_test_ok
+                            ? 'Connection OK — the base URL, key and model answered.'
+                            : `Connection failed: ${llm_test_error ?? 'unknown error'}`}
+                    </p>
+                )}
+
+                <Form action="/settings/llm/test" method="post" className="mb-4">
+                    {({ processing }) => (
+                        <Button type="submit" processing={processing} variant="ghost" className="px-3 py-1.5 text-xs">
+                            Test connection
+                        </Button>
+                    )}
+                </Form>
+
                 <Form action="/settings/llm" method="post" className="space-y-3">
                     {({ errors, processing }) => (
                         <>
@@ -238,6 +260,19 @@ export default function Settings({
                                 defaultValue={mcp_servers_text}
                                 placeholder={'# name url\nfilesystem https://mcp.example.com/mcp'}
                                 error={errors.mcp_servers}
+                            />
+                            <FormField
+                                as="textarea"
+                                name="mcp_auth"
+                                label="MCP server auth (optional)"
+                                rows={3}
+                                placeholder={'# name bearer TOKEN\n# name header X-Api-Key VALUE\n# name clear'}
+                                hint={
+                                    mcp_servers_with_auth.length > 0
+                                        ? `auth stored for: ${mcp_servers_with_auth.join(', ')} — values are never shown again`
+                                        : 'bearer token or custom headers per server; stored encrypted, never shown'
+                                }
+                                error={errors.mcp_auth}
                             />
                             <Button type="submit" processing={processing}>
                                 Save agent capabilities

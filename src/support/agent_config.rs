@@ -59,6 +59,7 @@ impl AgentConfig {
                 name: name.to_owned(),
                 url: url.to_owned(),
                 enabled: true,
+                auth: None,
             });
         }
 
@@ -72,6 +73,101 @@ impl AgentConfig {
             .collect::<Vec<_>>()
             .join("\n")
     }
+
+    /// The names of the MCP servers that have auth stored, so the settings
+    /// page can say "auth set" without ever sending the values.
+    pub fn mcp_servers_with_auth(&self) -> Vec<String> {
+        self.mcp_servers
+            .iter()
+            .filter(|server| server.auth.as_ref().is_some_and(|auth| !auth.is_empty()))
+            .map(|server| server.name.clone())
+            .collect()
+    }
+
+    /// Applies one `name bearer|header|clear` auth line to the matching
+    /// configured server, encrypting the secret values at rest. Plain
+    /// `name url` lines stay valid: a server without auth lines keeps no auth.
+    pub fn apply_mcp_auth_line(servers: &mut [McpServer], line: &str) -> laravel::Result<()> {
+        let usage = format!(
+            "each MCP auth line must be `name bearer TOKEN`, `name header HEADER VALUE`, or `name clear`, got: {line}"
+        );
+
+        let Some((name, after_name)) = line.split_once(char::is_whitespace) else {
+            laravel::abort!(422, "{usage}");
+        };
+
+        let after_name = after_name.trim_start();
+
+        let (kind, rest) = match after_name.split_once(char::is_whitespace) {
+            Some((kind, rest)) => (kind, rest.trim_start()),
+            None => (after_name, ""),
+        };
+
+        let Some(server) = servers.iter_mut().find(|server| server.name == name) else {
+            laravel::abort!(
+                422,
+                "the MCP auth line names '{name}', which is not a configured MCP server"
+            );
+        };
+
+        match kind {
+            "bearer" => {
+                if rest.is_empty() {
+                    laravel::abort!(422, "the MCP auth line for {name} needs a bearer token");
+                }
+
+                let auth = server.auth.get_or_insert_with(McpAuth::default);
+
+                auth.bearer_token = Some(laravel::crypt::encrypt_string(rest)?);
+            }
+            "header" => {
+                let Some((header_name, value)) = rest.split_once(char::is_whitespace) else {
+                    laravel::abort!(
+                        422,
+                        "the MCP auth line for {name} needs `header HEADER VALUE`, got: {line}"
+                    );
+                };
+
+                let value = value.trim_start();
+
+                if value.is_empty() {
+                    laravel::abort!(422, "the MCP auth line for {name} needs a header value");
+                }
+
+                let auth = server.auth.get_or_insert_with(McpAuth::default);
+
+                let encrypted = laravel::crypt::encrypt_string(value)?;
+
+                match auth.headers.iter_mut().find(|header| header.name == header_name) {
+                    Some(existing) => existing.value = encrypted,
+                    None => auth.headers.push(McpHeader {
+                        name: header_name.to_owned(),
+                        value: encrypted,
+                    }),
+                }
+            }
+            "clear" => server.auth = None,
+            _ => laravel::abort!(422, "{usage}"),
+        }
+
+        Ok(())
+    }
+
+    /// Parses the MCP auth textarea, one line per instruction; blank lines and
+    /// `#` comments are ignored. Each line applies to the named server.
+    pub fn parse_mcp_auth(text: &str, servers: &mut [McpServer]) -> laravel::Result<()> {
+        for line in text.lines() {
+            let line = line.trim();
+
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+
+            Self::apply_mcp_auth_line(servers, line)?;
+        }
+
+        Ok(())
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -80,6 +176,49 @@ pub struct McpServer {
     pub url: String,
     #[serde(default = "enabled_by_default")]
     pub enabled: bool,
+    /// Per-server auth for the calls kiln makes. The values are encrypted at
+    /// rest and never sent to the browser.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub auth: Option<McpAuth>,
+}
+
+/// The auth kiln sends with calls to one MCP server. Only ciphertext is ever
+/// stored; the plaintext exists transiently while a request is built.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct McpAuth {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bearer_token: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub headers: Vec<McpHeader>,
+}
+
+impl McpAuth {
+    pub fn is_empty(&self) -> bool {
+        self.bearer_token.is_none() && self.headers.is_empty()
+    }
+
+    /// The decrypted bearer token, if one is stored.
+    pub fn bearer_token(&self) -> laravel::Result<Option<String>> {
+        self.bearer_token
+            .as_deref()
+            .map(laravel::crypt::decrypt_string)
+            .transpose()
+    }
+
+    /// The decrypted custom headers, if any are stored.
+    pub fn headers(&self) -> laravel::Result<Vec<(String, String)>> {
+        self.headers
+            .iter()
+            .map(|header| laravel::crypt::decrypt_string(&header.value).map(|value| (header.name.clone(), value)))
+            .collect()
+    }
+}
+
+/// One custom header of an MCP server's auth; the value is encrypted at rest.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct McpHeader {
+    pub name: String,
+    pub value: String,
 }
 
 /// An installed agent skill: a directory with a `SKILL.md` (plus supporting

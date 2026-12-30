@@ -653,3 +653,253 @@ async fn the_settings_page_never_exposes_the_stored_api_key(app: Application) ->
 
     Ok(())
 }
+
+#[laravel::test]
+async fn test_connection_reports_success_inline_and_stores_nothing(app: Application) -> laravel::Result<()> {
+    let api_key = "sk-ant-secret-9f8e7d6c5b4a";
+
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let session = common::sign_in(&app, "taylor@example.com", "password").await;
+    session.assert_redirect();
+
+    let connected = common::connect_llm_provider(
+        &app,
+        &session,
+        "anthropic",
+        Some("https://gateway.example.test"),
+        Some(api_key),
+        Some("claude-sonnet-4-5"),
+    )
+    .await;
+    connected.assert_redirect();
+
+    // The test connection makes one small safe request to the base URL.
+    let http = laravel::http::client::fake().with(
+        "gateway.example.test/*",
+        laravel::http::client::sequence().push(serde_json::json!({
+            "content": [{ "type": "text", "text": "ok" }],
+            "stop_reason": "end_turn",
+            "usage": { "input_tokens": 1, "output_tokens": 1 },
+        })),
+    );
+
+    let tested = app.post("/settings/llm/test").with_cookies_from(&session).await;
+    tested.assert_redirect();
+
+    http.assert_sent(|request| {
+        request.url().contains("gateway.example.test/v1/messages")
+            && request.has_header("x-api-key", api_key)
+            && request.data()["max_tokens"] == 1
+            && request.data()["model"] == "claude-sonnet-4-5"
+    });
+
+    // The outcome is flashed to the settings page inline; nothing new is stored.
+    let page = app.get("/settings").with_cookies_from(&tested).await;
+
+    page.assert_ok().assert_dont_see(api_key);
+    page.assert_inertia()
+        .component("Settings")
+        .equals("llm_test_ok", true)
+        .equals("llm_test_error", "")
+        .equals("llm_api_key_set", true)
+        .missing("llm_api_key");
+
+    let stored = User::find_or_fail(user.id).await?;
+    assert_eq!(
+        stored.llm_api_key.as_ref().map(|key| key.to_string()),
+        Some(api_key.to_owned())
+    );
+
+    let _ = http;
+    Ok(())
+}
+
+#[laravel::test]
+async fn test_connection_reports_failure_inline_without_leaking_the_key(app: Application) -> laravel::Result<()> {
+    let api_key = "sk-ant-secret-9f8e7d6c5b4a";
+
+    create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    let session = common::sign_in(&app, "taylor@example.com", "password").await;
+    session.assert_redirect();
+
+    let connected = common::connect_llm_provider(
+        &app,
+        &session,
+        "anthropic",
+        Some("https://gateway.example.test"),
+        Some(api_key),
+        None,
+    )
+    .await;
+    connected.assert_redirect();
+
+    let http = laravel::http::client::fake().with("gateway.example.test/*", 401);
+
+    let tested = app.post("/settings/llm/test").with_cookies_from(&session).await;
+    tested.assert_redirect();
+
+    let page = app.get("/settings").with_cookies_from(&tested).await;
+
+    page.assert_ok().assert_dont_see(api_key);
+    page.assert_inertia()
+        .component("Settings")
+        .equals("llm_test_ok", false)
+        .equals("llm_test_error", "the provider answered HTTP 401 Unauthorized")
+        .missing("llm_api_key")
+        .missing("auth.user.llm_api_key");
+
+    let _ = http;
+    Ok(())
+}
+
+#[laravel::test]
+async fn mcp_server_auth_is_stored_encrypted_shown_as_set_and_never_serialized(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::support::AgentConfig;
+
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    app.post("/settings/agents")
+        .acting_as(&user)
+        .form([
+            ("mcp_servers", "docs https://mcp.example.com/mcp\n"),
+            (
+                "mcp_auth",
+                "docs bearer sk-mcp-bearer-token\ndocs header X-Api-Key abc-123-secret\n",
+            ),
+        ])
+        .await
+        .assert_redirect();
+
+    let user = User::find_or_fail(user.id).await?;
+    let config = AgentConfig::for_user(user.agent_config.as_ref());
+
+    let server = &config.mcp_servers[0];
+    let auth = server.auth.as_ref().expect("auth is stored");
+
+    // At rest the values are ciphertext; decrypted they match what was entered.
+    let stored = serde_json::to_string(&config)?;
+    assert!(
+        !stored.contains("sk-mcp-bearer-token"),
+        "plaintext in the stored config: {stored}"
+    );
+    assert!(
+        !stored.contains("abc-123-secret"),
+        "plaintext in the stored config: {stored}"
+    );
+
+    assert_eq!(auth.bearer_token().unwrap().as_deref(), Some("sk-mcp-bearer-token"));
+    assert_eq!(
+        auth.headers().unwrap(),
+        vec![("X-Api-Key".to_owned(), "abc-123-secret".to_owned())]
+    );
+
+    // The page reports which servers have auth without any value, and the
+    // shared signed-in user no longer carries the agent config at all.
+    let page = app.get("/settings").acting_as(&user).await;
+
+    page.assert_ok()
+        .assert_dont_see("sk-mcp-bearer-token")
+        .assert_dont_see("abc-123-secret");
+    page.assert_inertia()
+        .component("Settings")
+        .equals("mcp_servers_with_auth", serde_json::json!(["docs"]))
+        .missing("auth.user.agent_config");
+
+    // Replacing the bearer token keeps the header; `clear` removes all auth.
+    app.post("/settings/agents")
+        .acting_as(&user)
+        .form([
+            ("mcp_servers", "docs https://mcp.example.com/mcp\n"),
+            ("mcp_auth", "docs bearer sk-mcp-new-token\n"),
+        ])
+        .await
+        .assert_redirect();
+
+    let user = User::find_or_fail(user.id).await?;
+    let config = AgentConfig::for_user(user.agent_config.as_ref());
+    let auth = config.mcp_servers[0].auth.as_ref().expect("auth kept");
+
+    assert_eq!(auth.bearer_token().unwrap().as_deref(), Some("sk-mcp-new-token"));
+    assert_eq!(
+        auth.headers().unwrap(),
+        vec![("X-Api-Key".to_owned(), "abc-123-secret".to_owned())],
+        "servers that stay listed keep their stored auth"
+    );
+
+    app.post("/settings/agents")
+        .acting_as(&user)
+        .form([
+            ("mcp_servers", "docs https://mcp.example.com/mcp\n"),
+            ("mcp_auth", "docs clear\n"),
+        ])
+        .await
+        .assert_redirect();
+
+    let user = User::find_or_fail(user.id).await?;
+    let config = AgentConfig::for_user(user.agent_config.as_ref());
+    assert!(config.mcp_servers[0].auth.is_none());
+
+    // An auth line naming an unknown server is rejected.
+    app.post("/settings/agents")
+        .acting_as(&user)
+        .form([
+            ("mcp_servers", "docs https://mcp.example.com/mcp\n"),
+            ("mcp_auth", "ghost bearer nope\n"),
+        ])
+        .await
+        .assert_status(422);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn plain_name_url_mcp_config_keeps_working_without_auth(app: Application) -> laravel::Result<()> {
+    use app::support::AgentConfig;
+
+    // The old stored shape (no auth field) still deserializes.
+    let old = r#"{"tools":["list_files"],"mcp_servers":[{"name":"docs","url":"https://mcp.example.com/mcp","enabled":true}]}"#;
+    let config: AgentConfig = serde_json::from_str(old)?;
+    assert!(config.mcp_servers[0].auth.is_none());
+
+    let user = create!(User {
+        name: "Taylor",
+        email: "taylor@example.com",
+        password: "password",
+    })
+    .await?;
+
+    app.post("/settings/agents")
+        .acting_as(&user)
+        .form([("mcp_servers", "docs https://mcp.example.com/mcp\n")])
+        .await
+        .assert_redirect();
+
+    let user = User::find_or_fail(user.id).await?;
+    let config = AgentConfig::for_user(user.agent_config.as_ref());
+
+    assert_eq!(config.mcp_servers.len(), 1);
+    assert_eq!(config.mcp_servers[0].url, "https://mcp.example.com/mcp");
+    assert!(config.mcp_servers[0].auth.is_none());
+    assert!(config.mcp_servers_with_auth().is_empty());
+
+    Ok(())
+}

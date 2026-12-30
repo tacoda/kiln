@@ -107,6 +107,30 @@ async fn rpc_full(
         request = request.header("mcp-session-id", session_id);
     }
 
+    // The server's configured auth goes on every call; decryption failures
+    // name the server, never the stored secret.
+    if let Some(auth) = &server.auth {
+        let bearer = auth.bearer_token().map_err(|error| {
+            laravel::Error::msg(format!(
+                "couldn't decrypt the auth of the MCP server {}: {error}",
+                server.name
+            ))
+        })?;
+
+        if let Some(token) = bearer {
+            request = request.header("authorization", format!("Bearer {token}"));
+        }
+
+        for (name, value) in auth.headers().map_err(|error| {
+            laravel::Error::msg(format!(
+                "couldn't decrypt the auth of the MCP server {}: {error}",
+                server.name
+            ))
+        })? {
+            request = request.header(&name, &value);
+        }
+    }
+
     let response = request.ensure_successful().await?;
 
     let session_id = response
