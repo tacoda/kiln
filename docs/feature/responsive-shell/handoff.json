@@ -53,6 +53,63 @@
 "stimulus": "F232",
 "user_result": "F234"
 }
+],
+"S2": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F239",
+"test": "shell navigation: one current nav item per core route (none outside the five sections), mirrored in the drawer; user name, email and sign-out pinned to the bottom of the sidebar and the drawer",
+"test_path": "tests/e2e/responsive-shell.mjs"
+},
+"expected": "F237",
+"stimulus": "F236",
+"user_result": "F238"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1",
+"L3/F68",
+"L3/F69"
+],
+"still_passes_if": "F243",
+"test": "unread badge: the badge equals the shared unread-notifications count on every shell route before read-all and is gone after the read-all redirect, in the top bar, sidebar and drawer",
+"test_path": "tests/e2e/responsive-shell.mjs"
+},
+"expected": "F241",
+"stimulus": "F240",
+"user_result": "F242"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2",
+"L3/F69",
+"L3/F70"
+],
+"still_passes_if": "F247",
+"test": "shared unread count: every page for a signed-in user shares the unread-notifications count equal to the unread rows, dropping to 1 after an individual read and to 0 after mark all read",
+"test_path": "tests/notifications.rs"
+},
+"expected": "F245",
+"stimulus": "F244",
+"user_result": "F246"
+}
 ]
 },
 "counters": {
@@ -60,7 +117,7 @@
 "C": 3,
 "D": 10,
 "E": 5,
-"F": 235,
+"F": 247,
 "K": 5,
 "L": 3,
 "P": 5,
@@ -1523,7 +1580,19 @@
 "F233": "Every document renders exactly one main landmark carrying the skip-link target id, with a skip-to-content link targeting it as the first focusable element",
 "F234": "RED against the unmodified app at the dev server: shell documents at 390px render one main landmark but no skip-to-content link and no target id on the main landmark (observed in the run diagnostics); the run exits non-zero before the landmark sweep because the top-bar check fails first on home",
 "F235": "a page rendering its own second main landmark would still pass the skip-link check alone but fails the single-main count",
+"F236": "On a 390 by 844 phone viewport, signed in as an account with two unread notifications, load each core route (home, search, sessions, notifications, settings) and a repository page, then open the navigation drawer from the top bar",
+"F237": "On each core route exactly one nav item is marked current and matches the URL, none is marked on the repository page, the open drawer mirrors the same current item, and the bottom block of both the sidebar and the drawer shows the signed-in user name, email and a sign-out control",
+"F238": "RED observed at the dev server: the run exits non-zero at the home route because the page shares no unread count (null) and no nav item is marked current (empty list)",
+"F239": "a nav that derives the current item per page instead of from one shared list would pass these DOM checks alone",
 "F24": "Palette destinations are produced server-side in palette() (handle_inertia_requests.rs) and extended per repository with code (/repositories/{id}/code) and history (/repositories/{id}/history) next to the existing new-repository entry; the palette filters and navigates client-side with arrows/Enter/Escape and aria-activedescendant",
+"F240": "Signed in on a phone-sized viewport with two unread notifications, load every core route, then press mark all read on the notifications page and load the core routes again",
+"F241": "Before read-all the notifications link in the top bar, the sidebar and the drawer carries a numeric badge equal to the unread count shared with the page (2); after read-all the shared count is 0 and no badge is rendered on any route",
+"F242": "RED observed at the dev server: exit non-zero at the home route because the page shares no unread count (null) and no badge is rendered in the top bar or the sidebar",
+"F243": "a badge showing the right number from a per-page copy would pass these DOM checks alone; the backend-counted shared value is asserted by the notifications feature test",
+"F244": "As a signed-in account with two unread notifications, open each core route; then read one notification and open home again; then mark all read and open the notifications route",
+"F245": "Every page response shares an unread-notifications count equal to the unread notification rows in the database: 2 on every core route, 1 after the individual read, 0 after mark all read on the redirect target",
+"F246": "RED observed via the cargo feature test: the new test fails because the page carries no shared unread-notifications count prop (5 passed, 1 failed, exit 101); the individual-read route does not exist yet, so the individual read is exercised through the same marking writer the read-all endpoint uses",
+"F247": "a shared count over all notifications regardless of read state would fail the after-read assertions",
 "F25": "390px overflow policy: flex/grid children get min-w-0, rows use flex-wrap, fixed widths above 390px are removed, long tokens (SHAs, URLs, repo names) wrap (break-all) or truncate, and code/diff/CodeMirror blocks scroll only inside their own overflow-x-auto container",
 "F26": "E2E split: new tests/e2e/responsive-shell.mjs runs the 390px/keyboard assertions and npm run test:e2e chains core-loop.mjs then responsive-shell.mjs; browser launch + register helper shared via tests/e2e/lib.mjs; core-loop.mjs keeps its 1440px viewport",
 "F27": "Formal verification: no Quint/TLA+/Agda model for any claim. No model for the drawer/palette focus protocol: single actor, no shared mutable state across actors, and every transition (open, Tab cycle, Escape, choose) is executed by keyboard steps against the real DOM in tests/e2e/responsive-shell.mjs. No model for the unread badge: single writer (mark_read via /notifications/read-all) with the count re-derived per request in share(), checked by tests/notifications.rs. No model for the single-main invariant: no state, a static DOM property checked per route. Liveness non-applicable (recorded in the Liveness closure); claim-to-checker map: all claims -> Playwright e2e + cargo feature tests, none -> model checker",

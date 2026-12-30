@@ -6,8 +6,14 @@
 // a modal dialog with focus trapped inside, close on Escape and return focus to
 // the menu button, keep main content free of a fixed left margin, render
 // exactly one main landmark with a skip-to-content link, and never scroll the
-// page horizontally. Fails (RED) while any of that is missing; writes
-// tests/e2e/failure.png with the page URL on failure.
+// page horizontally. The shell must also show where the person is and what is
+// waiting: exactly one nav item marked current (aria-current="page") matching
+// the URL on each core route, an unread-notifications count badge on the
+// notifications link in the top bar, sidebar and drawer that equals the shared
+// unread count and disappears after mark-all-read, and the user name, email
+// and sign-out pinned to the bottom of the sidebar and the drawer. Fails
+// (RED) while any of that is missing; writes tests/e2e/failure.png with the
+// page URL on failure.
 
 import {
     BASE_URL,
@@ -17,7 +23,10 @@ import {
     launchBrowser,
     registerAndSignIn,
     shellDiagnostics,
+    shellNavDiagnostics,
     step,
+    unreadCountProp,
+    userBlockAtBottom,
 } from './lib.mjs';
 
 const base = BASE_URL;
@@ -139,11 +148,134 @@ try {
         assert(d.scrollWidth <= 390, `${route}: page scrolls horizontally at 390px (scrollWidth ${d.scrollWidth})`);
     }
 
+    step('a second account is registered; the owner adds them to the repository and changes their role, which leaves two unread notifications for them');
+    const teammateContext = await browser.newContext({ viewport: PHONE_VIEWPORT });
+    const teammatePage = await teammateContext.newPage();
+    const teammate = await registerAndSignIn(teammatePage, base, 'E2E Teammate');
+
+    const membersTab = `${base}${repositoryPath}?tab=members`;
+    await page.goto(membersTab);
+    await page.fill('input[name="email"]', teammate.email);
+    let membership = page.waitForResponse(
+        (response) => response.request().method() === 'POST' && response.url().includes('/members'),
+    );
+    await page.getByRole('button', { name: 'add member' }).click();
+    await membership;
+    await page.goto(membersTab);
+    await page.locator('li').filter({ hasText: teammate.email }).waitFor({ timeout: 10_000 });
+
+    await page.fill('input[name="email"]', teammate.email);
+    await page.selectOption('select[name="role"]', 'admin');
+    membership = page.waitForResponse(
+        (response) => response.request().method() === 'POST' && response.url().includes('/members'),
+    );
+    await page.getByRole('button', { name: 'add member' }).click();
+    await membership;
+    await page.goto(membersTab);
+    await page.locator('li').filter({ hasText: teammate.email }).waitFor({ timeout: 10_000 });
+
+    const unread = 2;
+
+    step('on every core route the shell badge shows the unread count and exactly the matching nav item is marked current');
+    for (const route of ['/', '/search', '/sessions', '/notifications', '/settings']) {
+        await teammatePage.goto(`${base}${route}`);
+        const nav = await shellNavDiagnostics(teammatePage);
+        const prop = await unreadCountProp(teammatePage);
+        console.log(
+            `   ${route}: shared unread count=${prop} current=${JSON.stringify(nav.currentHrefs)} topBarBadge=${nav.topBar && nav.topBar.badgeLabel} sidebarBadge=${nav.sidebar && nav.sidebar.badgeLabel}`,
+        );
+        assert(prop === unread, `${route}: the page does not share an unread-notifications count of ${unread} (got ${prop})`);
+        assert(
+            nav.currentHrefs.length === 1 && nav.currentHrefs[0] === route,
+            `${route}: expected exactly the ${route} nav item marked current, found ${JSON.stringify(nav.currentHrefs)}`,
+        );
+        assert(
+            nav.topBar && nav.topBar.notificationsLink && nav.topBar.badgeLabel === String(unread),
+            `${route}: the top bar notifications badge shows ${nav.topBar && nav.topBar.badgeLabel}, expected ${unread}`,
+        );
+        assert(
+            nav.sidebar && nav.sidebar.notificationsLink && nav.sidebar.badgeLabel === String(unread),
+            `${route}: the sidebar notifications badge shows ${nav.sidebar && nav.sidebar.badgeLabel}, expected ${unread}`,
+        );
+    }
+
+    step('on a page outside the five sections no nav item is marked current');
+    await teammatePage.goto(`${base}${repositoryPath}`);
+    const nestedNav = await shellNavDiagnostics(teammatePage);
+    assert(
+        nestedNav.currentHrefs.length === 0,
+        `${repositoryPath}: expected no nav item marked current, found ${JSON.stringify(nestedNav.currentHrefs)}`,
+    );
+
+    step('the open drawer mirrors the current item and the badge, and pins the account block at its bottom');
+    await teammatePage.goto(`${base}/search`);
+    await teammatePage.getByRole('button', { name: /menu/i }).first().click({ timeout: 5_000 });
+    const teammateDrawer = teammatePage.getByRole('dialog');
+    await teammateDrawer.waitFor({ state: 'visible', timeout: 5_000 });
+    const openNav = await shellNavDiagnostics(teammatePage);
+    assert(
+        openNav.drawer && openNav.drawer.currentHrefs.length === 1 && openNav.drawer.currentHrefs[0] === '/search',
+        `the drawer nav marks ${JSON.stringify(openNav.drawer && openNav.drawer.currentHrefs)}, expected ["/search"]`,
+    );
+    assert(
+        openNav.drawer.badgeLabel === String(unread),
+        `the drawer notifications badge shows ${openNav.drawer.badgeLabel}, expected ${unread}`,
+    );
+    const drawerAccount = await userBlockAtBottom(teammatePage, '[role="dialog"]', teammate.name, teammate.email);
+    assert(
+        drawerAccount.atBottom && drawerAccount.signOut,
+        'the bottom of the drawer does not show the user name, email and sign-out',
+    );
+    await teammatePage.keyboard.press('Escape');
+    await teammatePage.waitForTimeout(300);
+
+    step('the sidebar pins the user name, email and sign-out at its bottom');
+    const sidebarAccount = await userBlockAtBottom(teammatePage, 'aside', teammate.name, teammate.email);
+    assert(
+        sidebarAccount.atBottom && sidebarAccount.signOut,
+        'the bottom of the sidebar does not show the user name, email and sign-out',
+    );
+
+    step('marking all read from the notifications page clears the badge, and it stays cleared on every route');
+    await teammatePage.goto(`${base}/notifications`);
+    const readAll = teammatePage.waitForResponse(
+        (response) => response.request().method() === 'POST' && response.url().includes('/notifications/read-all'),
+    );
+    await teammatePage.getByRole('button', { name: /mark all read/i }).click();
+    await readAll;
+    await teammatePage.waitForTimeout(500);
+    const afterReadAll = await shellNavDiagnostics(teammatePage);
+    assert(
+        afterReadAll.topBar.badgeLabel === null && afterReadAll.sidebar.badgeLabel === null,
+        `after read-all the badge is still rendered (top bar ${afterReadAll.topBar.badgeLabel}, sidebar ${afterReadAll.sidebar.badgeLabel})`,
+    );
+    assert(
+        afterReadAll.currentHrefs.length === 1 && afterReadAll.currentHrefs[0] === '/notifications',
+        `after read-all the current nav item is ${JSON.stringify(afterReadAll.currentHrefs)}, expected ["/notifications"]`,
+    );
+    for (const route of ['/', '/search', '/sessions', '/settings', '/notifications']) {
+        await teammatePage.goto(`${base}${route}`);
+        const nav = await shellNavDiagnostics(teammatePage);
+        const prop = await unreadCountProp(teammatePage);
+        assert(prop === 0, `${route}: after read-all the page still shares an unread count of ${prop}, expected 0`);
+        assert(
+            nav.topBar.badgeLabel === null && nav.sidebar.badgeLabel === null,
+            `${route}: after read-all the badge still shows (top bar ${nav.topBar.badgeLabel}, sidebar ${nav.sidebar.badgeLabel})`,
+        );
+        assert(
+            nav.currentHrefs.length === 1 && nav.currentHrefs[0] === route,
+            `${route}: expected exactly the ${route} nav item marked current, found ${JSON.stringify(nav.currentHrefs)}`,
+        );
+    }
+
+    await teammateContext.close();
+
     if (pageErrors.length > 0) {
         throw new Error(`browser errors: ${pageErrors.join('; ')}`);
     }
 
     console.log('\n✓ responsive shell at 390px: top bar, drawer with focus handling, one main, skip link, no horizontal scroll');
+    console.log('✓ shell navigation at 390px: current nav item per route, unread badge that clears after read-all, account block at the bottom of sidebar and drawer');
 } catch (error) {
     await page.screenshot({ path: 'tests/e2e/failure.png', fullPage: true }).catch(() => {});
     console.error(`\n✗ ${error.message}`);

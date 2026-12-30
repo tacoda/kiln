@@ -80,17 +80,94 @@ export function formatDiagnostics(diagnostics) {
 
 // Registers a fresh account through the real form and lands on the home
 // route, exactly like a person signing up on a phone.
-export async function registerAndSignIn(page, base) {
+export async function registerAndSignIn(page, base, name = 'E2E Shell') {
     const stamp = Date.now();
     const email = `e2e-shell-${stamp}@kiln.test`;
     const password = 'password123';
 
     await page.goto(`${base}/register`);
-    await page.fill('input[name="name"]', 'E2E Shell');
+    await page.fill('input[name="name"]', name);
     await page.fill('input[name="email"]', email);
     await page.fill('input[name="password"]', password);
     await page.getByRole('button', { name: 'Create account' }).click();
     await page.waitForURL(`${base}/`);
 
-    return { email, password };
+    return { name, email, password };
+}
+
+// Reads the unread-notifications count the server shares with every page,
+// from the page JSON embedded in the document. Null when the document does
+// not carry one.
+export async function unreadCountProp(page) {
+    return page.evaluate(() => {
+        const script = document.querySelector('script[data-page]');
+        if (!script || !script.textContent) return null;
+        try {
+            const pageJson = JSON.parse(script.textContent);
+            const value =
+                pageJson.props && pageJson.props.notifications && pageJson.props.notifications.unread_count;
+            return typeof value === 'number' ? value : null;
+        } catch {
+            return null;
+        }
+    });
+}
+
+// Reads the shell navigation facts at the current URL: the links marked
+// current (aria-current="page") in the whole document, and per shell region
+// (top bar, sidebar, open drawer) the notifications link with the label of
+// its numeric unread badge (null when no badge is rendered) plus the current
+// hrefs inside that region's nav.
+export async function shellNavDiagnostics(page) {
+    return page.evaluate(() => {
+        const region = (root) => {
+            if (!root) return null;
+            const link = root.querySelector('a[href="/notifications"]');
+            let badgeLabel = null;
+            if (link) {
+                const badge = [...link.querySelectorAll('*')].find(
+                    (el) => el.children.length === 0 && /^\d+(\+)?$/.test((el.textContent || '').trim()),
+                );
+                badgeLabel = badge ? badge.textContent.trim() : null;
+            }
+            const nav = root.matches('nav') ? root : root.querySelector('nav[aria-label="main"]');
+            return {
+                notificationsLink: !!link,
+                badgeLabel,
+                currentHrefs: nav
+                    ? [...nav.querySelectorAll('a[aria-current="page"]')].map((a) => a.getAttribute('href'))
+                    : [],
+            };
+        };
+        return {
+            currentHrefs: [...document.querySelectorAll('a[aria-current="page"]')].map((a) =>
+                a.getAttribute('href'),
+            ),
+            topBar: region(document.querySelector('header')),
+            sidebar: region(document.querySelector('aside')),
+            drawer: region(document.querySelector('[role="dialog"]')),
+        };
+    });
+}
+
+// Reads the account block of a shell region (the sidebar or the open
+// drawer): whether the region's last block shows the signed-in user's name
+// and email and holds the sign-out control, i.e. the account area is pinned
+// to the bottom of the region.
+export async function userBlockAtBottom(page, regionSelector, name, email) {
+    return page.evaluate(
+        ({ selector, name, email }) => {
+            const region = document.querySelector(selector);
+            if (!region) return { present: false, atBottom: false, signOut: false };
+            const last = region.lastElementChild;
+            const signOutForm = region.querySelector('form[action="/logout"]');
+            const showsAccount = !!last && last.textContent.includes(name) && last.textContent.includes(email);
+            return {
+                present: showsAccount,
+                atBottom: showsAccount && !!signOutForm && last.contains(signOutForm),
+                signOut: !!signOutForm && /sign out/i.test(signOutForm.textContent || ''),
+            };
+        },
+        { selector: regionSelector, name, email },
+    );
 }

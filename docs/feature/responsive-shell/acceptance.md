@@ -98,6 +98,105 @@ a page rendering its own second main landmark would still pass the skip-link che
 
 
 
+### S2
+
+##### Covers
+
+P2
+
+```text
+On a 390 by 844 phone viewport, signed in as an account with two unread notifications, load each core route (home, search, sessions, notifications, settings) and a repository page, then open the navigation drawer from the top bar
+```
+
+```text
+On each core route exactly one nav item is marked current and matches the URL, none is marked on the repository page, the open drawer mirrors the same current item, and the bottom block of both the sidebar and the drawer shows the signed-in user name, email and a sign-out control
+```
+
+```text
+RED observed at the dev server: the run exits non-zero at the home route because the page shares no unread count (null) and no nav item is marked current (empty list)
+```
+
+##### Disposition
+
+Tested
+
+tests\/e2e\/responsive\-shell\.mjs
+
+shell navigation\: one current nav item per core route \(none outside the five sections\)\, mirrored in the drawer\; user name\, email and sign\-out pinned to the bottom of the sidebar and the drawer
+
+```text
+a nav that derives the current item per page instead of from one shared list would pass these DOM checks alone
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Signed in on a phone-sized viewport with two unread notifications, load every core route, then press mark all read on the notifications page and load the core routes again
+```
+
+```text
+Before read-all the notifications link in the top bar, the sidebar and the drawer carries a numeric badge equal to the unread count shared with the page (2); after read-all the shared count is 0 and no badge is rendered on any route
+```
+
+```text
+RED observed at the dev server: exit non-zero at the home route because the page shares no unread count (null) and no badge is rendered in the top bar or the sidebar
+```
+
+##### Disposition
+
+Tested
+
+tests\/e2e\/responsive\-shell\.mjs
+
+unread badge\: the badge equals the shared unread\-notifications count on every shell route before read\-all and is gone after the read\-all redirect\, in the top bar\, sidebar and drawer
+
+```text
+a badge showing the right number from a per-page copy would pass these DOM checks alone; the backend-counted shared value is asserted by the notifications feature test
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P2
+
+```text
+As a signed-in account with two unread notifications, open each core route; then read one notification and open home again; then mark all read and open the notifications route
+```
+
+```text
+Every page response shares an unread-notifications count equal to the unread notification rows in the database: 2 on every core route, 1 after the individual read, 0 after mark all read on the redirect target
+```
+
+```text
+RED observed via the cargo feature test: the new test fails because the page carries no shared unread-notifications count prop (5 passed, 1 failed, exit 101); the individual-read route does not exist yet, so the individual read is exercised through the same marking writer the read-all endpoint uses
+```
+
+##### Disposition
+
+Tested
+
+tests\/notifications\.rs
+
+shared unread count\: every page for a signed\-in user shares the unread\-notifications count equal to the unread rows\, dropping to 1 after an individual read and to 0 after mark all read
+
+```text
+a shared count over all notifications regardless of read state would fail the after-read assertions
+```
+
+###### Obligations
+
+
+
+
 ## Expectations
 
 ### Rows
