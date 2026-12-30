@@ -184,6 +184,83 @@
 "stimulus": "F260",
 "user_result": "F262"
 }
+],
+"S5": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F267",
+"test": "the standard e2e command runs every spec through one aggregator in order (core loop, then the responsive shell suite) and exits zero only when all specs pass",
+"test_path": "tests/e2e/run-all.mjs"
+},
+"expected": "F265",
+"stimulus": "F264",
+"user_result": "F266"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F271",
+"test": "the test script entry runs the spec aggregator so the command name, exit-code contract and host invocation stay unchanged while the chained spec list grows",
+"test_path": "package.json"
+},
+"expected": "F269",
+"stimulus": "F268",
+"user_result": "F270"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F48",
+"L1/F49",
+"L1/F50",
+"L1/F51",
+"L1/F52",
+"L1/F53",
+"L1/F54",
+"L1/F55",
+"L1/F56",
+"L1/F57",
+"L1/F58",
+"L1/F59"
+],
+"test": "the phone-width route sweep asserts per route exactly one main landmark and, on shell-wrapped routes, one skip-to-content link targeting it; the auth pages are asserted for their single main landmark",
+"test_path": "tests/e2e/responsive-shell.mjs"
+},
+"expected": "F273",
+"stimulus": "F272",
+"user_result": "F274"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F62",
+"L2/F65"
+],
+"test": "the drawer keyboard flow at phone width: menu button opens the modal drawer with focus inside, and clicking the backdrop closes the drawer and returns focus to the menu button",
+"test_path": "tests/e2e/responsive-shell.mjs"
+},
+"expected": "F276",
+"stimulus": "F275",
+"user_result": "F277"
+}
 ]
 },
 "counters": {
@@ -191,7 +268,7 @@
 "C": 3,
 "D": 10,
 "E": 5,
-"F": 263,
+"F": 277,
 "K": 5,
 "L": 3,
 "P": 5,
@@ -1685,7 +1762,21 @@
 "F261": "every code/diff block wider than its box scrolls horizontally only inside its own overflow container (decision D8) and that container itself fits within the 390px screen",
 "F262": "RED observed at the dev server (BASE_URL=http://127.0.0.1:8010): the same run exits 1 at the route sweep — on the change-request files page the fixed two-column file-tree/editor grid needs 480px in a 358px box, so the editor box reaches right=495 past the 390px screen and is clipped by the shell instead of scrolling inside its own container; the sweep asserts every wide pre/editor block is a self-scrolling container whose box fits the viewport",
 "F263": "a code block that grows its parent grid until the shell clips it passes a naive page-scroll check but fails the self-scrolling-container and fits-the-viewport assertions",
+"F264": "F176",
+"F265": "F177",
+"F266": "GREEN observed: the standard e2e command ran both suites against the running app and exited zero — the core loop at desktop width, then the responsive suite at phone width with every 390px route sweep line showing document scroll width equal to the viewport and zero exposed overflow",
+"F267": "the aggregator silently dropped the responsive spec from its list, the command would still exit zero; the responsive suite's own pass lines in the command output are the observable proof it executed",
+"F268": "the standard e2e command entry in the project manifest, before and after the wiring change, run against the app with a seeded account",
+"F269": "the single standard command executes the core loop spec and the responsive shell spec in order and exits non-zero when any spec fails",
 "F27": "Formal verification: no Quint/TLA+/Agda model for any claim. No model for the drawer/palette focus protocol: single actor, no shared mutable state across actors, and every transition (open, Tab cycle, Escape, choose) is executed by keyboard steps against the real DOM in tests/e2e/responsive-shell.mjs. No model for the unread badge: single writer (mark_read via /notifications/read-all) with the count re-derived per request in share(), checked by tests/notifications.rs. No model for the single-main invariant: no state, a static DOM property checked per route. Liveness non-applicable (recorded in the Liveness closure); claim-to-checker map: all claims -> Playwright e2e + cargo feature tests, none -> model checker",
+"F270": "RED before the change: the command printed only the core loop spec and exited zero with the responsive spec never executed; after the change the same command prints both spec banners and both pass lines and exits zero",
+"F271": "the script entry still pointed only at the core loop spec — the command would exit zero while the responsive assertions never run, which is exactly the RED state observed",
+"F272": "visiting every core route at phone width after signing in, with a seeded repository, open change request, fired run, filed issue and agent session, plus the signed-out sign-in and register pages",
+"F273": "every rendered document has exactly one main landmark; shell-wrapped routes also carry one skip-to-content link targeting that landmark",
+"F274": "observed green in the standard command run: every swept route reported exactly one main landmark and one skip-to-content link, and the signed-out auth pages exactly one main landmark",
+"F275": "at phone width, opening the navigation drawer with the top-bar menu button, then clicking the drawer's backdrop",
+"F276": "the drawer opens as a modal dialog via the menu button; a backdrop click closes it and focus returns to the menu button",
+"F277": "observed green in the standard command run: the menu button opened the drawer, and the backdrop click closed it with focus back on the menu button",
 "F28": "At a 390px viewport every read-only core route (/, /repositories/{id}, change-request overview/files-view/diff/impact, /builds/{id}, /issues/{id}, /sessions, /agent-runs/{id}, /search, /notifications, /settings, /login, /register) has document.documentElement.scrollWidth <= 390; code/diff/CodeMirror containers may scroll inside their own overflow-x-auto box only",
 "F29": "Every document has exactly one main landmark and a skip-to-content link targeting it; pages keep one h1 and logical heading order; focus states stay visible via the existing global :focus-visible ring in resources/css/app.css",
 "F3": "Read-only core pages (Home, Repository, CR Overview/Files/Diff/Impact, Run, Issue, Sessions, Agent session, Search, Notifications, Settings, Auth) fit 390px with no horizontal page scroll; below md the sidebar collapses to a top bar whose menu button opens a drawer (focus trap, Escape closes, focus returns to the button), and main content has no fixed left margin",

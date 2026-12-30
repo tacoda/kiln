@@ -327,6 +327,141 @@ a code block that grows its parent grid until the shell clips it passes a naive 
 ###### Obligations
 
 
+### S5
+
+##### Covers
+
+P5
+
+```text
+F176
+```
+
+```text
+F177
+```
+
+```text
+GREEN observed: the standard e2e command ran both suites against the running app and exited zero — the core loop at desktop width, then the responsive suite at phone width with every 390px route sweep line showing document scroll width equal to the viewport and zero exposed overflow
+```
+
+##### Disposition
+
+Tested
+
+tests\/e2e\/run\-all\.mjs
+
+the standard e2e command runs every spec through one aggregator in order \(core loop\, then the responsive shell suite\) and exits zero only when all specs pass
+
+```text
+the aggregator silently dropped the responsive spec from its list, the command would still exit zero; the responsive suite's own pass lines in the command output are the observable proof it executed
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+the standard e2e command entry in the project manifest, before and after the wiring change, run against the app with a seeded account
+```
+
+```text
+the single standard command executes the core loop spec and the responsive shell spec in order and exits non-zero when any spec fails
+```
+
+```text
+RED before the change: the command printed only the core loop spec and exited zero with the responsive spec never executed; after the change the same command prints both spec banners and both pass lines and exits zero
+```
+
+##### Disposition
+
+Tested
+
+package\.json
+
+the test script entry runs the spec aggregator so the command name\, exit\-code contract and host invocation stay unchanged while the chained spec list grows
+
+```text
+the script entry still pointed only at the core loop spec — the command would exit zero while the responsive assertions never run, which is exactly the RED state observed
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+visiting every core route at phone width after signing in, with a seeded repository, open change request, fired run, filed issue and agent session, plus the signed-out sign-in and register pages
+```
+
+```text
+every rendered document has exactly one main landmark; shell-wrapped routes also carry one skip-to-content link targeting that landmark
+```
+
+```text
+observed green in the standard command run: every swept route reported exactly one main landmark and one skip-to-content link, and the signed-out auth pages exactly one main landmark
+```
+
+##### Disposition
+
+Tested
+
+tests\/e2e\/responsive\-shell\.mjs
+
+the phone\-width route sweep asserts per route exactly one main landmark and\, on shell\-wrapped routes\, one skip\-to\-content link targeting it\; the auth pages are asserted for their single main landmark
+
+None.
+
+###### Obligations
+
+
+
+
+
+
+
+
+
+
+
+
+
+##### Covers
+
+P5
+
+```text
+at phone width, opening the navigation drawer with the top-bar menu button, then clicking the drawer's backdrop
+```
+
+```text
+the drawer opens as a modal dialog via the menu button; a backdrop click closes it and focus returns to the menu button
+```
+
+```text
+observed green in the standard command run: the menu button opened the drawer, and the backdrop click closed it with focus back on the menu button
+```
+
+##### Disposition
+
+Tested
+
+tests\/e2e\/responsive\-shell\.mjs
+
+the drawer keyboard flow at phone width\: menu button opens the modal drawer with focus inside\, and clicking the backdrop closes the drawer and returns focus to the menu button
+
+None.
+
+###### Obligations
+
+
+
 ## Expectations
 
 ### Rows

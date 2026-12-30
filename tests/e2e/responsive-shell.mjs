@@ -3,8 +3,9 @@
 // A person signs in on a phone-sized viewport, opens home, presses the menu
 // button, tabs through the drawer, and presses Escape. The shell must show a
 // top bar with a menu button instead of the fixed sidebar, open the drawer as
-// a modal dialog with focus trapped inside, close on Escape and return focus to
-// the menu button, keep main content free of a fixed left margin, render
+// a modal dialog with focus trapped inside, close on Escape or a backdrop
+// click and return focus to the menu button, keep main content free of a
+// fixed left margin, render
 // exactly one main landmark with a skip-to-content link, and never scroll the
 // page horizontally. The shell must also show where the person is and what is
 // waiting: exactly one nav item marked current (aria-current="page") matching
@@ -30,7 +31,9 @@
 // document scroll width stays at 390, no element sticks out past the screen
 // edge or is cut off by the shell (grids and flex rows must stack or shrink,
 // tab rows must wrap), and any code/diff block wider than its box scrolls
-// only inside its own container. Fails (RED) while any route overflows.
+// only inside its own container. Every swept document must also render
+// exactly one main landmark and one skip-to-content link targeting it.
+// Fails (RED) while any route overflows.
 
 import {
     BASE_URL,
@@ -144,6 +147,22 @@ try {
     assert(!drawerStillOpen, 'the drawer is still open after pressing Escape');
     const focusReturned = await menuButton.evaluate((el) => el === document.activeElement);
     assert(focusReturned, 'focus did not return to the menu button after Escape closed the drawer');
+
+    step('clicking the drawer backdrop closes the drawer and focus returns to the menu button');
+    await menuButton.click({ timeout: 5_000 });
+    await page.getByRole('dialog').waitFor({ state: 'visible', timeout: 5_000 });
+    const drawerBackdrop = page.locator('[role="dialog"]').locator('..');
+    await drawerBackdrop.click({ position: { x: 300, y: 400 }, timeout: 5_000 });
+    await page.waitForTimeout(300);
+    const drawerClosedByBackdrop = await page.evaluate(
+        () => !document.querySelector('[role="dialog"]'),
+    );
+    assert(drawerClosedByBackdrop, 'the drawer is still open after clicking its backdrop');
+    const focusReturnedAfterBackdrop = await menuButton.evaluate((el) => el === document.activeElement);
+    assert(
+        focusReturnedAfterBackdrop,
+        'focus did not return to the menu button after the backdrop closed the drawer',
+    );
 
     step('create a repository so a nested route can be checked too');
     await page.goto(`${base}/repositories/new`);
@@ -486,6 +505,15 @@ try {
     for (const route of coreRoutes) {
         await page.goto(`${base}${route}`);
         await page.waitForTimeout(350);
+        const landmarks = await shellDiagnostics(page);
+        assert(
+            landmarks.mainCount === 1,
+            `${route}: expected exactly one main landmark, found ${landmarks.mainCount}`,
+        );
+        assert(
+            landmarks.skipLinkCount === 1,
+            `${route}: no skip-to-content link targeting the main landmark`,
+        );
         const d = await routeOverflowDiagnostics(page);
         sweep.push({ route, d });
         console.log(
