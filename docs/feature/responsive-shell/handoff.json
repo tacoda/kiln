@@ -3,7 +3,8 @@
 "B": 1,
 "C": 3,
 "D": 10,
-"F": 213,
+"E": 5,
+"F": 223,
 "K": 5,
 "L": 3,
 "P": 5,
@@ -1264,6 +1265,55 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"lacuna": "F215",
+"promises": [
+"P1"
+],
+"text": "F214"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"lacuna": "F217",
+"promises": [
+"P3"
+],
+"text": "F216"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"lacuna": "F219",
+"promises": [
+"P2"
+],
+"text": "F218"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"lacuna": "F221",
+"promises": [
+"P5"
+],
+"text": "F220"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"lacuna": "F223",
+"promises": [
+"P4"
+],
+"text": "F222"
+}
+]
+},
 "facts": {
 "F1": "Responsive app shell and accessible navigation (GitHub issue tacoda/kiln#5)\n\n## Outcome\n\nkiln can be read and navigated from a phone (read-only) and by keyboard/screen reader without horizontal scrolling, and the shell shows where you are and what is waiting for you.\n\n## Why now\n\nThe fixed 224px sidebar and `ml-56` content overflow every page at 390px. There is no active navigation state, no unread indicator, duplicate `<main>` landmarks, and the palette has no dialog focus management. Plan R8, D12, U-02 and U-03 remain open.\n\n## Requirements\n\n- Shell breakpoint: below `md`, the sidebar collapses to a top bar with a menu button that opens a drawer (focus trap, Escape closes, focus returns). Main content has no fixed left margin. Grids and flex rows use `min-w-0`/stacking so pages do not force horizontal overflow. Read-only views of Home, Repository, CR Overview, Files (view), Diff, Impact, Run, Issue, Sessions, Agent session, Search, Notifications, Settings and Auth fit 390px without horizontal page scroll; code/diff blocks may scroll inside their own container. Editing on a phone is not required; show a clear note only where needed.\n- Navigation: active state for Home, Search, Sessions, Notifications, Settings; unread notifications count badge in the shell (shared prop; updates after read-all/individual read); user name/email/sign-out at the bottom of the drawer/sidebar.\n- Accessibility landmarks: exactly one `<main>` per document (shell provides it; remove page-level `<main>` wrappers), skip-to-content link, visible focus states, logical heading order on core pages, focus moves to the main heading/content after Inertia navigation where practical.\n- ⌘K palette: proper dialog semantics (role, aria-modal, labelled input), focus trap/return, includes new destinations as they land (new repository, code, history), arrow/Enter/Escape fully keyboard operable; no mouse-only hover selection state required.\n- Tests: Playwright (or a documented script) asserts no horizontal page overflow at 390px on the core routes; drawer opens/closes; active nav; notification badge; palette keyboard flow; one `<main>` per page.\n\n## Acceptance criteria\n\n- [ ] 390px read-only core pages have no horizontal scroll.\n- [ ] Drawer works with keyboard and touch; focus handled.\n- [ ] Active nav, unread badge, skip link, single main; palette accessible.\n- [ ] `npm run test:e2e` passes with updated flows.\n\n## Out of scope\n\nMobile editing, visual tokens/components (`#2`), new pages/features.\n\n## Dependencies\n\nRecommended after `#2`.",
 "F10": "The shell nav marks the current section active (Home, Search, Sessions, Notifications, Settings), shows an unread-notifications count badge that updates after read-all or an individual read, and shows user name/email/sign-out at the bottom of the sidebar/drawer",
@@ -1393,7 +1443,17 @@
 "F211": "app_layout.tsx keeps reading auth.user; S1 adds no prop (unread_count arrives in S2)",
 "F212": "S1 changes no persisted or wire contract: the layout wrap and shared-prop shape are same-deployable, same-commit React/Rust pairs covered by the architectural e2e law; no party can change apart (no persisted data, single deployable)",
 "F213": "every core route renders exactly one main landmark, a skip-to-content link targeting it, and at 390px shows the top bar with a working drawer (trap/Escape/focus return); no horizontal page scroll from the shell itself",
+"F214": "At a 390px viewport every read-only core page (Home, Repository, the change-request overview, files, diff and impact pages, Run, Issue, Sessions, Agent session, Search, Notifications, Settings, Auth) is fully readable with no horizontal page scroll; below the md breakpoint the fixed sidebar is replaced by a top bar whose menu button opens a drawer that traps focus, closes on Escape and returns focus to the menu button, and the main content carries no fixed left margin.",
+"F215": "The oracle sees page-level overflow at the widths it tests: it cannot see code or diff blocks scrolling inside their own container (allowed), behavior on real phone hardware or between 390px and md, or whether every inner widget stacks rather than only the page as a whole.",
+"F216": "Every page exposes exactly one main landmark supplied by the shell, a skip-to-content link that moves focus to the content, visible focus states on interactive elements, a logical heading order on the core pages, and focus lands on the main content after each Inertia navigation where practical.",
+"F217": "The oracle can count landmarks and sample focus at the moments it asserts: it cannot judge whether moving focus after a navigation was practical in a given case, cannot watch focus visibility continuously, and cannot hear what a screen reader announces.",
+"F218": "The shell always shows where you are and what is waiting: the current section (Home, Search, Sessions, Notifications, Settings) is marked active in the navigation, an unread-notifications count badge reflects the unread count and updates after a read-all or an individual read, and the signed-in user name, email and a sign-out control sit at the bottom of both the sidebar and the drawer.",
+"F219": "The oracle observes the badge and the account area at sampled moments in one session: it cannot see that the badge is fed by one shared shell value rather than per-page copies, nor unread changes arriving from another session or device in real time.",
 "F22": "Active nav is derived, not stored: constructor activeSection(currentUrl, href) matches on path segments (href / only active on /) and renders aria-current=page; nav items come from one NAV_ITEMS list in the layout shared by sidebar and drawer",
+"F220": "npm run test:e2e passes, with Playwright assertions proving: no horizontal overflow at 390px on the core routes, drawer open and close with focus handling, active nav state, the notification badge, the palette keyboard flow, and exactly one main landmark per page.",
+"F221": "A green suite only sees what its assertions cover: routes, viewport widths and browsers not in the suite, real devices, and un-asserted visual or timing regressions remain unseen, as does any manual exploratory testing.",
+"F222": "The Cmd-K palette behaves as a real dialog: role=dialog with aria-modal and a labelled input, focus trapped inside and returned on close, fully operable by keyboard (arrows to move, Enter to choose, Escape to close), and its destinations include the newly landed ones (new repository, code, history).",
+"F223": "The oracle can only exercise the destinations that exist at test time and the key paths it scripts: it cannot see destinations that land later, every possible key combination, or pointer and hover behavior (explicitly not required).",
 "F23": "Unread notifications count is a shared Inertia prop notifications.unread_count produced once in HandleInertiaRequests::share (COUNT Notification WHERE user_id = user AND read_at IS NULL); the shell badge reads it and refreshes on any Inertia visit/redirect after read-all or an individual read",
 "F24": "Palette destinations are produced server-side in palette() (handle_inertia_requests.rs) and extended per repository with code (/repositories/{id}/code) and history (/repositories/{id}/history) next to the existing new-repository entry; the palette filters and navigates client-side with arrows/Enter/Escape and aria-activedescendant",
 "F25": "390px overflow policy: flex/grid children get min-w-0, rows use flex-wrap, fixed widths above 390px are removed, long tokens (SHAs, URLs, repo names) wrap (break-all) or truncate, and code/diff/CodeMirror blocks scroll only inside their own overflow-x-auto container",
