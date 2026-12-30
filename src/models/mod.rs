@@ -14,6 +14,7 @@ mod deploy_approval;
 mod deployment;
 mod diff_comment;
 mod environment;
+mod git_source_credential;
 mod instance_setting;
 mod invite;
 mod issue;
@@ -48,6 +49,7 @@ pub use environment::{
     Environment, EnvironmentFactory, EnvironmentSummary, KeySummary, MergeOutcome, VARIABLE_NAME_MAX_CHARS,
     VariableName,
 };
+pub use git_source_credential::GitSourceCredential;
 pub use instance_setting::InstanceSetting;
 pub use invite::{Invite, InviteConsumed, InviteStatus};
 pub use issue::{Issue, IssueFactory, IssueState};
