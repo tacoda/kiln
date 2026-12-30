@@ -35,9 +35,27 @@ pub fn merge_dir(change_request_id: u64) -> String {
 /// same directory.
 static REPOSITORY_CREATION: Mutex<()> = Mutex::const_new(());
 
-pub async fn create_repository(repository_id: u64) -> laravel::Result<()> {
+/// Runs `work` while holding the repository-creation mutex, so concurrent
+/// creators — web requests and tests alike — serialize on one lock. A creator
+/// that needs several locked steps (bare repo, seed commit, hook) runs them
+/// inside one call; the mutex is not reentrant.
+pub async fn with_repository_creation<F, Fut, T>(work: F) -> laravel::Result<T>
+where
+    F: FnOnce() -> Fut,
+    Fut: std::future::Future<Output = laravel::Result<T>>,
+{
     let _guard = REPOSITORY_CREATION.lock().await;
 
+    work().await
+}
+
+pub async fn create_repository(repository_id: u64) -> laravel::Result<()> {
+    with_repository_creation(|| create_repository_locked(repository_id)).await
+}
+
+/// The bare-repository creation itself, without taking the mutex: callers
+/// already holding it via [`with_repository_creation`] use this directly.
+pub(crate) async fn create_repository_locked(repository_id: u64) -> laravel::Result<()> {
     let dir = repository_dir(repository_id);
 
     tokio::fs::remove_dir_all(&dir).await.ok();
@@ -136,17 +154,14 @@ steps = [
 ]
 "#;
 
-/// Seeds a new repository with a first commit: a README plus a workflow. The
-/// workflow comes from the legacy per-line commands when there are any;
-/// otherwise the fixed starter CI is seeded when `starter_ci` is on, and no
-/// workflow is written at all when it is off. A browser-only user then has a
-/// default branch — and usually a workflow — to cut the first change request from.
-pub async fn seed_repository(
+/// The one commit path for every seeder: clone the bare repository, write
+/// `files` (path and contents, relative to the root), and push them as the
+/// default branch's first commit under `message`. The temporary clone is
+/// removed whatever happens.
+async fn commit_files_to_default_branch(
     repository_id: u64,
-    name: &str,
-    description: &str,
-    commands: &[String],
-    starter_ci: bool,
+    files: &[(&str, &str)],
+    message: &str,
 ) -> laravel::Result<()> {
     let work = config()
         .app
@@ -162,38 +177,14 @@ pub async fn seed_repository(
             .await?
             .ensure_successful()?;
 
-        let readme = if description.is_empty() {
-            format!("# {name}\n")
-        } else {
-            format!("# {name}\n\n{description}\n")
-        };
+        for (path, contents) in files {
+            let full = std::path::Path::new(&work).join(path);
 
-        tokio::fs::write(std::path::Path::new(&work).join("README.md"), readme).await?;
+            if let Some(parent) = full.parent() {
+                tokio::fs::create_dir_all(parent).await?;
+            }
 
-        let workflow = if !commands.is_empty() {
-            let steps = commands
-                .iter()
-                .map(|command| {
-                    let quoted = serde_json::to_string(command).unwrap_or_else(|_| "\"\"".to_owned());
-
-                    format!("    {{ run = {quoted} }},")
-                })
-                .collect::<Vec<_>>()
-                .join("\n");
-
-            Some(format!(
-                "name = \"CI\"\non = [\"push\", \"change_request\"]\n\n[jobs.build]\nsteps = [\n{steps}\n]\n"
-            ))
-        } else if starter_ci {
-            Some(STARTER_WORKFLOW.to_owned())
-        } else {
-            None
-        };
-
-        if let Some(workflow) = workflow {
-            let workflows = std::path::Path::new(&work).join(".kiln/workflows");
-            tokio::fs::create_dir_all(&workflows).await?;
-            tokio::fs::write(workflows.join("ci.toml"), workflow).await?;
+            tokio::fs::write(&full, contents).await?;
         }
 
         Process::new(["git", "add", "-A"])
@@ -210,7 +201,7 @@ pub async fn seed_repository(
             "user.email=kiln@localhost",
             "commit",
             "-m",
-            &format!("Initialize {name}"),
+            message,
         ])
         .path(&work)
         .run()
@@ -232,6 +223,60 @@ pub async fn seed_repository(
     tokio::fs::remove_dir_all(&work).await.ok();
 
     result
+}
+
+/// Seeds a new repository with a first commit: a README plus a workflow. The
+/// workflow comes from the legacy per-line commands when there are any;
+/// otherwise the fixed starter CI is seeded when `starter_ci` is on, and no
+/// workflow is written at all when it is off. A browser-only user then has a
+/// default branch — and usually a workflow — to cut the first change request from.
+pub async fn seed_repository(
+    repository_id: u64,
+    name: &str,
+    description: &str,
+    commands: &[String],
+    starter_ci: bool,
+) -> laravel::Result<()> {
+    let readme = if description.is_empty() {
+        format!("# {name}\n")
+    } else {
+        format!("# {name}\n\n{description}\n")
+    };
+
+    let workflow = if !commands.is_empty() {
+        let steps = commands
+            .iter()
+            .map(|command| {
+                let quoted = serde_json::to_string(command).unwrap_or_else(|_| "\"\"".to_owned());
+
+                format!("    {{ run = {quoted} }},")
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+
+        Some(format!(
+            "name = \"CI\"\non = [\"push\", \"change_request\"]\n\n[jobs.build]\nsteps = [\n{steps}\n]\n"
+        ))
+    } else if starter_ci {
+        Some(STARTER_WORKFLOW.to_owned())
+    } else {
+        None
+    };
+
+    let mut files: Vec<(&str, &str)> = vec![("README.md", readme.as_str())];
+
+    if let Some(workflow) = &workflow {
+        files.push((".kiln/workflows/ci.toml", workflow.as_str()));
+    }
+
+    commit_files_to_default_branch(repository_id, &files, &format!("Initialize {name}")).await
+}
+
+/// Seeds a sample repository's default branch with exactly `files` (the
+/// sample action's `SAMPLE_FILES`), through the same one commit path as
+/// [`seed_repository`].
+pub async fn seed_sample_repository(repository_id: u64, files: &[(&str, &str)]) -> laravel::Result<()> {
+    commit_files_to_default_branch(repository_id, files, "Seed the sample repository").await
 }
 
 pub async fn default_branch(repository_id: u64) -> laravel::Result<String> {

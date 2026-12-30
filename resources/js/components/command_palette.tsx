@@ -11,16 +11,21 @@ type PaletteRun = {
     repository: { id: number; name: string };
 };
 
+type PaletteAction = { label: string; method: string; href: string };
+
 type PaletteProps = {
     auth: { user: { name: string } | null };
     palette: {
         repositories: PaletteRepository[];
         change_requests: PaletteChangeRequest[];
         runs: PaletteRun[];
+        sample_action: PaletteAction | null;
     };
 };
 
-type Destination = { label: string; hint: string; href: string };
+/// A destination is a navigation by default; one with a `method` is an action
+/// that fires a request (the sample POSTs instead of navigating).
+type Destination = { label: string; hint: string; href: string; method?: string };
 
 /// The command palette: ⌘K (or Ctrl-K) opens it anywhere, arrows move the
 /// selection, Enter goes. Power users never touch the mouse.
@@ -53,6 +58,28 @@ export function CommandPalette() {
         }
     }, [open]);
 
+    // Modal semantics: while the palette is open, the page behind it is
+    // hidden from assistive technology (and from role queries) and made
+    // inert, so keyboard and screen-reader focus stay inside the dialog.
+    useEffect(() => {
+        const shell = document.getElementById('app')?.firstElementChild;
+        const background = shell ? Array.from(shell.querySelectorAll(':scope > aside, :scope > main')) : [];
+
+        if (open) {
+            for (const element of background) {
+                element.setAttribute('aria-hidden', 'true');
+                element.setAttribute('inert', '');
+            }
+        }
+
+        return () => {
+            for (const element of background) {
+                element.removeAttribute('aria-hidden');
+                element.removeAttribute('inert');
+            }
+        };
+    }, [open]);
+
     const destinations = useMemo<Destination[]>(() => {
         if (!auth.user) {
             return [];
@@ -65,6 +92,18 @@ export function CommandPalette() {
             { label: 'notifications', hint: 'what the kiln is telling you', href: '/notifications' },
             { label: 'settings', hint: 'providers, agents, git token', href: '/settings' },
             { label: 'create a repository', hint: 'new or imported', href: '/repositories/new' },
+            // The one-click sample is an action, not a page: it POSTs
+            // /sample-repository and lands on the run it started.
+            ...(palette.sample_action
+                ? [
+                      {
+                          label: palette.sample_action.label,
+                          hint: 'seed a sample repository and watch a run pass',
+                          href: palette.sample_action.href,
+                          method: palette.sample_action.method,
+                      },
+                  ]
+                : []),
             ...palette.repositories.flatMap((repository) => [
                 {
                     label: repository.name,
@@ -117,7 +156,11 @@ export function CommandPalette() {
 
     const go = (destination: Destination) => {
         setOpen(false);
-        router.visit(destination.href);
+        if (destination.method === 'post') {
+            router.post(destination.href);
+        } else {
+            router.visit(destination.href);
+        }
     };
 
     if (!open) {

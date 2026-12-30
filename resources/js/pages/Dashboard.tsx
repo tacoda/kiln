@@ -1,7 +1,9 @@
-import { Link } from '@inertiajs/react';
+import { Form, Link, usePage } from '@inertiajs/react';
 
+import { Button } from '../components/button';
 import { EmptyState } from '../components/empty_state';
 import { KIND_LABELS } from '../components/kind_labels';
+import { SampleChecklist } from '../components/sample_checklist';
 import { StatusBadge } from '../components/status_badge';
 
 type RepositoryItem = {
@@ -31,17 +33,25 @@ type NotificationItem = {
     journey_event: { id: number; kind: string; summary: string; created_at: string };
 };
 
+type SampleAction = { label: string; method: string; href: string };
+
 type Props = {
     change_requests: ChangeRequestItem[];
     repositories: RepositoryItem[];
     notifications: NotificationItem[];
+    sample_action: SampleAction;
+    sample: { id: number; name: string; link: string } | null;
 };
 
 /// The home: one primary way to start a repository, then everything already
 /// in flight — open changes with their latest check, the repositories with
 /// their open-change counts, and what the kiln has told you lately.
-export default function Dashboard({ change_requests, repositories, notifications }: Props) {
+export default function Dashboard({ change_requests, repositories, notifications, sample_action, sample }: Props) {
     const isNew = repositories.length === 0;
+    // Refusals (e.g. a failed sample seed) come back in the shared errors, so
+    // the dashboard reports them inline next to the action that caused them.
+    const { errors } = usePage<{ errors: Record<string, string> }>().props;
+    const errorMessages = Object.values(errors ?? {});
 
     return (
         <div className="mx-auto max-w-3xl">
@@ -60,6 +70,17 @@ export default function Dashboard({ change_requests, repositories, notifications
                 </Link>
             </div>
 
+            {errorMessages.length > 0 && (
+                <div
+                    role="alert"
+                    className="mt-4 rounded-md border border-kiln-danger/60 bg-kiln-surface px-4 py-3 font-mono text-xs text-kiln-danger"
+                >
+                    {errorMessages.map((message) => (
+                        <p key={message}>{message}</p>
+                    ))}
+                </div>
+            )}
+
             {isNew && (
                 <div className="mt-8">
                     <EmptyState hint="Three steps and your work lands on passing evidence:">
@@ -75,13 +96,26 @@ export default function Dashboard({ change_requests, repositories, notifications
                                 evidence
                             </li>
                         </ol>
-                        <Link
-                            href="/repositories/new"
-                            className="mt-4 inline-block rounded-md border border-kiln-border-bright bg-kiln-surface px-4 py-2 font-mono text-xs text-kiln-text hover:border-ember hover:text-ember-bright"
-                        >
-                            New repository
-                        </Link>
+                        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                            <Link
+                                href="/repositories/new"
+                                className="inline-block rounded-md border border-kiln-border-bright bg-kiln-surface px-4 py-2 font-mono text-xs text-kiln-text hover:border-ember hover:text-ember-bright"
+                            >
+                                New repository
+                            </Link>
+                            <Form action={sample_action.href} method="post">
+                                <Button type="submit" className="px-4 py-2 text-xs">
+                                    {sample_action.label}
+                                </Button>
+                            </Form>
+                        </div>
                     </EmptyState>
+                </div>
+            )}
+
+            {sample && (
+                <div className="mt-8">
+                    <SampleChecklist repositoryId={sample.id} />
                 </div>
             )}
 

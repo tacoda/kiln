@@ -331,6 +331,8 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
         "Repositories/Show",
         props! {
             repository,
+            is_sample => Repository::is_sample(&repository.name),
+            sample_action => crate::http::handlers::sample_repository::action_prop(),
             workflows,
             builds,
             issues,

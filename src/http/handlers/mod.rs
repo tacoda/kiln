@@ -33,6 +33,7 @@ pub mod mirrors;
 pub mod notifications;
 pub mod repositories;
 pub mod repository_settings;
+pub mod sample_repository;
 pub mod search;
 pub mod settings;
 pub mod workflow_builder;

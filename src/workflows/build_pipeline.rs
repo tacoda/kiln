@@ -154,13 +154,16 @@ impl BuildPipeline {
         )
         .await?;
 
-        let mut names = vec!["fetch source".to_owned()];
+        // A workflow run's steps are its jobs' steps. A legacy command run
+        // also records the fetch as its first step.
+        let mut names: Vec<String> = Vec::new();
 
         if !self.jobs.is_empty() {
             for job in &self.jobs {
                 names.extend(job.steps.iter().map(|step| step.name.clone()));
             }
         } else {
+            names.push("fetch source".to_owned());
             names.extend((0..self.commands.len()).map(command_step_name));
         }
 
@@ -197,11 +200,19 @@ impl BuildPipeline {
         .timeout(10.minutes())
         .start()?;
 
-        self.stream("fetch source", &mut process, &[]).await?;
+        // The clone's output streams to the live log either way; a step row
+        // is recorded only for a legacy command run (see `prepare`).
+        if self.jobs.is_empty() {
+            self.stream("fetch source", &mut process, &[]).await?;
+        } else {
+            self.stream_live("fetch source", &mut process).await?;
+        }
 
         let result = process.wait().await?;
 
-        self.finish_step("fetch source", &result).await?;
+        if self.jobs.is_empty() {
+            self.finish_step("fetch source", &result).await?;
+        }
 
         result.ensure_successful()?;
 
@@ -829,6 +840,29 @@ impl BuildPipeline {
             }
 
             self.append_output(step_name, &text).await?;
+        }
+
+        Ok(())
+    }
+
+    /// Streams a process's output to the build's live log without recording a
+    /// step row: plumbing (a workflow run's fetch) is not one of the run's
+    /// steps. The output is still drained, so the process cannot block on a
+    /// full pipe.
+    async fn stream_live(&self, step_name: &str, process: &mut RunningProcess) -> laravel::Result<()> {
+        let mut chunks = process.chunks();
+
+        while let Some(chunk) = chunks.next().await {
+            let text = chunk.text();
+
+            // Log streaming is best effort: a Reverb outage slows the
+            // dashboard down, but the build itself must keep going.
+            if let Err(error) = broadcast::private(format!("builds.{}", self.build_id))
+                .send_now("log.appended", serde_json::json!({ "step": step_name, "text": text }))
+                .await
+            {
+                tracing::warn!(build_id = self.build_id, %error, "couldn't stream the log line");
+            }
         }
 
         Ok(())

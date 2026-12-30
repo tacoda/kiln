@@ -7,6 +7,7 @@ pub mod install_agent_skill;
 pub mod land_change_request;
 pub mod open_change_request;
 pub mod record_journey;
+pub mod sample_repository;
 
 pub use build_status::report;
 pub use create_workflow::create_workflow;
@@ -18,3 +19,4 @@ pub use land_change_request::mark_landed;
 pub use open_change_request::{open_change_request, open_change_request_on_branch, open_change_request_with_branches};
 pub use record_journey::mark_read;
 pub use record_journey::{EventTargets, record_event, record_journey};
+pub use sample_repository::create_sample;

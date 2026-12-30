@@ -1,0 +1,1381 @@
+{
+    "acceptance": {
+        "S1": [
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L2", "L3", "T1"],
+                    "still_passes_if": "F180",
+                    "test": "one_click_seeds_a_sample_repository_and_lands_on_its_passing_run",
+                    "test_path": "tests/sample_repository.rs"
+                },
+                "expected": "F178",
+                "stimulus": "F177",
+                "user_result": "F179"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L1"],
+                    "test": "a_second_click_reuses_the_sample_repository_and_its_latest_run",
+                    "test_path": "tests/sample_repository.rs"
+                },
+                "expected": "F182",
+                "stimulus": "F181",
+                "user_result": "F183"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L1"],
+                    "test": "two_concurrent_clicks_leave_a_single_sample_repository",
+                    "test_path": "tests/sample_repository.rs"
+                },
+                "expected": "F185",
+                "stimulus": "F184",
+                "user_result": "F186"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "still_passes_if": "F190",
+                    "test": "a_failed_sample_repository_seed_is_refused_and_leaves_nothing_behind",
+                    "test_path": "tests/sample_repository.rs"
+                },
+                "expected": "F188",
+                "stimulus": "F187",
+                "user_result": "F189"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L4"],
+                    "test": "a_taken_name_moves_the_sample_repository_to_the_next_candidate",
+                    "test_path": "tests/sample_repository.rs"
+                },
+                "expected": "F192",
+                "stimulus": "F191",
+                "user_result": "F193"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L4"],
+                    "test": "two_taken_names_move_the_sample_repository_two_candidates_forward",
+                    "test_path": "tests/sample_repository.rs"
+                },
+                "expected": "F195",
+                "stimulus": "F194",
+                "user_result": "F196"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L4"],
+                    "test": "a_gap_in_taken_names_leaves_the_sample_repository_first_candidate_free",
+                    "test_path": "tests/sample_repository.rs"
+                },
+                "expected": "F198",
+                "stimulus": "F197",
+                "user_result": "F199"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L4"],
+                    "test": "an_unrelated_name_does_not_move_the_sample_repository_candidate",
+                    "test_path": "tests/sample_repository.rs"
+                },
+                "expected": "F201",
+                "stimulus": "F200",
+                "user_result": "F202"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "an_archived_sample_repository_refuses_a_new_run_and_stays",
+                    "test_path": "tests/sample_repository.rs"
+                },
+                "expected": "F207",
+                "stimulus": "F206",
+                "user_result": "F208"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "sample journey: register, one click, watch the passing run, click again lands on the same run",
+                    "test_path": "tests/e2e/sample-repo.mjs"
+                },
+                "expected": "F210",
+                "stimulus": "F209",
+                "user_result": "F211"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "guests_cannot_start_a_sample_repository_and_are_sent_to_login",
+                    "test_path": "tests/sample_repository.rs"
+                },
+                "expected": "F212",
+                "stimulus": "F203",
+                "user_result": "F213"
+            }
+        ],
+        "S2": [
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "the_command_palette_offers_the_sample_action_on_the_dashboard",
+                    "test_path": "tests/sample_onboarding.rs"
+                },
+                "expected": "F215",
+                "stimulus": "F214",
+                "user_result": "F216"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "the_dashboard_empty_state_offers_the_sample_action_and_no_checklist_before_a_sample",
+                    "test_path": "tests/sample_onboarding.rs"
+                },
+                "expected": "F218",
+                "stimulus": "F217",
+                "user_result": "F219"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L5"],
+                    "test": "the_dashboard_carries_the_sample_repository_for_the_checklist_once_one_exists",
+                    "test_path": "tests/sample_onboarding.rs"
+                },
+                "expected": "F221",
+                "stimulus": "F220",
+                "user_result": "F222"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L5"],
+                    "test": "the_repository_page_marks_a_sample_repository_and_offers_the_sample_action",
+                    "test_path": "tests/sample_onboarding.rs"
+                },
+                "expected": "F224",
+                "stimulus": "F223",
+                "user_result": "F225"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L5"],
+                    "still_passes_if": "F229",
+                    "test": "the_repository_page_never_marks_an_ordinary_repository_as_a_sample",
+                    "test_path": "tests/sample_onboarding.rs"
+                },
+                "expected": "F227",
+                "stimulus": "F226",
+                "user_result": "F228"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "the_change_request_page_empty_state_offers_the_sample_action_and_marks_a_sample_repository",
+                    "test_path": "tests/sample_onboarding.rs"
+                },
+                "expected": "F231",
+                "stimulus": "F230",
+                "user_result": "F232"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L5"],
+                    "test": "the_run_page_marks_a_sample_run_and_carries_the_change_request_for_the_checklist_links",
+                    "test_path": "tests/sample_onboarding.rs"
+                },
+                "expected": "F234",
+                "stimulus": "F233",
+                "user_result": "F235"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L5"],
+                    "still_passes_if": "F239",
+                    "test": "the_run_page_never_marks_an_ordinary_repository_run",
+                    "test_path": "tests/sample_onboarding.rs"
+                },
+                "expected": "F237",
+                "stimulus": "F236",
+                "user_result": "F238"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L5/F159"],
+                    "test": "onboarding journey: empty states, palette sample action, checklist links and dismissal",
+                    "test_path": "tests/e2e/sample-onboarding.mjs"
+                },
+                "expected": "F241",
+                "stimulus": "F240",
+                "user_result": "F242"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L1/F66"],
+                    "test": "a_second_click_reuses_the_sample_repository_and_its_latest_run",
+                    "test_path": "tests/sample_repository.rs"
+                },
+                "expected": "F182",
+                "stimulus": "F181",
+                "user_result": "F183"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L1/F67"],
+                    "test": "two_concurrent_clicks_leave_a_single_sample_repository",
+                    "test_path": "tests/sample_repository.rs"
+                },
+                "expected": "F185",
+                "stimulus": "F184",
+                "user_result": "F186"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L2/F70", "L3/F73"],
+                    "test": "one_click_seeds_a_sample_repository_and_lands_on_its_passing_run",
+                    "test_path": "tests/sample_repository.rs"
+                },
+                "expected": "F243",
+                "stimulus": "F177",
+                "user_result": "F244"
+            },
+            {
+                "covers": ["P1"],
+                "disposition": {
+                    "kind": "Tested",
+                    "obligations": ["L4/F76"],
+                    "test": "a_taken_name_moves_the_sample_repository_to_the_next_candidate",
+                    "test_path": "tests/sample_repository.rs"
+                },
+                "expected": "F246",
+                "stimulus": "F245",
+                "user_result": "F247"
+            }
+        ]
+    },
+    "counters": {
+        "B": 3,
+        "C": 1,
+        "D": 10,
+        "E": 6,
+        "F": 258,
+        "K": 6,
+        "L": 5,
+        "P": 2,
+        "S": 2,
+        "T": 1,
+        "Y": 5
+    },
+    "design": {
+        "adrs": [
+            {
+                "key": "001",
+                "status": "Proposed",
+                "title": "One-click sample repository"
+            }
+        ],
+        "paradigm": "object_oriented",
+        "shared": {
+            "agreement": [
+                {
+                    "contract": "Repository.name global uniqueness and \\A[\\w.-]+\\z form (unique(Repository::name))",
+                    "decision": "UnchangedCompatible",
+                    "locator": "src/http/handlers/repositories.rs:20",
+                    "party": "Producer",
+                    "reason": "F40"
+                },
+                {
+                    "contract": "Repository.name global uniqueness and form",
+                    "decision": "UnchangedCompatible",
+                    "locator": "src/http/handlers/dashboard.rs (repository list), src/http/middleware/handle_inertia_requests.rs (palette)",
+                    "party": "Consumer",
+                    "reason": "F41"
+                },
+                {
+                    "contract": "Inertia shared props (auth, palette, errors)",
+                    "decision": "UnchangedCompatible",
+                    "locator": "src/http/middleware/handle_inertia_requests.rs:18",
+                    "party": "Producer",
+                    "reason": "F42"
+                },
+                {
+                    "contract": "Page props of Dashboard / Repositories/Show / Builds/Show",
+                    "decision": "UnchangedCompatible",
+                    "locator": "resources/js/pages/Dashboard.tsx",
+                    "party": "Consumer",
+                    "reason": "F43"
+                }
+            ],
+            "boundaries": {
+                "dependency_direction": "F49",
+                "driven_ports": ["F46", "F47", "F48"],
+                "driving_port": "F45",
+                "failures": [
+                    {
+                        "condition": "F50",
+                        "id": "B1",
+                        "observation": "F51",
+                        "outcome": "Refusal"
+                    },
+                    {
+                        "condition": "F52",
+                        "id": "B2",
+                        "observation": "F53",
+                        "outcome": "Refusal"
+                    },
+                    {
+                        "condition": "F54",
+                        "id": "B3",
+                        "observation": "F55",
+                        "outcome": "Refusal"
+                    }
+                ]
+            },
+            "claims": [
+                {
+                    "admitted_input": "F80",
+                    "bypass": "F82",
+                    "constructor": "sample_name",
+                    "consumer": "Repository create in create_sample; dashboard list; command palette",
+                    "harm": "F79",
+                    "id": "C1",
+                    "owner": "src/actions/sample_repository.rs",
+                    "proposition": "F78",
+                    "public_observation": "F81"
+                }
+            ],
+            "closure": [
+                {
+                    "axis": "Safety",
+                    "basis": "F87",
+                    "design": "Pass",
+                    "runtime": "DesignedNotBuilt",
+                    "subject": "F86"
+                },
+                {
+                    "axis": "Inhabitation",
+                    "basis": "F89",
+                    "design": "Pass",
+                    "runtime": "DesignedNotBuilt",
+                    "subject": "F88"
+                },
+                {
+                    "axis": "PublicReachability",
+                    "basis": "F91",
+                    "design": "Pass",
+                    "runtime": "DesignedNotBuilt",
+                    "subject": "F90"
+                },
+                {
+                    "axis": "Liveness",
+                    "basis": "F93",
+                    "design": "Pass",
+                    "runtime": "DesignedNotBuilt",
+                    "subject": "F92"
+                }
+            ],
+            "constraints": [
+                {
+                    "id": "K1",
+                    "text": "F19"
+                },
+                {
+                    "id": "K2",
+                    "text": "F20"
+                },
+                {
+                    "id": "K3",
+                    "text": "F21"
+                },
+                {
+                    "id": "K4",
+                    "text": "F22"
+                },
+                {
+                    "id": "K5",
+                    "text": "F23"
+                },
+                {
+                    "id": "K6",
+                    "text": "F24"
+                }
+            ],
+            "constructors": [
+                {
+                    "name": "create_sample",
+                    "signature": "create_sample(user: &User) -> laravel::Result<(Repository, Option<Build>)>  (src/actions/sample_repository.rs)"
+                },
+                {
+                    "name": "sample_name",
+                    "signature": "sample_name(taken: &std::collections::HashSet<String>) -> String  // first free of sample, sample-2, sample-3, ..."
+                },
+                {
+                    "name": "SAMPLE_FILES",
+                    "signature": "const SAMPLE_FILES: &[(&str, &str)] = [(README.md, ..), (notes/hello.txt, ..), (.kiln/workflows/hello.toml, ..)]  (src/actions/sample_repository.rs)"
+                }
+            ],
+            "decisions": [
+                {
+                    "id": "D1",
+                    "text": "F9"
+                },
+                {
+                    "id": "D2",
+                    "text": "F10"
+                },
+                {
+                    "id": "D3",
+                    "text": "F11"
+                },
+                {
+                    "id": "D4",
+                    "text": "F12"
+                },
+                {
+                    "id": "D5",
+                    "text": "F13"
+                },
+                {
+                    "id": "D6",
+                    "text": "F14"
+                },
+                {
+                    "id": "D7",
+                    "text": "F15"
+                },
+                {
+                    "id": "D8",
+                    "text": "F16"
+                },
+                {
+                    "id": "D9",
+                    "text": "F17"
+                },
+                {
+                    "id": "D10",
+                    "text": "F18"
+                }
+            ],
+            "equality": [
+                {
+                    "definition": "F64",
+                    "under": "same user, sample-name lookup by Repository::is_sample"
+                }
+            ],
+            "impact": [
+                {
+                    "decision": "Changed",
+                    "kind": "file",
+                    "locator": "src/routes/web.rs",
+                    "reason": "F33"
+                },
+                {
+                    "decision": "Changed",
+                    "kind": "file",
+                    "locator": "src/support/git.rs",
+                    "reason": "F34"
+                },
+                {
+                    "decision": "Changed",
+                    "kind": "file",
+                    "locator": "src/models/repository.rs",
+                    "reason": "F35"
+                },
+                {
+                    "decision": "Changed",
+                    "kind": "file",
+                    "locator": "src/http/handlers/dashboard.rs, src/http/handlers/repositories.rs, src/http/handlers/builds.rs",
+                    "reason": "F36"
+                },
+                {
+                    "decision": "Changed",
+                    "kind": "file",
+                    "locator": "resources/js/pages/Dashboard.tsx, resources/js/pages/Repositories/Show.tsx, resources/js/pages/ChangeRequests/Index.tsx, resources/js/pages/Builds/Show.tsx, resources/js/components/command_palette.tsx",
+                    "reason": "F37"
+                },
+                {
+                    "decision": "Changed",
+                    "kind": "file",
+                    "locator": "src/http/middleware/handle_inertia_requests.rs",
+                    "reason": "F38"
+                },
+                {
+                    "decision": "UnchangedCompatible",
+                    "kind": "schema",
+                    "locator": "database/migrations",
+                    "reason": "F39"
+                }
+            ],
+            "laws": [
+                {
+                    "id": "L1",
+                    "kind": "Invariant",
+                    "layer": "Domain",
+                    "owner": "src/actions/sample_repository.rs",
+                    "statement": "F65",
+                    "treatment": {
+                        "cases": ["F66", "F67"],
+                        "kind": "Finite",
+                        "reason": "F68"
+                    }
+                },
+                {
+                    "id": "L2",
+                    "kind": "Invariant",
+                    "layer": "Adapter",
+                    "owner": "src/support/git.rs",
+                    "statement": "F69",
+                    "treatment": {
+                        "cases": ["F70"],
+                        "kind": "Finite",
+                        "reason": "F71"
+                    }
+                },
+                {
+                    "id": "L3",
+                    "kind": "Invariant",
+                    "layer": "Domain",
+                    "owner": "src/workflows/definition.rs",
+                    "statement": "F72",
+                    "treatment": {
+                        "cases": ["F73"],
+                        "kind": "Finite",
+                        "reason": "F74"
+                    }
+                },
+                {
+                    "id": "L4",
+                    "kind": "Algebraic",
+                    "layer": "Domain",
+                    "owner": "src/actions/sample_repository.rs",
+                    "statement": "F75",
+                    "treatment": {
+                        "cases": ["F76"],
+                        "kind": "Finite",
+                        "reason": "F77"
+                    }
+                }
+            ],
+            "not_applicable": [
+                {
+                    "analysis": "architectural_tests",
+                    "reason": "F44"
+                }
+            ],
+            "observations": [
+                {
+                    "cannot_distinguish": "F57",
+                    "description": "F56",
+                    "result_type": "http response status + location / error message"
+                },
+                {
+                    "cannot_distinguish": "F59",
+                    "description": "F58",
+                    "result_type": "db rows + git ls-tree"
+                },
+                {
+                    "cannot_distinguish": "F61",
+                    "description": "F60",
+                    "result_type": "Build/BuildStep rows"
+                },
+                {
+                    "cannot_distinguish": "F63",
+                    "description": "F62",
+                    "result_type": "db row counts + redirect location"
+                }
+            ],
+            "reuse": [
+                {
+                    "decision": "Reuse",
+                    "locator": "src/jobs/after_push.rs:90",
+                    "reason": "F25",
+                    "symbol": "start_runs"
+                },
+                {
+                    "decision": "Reuse",
+                    "locator": "src/support/git.rs:38",
+                    "reason": "F26",
+                    "symbol": "create_repository"
+                },
+                {
+                    "decision": "Reuse",
+                    "locator": "src/support/refusal.rs:16",
+                    "reason": "F27",
+                    "symbol": "refused"
+                },
+                {
+                    "decision": "Reuse",
+                    "locator": "src/actions/record_journey.rs:20",
+                    "reason": "F28",
+                    "symbol": "record_journey"
+                },
+                {
+                    "decision": "Reuse",
+                    "locator": "src/workflows/definition.rs:30",
+                    "reason": "F29",
+                    "symbol": "parse"
+                },
+                {
+                    "decision": "Reuse",
+                    "locator": "resources/js/components/empty_state.tsx:7",
+                    "reason": "F30",
+                    "symbol": "EmptyState"
+                },
+                {
+                    "decision": "Extend",
+                    "locator": "resources/js/components/command_palette.tsx:56",
+                    "reason": "F31",
+                    "symbol": "destinations"
+                },
+                {
+                    "decision": "Reuse",
+                    "locator": "tests/common/mod.rs:10",
+                    "reason": "F32",
+                    "symbol": "seed_repository"
+                }
+            ],
+            "risks": [
+                {
+                    "allowed": "F96",
+                    "forbidden": "F97",
+                    "id": "Y1",
+                    "kind": "Stressor",
+                    "owner": "src/actions/sample_repository.rs",
+                    "preserved": "F95",
+                    "residue": "F98",
+                    "source": "F94"
+                },
+                {
+                    "allowed": "F101",
+                    "forbidden": "F102",
+                    "id": "Y2",
+                    "kind": "Stressor",
+                    "owner": "src/actions/sample_repository.rs",
+                    "preserved": "F100",
+                    "residue": "F103",
+                    "source": "F99"
+                },
+                {
+                    "allowed": "F106",
+                    "forbidden": "F107",
+                    "id": "Y3",
+                    "kind": "Stressor",
+                    "owner": "src/actions/sample_repository.rs",
+                    "preserved": "F105",
+                    "residue": "F108",
+                    "source": "F104"
+                },
+                {
+                    "allowed": "F111",
+                    "forbidden": "F112",
+                    "id": "Y4",
+                    "kind": "Bypass",
+                    "owner": "src/http/handlers/repositories.rs",
+                    "preserved": "F110",
+                    "residue": "F113",
+                    "source": "F109"
+                },
+                {
+                    "allowed": "F116",
+                    "forbidden": "F117",
+                    "id": "Y5",
+                    "kind": "SinglePointOfFailure",
+                    "owner": "src/jobs/after_push.rs",
+                    "preserved": "F115",
+                    "residue": "F118",
+                    "source": "F114"
+                }
+            ],
+            "states": [
+                {
+                    "kind": "Admitted",
+                    "owner": "src/actions/sample_repository.rs",
+                    "state": "F83"
+                },
+                {
+                    "kind": "Excluded",
+                    "owner": "src/actions/sample_repository.rs",
+                    "state": "F84"
+                },
+                {
+                    "kind": "Unknown",
+                    "owner": "host operations / src/jobs/retention.rs",
+                    "state": "F85"
+                }
+            ]
+        },
+        "slices": {
+            "S1": {
+                "oracle": "tests/sample_repository.rs",
+                "prefactoring": {
+                    "existing_oracle": "tests/repositories.rs (create seeds a trunk commit with README and starter .kiln/workflows/ci.toml; starter-off seeds only the README; failed push cleans up)",
+                    "move": "F130",
+                    "preserved": "F131",
+                    "verification": ["cargo test repositories"]
+                },
+                "public_oracle": {
+                    "expected": "F128",
+                    "falsifier": "F129",
+                    "promises": ["P1"],
+                    "stimulus": "F127"
+                },
+                "records": {
+                    "agreement": [
+                        {
+                            "contract": ".kiln/workflows/hello.toml (workflow file format owned by definition::parse)",
+                            "decision": "UnchangedCompatible",
+                            "locator": "src/workflows/definition.rs:30",
+                            "party": "Producer",
+                            "reason": "F136"
+                        },
+                        {
+                            "contract": ".kiln/workflows/hello.toml at the default-branch head",
+                            "decision": "UnchangedCompatible",
+                            "locator": "src/jobs/after_push.rs:108",
+                            "party": "Consumer",
+                            "reason": "F137"
+                        }
+                    ],
+                    "contract_tests": [
+                        {
+                            "command": "cargo test sample_repository",
+                            "consumer": "crate::jobs::start_runs / BuildPipeline (src/jobs/after_push.rs:108, src/workflows/build_pipeline.rs:45)",
+                            "contract": ".kiln/workflows/hello.toml at the default-branch head",
+                            "id": "T1",
+                            "obligation": "F138",
+                            "observation": "F139",
+                            "oracle": "tests/sample_repository.rs",
+                            "producer": "src/actions/sample_repository.rs"
+                        }
+                    ],
+                    "impact": [
+                        {
+                            "decision": "Changed",
+                            "kind": "file",
+                            "locator": "src/support/git.rs",
+                            "reason": "F134"
+                        },
+                        {
+                            "decision": "Changed",
+                            "kind": "file",
+                            "locator": "src/routes/web.rs",
+                            "reason": "F135"
+                        }
+                    ],
+                    "reuse": [
+                        {
+                            "decision": "Extend",
+                            "locator": "src/support/git.rs:144",
+                            "reason": "F132",
+                            "symbol": "seed_repository"
+                        },
+                        {
+                            "decision": "Reuse",
+                            "locator": "src/jobs/after_push.rs:90",
+                            "reason": "F133",
+                            "symbol": "start_runs"
+                        }
+                    ]
+                },
+                "supports": ["tests/common/mod.rs", "tests/e2e/sample-repo.mjs"],
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "src/actions/sample_repository.rs",
+                        "reason": "F119"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "src/http/handlers/sample_repository.rs",
+                        "reason": "F120"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/routes/web.rs",
+                        "reason": "F121"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/mod.rs",
+                        "reason": "F122"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/support/git.rs",
+                        "reason": "F123"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/models/repository.rs",
+                        "reason": "F124"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "tests/sample_repository.rs",
+                        "reason": "F125"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "tests/e2e/sample-repo.mjs",
+                        "reason": "F126"
+                    }
+                ],
+                "verification": [
+                    "cargo test sample_repository",
+                    "cargo test repositories workflows builds",
+                    "node tests/e2e/sample-repo.mjs"
+                ]
+            },
+            "S2": {
+                "oracle": "tests/e2e/sample-onboarding.mjs",
+                "public_oracle": {
+                    "expected": "F150",
+                    "falsifier": "F151",
+                    "promises": ["P2"],
+                    "stimulus": "F149"
+                },
+                "records": {
+                    "closure": [
+                        {
+                            "axis": "Safety",
+                            "basis": "F162",
+                            "design": "Pass",
+                            "runtime": "DesignedNotBuilt",
+                            "subject": "F161"
+                        },
+                        {
+                            "axis": "PublicReachability",
+                            "basis": "F164",
+                            "design": "Pass",
+                            "runtime": "DesignedNotBuilt",
+                            "subject": "F163"
+                        }
+                    ],
+                    "impact": [
+                        {
+                            "decision": "Changed",
+                            "kind": "file",
+                            "locator": "resources/js/pages/Dashboard.tsx, resources/js/pages/Repositories/Show.tsx, resources/js/pages/ChangeRequests/Index.tsx, resources/js/pages/Builds/Show.tsx, resources/js/components/command_palette.tsx",
+                            "reason": "F155"
+                        }
+                    ],
+                    "laws": [
+                        {
+                            "id": "L5",
+                            "kind": "Invariant",
+                            "layer": "Application",
+                            "owner": "resources/js/components/sample_checklist.tsx",
+                            "statement": "F158",
+                            "treatment": {
+                                "cases": ["F159"],
+                                "kind": "Finite",
+                                "reason": "F160"
+                            }
+                        }
+                    ],
+                    "not_applicable": [
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F156"
+                        },
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F157"
+                        }
+                    ],
+                    "reuse": [
+                        {
+                            "decision": "Reuse",
+                            "locator": "resources/js/components/empty_state.tsx:7",
+                            "reason": "F152",
+                            "symbol": "EmptyState"
+                        },
+                        {
+                            "decision": "Extend",
+                            "locator": "src/models/repository.rs:35",
+                            "reason": "F153",
+                            "symbol": "ensure_writable"
+                        },
+                        {
+                            "decision": "CreateNew",
+                            "locator": "resources/js/components/sample_checklist.tsx",
+                            "reason": "F154",
+                            "symbol": "sample_checklist"
+                        }
+                    ]
+                },
+                "supports": ["tests/dashboard.rs", "tests/navigation.rs"],
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "resources/js/components/sample_checklist.tsx",
+                        "reason": "F140"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Dashboard.tsx",
+                        "reason": "F141"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Repositories/Show.tsx",
+                        "reason": "F142"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/ChangeRequests/Index.tsx",
+                        "reason": "F143"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Builds/Show.tsx",
+                        "reason": "F144"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/components/command_palette.tsx",
+                        "reason": "F145"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/middleware/handle_inertia_requests.rs",
+                        "reason": "F146"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/dashboard.rs, src/http/handlers/repositories.rs, src/http/handlers/builds.rs",
+                        "reason": "F147"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "tests/e2e/sample-onboarding.mjs",
+                        "reason": "F148"
+                    }
+                ],
+                "verification": ["npm run types:check", "npm run check", "node tests/e2e/sample-onboarding.mjs"]
+            }
+        }
+    },
+    "examination": {
+        "E1": {
+            "observations": ["F248", "F249"],
+            "verdict": "met"
+        },
+        "E2": {
+            "observations": ["F249", "F250"],
+            "verdict": "met"
+        },
+        "E3": {
+            "observations": ["F248", "F249"],
+            "verdict": "met"
+        },
+        "E4": {
+            "observations": ["F251"],
+            "verdict": "met"
+        },
+        "E5": {
+            "observations": ["F252", "F253"],
+            "verdict": "met"
+        },
+        "E6": {
+            "observations": ["F252", "F254"],
+            "verdict": "met"
+        }
+    },
+    "expectations": {
+        "rows": [
+            {
+                "blocking": "yes",
+                "id": "E1",
+                "lacuna": "F166",
+                "promises": ["P1"],
+                "text": "F165"
+            },
+            {
+                "blocking": "yes",
+                "id": "E2",
+                "lacuna": "F168",
+                "promises": ["P1"],
+                "text": "F167"
+            },
+            {
+                "blocking": "yes",
+                "id": "E3",
+                "lacuna": "F170",
+                "promises": ["P1"],
+                "text": "F169"
+            },
+            {
+                "blocking": "yes",
+                "id": "E4",
+                "lacuna": "F172",
+                "promises": ["P1"],
+                "text": "F171"
+            },
+            {
+                "blocking": "yes",
+                "id": "E5",
+                "lacuna": "F174",
+                "promises": ["P2"],
+                "text": "F173"
+            },
+            {
+                "blocking": "yes",
+                "id": "E6",
+                "lacuna": "F176",
+                "promises": ["P2"],
+                "text": "F175"
+            }
+        ]
+    },
+    "facts": {
+        "F1": "## Outcome\n\nA new account reaches a passing run and understands the core loop in under a minute — no terminal, no LLM provider, no manual setup.\n\n## Why now\n\nRegistration currently lands on a long create form with no walkthrough or example; time-to-first-value depends on writing TOML and waiting for builds. Review PM finding 6, U-11 and R8's \"stranger can follow a journey without instruction\" call for a sample path.\n\n## Requirements\n\n- A one-click \"Try a sample repository\" action from the first-run Dashboard/repository empty state (and command palette):\n  - Creates a uniquely named repository for the user seeded with: README explaining what to try, a small text file, and `.kiln/workflows/hello.toml` using only shell tools that exist in the runtime (e.g., `test`, `echo`) with quick jobs (one parallel pair, one `needs` dependency) that pass in seconds.\n  - Starts a run of that workflow on the default branch (manual or push-equivalent) through the existing run pipeline so the user lands on a live run page; it must pass without network/package installs/LLM.\n  - Idempotent and safe: clicking twice does not create duplicates; failure while seeding cleans up and reports inline.\n- Guided next steps shown on the run/repo/Dashboard after the sample (dismissible or naturally clears): 1) open a change request, 2) edit a file and commit in the browser to fire checks, 3) land when evidence passes; each step links to the right place. Keep the checklist non-blocking and not persisted in a flaky way (localStorage or a simple user field is fine).\n- Improve first-run empty states across Dashboard/repository/CR with a clear next action and short explanation of the change request loop; avoid dead ends and push-only instructions.\n- Tests: one-click sample creates repo/commit/workflow and starts a run; run passes with real shell commands (fake queue/advance); duplicate click idempotency; cleanup on failure; E2E for the sample path if practical.\n\n## Acceptance criteria\n\n- [ ] A new user can click once and watch a passing run in a seeded repo.\n- [ ] Sample data is clean, quick, shell-only, and clearly explained.\n- [ ] Duplicate/failed creation handled; inline errors.\n- [ ] Empty states guide the next action.\n- [ ] Tests pass.\n\n## Out of scope\n\nInteractive tour libraries, sample agent/LLM runs, demo deployments.\n\n## Dependencies\n\nRecommended after `#3` (new repository page) and `#2`.",
+        "F10": "Idempotency: the action first finds the user's existing sample repository (Repository::is_sample, names sample, sample-N); a second click reuses it and redirects to its latest build, starting a manual run only when none exists. New names are the first free candidate in sample, sample-2, sample-3, ... under the global unique(Repository::name) constraint; creation runs under the existing REPOSITORY_CREATION mutex (src/support/git.rs:38) so concurrent clicks serialize.",
+        "F100": "No half-seeded repository is visible or reusable",
+        "F101": "409 refusal naming the failed step; directory removed and row deleted",
+        "F102": "A row or directory left behind on handled errors",
+        "F103": "Process kill between row creation and cleanup leaves an orphan (single point of failure: the request process itself); owner host ops/retention, not reachable via the public port",
+        "F104": "The name sample (or sample-N) is already taken by another user",
+        "F105": "Global name uniqueness",
+        "F106": "sample_name picks the next free candidate",
+        "F107": "Overwriting or colliding with the existing row",
+        "F108": "None",
+        "F109": "Direct POST /repositories with name sample (skipping the sample action)",
+        "F11": "Seed content is fixed constants owned by the sample action: README.md explaining what to try, notes/hello.txt, and .kiln/workflows/hello.toml with on = [manual, push], one parallel pair (greet, check-readme) and one needs edge (summarize needs both); steps use only shell builtins present in the runtime (sh -c echo, test -f): no uses: agent steps, no network, no installs, no LLM.",
+        "F110": "Creation validation and uniqueness still apply",
+        "F111": "A user-owned repo named sample renders the guided checklist for itself",
+        "F112": "No privilege, no run, no seed content is gained",
+        "F113": "Cosmetic checklist visibility on a hand-made repo; dismissible",
+        "F114": "The run depends on the queue worker advancing BuildPipeline; a single POST handler is the only sample entry",
+        "F115": "The build is recorded Queued immediately and the run page shows it live",
+        "F116": "The user watches the run advance as the existing worker picks it up",
+        "F117": "The sample action must never bypass the queue or fake a pass",
+        "F118": "If no worker runs, the build stays Queued (existing platform behavior, owner: queue infrastructure)",
+        "F119": "Owns create_sample, sample_name, SAMPLE_FILES and the hello.toml constant; the single writer of sample repositories and runs.",
+        "F12": "Firing reuses the existing manual-run path: crate::jobs::start_runs(repository.id, default_branch, head_sha, manual, None, Some(.kiln/workflows/hello.toml), force=true) (src/jobs/after_push.rs:90), then redirect to builds::show with the new build id so the user lands on the live run page.",
+        "F120": "Focused handler for POST /sample-repository; authorizes the user and redirects to the build.",
+        "F121": "Registers POST /sample-repository inside the Authenticate group.",
+        "F122": "Exports the new handler module.",
+        "F123": "Adds seed_sample_repository; extracts the shared commit-files helper (prefactoring).",
+        "F124": "Adds is_sample, the sample-name rule owner read by the action and the S2 handlers.",
+        "F125": "Feature tests: creation+run, passing run with real shell, idempotency, cleanup on failure.",
+        "F126": "E2E sample journey: register, one click, watch the passing run.",
+        "F127": "A fresh authenticated user POSTs /sample-repository",
+        "F128": "303 redirect to /builds/{id}; O2 holds (one sample Repository row, seeded tree, one manual Build on hello.toml); after the queue advances, O3 holds (Succeeded with all steps Succeeded)",
+        "F129": "A second POST adds no Repository row and redirects to the existing latest build (O4); with git push faked to fail the response is 409, the row count is unchanged and the repository directory is gone",
+        "F13": "Ordering: support::create_repository, then seed, then support::install_default_branch_hook last, because the pre-receive hook refuses direct pushes to the default branch (src/support/git.rs:95); repositories::store uses the same order.",
+        "F130": "Extract commit_files_to_default_branch(repository_id, files) in src/support/git.rs from seed_repository's clone/write/add/commit/push skeleton (L1 extract); seed_sample_repository calls it with SAMPLE_FILES. Behavior unchanged; follow-up change: the sample seeder and any future seeder share one commit path.",
+        "F131": "seed_repository output is byte-identical: same README/workflow rendering, same commit message, same push to the default branch",
+        "F132": "seed_repository's clone/write/add/commit/push skeleton becomes a shared commit_files_to_default_branch helper; the new seed_sample_repository reuses it with SAMPLE_FILES, so both seeders commit through one owner. CREATE_NEW rejected: a second commit path would duplicate the git adapter's rule.",
+        "F133": "S1 fires the run through the existing manual path with only_path = .kiln/workflows/hello.toml and force = true, exactly like workflow_runs::store; no new firing code.",
+        "F134": "New seeder plus extracted helper; seed_repository behavior preserved by the existing tests/repositories.rs oracle (see prefactoring).",
+        "F135": "One additive route; no existing route changes.",
+        "F136": "The sample seeder produces a file in the existing format; the constant is parsed at seed time so a format drift fails the action, not the user's run.",
+        "F137": "start_runs/launch_build read the file from git and parse it with the same parser; no format change, consumers unchanged.",
+        "F138": "The seeded hello.toml is consumed by the real run pipeline and the run passes with real shell commands (fake queue/advance), without network, installs, or LLM",
+        "F139": "O3: after advancing the queue the Build and all three job steps are Succeeded",
+        "F14": "Failure cleanup mirrors repositories::store: on any seeding error remove the repository directory, delete the row, and return support::refused (409) whose message the Error page and shared error props render inline next to the originating page.",
+        "F140": "The dismissible 3-step checklist (open a change request, edit and commit in the browser, land on passing evidence) with links and localStorage dismissal; no existing component owns a checklist (verified in resources/js/components).",
+        "F141": "First-run empty state gains the Try a sample repository action (POST) beside New repository, plus the checklist when a sample repo exists.",
+        "F142": "Runs/workflows/CR empty states gain the sample action and the checklist when the repository is_sample.",
+        "F143": "Gains an empty state with the next action (open a change request) and the sample action; today it renders a bare list with no empty state.",
+        "F144": "Shows the checklist on a sample repo's run page, linking to open a CR, edit+commit in the browser, and land.",
+        "F145": "Adds an action destination (not just navigation) that POSTs /sample-repository via router.post.",
+        "F146": "Palette props carry the sample-action entry (additive).",
+        "F147": "Pass additive is_sample / sample props computed via Repository::is_sample.",
+        "F148": "E2E for the onboarding path: empty states, sample action from palette, checklist links and dismissal.",
+        "F149": "A fresh user opens / (and the repository and change-request pages) with no repositories; after running the sample, the run page and dashboard show the checklist; the palette offers the sample action",
+        "F15": "Checklist dismissal persists only in browser localStorage (key kiln:sample-checklist); no database migration, no user field; the checklist is non-blocking and renders only for sample repositories.",
+        "F150": "Empty states show a clear next action plus Try a sample repository (POST /sample-repository); after the sample, a dismissible checklist links 1) open a change request, 2) edit and commit in the browser (/change-requests/{id}/files), 3) land on passing evidence (/change-requests/{id})",
+        "F151": "Dismissal persists across reload via localStorage and never blocks rendering; non-sample repositories never show the checklist; the palette entry POSTs and lands on the run page",
+        "F152": "All new/extended empty states render through the existing EmptyState component with the sample action as a child.",
+        "F153": "The Repository model is extended with is_sample beside ensure_writable; handlers read the model-owned rule via props and never re-derive the name pattern in TS.",
+        "F154": "No existing component owns a dismissible checklist; the palette, pages and EmptyState are distinct concerns, so a new single-component file is the owner.",
+        "F155": "Additive UI only: sample action button, checklist mount, palette action entry; no existing element's behavior changes for non-sample repos.",
+        "F156": "S2 touches no persisted or wire contract: page/palette props are additive and produced and consumed in the same deployable and commit, so the primary oracle (e2e) and npm run types:check cover it; the seeded-file contract test lives in S1.",
+        "F157": "Each touched page file holds one default-export component and the palette one component; the new checklist is a new single-component file; no touched file holds several types, so no split/move applies.",
+        "F158": "The guided checklist renders only for sample repositories (is_sample prop), is dismissible, persists dismissal only in localStorage, and never blocks the page",
+        "F159": "checklist visible on sample repo run/dashboard; dismissed state survives reload; absent on a non-sample repo",
+        "F16": "Sample-name rule owner: Repository::is_sample (src/models/repository.rs) decides whether a name is a sample name (sample or sample-<digits>); the action, dashboard, repositories::show and builds::show all read it, so one module owns the rule.",
+        "F160": "Closed finite UI domain observed through the public pages; the e2e oracle falsifies blocking or persistence bugs.",
+        "F161": "onboarding UI safety",
+        "F162": "The checklist is read-only UI: it renders from props, dismissal writes only localStorage, and no dead end is introduced (every empty state carries a next action); P2 law is finite-tested by the e2e oracle",
+        "F163": "onboarding UI public reachability",
+        "F164": "Dashboard /, Repositories/Show, ChangeRequests/Index, Builds/Show and the command palette are public pages; the sample action is reachable from each empty state and from the palette (targets; boundaries)",
+        "F165": "A signed-in user who clicks \"Try a sample repository\" once lands directly on the live run page of a passing run — no terminal, no LLM provider, no manual setup.",
+        "F166": "Not yet evidenced: a single click from a signed-in session reaches the live run page of a passing run without terminal, LLM provider, or manual setup.",
+        "F167": "The sample repository is uniquely named and seeded so that its run passes.",
+        "F168": "Not yet evidenced: unique repository naming plus seeding that produces a passing run.",
+        "F169": "Clicking \"Try a sample repository\" a second time creates no duplicate sample repository and no duplicate run.",
+        "F17": "Formal verification: not applicable at size M; no new temporal or fairness law is introduced. Idempotency is excluded by the unique constraint plus creation mutex and observed by finite feature tests. Diagnostic: Jev/typesafe is unavailable in this environment (no connector present), so no Jev-backed semantic judgments were made; all code facts come from code-fact textsearch (noisy, live-source) plus direct file reads.",
+        "F170": "Not yet evidenced: a second click is idempotent — no duplicate repository or run.",
+        "F171": "When seeding fails, the partial sample artifacts are cleaned up and the failure is reported inline on the page.",
+        "F172": "Not yet evidenced: seeding failure cleans up partial artifacts and reports inline.",
+        "F173": "On first run, the empty states of the Dashboard, repository, and change-request pages each show a clear next action and a short explanation of the change-request loop.",
+        "F174": "Not yet evidenced: all three first-run empty states show a clear next action plus a short change-request-loop explanation.",
+        "F175": "After the sample run, a dismissible guided checklist links each next step — open a change request, edit and commit in the browser, land on passing evidence — to the right place.",
+        "F176": "Not yet evidenced: a dismissible guided checklist after the sample links each next step to the right place.",
+        "F177": "A fresh signed-in user clicks Try a sample repository once",
+        "F178": "A 303 redirect to the new run page; exactly one sample repository owned by the user, its default branch seeded to exactly a README, a small text file and the sample workflow file; one manual run on that workflow; after the queue advances, the run and all three of its job steps are Succeeded through real shell commands",
+        "F179": "One click lands the user on the live run page of a passing run in a uniquely named seeded sample repository, with no terminal, LLM provider or manual setup",
+        "F18": "No broad property test: no PBT crate is declared in Cargo.toml and every sample-repo law has a closed finite domain (fixed seed constants, two-click idempotency, name choice over small candidate sets), so laws use native finite examples at the smallest falsifying boundary (pure functions and the HTTP port), per nw-property-based-testing closed-domain rule.",
+        "F180": "The seeded README and text file could drift byte-wise from the action's constants while the tree set, the parsed workflow structure and the passing run stay intact",
+        "F181": "The same signed-in user clicks Try a sample repository a second time",
+        "F182": "The click redirects to the existing latest run of the same single sample repository; no second repository row and no second run appear",
+        "F183": "Clicking again creates no duplicate repository and no duplicate run",
+        "F184": "One signed-in user clicks Try a sample repository twice at the same moment",
+        "F185": "Both clicks redirect and exactly one sample repository row exists for the user",
+        "F186": "Double-clicks or two tabs cannot create duplicate sample repositories",
+        "F187": "A signed-in user clicks Try a sample repository while the seeding push fails",
+        "F188": "A 409 refusal; the user's repository count is unchanged and no repository directory is left on disk",
+        "F189": "A seeding failure removes the half-made sample and reports the error inline",
+        "F19": "The sample workflow runs only shell commands that exist in the runtime image (sh -c with echo, test); no uses: agent steps, no Person gates, no network, no package installs, no LLM provider (out of scope).",
+        "F190": "The refusal message's exact wording is not pinned; only the status and the cleanup are asserted",
+        "F191": "A signed-in user clicks Try a sample repository while the first candidate name is already taken by someone else",
+        "F192": "The created sample repository takes the next free candidate name",
+        "F193": "Every sample gets a unique, valid name even when the first candidate is taken",
+        "F194": "A signed-in user clicks Try a sample repository while the first two candidate names are already taken",
+        "F195": "The created sample repository takes the third candidate name",
+        "F196": "The sample name walks forward over taken candidates in order",
+        "F197": "A signed-in user clicks Try a sample repository while only the second candidate name is taken, leaving a gap",
+        "F198": "The created sample repository takes the first candidate name, which is still free",
+        "F199": "A gap in taken names does not skip the first free candidate",
+        "F2": "A new account clicks once and watches a passing run in a seeded sample repository, then follows guided next steps through the change-request loop",
+        "F20": "Repository names match \\A[\\w.-]+\\z and are globally unique (unique(Repository::name) in NewRepository); sample names are sample, sample-N.",
+        "F200": "A signed-in user clicks Try a sample repository while only an unrelated repository name is taken",
+        "F201": "The created sample repository still takes the first candidate name",
+        "F202": "Unrelated names never consume a sample candidate",
+        "F203": "A signed-out visitor uses the sample action",
+        "F206": "A signed-in user clicks Try a sample repository again after their sample repository was archived",
+        "F207": "A 409 refusal; the sample repository row remains and no new run starts",
+        "F208": "An archived sample is reused as-is and refuses a new run instead of being duplicated or deleted",
+        "F209": "A fresh account registers in the browser and clicks Try a sample repository once, then clicks again",
+        "F21": "The sample run fires on the default branch through the existing pipeline (trigger manual or push) and must pass in seconds; runner limits and the 30-minute step timeout are unchanged.",
+        "F210": "The first click lands on a run page that shows the run succeeded; the second click lands on the same run",
+        "F211": "A new account watches a passing sample run from one click, with no terminal, LLM provider or manual setup",
+        "F212": "A redirect to the login page, and the repositories table still holds zero rows afterwards",
+        "F213": "Only a signed-in user can start a sample; a guest's click creates nothing",
+        "F214": "A fresh signed-in user with no repositories opens the dashboard and opens the command palette",
+        "F215": "The palette lists a Try a sample repository entry that POSTs /sample-repository instead of navigating to a page",
+        "F216": "The command palette offers the one-click sample from any page, so a first-run user finds it without reading the dashboard",
+        "F217": "A fresh signed-in user with no repositories opens the dashboard",
+        "F218": "The first-run empty state shows the change-request loop explanation and a Try a sample repository action that POSTs /sample-repository, and carries no checklist while no sample repository exists",
+        "F219": "The dashboard first-run empty state guides to a clear next action instead of a dead end",
+        "F22": "Clicking twice creates no duplicate repository; a seeding failure removes the repository row and directory and reports inline (409 refusal with a person-actionable reason).",
+        "F220": "A signed-in user who already has a sample repository opens the dashboard",
+        "F221": "The payload names the sample repository with its id, name and link so the guided checklist renders there",
+        "F222": "After the sample, the dashboard shows the guided next-steps checklist",
+        "F223": "A signed-in user opens the page of their sample repository",
+        "F224": "The page is marked as a sample and offers the Try a sample repository action in its empty states, and the command palette offers it too",
+        "F225": "The repository page explains the change-request loop and offers the sample action in its runs, workflows and change-request empty states",
+        "F226": "A signed-in user opens the page of an ordinary repository",
+        "F227": "The page is not marked as a sample, so no checklist ever renders for it",
+        "F228": "Non-sample repositories never show the guided checklist",
+        "F229": "This row also passes if the page omits the sample props for every repository; the sample-marked rows in the same oracle catch that omission",
+        "F23": "Empty states and the guided checklist never block: dismissible, localStorage-only persistence, clear next action on Dashboard, repository and change-request pages, no push-only instructions.",
+        "F230": "A signed-in user opens the change-request page of their sample repository while it has no change requests",
+        "F231": "The empty state offers the next action, open a change request, plus the Try a sample repository action, and marks the repository as a sample",
+        "F232": "The change-request page guides a first-run user to the next action instead of rendering a bare list",
+        "F233": "A signed-in user opens the run page of a run on their sample repository after opening a change request on it",
+        "F234": "The run is marked as a sample and the payload carries the repository and the change request, so the checklist links to open a change request, edit and commit in the browser at /change-requests/{id}/files, and land on passing evidence at /change-requests/{id}",
+        "F235": "After the sample, the run page shows the dismissible checklist with each step linked to the right place",
+        "F236": "A signed-in user opens the run page of a run on an ordinary repository",
+        "F237": "The run is not marked as a sample and carries no checklist context, so no checklist renders",
+        "F238": "Non-sample runs never show the guided checklist",
+        "F239": "This row also passes if the run page omits the sample props for every run; the sample-run row in the same oracle catches that omission",
+        "F24": "Out of scope: interactive tour libraries, sample agent/LLM runs, demo deployments. Test budget: the new tests stay inside the default CI suite share (300 s total).",
+        "F240": "A fresh account registers in the browser, triggers the sample from the command palette, and follows the checklist on the resulting run page",
+        "F241": "The empty states show the sample action and a next action; the palette entry POSTs and lands on the run page; the checklist links each step to open a change request, edit and commit in the browser, and land on passing evidence; dismissing the checklist persists across reloads through localStorage and never blocks rendering; an ordinary repository never shows the checklist",
+        "F242": "A new account follows the guided onboarding from one click through the change-request loop, and the checklist dismissal sticks across pages",
+        "F243": "The seeded default branch holds exactly the README, the small text file and the sample workflow file, and the workflow parses with the manual trigger, two root jobs forming a parallel pair, and one job needing both roots",
+        "F244": "One click seeds a clean, quick, shell-only sample that the real pipeline can parse and run",
+        "F245": "A signed-in user clicks Try a sample repository while earlier candidate names are already taken, including gaps and unrelated names",
+        "F246": "The sample takes the first free candidate name in order, never a taken one",
+        "F247": "Every sample gets a unique, valid name even when earlier candidates are taken",
+        "F248": "Feature e2e driver tests/e2e/sample-repo.mjs (run with BASE_URL/CHROME_PATH against the booted lane app) passed: fresh registered account POSTs /sample-repository, the 303 is followed to a run page /builds/3, the page shows a 'succeeded' status, and a second POST lands on the same /builds/3 URL (no duplicate).",
+        "F249": "Custom HTTP+browser probe of POST /sample-repository: response 303 with Location .../builds/7; in the scratch DB build 7 is status=succeeded, trigger=manual, workflow_path=.kiln/workflows/hello.toml, all 3 build_steps succeeded, wall time ~0.03s, and the user has llm_provider=null (no LLM provider, no terminal, no manual setup). A fresh page load of /builds/7 renders a visible 'succeeded' span. A second POST returns 303 to the same /builds/7; the dashboard still lists exactly 1 repository, the repository page lists exactly 1 run, and the repositories row count in the DB is unchanged.",
+        "F25": "The manual firing path already validates branch/sha, parses the workflow, creates the Build with force and starts the concurrency slot; the sample action calls it exactly as workflow_runs::store does (src/http/handlers/workflow_runs.rs:95).",
+        "F250": "Sample naming and seeding: two fresh users received differently named sample repositories (sample-5 and sample-6); git ls-tree of the sample repository's default branch shows exactly .kiln/workflows/hello.toml, README.md, notes/hello.txt under a single 'Seed the sample repository' commit; the manual build on hello.toml succeeded.",
+        "F251": "Seeding-failure probe (git failure faked by occupying the next repository git path with a plain file): POST /sample-repository answers 409 and the rendered error page states inline what failed - '409 - the sample repository was created but its setup failed: the command git init --bare --initial-branch=main ./storage/repos/6000.git failed with exit code 128 ... fatal: cannot mkdir ./storage/repos/6000.git: file exists' - with links back to the dashboard; the repositories row count is unchanged, no repository directory or storage/init temp dir is left behind, and after removing the obstacle the very same click succeeds (303 to /builds/13).",
+        "F252": "Feature e2e driver tests/e2e/sample-onboarding.mjs passed end-to-end in a real browser: first-run dashboard empty state shows the loop explanation ('Three steps and your work lands on passing evidence:') plus a 'Try a sample repository' button; the Cmd+K command palette offers the sample action which POSTs and lands on /builds/{id}; the run page shows a dismiss button and 'open a change request' linking to /repositories/{id}/change-requests; the change-request page empty state offers 'Open change request' and the sample action; after opening a change request the run page links to /change-requests/{id}/files (edit in browser) and /change-requests/{id} (land/evidence); an ordinary repository never shows the checklist; dismissing the checklist persists across reloads and across to the dashboard (localStorage) and never blocks rendering.",
+        "F253": "First-run repository page probe: a fresh user's ordinary (non-sample) repository page shows a clear next action and an explanation of the change-request loop, and carries no guided-checklist dismiss button; combined with the onboarding driver, the dashboard, repository, and change-request pages each show a next action plus loop explanation on first run.",
+        "F254": "Guided-checklist probe on a fresh sample run (/builds/10, succeeded in ~0.028s with 3/3 steps succeeded): the run page renders a dismiss button, 'open a change request' text and a link to /repositories/{id}/change-requests; after opening a change request in the browser the same run page links to /change-requests/{id}/files and /change-requests/{id}; clicking dismiss and reloading leaves zero dismiss buttons (localStorage persistence) while the page still renders; the dashboard and the repository page also show the checklist after the sample.",
+        "F255": "Examiner environment for the probes",
+        "F256": "The declared e2e suite's first two runs failed for environment reasons only: the lane storage dir was root-owned (git init permission denied) and no reverb websocket server ran (pages never live-updated); after chowning storage, rebuilding public/build with a VITE reverb key, and starting reverb:start + queue:work alongside serve, the suite passed (exit 0) and all feature probes behaved as recorded.",
+        "F257": "Scratch Postgres database kiln_examine_scratch on the kiln_default docker network; app booted from the lane as target/release/kiln serve on 127.0.0.1:8123 with queue:work and reverb:start; probes via tests/e2e/*.mjs with BASE_URL and CHROME_PATH=/usr/bin/google-chrome plus custom drivers in the examination workspace scratch.",
+        "F258": "/tmp/nwdes-examine-4hf3yhak/scratch",
+        "F26": "Bare-repo creation, the default-branch hook install and storage paths are the existing git adapter (create_repository at :38, install_default_branch_hook at :95, repository_dir); the sample action composes them in the same order as repositories::store.",
+        "F27": "The 409 refusal with a person-actionable message is the app's existing inline error report.",
+        "F28": "sample.created and sample.run_started land in the journey log and notifications like repository.created does.",
+        "F29": "definition::parse (parse at :30) owns the workflow format; hello.toml is parsed at seed time (fail fast on the constant) and again by the pipeline at fire time.",
+        "F3": "A signed-in user clicks \"Try a sample repository\" once and lands on a live run page of a passing run in a uniquely named, seeded sample repository — no terminal, no LLM provider, no manual setup; a second click creates no duplicate, and a seeding failure cleans up and reports inline.",
+        "F30": "S2 empty states reuse the existing EmptyState component; the sample action button is added inside it.",
+        "F31": "The palette destination list gains an action entry that POSTs /sample-repository; navigation destinations stay unchanged.",
+        "F32": "Test fixtures reuse the existing seeding helper; the new tests add a sample-specific fixture beside it.",
+        "F33": "Adds the POST /sample-repository route inside the Authenticate group.",
+        "F34": "Adds seed_sample_repository and extracts the shared commit-files-to-default-branch helper used by seed_repository (behavior unchanged, see S1 prefactoring).",
+        "F35": "Adds Repository::is_sample, the single owner of the sample-name rule.",
+        "F36": "Show handlers pass additive is_sample / sample props for the empty states and checklist (S2).",
+        "F37": "S2 UI: sample action in empty states and palette, guided checklist on run/repo/dashboard.",
+        "F38": "Palette props gain a sample-action entry (additive).",
+        "F39": "No migration: checklist dismissal lives in localStorage; sample repos are ordinary Repository rows.",
+        "F4": "First-run empty states across the Dashboard, repository, and change-request pages show a clear next action and a short explanation of the change-request loop, and after the sample a dismissible guided checklist links each next step (open a change request, edit and commit in the browser, land on passing evidence) to the right place.",
+        "F40": "The sample action is a new producer in the same namespace; it generates sample/sample-N names and respects the same constraint; validation is unchanged.",
+        "F41": "Lists and palette render names opaquely; no consumer branches on the sample namespace except Repository::is_sample, which owns the rule.",
+        "F42": "Only additive: palette gains a sample-action entry; no existing prop changes shape.",
+        "F43": "Additive optional is_sample / sample props; pages read them only for the checklist and empty states.",
+        "F44": "The change adds no new dependency direction, layer, or boundary law: handlers -> actions -> support is already enforced by compilation and the existing suite (cargo test, clippy). The existing general laws are unchanged and not violated by an additive route/handler/action; no costly uncovered boundary is introduced, so no new guard row is needed.",
+        "F45": "POST /sample-repository (Inertia form post, authenticated user) plus read-only page props on Dashboard/Repositories/Show/Builds/Show",
+        "F46": "git adapter src/support/git.rs",
+        "F47": "queue adapter BuildPipeline via crate::jobs::start_runs (src/jobs/after_push.rs:90)",
+        "F48": "database models Repository/Build/JourneyEvent",
+        "F49": "http handlers -> actions -> support/workflows; all effects confined to support adapters and the queue; React pages read props only",
+        "F5": "Clicking \"Try a sample repository\" creates a uniquely named repository seeded with a README, a small text file, and .kiln/workflows/hello.toml (shell-only jobs: one parallel pair, one needs dependency), commits them on the default branch, and starts a manual run through the existing pipeline that passes in seconds without network, installs, or LLM; clicking again reuses the same repository, and a seeding failure removes the repository and reports the error inline.",
+        "F50": "Any seeding step fails (clone, write, git add/commit, git push)",
+        "F51": "409 response whose message names the failed step; Repository row count for the user unchanged and the git directory absent (O1, O2)",
+        "F52": ".kiln/workflows/hello.toml is missing or unparseable at fire time (user deleted or broke it)",
+        "F53": "start_runs returns refused, or the run fails loudly with the file named (existing exists_run/fail_build behavior in src/jobs/after_push.rs); no silent pass",
+        "F54": "The existing sample repository is archived between clicks",
+        "F55": "repository.ensure_writable refuses the run start with the archived message; the repo is reused without a new run",
+        "F56": "POST /sample-repository responds 303 redirect to /builds/{id} on success, or 409 with a refusal message on seeding failure",
+        "F57": "which internal step failed beyond the message text",
+        "F58": "After one click: exactly one Repository row owned by the user with a sample name; the default-branch tree holds README.md, notes/hello.txt, .kiln/workflows/hello.toml; one Build row with trigger manual and workflow_path .kiln/workflows/hello.toml",
+        "F59": "commit sha identity and byte content beyond equality with the seed constants",
+        "F6": "One click to a passing sample run",
+        "F60": "After the queue advances the build, BuildStatus is Succeeded and every BuildStep (greet, check-readme, summarize) is Succeeded",
+        "F61": "wall-clock duration and intra-wave parallelism; only final statuses and the needs wave order are observed",
+        "F62": "A second POST adds no Repository row and redirects to the existing latest build of the sample repository",
+        "F63": "whether the first click's build is still running or already finished",
+        "F64": "Two clicks are equal iff they resolve to the same Repository id; the second click creates no new Repository and no new Build when a hello.toml build exists at the default-branch head",
+        "F65": "A user owns at most one sample repository (idempotency): after any number of POST /sample-repository calls there is exactly one Repository row with user_id = user and is_sample(name)",
+        "F66": "two sequential POSTs",
+        "F67": "two concurrent POSTs serialized by REPOSITORY_CREATION + unique(Repository::name)",
+        "F68": "Closed finite domain: the public HTTP port is the smallest falsifying boundary; feature test asserts the row count stays 1.",
+        "F69": "The seeded default-branch tree is exactly {README.md, notes/hello.txt, .kiln/workflows/hello.toml} with byte-equal content to SAMPLE_FILES",
+        "F7": "The Dashboard/repository/change-request first-run empty states and the command palette offer the sample action and a clear next action explaining the change-request loop; after the sample, a dismissible guided checklist on the run, repository, and dashboard pages links to opening a change request, editing and committing in the browser, and landing on passing evidence.",
+        "F70": "git ls-tree -r --name-only <default> after seeding",
+        "F71": "Fixed constant inputs; a finite tree comparison falsifies any drift.",
+        "F72": "hello.toml parses via definition::parse, declares the manual trigger, has two root jobs (one parallel wave) and one job whose needs cover both roots",
+        "F73": "definition::parse(.kiln/workflows/hello.toml, SAMPLE hello) then manual() and job/needs inspection",
+        "F74": "The workflow text is a fixed constant; finite assertions on the parsed structure falsify any edit.",
+        "F75": "sample_name(taken) never returns a name in taken and returns the first free candidate in the order sample, sample-2, sample-3, ...",
+        "F76": "taken = {}, {sample}, {sample, sample-2}, {sample-2} (gap case), {other}",
+        "F77": "Pure function over name sets; the closed candidate sequence makes exhaustive small examples adequate. No PBT crate is declared, so no broad generator is designed; the unit boundary is the smallest falsifying one.",
+        "F78": "Every generated sample repository name matches \\A[\\w.-]+\\z and is unique in the repositories table",
+        "F79": "A malformed or duplicate name would be rejected by validation/the unique constraint and break creation, or collide with another user's repository",
+        "F8": "Guided first-run onboarding UI",
+        "F80": "candidate names generated by sample_name: sample, sample-N (lowercase letters and digits plus dash)",
+        "F81": "The repository page and palette render the created name; POST /repositories validation unchanged",
+        "F82": "A user can still hand-create a repository named sample via POST /repositories; the only effect is that the checklist renders for it (cosmetic, non-blocking). No public raw constructor bypasses sample_name.",
+        "F83": "A user-owned repository whose name is_sample (sample, sample-N) with a seeded default branch and a manual Build on .kiln/workflows/hello.toml",
+        "F84": "Two sample repositories for one user; a Repository row or git directory surviving a handled seeding failure; new runs on an archived sample repository (ensure_writable refuses)",
+        "F85": "An orphaned Repository row plus git directory when the process is killed between row creation and cleanup; not reachable through the public port, owned by host ops/retention",
+        "F86": "sample creation safety",
+        "F87": "Invalid sample states are excluded by construction: sample_name generates only \\w[-\\w]* names, unique(Repository::name) plus the creation mutex exclude duplicates, and every refusal path runs before any write is visible (decisions 2, 5, 7; claim 1; states)",
+        "F88": "sample creation inhabitation",
+        "F89": "A fresh authenticated user can construct the value through the public POST: create_sample has a total path from admitted input (the user) to a public observation (redirect to /builds/{id}, O1/O2); no unseeded cycle",
+        "F9": "Driving port: POST /sample-repository (authenticated Inertia post) in a new focused handler src/http/handlers/sample_repository.rs delegating to a new action src/actions/sample_repository.rs; route added in src/routes/web.rs. Paradigm object_oriented, matching the other web features (models + policies + handlers + actions).",
+        "F90": "public reachability of the passing run",
+        "F91": "POST /sample-repository -> create_sample -> start_runs -> Build row -> redirect to builds::show is a public driving port; the run page is the public observation (boundaries; O1-O3)",
+        "F92": "run liveness",
+        "F93": "A queued build is advanced by the existing queue worker via start_if_free -> BuildPipeline (src/jobs/after_push.rs:108, existing tests in tests/workflows.rs); no new fairness assumption is introduced, so the existing liveness evidence carries",
+        "F94": "Two concurrent POST /sample-repository clicks (double-click or two tabs)",
+        "F95": "At most one sample repository per user",
+        "F96": "The second request waits on the REPOSITORY_CREATION mutex, then finds the existing sample and redirects to it",
+        "F97": "Duplicate sample repositories or duplicate builds at the same head",
+        "F98": "None when the unique(Repository::name) constraint holds; a unique-violation race retries with the next suffix",
+        "F99": "A git step (clone/write/commit/push) fails during seeding"
+    },
+    "outside": {
+        "notes": [
+            {
+                "how": "F257",
+                "locator": "F258",
+                "what": "F255",
+                "why": "F256"
+            }
+        ]
+    },
+    "product": {
+        "promises": [
+            {
+                "id": "P1",
+                "kind": "Outcome",
+                "text": "F3"
+            },
+            {
+                "id": "P2",
+                "kind": "Outcome",
+                "text": "F4"
+            }
+        ],
+        "slices": [
+            {
+                "id": "S1",
+                "observation": "F5",
+                "promises": ["P1"],
+                "work": {
+                    "size": "M",
+                    "value": "F6"
+                }
+            },
+            {
+                "id": "S2",
+                "observation": "F7",
+                "promises": ["P2"],
+                "work": {
+                    "size": "S",
+                    "value": "F8"
+                }
+            }
+        ]
+    },
+    "request": "F1",
+    "schema": "nwdes.handoff",
+    "scope": {
+        "id": "sample-repo",
+        "kind": "Feature"
+    },
+    "version": 4,
+    "work": {
+        "size": "M",
+        "value": "F2"
+    }
+}

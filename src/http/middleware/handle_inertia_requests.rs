@@ -46,7 +46,12 @@ impl inertia::Middleware for HandleInertiaRequests {
 /// anywhere without a page visit first.
 async fn palette(user: Option<&User>) -> laravel::Result<serde_json::Value> {
     let Some(user) = user else {
-        return Ok(serde_json::json!({ "repositories": [], "change_requests": [], "runs": [] }));
+        return Ok(serde_json::json!({
+            "repositories": [],
+            "change_requests": [],
+            "runs": [],
+            "sample_action": crate::http::handlers::sample_repository::action_prop(),
+        }));
     };
 
     let member_ids: Vec<u64> = Membership::query()
@@ -118,5 +123,8 @@ async fn palette(user: Option<&User>) -> laravel::Result<serde_json::Value> {
             })
             .collect::<Result<Vec<_>, _>>()
             .map_err(|error| laravel::Error::msg(error.to_string()))?,
+        // The sample action rides the palette everywhere: it POSTs, it never
+        // navigates, so the palette gains an action destination, not a page.
+        "sample_action": crate::http::handlers::sample_repository::action_prop(),
     }))
 }

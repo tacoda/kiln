@@ -128,12 +128,28 @@ pub async fn show(user: Authenticated<User>) -> laravel::Result<Page> {
         }));
     }
 
+    // The user's sample repository, if any, so the guided checklist can render
+    // on the dashboard once the sample exists; null before that.
+    let sample = repositories
+        .iter()
+        .find(|repository| Repository::is_sample(&repository.name))
+        .map(|repository| {
+            json!({
+                "id": repository.id,
+                "name": repository.name,
+                "link": format!("/repositories/{}", repository.id),
+            })
+        })
+        .unwrap_or(serde_json::Value::Null);
+
     Ok(inertia::render(
         "Dashboard",
         props! {
             change_requests,
             repositories => repository_items,
             notifications => notification_items,
+            sample_action => crate::http::handlers::sample_repository::action_prop(),
+            sample,
         },
     ))
 }

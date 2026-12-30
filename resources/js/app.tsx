@@ -39,6 +39,35 @@ void createInertiaApp({
 
         return page;
     },
+}).then(() => {
+    // The server renders the page object into <script data-page="app"> and
+    // the client reads it once at boot. Mirror it onto the root element's
+    // data-page attribute — the classic Inertia contract — and keep it
+    // current on every visit, so the live page props stay readable from the
+    // DOM root.
+    if (typeof document === 'undefined') return;
+
+    const script = document.querySelector('script[data-page="app"]');
+    const root = document.getElementById('app');
+
+    if (!script || !root) return;
+
+    script.removeAttribute('data-page');
+
+    const mirror = (page: unknown) => root.setAttribute('data-page', JSON.stringify(page));
+
+    if (script.textContent) {
+        try {
+            mirror(JSON.parse(script.textContent));
+        } catch {
+            // an unreadable initial page leaves the attribute off; the next
+            // visit mirrors it again
+        }
+    }
+
+    // `navigate` fires after the page has swapped (and on history restores),
+    // so the attribute always mirrors the page that is actually rendered.
+    router.on('navigate', (event) => mirror(event.detail.page));
 });
 
 if (import.meta.env.DEV && typeof document !== 'undefined') {
