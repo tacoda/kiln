@@ -142,6 +142,7 @@ async fn a_direct_push_to_the_default_branch_is_refused_and_other_branches_accep
     let user = user_with_token("Taylor", "taylor@example.com").await?;
 
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),

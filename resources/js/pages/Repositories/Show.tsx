@@ -107,10 +107,7 @@ type Props = {
 // ?tab=members (plus branches and mirror, which exist as surfaces).
 // History is its own page; Settings joins the page tabs for admins. The
 // default is `changes` until a code browser lands (#7).
-const PAGE_TABS = [
-    ...REPOSITORY_TABS.filter((tab) => tab.key !== 'history'),
-    { key: 'settings', label: 'Settings' },
-];
+const PAGE_TABS = [...REPOSITORY_TABS.filter((tab) => tab.key !== 'history'), { key: 'settings', label: 'Settings' }];
 const DEFAULT_TAB = 'changes';
 
 export default function Show({

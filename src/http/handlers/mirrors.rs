@@ -118,7 +118,6 @@ pub async fn store(
             .await?;
         }
     }
-    }
 
     Ok(redirect!(repositories::show, &repository))
 }

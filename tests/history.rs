@@ -465,7 +465,7 @@ async fn mirror_changes_record_history_without_the_token(app: Application) -> la
         .acting_as(&owner)
         .form([
             ("forge", "github"),
-            ("remote", "tacoda/kiln-demo"),
+            ("remote", "github.com/tacoda/kiln-demo"),
             ("token", "sekret-mirror-token"),
             ("branch", "main"),
         ])

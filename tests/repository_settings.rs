@@ -711,7 +711,7 @@ async fn mirrors_are_managed_from_settings_with_the_real_default_branch(app: App
     assert!(Mirror::find_or_fail(mirror.id).await?.enabled);
 
     let kinds = journey_kinds(repository.id).await?;
-    for kind in ["mirror.created", "mirror.updated", "mirror.disabled", "mirror.enabled"] {
+    for kind in ["mirror.added", "mirror.updated", "mirror.disabled", "mirror.enabled"] {
         assert!(kinds.contains(&kind.to_owned()), "{kinds:?}");
     }
 
@@ -869,7 +869,7 @@ async fn a_default_branch_change_keeps_push_protection_over_the_hook_and_http(ap
         .body(body)
         .await
         .assert_status(403)
-        .assert_see("direct pushes to release are disabled");
+        .assert_see("direct pushes to release (the default branch) are disabled");
 
     Ok(())
 }
