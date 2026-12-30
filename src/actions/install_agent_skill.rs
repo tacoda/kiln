@@ -55,6 +55,11 @@ pub async fn install_agent_skill(user: &User, name: &str, source: &str) -> larav
     let is_git_url = parsed.is_some() || source.starts_with("git@") || source.ends_with(".git");
     let scheme_url = parsed.is_some();
 
+    // K8: every token the user holds is a sanitization secret, so git output
+    // can never carry any of them — raw or percent-encoded — into a response
+    // or a log, on whichever failure path runs.
+    let secret_tokens = support::git_source::user_secret_tokens(user.id).await?;
+
     // K6: the install dir must stay under the configured base with no
     // symlink component — checked before anything is written and again
     // before the move.
@@ -73,22 +78,20 @@ pub async fn install_agent_skill(user: &User, name: &str, source: &str) -> larav
             )
             .await
             .map_err(|error| {
+                // K8/L2 on every failure path, not only scheme URLs: the
+                // message is sanitized before it becomes an error at all, so
+                // no token (raw or percent-encoded), userinfo or private IP
+                // survives into a response or a log.
                 let message = format!("couldn't clone the skill from {source}: {error}");
+                let secrets: Vec<&str> = secret_tokens.iter().map(String::as_str).collect();
+                let message = support::git_source::sanitize_error(&message, &secrets);
 
                 if scheme_url {
-                    // K8/L2: the refusal names the credential-free source and
-                    // carries no token (raw or percent-encoded) and no private IP.
-                    let secrets: Vec<&str> = credential
-                        .as_ref()
-                        .map(|(_, token)| token.as_str())
-                        .into_iter()
-                        .collect();
-
-                    laravel::Error::from(support::refused(support::git_source::sanitize_error(
-                        &message, &secrets,
-                    )))
+                    // The refusal names the credential-free source (409).
+                    laravel::Error::from(support::refused(message))
                 } else {
-                    // A bare git@/path.git source keeps the plain 500.
+                    // A bare path/.git source keeps the plain 500, whose
+                    // message the error page hides; it is sanitized too.
                     laravel::Error::msg(message)
                 }
             })?;

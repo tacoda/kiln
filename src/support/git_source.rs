@@ -10,6 +10,7 @@ use laravel::config;
 use laravel::process::Process;
 use laravel::time::ToSpan;
 
+use crate::models::GitSourceCredential;
 use crate::support;
 
 /// The environment variable carrying the token to the git child.
@@ -97,11 +98,31 @@ pub fn credential_helper_args() -> Vec<String> {
     ]
 }
 
-/// Parses an install source (K2): a bare local path returns `None`; a scheme
-/// URL must be http(s) or file:// without embedded user:pass@ — anything
-/// else is refused with 422 here, before any git process runs.
+/// Whether a source string is scp-style SSH syntax (`[user@]host:path`):
+/// git itself treats a colon before the first slash as scp-like, so the kiln
+/// refuses that shape outright — SSH sources are out of scope (issue #18)
+/// and must never reach a clone or receive a stored credential (K2).
+pub fn is_scp_style(source: &str) -> bool {
+    if source.contains("://") {
+        return false;
+    }
+
+    source.split('/').next().unwrap_or(source).contains(':')
+}
+
+/// Parses an install source (K2): a bare local path returns `None`; an
+/// scp-style/SSH source (`git@host:path`) is refused with 422 here, before
+/// any git process runs; a scheme URL must be http(s) or file:// without
+/// embedded user:pass@ — anything else is refused with 422 as well.
 pub fn parse_install_source(source: &str) -> laravel::Result<Option<ImportUrl>> {
     if !source.contains("://") {
+        if is_scp_style(source) {
+            laravel::abort!(
+                422,
+                "scp-style/SSH git sources (git@host:path) are not supported — use an https:// URL without embedded credentials"
+            );
+        }
+
         return Ok(None);
     }
 
@@ -112,6 +133,19 @@ pub fn parse_install_source(source: &str) -> laravel::Result<Option<ImportUrl>> 
             "the source URL must be an http(s) or file:// URL without embedded user:pass@ credentials"
         ),
     }
+}
+
+/// Every token a user has stored, decrypted, for the sanitizer (K8): a failure
+/// message is scrubbed of every token the user holds, not only the one the
+/// attempted clone carried — git output can quote any of them.
+pub async fn user_secret_tokens(user_id: u64) -> laravel::Result<Vec<String>> {
+    Ok(GitSourceCredential::query()
+        .filter(GitSourceCredential::user_id.eq(user_id))
+        .get()
+        .await?
+        .into_iter()
+        .map(|credential| (*credential.token).clone())
+        .collect())
 }
 
 /// The install staging directory a skill/plugin clone or copy lands in before

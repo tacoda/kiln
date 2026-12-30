@@ -150,11 +150,10 @@ pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>
 
             // The refusal is sanitized: no token (raw or percent-encoded),
             // no userinfo, no private IP metadata survives in it (K8, L2).
-            let secrets: Vec<&str> = credential
-                .as_ref()
-                .map(|(_, token)| token.as_str())
-                .into_iter()
-                .collect();
+            // Every token the user holds is a secret — git output can quote
+            // any of them, not only the credential this clone carried.
+            let tokens = support::git_source::user_secret_tokens(user.id).await?;
+            let secrets: Vec<&str> = tokens.iter().map(String::as_str).collect();
             let message = format!("the import from {url} failed — is the URL reachable and public? ({error})");
 
             return Err(support::refused(support::git_source::sanitize_error(&message, &secrets)).into());
@@ -190,8 +189,14 @@ pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>
 
             repository.delete().await?;
 
-            return Err(support::refused(format!(
-                "the repository was created but its first commit failed: {error}"
+            // K8: sanitized on this failure path too — no token or private IP
+            // metadata may survive into the refusal.
+            let tokens = support::git_source::user_secret_tokens(user.id).await?;
+            let secrets: Vec<&str> = tokens.iter().map(String::as_str).collect();
+
+            return Err(support::refused(support::git_source::sanitize_error(
+                &format!("the repository was created but its first commit failed: {error}"),
+                &secrets,
             ))
             .into());
         }
