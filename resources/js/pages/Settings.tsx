@@ -1,4 +1,4 @@
-import { Form } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
 
 import { Button } from '../components/button';
 import { FormField } from '../components/form_field';
@@ -20,11 +20,22 @@ type Props = {
     agent_plugins: { name: string; version: string; source: string; enabled: boolean }[];
 };
 
+/// The five anchored sections of the settings page; the nav links to each
+/// section's anchor.
+const SECTIONS = [
+    { id: 'account-security', label: 'Account & security' },
+    { id: 'git-token', label: 'Git access tokens' },
+    { id: 'agent-provider', label: 'Agent provider' },
+    { id: 'agent-capabilities', label: 'Agent capabilities' },
+    { id: 'skills-plugins', label: 'Skills & plugins' },
+] as const;
+
 export default function Settings({
     name,
     email,
     has_git_token,
     git_token,
+    llm_provider,
     llm_base_url,
     llm_model,
     llm_api_key_set,
@@ -41,8 +52,19 @@ export default function Settings({
                 <h1 className="font-mono text-xl text-ember-bright">settings</h1>
             </header>
 
-            <section className="mb-8 rounded-lg border border-kiln-border p-5">
-                <h2 className="mb-3 text-sm font-medium text-kiln-dim">Account</h2>
+            <nav
+                aria-label="Settings sections"
+                className="mb-8 flex flex-wrap gap-x-4 gap-y-1 rounded-lg border border-kiln-border p-3 font-mono text-xs"
+            >
+                {SECTIONS.map((section) => (
+                    <Link key={section.id} href={`#${section.id}`} className="text-kiln-dim hover:text-ember-bright">
+                        {section.label}
+                    </Link>
+                ))}
+            </nav>
+
+            <section id="account-security" className="mb-8 rounded-lg border border-kiln-border p-5">
+                <h2 className="mb-3 text-sm font-medium text-kiln-dim">Account &amp; security</h2>
                 <p className="mb-4 font-mono text-sm text-kiln-dim">
                     {name} · {email}
                 </p>
@@ -81,15 +103,13 @@ export default function Settings({
                             <Button type="submit" processing={processing}>
                                 Change password
                             </Button>
-                            {recentlySuccessful && (
-                                <p className="text-xs text-emerald-400">Password updated.</p>
-                            )}
+                            {recentlySuccessful && <p className="text-xs text-kiln-success">Password updated.</p>}
                         </>
                     )}
                 </Form>
             </section>
 
-            <section className="rounded-lg border border-kiln-border p-5">
+            <section id="git-token" className="mb-8 rounded-lg border border-kiln-border p-5">
                 <h2 className="mb-3 text-sm font-medium text-kiln-dim">Git access token</h2>
                 <p className="mb-4 text-sm text-kiln-dim">
                     Authenticates pushes over git's smart HTTP protocol. kiln stores only a SHA-256 of the token, so a
@@ -113,11 +133,17 @@ export default function Settings({
                     )}
                 </Form>
             </section>
-            <section className="rounded-lg border border-kiln-border p-5">
-                <h2 className="mb-3 text-sm font-medium text-kiln-dim">LLM provider</h2>
+
+            <section id="agent-provider" className="mb-8 rounded-lg border border-kiln-border p-5">
+                <h2 className="mb-3 text-sm font-medium text-kiln-dim">Agent provider</h2>
                 <p className="mb-4 text-sm text-kiln-dim">
                     Agent dispatches talk to an Anthropic-compatible endpoint. The key is stored encrypted and is never
                     shown again. Set a base URL to use a self-hosted gateway or proxy.
+                </p>
+
+                <p className="mb-4 font-mono text-xs text-kiln-muted">
+                    Stored: provider {llm_provider ?? 'none'} · base URL {llm_base_url ?? 'default'} · model{' '}
+                    {llm_model ?? 'default'} · key {llm_api_key_set ? 'set' : 'not set'}
                 </p>
 
                 {llm_api_key_set && <p className="mb-3 font-mono text-xs text-kiln-success">A key is stored.</p>}
@@ -163,8 +189,9 @@ export default function Settings({
                     )}
                 </Form>
             </section>
-            <section className="mt-8 rounded-lg border border-kiln-border p-5">
-                <h2 className="mb-3 text-sm font-medium text-kiln-dim">What agents can do</h2>
+
+            <section id="agent-capabilities" className="mb-8 rounded-lg border border-kiln-border p-5">
+                <h2 className="mb-3 text-sm font-medium text-kiln-dim">Agent capabilities</h2>
                 <p className="mb-4 text-sm text-kiln-dim">
                     Agents dispatched on your change requests get exactly these tools. External MCP servers add their
                     tools on top — one per line as <code className="font-mono">name url</code>.
@@ -207,8 +234,11 @@ export default function Settings({
                     )}
                 </Form>
             </section>
-            <section className="mt-8 rounded-lg border border-kiln-border p-5">
-                <h2 className="mb-3 text-sm font-medium text-kiln-dim">Agent skills</h2>
+
+            <section id="skills-plugins" className="mb-8 rounded-lg border border-kiln-border p-5">
+                <h2 className="mb-3 text-sm font-medium text-kiln-dim">Skills &amp; plugins</h2>
+
+                <h3 className="mb-2 font-mono text-xs uppercase tracking-wider text-kiln-muted">Skills</h3>
                 <p className="mb-4 text-sm text-kiln-dim">
                     Installed skills are injected into every agent you dispatch. Install from a git URL or a local
                     directory containing a <code className="font-mono">SKILL.md</code>.
@@ -254,9 +284,8 @@ export default function Settings({
                         </>
                     )}
                 </Form>
-            </section>
-            <section className="mt-8 rounded-lg border border-kiln-border p-5">
-                <h2 className="mb-3 text-sm font-medium text-kiln-dim">Agent plugins</h2>
+
+                <h3 className="mb-2 mt-8 font-mono text-xs uppercase tracking-wider text-kiln-muted">Plugins</h3>
                 <p className="mb-4 text-sm text-kiln-dim">
                     Agent plugins are packages that shape what your agents can do — instructions they follow and MCP
                     servers whose tools they gain. Install from a git URL or a local directory containing a{' '}
