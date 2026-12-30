@@ -156,18 +156,2214 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Paradigm</h2>
 
-<p>None.</p>
+<p>object_oriented</p>
 
 <h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Shell breakpoint is Tailwind md (768px): below md the fixed w-56 sidebar and ml-56 main margin are replaced by a top bar with a menu button opening a drawer; at md and up the current sidebar layout is kept (sidebar md:fixed md:w-56, main md:ml-56)
+</code></pre>
+<p>Governed slices: S1</p>
+
+<h4>D2</h4>
+
+<pre><code>AppLayout owns the single &lt;main&gt; landmark of every shell-wrapped document (id main-content, tabIndex -1); app.tsx keeps excluding Auth/* and Error from the wrapper, so Login/Register/Error keep exactly one own &lt;main&gt;; no page component renders &lt;main&gt;
+</code></pre>
+<p>Governed slices: S1</p>
+
+<h4>D3</h4>
+
+<pre><code>Skip-to-content link is the first focusable element of the shell and targets #main-content; after each Inertia navigation app.tsx (router on finish) moves focus to #main-content unless focus is already inside it (e.g. an open palette)
+</code></pre>
+<p>Governed slices: S1</p>
+
+<h4>D4</h4>
+
+<pre><code>One owner for overlay focus rules: resources/js/lib/focus.ts exports useFocusTrap (Tab/Shift-Tab cycle inside the overlay, Escape closes, focus returns to the element focused before open); the mobile drawer and the command palette both consume it
+</code></pre>
+<p>Governed slices: S1, S3</p>
+
+<h4>D5</h4>
+
+<pre><code>Active nav is derived, not stored: constructor activeSection(currentUrl, href) matches on path segments (href / only active on /) and renders aria-current=page; nav items come from one NAV_ITEMS list in the layout shared by sidebar and drawer
+</code></pre>
+<p>Governed slices: S2</p>
+
+<h4>D6</h4>
+
+<pre><code>Unread notifications count is a shared Inertia prop notifications.unread_count produced once in HandleInertiaRequests::share (COUNT Notification WHERE user_id = user AND read_at IS NULL); the shell badge reads it and refreshes on any Inertia visit/redirect after read-all or an individual read
+</code></pre>
+<p>Governed slices: S2</p>
+
+<h4>D7</h4>
+
+<pre><code>Palette destinations are produced server-side in palette() (handle_inertia_requests.rs) and extended per repository with code (/repositories/{id}/code) and history (/repositories/{id}/history) next to the existing new-repository entry; the palette filters and navigates client-side with arrows/Enter/Escape and aria-activedescendant
+</code></pre>
+<p>Governed slices: S3</p>
+
+<h4>D8</h4>
+
+<pre><code>390px overflow policy: flex/grid children get min-w-0, rows use flex-wrap, fixed widths above 390px are removed, long tokens (SHAs, URLs, repo names) wrap (break-all) or truncate, and code/diff/CodeMirror blocks scroll only inside their own overflow-x-auto container
+</code></pre>
+<p>Governed slices: S4</p>
+
+<h4>D9</h4>
+
+<pre><code>E2E split: new tests/e2e/responsive-shell.mjs runs the 390px/keyboard assertions and npm run test:e2e chains core-loop.mjs then responsive-shell.mjs; browser launch + register helper shared via tests/e2e/lib.mjs; core-loop.mjs keeps its 1440px viewport
+</code></pre>
+<p>Governed slices: S5</p>
+
+<h4>D10</h4>
+
+<pre><code>Formal verification: no Quint/TLA+/Agda model for any claim. No model for the drawer/palette focus protocol: single actor, no shared mutable state across actors, and every transition (open, Tab cycle, Escape, choose) is executed by keyboard steps against the real DOM in tests/e2e/responsive-shell.mjs. No model for the unread badge: single writer (mark_read via /notifications/read-all) with the count re-derived per request in share(), checked by tests/notifications.rs. No model for the single-main invariant: no state, a static DOM property checked per route. Liveness non-applicable (recorded in the Liveness closure); claim-to-checker map: all claims -&gt; Playwright e2e + cargo feature tests, none -&gt; model checker
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>At a 390px viewport every read-only core route (/, /repositories/{id}, change-request overview/files-view/diff/impact, /builds/{id}, /issues/{id}, /sessions, /agent-runs/{id}, /search, /notifications, /settings, /login, /register) has document.documentElement.scrollWidth &lt;= 390; code/diff/CodeMirror containers may scroll inside their own overflow-x-auto box only
+</code></pre>
+<p>Governed slices: S1, S4</p>
+
+<h4>K2</h4>
+
+<pre><code>Every document has exactly one main landmark and a skip-to-content link targeting it; pages keep one h1 and logical heading order; focus states stay visible via the existing global :focus-visible ring in resources/css/app.css
+</code></pre>
+<p>Governed slices: S1</p>
+
+<h4>K3</h4>
+
+<pre><code>Drawer and command palette are fully keyboard operable: role=dialog, aria-modal=true, labelled input, focus trapped while open, Escape closes, focus returns to the opener; selection follows arrows, not mouse hover
+</code></pre>
+<p>Governed slices: S1, S3</p>
+
+<h4>K4</h4>
+
+<pre><code>Mobile is read-only: editing flows may show a clear note at 390px; no editing capability is promised on phones (out of scope per issue #5)
+</code></pre>
+<p>Governed slices: S4</p>
+
+<h4>K5</h4>
+
+<pre><code>Viewport meta width=device-width initial-scale=1 stays in resources/views/app.html; the shell breakpoint is the stock Tailwind md (768px); colors only from the @theme tokens in resources/css/app.css
+</code></pre>
+<p>Governed slices: S1, S4</p>
+
+<h3>Reuse</h3>
+
+<p>None.</p>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>None.</p>
+
+<h3>Boundaries</h3>
+
+<pre><code>Inertia page render through AppLayout (resources/js/app.tsx resolve) with shared props produced by HandleInertiaRequests::share (src/http/middleware/handle_inertia_requests.rs)
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>page components under resources/js/pages/**, shell components (command_palette.tsx, focus overlay) under resources/js/components/**
+</code></pre>
+
+<pre><code>pages and components consume the shell and shared props; the shell consumes only usePage props; the Rust middleware owns prop production; the frontend calls the backend only through declared routes in src/routes/web.rs
+</code></pre>
+
+<h4>Failures</h4>
+
+<h5>B1</h5>
+
+<pre><code>any core route at viewport 390px has document.documentElement.scrollWidth &gt; 390, or an overlay/keyboard assertion fails
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>responsive-shell.mjs fails the step, writes tests/e2e/failure.png with the page URL, and npm run test:e2e exits non-zero
+</code></pre>
+
+<h3>Observations</h3>
+
+<pre><code>At viewport 390px, document.documentElement.scrollWidth vs 390 on each core route (Playwright page.evaluate)
+</code></pre>
+
+<p>number (px)</p>
+
+<pre><code>inner-container overflow (allowed for code/diff) from page overflow; the assertion is page-level scrollWidth only, container scroll is asserted separately as overflow-x-auto on the block
+</code></pre>
+
+<pre><code>document.querySelectorAll(&quot;main&quot;).length per rendered route plus presence of a skip link whose href targets the main id
+</code></pre>
+
+<p>integer + boolean</p>
+
+<pre><code>landmark semantics from raw tag count if a page adds role=main; the law asserts both tag count = 1 and no role=main duplicates
+</code></pre>
+
+<pre><code>Shell badge text and aria-current=page attributes in the rendered nav at a given URL
+</code></pre>
+
+<p>string badge / set of hrefs</p>
+
+<pre><code>why a count changed (which notifications were read); it observes only the current shared-prop-derived value
+</code></pre>
+
+<pre><code>Focus position during overlay interaction: document.activeElement before open, inside trap after Tab cycles, and after Escape/close
+</code></pre>
+
+<p>element id/selector</p>
+
+<pre><code>visual focus ring pixels; it observes focusability order, the visible ring is covered by the global :focus-visible CSS
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>rendered-document landmark and nav observations (main count, skip target, aria-current set)</p>
+
+<pre><code>two shell renderings are equal iff both have exactly one main, the same skip-link target, and the same active nav href for the current URL; representation (sidebar vs drawer) is not part of equality
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>activeSection</p>
+
+<p>activeSection(currentUrl: string, href: string): boolean — true iff path segments match with href / requiring exact /</p>
+
+<p>unreadBadge</p>
+
+<p>unreadBadge(count: number): { show: boolean; label: string } — renders nothing at count 0, numeric badge (99+ cap) above 0; count comes only from the shared prop notifications.unread_count</p>
+
+<h3>Laws</h3>
+
+<h4>L1</h4>
+
+<pre><code>Every rendered document (shell-wrapped routes plus Auth/* and Error) has exactly one main landmark and one skip-to-content link targeting it
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>resources/js/layouts/app_layout.tsx</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>/
+</code></pre>
+
+<pre><code>/search
+</code></pre>
+
+<pre><code>/sessions
+</code></pre>
+
+<pre><code>/notifications
+</code></pre>
+
+<pre><code>/settings
+</code></pre>
+
+<pre><code>/login
+</code></pre>
+
+<pre><code>/register
+</code></pre>
+
+<pre><code>/repositories/1
+</code></pre>
+
+<pre><code>/change-requests/1
+</code></pre>
+
+<pre><code>/builds/1
+</code></pre>
+
+<pre><code>/agent-runs/1
+</code></pre>
+
+<pre><code>/issues/1
+</code></pre>
+
+<pre><code>the route set is closed (core routes in src/routes/web.rs), so exhaustive per-route e2e assertions cover the domain; no generator needed
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L2</h4>
+
+<pre><code>While a shell overlay (drawer or palette) is open, Tab/Shift-Tab cycle focus inside it, Escape closes it, and closing returns focus to the element focused before open
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>resources/js/lib/focus.ts</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>drawer open via menu button at 390px
+</code></pre>
+
+<pre><code>palette open via Cmd-K
+</code></pre>
+
+<pre><code>Escape from palette input
+</code></pre>
+
+<pre><code>overlay click on backdrop
+</code></pre>
+
+<pre><code>the overlay interaction set is closed (drawer, palette x open/escape/backdrop/choose), each asserted by keyboard in e2e
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L3</h4>
+
+<pre><code>The unread badge equals the shared prop notifications.unread_count after every Inertia navigation (including the redirect after /notifications/read-all)
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>src/http/middleware/handle_inertia_requests.rs</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>before read-all
+</code></pre>
+
+<pre><code>after read-all redirect
+</code></pre>
+
+<pre><code>after individual read
+</code></pre>
+
+<pre><code>the mutation entry points are closed (read-all today, individual read when it lands); each path ends in an Inertia visit that re-shares props
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<pre><code>A fixed w-56 sidebar plus ml-56 main renders without horizontal overflow at a 390px viewport
+</code></pre>
+
+<pre><code>224px fixed sidebar overlays content and the 224px left margin leaves ~166px for content whose min widths (tables, code blocks, flex rows) exceed it, so scrollWidth &gt; 390
+</code></pre>
+
+<pre><code>any shell-wrapped route at viewport 390px before this feature, e.g. / with the fixed sidebar (app_layout.tsx:79 ml-56)
+</code></pre>
+
+<h3>Claims</h3>
+
+<h4>C1</h4>
+
+<pre><code>at most one nav item is active per URL (activeSection segment-boundary match)
+</code></pre>
+
+<pre><code>naive startsWith(/) marks every item active, so the shell lies about where you are (P2 broken)
+</code></pre>
+
+<p>resources/js/layouts/app_layout.tsx</p>
+
+<pre><code>usePage().url string from Inertia plus NAV_ITEMS hrefs
+</code></pre>
+
+<p>activeSection</p>
+
+<p>nav rendering in sidebar and drawer (aria-current=page)</p>
+
+<pre><code>set of aria-current hrefs equals {activeSection(url, href) for one href} observed via DOM
+</code></pre>
+
+<pre><code>a page rendering its own nav link with hardcoded aria-current; runtime check is the e2e aria-current assertion
+</code></pre>
+
+<h4>C2</h4>
+
+<pre><code>the unread badge can only show values the backend counted (no client-side decrement that desyncs from read_at)
+</code></pre>
+
+<pre><code>a client-computed count drifts from the database after read-all on another tab/device; shell would promise stale state (P2 broken)
+</code></pre>
+
+<p>src/http/middleware/handle_inertia_requests.rs</p>
+
+<pre><code>Notification rows with read_at NULL for the session user
+</code></pre>
+
+<p>COUNT query in share() producing notifications.unread_count</p>
+
+<p>unreadBadge in app_layout.tsx</p>
+
+<pre><code>badge text equals shared prop after each navigation (e2e)
+</code></pre>
+
+<pre><code>deserialization of props as any in a page that recomputes; typed SharedProps in resources/js/types makes the prop path explicit, tsc checks the type (gradual typing: construction centralised, predicate not proved)
+</code></pre>
+
+<h4>C3</h4>
+
+<pre><code>exactly one main landmark per document
+</code></pre>
+
+<pre><code>duplicate mains break screen-reader landmark navigation and the skip link target (P3 broken)
+</code></pre>
+
+<p>resources/js/app.tsx</p>
+
+<pre><code>page component module from import.meta.glob plus the Auth/Error exclusion list
+</code></pre>
+
+<p>AppLayout wrapper in resolve() (single main in app_layout.tsx:79)</p>
+
+<p>every page under resources/js/pages except Auth and Error</p>
+
+<pre><code>querySelectorAll(main).length === 1 per route (e2e)
+</code></pre>
+
+<pre><code>a new page adding its own main element; the architectural e2e law over all core routes catches it at runtime (no compile-time DOM check exists in this repo)
+</code></pre>
+
+<h3>States</h3>
+
+<p>Admitted</p>
+
+<pre><code>overlay: closed | open, at most one of drawer/palette open at a time (opening one closes the other)
+</code></pre>
+
+<p>resources/js/layouts/app_layout.tsx</p>
+
+<p>Admitted</p>
+
+<pre><code>shell breakpoint view: below-md top bar + drawer | md-and-up fixed sidebar; chosen purely from viewport width
+</code></pre>
+
+<p>resources/js/layouts/app_layout.tsx</p>
+
+<p>Excluded</p>
+
+<pre><code>two main landmarks in one document; two simultaneously open overlays; horizontal page scroll at 390px
+</code></pre>
+
+<p>resources/js/app.tsx</p>
+
+<p>Unknown</p>
+
+<pre><code>focus-return target when the opener element was unmounted by the navigation that closed the overlay; fallback is #main-content, verified by e2e
+</code></pre>
+
+<p>resources/js/lib/focus.ts</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<pre><code>single main landmark + skip link per document
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>the AppLayout wrapper in app.tsx resolve() is the only main producer for shell pages; Auth/Error exclusion keeps their own single main; e2e law asserts main count = 1 on all core routes (not yet run: design phase)
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>shell shell-view states (top bar vs sidebar) and overlay open/closed
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>both breakpoint views and both overlay states are reachable by construction (viewport resize; menu button / Cmd-K); e2e exercises each at least once
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>every promise P1-P5 is reachable from the driving port (Inertia render through AppLayout + declared routes)
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>each slice drives real routes in tests/e2e/responsive-shell.mjs; no behavior is internal-only
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>overlay and navigation transitions
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>no liveness claim: single-actor UI state machine, close actions (Escape/backdrop/button) are always enabled; no fairness-dependent property, so no temporal model is required
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>long unbroken tokens (40-char SHAs, URLs, repo slugs) and wide tables/pre blocks inside core pages at 390px
+</code></pre>
+
+<pre><code>no horizontal page scroll at 390px on core routes (P1)
+</code></pre>
+
+<pre><code>inner horizontal scroll inside code/diff/CodeMirror containers; wrapped or truncated tokens
+</code></pre>
+
+<pre><code>page-level scrollWidth &gt; 390 caused by page content
+</code></pre>
+
+<pre><code>third-party CodeMirror content width is not fully controllable; contained by overflow-x-auto on its wrapper
+</code></pre>
+
+<p>S4</p>
+
+<h4>Y2</h4>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>resources/js/lib/focus.ts is the single owner of trap/Escape/focus-return; a defect there breaks drawer and palette together
+</code></pre>
+
+<pre><code>keyboard operability of both overlays (P1/P4)
+</code></pre>
+
+<pre><code>per-overlay styling and content
+</code></pre>
+
+<pre><code>duplicated trap logic in a second component (drift)
+</code></pre>
+
+<pre><code>focus return after the opener is unmounted falls back to #main-content (recorded Unknown state)
+</code></pre>
+
+<p>S1</p>
+
+<h4>Y3</h4>
+
+<p>Bypass</p>
+
+<pre><code>a future page adding its own main element or hardcoded aria-current bypasses the shell-owned claims; TS cannot check DOM output
+</code></pre>
+
+<pre><code>single-main and single-active-nav laws
+</code></pre>
+
+<pre><code>Auth/* and Error pages keeping their own single main (they are unwrapped by design)
+</code></pre>
+
+<pre><code>main or role=main inside resources/js/pages
+</code></pre>
+
+<pre><code>caught only at runtime by the e2e architectural law over core routes, not at compile time
+</code></pre>
+
+<p>S5</p>
+
+<h4>Y4</h4>
+
+<p>Stressor</p>
+
+<pre><code>HandleInertiaRequests::share now runs one extra COUNT query per request for unread_count
+</code></pre>
+
+<pre><code>badge correctness (P2)
+</code></pre>
+
+<pre><code>indexed count on notifications(user_id, read_at) keeps it cheap
+</code></pre>
+
+<pre><code>per-row loading of notifications in share() to compute the count client-side
+</code></pre>
+
+<pre><code>count query runs even on asset/partial requests that do not render the badge; accepted cost, one indexed COUNT
+</code></pre>
+
+<p>S2</p>
+
+<h3>Architectural tests</h3>
+
+<p>None.</p>
+
+<h3>Contract tests</h3>
 
 <p>None.</p>
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>resources/js/layouts/app_layout.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>sidebar/main become responsive (md: breakpoint), top bar + drawer mount, skip link, single main with id/tabIndex
+</code></pre>
+
+<p>resources/js/lib/focus.ts</p>
+
+<p>Create</p>
+
+<pre><code>single owner of useFocusTrap: Tab cycle, Escape close, focus return to opener
+</code></pre>
+
+<p>resources/js/components/mobile_drawer.tsx</p>
+
+<p>Create</p>
+
+<pre><code>below-md navigation drawer consuming useFocusTrap; hosts nav, unread badge slot, user block
+</code></pre>
+
+<p>resources/js/app.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>router on finish moves focus to #main-content after navigation unless focus is already inside it
+</code></pre>
+
+<p>tests/e2e/responsive-shell.mjs</p>
+
+<h4>Verification</h4>
+
+<pre><code>npm run test:e2e
+npm run types:check
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>tests/e2e/lib.mjs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>viewport 390x844; sign in; open /; click the menu button; Tab through the drawer; press Escape
+</code></pre>
+
+<pre><code>top bar visible instead of sidebar; drawer open with role=dialog, focus trapped inside; exactly one main; skip link present; Escape closes the drawer and focus returns to the menu button; scrollWidth &lt;= 390
+</code></pre>
+
+<pre><code>scrollWidth &gt; 390, main count != 1, focus escapes the drawer, or focus not returned after Escape
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>L1/L3: extract overlay focus rules (trap, Escape, focus return) into the new single owner resources/js/lib/focus.ts before wiring any overlay; follow-up change: command_palette.tsx adopts useFocusTrap in S3
+</code></pre>
+
+<pre><code>existing palette keyboard behavior (Cmd-K toggle, arrows, Enter, Escape) and core-loop.mjs flows stay green
+</code></pre>
+
+<p>tests/e2e/core-loop.mjs</p>
+
+<h5>Verification</h5>
+
+<pre><code>npm run test:e2e
+npm run types:check
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>useFocusTrap</p>
+
+<p>resources/js/lib/focus.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>no focus-trap code exists today (palette has none); the hook is created once here and reused by the palette in S3
+</code></pre>
+
+<p>MobileDrawer</p>
+
+<p>resources/js/components/mobile_drawer.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>new drawer component; no existing drawer in the repo
+</code></pre>
+
+<p>AppLayout</p>
+
+<p>resources/js/layouts/app_layout.tsx:12</p>
+
+<p>Extend</p>
+
+<pre><code>shell extended in place: md breakpoint, top bar + drawer, skip link, single main with id/tabIndex
+</code></pre>
+
+<p>createInertiaApp</p>
+
+<p>resources/js/app.tsx:12</p>
+
+<p>Extend</p>
+
+<pre><code>persistent-layout resolve wrap reused; only a router on(finish) focus-to-main handler is added
+</code></pre>
+
+<p>Button</p>
+
+<p>resources/js/components/button.tsx:19</p>
+
+<p>Reuse</p>
+
+<pre><code>consulted owner: menu button and sign-out reuse the one Button component
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>layout</p>
+
+<p>resources/js/layouts/app_layout.tsx:14-79</p>
+
+<p>Changed</p>
+
+<pre><code>fixed w-56 aside and ml-56 main become md:-prefixed; below md a top bar with menu button renders instead and main has no left margin; skip link added; drawer mounted
+</code></pre>
+
+<p>wiring</p>
+
+<p>resources/js/app.tsx:33</p>
+
+<p>Changed</p>
+
+<pre><code>resolve() wrap kept identical; a router on(finish) listener is added to move focus to #main-content after navigation
+</code></pre>
+
+<p>new-module</p>
+
+<p>resources/js/lib/focus.ts</p>
+
+<p>Changed</p>
+
+<pre><code>new file; no existing module imports it yet (palette adoption is S3)
+</code></pre>
+
+<p>new-component</p>
+
+<p>resources/js/components/mobile_drawer.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>new file; consumed only by app_layout.tsx
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>persistent layout wrap: app.tsx resolve returns AppLayout-wrapped page for every name not starting with Auth/ and not Error</p>
+
+<p>resources/js/app.tsx:30-42</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>producer (app.tsx) and consumers (all pages) ship in the same commit; the wrap contract is unchanged in S1
+</code></pre>
+
+<p>shared Inertia props auth used by AppLayout</p>
+
+<p>src/http/middleware/handle_inertia_requests.rs:19-27</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>app_layout.tsx keeps reading auth.user; S1 adds no prop (unread_count arrives in S2)
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>contract_tests</p>
+
+<pre><code>S1 changes no persisted or wire contract: the layout wrap and shared-prop shape are same-deployable, same-commit React/Rust pairs covered by the architectural e2e law; no party can change apart (no persisted data, single deployable)
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T7</h6>
+
+<pre><code>every core route renders exactly one main landmark, a skip-to-content link targeting it, and at 390px shows the top bar with a working drawer (trap/Escape/focus return); no horizontal page scroll from the shell itself
+</code></pre>
+
+<p>tests/e2e/responsive-shell.mjs</p>
+
+<pre><code>npm run test:e2e
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>src/http/middleware/handle_inertia_requests.rs</p>
+
+<p>Extend</p>
+
+<pre><code>share() adds notifications.unread_count via one COUNT query on Notification where read_at is null
+</code></pre>
+
+<p>resources/js/layouts/app_layout.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>nav items derive aria-current from usePage().url via activeSection; unread badge rendered on the notifications link in sidebar, top bar and drawer; user name/email/sign-out pinned to the bottom of both
+</code></pre>
+
+<p>resources/js/types/index.d.ts</p>
+
+<p>Create</p>
+
+<pre><code>one SharedProps type (auth, palette, notifications.unread_count) so the layout, palette and pages stop re-declaring usePage generics
+</code></pre>
+
+<p>tests/e2e/responsive-shell.mjs</p>
+
+<h4>Verification</h4>
+
+<pre><code>npm run test:e2e
+cargo test notifications
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>tests/notifications.rs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>sign in, trigger a notification, load / and /search, then POST /notifications/read-all and land on /notifications
+</code></pre>
+
+<pre><code>badge shows the unread count on every shell route; exactly one nav item has aria-current=page matching the URL; after read-all the badge is gone; user name/email/sign-out at the bottom of sidebar and drawer
+</code></pre>
+
+<pre><code>badge value differs from the DB unread count, zero or multiple aria-current items, or badge still present after read-all
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>L1: hoist the repeated usePage generics (auth, palette) into resources/js/types/index.d.ts SharedProps; follow-up change: command_palette.tsx and pages adopt SharedProps instead of local prop types in S3 and later slices
+</code></pre>
+
+<pre><code>prop shapes consumed today are byte-identical; tsc proves the switch compiles
+</code></pre>
+
+<p>tests/notifications.rs</p>
+
+<h5>Verification</h5>
+
+<pre><code>cargo test notifications
+npm run types:check
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>auth</p>
+
+<p>src/http/middleware/handle_inertia_requests.rs:22</p>
+
+<p>Extend</p>
+
+<pre><code>share() extended with notifications.unread_count COUNT beside the existing auth prop
+</code></pre>
+
+<p>nav</p>
+
+<p>resources/js/layouts/app_layout.tsx:23</p>
+
+<p>Extend</p>
+
+<pre><code>nav becomes one NAV_ITEMS list rendered in sidebar/top bar/drawer with aria-current and unread badge
+</code></pre>
+
+<p>SharedProps</p>
+
+<p>resources/js/types/index.d.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>new shared types file; no existing types module to extend
+</code></pre>
+
+<p>read_at</p>
+
+<p>src/models/notification.rs:13</p>
+
+<p>Reuse</p>
+
+<pre><code>consulted owner: unread count reads the existing Notification.read_at column, no schema change
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>shared-props</p>
+
+<p>src/http/middleware/handle_inertia_requests.rs:15-30</p>
+
+<p>Changed</p>
+
+<pre><code>share() gains the unread COUNT; additive prop, every page receives it but only the shell reads it
+</code></pre>
+
+<p>shell-render</p>
+
+<p>resources/js/layouts/app_layout.tsx:25-77</p>
+
+<p>Changed</p>
+
+<pre><code>nav links get aria-current and the badge; user block duplicated into drawer bottom; no page file changes
+</code></pre>
+
+<p>types</p>
+
+<p>resources/js/types/index.d.ts</p>
+
+<p>Changed</p>
+
+<pre><code>new shared types file; app_layout and command_palette switch to it (palette switch lands with S3)
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>shared Inertia props JSON: share() produces name/auth/features/palette plus new notifications.unread_count</p>
+
+<p>src/http/middleware/handle_inertia_requests.rs:19-27</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>additive prop notifications.unread_count; existing consumers keep working, app_layout reads the new key; Rust feature tests assert the shape
+</code></pre>
+
+<p>unread badge refresh: POST /notifications/read-all marks rows read then redirects to the notifications index, so the next Inertia response re-shares unread_count = 0</p>
+
+<p>src/http/handlers/notifications.rs:20-34</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>producer is the read-all handler + share(); consumer is the shell badge; individual-read route does not exist yet, the badge contract is defined so any future individual-read redirect satisfies it the same way
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T1</h6>
+
+<pre><code>aria-current=page on exactly the matching nav item per core route; unread badge equals notifications.unread_count and drops to hidden after read-all; user name/email/sign-out visible at the bottom of sidebar and drawer
+</code></pre>
+
+<p>tests/e2e/responsive-shell.mjs</p>
+
+<pre><code>npm run test:e2e
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<h6>T2</h6>
+
+<pre><code>every Inertia response for an authenticated user shares notifications.unread_count equal to the count of unread Notification rows
+</code></pre>
+
+<p>shared props JSON key notifications.unread_count: number</p>
+
+<p>src/http/middleware/handle_inertia_requests.rs</p>
+
+<p>resources/js/layouts/app_layout.tsx</p>
+
+<pre><code>assert the shared prop in the rendered page props equals Notification::query().filter(read_at.is_null()).count()
+</code></pre>
+
+<p>tests/notifications.rs</p>
+
+<pre><code>cargo test notifications
+</code></pre>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>resources/js/components/command_palette.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>add aria-modal=true and aria-labelledby to the existing role=dialog box, wire useFocusTrap (trap + Escape + focus return to the element focused before Cmd-K), aria-activedescendant listbox semantics, keep arrows/Enter fully keyboard-driven
+</code></pre>
+
+<p>src/http/middleware/handle_inertia_requests.rs</p>
+
+<p>Extend</p>
+
+<pre><code>palette() adds per-repository code (/repositories/{id}/code) and history (/repositories/{id}/history) destinations next to the existing new-repository entry
+</code></pre>
+
+<p>tests/e2e/responsive-shell.mjs</p>
+
+<h4>Verification</h4>
+
+<pre><code>npm run test:e2e
+cargo test --test repositories palette
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>tests/repositories.rs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>press Cmd-K on /, type a repository name, ArrowDown/ArrowUp, Enter; reopen, press Escape
+</code></pre>
+
+<pre><code>dialog opens with focus in the labelled input, selection follows arrows via aria-activedescendant, Enter routes via Inertia, Escape closes and focus returns to the previously focused element; destinations include new repository, each repository code and history
+</code></pre>
+
+<pre><code>focus leaves the dialog while open, Enter navigates the wrong destination, Escape does not close, or focus is not returned
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>L3: palette adopts useFocusTrap and SharedProps (decision from S1/S2) so dialog semantics live in one place; follow-up change: none, palette behavior is fully covered by responsive-shell.mjs keyboard flow
+</code></pre>
+
+<pre><code>Cmd-K toggle, query filtering, arrows/Enter navigation and core-loop.mjs palette step stay green
+</code></pre>
+
+<p>tests/e2e/core-loop.mjs</p>
+
+<h5>Verification</h5>
+
+<pre><code>npm run test:e2e
+npm run types:check
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>router.visit</p>
+
+<p>resources/js/components/command_palette.tsx:108</p>
+
+<p>Reuse</p>
+
+<pre><code>Enter navigation keeps using Inertia router.visit; only focus handling changes
+</code></pre>
+
+<p>CommandPalette</p>
+
+<p>resources/js/components/command_palette.tsx:27</p>
+
+<p>Extend</p>
+
+<pre><code>palette extended: adopts useFocusTrap from resources/js/lib/focus.ts (S1 owner), aria-modal, labelled input, aria-activedescendant
+</code></pre>
+
+<p>palette</p>
+
+<p>src/http/middleware/handle_inertia_requests.rs:36</p>
+
+<p>Extend</p>
+
+<pre><code>palette() extended with per-repository code and history destinations
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>component</p>
+
+<p>resources/js/components/command_palette.tsx:111-185</p>
+
+<p>Changed</p>
+
+<pre><code>dialog semantics + focus trap + focus return; overlay click-close kept; hover selection stays but is no longer required for operation
+</code></pre>
+
+<p>shared-props</p>
+
+<p>src/http/middleware/handle_inertia_requests.rs:36-105</p>
+
+<p>Changed</p>
+
+<pre><code>palette payload gains code/history entries per repository; payload size stays bounded by the existing limit(10) repositories
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>palette shared prop: repositories/change_requests/runs arrays serialized by palette() in share()</p>
+
+<p>src/http/middleware/handle_inertia_requests.rs:84-109</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>arrays gain per-repository code/history destinations consumed by the same client code; existing Rust palette tests in tests/repositories.rs assert the wire shape and are extended for the new entries
+</code></pre>
+
+<p>palette shared prop consumed by CommandPalette destinations useMemo</p>
+
+<p>resources/js/components/command_palette.tsx:51-103</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>consumer maps the same three arrays plus static entries; new destinations render through the same Destination type
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T3</h6>
+
+<pre><code>Cmd-K/Ctrl-K opens the palette as role=dialog aria-modal=true with a labelled input, focus trapped, arrows move aria-activedescendant, Enter navigates, Escape closes and returns focus; new repository, code and history destinations present
+</code></pre>
+
+<p>tests/e2e/responsive-shell.mjs</p>
+
+<pre><code>npm run test:e2e
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<h6>T4</h6>
+
+<pre><code>the shared palette prop lists repositories with their code and history destinations (and runs/change_requests as before) for the signed-in user
+</code></pre>
+
+<p>shared props JSON key palette.repositories with id/name; client derives code/history hrefs</p>
+
+<p>src/http/middleware/handle_inertia_requests.rs</p>
+
+<p>resources/js/components/command_palette.tsx</p>
+
+<pre><code>assert_see on the serialized palette JSON in the page props (same mechanism as the existing palette tests)
+</code></pre>
+
+<p>tests/repositories.rs</p>
+
+<pre><code>cargo test --test repositories palette
+</code></pre>
+
+<h3>S4</h3>
+
+<h4>Targets</h4>
+
+<p>resources/js/components/scroll_x.tsx</p>
+
+<p>Create</p>
+
+<pre><code>one shared overflow-x-auto wrapper for code/diff/CodeMirror blocks so inner scroll is consistent and never leaks to page scroll
+</code></pre>
+
+<p>resources/js/pages/Dashboard.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+</code></pre>
+
+<p>resources/js/pages/Repositories/Show.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+</code></pre>
+
+<p>resources/js/pages/Code/Show.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+</code></pre>
+
+<p>resources/js/pages/ChangeRequests/Show.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+</code></pre>
+
+<p>resources/js/pages/ChangeRequests/Files.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+</code></pre>
+
+<p>resources/js/pages/ChangeRequests/Diff.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+</code></pre>
+
+<p>resources/js/pages/ChangeRequests/Plan.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+</code></pre>
+
+<p>resources/js/pages/Builds/Show.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+</code></pre>
+
+<p>resources/js/pages/Issues/Show.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+</code></pre>
+
+<p>resources/js/pages/AgentRuns/Index.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+</code></pre>
+
+<p>resources/js/pages/AgentRuns/Show.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+</code></pre>
+
+<p>resources/js/pages/Search.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+</code></pre>
+
+<p>resources/js/pages/Notifications/Index.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+</code></pre>
+
+<p>resources/js/pages/Settings.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+</code></pre>
+
+<p>resources/js/pages/Auth/Login.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+</code></pre>
+
+<p>resources/js/pages/Auth/Register.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+</code></pre>
+
+<p>resources/js/components/diff_view.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+</code></pre>
+
+<p>resources/js/components/coal_bed.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+</code></pre>
+
+<p>tests/e2e/responsive-shell.mjs</p>
+
+<h4>Verification</h4>
+
+<pre><code>npm run test:e2e
+npm run types:check
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>tests/e2e/lib.mjs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>viewport 390x844; visit each read-only core route with seeded data (repository with runs, open CR with diff, notifications, sessions)
+</code></pre>
+
+<pre><code>document.documentElement.scrollWidth &lt;= 390 on every route; wide code/diff/log blocks show their own horizontal scrollbar without growing the page
+</code></pre>
+
+<pre><code>scrollWidth &gt; 390 on any core route, or a code block growing the page instead of scrolling inside its container
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>L2/L3: introduce ScrollX once and apply the min-w-0/flex-wrap policy page by page (largest first: Repositories/Show, Builds/Show, ChangeRequests/*); follow-up change: S5 runs the 390px no-overflow assertions over all core routes
+</code></pre>
+
+<pre><code>desktop layout at &gt;=md and all core-loop.mjs flows stay pixel-equivalent (class-only changes, no structural DOM edits)
+</code></pre>
+
+<p>tests/e2e/core-loop.mjs</p>
+
+<h5>Verification</h5>
+
+<pre><code>npm run test:e2e
+npm run types:check
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>ScrollX</p>
+
+<p>resources/js/components/scroll_x.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>new shared wrapper; diff_view.tsx, Code/Show.tsx, Files.tsx and Builds/Show.tsx adopt it (Reuse) so code/diff/log blocks scroll only inside their own container
+</code></pre>
+
+<p>Dashboard</p>
+
+<p>resources/js/pages/Dashboard.tsx:43</p>
+
+<p>Extend</p>
+
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+</code></pre>
+
+<p>Show</p>
+
+<p>resources/js/pages/Repositories/Show.tsx:117</p>
+
+<p>Extend</p>
+
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+</code></pre>
+
+<p>Show</p>
+
+<p>resources/js/pages/Code/Show.tsx:40</p>
+
+<p>Extend</p>
+
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+</code></pre>
+
+<p>Show</p>
+
+<p>resources/js/pages/ChangeRequests/Show.tsx:124</p>
+
+<p>Extend</p>
+
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+</code></pre>
+
+<p>Files</p>
+
+<p>resources/js/pages/ChangeRequests/Files.tsx:45</p>
+
+<p>Extend</p>
+
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+</code></pre>
+
+<p>Diff</p>
+
+<p>resources/js/pages/ChangeRequests/Diff.tsx:37</p>
+
+<p>Extend</p>
+
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+</code></pre>
+
+<p>Plan</p>
+
+<p>resources/js/pages/ChangeRequests/Plan.tsx:48</p>
+
+<p>Extend</p>
+
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+</code></pre>
+
+<p>Show</p>
+
+<p>resources/js/pages/Builds/Show.tsx:153</p>
+
+<p>Extend</p>
+
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+</code></pre>
+
+<p>Show</p>
+
+<p>resources/js/pages/Issues/Show.tsx:22</p>
+
+<p>Extend</p>
+
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+</code></pre>
+
+<p>Index</p>
+
+<p>resources/js/pages/AgentRuns/Index.tsx:30</p>
+
+<p>Extend</p>
+
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+</code></pre>
+
+<p>Show</p>
+
+<p>resources/js/pages/AgentRuns/Show.tsx:22</p>
+
+<p>Extend</p>
+
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+</code></pre>
+
+<p>Search</p>
+
+<p>resources/js/pages/Search.tsx:27</p>
+
+<p>Extend</p>
+
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+</code></pre>
+
+<p>NotificationsIndex</p>
+
+<p>resources/js/pages/Notifications/Index.tsx:17</p>
+
+<p>Extend</p>
+
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+</code></pre>
+
+<p>Settings</p>
+
+<p>resources/js/pages/Settings.tsx:23</p>
+
+<p>Extend</p>
+
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+</code></pre>
+
+<p>Login</p>
+
+<p>resources/js/pages/Auth/Login.tsx:7</p>
+
+<p>Extend</p>
+
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+</code></pre>
+
+<p>Register</p>
+
+<p>resources/js/pages/Auth/Register.tsx:7</p>
+
+<p>Extend</p>
+
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+</code></pre>
+
+<p>DiffView</p>
+
+<p>resources/js/components/diff_view.tsx:15</p>
+
+<p>Extend</p>
+
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+</code></pre>
+
+<p>CoalBed</p>
+
+<p>resources/js/components/coal_bed.tsx:22</p>
+
+<p>Extend</p>
+
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>page-layout</p>
+
+<p>resources/js/pages/Dashboard.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+</code></pre>
+
+<p>page-layout</p>
+
+<p>resources/js/pages/Repositories/Show.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+</code></pre>
+
+<p>page-layout</p>
+
+<p>resources/js/pages/Code/Show.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+</code></pre>
+
+<p>page-layout</p>
+
+<p>resources/js/pages/ChangeRequests/Show.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+</code></pre>
+
+<p>page-layout</p>
+
+<p>resources/js/pages/ChangeRequests/Files.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+</code></pre>
+
+<p>page-layout</p>
+
+<p>resources/js/pages/ChangeRequests/Diff.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+</code></pre>
+
+<p>page-layout</p>
+
+<p>resources/js/pages/ChangeRequests/Plan.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+</code></pre>
+
+<p>page-layout</p>
+
+<p>resources/js/pages/Builds/Show.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+</code></pre>
+
+<p>page-layout</p>
+
+<p>resources/js/pages/Issues/Show.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+</code></pre>
+
+<p>page-layout</p>
+
+<p>resources/js/pages/AgentRuns/Index.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+</code></pre>
+
+<p>page-layout</p>
+
+<p>resources/js/pages/AgentRuns/Show.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+</code></pre>
+
+<p>page-layout</p>
+
+<p>resources/js/pages/Search.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+</code></pre>
+
+<p>page-layout</p>
+
+<p>resources/js/pages/Notifications/Index.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+</code></pre>
+
+<p>page-layout</p>
+
+<p>resources/js/pages/Settings.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+</code></pre>
+
+<p>page-layout</p>
+
+<p>resources/js/pages/Auth/Login.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+</code></pre>
+
+<p>page-layout</p>
+
+<p>resources/js/pages/Auth/Register.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+</code></pre>
+
+<p>page-layout</p>
+
+<p>resources/js/components/diff_view.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+</code></pre>
+
+<p>page-layout</p>
+
+<p>resources/js/components/coal_bed.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+</code></pre>
+
+<p>new-component</p>
+
+<p>resources/js/components/scroll_x.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>new wrapper component; consumed by diff_view and the code/files/build pages
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>pages render as children inside the AppLayout main slot (app.tsx resolve wrap)</p>
+
+<p>resources/js/app.tsx:33-41</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>S4 changes only classNames inside pages; the shell children slot and all route props are unchanged
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>contract_tests</p>
+
+<pre><code>S4 touches no shared wire or persisted contract: class-only page changes ship with the shell in the same commit and deployable; the only cross-party surface (shell main slot) is covered by the architectural e2e law
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T5</h6>
+
+<pre><code>at viewport 390px every read-only core route (/, /repositories/{id}, CR overview/files/diff/plan, /builds/{id}, /issues/{id}, /sessions, /agent-runs/{id}, /search, /notifications, /settings, /login, /register, code view) has document.documentElement.scrollWidth &lt;= 390; code/diff/log blocks scroll only inside their own container
+</code></pre>
+
+<p>tests/e2e/responsive-shell.mjs</p>
+
+<pre><code>npm run test:e2e
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S5</h3>
+
+<h4>Targets</h4>
+
+<p>tests/e2e/responsive-shell.mjs</p>
+
+<p>Create</p>
+
+<pre><code>Playwright spec at 390x844 asserting no horizontal overflow on core routes, drawer open/close with focus handling, active nav, unread badge, palette keyboard flow, one main per page
+</code></pre>
+
+<p>tests/e2e/lib.mjs</p>
+
+<p>Create</p>
+
+<pre><code>shared e2e helpers (browser launch with CHROME_PATH candidates, BASE_URL, register/sign-in) extracted from core-loop.mjs
+</code></pre>
+
+<p>package.json</p>
+
+<p>Extend</p>
+
+<pre><code>test:e2e chains node tests/e2e/core-loop.mjs &amp;&amp; node tests/e2e/responsive-shell.mjs so the single npm command runs both suites
+</code></pre>
+
+<p>tests/e2e/responsive-shell.mjs</p>
+
+<h4>Verification</h4>
+
+<pre><code>npm run test:e2e
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>tests/e2e/core-loop.mjs</p>
+
+<p>tests/e2e/lib.mjs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>npm run test:e2e against a running kiln with a seeded user (repository, open change request, notification)
+</code></pre>
+
+<pre><code>exit code 0: core loop passes at 1440px and the responsive spec passes at 390px (no overflow, drawer/palette keyboard flows, active nav, badge, single main)
+</code></pre>
+
+<pre><code>any assertion fails or the process exits non-zero; failure screenshot written to tests/e2e/failure.png
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>L1: extract browser-launch/register helpers from core-loop.mjs into tests/e2e/lib.mjs so both specs share one implementation; follow-up change: none, the chain in package.json is the only wiring
+</code></pre>
+
+<pre><code>core-loop.mjs steps, assertions, 1440x900 viewport and failure screenshot behavior stay identical
+</code></pre>
+
+<p>tests/e2e/core-loop.mjs</p>
+
+<h5>Verification</h5>
+
+<pre><code>npm run test:e2e
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>responsiveShell</p>
+
+<p>tests/e2e/responsive-shell.mjs</p>
+
+<p>CreateNew</p>
+
+<pre><code>new spec file; no existing responsive spec to extend
+</code></pre>
+
+<p>e2eHelpers</p>
+
+<p>tests/e2e/lib.mjs</p>
+
+<p>CreateNew</p>
+
+<pre><code>new shared helper module extracted from core-loop.mjs
+</code></pre>
+
+<p>test:e2e</p>
+
+<p>package.json:15</p>
+
+<p>Extend</p>
+
+<pre><code>test:e2e script chain extended to run core-loop.mjs then responsive-shell.mjs; command name unchanged
+</code></pre>
+
+<p>chromium</p>
+
+<p>tests/e2e/core-loop.mjs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>consulted owner: browser launch + register flow from core-loop.mjs is extracted into lib.mjs and reused by the new spec
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>test-script</p>
+
+<p>package.json:17</p>
+
+<p>Changed</p>
+
+<pre><code>test:e2e now runs core-loop.mjs then responsive-shell.mjs; the command name and exit-code contract are unchanged
+</code></pre>
+
+<p>test-file</p>
+
+<p>tests/e2e/core-loop.mjs</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>only its launch/register prologue is extracted into lib.mjs; all steps and assertions stay
+</code></pre>
+
+<p>new-test-files</p>
+
+<p>tests/e2e/responsive-shell.mjs</p>
+
+<p>Changed</p>
+
+<pre><code>new files; nothing imports them except the package.json script chain
+</code></pre>
+
+<p>new-test-helper</p>
+
+<p>tests/e2e/lib.mjs</p>
+
+<p>Changed</p>
+
+<pre><code>new helper module imported by both specs
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>npm run test:e2e command: runs the Playwright suites and exits non-zero on any failure</p>
+
+<p>package.json:17</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>the command name, exit-code contract and CI/host invocation are unchanged; only the chained file list grows
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>contract_tests</p>
+
+<pre><code>S5 adds a local test script; there are no producer/consumer parties that can change apart (no wire or persisted data), so no contract test applies
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T6</h6>
+
+<pre><code>the suite itself is the architectural law runner: 390px no-overflow on core routes, drawer focus handling, active nav, unread badge, palette keyboard flow, exactly one main per page
+</code></pre>
+
+<p>tests/e2e/responsive-shell.mjs</p>
+
+<pre><code>npm run test:e2e
+</code></pre>
+
+<h5>Contract tests</h5>
+
 <p>None.</p>
 
 <h2>ADRs</h2>
 
-<p>None.</p>
+<p>- ADR-001 Responsive shell: md breakpoint with top bar and focus-trapped drawer below md; AppLayout owns the single main landmark — Proposed</p>
 
 </body></html>
