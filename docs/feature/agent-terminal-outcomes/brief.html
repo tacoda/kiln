@@ -174,7 +174,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Outcome</p>
 
-<p>A duty agent (kiln/agent step with file=true) opens a change request only when it actually changed files; a run with no changes or a failure removes its temp branch and worktree, opens no change request, and the step output states the reason.</p>
+<p>Duty agents open a CR only when they changed files</p>
 
 <h4>Amendment</h4>
 
@@ -184,7 +184,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Outcome</p>
 
-<p>An agent step stays running until a terminal status and records success, failure, timeout or cancellation with its reason on the step; required-step semantics are unchanged.</p>
+<p>Agent steps record true terminal outcomes</p>
 
 <h4>Amendment</h4>
 
@@ -210,6 +210,26 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>P5</h3>
+
+<p>Outcome</p>
+
+<p>Cancelling a build stops its running agents</p>
+
+<h4>Amendment</h4>
+
+<p>None.</p>
+
+<h3>P6</h3>
+
+<p>Outcome</p>
+
+<p>Standalone cancel action and both-way links with cancelled styling</p>
+
+<h4>Amendment</h4>
+
+<p>None.</p>
+
 <h2>Scope</h2>
 
 <p>None.</p>
@@ -226,7 +246,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>S1</h3>
 
-<p>A duty agent that changes files files its work as a change request from a temp branch cut from the default branch, with commit, fired checks and two-way links between the run page and the CR; a duty agent with no changes or a failure cleans up its temp branch/worktree and opens no CR, stating the reason in the step output</p>
+<p>A duty agent files a CR only on real changes and cleans up otherwise</p>
 
 <h4>Promises</h4>
 
@@ -244,7 +264,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>S2</h3>
 
-<p>An agent step runs until a terminal status; success, failure, timeout and cancellation are recorded with their reason on the step and the run, and required-step semantics stay</p>
+<p>Agent steps reach terminal statuses with reasons</p>
 
 <h4>Promises</h4>
 
@@ -260,9 +280,11 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>S3</h3>
 
-<p>Cancelling a build cooperatively stops its in-flight agent sessions between LLM turns, tool calls and running commands (child processes terminated), records cancelled, and frees the lock/queue</p>
+<p>Build cancel stops in-flight agent sessions</p>
 
 <h4>Promises</h4>
+
+<p>P5</p>
 
 <p>P3</p>
 
@@ -276,9 +298,11 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>S4</h3>
 
-<p>A standalone agent session page has a cancel action for users with write permission; agent run lists filter by cancelled and the cancelled state is styled with StatusBadge across session, build and CR pages</p>
+<p>Standalone session cancel action and two-way links with cancelled styling</p>
 
 <h4>Promises</h4>
+
+<p>P6</p>
 
 <p>P3</p>
 

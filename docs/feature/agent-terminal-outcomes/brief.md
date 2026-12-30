@@ -25,7 +25,7 @@ None.
 Outcome
 
 ```text
-A duty agent (kiln/agent step with file=true) opens a change request only when it actually changed files; a run with no changes or a failure removes its temp branch and worktree, opens no change request, and the step output states the reason.
+Duty agents open a CR only when they changed files
 ```
 
 #### Amendment
@@ -37,7 +37,7 @@ None.
 Outcome
 
 ```text
-An agent step stays running until a terminal status and records success, failure, timeout or cancellation with its reason on the step; required-step semantics are unchanged.
+Agent steps record true terminal outcomes
 ```
 
 #### Amendment
@@ -68,6 +68,30 @@ Build, agent-session and change-request pages link to each other in both directi
 
 None.
 
+### P5
+
+Outcome
+
+```text
+Cancelling a build stops its running agents
+```
+
+#### Amendment
+
+None.
+
+### P6
+
+Outcome
+
+```text
+Standalone cancel action and both-way links with cancelled styling
+```
+
+#### Amendment
+
+None.
+
 ## Scope
 
 None.
@@ -85,7 +109,7 @@ None.
 ### S1
 
 ```text
-A duty agent that changes files files its work as a change request from a temp branch cut from the default branch, with commit, fired checks and two-way links between the run page and the CR; a duty agent with no changes or a failure cleans up its temp branch/worktree and opens no CR, stating the reason in the step output
+A duty agent files a CR only on real changes and cleans up otherwise
 ```
 
 #### Promises
@@ -105,7 +129,7 @@ None.
 ### S2
 
 ```text
-An agent step runs until a terminal status; success, failure, timeout and cancellation are recorded with their reason on the step and the run, and required-step semantics stay
+Agent steps reach terminal statuses with reasons
 ```
 
 #### Promises
@@ -123,10 +147,12 @@ None.
 ### S3
 
 ```text
-Cancelling a build cooperatively stops its in-flight agent sessions between LLM turns, tool calls and running commands (child processes terminated), records cancelled, and frees the lock/queue
+Build cancel stops in-flight agent sessions
 ```
 
 #### Promises
+
+P5
 
 P3
 
@@ -141,10 +167,12 @@ None.
 ### S4
 
 ```text
-A standalone agent session page has a cancel action for users with write permission; agent run lists filter by cancelled and the cancelled state is styled with StatusBadge across session, build and CR pages
+Standalone session cancel action and two-way links with cancelled styling
 ```
 
 #### Promises
+
+P6
 
 P3
 
