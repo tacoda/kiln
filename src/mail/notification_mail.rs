@@ -5,6 +5,6 @@ use laravel::mail::Mailable;
 pub struct NotificationMail {
     pub repository: String,
     pub summary: String,
-    pub change_request_id: Option<u64>,
-    pub build_id: Option<u64>,
+    /// The absolute URL of the item the notification is about.
+    pub url: Option<String>,
 }

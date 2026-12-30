@@ -29,7 +29,7 @@ type ChangeRequestItem = {
 type NotificationItem = {
     id: number;
     read_at: string | null;
-    link: string | null;
+    link: string;
     journey_event: { id: number; kind: string; summary: string; created_at: string };
 };
 
@@ -224,16 +224,15 @@ export default function Dashboard({
                                 key={notification.id}
                                 className="flex flex-wrap items-baseline gap-2 border-l-2 border-ember/50 pl-3"
                             >
-                                {notification.link ? (
-                                    <Link
-                                        href={notification.link}
-                                        className="flex min-w-0 flex-1 flex-wrap items-baseline gap-2 hover:underline"
-                                    >
-                                        {body}
-                                    </Link>
-                                ) : (
-                                    body
-                                )}
+                                {/* Opening a notification marks it read and opens its target. */}
+                                <Link
+                                    href={`/notifications/${notification.id}/read`}
+                                    method="post"
+                                    data={{ next: notification.link }}
+                                    className="flex min-w-0 flex-1 flex-wrap items-baseline gap-2 hover:underline"
+                                >
+                                    {body}
+                                </Link>
                             </li>
                         );
                     })}

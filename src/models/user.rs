@@ -5,7 +5,7 @@ use laravel::hash::PasswordHash;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
-use crate::support::AgentConfig;
+use crate::support::{AgentConfig, NotificationCategory, NotificationPreferences};
 
 #[model]
 #[derive(Authenticatable)]
@@ -38,8 +38,22 @@ pub struct User {
     /// browser: it can hold encrypted MCP auth, which stays on the server.
     #[serde(skip)]
     pub agent_config: Option<Json<AgentConfig>>,
+    /// Which notification categories this user wants. Absent means the
+    /// defaults: every category on.
+    pub notification_preferences: Option<Json<NotificationPreferences>>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+}
+
+impl User {
+    /// Whether notifications in this category reach the user: the stored
+    /// preference, or the default (on) when nothing is stored.
+    pub fn allows_notification(&self, category: NotificationCategory) -> bool {
+        self.notification_preferences
+            .as_ref()
+            .map(|json| json.allows(category))
+            .unwrap_or(true)
+    }
 }
 
 pub struct UserPolicy;

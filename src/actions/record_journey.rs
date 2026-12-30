@@ -1,8 +1,10 @@
 use laravel::mail;
 use laravel::model::{create, update};
 
+use crate::actions::notify;
 use crate::mail::NotificationMail;
 use crate::models::{AgentRun, Build, ChangeRequest, Issue, JourneyEvent, Notification, Repository, User};
+use crate::support::NotificationCategory;
 
 /// The work an event concerns: any of the change, run, agent session, or
 /// issue it links to.
@@ -15,7 +17,7 @@ pub struct EventTargets<'a> {
 }
 
 /// Appends one entry to a repository's journey log and writes
-/// notifications to everyone party to the change — the actor excepted.
+/// notifications to everyone party to the event — the actor excepted.
 /// Everything kiln does to a change lands here as it happens.
 pub async fn record_journey(
     repository: &Repository,
@@ -56,64 +58,16 @@ pub async fn record_event(
     })
     .await?;
 
-    notify_participants(repository, actor, &event).await?;
+    notify::dispatch(repository, &event).await?;
 
     Ok(event)
 }
 
-/// Everyone party to the repository: the owner plus members.
-async fn participants(repository: &Repository) -> laravel::Result<Vec<User>> {
-    let owner = repository.user().first_or_fail().await?;
-
-    let mut users = vec![owner];
-
-    let memberships = repository.members().get().await?;
-
-    for membership in memberships {
-        if let Some(user) = crate::models::User::find(membership.user_id).await? {
-            users.push(user);
-        }
-    }
-
-    Ok(users)
-}
-
-/// Writes one notification per participant except the actor.
-async fn notify_participants(
-    repository: &Repository,
-    actor: Option<&User>,
-    event: &JourneyEvent,
-) -> laravel::Result<()> {
-    for user in participants(repository).await? {
-        if actor.is_some_and(|actor| actor.id == user.id) {
-            continue;
-        }
-
-        create!(Notification {
-            user: &user,
-            journey_event: event,
-        })
-        .await?;
-
-        // The same record emails the participant; the mailer's driver
-        // decides whether that means the postbox or the log.
-        mail::to(&user.email)
-            .send(NotificationMail {
-                repository: repository.name.clone(),
-                summary: event.summary.clone(),
-                change_request_id: event.change_request_id,
-                build_id: event.build_id,
-            })
-            .await?;
-    }
-
-    Ok(())
-}
-
 /// A review request goes to the named reviewers only: one journey entry on
-/// the change, then a notification and an email for each reviewer — never to
-/// the other parties of the repository. The actor is skipped when they are
-/// among the named reviewers.
+/// the change, then a notification and a queued email for each reviewer —
+/// never to the other parties of the repository. The actor is skipped when
+/// they are among the named reviewers, and a reviewer who turned the
+/// comments & reviews category off gets neither.
 pub async fn record_review_request(
     repository: &Repository,
     change_request: &ChangeRequest,
@@ -130,8 +84,10 @@ pub async fn record_review_request(
     })
     .await?;
 
+    let url = format!("{}{}", laravel::config::config().app.url, event.link());
+
     for reviewer in reviewers {
-        if reviewer.id == actor.id {
+        if reviewer.id == actor.id || !reviewer.allows_notification(NotificationCategory::CommentsReviews) {
             continue;
         }
 
@@ -141,16 +97,18 @@ pub async fn record_review_request(
         })
         .await?;
 
-        // The same record emails the reviewer; the mailer's driver decides
-        // whether that means the postbox or the log.
-        mail::to(&reviewer.email)
-            .send(NotificationMail {
+        // The mail is queued, not sent inline: a mail problem must not fail
+        // the action that requested the review.
+        if let Err(error) = mail::to(&reviewer.email)
+            .queue(NotificationMail {
                 repository: repository.name.clone(),
                 summary: event.summary.clone(),
-                change_request_id: event.change_request_id,
-                build_id: event.build_id,
+                url: Some(url.clone()),
             })
-            .await?;
+            .await
+        {
+            tracing::warn!(reviewer_id = reviewer.id, event_id = event.id, %error, "couldn't queue the review request mail");
+        }
     }
 
     Ok(event)

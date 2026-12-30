@@ -23,11 +23,16 @@ pub async fn show(user: Authenticated<User>, request: Request) -> laravel::Resul
 
     let agent_config = AgentConfig::for_user(user.agent_config.as_ref());
 
+    // The stored notification preferences, or the defaults when none is
+    // stored yet; each category renders as a checkbox.
+    let notification_preferences = crate::actions::preferences_of(&user);
+
     Ok(inertia::render(
         "Settings",
         props! {
             name => &user.name,
             email => &user.email,
+            notification_preferences,
             has_git_token,
             git_token,
             llm_provider => &user.llm_provider,
@@ -55,6 +60,47 @@ pub async fn store(user: Authenticated<User>, request: Request) -> laravel::Resu
     update!(user { git_token_hash: hash }).await?;
 
     request.session()?.flash("git_token", token);
+
+    Ok(redirect!(crate::http::handlers::settings::show))
+}
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct NewNotificationPreferences {
+    // Checkboxes send their key only when checked, so an absent key means
+    // the category is off.
+    comments_reviews: Option<bool>,
+    run_results: Option<bool>,
+    approvals_deploys: Option<bool>,
+    agent_sessions: Option<bool>,
+    repository_admin: Option<bool>,
+}
+
+/// Saves the signed-in user's notification category preferences. Every
+/// category is stored explicitly, so saving once pins all five.
+pub async fn store_notifications(
+    user: Authenticated<User>,
+    Valid(input): Valid<NewNotificationPreferences>,
+) -> laravel::Result<Redirect> {
+    let mut preferences = crate::support::NotificationPreferences::default();
+
+    for category in crate::support::NotificationCategory::ALL {
+        let on = match category {
+            crate::support::NotificationCategory::CommentsReviews => input.comments_reviews,
+            crate::support::NotificationCategory::RunResults => input.run_results,
+            crate::support::NotificationCategory::ApprovalsDeploys => input.approvals_deploys,
+            crate::support::NotificationCategory::AgentSessions => input.agent_sessions,
+            crate::support::NotificationCategory::RepositoryAdmin => input.repository_admin,
+        };
+        preferences.set(category, on.unwrap_or(false));
+    }
+
+    let mut user = user.0;
+
+    update!(user {
+        notification_preferences: Some(laravel::db::Json(preferences)),
+    })
+    .await?;
 
     Ok(redirect!(crate::http::handlers::settings::show))
 }

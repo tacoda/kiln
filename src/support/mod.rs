@@ -3,6 +3,7 @@ pub mod artifacts;
 mod code_plan;
 mod git;
 mod git_token;
+pub mod notification_preferences;
 mod refusal;
 mod shell;
 mod worktree;
@@ -11,6 +12,7 @@ pub use agent_config::{
     AgentConfig, AgentPlugin, AgentSkill, INTERNAL_TOOLS, McpAuth, McpHeader, McpServer, PluginManifest,
 };
 pub use artifacts as artifact_store;
+pub use notification_preferences::{NotificationCategory, NotificationPreferences};
 pub use refusal::{Refusal, VersionConflict, refused, version_conflict};
 pub use shell::shell;
 

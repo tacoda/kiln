@@ -150,6 +150,31 @@ them serially:
 cargo test -- --test-threads=1
 ```
 
+## Notifications and mail
+
+Notifications go only to the people party to an event (the change request's
+author, commenters, reviewers, approvers and agent dispatcher; an issue's
+author and commenters; the owner and admins for repository admin events; and
+so on), never to the actor, and each one links to the item it is about. The
+shell shows the unread count; the notifications page paginates 25 per page.
+Read semantics: opening a notification marks that one read and opens its
+target, "mark all read" is the only bulk action, and viewing the list never
+marks anything read on its own. Each category (comments & reviews, run results,
+waiting approvals & deploys, agent sessions, repository & admin changes) can
+be turned off per user in Settings → Notifications; a turned-off category
+writes no notification and sends no mail.
+
+Notification mail is queued on the queue (a worker must run — `npm run dev`
+starts one, and the compose file runs `worker`), includes the target URL, and
+a mail failure never fails the action that triggered it. The mailer is
+configured through environment variables (see `.env.example`):
+`MAIL_MAILER` picks the transport (`log` by default, which writes mail to the
+application log instead of sending; `resend` sends through Resend's API and
+needs `RESEND_API_KEY`), `MAIL_FROM_ADDRESS` and `MAIL_FROM_NAME` set the
+sender, and `MAIL_QUEUE_CONNECTION` / `MAIL_QUEUE` choose where queued mail
+waits. There is no bundled SMTP transport; ops can add one as a custom
+transport. There is no SMTP UI in the app — it stays an env-level concern.
+
 ## Honest limits
 
 This is a working change system, not a GitHub replacement:

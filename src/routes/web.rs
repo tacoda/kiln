@@ -196,7 +196,9 @@ pub fn routes(route: &mut Router) {
         route.post("/admin/settings", admin::update_settings);
         route.get("/notifications", notifications::index);
         route.post("/notifications/read-all", notifications::read_all);
+        route.post("/notifications/{notification}/read", notifications::read);
         route.post("/settings/password", settings::update_password);
+        route.post("/settings/notifications", settings::store_notifications);
         route.post("/settings/tokens", settings::store);
         route.post("/settings/llm", settings::store_llm);
         route.post("/settings/llm/test", settings::test_llm);

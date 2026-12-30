@@ -186,15 +186,23 @@ async fn a_review_request_notifies_the_named_reviewers_only(app: Application) ->
     assert_eq!(notified, expected, "only the named reviewers are notified");
     assert!(!notified.contains(&bystander.id));
 
-    // Emails went to the named reviewers only, linked to the change.
-    let sent = mails.sent::<app::mail::NotificationMail>();
-    assert_eq!(sent.len(), 2, "one mail per named reviewer, got {}", sent.len());
-    assert!(sent.iter().any(|message| message.has_to("one@example.com")));
-    assert!(sent.iter().any(|message| message.has_to("two@example.com")));
-    assert!(!sent.iter().any(|message| message.has_to("bystander@example.com")));
+    // Mails were queued to the named reviewers only, linked to the change.
+    let queued = mails.queued::<app::mail::NotificationMail>();
+    assert_eq!(
+        queued.len(),
+        2,
+        "one queued mail per named reviewer, got {}",
+        queued.len()
+    );
+    assert!(queued.iter().any(|message| message.has_to("one@example.com")));
+    assert!(queued.iter().any(|message| message.has_to("two@example.com")));
+    assert!(!queued.iter().any(|message| message.has_to("bystander@example.com")));
     assert!(
-        sent.iter()
-            .all(|message| message.mailable().change_request_id == Some(change_request.id)),
+        queued.iter().all(|message| message
+            .mailable()
+            .url
+            .as_deref()
+            .is_some_and(|url| url.ends_with(&format!("/change-requests/{}", change_request.id)))),
         "the mail links the change request"
     );
 
