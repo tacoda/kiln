@@ -43,5 +43,5 @@ pub use membership::{Membership, MembershipFactory, Role};
 pub use mirror::{Forge, Mirror, MirrorFactory};
 pub use notification::Notification;
 pub use repository::{Repository, RepositoryFactory, RepositoryPolicy};
-pub use user::User;
+pub use user::{User, UserPolicy};
 pub use workflow_schedule::{WorkflowSchedule, WorkflowScheduleFactory};

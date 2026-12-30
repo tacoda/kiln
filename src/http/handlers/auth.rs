@@ -1,4 +1,5 @@
 use laravel::auth::Auth;
+use laravel::db::{self, AnyTransaction};
 use laravel::hash::Password;
 use laravel::inertia::Inertia;
 use laravel::inertia::{self, Page, props};
@@ -60,17 +61,39 @@ pub struct NewUser {
 }
 
 pub async fn register(auth: Auth<User>, Valid(input): Valid<NewUser>) -> laravel::Result<Redirect> {
-    let user = create!(User {
-        name: &input.name,
-        email: &input.email,
-        email_verified_at: laravel::now(),
-        password: &input.password,
+    let user = db::transaction(async |tx| {
+        let mut user = create!(User {
+            name: &input.name,
+            email: &input.email,
+            email_verified_at: laravel::now(),
+            password: &input.password,
+        })
+        .await?;
+
+        bootstrap_admin(tx, &mut user).await?;
+
+        Ok(user)
     })
     .await?;
 
     auth.login(&user).remember(true).await?;
 
     Ok(redirect!(dashboard::show))
+}
+
+/// D2: on a fresh install the first registered user becomes the instance
+/// admin — promote the new user while no admin exists yet.
+async fn bootstrap_admin(tx: &mut AnyTransaction<'_>, new_user: &mut User) -> laravel::Result<()> {
+    let admins = db::query!(tx, "SELECT COUNT(*) FROM users WHERE is_admin = TRUE")
+        .scalar::<i64>()
+        .await?
+        .unwrap_or(0);
+
+    if admins == 0 {
+        new_user.update().is_admin(true).await?;
+    }
+
+    Ok(())
 }
 
 pub async fn logout(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redirect> {

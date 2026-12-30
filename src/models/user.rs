@@ -1,4 +1,4 @@
-use laravel::auth::{Authenticatable, RememberToken};
+use laravel::auth::{Authenticatable, RememberToken, policy};
 use laravel::crypt::Encrypted;
 use laravel::db::Json;
 use laravel::hash::PasswordHash;
@@ -22,6 +22,12 @@ pub struct User {
     /// stored.
     #[serde(skip)]
     pub git_token_hash: Option<String>,
+    /// Whether the account is the instance admin (D3); the migration makes
+    /// the oldest existing user admin and registration bootstraps the first.
+    #[default]
+    pub is_admin: bool,
+    /// When the account was disabled; null means active (D4).
+    pub disabled_at: Option<Timestamp>,
     pub llm_provider: Option<String>,
     pub llm_base_url: Option<String>,
     #[serde(skip)]
@@ -32,6 +38,17 @@ pub struct User {
     pub agent_config: Option<Json<AgentConfig>>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+}
+
+pub struct UserPolicy;
+
+#[policy]
+impl UserPolicy {
+    /// The instance-admin ability: every /admin route and action authorizes
+    /// with this, aborting 403 for non-admins (D3/K6).
+    pub async fn admin(user: &User) -> laravel::Result<bool> {
+        Ok(user.is_admin)
+    }
 }
 
 #[factory(User)]
