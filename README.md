@@ -40,8 +40,9 @@ branch of any repository to GitHub, GitLab, Bitbucket, or Gitea later.
   the landing's review policy authoritatively: `approvals = N` requires N
   distinct non-author approvals at the current tip, and `agent = true` lets
   a succeeded agent report on the passing firing fill one of those slots;
-  without the table, a `kiln/agent` step anywhere keeps the legacy
-  declared-review behaviour.
+  several files declaring it merge to the strictest policy (max `approvals`,
+  `agent` if any file sets it). Without the table, a `kiln/agent` step
+  anywhere keeps the legacy declared-review behaviour.
 - **Everything is a workflow**: a script, an agent run, and a human
   checkpoint are the same object. Workflows fire on pushes, change
   requests, schedules (a cron in the file), or by hand with typed inputs
