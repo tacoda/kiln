@@ -1846,7 +1846,23 @@ None.
 
 ### Waivers
 
-None.
+#### E6
+
+```text
+kiln host (issue #11 acceptance criteria: Tests and E2E pass)
+```
+
+```text
+2026-12-30T03:50:01Z
+```
+
+```text
+The anchored-section layout of the Settings page is client-rendered and unobservable to the source-blind examine packet (no built frontend bundle in its public workspace); the acceptance authority for S6 already names host-run browser E2E as the public alternative for this row.
+```
+
+```text
+Host-run browser E2E on the served build passed: npm run test:e2e (core loop: register, repo, change request, edit, commit, firing succeeded, land) exit 0; playwright probe of /settings: all five sections #account-security #git-token #agent-provider #agent-capabilities #skills-plugins render, nav contains all five #anchors, stored provider/base URL/model shown, api key value never rendered; /admin link visible to admin only, non-admin gets 403 on /admin.
+```
 
 ## Charter
 

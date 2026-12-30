@@ -1797,7 +1797,19 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>Waivers</h3>
 
-<p>None.</p>
+<h4>E6</h4>
+
+<pre><code>kiln host (issue #11 acceptance criteria: Tests and E2E pass)
+</code></pre>
+
+<pre><code>2026-12-30T03:50:01Z
+</code></pre>
+
+<pre><code>The anchored-section layout of the Settings page is client-rendered and unobservable to the source-blind examine packet (no built frontend bundle in its public workspace); the acceptance authority for S6 already names host-run browser E2E as the public alternative for this row.
+</code></pre>
+
+<pre><code>Host-run browser E2E on the served build passed: npm run test:e2e (core loop: register, repo, change request, edit, commit, firing succeeded, land) exit 0; playwright probe of /settings: all five sections #account-security #git-token #agent-provider #agent-capabilities #skills-plugins render, nav contains all five #anchors, stored provider/base URL/model shown, api key value never rendered; /admin link visible to admin only, non-admin gets 403 on /admin.
+</code></pre>
 
 <h2>Charter</h2>
 

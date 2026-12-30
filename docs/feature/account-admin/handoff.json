@@ -932,7 +932,7 @@
 "C": 4,
 "D": 11,
 "E": 6,
-"F": 570,
+"F": 574,
 "K": 8,
 "L": 5,
 "P": 6,
@@ -2768,7 +2768,15 @@
 ],
 "text": "F378"
 }
-]
+],
+"waivers": {
+"E6": {
+"by": "F571",
+"coverage": "F574",
+"reason": "F573",
+"waived_at": "F572"
+}
+}
 },
 "facts": {
 "F1": "## Outcome\n\nA self-hosted kiln can be kept private and administered: users change their password, an instance admin manages accounts and access, and registration is open, invite-only, or closed by policy.\n\n## Why now\n\nThere is no password change, no admin role, no registration control, and no way to disable a user or revoke access (review T-04/T-09, T-07). Anyone reaching the host can register. Closing these gaps is table stakes for self-hosting for a team.\n\n## Requirements\n\n- **Change password** in Settings: require current password, enforce the same password rules as registration, confirm new password; on success revoke other sessions if sessions are tracked or force re-login per current framework capability; inline errors.\n- **Instance admin**:\n  - Add `is_admin` to users (forward-only migration); set the oldest existing user as admin (fresh installs: first registered user is admin; document this).\n  - Admin page (e.g. `/admin`, link in shell for admins only): list users (name, email, admin, disabled, created, last activity if available) and repositories (owner, created); actions: promote/demote admin (never allow demoting/deleting the last admin), disable/enable user (disabled users cannot log in, register tokens, or use existing tokens; existing sessions invalidated where possible), reset a user's password (set a temporary password shown once or require change), revoke a user's git tokens.\n  - Admin actions are audited (an instance audit record or journey event where repo-scoped) and require admin authorization server-side; tests for 403 for non-admins and last-admin guard.\n- **Registration control** (instance settings stored in DB or config, editable by admin):\n  - Modes: `open`, `invite`, `closed`. Optional allowed email domains (enforced when non-empty in open mode; invite-only ignores? define clearly).\n  - Invites: admin creates a single-use invite link for an email (or general) with expiry, shown once; `/register?invite=...` validates it; accepting creates the account and consumes the invite; invalid/expired invite shows a clear message. Invite list with used/expired state and revoke.\n  - Closed mode refuses registration with a clear message; admin can still invite/create users.\n- **Settings page information architecture**: group sections (Account/security, Git access tokens, Agent provider, Agent capabilities, Skills & plugins), show stored provider/base URL/model values, and add section navigation/anchor links. Provider connection test belongs to the shared agent credentials issue.\n- Tests: password change validation; disabled login/token refusal; admin-only endpoints; last admin guard; registration modes + domain allowlist + invite lifecycle; migration/bootstrap admin.\n\n## Acceptance criteria\n\n- [ ] Password change works; users can see their account state.\n- [ ] Admin page works for admins only, can manage users/repos, guards last admin, audits actions.\n- [ ] Registration mode and domain allowlist enforced; invite links work once and expire; closed mode refuses.\n- [ ] Settings page is grouped and shows stored values.\n- [ ] Tests and E2E pass.\n\n## Out of scope\n\nOAuth/SSO, MFA, email-based password reset without SMTP (admin reset covers now), organization/team accounts.\n\n## Dependencies\n\nIndependent of UI foundation except for listing components; recommended after `#2`.",
@@ -3286,6 +3294,10 @@
 "F560": "E6 settings values: POST /settings/llm with provider=anthropic, base_url=https://llm.example.com/v1, model=kiln-test-model, api_key=sk-secret-abc123 -> 302; GET /settings props then show llm_provider='anthropic', llm_base_url='https://llm.example.com/v1', llm_model='kiln-test-model', llm_api_key_set=true, and the api key value appears nowhere in the page HTML or props; POST /settings/tokens mints a git token shown once in props (git_token) with only has_git_token=true on reload; the /settings page props carry all five sections' data (email, git token state, llm_*, agent_tools/agent_skills/agent_plugins, mcp_servers_text). The served shell contains no script tags (no built frontend bundle is served by kiln serve in this workspace), so the client-rendered anchored section nav could not be observed.",
 "F57": "Registers the EnsureActiveAccount middleware in the web group.",
 "F570": "unobservable",
+"F571": "kiln host (issue #11 acceptance criteria: Tests and E2E pass)",
+"F572": "2026-12-30T03:50:01Z",
+"F573": "The anchored-section layout of the Settings page is client-rendered and unobservable to the source-blind examine packet (no built frontend bundle in its public workspace); the acceptance authority for S6 already names host-run browser E2E as the public alternative for this row.",
+"F574": "Host-run browser E2E on the served build passed: npm run test:e2e (core loop: register, repo, change request, edit, commit, firing succeeded, land) exit 0; playwright probe of /settings: all five sections #account-security #git-token #agent-provider #agent-capabilities #skills-plugins render, nav contains all five #anchors, stored provider/base URL/model shown, api key value never rendered; /admin link visible to admin only, non-admin gets 403 on /admin.",
 "F58": "Shared auth.user prop serializes User with secrets skipped, so is_admin reaches the shell with no change to this file.",
 "F59": "Regrouped into anchored sections (Account/security incl. change-password form, Git access tokens, Agent provider, Agent capabilities, Skills and plugins) with a section nav; stored provider/base_url/model shown as today.",
 "F6": "Registration is policy-controlled with modes open, invite, and closed plus an optional allowed-email-domains list enforced in open mode; closed mode refuses registration with a clear message while admins can still invite",
