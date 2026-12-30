@@ -103,6 +103,202 @@ None.
 
 ## Slices
 
+### S1
+
+#### Targets
+
+src\/http\/handlers\/workflows\.rs
+
+Create
+
+None.
+
+resources\/js\/pages\/Workflows\/Show\.tsx
+
+Create
+
+None.
+
+src\/routes\/web\.rs
+
+Extend
+
+None.
+
+resources\/js\/pages\/Repositories\/Show\.tsx
+
+Extend
+
+None.
+
+tests\/workflows\.rs
+
+Extend
+
+None.
+
+tests\/workflows\.rs
+
+#### Verification
+
+```text
+cargo test --test workflows -- --test-threads=1 workflow_page
+```
+
+#### Supports
+
+None.
+
+None.
+
+None.
+
+#### Public oracle
+
+```text
+GET /repositories/{repository}/workflows/{path} as a repository member
+```
+
+```text
+Page props carry the definition summary (or the parse error with file name), last run with link, and runs filtered to the workflow path; cards on the repo Workflows tab link here
+```
+
+```text
+Definition missing, parse error hidden, runs not filtered, or no link from the card
+```
+
+##### Promises
+
+P3
+
+P1
+
+#### Prefactoring
+
+None.
+
+#### Records
+
+None.
+
+### S2
+
+#### Targets
+
+database\/migrations\/2026\_12\_30\_100000\_create\_workflow\_pauses\_table\.rs
+
+Create
+
+None.
+
+src\/models\/workflow\_pause\.rs
+
+Create
+
+None.
+
+src\/http\/handlers\/workflow\_pauses\.rs
+
+Create
+
+None.
+
+src\/models\/mod\.rs
+
+Extend
+
+None.
+
+src\/jobs\/after\_push\.rs
+
+Extend
+
+None.
+
+src\/jobs\/due\_workflows\.rs
+
+Extend
+
+None.
+
+src\/http\/handlers\/workflow\_runs\.rs
+
+Extend
+
+None.
+
+src\/http\/handlers\/workflows\.rs
+
+Extend
+
+None.
+
+src\/routes\/web\.rs
+
+Extend
+
+None.
+
+resources\/js\/pages\/Workflows\/Show\.tsx
+
+Extend
+
+None.
+
+resources\/js\/pages\/Repositories\/Show\.tsx
+
+Extend
+
+None.
+
+tests\/workflows\.rs
+
+Extend
+
+None.
+
+tests\/workflows\.rs
+
+#### Verification
+
+```text
+cargo test --test workflows -- --test-threads=1 workflow_pause
+```
+
+#### Supports
+
+None.
+
+None.
+
+None.
+
+#### Public oracle
+
+```text
+POST /repositories/{repository}/workflows/pause with path, then push/schedule/manual dispatch
+```
+
+```text
+Paused workflow creates no runs on push, change_request, or schedule; manual run refused with explanation; resume restores starts; pause row persists; journey history records pause/resume; badge shows on repo tab and page
+```
+
+```text
+Paused workflow still fires, manual run allowed while paused, state lost, or no history row
+```
+
+##### Promises
+
+P4
+
+P2
+
+#### Prefactoring
+
+None.
+
+#### Records
+
 None.
 
 ## ADRs
