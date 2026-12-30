@@ -1,1 +1,13 @@
-{"files": [{"path": "resources/js/components/workflow_builder.tsx", "change": "Modified"}, {"path": "resources/js/pages/Workflows/Edit.tsx", "change": "Modified"}, {"path": "src/http/handlers/workflow_builder.rs", "change": "Modified"}, {"path": "tests/workflow_builder.rs", "change": "Modified"}], "commands": [{"command": "cargo test workflow_builder -- --test-threads=1", "exit": 0}], "outcome": "accepted", "diagnostic": "S3 crafted: raw TOML tab as source of truth on save, confirm-before-overwrite on raw→form switch, raw-only default with notice for unrepresentable files, inline error display for refused saves; oracle GREEN", "blocked_by": null, "slice": "S3"}
+{
+    "files": [
+        { "path": "resources/js/components/workflow_builder.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Workflows/Edit.tsx", "change": "Modified" },
+        { "path": "src/http/handlers/workflow_builder.rs", "change": "Modified" },
+        { "path": "tests/workflow_builder.rs", "change": "Modified" }
+    ],
+    "commands": [{ "command": "cargo test workflow_builder -- --test-threads=1", "exit": 0 }],
+    "outcome": "accepted",
+    "diagnostic": "S3 crafted: raw TOML tab as source of truth on save, confirm-before-overwrite on raw→form switch, raw-only default with notice for unrepresentable files, inline error display for refused saves; oracle GREEN",
+    "blocked_by": null,
+    "slice": "S3"
+}

@@ -1,1 +1,15 @@
-{"files": [{"path": "resources/js/components/workflow_toml.ts", "change": "Created"}, {"path": "resources/js/components/workflow_builder.tsx", "change": "Created"}, {"path": "resources/js/pages/Workflows/New.tsx", "change": "Modified"}, {"path": "resources/js/pages/Workflows/Edit.tsx", "change": "Modified"}, {"path": "src/workflows/definition.rs", "change": "Modified"}, {"path": "tests/workflow_roundtrip.rs", "change": "Created"}], "commands": [{"command": "cargo test workflow -- --test-threads=1", "exit": 0}], "outcome": "accepted", "diagnostic": "S2 crafted: complete structured form (triggers+branches+cron, inputs, review, jobs, run/agent/person steps) with prefill from the parsed model and TS TOML generation; round-trip oracle GREEN; npm types:check/check/build green", "blocked_by": null, "slice": "S2"}
+{
+    "files": [
+        { "path": "resources/js/components/workflow_toml.ts", "change": "Created" },
+        { "path": "resources/js/components/workflow_builder.tsx", "change": "Created" },
+        { "path": "resources/js/pages/Workflows/New.tsx", "change": "Modified" },
+        { "path": "resources/js/pages/Workflows/Edit.tsx", "change": "Modified" },
+        { "path": "src/workflows/definition.rs", "change": "Modified" },
+        { "path": "tests/workflow_roundtrip.rs", "change": "Created" }
+    ],
+    "commands": [{ "command": "cargo test workflow -- --test-threads=1", "exit": 0 }],
+    "outcome": "accepted",
+    "diagnostic": "S2 crafted: complete structured form (triggers+branches+cron, inputs, review, jobs, run/agent/person steps) with prefill from the parsed model and TS TOML generation; round-trip oracle GREEN; npm types:check/check/build green",
+    "blocked_by": null,
+    "slice": "S2"
+}
