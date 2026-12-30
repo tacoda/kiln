@@ -3,159 +3,159 @@
         "TEST-1": {
             "answer": "yes",
             "locator": "docs/feature/secrets-redaction/acceptance.md:5",
-            "observed": "S1 acceptance has 3 rows covering promise P1, each disposition Tested with obligations T6 (tests/secrets.rs:185,232,289); the original approval at 0fcaf04 recorded a fresh RED run (exit 101, 3 failed of 5, 0 setup failures) proving each scenario fails while P1 is violated, and the fresh HEAD run (observation R6, exit 0, 27/27) shows them passing with the fix; promises P2-P5 belong to slices S2-S6 outside this slice review"
+            "observed": "S1 acceptance has 3 rows covering promise P1, each disposition Tested with obligations T6 (tests/secrets.rs:185,232,289); the original approval at 0fcaf04 recorded a fresh RED run (exit 101, 3 failed of 5, 0 setup failures) proving each scenario fails while P1 is violated, and the fresh HEAD b883ac5 run (observation R10, exit 0, 28/28) shows them passing with the fix; promises P2-P5 belong to slices S2-S6 outside this slice review\n"
         },
         "TEST-2": {
             "answer": "yes",
             "locator": "tests/secrets.rs:185",
-            "observed": "Three declared S1 failure modes each have their own test with distinct assertions: create refusal (403 at :206 + Environment count unchanged + JourneyEvent count unchanged, :208-226), retire refusal (403 at :256 + row still present with name production and entries [DEPLOY_HOST] + no new event, :258-284), UI gate (member can_write=true/can_admin=false on Repositories/Show :300-304, can_admin=false on Workflows/New :309-312, owner can_admin=true :317-328); refusals assert what stays unchanged"
+            "observed": "Three declared S1 failure modes each have their own test with distinct assertions: create refusal (403 at :206 + Environment count unchanged + JourneyEvent count unchanged, :208-226), retire refusal (403 at :256 + row still present with name production and entries [DEPLOY_HOST] + no new event, :258-284), UI gate (member can_write=true/can_admin=false on Repositories/Show :300-304, can_admin=false on Workflows/New :309-312, owner can_admin=true :317-328); refusals assert what stays unchanged. S1 region byte-identical at HEAD b883ac5 (observation R11)\n"
         },
         "TEST-3": {
             "answer": "yes",
             "locator": "tests/secrets.rs:1",
-            "observed": "Imports are the laravel testing prelude, laravel::model::{create,update} and public app::models/app::support/app::workflows only (:1-13); mod common (:14) is the retained composition-root helper plus scenario-local helpers write_member (:100) and the seed helpers (:41-97) building only DESIGN-named members (User, Membership with Role::Write per stimulus F274) via the public create! macro; entry is exclusively the public HTTP driving port app.post/app.delete/app.get"
+            "observed": "Imports are the laravel testing prelude, laravel::model::{create,update} and public app::models/app::support/app::workflows only (:1-13); mod common (:14) is the retained composition-root helper plus scenario-local helpers write_member (:100) and the seed helpers (:41-97) building only DESIGN-named members (User, Membership with Role::Write per stimulus F274) via the public create! macro; entry is exclusively the public HTTP driving port app.post/app.delete/app.get. Unchanged at HEAD b883ac5 (observations R11,R12)\n"
         },
         "TEST-4": {
             "answer": "yes",
             "locator": "tests/secrets.rs:206",
-            "observed": "Every Then asserts an observable at its declared port: HTTP status (assert_forbidden/assert_redirect/assert_ok at :206,:243,:256,:300,:309,:317,:325), persisted public state (Environment/JourneyEvent counts :208-226,:274-284; row name and entries :263-272), returned Inertia page data (component/equals :302-328); no private field, call count, shape-only or is-not-None check"
+            "observed": "Every Then asserts an observable at its declared port: HTTP status (assert_forbidden/assert_redirect/assert_ok at :206,:243,:256,:300,:309,:317,:325), persisted public state (Environment/JourneyEvent counts :208-226,:274-284; row name and entries :263-272), returned Inertia page data (component/equals :302-328); no private field, call count, shape-only or is-not-None check\n"
         },
         "TEST-5": {
             "answer": "yes",
             "locator": "tests/secrets.rs:185",
-            "observed": "Reading + recorded RED at 0fcaf04: the wrong branch authorize(write) yields 302 and failed the 403 assertions (old :116/:164, now :206/:256) and the missing can_admin prop failed the builder page assertion (old :218, now :312); a 403 that still wrote a row would fail the Environment/JourneyEvent count asserts :208-226; a 403 that deleted or rewrote the row would fail :258-272; a blanket 403 for all roles would fail the owner assert_redirect :243 and owner can_admin=true :320/:328; can_admin=true for the member would fail :304/:312; no zero-assertion/tautology/mock-dominated test - the S1 tests use no mocks at all"
+            "observed": "Reading + recorded RED at 0fcaf04: the wrong branch authorize(write) yields 302 and failed the 403 assertions (:206/:256) and the missing can_admin prop failed the builder page assertion (:312); a 403 that still wrote a row would fail the Environment/JourneyEvent count asserts :208-226; a 403 that deleted or rewrote the row would fail :258-272; a blanket 403 for all roles would fail the owner assert_redirect :243 and owner can_admin=true :320/:328; can_admin=true for the member would fail :304/:312; no zero-assertion/tautology/mock-dominated test - the S1 tests use no mocks at all. At HEAD enforcement is RepositoryPolicy::admin (src/http/handlers/environments.rs:202,297,344,391,472) and the fresh run R10 is GREEN 28/28\n"
         },
         "TEST-9": {
             "answer": "yes",
             "locator": "tests/secrets.rs:185",
-            "observed": "Driving entry called in-process through the HTTP test client with the response captured (app.post/app.delete/app.get); the driven-internal persistence port runs the real postgres adapter provisioned by the declared docker command itself (DATABASE_URL, container kiln-pg) - the real adapter in the declared walking-skeleton oracle, not an in-memory fake; the only driven-external port in the file (the anthropic API, S4 scope outside S1) uses the capturing laravel::http::client::fake; no test double lives inside domain or application code"
+            "observed": "Driving entry called in-process through the HTTP test client with the response captured (app.post/app.delete/app.get); the driven-internal persistence port runs the real postgres adapter provisioned by the declared docker command itself (DATABASE_URL, container kiln-pg) - the real adapter in the declared walking-skeleton oracle, not an in-memory fake; the only driven-external port in the file (the anthropic API, S4 scope outside S1) uses the capturing laravel::http::client::fake; no test double lives inside domain or application code\n"
         },
         "TEST-11": {
             "answer": "yes",
             "locator": "docs/feature/secrets-redaction/architecture.md:1146",
-            "observed": "S1 verification selection (handoff design/slices/S1 verification = cargo test --test secrets) is built from the file system (tests/secrets.rs is the sole target, no hand list) and carries the one arch row the S1 change adds: T6 obligation F240 at architecture.md:1146; it was seen to fail on the deliberate violation at 0fcaf04 (exit 101, 3 assertion failures, recorded in the published review) and passes at HEAD d897a1c (R6: exit 0, 27/27), constructible before craft and passing at craft close; the tests/ targets form no component cycle"
+            "observed": "S1 verification selection (design/slices/S1 verification = cargo test --test secrets; records/architectural_tests T6 -> tests/secrets.rs, same command) is built from the file system (tests/secrets.rs is the sole target, no hand list) and carries the one arch row the S1 change adds: T6 obligation F240 at architecture.md:1146; it was seen to fail on the deliberate violation at 0fcaf04 (exit 101, 3 assertion failures, recorded in the published review) and passes at HEAD b883ac5 (R10: exit 0, 28/28), constructible before craft and passing at craft close; the tests/ targets form no component cycle\n"
         },
         "TEST-12": {
             "answer": "yes",
             "locator": "docs/feature/secrets-redaction/acceptance.md:5",
-            "observed": "handoff acceptance/S1 maps each of the 3 tests to obligations T6 and covers P1 with stimulus/expected/user_result F274-F285 whose wording matches the assertions (403 + no row + no event; 403 + unchanged row/vars + no event; member can_admin=false / owner can_admin=true); the recorded RED run (3 failed at 0fcaf04) and the fresh HEAD run (27 passed incl. the 3 S1 tests, R6) map one-to-one to the rows; prerequisite asserted: owner create assert_redirect at tests/secrets.rs:243 runs before the member delete in the same test"
+            "observed": "handoff acceptance/S1 maps each of the 3 tests to obligations T6 and covers P1 with stimulus/expected/user_result F274-F285 whose wording matches the assertions (403 + no row + no event; 403 + unchanged row/vars + no event; member can_admin=false / owner can_admin=true); the recorded RED run (3 failed at 0fcaf04) and the fresh HEAD b883ac5 run (28 passed incl. the 3 S1 tests, R10) map one-to-one to the rows; prerequisite asserted: owner create assert_redirect at tests/secrets.rs:243 runs before the member delete in the same test\n"
         },
         "TEST-13": {
             "answer": "yes",
             "locator": "tests/secrets.rs:206",
-            "observed": "No RED fabricated at HEAD: fresh declared docker run at d897a1c (R6) exit 0, runner-derived 27 passed / 0 failed / 0 ignored / 0 filtered out, finished in 3.54s, compile healthy, DB live - the semantic checkpoint is GREEN after craft. The semantic RED for the right reason was recorded at the original approval commit 0fcaf04: exit 101, 3 failed of 5, 0 setup failures, panics were assertion failures at tests/secrets.rs:116/:164/:218 (expected 403 Forbidden got 302 Found x2; Workflows/New missing can_admin) - never import/fixture/startup; the reporter is the declared oracle file itself, no examiner-specific runner"
+            "observed": "No RED fabricated at HEAD: fresh declared docker run at b883ac5 (R10) exit 0, runner-derived 28 passed / 0 failed / 0 ignored / 0 filtered out, finished in 3.05s, compile healthy, DB live - the semantic checkpoint is GREEN after craft. The semantic RED for the right reason was recorded at the original approval commit 0fcaf04: exit 101, 3 failed of 5, 0 setup failures, panics were assertion failures at tests/secrets.rs:116/:164/:218 (expected 403 Forbidden got 302 Found x2; Workflows/New missing can_admin) - never import/fixture/startup; the reporter is the declared oracle file itself, no examiner-specific runner. The S4 rework RED added at d6f2100 was likewise a semantic assertion failure (stored console command contained the raw canary) and is fixed at b883ac5, passing in R10\n"
         },
         "TEST-16": {
             "answer": "yes",
             "locator": "tests/secrets.rs:185",
-            "observed": "Timing from the fresh runner output (R6): all 27 tests finished in 3.54s with --test-threads=1, 0 failed; the three S1 tests are in-process HTTP feature tests that spawn no process (console runs are exercised through the in-process app job harness); no test exceeds any class budget, none was rejected as over-budget, and no budget derogation is declared"
+            "observed": "Timing from the fresh runner output (R10): all 28 tests finished in 3.05s with --test-threads=1, 0 failed; the three S1 tests are in-process HTTP feature tests that spawn no process (console runs are exercised through the in-process app job harness); no test exceeds any class budget, none was rejected as over-budget, and no budget derogation is declared\n"
         },
         "TEST-20": {
             "answer": "yes",
             "locator": "tests/secrets.rs:185",
-            "observed": "Titles and payloads in business words: a write member cannot create/retire an environment, is not offered the deploy target or deploy gate controls; form payload name=production, variables=secret:API_KEY=hunter2 / DEPLOY_HOST=target.example (deploy-target variables in user terms); can_write/can_admin are the page-data props the Request itself names; no process id, production symbol, error-code constant, path or argv in any S1 title or payload"
+            "observed": "Titles and payloads in business words: a write member cannot create/retire an environment, is not offered the deploy target or deploy gate controls; form payload name=production, variables=secret:API_KEY=hunter2 / DEPLOY_HOST=target.example (deploy-target variables in user terms); can_write/can_admin are the page-data props the Request itself names; no process id, production symbol, error-code constant, path or argv in any S1 title or payload\n"
         },
         "PRD-ORC-1": {
             "answer": "yes",
             "locator": "docs/feature/secrets-redaction/architecture.md:1146",
-            "observed": "S1 obligations are enumerated with their exact DESIGN ids: architectural test T6 citing obligation F240 (architecture.md:1146: no route under /repositories/{id}/environments authorizes below RepositoryPolicy::admin; the deploy-target and deploy-gate controls render only when can_admin) with oracle tests/secrets.rs and command cargo test --test secrets, plus constraint K6 (architecture.md:111, slices S1/S2) stating the same domain law with its check; no open quantifier naming neither"
+            "observed": "S1 obligations are enumerated with their exact DESIGN ids: architectural test T6 citing obligation F240 (architecture.md:1146: no route under /repositories/{id}/environments authorizes below RepositoryPolicy::admin; the deploy-target and deploy-gate controls render only when can_admin) with oracle tests/secrets.rs and command cargo test --test secrets, plus constraint K6 (architecture.md:111, slices S1/S2) stating the same domain law with its check; no open quantifier naming neither\n"
         },
         "PRD-ORC-2": {
             "answer": "yes",
             "locator": "docs/feature/secrets-redaction/handoff.json:1",
-            "observed": "design/slices/S1 declares verification [cargo test --test secrets] and architectural_tests [T6 -> tests/secrets.rs, same command]; each cited obligation (T6/F240, K6) is covered once through that declared command via the 3 S1 tests, and P1 through the 3 acceptance rows; the 2 pre-existing secrets tests (a_worktree_command_does_not_inherit_the_app_environment :119, a_missing_worktree_renders_a_recoverable_page :154 - already-satisfied obligations) are preserved untouched and passing in R6; no obligation is carried only by a reviewer suggestion or an un-authored artifact"
+            "observed": "design/slices/S1 declares verification [cargo test --test secrets] and records/architectural_tests [T6 -> tests/secrets.rs, same command]; each cited obligation (T6/F240, K6) is covered once through that declared command via the 3 S1 tests, and P1 through the 3 acceptance rows; the 2 pre-existing secrets tests (a_worktree_command_does_not_inherit_the_app_environment :119, a_missing_worktree_renders_a_recoverable_page :154 - already-satisfied obligations) are preserved untouched and passing in R10; no obligation is carried only by a reviewer suggestion or an un-authored artifact\n"
         },
         "PRD-ORC-3": {
             "answer": "not-judged",
             "locator": "docs/feature/secrets-redaction/handoff.json:1",
-            "reason": "The S1 design record declares no laws (design/slices/S1 has no laws entry; ADR-008 records that S1 adds no formal state model; the shared laws L1-L4 are merge/mask invariants owned by slices S2/S4), so there is no DESIGN law attached to this slice oracle to check as a generated property"
+            "reason": "The S1 design record declares no laws (design/slices/S1 has no laws entry - verified in handoff.json; ADR-008 records that S1 adds no formal state model; the shared laws L1-L4 are merge/mask invariants owned by slices S2/S4), so there is no DESIGN law attached to this slice oracle to check as a generated property\n"
         },
         "PRD-ORC-6": {
             "answer": "yes",
             "locator": "tests/secrets.rs:185",
-            "observed": "File, test and step titles use user behaviour only (write member, environment, deploy target, deploy gate); payload words are form fields and deploy-target variable names; no process id, production symbol, error-code constant, path or argv appears in any S1 title or payload"
+            "observed": "File, test and step titles use user behaviour only (write member, environment, deploy target, deploy gate); payload words are form fields and deploy-target variable names; no process id, production symbol, error-code constant, path or argv appears in any S1 title or payload\n"
         },
         "PRD-ORC-8": {
             "answer": "yes",
             "locator": "docs/feature/secrets-redaction/acceptance.md:5",
-            "observed": "All 3 S1 rows are disposition Tested - no NotTested is used anywhere in S1, so none is used for a construction restriction or an error-code identity; the one declared lacuna (page data vs rendered pixels, F285) is recorded as an explicit E1 limitation note, not as NotTested"
+            "observed": "All 3 S1 rows are disposition Tested - no NotTested is used anywhere in S1, so none is used for a construction restriction or an error-code identity; the one declared lacuna (page data vs rendered pixels, F285) is recorded as an explicit E1 limitation note, not as NotTested\n"
         },
         "PRD-ORC-10": {
             "answer": "yes",
             "locator": "tests/secrets.rs:1",
-            "observed": "The S1 oracle delta (byte-identical to /tmp/reor-S1.diff) touches only tests/secrets.rs; no production code (src/, resources/js/), no production target or import used as support (imports at :1-13 are the testing DSL and public app items), no examiner-specific runner, value selector or verbose mode - the command is the declared plain cargo test --test secrets"
+            "observed": "The S1 oracle region touches only tests/secrets.rs; no production code (src/, resources/js/), no production target or import used as support (imports at :1-13 are the testing DSL and public app items), no examiner-specific runner, value selector or verbose mode - the command is the declared plain cargo test --test secrets. The d897a1c..b883ac5 delta adds only the S4 test at :924+ (observation R11), outside the S1 region\n"
         },
         "PRD-ORC-11": {
             "answer": "yes",
             "locator": "tests/secrets.rs:14",
-            "observed": "Test bodies call only the retained harness helper common::seed_repository (mod common at :14), the laravel testing prelude DSL (app.post/get/delete, acting_as, form, assert_forbidden/redirect/ok, assert_inertia component/equals), the public create!/update! macros, and scenario-local helpers defined in the oracle itself (write_member :100, seed_canary_environment :41, open_change_request :59, run_console_command :79); no DSL helper is replaced or duplicated"
+            "observed": "Test bodies call only the retained harness helper common::seed_repository (mod common at :14), the laravel testing prelude DSL (app.post/get/delete, acting_as, form, assert_forbidden/redirect/ok, assert_inertia component/equals), the public create!/update! macros, and scenario-local helpers defined in the oracle itself (write_member :100, seed_canary_environment :41, open_change_request :59, run_console_command :79); no DSL helper is replaced or duplicated\n"
         },
         "PRD-ORC-13": {
             "answer": "not-judged",
             "locator": "P1",
-            "reason": "No no-retry, recovery or discovery promise is declared for S1 - P1 is a pure authorization-refusal promise and design/slices/S1 records declare no dependency interaction (no queue/mail/external call is involved in the environment routes), so there is no declared per-invocation dependency interaction to assert"
+            "reason": "No no-retry, recovery or discovery promise is declared for S1 - P1 is a pure authorization-refusal promise and design/slices/S1 records declare no dependency interaction (no queue/mail/external call is involved in the environment routes), so there is no declared per-invocation dependency interaction to assert\n"
         },
         "PRD-ORC-14": {
             "answer": "yes",
             "locator": "tests/secrets.rs:185",
-            "observed": "The S1 delta added exactly three tests with distinct stimuli and assertions (create 403, retire 403, UI props), each kept once across the oracle; no incidental smoke/code/output/shape-only test in the S1 region and the two pre-existing tests (:119,:154) are untouched; the appended S2-S6 tests are other slices' scenarios, each kept once; no property repeats a finite stimulus or prefix"
+            "observed": "The S1 region added exactly three tests with distinct stimuli and assertions (create 403, retire 403, UI props), each kept once across the oracle; no incidental smoke/code/output/shape-only test in the S1 region and the two pre-existing tests (:119,:154) are untouched; the tests appended after :385 are other slices' scenarios sharing the file, each kept once; no property repeats a finite stimulus or prefix\n"
         },
         "PRD-ORC-15": {
             "answer": "yes",
             "locator": "tests/secrets.rs:203",
-            "observed": "Oracle review before craft (original approval at 0fcaf04) and re-review at HEAD: every field, operation, fixture fact and expected result in the S1 tests is declared - routes POST/DELETE /repositories/{id}/environments (src/routes/web.rs:92) with input fields name/variables, models Environment/JourneyEvent/Membership/Role/User, write-role member fixture per stimulus F274, expected 403 with no row/event and can_admin page props per F274-F285; the re-approval delta adds no undeclared S1 field (only rustfmt signatures plus other slices' appends after old line 235)"
+            "observed": "Oracle review before craft (original approval at 0fcaf04) and re-review at HEAD: every field, operation, fixture fact and expected result in the S1 tests is declared - routes POST/DELETE /repositories/{id}/environments (src/routes/web.rs:92) with input fields name/variables, models Environment/JourneyEvent/Membership/Role/User, write-role member fixture per stimulus F274, expected 403 with no row/event and can_admin page props per F274-F285; the d897a1c..b883ac5 delta adds no undeclared S1 field (only the S4 append at :924+, observation R11)\n"
         },
         "OBL-ORACLE-1": {
             "answer": "yes",
             "locator": "tests/secrets.rs:203",
-            "observed": "Every S1 test reaches the system only through the public HTTP driving port (app.post :203, app.delete :253, app.get :298/:307/:315/:323) and observes via public state and the returned page (public model queries on Environment/JourneyEvent plus environment.entries()); the DESIGN-declared locator is tests/secrets.rs itself (T6); no private module is imported"
+            "observed": "Every S1 test reaches the system only through the public HTTP driving port (app.post :203, app.delete :253, app.get :298/:307/:315/:323) and observes via public state and the returned page (public model queries on Environment/JourneyEvent plus environment.entries()); the DESIGN-declared locator is tests/secrets.rs itself (T6); no private module is imported\n"
         },
         "OBL-ORACLE-2": {
             "answer": "yes",
             "locator": "docs/feature/secrets-redaction/acceptance.md:5",
-            "observed": "NotTested is absent from every S1 row (all three disposition Tested), so it is nowhere used for a construction restriction or an error-code identity"
+            "observed": "NotTested is absent from every S1 row (all three disposition Tested), so it is nowhere used for a construction restriction or an error-code identity\n"
         }
     },
     "findings": [],
     "notes": [],
     "observations": [
         {
-            "id": "R6",
-            "text": "GREEN run at HEAD d897a1c177a33e0b87e2af2082cd8e40b0042798 (re-approval of the S1 oracle because the shared oracle file tests/secrets.rs changed after this slice's original approval; the whole-candidate review was refused on OracleChanged). argv: docker run --rm -v /home/user/work/kiln/lanes/secrets-redaction:/app -w /app -v kiln-target-199:/app/target -v kiln-cargo-199:/usr/local/cargo/registry -e CARGO_BUILD_BUILD_DIR=/app/target -e DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln -e APP_KEY=base64:0gYMiS3v+8MYjuFj/N8ypXzagXBMJ05RbwLkt6IqAh8= -e CARGO_TERM_COLOR=never -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=* --network container:kiln-pg rust:1.99-bookworm cargo test --test secrets -- --test-threads=1 (declared command per design/slices/S1 verification and arch test T6). Exit 0. stdout: running 27 tests; all 27 ok, including the three S1 tests a_write_member_cannot_create_an_environment_and_nothing_is_recorded, a_write_member_cannot_retire_an_environment_and_the_target_stays_on_record, a_write_member_is_not_offered_the_deploy_target_or_deploy_gate_controls; test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.54s. No stderr panics. Full log retained at /tmp/secrets-run-HEAD.log.",
-            "commit": "d897a1c177a33e0b87e2af2082cd8e40b0042798",
+            "id": "R10",
+            "text": "R1 GREEN run at lane HEAD b883ac5b27f2bdd149cac5881cdef376fd73e763 (host re-approval round: the S4 rework commit d6f2100 appended a RED test to the shared oracle tests/secrets.rs after the prior S1 approval, so the approval prefix no longer held; this is a fresh execution at HEAD, not a restamp). argv: docker run --rm -v /home/user/work/kiln/lanes/secrets-redaction:/app -w /app -v kiln-target-199:/app/target -v kiln-cargo-199:/usr/local/cargo/registry -e CARGO_BUILD_BUILD_DIR=/app/target -e DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln -e APP_KEY=base64:0gYMiS3v+8MYjuFj/N8ypXzagXBMJ05RbwLkt6IqAh8= -e CARGO_TERM_COLOR=never -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=* --network container:kiln-pg rust:1.99-bookworm cargo test --test secrets -- --test-threads=1 (declared command per design/slices/S1 verification and arch test T6). Exit 0. stdout: running 28 tests; all 28 ok, including the three S1 tests a_write_member_cannot_create_an_environment_and_nothing_is_recorded, a_write_member_cannot_retire_an_environment_and_the_target_stays_on_record, a_write_member_is_not_offered_the_deploy_target_or_deploy_gate_controls, and redaction_masks_the_console_command_at_insert_before_any_job_runs (the S4 rework test added RED at d6f2100, passing after fix b883ac5); test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.05s. stderr empty, no panics. Full log retained at /tmp/secrets-run-b883ac5.log.\n",
+            "commit": "b883ac5b27f2bdd149cac5881cdef376fd73e763",
             "clean": true,
-            "content": "1e25c051e5b01f4dde44c31261f5ffeaeb48f727a36ec4f970f4190490fa8116"
+            "content": "0bc59ee353e0a18bd46b199bd692dc773bf019bbf4f39eb478663302134c234d"
         },
         {
-            "id": "R7",
-            "text": "Reuse comparison against the original approval: the published review.oracle.S1.json (commit 0fcaf046021a6ab64ddbd87adc7974bbc0a7ecf3, accepted) recorded the semantic RED with a fresh run exit 101, 3 failed of 5, assertion panics at tests/secrets.rs:116/:164/:218 (expected status 403 Forbidden, got 302 Found x2; Workflows/New missing can_admin prop), 0 setup failures. The source gap then was src/http/handlers/environments.rs:63/:110 authorizing RepositoryPolicy::write. At HEAD those handlers authorize RepositoryPolicy::admin (environments.rs:202,297,344,391,472) and src/http/handlers/workflow_builder.rs:15-17 passes can_admin like repositories.rs:213, matching decision D1; the fresh run R6 is GREEN 27/27, so each S1 scenario was seen to fail on the deliberate violation (0fcaf04, recorded) and now passes with the implementation. No restamping: R6 is a fresh execution at HEAD d897a1c; the 0fcaf04 output is cited only as the recorded original RED.",
-            "commit": "d897a1c177a33e0b87e2af2082cd8e40b0042798",
+            "id": "R11",
+            "text": "R2 Reuse comparison justifying carried-over judgments, recorded at HEAD b883ac5: the published runs/review.oracle.S1.json was accepted at commit d897a1c177a33e0b87e2af2082cd8e40b0042798 with a fresh GREEN run of 27/27 there. git diff d897a1c..HEAD -- tests/secrets.rs is 47 insertions, 0 deletions in a single hunk @@ -921,6 +921,53 @@ adding only redaction_masks_the_console_command_at_insert_before_any_job_runs (S4 scope, issue #16 insert-time console masking). The S1 region is byte-identical between d897a1c and HEAD b883ac5: the three S1 test bodies live at tests/secrets.rs:185 (create refusal), :232 (retire refusal), :289 (UI gate) with unchanged assertions (403 at :206/:256, Environment/JourneyEvent counts :208-226/:274-284, entries names :263-272, page props :300-328). The original semantic RED for P1 remains the recorded run at the original approval commit 0fcaf04 (exit 101, 3 failed of 5, 0 setup failures, assertion panics expected 403 got 302 at then-:116/:164 and missing can_admin at then-:218). No restamping: R1 is a fresh execution at b883ac5 (28/28); the d897a1c 27/27 and 0fcaf04 RED outputs are cited only as recorded history. Changed input since d897a1c is the S4 append only, so affected checks (the declared command over the whole oracle file) were run again in full via R1.\n",
+            "commit": "b883ac5b27f2bdd149cac5881cdef376fd73e763",
             "clean": true,
-            "content": "1e25c051e5b01f4dde44c31261f5ffeaeb48f727a36ec4f970f4190490fa8116"
+            "content": "0bc59ee353e0a18bd46b199bd692dc773bf019bbf4f39eb478663302134c234d"
         },
         {
-            "id": "R8",
-            "text": "Mechanical selection / re-approval delta: git diff 4c18d15..HEAD -- tests/secrets.rs is byte-identical to /tmp/reor-S1.diff (1101 insertions, 4 deletions, tests/secrets.rs only). Within the S1 region the delta touches only the two test signatures (rustfmt multi-line at diff hunks @@ -139 and @@ -194); the three S1 test bodies are unchanged since the original approval commit 0fcaf04 and at HEAD live at tests/secrets.rs:185 (create refusal), :232 (retire refusal), :289 (UI gate). Everything else in the delta is appended after old line 235 and belongs to the S2-S6 oracles sharing this file; the declared command cargo test --test secrets is built from the file system (tests/secrets.rs is the sole target, no hand list).",
-            "commit": "d897a1c177a33e0b87e2af2082cd8e40b0042798",
+            "id": "R12",
+            "text": "R3 Oracle shape and enforcement read at HEAD b883ac5, tests/secrets.rs: the three S1 tests reach the system only through the public HTTP driving port in-process (app.post /repositories/{id}/environments at :203, app.delete at :253, app.get /repositories/{id} at :298 and /repositories/{id}/workflows/new at :307/:315 acting as member, :315/:323 as owner) and observe HTTP status (:206,:256,:300,:309,:317,:325), persisted public state via public model queries (Environment/JourneyEvent counts :208-226 and :274-284; environment.entries() names :263-272) and returned Inertia page data (component/equals :302-328). Imports at :1-13 are the laravel testing prelude, laravel::model::{create,update}, and public app::models/app::support/app::workflows only; mod common at :14 is the retained composition-root helper; scenario-local write_member at :100 builds only DESIGN-named members (User, Membership with Role::Write per stimulus F274) through the public create! macro. Server-side enforcement at HEAD: src/http/handlers/environments.rs authorizes RepositoryPolicy::admin at :202,:297,:344,:391,:472 (store/destroy/per-key endpoints); src/http/handlers/workflow_builder.rs:15,17 passes can_admin exactly as repositories.rs:213 computes it; the predicate itself is src/models/repository.rs:76. Matches decision D1 and reuse rows in the handoff.\n",
+            "commit": "b883ac5b27f2bdd149cac5881cdef376fd73e763",
             "clean": true,
-            "content": "1e25c051e5b01f4dde44c31261f5ffeaeb48f727a36ec4f970f4190490fa8116"
+            "content": "0bc59ee353e0a18bd46b199bd692dc773bf019bbf4f39eb478663302134c234d"
         },
         {
-            "id": "R9",
-            "text": "Oracle shape read at HEAD tests/secrets.rs: the three S1 tests reach the system only through the public HTTP driving port in-process (app.post /repositories/{id}/environments at :203, app.delete at :253, app.get /repositories/{id} at :298 and /repositories/{id}/workflows/new at :307/:324 acting as member, :315/:323 as owner) and observe HTTP status (:206,:256,:300,:309,:317,:325), persisted public state via public model queries (Environment/JourneyEvent counts :208-226 and :274-284; environment.entries() name assertions :263-272) and returned Inertia page data (component/equals :302-328). Helpers are the retained composition-root common::seed_repository plus scenario-local write_member (:100) building only DESIGN-named members (User, Membership with Role::Write) through the public create! macro; no private module is imported (imports at :1-13 are the laravel testing prelude, laravel::model, and public app:: items only).",
-            "commit": "d897a1c177a33e0b87e2af2082cd8e40b0042798",
+            "id": "R13",
+            "text": "R4 Mechanical selection and obligation map at HEAD b883ac5: the declared verification for S1 is cargo test --test secrets (design/slices/S1 verification, arch test T6), built from the file system with tests/secrets.rs as the sole target - no hand list, no component cycles (tests/ targets only). S1 carries arch row T6 citing obligation F240 (docs/feature/secrets-redaction/architecture.md:1146: no route under /repositories/{id}/environments authorizes below RepositoryPolicy::admin; deploy-target and deploy-gate controls render only when can_admin; oracle tests/secrets.rs; command cargo test --test secrets) and constraint K6 (architecture.md:111). Acceptance rows for S1 at docs/feature/secrets-redaction/acceptance.md:5: three rows covering P1, each disposition Tested with obligations T6, naming the tests a_write_member_cannot_create_an_environment_and_nothing_is_recorded (:185), a_write_member_cannot_retire_an_environment_and_the_target_stays_on_record (:232), a_write_member_is_not_offered_the_deploy_target_or_deploy_gate_controls (:289), with stimulus/expected/user-result F274-F285. T6 was seen to fail on the deliberate violation at 0fcaf04 (recorded RED, exit 101, 3 failed of 5) and passes at HEAD b883ac5 (R1: 28/28 GREEN), constructible before craft and passing at craft close.\n",
+            "commit": "b883ac5b27f2bdd149cac5881cdef376fd73e763",
             "clean": true,
-            "content": "1e25c051e5b01f4dde44c31261f5ffeaeb48f727a36ec4f970f4190490fa8116"
+            "content": "0bc59ee353e0a18bd46b199bd692dc773bf019bbf4f39eb478663302134c234d"
         }
     ],
-    "commit": "d897a1c177a33e0b87e2af2082cd8e40b0042798",
+    "commit": "b883ac5b27f2bdd149cac5881cdef376fd73e763",
     "outcome": "accepted",
-    "diagnostic": "S1 oracle re-approved at HEAD d897a1c177a33e0b87e2af2082cd8e40b0042798 (re-approval because the shared oracle file tests/secrets.rs changed after this slice's original approval at 4c18d15/0fcaf04; the whole-candidate review was refused on OracleChanged). Re-approval delta verified byte-identical to /tmp/reor-S1.diff (git diff 4c18d15..HEAD -- tests/secrets.rs, +1101/-4, tests/secrets.rs only); within the S1 region only two rustfmt signatures changed - the three S1 test bodies (tests/secrets.rs:185,232,289) are unchanged since the original approval, the rest of the delta is the S2-S6 oracles appended to the same file. Fresh execution of the declared docker command at HEAD (observation R6): exit 0, 27 passed / 0 failed / 0 ignored / 0 filtered out, finished in 3.54s, including all three S1 tests GREEN; the original semantic RED (exit 101, 3 failed of 5, assertion failures only, recorded at 0fcaf04) is cited, not restamped. Answers: 21 yes, 0 no, 2 not-judged with reasons (PRD-ORC-3: S1 design declares no laws; PRD-ORC-13: S1 declares no no-retry/recovery/discovery promise) - both recorded as unverified, neither blocks. Observations R6-R9 record argv/exit/stdout/stderr, the mechanical selection, the reuse comparison against the published record, and the oracle shape at HEAD. No findings.",
-    "content": "1e25c051e5b01f4dde44c31261f5ffeaeb48f727a36ec4f970f4190490fa8116",
+    "diagnostic": "S1 oracle re-approved at lane HEAD b883ac5b27f2bdd149cac5881cdef376fd73e763 (host re-approval round: the S4 rework commit d6f2100 appended a RED test to the shared oracle tests/secrets.rs after the prior S1 approval at d897a1c, so the approval prefix no longer held). Re-approval delta verified: git diff d897a1c..HEAD -- tests/secrets.rs is 47 insertions / 0 deletions in one hunk @@ -921,6 +921,53 @@ adding only the S4 test redaction_masks_the_console_command_at_insert_before_any_job_runs; the S1 region (tests/secrets.rs:185 create refusal, :232 retire refusal, :289 UI gate) is byte-identical, so the prior S1 judgments carry over with the reuse comparison recorded in observation R11. Fresh execution of the declared docker command at HEAD (observation R10): exit 0, 28 passed / 0 failed / 0 ignored / 0 measured / 0 filtered out, finished in 3.05s, including all three S1 tests and the S4 insert-time test now passing after fix b883ac5. All 23 printed questions answered (21 yes, 2 not-judged with reasons: PRD-ORC-3 no DESIGN laws declared for S1, PRD-ORC-13 no dependency-interaction promise in P1); no no answers, no findings. Semantic RED for the right reason remains the recorded original run at 0fcaf04 (exit 101, 3 failed of 5, 0 setup failures, assertion failures on the 403 and can_admin assertions). Oracle bytes unchanged by this review; no source or test file edited; record left uncommitted for the orchestrator.\n",
+    "content": "0bc59ee353e0a18bd46b199bd692dc773bf019bbf4f39eb478663302134c234d",
     "prefix": {
         "tests/secrets.rs": {
-            "length": 48146,
-            "digest": "4a572f26ed5e3c5428ceab5d450f990f25b8fcf057ff084a2fc3af7912e4ef1b"
+            "length": 49948,
+            "digest": "caaa3942e06ea591a15e2ebbdf719c77264a728b6f78df6ece1ec8332efc4e1a"
         }
     }
 }
