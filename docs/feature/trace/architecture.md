@@ -11,7 +11,7 @@ procedural
 #### D1
 
 ```text
-Trace is a prop on the existing pages, not new routes: the commit page gains a trace panel (CR resolved via ChangeRequest.merge_commit_sha, exact landing match plus ancestor check over recent merged CRs; approvals, agent runs, and the deciding firing ride along) and the code page computes blame only for ?trace=1 on a blob
+Trace is a prop on the existing pages, not new routes: the commit page gains a trace panel resolving the landed change request by exact ChangeRequest.merge_commit_sha match (the fast-forward landing commit; an ancestor check is unsound after the land because the base branch has moved onto the tip, so non-landing commits honestly show as unlinked), with approvals, agent runs, and the deciding firing riding along; the code page computes blame only for ?trace=1 on a blob
 ```
 
 #### D2
@@ -162,6 +162,114 @@ None.
 
 #### Records
 
+##### Decisions
+
+None.
+
+##### Constraints
+
+None.
+
+##### Reuse
+
+None.
+
+##### Impact
+
+None.
+
+##### Agreement
+
+None.
+
+##### Not applicable
+
+prefactoring
+
+```text
+No prefactoring move was declared or needed; the slices extend existing handlers/support in place, each committed green
+```
+
+reuse
+
+```text
+Not applicable: the slice extends the existing code-browser/commit handlers and git support in place; no shared contract, symbol or test architecture changed beyond the declared targets
+```
+
+impact
+
+```text
+Not applicable: the slice extends the existing code-browser/commit handlers and git support in place; no shared contract, symbol or test architecture changed beyond the declared targets
+```
+
+agreement
+
+```text
+Not applicable: the slice extends the existing code-browser/commit handlers and git support in place; no shared contract, symbol or test architecture changed beyond the declared targets
+```
+
+architectural_tests
+
+```text
+Not applicable: the slice extends the existing code-browser/commit handlers and git support in place; no shared contract, symbol or test architecture changed beyond the declared targets
+```
+
+contract_tests
+
+```text
+Not applicable: the slice extends the existing code-browser/commit handlers and git support in place; no shared contract, symbol or test architecture changed beyond the declared targets
+```
+
+##### Boundaries
+
+None.
+
+##### Observations
+
+None.
+
+##### Equality
+
+None.
+
+##### Constructors
+
+None.
+
+##### Laws
+
+None.
+
+##### Refuted
+
+None.
+
+##### Claims
+
+None.
+
+##### States
+
+None.
+
+##### Models
+
+None.
+
+##### Closure
+
+None.
+
+##### Risks
+
+None.
+
+##### Architectural tests
+
+None.
+
+##### Contract tests
+
 None.
 
 ### S3
@@ -232,6 +340,114 @@ None.
 
 #### Records
 
+##### Decisions
+
+None.
+
+##### Constraints
+
+None.
+
+##### Reuse
+
+None.
+
+##### Impact
+
+None.
+
+##### Agreement
+
+None.
+
+##### Not applicable
+
+prefactoring
+
+```text
+No prefactoring move was declared or needed; the slices extend existing handlers/support in place, each committed green
+```
+
+reuse
+
+```text
+Not applicable: the slice extends the existing code-browser/commit handlers and git support in place; no shared contract, symbol or test architecture changed beyond the declared targets
+```
+
+impact
+
+```text
+Not applicable: the slice extends the existing code-browser/commit handlers and git support in place; no shared contract, symbol or test architecture changed beyond the declared targets
+```
+
+agreement
+
+```text
+Not applicable: the slice extends the existing code-browser/commit handlers and git support in place; no shared contract, symbol or test architecture changed beyond the declared targets
+```
+
+architectural_tests
+
+```text
+Not applicable: the slice extends the existing code-browser/commit handlers and git support in place; no shared contract, symbol or test architecture changed beyond the declared targets
+```
+
+contract_tests
+
+```text
+Not applicable: the slice extends the existing code-browser/commit handlers and git support in place; no shared contract, symbol or test architecture changed beyond the declared targets
+```
+
+##### Boundaries
+
+None.
+
+##### Observations
+
+None.
+
+##### Equality
+
+None.
+
+##### Constructors
+
+None.
+
+##### Laws
+
+None.
+
+##### Refuted
+
+None.
+
+##### Claims
+
+None.
+
+##### States
+
+None.
+
+##### Models
+
+None.
+
+##### Closure
+
+None.
+
+##### Risks
+
+None.
+
+##### Architectural tests
+
+None.
+
+##### Contract tests
+
 None.
 
 ### S4
@@ -289,6 +505,114 @@ P7
 None.
 
 #### Records
+
+##### Decisions
+
+None.
+
+##### Constraints
+
+None.
+
+##### Reuse
+
+None.
+
+##### Impact
+
+None.
+
+##### Agreement
+
+None.
+
+##### Not applicable
+
+prefactoring
+
+```text
+No prefactoring move was declared or needed; the slices extend existing handlers/support in place, each committed green
+```
+
+reuse
+
+```text
+Not applicable: the slice extends the existing code-browser/commit handlers and git support in place; no shared contract, symbol or test architecture changed beyond the declared targets
+```
+
+impact
+
+```text
+Not applicable: the slice extends the existing code-browser/commit handlers and git support in place; no shared contract, symbol or test architecture changed beyond the declared targets
+```
+
+agreement
+
+```text
+Not applicable: the slice extends the existing code-browser/commit handlers and git support in place; no shared contract, symbol or test architecture changed beyond the declared targets
+```
+
+architectural_tests
+
+```text
+Not applicable: the slice extends the existing code-browser/commit handlers and git support in place; no shared contract, symbol or test architecture changed beyond the declared targets
+```
+
+contract_tests
+
+```text
+Not applicable: the slice extends the existing code-browser/commit handlers and git support in place; no shared contract, symbol or test architecture changed beyond the declared targets
+```
+
+##### Boundaries
+
+None.
+
+##### Observations
+
+None.
+
+##### Equality
+
+None.
+
+##### Constructors
+
+None.
+
+##### Laws
+
+None.
+
+##### Refuted
+
+None.
+
+##### Claims
+
+None.
+
+##### States
+
+None.
+
+##### Models
+
+None.
+
+##### Closure
+
+None.
+
+##### Risks
+
+None.
+
+##### Architectural tests
+
+None.
+
+##### Contract tests
 
 None.
 

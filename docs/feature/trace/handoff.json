@@ -1,7 +1,7 @@
 {
     "counters": {
         "D": 2,
-        "F": 39,
+        "F": 42,
         "P": 7,
         "S": 4
     },
@@ -11,7 +11,7 @@
             "decisions": [
                 {
                     "id": "D1",
-                    "text": "F29"
+                    "text": "F40"
                 },
                 {
                     "id": "D2",
@@ -27,6 +27,34 @@
                     "falsifier": "F33",
                     "promises": ["P5"],
                     "stimulus": "F31"
+                },
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F41"
+                        },
+                        {
+                            "analysis": "reuse",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F42"
+                        }
+                    ]
                 },
                 "targets": [
                     {
@@ -56,6 +84,34 @@
                     "promises": ["P6"],
                     "stimulus": "F34"
                 },
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F41"
+                        },
+                        {
+                            "analysis": "reuse",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F42"
+                        }
+                    ]
+                },
                 "targets": [
                     {
                         "change": "Extend",
@@ -84,6 +140,34 @@
                     "promises": ["P7"],
                     "stimulus": "F37"
                 },
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F41"
+                        },
+                        {
+                            "analysis": "reuse",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F42"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F42"
+                        }
+                    ]
+                },
                 "targets": [
                     {
                         "change": "Extend",
@@ -110,7 +194,6 @@
         "F20": "The file viewer has an accessible \"Trace lines\" toggle: on the selected ref it shows per-line blame (author, date, short sha, commit message) from git blame --porcelain, each line block linking to its commit trace; binary and oversized files get the concise commits-that-touched-this-file list instead",
         "F24": "P4",
         "F25": "Trace routes are read-only, path-safe, timeout-bounded git operations behind RepositoryPolicy::view, proven on a real git repository",
-        "F29": "Trace is a prop on the existing pages, not new routes: the commit page gains a trace panel (CR resolved via ChangeRequest.merge_commit_sha, exact landing match plus ancestor check over recent merged CRs; approvals, agent runs, and the deciding firing ride along) and the code page computes blame only for ?trace=1 on a blob",
         "F30": "Blame runs one read-only git blame --porcelain against refs/heads/{branch} with the path after --, a 30s timeout, validate_tree_path, a size cap, a binary guard, and a line cap; the commits-that-touched-this-file list (git log capped at 50) rides along as the fallback for unsupported files",
         "F31": "Open /repositories/{id}/commit/{sha} of a landed change request",
         "F32": "The page shows the linked CR #n with its title and state, the approvals on it, a discussion link, and its agent sessions with links; an imported or direct commit shows commit metadata plus the honest not-from-a-CR note",
@@ -121,6 +204,9 @@
         "F37": "Hit the trace routes as a stranger, with traversal paths, missing refs, and binary/oversized files on a real repo with a landed CR",
         "F38": "Strangers get 403, traversal paths and missing refs are clean refusals, blame never runs on binary/oversized paths, and the real-git tests pass",
         "F39": "A stranger reads a trace, a traversal path reaches git, or a guard is missing",
+        "F40": "Trace is a prop on the existing pages, not new routes: the commit page gains a trace panel resolving the landed change request by exact ChangeRequest.merge_commit_sha match (the fast-forward landing commit; an ancestor check is unsound after the land because the base branch has moved onto the tip, so non-landing commits honestly show as unlinked), with approvals, agent runs, and the deciding firing riding along; the code page computes blame only for ?trace=1 on a blob",
+        "F41": "No prefactoring move was declared or needed; the slices extend existing handlers/support in place, each committed green",
+        "F42": "Not applicable: the slice extends the existing code-browser/commit handlers and git support in place; no shared contract, symbol or test architecture changed beyond the declared targets",
         "F8": "A commit in the code browser resolves the change request that landed it: the commit page shows the linked CR summary, review/approval evidence, discussion link, and agent sessions, and says honestly when the commit is not from a landed CR",
         "F9": "The file viewer has an accessible Trace-lines blame view: per-line author, date, short sha and commit message from git blame on the selected ref, each line linking to its commit trace, with a concise commits-that-touched-this-file fallback for binary or oversized files"
     },
