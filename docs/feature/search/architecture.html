@@ -160,6 +160,381 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Shared records</h2>
 
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Query semantics: q is trimmed server-side; an empty-after-trim query renders a helpful empty state and runs no hit queries; the trimmed query is matched as a literal case-insensitive substring by escaping the escape character, % and _ and binding it as a parameter to ILIKE with an ESCAPE clause, so % and _ match literally and no SQL is string-built from input.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D2</h4>
+
+<pre><code>Excerpts are computed server-side as a triple (excerpt_before, excerpt_match, excerpt_after) centered on the first case-insensitive occurrence, about 80 chars before and after, with ellipsis markers when truncated; Search.tsx renders them as React text nodes with &lt;mark&gt; around the match only, so all HTML is escaped and neither log text nor the query can inject markup; dangerouslySetInnerHTML is never used.
+</code></pre>
+<p>Governed slices: S1, S4</p>
+
+<h4>D3</h4>
+
+<pre><code>Performance and scope: the existing pg_trgm GIN indexes on agent_session_lines.content, build_steps.output and console_runs.output are reused with no new indexes; every hit query stays a parameterized query! macro call with the readable-repository id list bound as a parameter, and the readable scope stays in the WHERE clause of every hit type.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D4</h4>
+
+<pre><code>No formal model for this M-sized feature: it is one read-only GET plus pure excerpt/escape helpers - no shared mutable state across actors, no multi-step protocol, no concurrency or crash window, no liveness claim; the excerpt law is covered by a seeded property test in tests/search.rs instead of a Quint or TLA+ model.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>Security constraints: readable-repository scope in every hit query; the repository filter resolves only within readable ids (an unreadable or unknown name yields zero hits and no existence leak); parameterized queries only; LIKE metacharacters escaped; rendering via escaped text nodes only; tests must cover permission scoping for all hit types and HTML/LIKE special characters.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K2</h4>
+
+<pre><code>Filter and pagination state lives in the URL (q, repository, type, page) so every view is deep-linkable; the page echoes the current filters, per-type result counts, a clear-filters control, and next/prev links that carry q and filters.
+</code></pre>
+<p>Governed slices: S2, S3</p>
+
+<h4>K3</h4>
+
+<pre><code>An empty-after-trim query renders a helpful empty state distinct from the no-results state; truncation is always indicated with counts, never silent.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h3>Reuse</h3>
+
+<p>None.</p>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>Search page Inertia props: q, filters, counts, session_hits, log_hits, console_hits, pagination</p>
+
+<p>src/http/handlers/search.rs (serde hit structs + props!) paired with resources/js/pages/Search.tsx (Props type)</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>props gain console_hits, filters, counts, the excerpt triple fields and pagination; the producer changes in the same commit as the consumer
+</code></pre>
+
+<p>Search page Inertia props: q, filters, counts, session_hits, log_hits, console_hits, pagination</p>
+
+<p>src/http/handlers/search.rs (serde hit structs + props!) paired with resources/js/pages/Search.tsx (Props type)</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Search.tsx Props type is extended to consume console_hits, filters, counts, pagination and renders the excerpt triple with &lt;mark&gt;; TS types mirror the serde structs
+</code></pre>
+
+<h3>Not applicable</h3>
+
+<p>contract_tests</p>
+
+<pre><code>The only shared contract touched is the Inertia props pair between search.rs (producer) and Search.tsx (consumer); both live in one deployable and change in the same commit, and the props are per-request, not persisted or wire data outliving the producer, so no contract test (nw-code-design-oo section 7.3); the producer/consumer agreement is recorded instead
+</code></pre>
+
+<h3>Boundaries</h3>
+
+<pre><code>GET /search -&gt; search::show (src/routes/web.rs:106, authenticated)
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>postgres via parameterized query! in src/http/handlers/search.rs over agent_session_lines, build_steps, console_runs
+</code></pre>
+
+<pre><code>Inertia render of page Search -&gt; resources/js/pages/Search.tsx
+</code></pre>
+
+<pre><code>the handler depends on postgres and the Inertia renderer; Search.tsx depends only on the props; tests drive GET /search
+</code></pre>
+
+<h4>Failures</h4>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<pre><code>Inertia props are embedded as JSON in the HTML page and forward slashes appear escaped in the response body, so tests match hrefs in their escaped form (the json_href pattern in tests/history.rs)
+</code></pre>
+
+<p>string</p>
+
+<pre><code>whether a reader sees the escaped or raw JSON form
+</code></pre>
+
+<pre><code>Postgres strpos/substr on text count characters while JS string indices count UTF-16 code units, so the excerpt split is computed entirely server-side and shipped as three separate fields; no offset arithmetic happens in the browser
+</code></pre>
+
+<p>design fact</p>
+
+<pre><code>astral-plane code points are never split mid-codepoint because no browser-side splitting exists
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>case-insensitive literal substring match</p>
+
+<pre><code>a row passes the WHERE ILIKE escaped-literal filter iff strpos(lower(text), lower(trimmed q)) &gt; 0; the filter and the excerpt centering use the same first occurrence, so every returned hit&#x27;s excerpt contains the match the filter matched
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>escape_like_literal</p>
+
+<p>fn escape_like_literal(literal: &amp;str) -&gt; String - escapes the escape character, % and _ for ILIKE with ESCAPE clause</p>
+
+<p>excerpt_around_match</p>
+
+<p>SQL SELECT in src/http/handlers/search.rs: strpos(lower(col), lower(lit)) yields excerpt_before, excerpt_match, excerpt_after (about 80 chars each side, ellipsis marker on truncation); carried as fields on SessionHit, LogHit, ConsoleHit</p>
+
+<h3>Laws</h3>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<pre><code>Excerpt is the first 240 chars of the text (left(text,240)); only % is stripped from the query so _ stays a wildcard; console_hits is returned by the handler but dropped by Search.tsx
+</code></pre>
+
+<pre><code>prefix excerpt ignores the match position; removing % alone misses _ and the escape character; the Props type lacked console_hits
+</code></pre>
+
+<pre><code>q=&#x27;a_b&#x27; matches the line &#x27;axb&#x27; although literal semantics are required; a needle mid-line yields an excerpt without the match; a console hit never renders
+</code></pre>
+
+<h3>Claims</h3>
+
+<h4>C1</h4>
+
+<pre><code>Log, session or console text, and the query itself, can never inject markup into the Search page DOM
+</code></pre>
+
+<pre><code>script execution or session theft in the viewer&#x27;s browser
+</code></pre>
+
+<p>resources/js/pages/Search.tsx</p>
+
+<pre><code>arbitrary q query param and arbitrary stored log/session/console text
+</code></pre>
+
+<p>excerpt shipped as excerpt_before/excerpt_match/excerpt_after text fields; the page renders them as React text nodes with &lt;mark&gt; around the match; no dangerouslySetInnerHTML anywhere in the page</p>
+
+<p>browser DOM</p>
+
+<pre><code>GET /search with q and log text containing markup: the payload appears only as text, never as elements
+</code></pre>
+
+<pre><code>none open: Inertia props are JSON-encoded into the page and SSR runs the same React render; there is no innerHTML path in Search.tsx
+</code></pre>
+
+<h4>C2</h4>
+
+<pre><code>Every hit type returns rows only from repositories the viewer can read
+</code></pre>
+
+<pre><code>cross-user disclosure of transcripts, logs or console output
+</code></pre>
+
+<p>src/http/handlers/search.rs (readable_repositories plus the WHERE IN scope)</p>
+
+<pre><code>q, repository and type query params of an authenticated viewer
+</code></pre>
+
+<p>readable ids computed from owned repositories plus memberships; all three hit queries filter repository_id IN (bound id list); the repository name filter is resolved only within that set</p>
+
+<p>Search page props</p>
+
+<pre><code>tests/search.rs: a viewer without access gets zero hits of every type, console included
+</code></pre>
+
+<pre><code>none open: no query path skips the IN filter; a crafted repository name cannot enumerate unreadable repositories (empty result, no existence signal)
+</code></pre>
+
+<h3>States</h3>
+
+<p>Admitted</p>
+
+<pre><code>q: any string, trimmed server-side (empty after trim -&gt; helpful empty state); page: unsigned integer, values below 1 clamp to 1; type: one of all|sessions|logs|console, anything else refused by validation; repository: any name string, resolved only within the readable repository id set
+</code></pre>
+
+<p>src/http/handlers/search.rs</p>
+
+<p>Excluded</p>
+
+<pre><code>unreadable repository ids in any hit query; LIKE wildcards acting as wildcards; unescaped markup in rendered output; silent truncation without a count
+</code></pre>
+
+<p>None.</p>
+
+<p>Unknown</p>
+
+<pre><code>date-range filter (from/to) semantics: deferred, additive later; not part of this design
+</code></pre>
+
+<p>None.</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<pre><code>search feature design
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>permission-scoping and no-markup-injection claims with their constructors and bypass analysis; runtime evidence lands when tests/search.rs runs during craft
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>search feature design
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>valid query values exist (q set, type=all, page=1, repository=a readable name); escape_like_literal and excerpt_around_match are total over their admitted domains
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>search feature design
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>GET /search is wired at src/routes/web.rs:106 behind authentication and all three hit types reach the page through the props
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>search feature design
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>no liveness claim: the feature is a synchronous read-only GET; nothing must eventually happen
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>very long single-line console or step-log output (up to megabytes in one row)
+</code></pre>
+
+<pre><code>the excerpt is bounded to about 80 chars plus match plus 80 chars plus ellipsis markers, so the response stays small
+</code></pre>
+
+<pre><code>the full text stays in the database and on its own run/change-request page
+</code></pre>
+
+<pre><code>shipping whole lines or an unbounded prefix of a huge line
+</code></pre>
+
+<pre><code>the per-type COUNT still scans all matched rows; the trigram GIN index bounds that scan; no new index added
+</code></pre>
+
+<p>src/http/handlers/search.rs</p>
+
+<h4>Y2</h4>
+
+<p>Bypass</p>
+
+<pre><code>hand-crafted URLs: repository naming an unreadable repository, page=999999, type=console, q containing % or _
+</code></pre>
+
+<pre><code>readable scope, literal LIKE semantics and clamped pagination hold for any URL the browser can send
+</code></pre>
+
+<pre><code>empty result sets and a truncation note on out-of-range pages
+</code></pre>
+
+<pre><code>existence leaks about unreadable repositories, wildcard matching, silent truncation
+</code></pre>
+
+<pre><code>none known; covered by tests/search.rs permission and special-character tests
+</code></pre>
+
+<p>src/http/handlers/search.rs</p>
+
+<h4>Y3</h4>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>search::show is a single handler serving all three hit types
+</code></pre>
+
+<pre><code>the page is read-only; a database error yields a 500 with no partial or cross-scope data rendered
+</code></pre>
+
+<pre><code>retry by reloading the URL (all state is in the URL)
+</code></pre>
+
+<pre><code>silently wrong results
+</code></pre>
+
+<pre><code>no caching: every search re-queries, acceptable at this scale
+</code></pre>
+
+<p>src/http/handlers/search.rs</p>
+
+<h3>Architectural tests</h3>
+
+<h4>T1</h4>
+
+<pre><code>Readable-repository scope for all hit types including console; safe match-centered &lt;mark&gt; excerpts with escaped HTML; literal LIKE semantics; URL-carried filters and pagination
+</code></pre>
+
+<p>tests/search.rs</p>
+
+<pre><code>cargo test --test search -- --test-threads=1
+</code></pre>
+
+<h3>Contract tests</h3>
+
 <p>None.</p>
 
 <h2>Slices</h2>
@@ -191,6 +566,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h4>Verification</h4>
 
 <pre><code>cargo test --test search -- --test-threads=1
+npm run types:check
 </code></pre>
 
 <h4>Supports</h4>
@@ -218,9 +594,222 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Prefactoring</h4>
 
-<p>None.</p>
+<pre><code>None - replace left(text,240) with the match-centered substr in the same SELECT statements; no new module
+</code></pre>
+
+<pre><code>ORDER BY id DESC and the existing LIMIT structure per query
+</code></pre>
+
+<p>tests/search.rs</p>
+
+<h5>Verification</h5>
+
+<pre><code>cargo test --test search -- --test-threads=1
+</code></pre>
 
 <h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>All three hit structs carry excerpt_before, excerpt_match and excerpt_after computed in SQL from the first case-insensitive occurrence (strpos(lower(col), lower(lit))) with about 80 chars each side and an ellipsis marker on truncation; Search.tsx renders before + &lt;mark&gt;match&lt;/mark&gt; + after as plain text nodes, which bounds long single-line logs and keeps every byte escaped
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>gin_trgm_ops</p>
+
+<p>database/migrations/2026_12_09_140000_add_search_to_logs.rs:9</p>
+
+<p>Reuse</p>
+
+<pre><code>The pg_trgm GIN indexes on agent_session_lines.content and build_steps.output already answer substring ILIKE; the slice reuses them with no new index
+</code></pre>
+
+<p>ILIKE</p>
+
+<p>src/http/handlers/search.rs:92</p>
+
+<p>Reuse</p>
+
+<pre><code>The parameterized ILIKE query! calls already bind every value as a parameter; the slice keeps them and changes only the SELECT expressions to the match-centered excerpt
+</code></pre>
+
+<p>FormField</p>
+
+<p>resources/js/pages/Search.tsx:4</p>
+
+<p>Reuse</p>
+
+<pre><code>The existing form components render the search box; the slice only changes how excerpts render
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>handler</p>
+
+<p>src/http/handlers/search.rs</p>
+
+<p>Changed</p>
+
+<pre><code>Each SELECT computes strpos-based excerpt_before/match/after instead of left(text,240)
+</code></pre>
+
+<p>page</p>
+
+<p>resources/js/pages/Search.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Renders the excerpt triple with a &lt;mark&gt; around the match as escaped text nodes; no innerHTML
+</code></pre>
+
+<p>tests</p>
+
+<p>tests/search.rs</p>
+
+<p>Changed</p>
+
+<pre><code>Adds the excerpt oracle (F25/F26, falsifier F27) plus the seeded property test for the excerpt law
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L1</h6>
+
+<pre><code>For every non-empty trimmed needle that occurs in a text, excerpt_around_match returns before/match/after where match is the first case-insensitive occurrence, each side is at most 80 chars, the total is at most 80+match+80 plus ellipsis markers, and before+match+after is a substring of the text; when the needle does not occur, no hit is returned
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>src/http/handlers/search.rs (excerpt_around_match)</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>texts: unicode strings up to 100000 chars including markup-looking payloads, %, _, the escape character, newlines and single-line logs; needles: substrings of the text at start/middle/end plus adversarial literals absent from the text
+</code></pre>
+
+<p>text &lt;= 100000 chars, needle &lt;= 200 chars, 200 generated cases</p>
+
+<p>seeded LCG, seed printed with any failure; the must-include list runs on every execution</p>
+
+<h6>Must include</h6>
+
+<pre><code>needle at position 0
+</code></pre>
+
+<pre><code>needle at the very end
+</code></pre>
+
+<pre><code>1-char needle
+</code></pre>
+
+<pre><code>needle &#x27;&lt;script&gt;alert(1)&lt;/script&gt;&#x27;
+</code></pre>
+
+<pre><code>needle &#x27;%&#x27;
+</code></pre>
+
+<pre><code>needle &#x27;_&#x27;
+</code></pre>
+
+<pre><code>needle containing the escape character
+</code></pre>
+
+<pre><code>100000-char single line
+</code></pre>
+
+<pre><code>needle longer than the text (no-hit case)
+</code></pre>
+
+<pre><code>query that trims to empty
+</code></pre>
+
+<p>not applicable (flat strings)</p>
+
+<pre><code>on failure, halve text and needle (drop the second half, then every other char) and replay the printed seed
+</code></pre>
+
+<pre><code>reference split computed independently by scanning char_indices of the lowercased text; the triple and the bounds are compared against it
+</code></pre>
+
+<pre><code>any case where the match is missing from the excerpt, a side exceeds 80 chars, the total exceeds its bound, or the triple is not a substring of the text
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>tests/search.rs</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T5</h6>
+
+<pre><code>Every hit&#x27;s excerpt is centered on the first match (~80 chars before/after), the match is highlighted with &lt;mark&gt;, and log HTML plus the query are escaped (F25/F26; falsifier F27: raw prefix, unmarked match, or injected markup)
+</code></pre>
+
+<p>tests/search.rs</p>
+
+<pre><code>cargo test --test search -- --test-threads=1
+</code></pre>
+
+<h5>Contract tests</h5>
 
 <p>None.</p>
 
@@ -278,9 +867,165 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Prefactoring</h4>
 
-<p>None.</p>
+<pre><code>None - extend SearchQuery in place; the ad-hoc percent-strip is removed as part of this slice, not prefactored out
+</code></pre>
+
+<pre><code>trimming of q and parameterized binding of every value
+</code></pre>
+
+<p>tests/search.rs</p>
+
+<h5>Verification</h5>
+
+<pre><code>cargo test --test search -- --test-threads=1
+</code></pre>
 
 <h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>SearchQuery gains repository (a name) and type (one_of all|sessions|logs|console, default all); the repository name resolves only within the readable id set, so an unknown or unreadable name yields zero hits and leaks no existence; the page echoes filters, per-type counts and a clear-filters control; a date-range filter is deferred as an additive from/to later
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>historyUrl</p>
+
+<p>resources/js/pages/Repositories/History.tsx:43</p>
+
+<p>Reuse</p>
+
+<pre><code>The History tab already builds deep-linkable filter URLs with historyUrl and echoes filter state with a clear control; the search slice applies the same pattern with repository and type
+</code></pre>
+
+<p>HistoryQuery</p>
+
+<p>src/http/handlers/history.rs:11</p>
+
+<p>Reuse</p>
+
+<pre><code>The one_of-validated query struct pattern from HistoryQuery is reused for the new type param (all|sessions|logs|console)
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>handler</p>
+
+<p>src/http/handlers/search.rs</p>
+
+<p>Changed</p>
+
+<pre><code>SearchQuery gains repository/type; queries gain the repository intersection and per-type filter; counts are computed; the old replace(&#x27;%&#x27;,&#x27;&#x27;) hack is replaced by escape_like_literal
+</code></pre>
+
+<p>page</p>
+
+<p>resources/js/pages/Search.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Filter controls (repository select limited to readable repos, type tabs) and the counts/clear UI render from the filters and counts props
+</code></pre>
+
+<p>tests</p>
+
+<p>tests/search.rs</p>
+
+<p>Changed</p>
+
+<pre><code>Adds the filter oracle (F29/F30, falsifier F31) including % and _ literal matching and permission scoping
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<pre><code>GET /search?q=...&amp;type=&lt;value outside all|sessions|logs|console&gt; -&gt; search::show (src/routes/web.rs:106)
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>none reached: Query validation refuses before any hit query runs
+</code></pre>
+
+<pre><code>validation at the driving port precedes every driven port
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B1</p>
+
+<pre><code>type query param outside all|sessions|logs|console
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>Query validation (one_of) refuses with a 422 before any hit query runs
+</code></pre>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T3</h6>
+
+<pre><code>Only hits from the chosen readable repository and type are listed; current filters, result counts and a clear-filters control render; q is trimmed; % and _ match literally; an empty query shows a helpful state (F29/F30; falsifier F31: other repos/types appear, filters/counts missing, or % _ act as wildcards)
+</code></pre>
+
+<p>tests/search.rs</p>
+
+<pre><code>cargo test --test search -- --test-threads=1
+</code></pre>
+
+<h5>Contract tests</h5>
 
 <p>None.</p>
 
@@ -338,9 +1083,144 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Prefactoring</h4>
 
-<p>None.</p>
+<pre><code>None - LIMIT/OFFSET and COUNT extend the existing queries in place
+</code></pre>
+
+<pre><code>stable ORDER BY id DESC so pages do not overlap or skip rows
+</code></pre>
+
+<p>tests/search.rs</p>
+
+<h5>Verification</h5>
+
+<pre><code>cargo test --test search -- --test-threads=1
+</code></pre>
 
 <h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>A page query param (1-based, clamped to at least 1) paginates each hit type at 20 per page via LIMIT 20 OFFSET (page-1)*20 plus a per-type total count; next/prev are URLs carrying q, repository, type and page; truncation renders as showing 20 of N; the empty-query state and the no-results state render differently
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>with_query_string</p>
+
+<p>src/http/handlers/history.rs:66</p>
+
+<p>Reuse</p>
+
+<pre><code>The History tab already keeps the URL query string on pagination links; the search slice reuses the same URL-carried page pattern for the three hit lists
+</code></pre>
+
+<p>paginate</p>
+
+<p>src/http/handlers/history.rs:64</p>
+
+<p>Reuse</p>
+
+<pre><code>The paginate(PER_PAGE) pattern is reused as LIMIT/OFFSET per hit type with a count so truncation is never silent
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>handler</p>
+
+<p>src/http/handlers/search.rs</p>
+
+<p>Changed</p>
+
+<pre><code>LIMIT 20 becomes LIMIT 20 OFFSET (page-1)*20 with a per-type COUNT so truncation is indicated
+</code></pre>
+
+<p>page</p>
+
+<p>resources/js/pages/Search.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Next/prev links per section carry q and filters; counts and the showing-X-of-Y note render; empty vs no-results states differ
+</code></pre>
+
+<p>tests</p>
+
+<p>tests/search.rs</p>
+
+<p>Changed</p>
+
+<pre><code>Adds the pagination oracle (F33/F34, falsifier F35) including next/prev link contents and the two distinct empty states
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T4</h6>
+
+<pre><code>Page 2 shows hits 21-40 of a type, next/prev links carry the query and filters in the URL, a truncation note appears when more hits exist, and no-results differs from empty-query (F33/F34; falsifier F35: all hits on one page silently, page ignored, or links dropping query/filters)
+</code></pre>
+
+<p>tests/search.rs</p>
+
+<pre><code>cargo test --test search -- --test-threads=1
+</code></pre>
+
+<h5>Contract tests</h5>
 
 <p>None.</p>
 
@@ -398,9 +1278,144 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Prefactoring</h4>
 
-<p>None.</p>
+<pre><code>None - extend the existing handler query and page in place; no extraction before this slice lands
+</code></pre>
+
+<pre><code>readable-repository WHERE scope, parameterized query! binding, route wiring
+</code></pre>
+
+<p>tests/search.rs</p>
+
+<h5>Verification</h5>
+
+<pre><code>cargo test --test search -- --test-threads=1
+</code></pre>
 
 <h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Console hits render as their own section after run logs: command, repository name, match-centered excerpt, and a Link to /change-requests/{change_request_id}; the page Props gain console_hits, which the handler already returns
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>readable_repositories</p>
+
+<p>src/http/handlers/search.rs:46</p>
+
+<p>Reuse</p>
+
+<pre><code>The scoped readable-repository id list already exists and is correct; the console slice reuses it unchanged for the console query&#x27;s WHERE IN clause
+</code></pre>
+
+<p>console_hits</p>
+
+<p>src/http/handlers/search.rs:115</p>
+
+<p>Reuse</p>
+
+<pre><code>The parameterized console_hits query! over console_runs joined to change_requests and repositories already exists; only the page drops it today, so rendering is what changes
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>handler</p>
+
+<p>src/http/handlers/search.rs</p>
+
+<p>Changed</p>
+
+<pre><code>ConsoleHit carries the excerpt triple instead of left(output,240); change_request_id already selected for the link
+</code></pre>
+
+<p>page</p>
+
+<p>resources/js/pages/Search.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Props gain console_hits and a console section with command, excerpt and a link to /change-requests/&lt;id&gt;
+</code></pre>
+
+<p>tests</p>
+
+<p>tests/search.rs</p>
+
+<p>Changed</p>
+
+<pre><code>The slice creates tests/search.rs with the console-hit public oracle (stimulus F21, expected F22, falsifier F23)
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T2</h6>
+
+<pre><code>A console hit from a change-request worktree appears on the Search page with command, excerpt, repository and a link to /change-requests/&lt;id&gt; for a viewer who can read the repository (F21/F22; falsifier F23: hit absent or link wrong)
+</code></pre>
+
+<p>tests/search.rs</p>
+
+<pre><code>cargo test --test search -- --test-threads=1
+</code></pre>
+
+<h5>Contract tests</h5>
 
 <p>None.</p>
 
