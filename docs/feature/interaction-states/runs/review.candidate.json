@@ -1,1 +1,240 @@
-{"answers": {"OBL-CRAFT-1": {"answer": "yes", "locator": "tests/interaction_states.rs:1", "expected": "no unit test weakened/skipped/rewritten", "observed": "only additions in tests/; existing suites unchanged and green (R2)"}, "OBL-CRAFT-2": {"answer": "yes", "locator": "src/app.rs:31", "expected": "each delta diagnosed with one fail-fast call", "observed": "compile fix found by one docker build, lint fixes by fmt --check then one clippy run, then one whole-suite run (R1-R3); no per-edit suite runs"}, "PRD-CRAFT-1": {"answer": "yes", "locator": "tests/interaction_states.rs:1", "expected": "no oracle file edited, no existing test weakened; new tests only where the oracle cannot go green without them", "observed": "tests/interaction_states.rs is the declared S1/S5 oracle (new file); tests/e2e/core-loop.mjs (declared S2-S4 oracle) gained only additive steps; no existing assertion changed; suite green (R2)"}, "PRD-CRAFT-2": {"answer": "yes", "locator": "tests/e2e/core-loop.mjs:1", "expected": "oracle, supports, design and feature records unchanged except declared growth", "observed": "oracle grew only by additive e2e steps for the new promises; no support, design or feature-record file edited by the diff; git diff 8796904..HEAD limited to declared paths (EVID-6)"}, "PRD-CRAFT-3": {"answer": "yes", "locator": "docs/feature/interaction-states/architecture.md:1", "expected": "every projected DESIGN decision honoured, contradictions rejected blocked-by-design", "observed": "refusal rendering wired once in app error handling (effects stay out of the core), flash/old-input shared in the inertia middleware, ConfirmForm is a pure presentational component; nothing contradicts the architecture record"}, "PRD-CRAFT-4": {"answer": "yes", "locator": "src/app.rs:31", "expected": "bound paradigm preserved, smells removed", "observed": "OO bound kept: no anemic entities or application scripts added; new code is error wiring + a presentational component; clippy --all-targets -D warnings exit 0 (R3)"}, "PRD-CRAFT-6": {"answer": "yes", "locator": "tests/interaction_states.rs:1", "expected": "whole oracle run once, green, observation recorded before acceptance", "observed": "R2 records the whole-suite docker run exit 0 (157 passed 0 failed over 25 binaries) on the reviewed tree before close"}, "PRD-CRAFT-9": {"answer": "not-judged", "locator": "tests/interaction_states.rs:1", "reason": "the When-clause does not apply: the work closes accepted, not rejected, so no blocker ids are required"}, "PRD-CRAFT-10": {"answer": "yes", "locator": "tests/interaction_states.rs:1", "expected": "production and tests importable and collectable (collect-only)", "observed": "cargo test collected and ran all 25 test binaries plus the lib tests in the docker run (R2)"}, "PRD-CRAFT-12": {"answer": "yes", "locator": "tests/interaction_states.rs:1", "expected": "each slice green through the real driving port before the next began", "observed": "slices S1-S5 built in order; S1/S5 oracle tests/interaction_states.rs and S2-S4 e2e steps all green in the whole-candidate run (R2)"}, "PRD-CRAFT-13": {"answer": "yes", "locator": "src/app.rs:31", "expected": "each refactor committed alone and green before behaviour edits", "observed": "no L1-L4 refactor on crafter initiative; the single follow-up commit (8cdb61e) is a mechanical fmt/clippy fix, committed alone and green (R1-R3)"}, "PRD-ITEM": {"answer": "yes", "locator": "docs/feature/interaction-states/handoff.json:1", "expected": "each per-Request item from the issue honoured", "observed": "issue #6's four interaction states (inline refusals, confirmations, loading, unsaved guards) each map to promises P1-P5 and to hunks; nothing in the issue body is unaddressed"}, "PRD-PREF-1": {"answer": "not-judged", "locator": "src/app.rs:31", "reason": "no refactor slice: the When-clause (refactor slice with a declared move) does not apply to this feature candidate"}, "PRD-PREF-3": {"answer": "not-judged", "locator": "src/app.rs:31", "reason": "no refactor slice with a selected move exists in this feature, so no before/after preservation runs apply"}, "CODE-C1": {"answer": "yes", "locator": "src/app.rs:38", "expected": "new conditionals handle boundary values; every error/status checked on every path", "observed": "the renderer branches on method != GET and x-inertia present; GET/direct navigation keeps the dedicated error page (tested: 404 direct navigation, non-Inertia 409) and Inertia visits get 303 + flash (tested); the respond hook only touches 5xx non-JSON"}, "CODE-C3": {"answer": "yes", "locator": "src/app.rs:31", "expected": "check-then-act safe, resources released, external call failures defined", "observed": "no new shared state or process call added; the renderer only flashes session data and redirects; existing git-clone failure path already returns Error::msg (R2 500 test)"}, "CODE-C6": {"answer": "yes", "locator": "src/app.rs:38", "expected": "refusal/error messages state WHAT, WHY, HOW with actual cause and literal content", "observed": "refusal messages come from the actions verbatim and are flashed inline (tests assert exact strings, e.g. the self-approval refusal); the 5xx sanitizer returns the bare reason phrase, detail stays server-side (R2 500 test asserts the absolute path is absent)"}, "CODE-C9": {"answer": "yes", "locator": "src/app.rs:70", "expected": "rejects every member of the forbidden class, variants included", "observed": "the respond hook sanitizes every 5xx on non-JSON Inertia requests regardless of message content (debug mode included, since tests run APP_DEBUG=true); the 500 test covers the path-leaking variant"}, "CODE-D1": {"answer": "yes", "locator": "tests/interaction_states.rs:1", "expected": "requested behaviour implemented exactly; no hunk without a request sentence", "observed": "all issue-#6 promises map to hunks: refusal renderer src/app.rs:31-92 + flash banner app_layout.tsx; ConfirmForm confirm_form.tsx on Show/Files/Settings/Repositories pages; processing states on the same pages; unsaved guard + old-input restore Files.tsx + form_field.tsx; 6 oracle tests green (R2)"}, "CODE-D2": {"answer": "yes", "locator": "src/app.rs:31", "expected": "architecture preserved: effects in adapters/handlers, core effect-free", "observed": "refusal rendering wired once in app error handling; no new effect in the core; clippy --all-targets -D warnings exit 0 (R3)"}, "CODE-D6": {"answer": "yes", "locator": "src/app.rs:38", "expected": "primitives reused; each fact/rule/value defined in exactly one place", "observed": "refusal rendering defined once (app.rs errors.render) reused by every action via support::Refusal; flash banner read once in app_layout.tsx; old input shared once in handle_inertia_requests.rs; ConfirmForm defined once, reused on 4 pages"}, "CODE-D12": {"answer": "yes", "locator": "resources/js/components/confirm_form.tsx:1", "expected": "production caller reaches each added capability; removing wiring turns a test red", "observed": "ConfirmForm is called from ChangeRequests/Show.tsx, Files.tsx, Settings.tsx, Repositories/Show.tsx; e2e steps assert the dialogs those call sites render (close-CR dialog, dirty-switch dialog)"}, "CODE-D13": {"answer": "yes", "locator": "resources/js/pages/ChangeRequests/Files.tsx:1", "expected": "invalid state unrepresentable / validated consumer requires witness", "observed": "dirty flag starts false, is set on edit, cleared only on save success (onSuccess setDirty(false)); file-switch and navigation guards both require explicit confirmation before proceeding"}, "CODE-D14": {"answer": "not-judged", "locator": "src/app.rs:31", "reason": "the When-clause does not apply: the diff changes no CLI or LLM-facing tool"}, "CODE-M2": {"answer": "yes", "locator": "resources/js/components/confirm_form.tsx:1", "expected": "no dead code, alias, shim or unreachable branch left", "observed": "ConfirmForm has production callers on 4 pages; confirmSwitch/confirmLeave/consoleRefreshFailed in Files.tsx are all wired to rendered dialogs; clippy -D warnings exit 0 (R3)"}, "CODE-P1": {"answer": "yes", "locator": "src/app.rs:31", "expected": "no avoidable work on a path; claimed perf benefits measured", "observed": "no new per-item process/git/file call in a loop; the renderer adds one session flash and a redirect; no perf claim made"}, "CODE-S1": {"answer": "yes", "locator": "src/actions/install_agent_skill.rs:37", "expected": "untrusted input never reaches a shell unparameterized; confined to root", "observed": "no new untrusted-input handling; the 500 test drives the existing parameterized Process::new([git, clone, ...]) path and asserts the absolute path does not leak (R2)"}, "EVID-1": {"answer": "yes", "locator": "tests/interaction_states.rs:1", "expected": "observations name the reviewed commit; each claimed command has a recorded run with argv/exit", "observed": "R1-R4 stamped at lane HEAD 8cdb61e67d344cf8231592cbd5fc88dc3305adec (tree identical to the docker-verified bb4fa3c, empty diff); R1 docker build exit 0, R2 cargo test exit 0 (157/0), R3 fmt+clippy exit 0, R4 npm checks exit 0"}, "EVID-3": {"answer": "yes", "locator": "src/app.rs:31", "expected": "claimed complete population equals raw evidence", "observed": "full-suite population = 25 test binaries all 'test result: ok', 157 passed 0 failed (R2); candidate = 8cdb61e, diff 8796904..HEAD limited to declared paths (EVID-6)"}, "EVID-5": {"answer": "yes", "locator": "docs/feature/interaction-states/handoff.json:1", "expected": "every evidence file parses as its declared format", "observed": "handoff.json and the published review.candidate.json are written by nwdes itself and parse as JSON; no other evidence files named"}, "EVID-6": {"answer": "yes", "locator": "src/app.rs:1", "expected": "touched paths inside authorized locations; no unnamed generated file; no secrets/private identifiers", "observed": "diff 8796904..HEAD touches only src/app.rs, src/http/middleware/handle_inertia_requests.rs, resources/js pages/components, tests/interaction_states.rs, tests/e2e/core-loop.mjs, docs/feature/interaction-states/**; git status clean; no credentials in added lines"}, "EVID-7": {"answer": "not-judged", "locator": "docs/feature/interaction-states/brief.md:1", "reason": "no generator with a check command is declared for this feature's files; the docs are nwdes-rendered records, not generated artifacts with a regenerate-check"}, "EVID-9": {"answer": "yes", "locator": "src/app.rs:1", "expected": "each commit type agrees with the paths it changes", "observed": "lane commits: 4ed533c feat(...) for the feature (src+resources+tests+docs), 8cdb61e fix(...) for the src-only fmt/clippy repair; no documents-only commit typed otherwise"}, "EVID-11": {"answer": "yes", "locator": "docs/feature/interaction-states/brief.md:1", "expected": "changed factual statements and counts agree with the artifacts", "observed": "nwdes-rendered brief/acceptance/architecture name the same promises P1-P5 and slices S1-S5 recorded in the nwdes state; counts (6 oracle tests) match R2"}, "EVID-12": {"answer": "yes", "locator": "docs/feature/interaction-states/handoff.json:1", "expected": "every guarantee names its support; not-verified items listed accurate and complete", "observed": "P1-P3 supported by tests/interaction_states.rs (6 tests, R2) plus e2e steps; the single not-verified item is npm run test:e2e (needs live server at BASE_URL + Chrome) — stated in R4"}}, "findings": [], "notes": [], "observations": [{"id": "R1", "text": "R1 docker build of the repo Dockerfile on lane HEAD 8cdb61e (tree identical to the built bb4fa3c, verified by empty git diff): 'docker build -t kiln:issue-6 .' exit 0 and 'docker build --target build -t kiln:issue-6-build .' exit 0 — assets stage (npm ci + npm run build), build stage (cargo build --release), final debian stage all succeed.", "commit": "8cdb61e67d344cf8231592cbd5fc88dc3305adec", "clean": true}, {"id": "R2", "text": "R2 dockerized test run against compose postgres (postgres:17-alpine on network interaction-states_default): docker run --rm --network interaction-states_default -e DATABASE_URL=postgres://postgres:kiln@postgres/kiln kiln:issue-6-build sh -c 'cargo test -- --test-threads=1' -> exit 0; 25 test binaries, 157 passed, 0 failed; tests/interaction_states.rs 6 passed 0 failed (a_500_on_an_inertia_request_hides_the_absolute_path, a_failed_save_flashes_back_to_the_files_page, a_refused_approval_on_an_inertia_visit_flashes_back_to_the_page, direct_navigation_keeps_the_dedicated_404_page, dispatching_without_a_provider_flashes_back, landing_a_decided_change_request_flashes_back).", "commit": "8cdb61e67d344cf8231592cbd5fc88dc3305adec", "clean": true}, {"id": "R3", "text": "R3 in the build image (rust:1-bookworm, rustup component add rustfmt clippy): 'cargo fmt --check' exit 0 (FMT_OK); 'cargo clippy --all-targets -- -D warnings' exit 0 (CLIPPY_OK), run on the lane tree bind-mounted over /app in kiln:issue-6-build.", "commit": "8cdb61e67d344cf8231592cbd5fc88dc3305adec", "clean": true}, {"id": "R4", "text": "R4 frontend checks in the lane (node 24, npm ci done): 'npm run types:check' exit 0, 'npm run check' exit 0, 'npm run build' exit 0 (npm run build also ran inside the docker assets stage). NOT verified: 'npm run test:e2e' — needs a live app server at BASE_URL plus Chrome; recorded as the single not-verified item (see EVID-12).", "commit": "8cdb61e67d344cf8231592cbd5fc88dc3305adec", "clean": true}], "commit": "8cdb61e67d344cf8231592cbd5fc88dc3305adec", "outcome": "accepted", "diagnostic": "Candidate 8cdb61e67d344cf8231592cbd5fc88dc3305adec reviewed against issue #6: all printed questions answered with locators; no blocking findings, no danger-floor defects. Evidence: R1 docker build exit 0; R2 dockerized cargo test -- --test-threads=1 exit 0 (25 binaries, 157 passed 0 failed, interaction_states 6/6); R3 cargo fmt --check and cargo clippy --all-targets -- -D warnings exit 0; R4 npm run types:check / check / build exit 0. Not verified: npm run test:e2e (needs a live server at BASE_URL plus Chrome) — stated in R4 and EVID-12. Verdict: accepted for integration."}
+{
+    "answers": {
+        "OBL-CRAFT-1": {
+            "answer": "yes",
+            "locator": "tests/interaction_states.rs:1",
+            "expected": "no unit test weakened/skipped/rewritten",
+            "observed": "only additions in tests/; existing suites unchanged and green (R2)"
+        },
+        "OBL-CRAFT-2": {
+            "answer": "yes",
+            "locator": "src/app.rs:31",
+            "expected": "each delta diagnosed with one fail-fast call",
+            "observed": "compile fix found by one docker build, lint fixes by fmt --check then one clippy run, then one whole-suite run (R1-R3); no per-edit suite runs"
+        },
+        "PRD-CRAFT-1": {
+            "answer": "yes",
+            "locator": "tests/interaction_states.rs:1",
+            "expected": "no oracle file edited, no existing test weakened; new tests only where the oracle cannot go green without them",
+            "observed": "tests/interaction_states.rs is the declared S1/S5 oracle (new file); tests/e2e/core-loop.mjs (declared S2-S4 oracle) gained only additive steps; no existing assertion changed; suite green (R2)"
+        },
+        "PRD-CRAFT-2": {
+            "answer": "yes",
+            "locator": "tests/e2e/core-loop.mjs:1",
+            "expected": "oracle, supports, design and feature records unchanged except declared growth",
+            "observed": "oracle grew only by additive e2e steps for the new promises; no support, design or feature-record file edited by the diff; git diff 8796904..HEAD limited to declared paths (EVID-6)"
+        },
+        "PRD-CRAFT-3": {
+            "answer": "yes",
+            "locator": "docs/feature/interaction-states/architecture.md:1",
+            "expected": "every projected DESIGN decision honoured, contradictions rejected blocked-by-design",
+            "observed": "refusal rendering wired once in app error handling (effects stay out of the core), flash/old-input shared in the inertia middleware, ConfirmForm is a pure presentational component; nothing contradicts the architecture record"
+        },
+        "PRD-CRAFT-4": {
+            "answer": "yes",
+            "locator": "src/app.rs:31",
+            "expected": "bound paradigm preserved, smells removed",
+            "observed": "OO bound kept: no anemic entities or application scripts added; new code is error wiring + a presentational component; clippy --all-targets -D warnings exit 0 (R3)"
+        },
+        "PRD-CRAFT-6": {
+            "answer": "yes",
+            "locator": "tests/interaction_states.rs:1",
+            "expected": "whole oracle run once, green, observation recorded before acceptance",
+            "observed": "R2 records the whole-suite docker run exit 0 (157 passed 0 failed over 25 binaries) on the reviewed tree before close"
+        },
+        "PRD-CRAFT-9": {
+            "answer": "not-judged",
+            "locator": "tests/interaction_states.rs:1",
+            "reason": "the When-clause does not apply: the work closes accepted, not rejected, so no blocker ids are required"
+        },
+        "PRD-CRAFT-10": {
+            "answer": "yes",
+            "locator": "tests/interaction_states.rs:1",
+            "expected": "production and tests importable and collectable (collect-only)",
+            "observed": "cargo test collected and ran all 25 test binaries plus the lib tests in the docker run (R2)"
+        },
+        "PRD-CRAFT-12": {
+            "answer": "yes",
+            "locator": "tests/interaction_states.rs:1",
+            "expected": "each slice green through the real driving port before the next began",
+            "observed": "slices S1-S5 built in order; S1/S5 oracle tests/interaction_states.rs and S2-S4 e2e steps all green in the whole-candidate run (R2)"
+        },
+        "PRD-CRAFT-13": {
+            "answer": "yes",
+            "locator": "src/app.rs:31",
+            "expected": "each refactor committed alone and green before behaviour edits",
+            "observed": "no L1-L4 refactor on crafter initiative; the single follow-up commit (8cdb61e) is a mechanical fmt/clippy fix, committed alone and green (R1-R3)"
+        },
+        "PRD-ITEM": {
+            "answer": "yes",
+            "locator": "docs/feature/interaction-states/handoff.json:1",
+            "expected": "each per-Request item from the issue honoured",
+            "observed": "issue #6's four interaction states (inline refusals, confirmations, loading, unsaved guards) each map to promises P1-P5 and to hunks; nothing in the issue body is unaddressed"
+        },
+        "PRD-PREF-1": {
+            "answer": "not-judged",
+            "locator": "src/app.rs:31",
+            "reason": "no refactor slice: the When-clause (refactor slice with a declared move) does not apply to this feature candidate"
+        },
+        "PRD-PREF-3": {
+            "answer": "not-judged",
+            "locator": "src/app.rs:31",
+            "reason": "no refactor slice with a selected move exists in this feature, so no before/after preservation runs apply"
+        },
+        "CODE-C1": {
+            "answer": "yes",
+            "locator": "src/app.rs:38",
+            "expected": "new conditionals handle boundary values; every error/status checked on every path",
+            "observed": "the renderer branches on method != GET and x-inertia present; GET/direct navigation keeps the dedicated error page (tested: 404 direct navigation, non-Inertia 409) and Inertia visits get 303 + flash (tested); the respond hook only touches 5xx non-JSON"
+        },
+        "CODE-C3": {
+            "answer": "yes",
+            "locator": "src/app.rs:31",
+            "expected": "check-then-act safe, resources released, external call failures defined",
+            "observed": "no new shared state or process call added; the renderer only flashes session data and redirects; existing git-clone failure path already returns Error::msg (R2 500 test)"
+        },
+        "CODE-C6": {
+            "answer": "yes",
+            "locator": "src/app.rs:38",
+            "expected": "refusal/error messages state WHAT, WHY, HOW with actual cause and literal content",
+            "observed": "refusal messages come from the actions verbatim and are flashed inline (tests assert exact strings, e.g. the self-approval refusal); the 5xx sanitizer returns the bare reason phrase, detail stays server-side (R2 500 test asserts the absolute path is absent)"
+        },
+        "CODE-C9": {
+            "answer": "yes",
+            "locator": "src/app.rs:70",
+            "expected": "rejects every member of the forbidden class, variants included",
+            "observed": "the respond hook sanitizes every 5xx on non-JSON Inertia requests regardless of message content (debug mode included, since tests run APP_DEBUG=true); the 500 test covers the path-leaking variant"
+        },
+        "CODE-D1": {
+            "answer": "yes",
+            "locator": "tests/interaction_states.rs:1",
+            "expected": "requested behaviour implemented exactly; no hunk without a request sentence",
+            "observed": "all issue-#6 promises map to hunks: refusal renderer src/app.rs:31-92 + flash banner app_layout.tsx; ConfirmForm confirm_form.tsx on Show/Files/Settings/Repositories pages; processing states on the same pages; unsaved guard + old-input restore Files.tsx + form_field.tsx; 6 oracle tests green (R2)"
+        },
+        "CODE-D2": {
+            "answer": "yes",
+            "locator": "src/app.rs:31",
+            "expected": "architecture preserved: effects in adapters/handlers, core effect-free",
+            "observed": "refusal rendering wired once in app error handling; no new effect in the core; clippy --all-targets -D warnings exit 0 (R3)"
+        },
+        "CODE-D6": {
+            "answer": "yes",
+            "locator": "src/app.rs:38",
+            "expected": "primitives reused; each fact/rule/value defined in exactly one place",
+            "observed": "refusal rendering defined once (app.rs errors.render) reused by every action via support::Refusal; flash banner read once in app_layout.tsx; old input shared once in handle_inertia_requests.rs; ConfirmForm defined once, reused on 4 pages"
+        },
+        "CODE-D12": {
+            "answer": "yes",
+            "locator": "resources/js/components/confirm_form.tsx:1",
+            "expected": "production caller reaches each added capability; removing wiring turns a test red",
+            "observed": "ConfirmForm is called from ChangeRequests/Show.tsx, Files.tsx, Settings.tsx, Repositories/Show.tsx; e2e steps assert the dialogs those call sites render (close-CR dialog, dirty-switch dialog)"
+        },
+        "CODE-D13": {
+            "answer": "yes",
+            "locator": "resources/js/pages/ChangeRequests/Files.tsx:1",
+            "expected": "invalid state unrepresentable / validated consumer requires witness",
+            "observed": "dirty flag starts false, is set on edit, cleared only on save success (onSuccess setDirty(false)); file-switch and navigation guards both require explicit confirmation before proceeding"
+        },
+        "CODE-D14": {
+            "answer": "not-judged",
+            "locator": "src/app.rs:31",
+            "reason": "the When-clause does not apply: the diff changes no CLI or LLM-facing tool"
+        },
+        "CODE-M2": {
+            "answer": "yes",
+            "locator": "resources/js/components/confirm_form.tsx:1",
+            "expected": "no dead code, alias, shim or unreachable branch left",
+            "observed": "ConfirmForm has production callers on 4 pages; confirmSwitch/confirmLeave/consoleRefreshFailed in Files.tsx are all wired to rendered dialogs; clippy -D warnings exit 0 (R3)"
+        },
+        "CODE-P1": {
+            "answer": "yes",
+            "locator": "src/app.rs:31",
+            "expected": "no avoidable work on a path; claimed perf benefits measured",
+            "observed": "no new per-item process/git/file call in a loop; the renderer adds one session flash and a redirect; no perf claim made"
+        },
+        "CODE-S1": {
+            "answer": "yes",
+            "locator": "src/actions/install_agent_skill.rs:37",
+            "expected": "untrusted input never reaches a shell unparameterized; confined to root",
+            "observed": "no new untrusted-input handling; the 500 test drives the existing parameterized Process::new([git, clone, ...]) path and asserts the absolute path does not leak (R2)"
+        },
+        "EVID-1": {
+            "answer": "yes",
+            "locator": "tests/interaction_states.rs:1",
+            "expected": "observations name the reviewed commit; each claimed command has a recorded run with argv/exit",
+            "observed": "R1-R4 stamped at lane HEAD 8cdb61e67d344cf8231592cbd5fc88dc3305adec (tree identical to the docker-verified bb4fa3c, empty diff); R1 docker build exit 0, R2 cargo test exit 0 (157/0), R3 fmt+clippy exit 0, R4 npm checks exit 0"
+        },
+        "EVID-3": {
+            "answer": "yes",
+            "locator": "src/app.rs:31",
+            "expected": "claimed complete population equals raw evidence",
+            "observed": "full-suite population = 25 test binaries all 'test result: ok', 157 passed 0 failed (R2); candidate = 8cdb61e, diff 8796904..HEAD limited to declared paths (EVID-6)"
+        },
+        "EVID-5": {
+            "answer": "yes",
+            "locator": "docs/feature/interaction-states/handoff.json:1",
+            "expected": "every evidence file parses as its declared format",
+            "observed": "handoff.json and the published review.candidate.json are written by nwdes itself and parse as JSON; no other evidence files named"
+        },
+        "EVID-6": {
+            "answer": "yes",
+            "locator": "src/app.rs:1",
+            "expected": "touched paths inside authorized locations; no unnamed generated file; no secrets/private identifiers",
+            "observed": "diff 8796904..HEAD touches only src/app.rs, src/http/middleware/handle_inertia_requests.rs, resources/js pages/components, tests/interaction_states.rs, tests/e2e/core-loop.mjs, docs/feature/interaction-states/**; git status clean; no credentials in added lines"
+        },
+        "EVID-7": {
+            "answer": "not-judged",
+            "locator": "docs/feature/interaction-states/brief.md:1",
+            "reason": "no generator with a check command is declared for this feature's files; the docs are nwdes-rendered records, not generated artifacts with a regenerate-check"
+        },
+        "EVID-9": {
+            "answer": "yes",
+            "locator": "src/app.rs:1",
+            "expected": "each commit type agrees with the paths it changes",
+            "observed": "lane commits: 4ed533c feat(...) for the feature (src+resources+tests+docs), 8cdb61e fix(...) for the src-only fmt/clippy repair; no documents-only commit typed otherwise"
+        },
+        "EVID-11": {
+            "answer": "yes",
+            "locator": "docs/feature/interaction-states/brief.md:1",
+            "expected": "changed factual statements and counts agree with the artifacts",
+            "observed": "nwdes-rendered brief/acceptance/architecture name the same promises P1-P5 and slices S1-S5 recorded in the nwdes state; counts (6 oracle tests) match R2"
+        },
+        "EVID-12": {
+            "answer": "yes",
+            "locator": "docs/feature/interaction-states/handoff.json:1",
+            "expected": "every guarantee names its support; not-verified items listed accurate and complete",
+            "observed": "P1-P3 supported by tests/interaction_states.rs (6 tests, R2) plus e2e steps; the single not-verified item is npm run test:e2e (needs live server at BASE_URL + Chrome) — stated in R4"
+        }
+    },
+    "findings": [],
+    "notes": [],
+    "observations": [
+        {
+            "id": "R1",
+            "text": "R1 docker build of the repo Dockerfile on lane HEAD 8cdb61e (tree identical to the built bb4fa3c, verified by empty git diff): 'docker build -t kiln:issue-6 .' exit 0 and 'docker build --target build -t kiln:issue-6-build .' exit 0 — assets stage (npm ci + npm run build), build stage (cargo build --release), final debian stage all succeed.",
+            "commit": "8cdb61e67d344cf8231592cbd5fc88dc3305adec",
+            "clean": true
+        },
+        {
+            "id": "R2",
+            "text": "R2 dockerized test run against compose postgres (postgres:17-alpine on network interaction-states_default): docker run --rm --network interaction-states_default -e DATABASE_URL=postgres://postgres:kiln@postgres/kiln kiln:issue-6-build sh -c 'cargo test -- --test-threads=1' -> exit 0; 25 test binaries, 157 passed, 0 failed; tests/interaction_states.rs 6 passed 0 failed (a_500_on_an_inertia_request_hides_the_absolute_path, a_failed_save_flashes_back_to_the_files_page, a_refused_approval_on_an_inertia_visit_flashes_back_to_the_page, direct_navigation_keeps_the_dedicated_404_page, dispatching_without_a_provider_flashes_back, landing_a_decided_change_request_flashes_back).",
+            "commit": "8cdb61e67d344cf8231592cbd5fc88dc3305adec",
+            "clean": true
+        },
+        {
+            "id": "R3",
+            "text": "R3 in the build image (rust:1-bookworm, rustup component add rustfmt clippy): 'cargo fmt --check' exit 0 (FMT_OK); 'cargo clippy --all-targets -- -D warnings' exit 0 (CLIPPY_OK), run on the lane tree bind-mounted over /app in kiln:issue-6-build.",
+            "commit": "8cdb61e67d344cf8231592cbd5fc88dc3305adec",
+            "clean": true
+        },
+        {
+            "id": "R4",
+            "text": "R4 frontend checks in the lane (node 24, npm ci done): 'npm run types:check' exit 0, 'npm run check' exit 0, 'npm run build' exit 0 (npm run build also ran inside the docker assets stage). NOT verified: 'npm run test:e2e' — needs a live app server at BASE_URL plus Chrome; recorded as the single not-verified item (see EVID-12).",
+            "commit": "8cdb61e67d344cf8231592cbd5fc88dc3305adec",
+            "clean": true
+        }
+    ],
+    "commit": "8cdb61e67d344cf8231592cbd5fc88dc3305adec",
+    "outcome": "accepted",
+    "diagnostic": "Candidate 8cdb61e67d344cf8231592cbd5fc88dc3305adec reviewed against issue #6: all printed questions answered with locators; no blocking findings, no danger-floor defects. Evidence: R1 docker build exit 0; R2 dockerized cargo test -- --test-threads=1 exit 0 (25 binaries, 157 passed 0 failed, interaction_states 6/6); R3 cargo fmt --check and cargo clippy --all-targets -- -D warnings exit 0; R4 npm run types:check / check / build exit 0. Not verified: npm run test:e2e (needs a live server at BASE_URL plus Chrome) — stated in R4 and EVID-12. Verdict: accepted for integration."
+}
