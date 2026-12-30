@@ -1,0 +1,695 @@
+{
+    "acceptance": {
+        "S1": [
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "editing_an_existing_workflow_updates_that_exact_file",
+                    "test_path": "tests/workflow_builder.rs"
+                },
+                "expected": "F59",
+                "stimulus": "F58",
+                "user_result": "F60"
+            },
+            {
+                "covers": ["P5"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "the_store_refuses_paths_outside_safe_workflow_files",
+                    "test_path": "tests/workflow_builder.rs"
+                },
+                "expected": "F62",
+                "stimulus": "F61",
+                "user_result": "F63"
+            },
+            {
+                "covers": ["P2"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "the_edit_page_prefills_from_the_parsed_file_on_the_default_branch",
+                    "test_path": "tests/workflow_builder.rs"
+                },
+                "expected": "F65",
+                "stimulus": "F64",
+                "user_result": "F66"
+            }
+        ],
+        "S2": [
+            {
+                "covers": ["P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "the_full_sample_round_trips_through_the_form_model",
+                    "test_path": "tests/workflow_roundtrip.rs"
+                },
+                "expected": "F72",
+                "stimulus": "F71",
+                "user_result": "F73"
+            },
+            {
+                "covers": ["P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "the_edit_page_model_regenerates_the_same_workflow_over_http",
+                    "test_path": "tests/workflow_roundtrip.rs"
+                },
+                "expected": "F75",
+                "stimulus": "F74",
+                "user_result": "F76"
+            },
+            {
+                "covers": ["P3"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "shapes_the_form_cannot_represent_are_detected",
+                    "test_path": "tests/workflow_roundtrip.rs"
+                },
+                "expected": "F78",
+                "stimulus": "F77",
+                "user_result": "F79"
+            }
+        ],
+        "S3": [
+            {
+                "covers": ["P4"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "editing_with_invalid_raw_toml_is_refused_and_creates_no_change_request",
+                    "test_path": "tests/workflow_builder.rs"
+                },
+                "expected": "F86",
+                "stimulus": "F85",
+                "user_result": "F87"
+            },
+            {
+                "covers": ["P4", "P5"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "a_file_with_a_shape_the_form_cannot_represent_opens_in_raw_mode",
+                    "test_path": "tests/workflow_builder.rs"
+                },
+                "expected": "F89",
+                "stimulus": "F88",
+                "user_result": "F90"
+            },
+            {
+                "covers": ["P5"],
+                "disposition": {
+                    "kind": "Tested",
+                    "test": "the_edit_page_refuses_unsafe_paths_and_missing_files",
+                    "test_path": "tests/workflow_builder.rs"
+                },
+                "expected": "F92",
+                "stimulus": "F91",
+                "user_result": "F93"
+            }
+        ]
+    },
+    "counters": {
+        "D": 4,
+        "E": 8,
+        "F": 116,
+        "K": 1,
+        "P": 8,
+        "S": 3
+    },
+    "design": {
+        "paradigm": "object_oriented",
+        "shared": {
+            "constraints": [
+                {
+                    "id": "K1",
+                    "text": "F27"
+                }
+            ],
+            "decisions": [
+                {
+                    "id": "D1",
+                    "text": "F23"
+                },
+                {
+                    "id": "D2",
+                    "text": "F24"
+                },
+                {
+                    "id": "D3",
+                    "text": "F25"
+                },
+                {
+                    "id": "D4",
+                    "text": "F26"
+                }
+            ]
+        },
+        "slices": {
+            "S1": {
+                "oracle": "tests/workflow_builder.rs",
+                "public_oracle": {
+                    "expected": "F56",
+                    "falsifier": "F57",
+                    "promises": ["P6", "P1", "P2"],
+                    "stimulus": "F55"
+                },
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F31"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F32"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F33"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F34"
+                        },
+                        {
+                            "analysis": "reuse",
+                            "reason": "F35"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F36"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "resources/js/pages/Workflows/Edit.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/routes/web.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/workflow_builder.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/actions/create_workflow.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/workflows/definition.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Repositories/Show.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/workflow_builder.rs"
+                    }
+                ],
+                "verification": ["cargo test workflow_builder -- --test-threads=1"]
+            },
+            "S2": {
+                "oracle": "tests/workflow_roundtrip.rs",
+                "public_oracle": {
+                    "expected": "F69",
+                    "falsifier": "F70",
+                    "promises": ["P7", "P1", "P3"],
+                    "stimulus": "F68"
+                },
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F31"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F32"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F33"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F34"
+                        },
+                        {
+                            "analysis": "reuse",
+                            "reason": "F35"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F36"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Create",
+                        "path": "resources/js/components/workflow_toml.ts"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "resources/js/components/workflow_builder.tsx"
+                    },
+                    {
+                        "change": "Create",
+                        "path": "tests/workflow_roundtrip.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Workflows/New.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Workflows/Edit.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/workflows/definition.rs"
+                    }
+                ],
+                "verification": ["cargo test workflow -- --test-threads=1"]
+            },
+            "S3": {
+                "oracle": "tests/workflow_builder.rs",
+                "public_oracle": {
+                    "expected": "F83",
+                    "falsifier": "F84",
+                    "promises": ["P8", "P1", "P4", "P5"],
+                    "stimulus": "F82"
+                },
+                "records": {
+                    "not_applicable": [
+                        {
+                            "analysis": "prefactoring",
+                            "reason": "F31"
+                        },
+                        {
+                            "analysis": "contract_tests",
+                            "reason": "F32"
+                        },
+                        {
+                            "analysis": "architectural_tests",
+                            "reason": "F33"
+                        },
+                        {
+                            "analysis": "agreement",
+                            "reason": "F34"
+                        },
+                        {
+                            "analysis": "reuse",
+                            "reason": "F35"
+                        },
+                        {
+                            "analysis": "impact",
+                            "reason": "F36"
+                        }
+                    ]
+                },
+                "targets": [
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/components/workflow_builder.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "resources/js/pages/Workflows/Edit.tsx"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "src/http/handlers/workflow_builder.rs"
+                    },
+                    {
+                        "change": "Extend",
+                        "path": "tests/workflow_builder.rs"
+                    }
+                ],
+                "verification": ["cargo test workflow_builder -- --test-threads=1"]
+            }
+        }
+    },
+    "examination": {
+        "E1": {
+            "observations": ["F112"],
+            "reason": "F101",
+            "verdict": "not_examined",
+            "waiver": {
+                "by": "F105",
+                "coverage": "F108",
+                "reason": "F107",
+                "waived_at": "F106"
+            }
+        },
+        "E2": {
+            "observations": ["F112"],
+            "reason": "F101",
+            "verdict": "not_examined",
+            "waiver": {
+                "by": "F105",
+                "coverage": "F108",
+                "reason": "F107",
+                "waived_at": "F109"
+            }
+        },
+        "E3": {
+            "observations": ["F112"],
+            "reason": "F101",
+            "verdict": "not_examined",
+            "waiver": {
+                "by": "F105",
+                "coverage": "F108",
+                "reason": "F107",
+                "waived_at": "F110"
+            }
+        },
+        "E4": {
+            "observations": ["F112"],
+            "reason": "F101",
+            "verdict": "not_examined",
+            "waiver": {
+                "by": "F105",
+                "coverage": "F108",
+                "reason": "F107",
+                "waived_at": "F110"
+            }
+        },
+        "E5": {
+            "observations": ["F112"],
+            "reason": "F101",
+            "verdict": "not_examined",
+            "waiver": {
+                "by": "F105",
+                "coverage": "F108",
+                "reason": "F107",
+                "waived_at": "F111"
+            }
+        },
+        "E6": {
+            "observations": ["F100"],
+            "reason": "F101",
+            "verdict": "not_examined"
+        },
+        "E7": {
+            "observations": ["F100"],
+            "reason": "F101",
+            "verdict": "not_examined"
+        },
+        "E8": {
+            "observations": ["F100"],
+            "reason": "F101",
+            "verdict": "not_examined"
+        }
+    },
+    "expectations": {
+        "rows": [
+            {
+                "id": "E1",
+                "lacuna": "F44",
+                "promises": ["P1"],
+                "text": "F43"
+            },
+            {
+                "id": "E2",
+                "lacuna": "F46",
+                "promises": ["P2"],
+                "text": "F45"
+            },
+            {
+                "id": "E3",
+                "lacuna": "F48",
+                "promises": ["P3"],
+                "text": "F47"
+            },
+            {
+                "id": "E4",
+                "lacuna": "F50",
+                "promises": ["P4"],
+                "text": "F49"
+            },
+            {
+                "id": "E5",
+                "lacuna": "F52",
+                "promises": ["P5"],
+                "text": "F51"
+            },
+            {
+                "id": "E6",
+                "lacuna": "F102",
+                "promises": ["P6"],
+                "text": "F53"
+            },
+            {
+                "id": "E7",
+                "lacuna": "F103",
+                "promises": ["P7"],
+                "text": "F67"
+            },
+            {
+                "id": "E8",
+                "lacuna": "F104",
+                "promises": ["P8"],
+                "text": "F80"
+            }
+        ],
+        "waivers": {
+            "E1": {
+                "by": "F105",
+                "coverage": "F108",
+                "reason": "F107",
+                "waived_at": "F106"
+            },
+            "E2": {
+                "by": "F105",
+                "coverage": "F108",
+                "reason": "F107",
+                "waived_at": "F109"
+            },
+            "E3": {
+                "by": "F105",
+                "coverage": "F108",
+                "reason": "F107",
+                "waived_at": "F110"
+            },
+            "E4": {
+                "by": "F105",
+                "coverage": "F108",
+                "reason": "F107",
+                "waived_at": "F110"
+            },
+            "E5": {
+                "by": "F105",
+                "coverage": "F108",
+                "reason": "F107",
+                "waived_at": "F111"
+            },
+            "E6": {
+                "by": "F105",
+                "coverage": "F115",
+                "reason": "F114",
+                "waived_at": "F113"
+            },
+            "E7": {
+                "by": "F105",
+                "coverage": "F115",
+                "reason": "F114",
+                "waived_at": "F113"
+            },
+            "E8": {
+                "by": "F105",
+                "coverage": "F115",
+                "reason": "F114",
+                "waived_at": "F116"
+            }
+        }
+    },
+    "facts": {
+        "F1": "## Outcome\n\nAny `.kiln/workflows/*.toml` can be created or edited entirely in the browser — including advanced shapes — with validation and a change request, so no one needs to hand-edit TOML in a worktree.\n\n## Why now\n\nThe builder can only create a new file and its form omits supported shapes (inputs, branches/other advanced keys); review F-27 and PM/T-2 remain open. The workflow language is the product's core; authoring must be first-class.\n\n## Requirements\n\n- **Edit existing**: from the repository Workflows tab and the workflow page, an Edit action opens the builder for an existing workflow path on the default branch, prefilled from the parsed file. Saving creates a change request that updates that exact file (not a new file), validates TOML before creating, and lands through the normal evidence flow/config check like the current create flow. Title/body of the CR describe the workflow change.\n- **Structured form completeness**: the form covers all supported workflow keys: name, triggers (push/change_request/manual/schedule, branches), cron, concurrency, manual inputs (name/type/required/default/choices/description), jobs (needs, environment, environment_vars, outputs, artifacts, timeout_minutes), steps (run, `kiln/agent` with prompt/model/required, `kiln/person` with message/role), and the new review table when it exists (`#15`). Keep exact generated TOML upstream-friendly once formatting is stable. Round-tripping a parsed file through the form must preserve semantics.\n- **Raw TOML mode**: a toggle/tab showing the full TOML for direct editing. Saving validates with the strict parser and shows errors with the file/field named; invalid TOML never creates a CR. Switching between form and raw must not silently discard edits (define behavior clearly: raw becomes source of truth on save; warn if switching would overwrite).\n- **UX**: clear field labels, hints, add/remove job/step/input rows, validation errors inline; when an existing file contains a shape the form can't represent, default/require raw mode rather than corrupting it. Keep server-side path validation (only `.kiln/workflows/*.toml`, safe filename) and write-role authorization. Use existing `create_workflow` path extended for edits; parse before persisting.\n- Tests: create still works; edit existing updates file on the CR; round-trip sample workflows with inputs/branches/person/agent/outputs/artifacts; invalid raw TOML returns inline error with no CR; path permissions; existing workflow builder tests updated.\n\n## Acceptance criteria\n\n- [ ] Create and edit workflows in browser; edit writes the existing file through a change request.\n- [ ] All supported schema keys are representable in structured or raw mode; round-trip does not lose semantics.\n- [ ] Invalid input refused with clear messages and no side effects.\n- [ ] Tests, types, lint, build pass.\n\n## Out of scope\n\nRenaming/moving workflow files, visual TOML syntax highlighting (nice if easy), arbitrary includes.\n\n## Dependencies\n\nIndependent; coordinate with `#20` (workflow page links to edit) and `#15` if review schema lands first.",
+        "F10": "the member edits the workflow in the structured form and saves\n",
+        "F100": "Coverage gap: the declared e2e suite consists of core-loop, conflict-ui and responsive-shell specs; none of them visits the Workflows tab, the workflow builder pages, or the workflow endpoints, and the public projection (README.md, docs/plan.md, docs/review.md, other features' docs) contains no workflow-authoring behavior documentation. E1-E5 (builder create/edit via change request, prefilled edit page, full-key round-trip, raw-mode validation and mode switching, path/role validation and raw default) are therefore not observable at user level through the declared examination setup (.nwave/examine.json admits only the kiln console probe and the e2e suite).",
+        "F101": "unobservable",
+        "F102": "Same lacuna as E1: the oracle sees HTTP responses and change request/worktree state, not the rendered form.",
+        "F103": "Same lacuna as E3: round-trip equality is judged on the parsed workflow model, not byte-identical TOML.",
+        "F104": "Same lacuna as E4: the no-silent-discard rule is judged from the defined client rule, not observed keystrokes.",
+        "F105": "tacoda",
+        "F106": "2026-12-30T17:49:19Z",
+        "F107": "The declared examination setup (.nwave/examine.json: kiln console probe + one e2e suite of core-loop/conflict-ui/responsive-shell) cannot observe the workflow builder at user level, so the examiner recorded not_examined/unobservable; the owner waives the row as unobservable through the declared suites.",
+        "F108": "Behavior of this row is covered by the project's own Rust integration suite (tests/workflow_builder.rs, tests/workflow_roundtrip.rs, run green with cargo test) and by the accepted whole-candidate review; the e2e suite covers the surrounding app shell.",
+        "F109": "2026-12-30T17:49:20Z",
+        "F11": "every supported key is editable in the form and round-tripping the parsed file through the form preserves semantics (the saved TOML parses to the same workflow)\n",
+        "F110": "2026-12-30T17:49:21Z",
+        "F111": "2026-12-30T17:49:22Z",
+        "F112": "Same coverage gap as for E1-E5: the declared examination setup (kiln console probe + e2e suite of core-loop/conflict-ui/responsive-shell) does not exercise the workflow builder pages or endpoints, so the slice-level rows E6-E8 (promises P6/P7/P8) are not observable at user level through the declared suites.",
+        "F113": "2026-12-30T17:50:55Z",
+        "F114": "Slice-level row not observable through the declared examination setup (kiln console probe + single e2e suite); examiner recorded not_examined/unobservable; owner waives as unobservable.",
+        "F115": "Covered by the project's own Rust integration suite (tests/workflow_builder.rs, tests/workflow_roundtrip.rs, green with cargo test) and the accepted whole-candidate review.",
+        "F116": "2026-12-30T17:50:56Z",
+        "F12": "Raw TOML mode edits the full file directly and never loses edits on mode switch\n",
+        "F13": "the builder is open in form or raw mode\n",
+        "F14": "the member toggles modes or saves in raw mode\n",
+        "F15": "raw mode shows the full TOML for direct editing; saving validates with the strict parser and shows errors naming the file and field; invalid TOML never creates a change request; switching modes never silently discards edits — raw is the source of truth on save and switching warns when it would overwrite\n",
+        "F16": "The builder keeps server-side path validation, write-role authorization, and safe defaults for unrepresentable files\n",
+        "F17": "a request to the workflow builder endpoints (new, edit, store) from a member of any role\n",
+        "F18": "the member opens the builder or saves a workflow\n",
+        "F19": "only `.kiln/workflows/*.toml` with a safe filename is accepted server-side and only write-role members can use the builder; validation errors show inline; when an existing file contains a shape the form cannot represent, the builder defaults to raw mode rather than corrupting it\n",
+        "F2": "Any .kiln/workflows/*.toml can be created or edited entirely in the browser — structured form and raw TOML mode — with strict validation and a change request, so no one needs to hand-edit TOML in a worktree",
+        "F21": "The structured form covers every supported workflow key and round-trips a parsed file without losing semantics",
+        "F23": "One shared builder component serves both the New (create) and Edit pages. The raw TOML buffer is the single submitted payload — the source of truth on save; the structured form regenerates the buffer on every change, and raw edits update the buffer directly. Switching form→raw never loses form edits (the buffer is regenerated from the form); switching raw→form warns and requires confirmation when the raw buffer differs from the form-generated TOML, so no edit is silently discarded.\n",
+        "F24": "Edit prefills from the server-parsed model: GET /repositories/{r}/workflows/{*path}/edit validates the path (^\\.kiln/workflows/[a-z0-9][a-z0-9-]*\\.toml$), reads the file on the default branch, parses it strictly, and renders the builder with the raw text, the parsed model serialized to JSON (the form model), and a representability flag. A file whose shape the form cannot represent (unknown uses, extra with-keys, step/job display names, non-slug job keys, run steps with with/required) opens in raw mode with a notice instead of corrupting it.\n",
+        "F25": "The store endpoint accepts either name (create) or path (edit) plus toml; the path is validated server-side against the safe-filename pattern and refused otherwise; the name is derived from the path stem. create_workflow already distinguishes add vs update by file existence on the default branch, so edits reuse it unchanged apart from the CR body wording (Adds vs Updates the exact path). Parse always runs before any worktree write; a parse failure refuses with the file named and creates no CR. Write-role authorization and ensure_writable apply on every builder route.\n",
+        "F26": "WorkflowFile and its nested types gain Serialize (with skip_serializing_if on optional fields) so the edit handler can hand the form the exact parsed model; a form_representable() check on WorkflowFile decides form vs raw mode. The client keeps a pure TS module (workflow_toml.ts) that maps the model to form state and back to TOML; the server re-parses every submitted TOML strictly, so a generator bug can never persist silently.\n",
+        "F27": "Touch nothing outside the workflow builder scope: routes, workflow_builder handler, create_workflow action, definition.rs (Serialize + representability), Workflows pages, shared builder component, Repositories/Show workflows tab, and the workflow builder/round-trip tests. No renames, no visual TOML highlighting, no arbitrary includes (out of scope per #19).",
+        "F3": "Any `.kiln/workflows/*.toml` can be created or edited entirely in the browser — structured form or raw TOML mode — with strict validation and a change request, so no one needs to hand-edit TOML in a worktree.\n",
+        "F31": "No code moves before behavior changes: the edit route, path-validated store, Serialize derives, and shared builder component are added alongside the existing create flow, which stays intact until the slices land; existing workflow_builder tests keep passing unchanged through the extend.",
+        "F32": "The builder's contract is the strict TOML parse plus the HTTP route/CR assertions already declared as the slice oracle and public oracle; there is no separate producer/consumer port pair beyond the handler→create_workflow→worktree path covered by tests/workflow_builder.rs and tests/workflow_roundtrip.rs.",
+        "F33": "No cross-cutting architectural obligation beyond the declared verification: the feature extends existing routes/handlers within the established Laravel-for-Rust structure; the declared cargo test commands plus npm types:check/check/build cover the touched files.",
+        "F34": "No external producer/consumer contract changes: the Inertia page props and the POST /workflows payload extend existing shapes (optional path field) consumed only by the builder pages; the strict TOML schema is unchanged.",
+        "F35": "Existing code is reused as-is: create_workflow already handles add-vs-update and the evidence flow; the builder reuses the existing New page patterns and form components; new code is additive.",
+        "F36": "Impact is confined to the declared targets: definition.rs gains Serialize derives and a representability check (deserialization unchanged), the handler gains an edit action and an optional path input, pages gain the shared builder; no other caller of these APIs changes behavior.",
+        "F4": "Edit on an existing workflow updates that exact file through a change request\n",
+        "F43": "A write member can create a workflow in the browser and edit an existing one; the edit writes the existing file through a change request with a descriptive title/body and a config check, with no hand-edited worktree.\n",
+        "F44": "The oracle sees the HTTP responses and the change request/worktree state; it does not see the browser's mode-switch warnings or the exact look of the form.\n",
+        "F45": "From the repository Workflows tab, Edit opens the builder for the existing path on the default branch, prefilled from the parsed file.\n",
+        "F46": "The prefill is judged through the page's props and the saved result; the examiner cannot see the rendered pixels of the prefilled form.\n",
+        "F47": "All supported schema keys (inputs, branches, cron, concurrency, review, job keys, agent/person steps) are editable in the form and round-trip without semantic loss.\n",
+        "F48": "Round-trip equality is judged on the parsed workflow model, not on byte-identical TOML formatting.\n",
+        "F49": "Raw TOML mode validates strictly on save, shows errors naming the file/field, never creates a CR from invalid TOML, and mode switching never silently discards edits.\n",
+        "F5": "a repository's Workflows tab lists the default branch's `.kiln/workflows/*.toml` files for a write member\n",
+        "F50": "The no-silent-discard behavior is judged from the defined client rule (raw buffer is source of truth; overwrite requires confirmation), not from observed keystrokes.\n",
+        "F51": "Only .kiln/workflows/*.toml with a safe filename is accepted server-side, only write-role members can use the builder, and unrepresentable files open in raw mode.\n",
+        "F52": "Authorization is judged from HTTP status codes per role; the examiner cannot see session cookies of other users directly, only the refused/allowed responses.\n",
+        "F53": "Edit existing workflows end-to-end through a validated change request",
+        "F54": "Edit on the Workflows tab opens the builder prefilled for the existing path on the default branch, and saving updates that exact file through a validated change request",
+        "F55": "GET /repositories/{id}/workflows/edit/{path} then POST /repositories/{id}/workflows with path and toml",
+        "F56": "the edit page carries the parsed model and raw text; the POST validates the TOML and creates an 'Update workflow: <name>' change request whose worktree updates exactly that file and fires the config check",
+        "F57": "the edit writes a new file, skips validation, or creates no change request",
+        "F58": "GET /repositories/{id}/workflows/edit/.kiln/workflows/ci.toml and POST /repositories/{id}/workflows with path=.kiln/workflows/ci.toml and an edited toml",
+        "F59": "the edit page is prefilled from the parsed file (props carry path, raw, workflow model); the POST creates a change request titled 'Update workflow: ci' whose worktree updates exactly .kiln/workflows/ci.toml and fires a succeeded config check",
+        "F6": "the member chooses Edit on a workflow\n",
+        "F60": "the change request exists with the update title/body, exactly one workflow file with the new content, and a succeeded build",
+        "F61": "POST /repositories/{id}/workflows with path outside .kiln/workflows/*.toml or an unsafe filename, with both name and path, with neither, or from a read-only member",
+        "F62": "every such request is refused (409/403) and no change request is created",
+        "F63": "409 for unsafe paths and missing name/path, 403 for the read member, zero change requests",
+        "F64": "GET the edit page of a workflow file on the default branch",
+        "F65": "the page component Workflows/Edit carries path, name, raw text and the parsed workflow model",
+        "F66": "props verified: path, raw equal to the file, workflow.name and workflow.jobs present",
+        "F67": "The structured form covers all supported keys and round-trips semantically",
+        "F68": "Sample workflows with inputs, branches, cron, concurrency, review, job keys and run/agent/person steps are parsed, serialized to the form model, regenerated to TOML, and saved through the edit path",
+        "F69": "the regenerated TOML parses to a workflow equal to the original model, and the edit page prefills every field",
+        "F7": "the builder opens for that exact path on the default branch prefilled from the parsed file; saving validates the TOML first and creates a change request that updates that exact file (not a new file), landing through the normal evidence flow and config check, with the CR title and body describing the workflow change\n",
+        "F70": "any key (input, branch filter, cron, review, output, artifact, timeout, needs, agent model/required, person role) is dropped or changed",
+        "F71": "The FULL_SAMPLE workflow (inputs of every type, branch filters, cron, concurrency, [review], outputs, artifacts, timeout, needs, agent with model/required/file, person with role) is parsed, serialized to the form model, and rendered back to TOML",
+        "F72": "the regenerated TOML parses to a model identical to the original",
+        "F73": "model equality asserted for the full sample, a single trigger, and a trigger list",
+        "F74": "GET the edit page of the full sample, regenerate TOML from the workflow prop, POST it back with the path",
+        "F75": "the change request updates the exact file and the saved bytes parse to the same model",
+        "F76": "HTTP round-trip observed: title 'Update workflow: release', saved file model equals the page model",
+        "F77": "Files with unknown uses, display names, non-slug job keys, run steps with required, or extra with keys",
+        "F78": "form_unrepresentable reports a reason for each",
+        "F79": "six unrepresentable shapes detected, six representable samples accepted",
+        "F8": "All supported workflow keys are representable in the structured form\n",
+        "F80": "Raw TOML mode with strict validation, inline errors, safe mode switching, and raw default for unrepresentable files",
+        "F81": "Raw TOML mode validates strictly on save, shows inline errors, never discards edits silently on mode switch, and is the default for files the form cannot represent",
+        "F82": "POST /repositories/{id}/workflows with invalid raw toml; GET the edit page of an unrepresentable or unparseable file; toggle form/raw in the builder",
+        "F83": "invalid TOML is refused with the file named and no change request is created; unrepresentable/unparseable files open in raw mode with a notice; switching raw→form warns when the buffer differs from the form",
+        "F84": "a change request is created from invalid TOML, or an unrepresentable file is silently rewritten by the form",
+        "F85": "POST /repositories/{id}/workflows with path=.kiln/workflows/ci.toml and toml='on = ['",
+        "F86": "409 refusal naming the file, no change request, default-branch file untouched",
+        "F87": "observed: 409, zero change requests, main branch file unchanged",
+        "F88": "GET the edit page of a file using actions/checkout, and of a file that does not parse",
+        "F89": "the first carries an unrepresentable reason naming the uses and opens in raw mode; the second carries the parse error naming the file and opens in raw mode",
+        "F9": "a parsed workflow file whose shape the form covers — name, triggers (push/change_request/manual/schedule, branches), cron, concurrency, manual inputs (name/type/required/default/choices/description), jobs (needs, environment, environment_vars, outputs, artifacts, timeout_minutes), steps (run, kiln/agent with prompt/model/required, kiln/person with message/role), and the [review] table\n",
+        "F90": "both props verified on the Workflows/Edit page",
+        "F91": "GET edit page with an unsafe path or a missing file, as owner",
+        "F92": "409 for unsafe paths, 404 for a safe-shaped missing file",
+        "F93": "observed 409/409/404"
+    },
+    "product": {
+        "promises": [
+            {
+                "id": "P1",
+                "kind": "Outcome",
+                "text": "F3"
+            },
+            {
+                "given": "F5",
+                "id": "P2",
+                "kind": "Scenario",
+                "then": "F7",
+                "title": "F4",
+                "when": "F6"
+            },
+            {
+                "given": "F9",
+                "id": "P3",
+                "kind": "Scenario",
+                "then": "F11",
+                "title": "F8",
+                "when": "F10"
+            },
+            {
+                "given": "F13",
+                "id": "P4",
+                "kind": "Scenario",
+                "then": "F15",
+                "title": "F12",
+                "when": "F14"
+            },
+            {
+                "given": "F17",
+                "id": "P5",
+                "kind": "Scenario",
+                "then": "F19",
+                "title": "F16",
+                "when": "F18"
+            },
+            {
+                "id": "P6",
+                "kind": "Outcome",
+                "text": "F53"
+            },
+            {
+                "id": "P7",
+                "kind": "Outcome",
+                "text": "F67"
+            },
+            {
+                "id": "P8",
+                "kind": "Outcome",
+                "text": "F80"
+            }
+        ],
+        "slices": [
+            {
+                "id": "S1",
+                "observation": "F54",
+                "promises": ["P6", "P1", "P2"]
+            },
+            {
+                "id": "S2",
+                "observation": "F21",
+                "promises": ["P7", "P1", "P3"]
+            },
+            {
+                "id": "S3",
+                "observation": "F81",
+                "promises": ["P8", "P1", "P4", "P5"]
+            }
+        ]
+    },
+    "request": "F1",
+    "schema": "nwdes.handoff",
+    "scope": {
+        "id": "workflow-authoring",
+        "kind": "Feature"
+    },
+    "version": 4,
+    "work": {
+        "size": "L",
+        "value": "F2"
+    }
+}
