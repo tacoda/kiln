@@ -156,7 +156,315 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>GET /search?q=midneedle where the needle sits mid-line in a session line, a firing log line and a console output, each with more than 80 chars on both sides
+</code></pre>
+
+<pre><code>each hit carries excerpt_before, excerpt_match and excerpt_after centered on the first case-insensitive occurrence (~80 chars per side, ellipsis markers when truncated), with the match isolated in excerpt_match, case preserved from the text
+</code></pre>
+
+<pre><code>A user searching the logs sees each hit&#x27;s excerpt centered on the match, with the match itself isolated so the page can highlight it, and long lines are bounded instead of dumped as a raw prefix
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/search.rs</p>
+
+<p>each_hits_excerpt_is_centered_on_the_first_match_and_isolates_the_match_for_highlighting</p>
+
+<pre><code>the payload contract holds while the client-rendered &lt;mark&gt; highlight itself is missing from the DOM, which this port cannot see without SSR; the rendered highlight is covered by the frontend types check and E2E
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>GET /search?q=&lt;img with console output containing a raw &lt;img onerror&gt; payload, and separately GET /search?q=&lt;b&gt;bold&lt;/b&gt; against a session line containing that markup
+</code></pre>
+
+<pre><code>the payload and the markup query match literally and are carried as plain data in the hit&#x27;s excerpt fields, while the raw markup never appears in the response body
+</code></pre>
+
+<pre><code>A user cannot inject markup through log text or through the search box: hostile text shows up only as inert text on the Search page
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/search.rs</p>
+
+<p>markup_in_log_text_or_in_the_query_never_reaches_the_response_as_raw_markup</p>
+
 <p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>210 seeded generated (text, needle) cases including needle at position 0, at the very end, 1-char needle, &#x27;&lt;script&gt;alert(1)&lt;/script&gt;&#x27;, &#x27;%&#x27;, &#x27;_&#x27;, the escape character, a 100000-char single line, a needle longer than the text, and a whitespace-only query — each driven as GET /search?q=&lt;needle&gt; against a seeded session line
+</code></pre>
+
+<pre><code>for every non-empty trimmed needle occurring in the text, the single hit&#x27;s excerpt triple equals the independently computed first case-insensitive occurrence with each side at most 80 chars, ellipsis markers exactly when truncated, the total bounded, and the unmarked triple a substring of the text; when the needle does not occur or trims to empty, zero hits are returned
+</code></pre>
+
+<pre><code>A user searching any fragment of a very long single-line log always gets a bounded excerpt centered on the first match, and special characters in the query match literally
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/search.rs</p>
+
+<p>the_excerpt_law_l1_holds_over_generated_texts_and_needles</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+
+
+
+
+
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>GET /search?q=quixotic, then with &amp;repository=&lt;name&gt; and &amp;type=console|sessions for each readable repository, plus &amp;repository=kiln-secret (unreadable) and &amp;repository=no-such-repo (unknown)
+</code></pre>
+
+<pre><code>only hits from the chosen readable repository and type are listed; the filters prop echoes the current repository and type; the counts prop carries per-type result counts under the query and repository; an unreadable or unknown repository name yields zero hits of every type and its content never appears
+</code></pre>
+
+<pre><code>A user narrows the Search page by repository and by hit type with deep-linkable URLs, sees the active filters and per-type result counts, and a repository they cannot read simply shows nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/search.rs</p>
+
+<p>repository_and_type_query_params_narrow_results_and_the_page_echoes_filters_and_counts</p>
+
+<pre><code>the payload contract holds while the clear-filters control itself is missing from the client-rendered DOM, which this port cannot see without SSR; the control is covered by the frontend types check and E2E
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>GET /search?q=100%25 (q=&#x27;100%&#x27;) against lines &#x27;progress 100% complete&#x27; and &#x27;progress 100X complete&#x27;; GET /search?q=_ against &#x27;foo_bar ran&#x27;; GET /search?q=%20%20100%25%20%20 (padded query)
+</code></pre>
+
+<pre><code>q=&#x27;100%&#x27; matches only the literal-percent line (1 hit), q=&#x27;_&#x27; matches only the literal-underscore line (1 hit), and the padded query is trimmed and still matches — % and _ never act as wildcards
+</code></pre>
+
+<pre><code>A user searching for a literal percent or underscore finds exactly the lines containing that character, and a query typed with stray spaces still works
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/search.rs</p>
+
+<p>percent_and_underscore_in_the_query_match_literally_and_the_query_is_trimmed</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>GET /search?q=%20%20%20 (whitespace-only query) with a matching session line present
+</code></pre>
+
+<pre><code>200 OK with a helpful empty state: the echoed query is empty and zero hits of every type are returned even though a matching row exists, so no hit query ran
+</code></pre>
+
+<pre><code>A user who submits a blank search box gets a helpful prompt state, not a page full of every log line
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/search.rs</p>
+
+<p>an_empty_after_trim_query_shows_a_helpful_state_and_runs_no_hit_queries</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>GET /search?q=quixotic&amp;type=bogus with a matching row present
+</code></pre>
+
+<pre><code>the request is refused with 422 Unprocessable Entity before any hit query runs; no search results render
+</code></pre>
+
+<pre><code>A user hand-editing the URL to an unknown hit type gets a refusal, not a silently unfiltered result page
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/search.rs</p>
+
+<p>a_type_param_outside_the_declared_values_is_refused_before_any_hit_query_runs</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>GET /search?q=needle with 25 matching session lines, then &amp;page=2, then &amp;repository=kiln-demo&amp;type=sessions&amp;page=2, then &amp;page=999999 and &amp;page=0
+</code></pre>
+
+<pre><code>page 1 shows the 20 newest hits with the per-type total 25 in counts; page 2 shows hits 21-25; pagination URLs carry q and, when present, repository and type and the page; the last page has no next link; an out-of-range page returns empty lists but keeps the count; page=0 clamps to page 1
+</code></pre>
+
+<pre><code>A user paging through search results sees 20 hits per page with working next/previous links that keep the search and filters in the URL, and always knows how many results exist instead of a silently cut-off list
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/search.rs</p>
+
+<p>results_paginate_twenty_per_type_per_page_with_next_prev_links_carrying_query_and_filters</p>
+
+<pre><code>the payload contract holds while the &#x27;showing 20 of 25&#x27; note and the rendered next/prev buttons are missing from the client-rendered DOM, which this port cannot see without SSR; those are covered by the frontend types check and E2E
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>GET /search?q=%20%20 (whitespace-only) and GET /search?q=zzz-no-match, each with a matching row present
+</code></pre>
+
+<pre><code>both return 200 with zero hits of every type, but the echoed query differs (empty versus &#x27;zzz-no-match&#x27;), so the page renders a helpful empty-query state distinct from the no-results state
+</code></pre>
+
+<pre><code>A user who submits a blank search and a user whose search matches nothing see two different states, not the same page
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/search.rs</p>
+
+<p>an_empty_query_and_a_no_match_query_render_as_distinct_states</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>GET /search?q=floobnar as the owner of the repository the console command ran in, where the console output contains the fragment mid-line
+</code></pre>
+
+<pre><code>the Search page payload lists the console hit with its command, repository name, a match-centered excerpt triple, and the change request id the link points at
+</code></pre>
+
+<pre><code>A user who can read the repository sees the console hit from the change request&#x27;s worktree on the Search page, with the command, the repository, the excerpt around the match, and a link to that change request
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/search.rs</p>
+
+<p>a_console_hit_from_a_change_request_worktree_appears_with_command_repository_excerpt_and_a_link_to_the_change_request</p>
+
+<pre><code>the payload contract holds while the console section itself is missing from the client-rendered DOM, which the cargo port cannot see without SSR; the rendered section is covered by the frontend types check and E2E
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>GET /search?q=quixotic as a stranger with no access to the repository holding a session line, a firing log line and a console output, all containing the fragment
+</code></pre>
+
+<pre><code>zero hits of every type and the matched log text never appears in the response; the owner and a read member each see one hit of every type
+</code></pre>
+
+<pre><code>A user without access to the repository finds nothing on the Search page, of any hit type, console included, while the owner and a read member see all three hits
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/search.rs</p>
+
+<p>a_viewer_who_cannot_read_the_repository_gets_zero_hits_of_every_type_console_included</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 
