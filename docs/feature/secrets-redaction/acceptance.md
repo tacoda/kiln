@@ -1074,6 +1074,448 @@ a retire event with the right kind but a missing actor would be caught by the ac
 
 None.
 
+### S6
+
+##### Covers
+
+P5
+
+```text
+A push on the default branch fires a workflow whose deploy job names an environment while a plain job names the same environment through environment_vars; a second push updates a non-default branch carrying the same workflow
+```
+
+```text
+The run waits with a pending approval for the deploy job and its steps stay unrun; a person's approval through the public deploy approval endpoint is recorded with who decided and when, and only then the deploy runs with the secret masked in its stored output; the plain job's step output shows its environment value; the non-default branch push opens no approval gate and runs no deploy step
+```
+
+```text
+GREEN observed in the declared docker run of the approvals deploy filter: 1 passed, 0 failed, 0 ignored, 3 filtered out
+```
+
+##### Disposition
+
+Tested
+
+tests\/approvals\.rs
+
+a\_deploy\_job\_with\_an\_environment\_waits\_for\_a\_person\_and\_runs\_only\_on\_the\_default\_branch
+
+```text
+the deploy job's steps ran while its approval row was still pending, or an approval gate opened on the non-default branch
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+A push fires a workflow where one job names an environment through environment_vars and a sibling job names no environment
+```
+
+```text
+The named job's step output shows its environment values with the secret value masked; the sibling job's step output echoes both values empty, proving its child process received none of them; no stored log row of the run contains the raw secret value
+```
+
+```text
+GREEN observed in the declared docker run of the workflows environment filter: 4 passed, 0 failed, 0 ignored, 30 filtered out
+```
+
+##### Disposition
+
+Tested
+
+tests\/workflows\.rs
+
+environment\_values\_reach\_only\_the\_steps\_of\_the\_job\_that\_names\_the\_environment
+
+```text
+the sibling job's child process also received the environment's values, so its echoed brackets would not both be empty
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+A push on the default branch fires a workflow whose deploy job targets a production environment; the owner approves the deploy through the public approval endpoint and then reads the repository page
+```
+
+```text
+The run stays running at the approval gate until the owner approves; the deploy's steps then receive the environment's values with the secret masked in the stored step output; a deployment is recorded with the environment, commit and approver; the repository page shows the deployment and never any variable value
+```
+
+```text
+GREEN observed in the declared docker runs of the full workflows file and the environment filter: 34 passed and 4 passed respectively, 0 failed in each
+```
+
+##### Disposition
+
+Tested
+
+tests\/workflows\.rs
+
+a\_deploy\_against\_its\_environment\_records\_what\_is\_live
+
+```text
+the deploy ran before the person's approval, or the raw secret value appeared in the stored step output or on the repository page
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+An admin adds a key whose name already exists in the environment
+```
+
+```text
+The add is refused with a reason and the stored blob stays byte-identical
+```
+
+```text
+GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+a\_merge\_refuses\_adding\_a\_key\_that\_already\_exists
+
+```text
+the duplicate add silently replaced the existing value
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+An admin posts an empty value for one key of an existing environment
+```
+
+```text
+The submit succeeds as a no-op: every stored key keeps its exact value and secret flag
+```
+
+```text
+GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+an\_empty\_merge\_submit\_changes\_nothing
+
+```text
+the empty submit wiped or rewrote any stored key
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The repository secret list holds an empty value and a console command echoes ordinary text
+```
+
+```text
+The empty value is never a mask needle: ordinary output is stored exactly as written
+```
+
+```text
+GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+redaction\_treats\_an\_empty\_secret\_value\_as\_no\_needle
+
+```text
+an empty needle blanked the whole text
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+An admin merges one key into an environment stored in the older plain-string form
+```
+
+```text
+The legacy row stays readable, its entries keep their values and name-derived secret flags, and the blob stays one encrypted object
+```
+
+```text
+GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+a\_merge\_keeps\_a\_legacy\_plain\_row\_readable
+
+```text
+a legacy row stopped parsing or its keys changed after the merge
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A build step echoes a secret value shorter than four bytes together with ordinary words
+```
+
+```text
+The short value is not a mask needle: the echoed text survives unmasked in the stored step output
+```
+
+```text
+GREEN observed in the declared docker run of the full workflows file: 34 passed, 0 failed, 0 ignored
+```
+
+##### Disposition
+
+Tested
+
+tests\/workflows\.rs
+
+masking\_ignores\_a\_secret\_shorter\_than\_four\_bytes\_in\_a\_build\_step
+
+```text
+a three-byte value masked all surrounding text
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Several secret values at once, an environment secret, a mirror token and a provider key, are echoed through one console command
+```
+
+```text
+Every needle in the list is masked in the stored output and no raw value survives on any surface
+```
+
+```text
+GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+redaction\_masks\_mirror\_and\_provider\_tokens\_echoed\_through\_a\_console\_command
+
+```text
+one needle sharing a prefix with another was left raw because the longer needle mask swallowed it first
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+An environment row stored in the older plain-string form is decoded after a merge
+```
+
+```text
+The legacy string decodes to the same entries as before and re-encrypts into the object form
+```
+
+```text
+GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+a\_merge\_keeps\_a\_legacy\_plain\_row\_readable
+
+```text
+a legacy row stopped decoding to its original entries
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A merged blob in the object form carries an explicit secret flag on one key
+```
+
+```text
+Encrypt-then-decrypt round-trips to the same entries map and the flagged key stays secret
+```
+
+```text
+GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+a\_merge\_of\_one\_posted\_key\_keeps\_every\_other\_key
+
+```text
+the explicit secret flag was lost on the round trip
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A merged blob in the object form carries an entry without a flag
+```
+
+```text
+The flagless entry falls back to the name heuristic on decode and round-trips unchanged
+```
+
+```text
+GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+a\_merge\_of\_one\_posted\_key\_keeps\_every\_other\_key
+
+```text
+a flagless entry decoded with a secret flag contrary to its name
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+An admin submits the key names FOO, _X1 and a 64-character name
+```
+
+```text
+All three are accepted and stored under their exact names
+```
+
+```text
+GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+a\_merge\_accepts\_names\_in\_the\_env\_var\_format
+
+```text
+a name inside the env-var grammar was refused
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P2
+
+```text
+An admin submits key names with a dash, a leading digit, a space, an empty name and a 65-character name
+```
+
+```text
+Each is refused with a reason and the stored blob stays byte-identical
+```
+
+```text
+GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+```
+
+##### Disposition
+
+Tested
+
+tests\/secrets\.rs
+
+a\_merge\_refuses\_key\_names\_outside\_the\_env\_var\_format
+
+```text
+a name outside the env-var grammar was stored
+```
+
+###### Obligations
+
+
+
+
+
+
 ## Expectations
 
 ### Rows

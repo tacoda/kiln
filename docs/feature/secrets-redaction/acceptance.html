@@ -1095,6 +1095,392 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S6</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A push on the default branch fires a workflow whose deploy job names an environment while a plain job names the same environment through environment_vars; a second push updates a non-default branch carrying the same workflow
+</code></pre>
+
+<pre><code>The run waits with a pending approval for the deploy job and its steps stay unrun; a person&#x27;s approval through the public deploy approval endpoint is recorded with who decided and when, and only then the deploy runs with the secret masked in its stored output; the plain job&#x27;s step output shows its environment value; the non-default branch push opens no approval gate and runs no deploy step
+</code></pre>
+
+<pre><code>GREEN observed in the declared docker run of the approvals deploy filter: 1 passed, 0 failed, 0 ignored, 3 filtered out
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/approvals.rs</p>
+
+<p>a_deploy_job_with_an_environment_waits_for_a_person_and_runs_only_on_the_default_branch</p>
+
+<pre><code>the deploy job&#x27;s steps ran while its approval row was still pending, or an approval gate opened on the non-default branch
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A push fires a workflow where one job names an environment through environment_vars and a sibling job names no environment
+</code></pre>
+
+<pre><code>The named job&#x27;s step output shows its environment values with the secret value masked; the sibling job&#x27;s step output echoes both values empty, proving its child process received none of them; no stored log row of the run contains the raw secret value
+</code></pre>
+
+<pre><code>GREEN observed in the declared docker run of the workflows environment filter: 4 passed, 0 failed, 0 ignored, 30 filtered out
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/workflows.rs</p>
+
+<p>environment_values_reach_only_the_steps_of_the_job_that_names_the_environment</p>
+
+<pre><code>the sibling job&#x27;s child process also received the environment&#x27;s values, so its echoed brackets would not both be empty
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A push on the default branch fires a workflow whose deploy job targets a production environment; the owner approves the deploy through the public approval endpoint and then reads the repository page
+</code></pre>
+
+<pre><code>The run stays running at the approval gate until the owner approves; the deploy&#x27;s steps then receive the environment&#x27;s values with the secret masked in the stored step output; a deployment is recorded with the environment, commit and approver; the repository page shows the deployment and never any variable value
+</code></pre>
+
+<pre><code>GREEN observed in the declared docker runs of the full workflows file and the environment filter: 34 passed and 4 passed respectively, 0 failed in each
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/workflows.rs</p>
+
+<p>a_deploy_against_its_environment_records_what_is_live</p>
+
+<pre><code>the deploy ran before the person&#x27;s approval, or the raw secret value appeared in the stored step output or on the repository page
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin adds a key whose name already exists in the environment
+</code></pre>
+
+<pre><code>The add is refused with a reason and the stored blob stays byte-identical
+</code></pre>
+
+<pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>a_merge_refuses_adding_a_key_that_already_exists</p>
+
+<pre><code>the duplicate add silently replaced the existing value
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin posts an empty value for one key of an existing environment
+</code></pre>
+
+<pre><code>The submit succeeds as a no-op: every stored key keeps its exact value and secret flag
+</code></pre>
+
+<pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>an_empty_merge_submit_changes_nothing</p>
+
+<pre><code>the empty submit wiped or rewrote any stored key
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The repository secret list holds an empty value and a console command echoes ordinary text
+</code></pre>
+
+<pre><code>The empty value is never a mask needle: ordinary output is stored exactly as written
+</code></pre>
+
+<pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>redaction_treats_an_empty_secret_value_as_no_needle</p>
+
+<pre><code>an empty needle blanked the whole text
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin merges one key into an environment stored in the older plain-string form
+</code></pre>
+
+<pre><code>The legacy row stays readable, its entries keep their values and name-derived secret flags, and the blob stays one encrypted object
+</code></pre>
+
+<pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>a_merge_keeps_a_legacy_plain_row_readable</p>
+
+<pre><code>a legacy row stopped parsing or its keys changed after the merge
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A build step echoes a secret value shorter than four bytes together with ordinary words
+</code></pre>
+
+<pre><code>The short value is not a mask needle: the echoed text survives unmasked in the stored step output
+</code></pre>
+
+<pre><code>GREEN observed in the declared docker run of the full workflows file: 34 passed, 0 failed, 0 ignored
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/workflows.rs</p>
+
+<p>masking_ignores_a_secret_shorter_than_four_bytes_in_a_build_step</p>
+
+<pre><code>a three-byte value masked all surrounding text
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Several secret values at once, an environment secret, a mirror token and a provider key, are echoed through one console command
+</code></pre>
+
+<pre><code>Every needle in the list is masked in the stored output and no raw value survives on any surface
+</code></pre>
+
+<pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>redaction_masks_mirror_and_provider_tokens_echoed_through_a_console_command</p>
+
+<pre><code>one needle sharing a prefix with another was left raw because the longer needle mask swallowed it first
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An environment row stored in the older plain-string form is decoded after a merge
+</code></pre>
+
+<pre><code>The legacy string decodes to the same entries as before and re-encrypts into the object form
+</code></pre>
+
+<pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>a_merge_keeps_a_legacy_plain_row_readable</p>
+
+<pre><code>a legacy row stopped decoding to its original entries
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A merged blob in the object form carries an explicit secret flag on one key
+</code></pre>
+
+<pre><code>Encrypt-then-decrypt round-trips to the same entries map and the flagged key stays secret
+</code></pre>
+
+<pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>a_merge_of_one_posted_key_keeps_every_other_key</p>
+
+<pre><code>the explicit secret flag was lost on the round trip
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A merged blob in the object form carries an entry without a flag
+</code></pre>
+
+<pre><code>The flagless entry falls back to the name heuristic on decode and round-trips unchanged
+</code></pre>
+
+<pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>a_merge_of_one_posted_key_keeps_every_other_key</p>
+
+<pre><code>a flagless entry decoded with a secret flag contrary to its name
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin submits the key names FOO, _X1 and a 64-character name
+</code></pre>
+
+<pre><code>All three are accepted and stored under their exact names
+</code></pre>
+
+<pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>a_merge_accepts_names_in_the_env_var_format</p>
+
+<pre><code>a name inside the env-var grammar was refused
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An admin submits key names with a dash, a leading digit, a space, an empty name and a 65-character name
+</code></pre>
+
+<pre><code>Each is refused with a reason and the stored blob stays byte-identical
+</code></pre>
+
+<pre><code>GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/secrets.rs</p>
+
+<p>a_merge_refuses_key_names_outside_the_env_var_format</p>
+
+<pre><code>a name outside the env-var grammar was stored
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

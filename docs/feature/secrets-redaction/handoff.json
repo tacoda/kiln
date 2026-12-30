@@ -574,6 +574,252 @@
 "stimulus": "F422",
 "user_result": "F424"
 }
+],
+"S6": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F429",
+"test": "a_deploy_job_with_an_environment_waits_for_a_person_and_runs_only_on_the_default_branch",
+"test_path": "tests/approvals.rs"
+},
+"expected": "F427",
+"stimulus": "F426",
+"user_result": "F428"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F433",
+"test": "environment_values_reach_only_the_steps_of_the_job_that_names_the_environment",
+"test_path": "tests/workflows.rs"
+},
+"expected": "F431",
+"stimulus": "F430",
+"user_result": "F432"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F437",
+"test": "a_deploy_against_its_environment_records_what_is_live",
+"test_path": "tests/workflows.rs"
+},
+"expected": "F435",
+"stimulus": "F434",
+"user_result": "F436"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F54"
+],
+"still_passes_if": "F441",
+"test": "a_merge_refuses_adding_a_key_that_already_exists",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F439",
+"stimulus": "F438",
+"user_result": "F440"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F53"
+],
+"still_passes_if": "F444",
+"test": "an_empty_merge_submit_changes_nothing",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F443",
+"stimulus": "F442",
+"user_result": "F440"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F61"
+],
+"still_passes_if": "F447",
+"test": "redaction_treats_an_empty_secret_value_as_no_needle",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F446",
+"stimulus": "F445",
+"user_result": "F440"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F55"
+],
+"still_passes_if": "F450",
+"test": "a_merge_keeps_a_legacy_plain_row_readable",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F449",
+"stimulus": "F448",
+"user_result": "F440"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F62"
+],
+"still_passes_if": "F454",
+"test": "masking_ignores_a_secret_shorter_than_four_bytes_in_a_build_step",
+"test_path": "tests/workflows.rs"
+},
+"expected": "F452",
+"stimulus": "F451",
+"user_result": "F453"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F63"
+],
+"still_passes_if": "F457",
+"test": "redaction_masks_mirror_and_provider_tokens_echoed_through_a_console_command",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F456",
+"stimulus": "F455",
+"user_result": "F440"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F69"
+],
+"still_passes_if": "F460",
+"test": "a_merge_keeps_a_legacy_plain_row_readable",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F459",
+"stimulus": "F458",
+"user_result": "F440"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F70"
+],
+"still_passes_if": "F463",
+"test": "a_merge_of_one_posted_key_keeps_every_other_key",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F462",
+"stimulus": "F461",
+"user_result": "F440"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F71"
+],
+"still_passes_if": "F466",
+"test": "a_merge_of_one_posted_key_keeps_every_other_key",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F465",
+"stimulus": "F464",
+"user_result": "F440"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F76",
+"L4/F77",
+"L4/F81"
+],
+"still_passes_if": "F469",
+"test": "a_merge_accepts_names_in_the_env_var_format",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F468",
+"stimulus": "F467",
+"user_result": "F440"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F78",
+"L4/F79",
+"L4/F80",
+"L4/F82",
+"L4/F83"
+],
+"still_passes_if": "F472",
+"test": "a_merge_refuses_key_names_outside_the_env_var_format",
+"test_path": "tests/secrets.rs"
+},
+"expected": "F471",
+"stimulus": "F470",
+"user_result": "F440"
+}
 ]
 },
 "counters": {
@@ -581,7 +827,7 @@
 "C": 3,
 "D": 9,
 "E": 5,
-"F": 425,
+"F": 472,
 "K": 8,
 "L": 4,
 "P": 5,
@@ -2251,11 +2497,58 @@
 "F423": "The history records the creation with the posted variable count, the per-key change on the existing environment naming the key, and the retire — each with actor and without any value",
 "F424": "RED observed on the declared command (docker cargo test --test history environment -- --test-threads=1): the stored kinds are environment.added, environment.updated, environment.removed — the update path records a whole-environment kind instead of the promised key-level environment.key.rotated and the retire records environment.removed instead of environment.retired; value-absence assertions pass, so only the promised kinds are missing",
 "F425": "a retire event with the right kind but a missing actor would be caught by the actor assertion; a summary that dropped the environment name on the retire would pass the page scan but fail the per-event name assertion only on the create row",
+"F426": "A push on the default branch fires a workflow whose deploy job names an environment while a plain job names the same environment through environment_vars; a second push updates a non-default branch carrying the same workflow",
+"F427": "The run waits with a pending approval for the deploy job and its steps stay unrun; a person's approval through the public deploy approval endpoint is recorded with who decided and when, and only then the deploy runs with the secret masked in its stored output; the plain job's step output shows its environment value; the non-default branch push opens no approval gate and runs no deploy step",
+"F428": "GREEN observed in the declared docker run of the approvals deploy filter: 1 passed, 0 failed, 0 ignored, 3 filtered out",
+"F429": "the deploy job's steps ran while its approval row was still pending, or an approval gate opened on the non-default branch",
 "F43": "a present value that was masked vs never present; also cannot see values that were never stored",
+"F430": "A push fires a workflow where one job names an environment through environment_vars and a sibling job names no environment",
+"F431": "The named job's step output shows its environment values with the secret value masked; the sibling job's step output echoes both values empty, proving its child process received none of them; no stored log row of the run contains the raw secret value",
+"F432": "GREEN observed in the declared docker run of the workflows environment filter: 4 passed, 0 failed, 0 ignored, 30 filtered out",
+"F433": "the sibling job's child process also received the environment's values, so its echoed brackets would not both be empty",
+"F434": "A push on the default branch fires a workflow whose deploy job targets a production environment; the owner approves the deploy through the public approval endpoint and then reads the repository page",
+"F435": "The run stays running at the approval gate until the owner approves; the deploy's steps then receive the environment's values with the secret masked in the stored step output; a deployment is recorded with the environment, commit and approver; the repository page shows the deployment and never any variable value",
+"F436": "GREEN observed in the declared docker runs of the full workflows file and the environment filter: 34 passed and 4 passed respectively, 0 failed in each",
+"F437": "the deploy ran before the person's approval, or the raw secret value appeared in the stored step output or on the repository page",
+"F438": "An admin adds a key whose name already exists in the environment",
+"F439": "The add is refused with a reason and the stored blob stays byte-identical",
 "F44": "Environment summary prop: per-key name, secret/plain flag, last-updated metadata as rendered/serialized",
+"F440": "GREEN observed in the docker run of the secrets suite: 25 passed, 0 failed, 0 ignored",
+"F441": "the duplicate add silently replaced the existing value",
+"F442": "An admin posts an empty value for one key of an existing environment",
+"F443": "The submit succeeds as a no-op: every stored key keeps its exact value and secret flag",
+"F444": "the empty submit wiped or rewrote any stored key",
+"F445": "The repository secret list holds an empty value and a console command echoes ordinary text",
+"F446": "The empty value is never a mask needle: ordinary output is stored exactly as written",
+"F447": "an empty needle blanked the whole text",
+"F448": "An admin merges one key into an environment stored in the older plain-string form",
+"F449": "The legacy row stays readable, its entries keep their values and name-derived secret flags, and the blob stays one encrypted object",
 "F45": "the value behind any key (by design); cannot detect a leak through a non-summary prop",
+"F450": "a legacy row stopped parsing or its keys changed after the merge",
+"F451": "A build step echoes a secret value shorter than four bytes together with ordinary words",
+"F452": "The short value is not a mask needle: the echoed text survives unmasked in the stored step output",
+"F453": "GREEN observed in the declared docker run of the full workflows file: 34 passed, 0 failed, 0 ignored",
+"F454": "a three-byte value masked all surrounding text",
+"F455": "Several secret values at once, an environment secret, a mirror token and a provider key, are echoed through one console command",
+"F456": "Every needle in the list is masked in the stored output and no raw value survives on any surface",
+"F457": "one needle sharing a prefix with another was left raw because the longer needle mask swallowed it first",
+"F458": "An environment row stored in the older plain-string form is decoded after a merge",
+"F459": "The legacy string decodes to the same entries as before and re-encrypts into the object form",
 "F46": "History page rows for environment.* kinds: kind, summary text, actor, created_at",
+"F460": "a legacy row stopped decoding to its original entries",
+"F461": "A merged blob in the object form carries an explicit secret flag on one key",
+"F462": "Encrypt-then-decrypt round-trips to the same entries map and the flagged key stays secret",
+"F463": "the explicit secret flag was lost on the round trip",
+"F464": "A merged blob in the object form carries an entry without a flag",
+"F465": "The flagless entry falls back to the name heuristic on decode and round-trips unchanged",
+"F466": "a flagless entry decoded with a secret flag contrary to its name",
+"F467": "An admin submits the key names FOO, _X1 and a 64-character name",
+"F468": "All three are accepted and stored under their exact names",
+"F469": "a name inside the env-var grammar was refused",
 "F47": "events recorded under a different kind prefix",
+"F470": "An admin submits key names with a dash, a leading digit, a space, an empty name and a 65-character name",
+"F471": "Each is refused with a reason and the stored blob stays byte-identical",
+"F472": "a name outside the env-var grammar was stored",
 "F48": "Redactor::mask output for a given input text and secret list",
 "F49": "whether an unlisted secret appears in the text (only listed needles are masked)",
 "F5": "Secret values are masked in every stored and displayed surface (workflow step output/stream, console runs, agent session lines, search excerpts, stored error/refusal messages, journey/notification summaries), including provider keys, git tokens and mirror tokens, with short/empty values handled safely; tests echo a known secret through each surface and assert the raw value is absent from DB rows and HTTP responses.",
