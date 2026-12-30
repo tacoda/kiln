@@ -138,6 +138,14 @@ pub fn routes(route: &mut Router) {
             "/change-requests/{change_request}/files/content",
             change_request_files::content,
         );
+        route.get(
+            "/change-requests/{change_request}/files/conflict",
+            change_request_files::conflict,
+        );
+        route.post(
+            "/change-requests/{change_request}/files/resolve",
+            change_request_files::resolve,
+        );
         route.post(
             "/change-requests/{change_request}/worktrees",
             change_request_files::recreate,

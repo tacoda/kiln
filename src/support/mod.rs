@@ -39,12 +39,15 @@ pub use git_token::{
     issue as issue_git_token,
 };
 pub use worktree::{
-    DiffFile, DiffLine, abort_rebase as abort_rebase_worktree, changed_paths as worktree_changed_paths,
-    commit_as as commit_worktree_as, conflicts as worktree_conflicts, continue_rebase as continue_rebase_worktree,
-    delete as delete_worktree_file, diff as worktree_diff, dir as worktree_dir_of, exists as worktree_exists,
-    files as worktree_files, fire_checks as fire_change_checks, fire_config_check,
-    forget_file_writer as forget_worktree_file_writer, jail as jail_to_worktree, parse_diff,
-    read as read_worktree_file, rebase as rebase_worktree, rebasing as rebase_in_progress,
-    record_file_writer as record_worktree_file_writer, rename as rename_worktree_file, status as worktree_status,
-    version_of as version_of_worktree_file, worktree_write_lock, write as write_worktree_file,
+    ConflictDetail, ConflictHunk, DiffFile, DiffLine, RESOLUTIONS, abort_rebase as abort_rebase_worktree,
+    changed_paths as worktree_changed_paths, commit_as as commit_worktree_as, conflict_detail,
+    conflict_side as worktree_conflict_side, conflicts as worktree_conflicts,
+    continue_rebase as continue_rebase_worktree, delete as delete_worktree_file, diff as worktree_diff,
+    dir as worktree_dir_of, exists as worktree_exists, files as worktree_files, fire_checks as fire_change_checks,
+    fire_config_check, forget_file_writer as forget_worktree_file_writer, jail as jail_to_worktree,
+    parse_conflict_hunks, parse_diff, read as read_worktree_file, rebase as rebase_worktree,
+    rebasing as rebase_in_progress, record_file_writer as record_worktree_file_writer, rename as rename_worktree_file,
+    resolve_conflict as resolve_worktree_conflict, resolved_content as resolved_conflict_content,
+    status as worktree_status, validate_conflict_path, version_of as version_of_worktree_file, worktree_write_lock,
+    write as write_worktree_file,
 };
