@@ -4,7 +4,7 @@ use laravel::process::Process;
 use crate::models::Repository;
 use crate::support;
 
-/// Writes a starter `.kiln/workflows/ci.toml` into a repository's trunk, with
+/// Writes a starter `.kiln/workflows/ci.toml` into a repository's default branch, with
 /// a build job from the given commands and an optional review-agent step.
 #[command("kiln:init")]
 pub async fn init(

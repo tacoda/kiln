@@ -3,7 +3,7 @@ use laravel::prelude::*;
 use crate::models::{ChangeRequest, ChangeRequestState, RepositoryPolicy, User};
 use crate::support;
 
-/// Rebases the change branch onto the moved trunk, then fires checks on the
+/// Rebases the change branch onto the moved base branch, then fires checks on the
 /// rewritten tip: the branch is fast-forwardable again once they pass.
 ///
 /// A conflict keeps the rebase mid-flight and routes to the files tab,

@@ -20,7 +20,7 @@ pub struct Mirror {
     pub repository_id: u64,
     pub forge: Forge,
     pub remote: String,
-    /// The branch the mirror keeps in sync; the trunk by default.
+    /// The branch the mirror keeps in sync; the default branch by default.
     pub branch: String,
     #[serde(skip)]
     pub token: Encrypted<String>,

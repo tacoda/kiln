@@ -3,9 +3,9 @@ use crate::support;
 use crate::workflows::definition;
 
 /// Creates a change request that adds or updates a workflow file on the
-/// trunk. The TOML is validated first, written into the worktree, committed,
-/// and backed by a configuration check, so the change lands through the same
-/// evidence gate as any other.
+/// default branch. The TOML is validated first, written into the worktree,
+/// committed, and backed by a configuration check, so the change lands through
+/// the same evidence gate as any other.
 pub async fn create_workflow(
     repository: &Repository,
     author: &User,
@@ -16,9 +16,9 @@ pub async fn create_workflow(
 
     definition::parse(&path, toml)?;
 
-    let trunk = support::default_branch(repository.id).await?;
+    let default_branch = support::default_branch(repository.id).await?;
 
-    let existing = support::workflow_files(repository.id, &trunk)
+    let existing = support::workflow_files(repository.id, &default_branch)
         .await?
         .iter()
         .any(|(existing, _)| existing == &path);

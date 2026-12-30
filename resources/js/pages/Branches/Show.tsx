@@ -101,6 +101,8 @@ export default function Show({
                         {({ processing, errors }) => (
                             <>
                                 <input type="hidden" name="branch" value={branch} />
+                                <input type="hidden" name="branch" value={branch} />
+                                <input type="hidden" name="base_branch" value={defaultBranch} />
                                 <FormField
                                     name="title"
                                     label="change request title"

@@ -487,7 +487,7 @@
                     <p class="nav-label">The platform</p>
                     <a class="nav-link" href="#why">Why kiln</a>
                     <a class="nav-link" href="#push">Edit, commit, fire</a>
-                    <a class="nav-link" href="#trunk">Trunk-based</a>
+                    <a class="nav-link" href="#branches">Any branch</a>
                     <a class="nav-link" href="#see-it">See it</a>
                     <a class="nav-link" href="#builds">Builds &amp; runs</a>
                     <a class="nav-link" href="#deploy">Deploy</a>
@@ -889,23 +889,25 @@
                         </div>
                     </section>
 
-                    <section id="trunk">
+                    <section id="branches">
                         <p class="section-label">how work lands</p>
-                        <h3>Trunk-based, by default</h3>
+                        <h3>Any branch, by default</h3>
                         <p>
-                            kiln is trunk-based: everything bases on <code>main</code>, and change requests are
-                            short-lived. Opening one cuts the branch from the trunk and attaches the worktree — no
-                            pre-pushing. A change request is the whole thing: the issue it came from, the code, its
-                            checks, and one shared discussion for people and agents. A change request lands only when
-                            its latest firing passed — and when its workflow declares a review, only after an agent
-                            review reported or a person with write access approved. Then one press of <b>Land</b>
-                            fast-forwards the trunk onto exactly those commits — what passed is what ships — and the
-                            branch is gone.
+                            kiln works on any branch: change requests base on the default branch by default, but a write
+                            member can pick any existing branch as the base and either cut a new head branch
+                            (<code>change/N</code>) from it or use an existing branch as the head. Opening one attaches
+                            the worktree — no pre-pushing. A change request is the whole thing: the issue it came from,
+                            the code, its checks, and one shared discussion for people and agents. A change request
+                            lands only when its latest firing passed — and when its workflow declares a review, only
+                            after an agent review reported or a person with write access approved. Then one press of
+                            <b>Land</b>
+                            fast-forwards the base branch onto exactly those commits — what passed is what ships — and
+                            the head branch stays visible.
                         </p>
                         <p>
-                            The trunk keeps moving, and a change stranded by a landed one rebases onto it from its page.
-                            A conflict doesn't strand anyone: the rebase waits mid-flight while the conflicted files are
-                            settled in the worktree's editor, then continues and fires checks.
+                            The base branch keeps moving, and a change stranded by a landed one rebases onto it from its
+                            page. A conflict doesn't strand anyone: the rebase waits mid-flight while the conflicted
+                            files are settled in the worktree's editor, then continues and fires checks.
                         </p>
                     </section>
 
@@ -979,10 +981,10 @@
                         <p class="section-label">mirrors</p>
                         <h3>Your repositories, synced out</h3>
                         <p>
-                            Every repository can mirror a branch to a second forge — the trunk by default, any branch
-                            you name. kiln pushes after every push to the trunk, and catches up automatically when the
-                            far end was down. Each build also posts its commit status, so the mirror shows what held.
-                            Access tokens are stored encrypted.
+                            Every repository can mirror a branch to a second forge — the default branch by default, any
+                            branch you name. kiln pushes after every push to the mirrored branch, and catches up
+                            automatically when the far end was down. Each build also posts its commit status, so the
+                            mirror shows what held. Access tokens are stored encrypted.
                         </p>
                         <div class="forge-grid">
                             <div class="forge" style="--c: var(--accent)"><i></i><b>GitHub</b> commit status API</div>
@@ -1041,9 +1043,9 @@
                         </p>
                         <p>
                             Duty agents go further: an agent step can file its work — kiln cuts a change request from
-                            the trunk for it, the agent works in that worktree, and what it leaves behind commits and
-                            fires checks like any change. A scheduled sweep that finds something leaves a change request
-                            behind.
+                            the base branch for it, the agent works in that worktree, and what it leaves behind commits
+                            and fires checks like any change. A scheduled sweep that finds something leaves a change
+                            request behind.
                         </p>
                         <p>
                             Outside agents are invited too: kiln speaks <b>MCP</b>, so your IDE's agent can read the
@@ -1075,7 +1077,7 @@
                         <p class="section-label">where it is today</p>
                         <h3>A working core</h3>
                         <p>
-                            A working core: trunk-based change requests with landings, in-browser worktree editing, the
+                            A working core: branch-based change requests with landings, in-browser worktree editing, the
                             case file with its diff, TOML workflows with review and deploy gates, the runs surface, the
                             log house, agent dispatch with session replay, duty agents, the floor plan, the console,
                             branch mirrors, import from any forge URL, and full history all work. Pushes need an access

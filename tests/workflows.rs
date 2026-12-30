@@ -284,6 +284,7 @@ async fn a_push_to_a_change_branch_fires_its_workflow(app: Application) -> larav
 
     app.job(app::jobs::AfterPush {
         repository_id: repository.id,
+        branches: Vec::new(),
     })
     .await;
 
@@ -337,6 +338,7 @@ async fn a_workflow_with_broken_toml_fails_the_firing_loudly(app: Application) -
 
     app.job(app::jobs::AfterPush {
         repository_id: repository.id,
+        branches: Vec::new(),
     })
     .await;
 
@@ -411,7 +413,7 @@ async fn workflow_jobs_run_in_needs_waves(app: Application) -> laravel::Result<(
 }
 
 #[laravel::test]
-async fn deploy_jobs_only_run_on_the_trunk(app: Application) -> laravel::Result<()> {
+async fn deploy_jobs_only_run_on_the_default_branch(app: Application) -> laravel::Result<()> {
     let _ = app;
 
     let workflow = definition::parse(
@@ -435,7 +437,7 @@ steps = [{ run = "echo deploy" }]
     assert_eq!(jobs.len(), 1);
     assert_eq!(jobs[0].name, "ci");
 
-    // On the trunk the deploy job needs every CI job.
+    // On the default branch the deploy job needs every CI job.
     let jobs = workflow.into_job_plans(true).unwrap();
 
     let deploy = jobs.iter().find(|job| job.name == "deploy").unwrap();
@@ -672,7 +674,7 @@ async fn workflow_files_count_as_ci(app: Application) -> laravel::Result<()> {
         .assert_ok()
         .assert_see(r#""has_ci":false"#);
 
-    // Declaring a workflow on the trunk is CI.
+    // Declaring a workflow on the default branch is CI.
     common::seed_branch_with_files(&repository, "main", &[(".kiln/workflows/ci.toml", CI_TOML)]).await?;
 
     app.get(format!("/repositories/{}", repository.id))
@@ -709,6 +711,7 @@ steps = [
 
     app.job(app::jobs::AfterPush {
         repository_id: repository.id,
+        branches: Vec::new(),
     })
     .await;
 
@@ -797,6 +800,7 @@ steps = [
 
     app.job(app::jobs::AfterPush {
         repository_id: repository.id,
+        branches: Vec::new(),
     })
     .await;
 
@@ -872,6 +876,7 @@ steps = [{ uses = "kiln/person", with = { message = "read this", role = "read" }
 
     app.job(app::jobs::AfterPush {
         repository_id: repository.id,
+        branches: Vec::new(),
     })
     .await;
 
@@ -901,7 +906,7 @@ async fn a_scheduled_workflow_fires_on_its_cron(_app: Application) -> laravel::R
 
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 
-    // The schedule lives on the trunk: scheduled work runs the trunk.
+    // The schedule lives on the default branch: scheduled work runs the default branch.
     common::seed_branch_with_files(
         &repository,
         "main",
@@ -1209,6 +1214,7 @@ steps = [{ run = "echo deploying to $ENV_DEPLOY_HOST with $ENV_DEPLOY_TOKEN" }]
 
     app.job(app::jobs::AfterPush {
         repository_id: repository.id,
+        branches: Vec::new(),
     })
     .await;
 
@@ -1295,6 +1301,7 @@ async fn a_push_starts_one_run_per_workflow(app: Application) -> laravel::Result
 
     app.job(app::jobs::AfterPush {
         repository_id: repository.id,
+        branches: Vec::new(),
     })
     .await;
 
@@ -1391,6 +1398,7 @@ async fn a_broken_workflow_fails_its_own_run_and_leaves_the_others(app: Applicat
 
     app.job(app::jobs::AfterPush {
         repository_id: repository.id,
+        branches: Vec::new(),
     })
     .await;
 
@@ -1439,6 +1447,7 @@ async fn a_rerun_stays_with_its_workflow(app: Application) -> laravel::Result<()
 
     app.job(app::jobs::AfterPush {
         repository_id: repository.id,
+        branches: Vec::new(),
     })
     .await;
 
@@ -1494,6 +1503,7 @@ steps = [{ run = "echo after" }]
 
     app.job(app::jobs::AfterPush {
         repository_id: repository.id,
+        branches: Vec::new(),
     })
     .await;
 
@@ -1555,6 +1565,7 @@ steps = [{ run = "echo version=$NEEDS_BUILD_VERSION" }]
 
     app.job(app::jobs::AfterPush {
         repository_id: repository.id,
+        branches: Vec::new(),
     })
     .await;
 
@@ -1682,6 +1693,7 @@ steps = [{ run = "echo custom=$ENV_CUSTOM visible=$ENV_VISIBLE" }]
 
     app.job(app::jobs::AfterPush {
         repository_id: repository.id,
+        branches: Vec::new(),
     })
     .await;
 
@@ -1727,6 +1739,180 @@ steps = [{ uses = "kiln/agent", with = { prompt = "look", model = "claude-test" 
         StepKind::Agent { model, .. } => assert_eq!(model.as_deref(), Some("claude-test")),
         other => panic!("expected an agent step, got {other:?}"),
     }
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_push_to_an_arbitrary_branch_fires_only_the_workflows_whose_branches_filter_matches(
+    app: Application,
+) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    // Two workflows on the pushed branch: one scoped to this branch, one to main.
+    common::seed_branch_with_files(
+        &repository,
+        "feature/x",
+        &[
+            (
+                ".kiln/workflows/here.toml",
+                "name = \"here\"\non = { push = { branches = [\"feature/x\"] } }\n\n[jobs.build]\nsteps = [{ run = \"echo here\" }]\n",
+            ),
+            (
+                ".kiln/workflows/mainonly.toml",
+                "name = \"mainonly\"\non = { push = { branches = [\"main\"] } }\n\n[jobs.build]\nsteps = [{ run = \"echo mainonly\" }]\n",
+            ),
+        ],
+    )
+    .await?;
+
+    // A push to feature/x: only the pushed branch fires, and only the
+    // workflow whose branches filter names it.
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+        branches: vec!["feature/x".to_owned()],
+    })
+    .await;
+
+    let builds = Build::query()
+        .filter(Build::repository_id.eq(repository.id))
+        .get()
+        .await?;
+
+    let on_feature = builds.iter().filter(|b| b.branch == "feature/x").collect::<Vec<_>>();
+    assert!(
+        on_feature
+            .iter()
+            .any(|b| b.workflow_path.as_deref() == Some(".kiln/workflows/here.toml")),
+        "the matching workflow fired on the pushed branch: {on_feature:?}"
+    );
+    assert!(
+        !on_feature
+            .iter()
+            .any(|b| b.workflow_path.as_deref() == Some(".kiln/workflows/mainonly.toml")),
+        "the main-scoped workflow did not fire on feature/x"
+    );
+
+    // The push did not fire anything on an unrelated branch.
+    assert!(
+        !builds.iter().any(|b| b.branch == "main"),
+        "no run fired on the default branch for a feature/x push"
+    );
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_non_change_prefixed_cr_branch_fires_the_change_request_workflow(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let author = create!(app::models::User {
+        name: "Abigail".to_owned(),
+        email: "abigail@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    create!(app::models::Membership {
+        repository_id: repository.id,
+        user_id: author.id,
+        role: app::models::Role::Write,
+    })
+    .await?;
+
+    // A change request whose head branch does not start with change/.
+    common::seed_branch_with_files(
+        &repository,
+        "feature/cr",
+        &[(
+            ".kiln/workflows/ci.toml",
+            "name = \"CI\"\non = [\"change_request\"]\n\n[jobs.build]\nsteps = [{ run = \"echo ci\" }]\n",
+        )],
+    )
+    .await?;
+
+    app.post(format!("/repositories/{}/branch-change-requests", repository.id))
+        .acting_as(&author)
+        .form([("branch", "feature/cr"), ("title", "Non-prefixed head")])
+        .await
+        .assert_redirect();
+
+    let change_request = ChangeRequest::first_where(ChangeRequest::repository_id.eq(repository.id))
+        .await?
+        .unwrap();
+    assert_eq!(change_request.head_branch, "feature/cr");
+
+    app.job(app::jobs::AfterPush {
+        repository_id: repository.id,
+        branches: vec!["feature/cr".to_owned()],
+    })
+    .await;
+
+    let build = Build::query()
+        .filter(
+            Build::repository_id.eq(repository.id)
+                & Build::branch.eq("feature/cr")
+                & Build::trigger.eq("change_request"),
+        )
+        .first()
+        .await?;
+
+    assert!(
+        build.is_some(),
+        "the change_request trigger fired for a non-change/ head branch"
+    );
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_manual_run_can_target_a_chosen_branch(app: Application) -> laravel::Result<()> {
+    let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+
+    let author = create!(app::models::User {
+        name: "Abigail".to_owned(),
+        email: "abigail@example.com".to_owned(),
+        password: "password",
+    })
+    .await?;
+
+    create!(app::models::Membership {
+        repository_id: repository.id,
+        user_id: author.id,
+        role: app::models::Role::Write,
+    })
+    .await?;
+
+    common::seed_branch_with_files(
+        &repository,
+        "feature/x",
+        &[(
+            ".kiln/workflows/manual.toml",
+            "name = \"manual\"\non = [\"manual\"]\n\n[jobs.build]\nsteps = [{ run = \"echo on branch\" }]\n",
+        )],
+    )
+    .await?;
+
+    app.post(format!("/repositories/{}/workflow-runs", repository.id))
+        .acting_as(&author)
+        .form([("workflow", ".kiln/workflows/manual.toml"), ("branch", "feature/x")])
+        .await
+        .assert_redirect();
+
+    let build = Build::query()
+        .filter(Build::repository_id.eq(repository.id) & Build::branch.eq("feature/x") & Build::trigger.eq("manual"))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(build.workflow_path.as_deref(), Some(".kiln/workflows/manual.toml"));
+    assert_eq!(build.status, BuildStatus::Succeeded);
+
+    // A manual run on a branch that does not exist is refused.
+    app.post(format!("/repositories/{}/workflow-runs", repository.id))
+        .acting_as(&author)
+        .form([("workflow", ".kiln/workflows/manual.toml"), ("branch", "nope")])
+        .await
+        .assert_status(409);
 
     Ok(())
 }

@@ -186,7 +186,7 @@ export default function Files({
                 <section className="mt-4 rounded-lg border border-ember/40 bg-kiln-surface p-4">
                     <h2 className="font-mono text-xs uppercase tracking-wider text-ember-bright">rebase in progress</h2>
                     <p className="mt-1 text-sm text-kiln-dim">
-                        The branch is rebasing onto the trunk and waiting on {conflicts.length} conflicted{' '}
+                        The branch is rebasing onto the base branch and waiting on {conflicts.length} conflicted{' '}
                         {conflicts.length === 1 ? 'file' : 'files'}:{' '}
                         <span className="font-mono text-xs text-ember-bright">{conflicts.join(', ') || 'none'}</span>.
                         Open each one, keep the parts you want, save, then continue the rebase.

@@ -90,14 +90,14 @@ pub struct DiffLine {
     pub number: Option<u64>,
 }
 
-/// One file's part of a diff against the trunk.
+/// One file's part of a diff against the base branch.
 #[derive(Serialize)]
 pub struct DiffFile {
     pub path: String,
     pub lines: Vec<DiffLine>,
 }
 
-/// The change against the trunk, parsed from `git diff`. Untracked files
+/// The change against the base branch, parsed from `git diff`. Untracked files
 /// join through intent-to-add, so an uncommitted new file shows too; the
 /// intent entry is what `git add -A` commits anyway.
 pub async fn diff(change_request: &ChangeRequest) -> laravel::Result<Vec<DiffFile>> {
@@ -197,7 +197,7 @@ pub fn parse_diff(output: &str) -> Vec<DiffFile> {
     files
 }
 
-/// Rebases the change branch onto the trunk. On a conflict the rebase
+/// Rebases the change branch onto the base branch. On a conflict the rebase
 /// stays mid-flight: the conflicted files sit in the worktree with their
 /// markers, and the Files tab settles them — continue or abort there.
 /// Returns whether the rebase is waiting for resolution.

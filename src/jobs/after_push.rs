@@ -4,57 +4,74 @@ use laravel::queue::Queueable;
 use laravel::queue::job;
 
 use crate::features;
-use crate::models::{Build, BuildStatus, Mirror, Repository};
+use crate::models::{Build, BuildStatus, ChangeRequest, ChangeRequestState, Mirror, Repository};
 use crate::support;
 use crate::workflows::{BuildPipeline, SyncMirror, definition};
 
-/// Starts runs for the repository's default branch and its open change
-/// branches after a push lands. Each matching workflow file gets its own run.
+/// Starts runs for the branches a push updated. The git receive-pack handler
+/// threads the updated refs in as `branches`; push any branch and the
+/// `on.push` workflows whose `branches` filter matches fire for that branch
+/// (and only the pushed branches, not unrelated ones). A pushed branch that
+/// is an open change request's head also fires `change_request` workflows,
+/// whatever the branch is named. No duplicate runs at the same sha (the
+/// existing guard).
+///
+/// A direct dispatch with an empty `branches` (tests, re-drives) falls back to
+/// the default branch plus every open change request's head branch.
 #[derive(Queueable)]
 pub struct AfterPush {
     pub repository_id: u64,
+    pub branches: Vec<String>,
 }
 
 #[job]
 impl AfterPush {
     async fn handle(self) -> laravel::Result<()> {
-        let branch = support::default_branch(self.repository_id).await?;
+        let repository_id = self.repository_id;
 
-        if let Some(sha) = support::head_sha(self.repository_id, &branch).await? {
-            start_runs(self.repository_id, &branch, &sha, "push", None, None, false).await?;
+        let open_heads: std::collections::HashSet<String> = ChangeRequest::query()
+            .filter(ChangeRequest::repository_id.eq(repository_id) & ChangeRequest::state.eq(ChangeRequestState::Open))
+            .get()
+            .await?
+            .into_iter()
+            .map(|change_request| change_request.head_branch)
+            .collect();
+
+        let mut branches = self.branches;
+
+        if branches.is_empty() {
+            branches.push(support::default_branch(repository_id).await?);
+
+            for head in &open_heads {
+                branches.push(head.clone());
+            }
         }
 
-        // Open change requests fire on their own branches: a push to a
-        // change branch starts that request's runs, whose passing makes it
-        // landable.
-        let open = crate::models::ChangeRequest::query()
-            .filter(
-                crate::models::ChangeRequest::repository_id.eq(self.repository_id)
-                    & crate::models::ChangeRequest::state.eq(crate::models::ChangeRequestState::Open),
-            )
-            .get()
-            .await?;
+        branches.sort();
+        branches.dedup();
 
-        for change_request in open {
-            let Some(tip) = support::head_sha(self.repository_id, &change_request.head_branch).await? else {
+        for branch in branches {
+            let Some(sha) = support::head_sha(repository_id, &branch).await? else {
                 continue;
             };
 
-            start_runs(
-                self.repository_id,
-                &change_request.head_branch,
-                &tip,
-                "change_request",
-                None,
-                None,
-                false,
-            )
-            .await?;
+            // An open change request's head branch fires `change_request`
+            // workflows regardless of the branch's name, and the same push also
+            // fires `on.push` workflows — both as declared, with no duplicate
+            // run at the same sha. change_request is listed first so a
+            // workflow declaring both records the change-request firing.
+            let triggers: Vec<&str> = if open_heads.contains(&branch) {
+                vec!["change_request", "push"]
+            } else {
+                vec!["push"]
+            };
+
+            start_runs_multi(repository_id, &branch, &sha, &triggers, None, None, false).await?;
         }
 
         // Every push is also a chance to catch the mirror up.
         if let Some(mirror) = Mirror::query()
-            .filter(Mirror::repository_id.eq(self.repository_id) & Mirror::enabled.eq(true))
+            .filter(Mirror::repository_id.eq(repository_id) & Mirror::enabled.eq(true))
             .first()
             .await?
         {
@@ -68,11 +85,31 @@ impl AfterPush {
 /// Starts one run per matching workflow file (or exactly `only_path` when
 /// named). `force` skips the "a run already exists at this tip" guard, for a
 /// schedule, a manual run, or a re-run.
+/// Starts one run per matching workflow file for a single firing kind. See
+/// [`start_runs_multi`] for firing several kinds at once.
 pub async fn start_runs(
     repository_id: u64,
     branch: &str,
     sha: &str,
     trigger: &str,
+    inputs: Option<serde_json::Value>,
+    only_path: Option<&str>,
+    force: bool,
+) -> laravel::Result<Vec<u64>> {
+    start_runs_multi(repository_id, branch, sha, &[trigger], inputs, only_path, force).await
+}
+
+/// Starts one run per matching workflow file for the given firing kinds (for
+/// example `["change_request", "push"]` on an open request's head branch). A
+/// workflow that matches more than one kind records the first matching kind,
+/// and the duplicate guard keeps one run per file at the same sha. `force`
+/// skips the "a run already exists at this tip" guard, for a schedule, a manual
+/// run, or a re-run.
+pub async fn start_runs_multi(
+    repository_id: u64,
+    branch: &str,
+    sha: &str,
+    triggers: &[&str],
     inputs: Option<serde_json::Value>,
     only_path: Option<&str>,
     force: bool,
@@ -100,7 +137,7 @@ pub async fn start_runs(
             &repository,
             branch,
             sha,
-            trigger,
+            triggers.first().copied().unwrap_or("manual"),
             inputs.clone(),
             WorkflowRun {
                 path: Some(path.as_str()),
@@ -120,9 +157,9 @@ pub async fn start_runs(
     for (path, text) in &files {
         match definition::parse(path, text) {
             Ok(workflow) => {
-                if !workflow.fires(trigger, branch) {
+                let Some(trigger) = triggers.iter().find(|trigger| workflow.fires(trigger, branch)) else {
                     continue;
-                }
+                };
 
                 if !force && exists_run(repository_id, branch, sha, Some(path)).await? {
                     continue;
@@ -159,7 +196,7 @@ pub async fn start_runs(
                     &repository,
                     branch,
                     sha,
-                    trigger,
+                    triggers.first().copied().unwrap_or("push"),
                     inputs.clone(),
                     WorkflowRun {
                         path: Some(path.as_str()),
@@ -184,7 +221,7 @@ pub async fn start_runs(
             &repository,
             branch,
             sha,
-            trigger,
+            triggers.first().copied().unwrap_or("push"),
             inputs.clone(),
             WorkflowRun {
                 path: None,
@@ -270,9 +307,10 @@ pub async fn start_run(
 ) -> laravel::Result<()> {
     let repository = build.repository().first_or_fail().await?;
 
-    let is_trunk = build.branch == support::default_branch(repository.id).await?;
+    // Deploy jobs (an `environment:` gate) run only on the default branch.
+    let is_default_branch = build.branch == support::default_branch(repository.id).await?;
 
-    let jobs = workflow.into_job_plans(is_trunk)?;
+    let jobs = workflow.into_job_plans(is_default_branch)?;
 
     if jobs.is_empty() {
         fail_build(build, "the workflow declares no jobs".to_owned()).await?;

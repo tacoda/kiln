@@ -86,7 +86,7 @@ type Props = {
     can_write: boolean;
     has_ci: boolean;
     clone_url: string;
-    trunk: string;
+    default_branch: string;
     branches: Branch[];
 };
 
@@ -120,7 +120,7 @@ export default function Show({
     can_write,
     has_ci,
     clone_url,
-    trunk,
+    default_branch,
     branches,
 }: Props) {
     // The tab lives in the URL, so it is linkable, deep links work, and
@@ -187,7 +187,7 @@ export default function Show({
                                             <span className="font-mono text-[10px] text-kiln-muted">start point</span>
                                             <select
                                                 name="start"
-                                                defaultValue={trunk}
+                                                defaultValue={default_branch}
                                                 className="mt-1 rounded border border-kiln-border bg-kiln-surface2 px-2 py-1 font-mono text-xs"
                                             >
                                                 {branches.map((branch) => (
@@ -285,7 +285,7 @@ export default function Show({
 
                 {tab === 'runs' &&
                     (builds.length === 0 ? (
-                        <EmptyState hint="No runs yet — commit in a change request's worktree, or run a workflow by hand." />
+                        <EmptyState hint="No runs yet — push to any branch, or run a workflow by hand." />
                     ) : (
                         <ul className="space-y-1">
                             {builds.map((build) => (
@@ -349,7 +349,12 @@ export default function Show({
                                     )}
                                     {workflow.manual && can_write && !workflow.error && (
                                         <div className="mt-3">
-                                            <RunForm repositoryId={repository.id} workflow={workflow} />
+                                            <RunForm
+                                                repositoryId={repository.id}
+                                                workflow={workflow}
+                                                branches={branches}
+                                                defaultBranch={default_branch}
+                                            />
                                         </div>
                                     )}
                                 </li>
@@ -410,9 +415,40 @@ export default function Show({
                                         <FormField
                                             name="title"
                                             label="Change request title"
-                                            placeholder="Change request title — kiln cuts the branch from the trunk"
+                                            placeholder="Change request title — kiln cuts the branch from the base branch"
                                             className=""
                                         />
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <label className="flex items-center gap-1 font-mono text-[10px] text-zinc-500">
+                                                base
+                                                <select
+                                                    name="base_branch"
+                                                    defaultValue={default_branch}
+                                                    className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1 font-mono text-xs text-zinc-200"
+                                                >
+                                                    {branches.map((branch) => (
+                                                        <option key={branch.name} value={branch.name}>
+                                                            {branch.name}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </label>
+                                            <label className="flex items-center gap-1 font-mono text-[10px] text-zinc-500">
+                                                head
+                                                <select
+                                                    name="head_branch"
+                                                    defaultValue=""
+                                                    className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1 font-mono text-xs text-zinc-200"
+                                                >
+                                                    <option value="">new branch (change/N) from base</option>
+                                                    {branches.map((branch) => (
+                                                        <option key={branch.name} value={branch.name}>
+                                                            existing: {branch.name}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </label>
+                                        </div>
                                         <Button type="submit" processing={processing} className="px-3 py-1.5 text-xs">
                                             Open change request
                                         </Button>
@@ -426,7 +462,7 @@ export default function Show({
                             </p>
                         )}
                         {change_requests.length === 0 ? (
-                            <EmptyState hint="No change requests — open one; kiln cuts the branch from the trunk." />
+                            <EmptyState hint="No change requests — open one; kiln cuts the branch from the base branch." />
                         ) : (
                             <ul className="space-y-1">
                                 {change_requests.map((change_request) => (
@@ -692,7 +728,17 @@ export default function Show({
     );
 }
 
-function RunForm({ repositoryId, workflow }: { repositoryId: number; workflow: Workflow }) {
+function RunForm({
+    repositoryId,
+    workflow,
+    branches,
+    defaultBranch,
+}: {
+    repositoryId: number;
+    workflow: Workflow;
+    branches: Branch[];
+    defaultBranch: string;
+}) {
     const [values, setValues] = useState<Record<string, string>>(() => {
         const initial: Record<string, string> = {};
 
@@ -730,6 +776,16 @@ function RunForm({ repositoryId, workflow }: { repositoryId: number; workflow: W
         <Form action={`/repositories/${repositoryId}/workflow-runs`} method="post" className="space-y-2">
             {({ processing }) => (
                 <>
+                    <label className="flex items-center gap-2">
+                        <span className="font-mono text-xs text-zinc-500">branch</span>
+                        <select name="branch" defaultValue={defaultBranch} className={field}>
+                            {branches.map((branch) => (
+                                <option key={branch.name} value={branch.name}>
+                                    {branch.name}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
                     {workflow.inputs.map((input) => (
                         <label
                             key={input.name}

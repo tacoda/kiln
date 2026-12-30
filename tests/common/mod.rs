@@ -92,6 +92,7 @@ pub async fn seed_reviewed_change_request(
     // review skips with a recorded notice.
     app.job(app::jobs::AfterPush {
         repository_id: repository.id,
+        branches: Vec::new(),
     })
     .await;
 
@@ -155,7 +156,7 @@ async fn git_output<'a>(work: &'a str, args: impl IntoIterator<Item = &'a str>) 
     Ok(result.output().trim().to_owned())
 }
 
-/// Adds a branch with the given files committed on top of the trunk, and
+/// Adds a branch with the given files committed on top of the default branch, and
 /// pushes it to the bare repository.
 #[allow(dead_code, reason = "each test crate compiles this file; not all need every helper")]
 pub async fn seed_branch_with_files(

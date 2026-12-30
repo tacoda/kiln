@@ -16,10 +16,11 @@ branch of any repository to GitHub, GitLab, Bitbucket, or Gitea later.
 - **Repositories** with git smart HTTP: clone, fetch, and push to
   `http://your-host:8000/git/{id}`. The endpoints are for the server's agents
   and workflows; people develop in the browser, and cloning stays available.
-- **Change requests**: open one and kiln cuts a branch from the trunk with an
-  attached worktree. Edit files in the browser, press commit, and checks fire
-  on the new tip — there is no push step to forget. Landing fast-forwards the
-  trunk onto the exact commit that passed, then deletes the branch.
+- **Change requests**: open one and kiln cuts a branch from the chosen base
+  branch (the default branch by default) with an attached worktree. Edit files
+  in the browser, press commit, and checks fire on the new tip — there is no
+  push step to forget. Landing fast-forwards the base branch onto the exact
+  commit that passed, and the head branch stays visible for reuse.
 - **Evidence before the decision**: a change request lands only when its
   latest firing passed — and when its workflow declares a review, only after
   an agent review reported or a person with write access approved. The
@@ -65,14 +66,14 @@ branch of any repository to GitHub, GitLab, Bitbucket, or Gitea later.
   stream live into the build page over WebSockets, and failed firings email
   the repository owner.
 - **Mirrors** (optional): sync a configured branch to GitHub, GitLab,
-  Bitbucket, or Gitea after every push to the trunk, with the access token
+  Bitbucket, or Gitea after every push to the mirrored branch, with the access token
   stored encrypted, retries that catch up after an outage, and the firing's
   status posted on the mirrored commit.
 - **Notifications**: a comment, a failed firing, a waiting deploy approval,
   or a landing writes to the people involved — no manual subscription, and
   each notification emails its recipient too.
-- **The moving trunk**: a change request stranded by a landed change
-  rebases onto the trunk from its page. A conflict doesn't strand anyone:
+- **The moving base branch**: a change request stranded by a landed change
+  rebases onto its base branch from its page. A conflict doesn't strand anyone:
   the rebase waits mid-flight while the conflicted files are settled in the
   worktree's editor, then continues and fires checks.
 - **The console**: run one command in a worktree from the browser — the
@@ -85,7 +86,7 @@ branch of any repository to GitHub, GitLab, Bitbucket, or Gitea later.
   passing deploy writes what is live where — the environment, the exact
   commit, the firing, the person who approved.
 - **Duty agents**: a workflow's agent step can file its work — kiln cuts a
-  change request from the trunk, the agent works in its worktree, and
+  change request from the base branch, the agent works in its worktree, and
   what it leaves behind commits and fires checks like any change. A
   scheduled sweep that finds something leaves a change request behind.
 - **A small JSON API** for tools: the git access token doubles as a bearer

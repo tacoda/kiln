@@ -30,7 +30,7 @@ pub async fn store(user: Authenticated<User>, build: Build, llm: Section<Llm>) -
 
     let Some(change_request) = change_request else {
         return Err(crate::support::refused(format!(
-            "no open change request on {} — a trunk failure needs an issue, not a worktree",
+            "no open change request on {} — a default-branch failure needs an issue, not a worktree",
             build.branch
         ))
         .into());

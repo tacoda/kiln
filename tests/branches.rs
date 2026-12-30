@@ -44,7 +44,7 @@ async fn read_member(repository: &app::models::Repository, name: &str) -> larave
 
 #[laravel::test]
 async fn the_branches_tab_lists_every_branch_with_progress_runs_and_cr_links(app: Application) -> laravel::Result<()> {
-    let (repository, trunk_sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let (repository, default_sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 
     common::seed_branch(&repository, "feature/one").await?;
 
@@ -98,7 +98,7 @@ async fn the_branches_tab_lists_every_branch_with_progress_runs_and_cr_links(app
         .equals("branches.1.change_requests.0.number", 1)
         .equals("branches.1.change_requests.0.state", "open");
 
-    assert_eq!(support::head_sha(repository.id, "main").await?, Some(trunk_sha));
+    assert_eq!(support::head_sha(repository.id, "main").await?, Some(default_sha));
 
     Ok(())
 }
@@ -215,7 +215,7 @@ fn urlencoding_encode(value: &str) -> String {
 
 #[laravel::test]
 async fn write_members_create_branches_and_invalid_names_are_refused(app: Application) -> laravel::Result<()> {
-    let (repository, trunk_sha) = common::seed_repository("Taylor", "kiln-demo").await?;
+    let (repository, default_sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 
     let author = write_member(&repository, "Abigail").await?;
 
@@ -225,7 +225,10 @@ async fn write_members_create_branches_and_invalid_names_are_refused(app: Applic
         .await
         .assert_redirect();
 
-    assert_eq!(support::head_sha(repository.id, "feature/new").await?, Some(trunk_sha));
+    assert_eq!(
+        support::head_sha(repository.id, "feature/new").await?,
+        Some(default_sha)
+    );
 
     let event = JourneyEvent::query()
         .filter(JourneyEvent::repository_id.eq(repository.id) & JourneyEvent::kind.eq("branch.created"))

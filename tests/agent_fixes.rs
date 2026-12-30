@@ -103,7 +103,7 @@ async fn a_passing_firing_needs_no_healing(app: Application) -> laravel::Result<
 }
 
 #[laravel::test]
-async fn a_trunk_firing_has_no_change_request_to_heal(app: Application) -> laravel::Result<()> {
+async fn a_default_branch_firing_has_no_change_request_to_heal(app: Application) -> laravel::Result<()> {
     let (repository, _sha) = common::seed_repository("Taylor", "kiln-demo").await?;
 
     let author = create!(User {
