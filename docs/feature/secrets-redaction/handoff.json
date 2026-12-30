@@ -3,7 +3,8 @@
 "B": 3,
 "C": 3,
 "D": 9,
-"F": 263,
+"E": 5,
+"F": 273,
 "K": 8,
 "L": 4,
 "P": 5,
@@ -1277,6 +1278,60 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"isolated": "no",
+"lacuna": "F265",
+"promises": [
+"P1"
+],
+"text": "F264"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"isolated": "no",
+"lacuna": "F267",
+"promises": [
+"P2"
+],
+"text": "F266"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"isolated": "no",
+"lacuna": "F269",
+"promises": [
+"P3"
+],
+"text": "F268"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"isolated": "no",
+"lacuna": "F271",
+"promises": [
+"P4"
+],
+"text": "F270"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"isolated": "no",
+"lacuna": "F273",
+"promises": [
+"P5"
+],
+"text": "F272"
+}
+]
+},
 "facts": {
 "F1": "## Outcome\n\nSecret values stay secret: only admins manage environments/secrets, editing one variable never wipes the rest, values are masked in every stored/displayed log, transcript, search result and error, and changes are audited.\n\n## Why now\n\nEnvironment store/destroy require only `write`; the env editor shows a blank textarea so saving wipes existing variables; masking exists only in build-step streaming; agent transcripts, console output, search excerpts and stored failure messages can contain secrets; no audit of changes. Review F-17/F-18/S-2/S-3/S-9, team finding 5 remain open.\n\n## Requirements\n\n- **Authorization**: environment create/update/delete require `RepositoryPolicy::admin` (server-side); UI gates by `can_admin`; tests that a write member gets 403.\n- **Per-key secret management**:\n  - Redesign the environment/secrets UI: list variable names with secret/plain indicator and last-updated metadata; actions to add a key, set/rotate one value, delete one key, and optionally edit plain values; values are write-only (never sent back to the browser).\n  - Server merges per key instead of replacing the whole encrypted JSON blob; submitting an empty value does not wipe anything; preserve compatibility with existing encrypted payload format/older rows. The \"secret:\" prefix/credential-name heuristics continue to mark secrets.\n  - Validate names (env var format), prevent duplicate keys.\n- **Redaction everywhere**: maintain a repository secret-value list for every execution context and redact before persisting where possible and before returning:\n  - workflow run step output/stream and stored step output (exists, extend), console run output, agent session lines (prompt? don't redact user prompt? redact tool outputs, command output, error strings; at least all tool results and recorded messages), search excerpts/results, refusal/error messages stored on records, notification/journey summaries, artifact? (binary not practical; document).\n  - Ensure provider keys, git tokens and mirror tokens never appear in logs/errors. Handle short/empty secret values safely (do not mask all text).\n  - Add tests that echo a known secret through build step, agent tool output, console/command, and search and assert the raw value is absent from DB rows and HTTP responses.\n- **Audit**: record history/audit events when an environment is created, a key is added/rotated/deleted, or an environment is retired (names/counts only, actor, time); visible via repository history. Show inline confirmations/errors using shared components.\n- **Jobs/env delivery**: any job can still receive an environment via `environment_vars`; a deploy job with `environment` keeps the gate. Ensure values are passed only to children as before.\n- Tests: admin-only 403s; per-key merge/rotate/delete does not disturb other keys; empty submit no-op; redaction coverage; audit events; existing secrets/masking tests updated.\n\n## Acceptance criteria\n\n- [ ] Only admins manage environments/secrets; UI reflects permissions.\n- [ ] Editing/rotating/deleting one key never wipes others; values never leave the server.\n- [ ] Secrets masked in logs, transcripts, console, search and errors; tests prove it.\n- [ ] Changes audited and visible in history.\n- [ ] Standard checks and E2E pass.\n\n## Out of scope\n\nExternal secret managers (Vault/1Password/SOPS), per-workflow/per-job secret namespaces beyond existing environments and `environment_vars`, MCP/provider credentials (`#17`).\n\n## Dependencies\n\nIndependent; coordinates with `#13` for history and `#5`/`#2` for badge/components if UI touches.",
 "F10": "The repository page lists each environment's variable names with a secret/plain indicator and last-updated metadata, offers add-key, set/rotate (write-only), delete-key and edit-plain actions, and never sends values to the browser",
@@ -1461,7 +1516,17 @@
 "F261": "No serialization path emits Environment.variables: the model keeps serde skip and every page prop uses the summary projection",
 "F262": "The stored blob stays one encrypted JSON object compatible with older rows: a merged blob and a legacy row both decode through the real consumer",
 "F263": "entries() of a merged blob equals the model map; a legacy row decodes unchanged",
+"F264": "Only a repository admin can manage environments and their secrets. A regular member with write access who tries to create, change, or delete an environment or a secret gets a clear refusal (HTTP 403), and the management controls are not offered in the UI to anyone without admin rights.",
+"F265": "The oracle observes the server-enforced refusal and the data the page is built from; it does not render the browser page itself, so hidden controls are judged from the exposed page data, not from rendered pixels.",
+"F266": "Per-key secret management is safe and write-only: adding, setting or rotating, or deleting one key never wipes the other keys; an empty submit is a no-op; key names must match the environment-variable format and cannot be duplicated; and secret values are never sent back to the browser. Older encrypted secret rows keep working.",
+"F267": "The oracle drives the per-key endpoints and inspects stored rows and responses; it does not see the encryption keys or key management, only that pre-existing encrypted rows remain readable and intact.",
+"F268": "Secret values stay masked in every stored and displayed surface — workflow step output and streams, console runs, agent session lines, search excerpts, stored error and refusal messages, and journey/notification summaries — including provider keys, git tokens, and mirror tokens, with short or empty values handled safely. A known secret echoed through each surface must be absent from database rows and HTTP responses.",
+"F269": "The oracle echoes a known secret through each named surface and asserts its absence in stored rows and returned responses; it cannot inspect server memory or internal transport between services, only persisted and returned data.",
 "F27": "Journey/audit summaries contain environment and key names and counts only — never values — plus actor and time; record_event applies the Redactor centrally as defense in depth.",
+"F270": "Environment and key changes are audited: creating an environment, adding, rotating, or deleting a key, and retiring an environment each record a history event with names and counts only, plus the actor and the time — never secret values — and these events are visible in the repository history.",
+"F271": "The oracle reads the recorded history events and their fields; it does not observe the originating UI action itself, only the persisted event.",
+"F272": "Job and environment delivery is preserved: any job can still be given an environment and receive its values when it runs, a deploy job that uses an environment still waits for a person's approval before it runs, and secret values are passed only to child jobs, as before.",
+"F273": "The oracle runs jobs and observes delivered values and the approval gate from the outside; it does not inspect queue or scheduler internals.",
 "F28": "Every environment mutation (create, key add/rotate/delete, retire) authorizes RepositoryPolicy::admin server-side; a write member receives 403.",
 "F29": "Job/env delivery semantics are unchanged: any job may use environment_vars, a deploy job with environment keeps its person-approval gate (definition.rs deploy rules, build_deploy_approvals.rs), and values pass only to child jobs as before.",
 "F3": "Only repository admins manage environments/secrets: the server enforces RepositoryPolicy::admin on create/update/destroy (a write member gets 403) and the UI gates the controls by can_admin.",
