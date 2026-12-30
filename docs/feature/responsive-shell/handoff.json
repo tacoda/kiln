@@ -1,1775 +1,2072 @@
 {
-    "acceptance": {
-        "S1": [
-            {
-                "covers": ["P1"],
-                "disposition": {
-                    "kind": "Tested",
-                    "obligations": ["T7"],
-                    "still_passes_if": "F227",
-                    "test": "phone-width shell layout: top bar with menu button replaces the sidebar, no fixed left margin on main, no horizontal page scroll on core routes",
-                    "test_path": "tests/e2e/responsive-shell.mjs"
-                },
-                "expected": "F225",
-                "stimulus": "F224",
-                "user_result": "F226"
-            },
-            {
-                "covers": ["P1"],
-                "disposition": {
-                    "kind": "Tested",
-                    "obligations": ["L2"],
-                    "still_passes_if": "F231",
-                    "test": "drawer keyboard flow: opens as modal dialog, focus trapped on Tab and Shift+Tab, Escape closes, focus returns to the menu button",
-                    "test_path": "tests/e2e/responsive-shell.mjs"
-                },
-                "expected": "F229",
-                "stimulus": "F228",
-                "user_result": "F230"
-            },
-            {
-                "covers": ["P3"],
-                "disposition": {
-                    "kind": "Tested",
-                    "obligations": ["L1", "T7"],
-                    "still_passes_if": "F235",
-                    "test": "landmarks on every core route at 390px: exactly one main landmark, skip-to-content link targeting it, first tab stop is the skip link",
-                    "test_path": "tests/e2e/responsive-shell.mjs"
-                },
-                "expected": "F233",
-                "stimulus": "F232",
-                "user_result": "F234"
-            }
-        ],
-        "S2": [
-            {
-                "covers": ["P2"],
-                "disposition": {
-                    "kind": "Tested",
-                    "obligations": ["T1"],
-                    "still_passes_if": "F239",
-                    "test": "shell navigation: one current nav item per core route (none outside the five sections), mirrored in the drawer; user name, email and sign-out pinned to the bottom of the sidebar and the drawer",
-                    "test_path": "tests/e2e/responsive-shell.mjs"
-                },
-                "expected": "F237",
-                "stimulus": "F236",
-                "user_result": "F238"
-            },
-            {
-                "covers": ["P2"],
-                "disposition": {
-                    "kind": "Tested",
-                    "obligations": ["T1", "L3/F68", "L3/F69"],
-                    "still_passes_if": "F243",
-                    "test": "unread badge: the badge equals the shared unread-notifications count on every shell route before read-all and is gone after the read-all redirect, in the top bar, sidebar and drawer",
-                    "test_path": "tests/e2e/responsive-shell.mjs"
-                },
-                "expected": "F241",
-                "stimulus": "F240",
-                "user_result": "F242"
-            },
-            {
-                "covers": ["P2"],
-                "disposition": {
-                    "kind": "Tested",
-                    "obligations": ["T2", "L3/F69", "L3/F70"],
-                    "still_passes_if": "F247",
-                    "test": "shared unread count: every page for a signed-in user shares the unread-notifications count equal to the unread rows, dropping to 1 after an individual read and to 0 after mark all read",
-                    "test_path": "tests/notifications.rs"
-                },
-                "expected": "F245",
-                "stimulus": "F244",
-                "user_result": "F246"
-            }
-        ],
-        "S3": [
-            {
-                "covers": ["P4"],
-                "disposition": {
-                    "kind": "Tested",
-                    "obligations": ["T3", "L2/F63", "L2/F64"],
-                    "still_passes_if": "F251",
-                    "test": "command palette keyboard flow: Ctrl-K opens a modal dialog with a labelled input and focus inside, ArrowDown/ArrowUp move the selection via aria-activedescendant over listbox options, Enter routes to new repository, repository code and history, Tab/Shift+Tab stay trapped, Escape closes and focus returns to the previously focused element",
-                    "test_path": "tests/e2e/responsive-shell.mjs"
-                },
-                "expected": "F249",
-                "stimulus": "F248",
-                "user_result": "F250"
-            },
-            {
-                "covers": ["P4"],
-                "disposition": {
-                    "kind": "Tested",
-                    "obligations": ["T4"],
-                    "still_passes_if": "F255",
-                    "test": "the shared palette prop lists each repository with id and name plus its code and history destinations, alongside runs and change_requests, asserted with assert_see on the serialized page JSON",
-                    "test_path": "tests/repositories.rs"
-                },
-                "expected": "F253",
-                "stimulus": "F252",
-                "user_result": "F254"
-            }
-        ],
-        "S4": [
-            {
-                "covers": ["P1"],
-                "disposition": {
-                    "kind": "Tested",
-                    "obligations": ["T5"],
-                    "still_passes_if": "F259",
-                    "test": "390px route sweep over every read-only core route asserting document scrollWidth <= 390, zero elements exposed past the screen or clipped outside self-scrolling containers, and every tab row fitting its own width",
-                    "test_path": "tests/e2e/responsive-shell.mjs"
-                },
-                "expected": "F257",
-                "stimulus": "F256",
-                "user_result": "F258"
-            },
-            {
-                "covers": ["P1"],
-                "disposition": {
-                    "kind": "Tested",
-                    "obligations": ["T5"],
-                    "still_passes_if": "F263",
-                    "test": "on every swept route, any pre/editor block wider than its box must be contained by a horizontal self-scrolling box whose own box fits within the 390px viewport (code/diff scroll only inside their own container)",
-                    "test_path": "tests/e2e/responsive-shell.mjs"
-                },
-                "expected": "F261",
-                "stimulus": "F260",
-                "user_result": "F262"
-            }
-        ],
-        "S5": [
-            {
-                "covers": ["P5"],
-                "disposition": {
-                    "kind": "Tested",
-                    "obligations": ["T6"],
-                    "still_passes_if": "F267",
-                    "test": "the standard e2e command runs every spec through one aggregator in order (core loop, then the responsive shell suite) and exits zero only when all specs pass",
-                    "test_path": "tests/e2e/run-all.mjs"
-                },
-                "expected": "F265",
-                "stimulus": "F264",
-                "user_result": "F266"
-            },
-            {
-                "covers": ["P5"],
-                "disposition": {
-                    "kind": "Tested",
-                    "still_passes_if": "F271",
-                    "test": "the test script entry runs the spec aggregator so the command name, exit-code contract and host invocation stay unchanged while the chained spec list grows",
-                    "test_path": "package.json"
-                },
-                "expected": "F269",
-                "stimulus": "F268",
-                "user_result": "F270"
-            },
-            {
-                "covers": ["P5"],
-                "disposition": {
-                    "kind": "Tested",
-                    "obligations": [
-                        "L1/F48",
-                        "L1/F49",
-                        "L1/F50",
-                        "L1/F51",
-                        "L1/F52",
-                        "L1/F53",
-                        "L1/F54",
-                        "L1/F55",
-                        "L1/F56",
-                        "L1/F57",
-                        "L1/F58",
-                        "L1/F59"
-                    ],
-                    "test": "the phone-width route sweep asserts per route exactly one main landmark and, on shell-wrapped routes, one skip-to-content link targeting it; the auth pages are asserted for their single main landmark",
-                    "test_path": "tests/e2e/responsive-shell.mjs"
-                },
-                "expected": "F273",
-                "stimulus": "F272",
-                "user_result": "F274"
-            },
-            {
-                "covers": ["P5"],
-                "disposition": {
-                    "kind": "Tested",
-                    "obligations": ["L2/F62", "L2/F65"],
-                    "test": "the drawer keyboard flow at phone width: menu button opens the modal drawer with focus inside, and clicking the backdrop closes the drawer and returns focus to the menu button",
-                    "test_path": "tests/e2e/responsive-shell.mjs"
-                },
-                "expected": "F276",
-                "stimulus": "F275",
-                "user_result": "F277"
-            }
-        ]
-    },
-    "counters": {
-        "B": 1,
-        "C": 3,
-        "D": 10,
-        "E": 5,
-        "F": 277,
-        "K": 5,
-        "L": 3,
-        "P": 5,
-        "S": 5,
-        "T": 7,
-        "Y": 4
-    },
-    "design": {
-        "adrs": [
-            {
-                "key": "ADR-001",
-                "status": "Proposed",
-                "title": "Responsive shell: md breakpoint with top bar and focus-trapped drawer below md; AppLayout owns the single main landmark"
-            }
-        ],
-        "paradigm": "object_oriented",
-        "shared": {
-            "boundaries": {
-                "dependency_direction": "F35",
-                "driven_ports": ["F34"],
-                "driving_port": "F33",
-                "failures": [
-                    {
-                        "condition": "F36",
-                        "id": "B1",
-                        "observation": "F37",
-                        "outcome": "Refusal"
-                    }
-                ]
-            },
-            "claims": [
-                {
-                    "admitted_input": "F77",
-                    "bypass": "F79",
-                    "constructor": "activeSection",
-                    "consumer": "nav rendering in sidebar and drawer (aria-current=page)",
-                    "harm": "F76",
-                    "id": "C1",
-                    "owner": "resources/js/layouts/app_layout.tsx",
-                    "proposition": "F75",
-                    "public_observation": "F78"
-                },
-                {
-                    "admitted_input": "F82",
-                    "bypass": "F84",
-                    "constructor": "COUNT query in share() producing notifications.unread_count",
-                    "consumer": "unreadBadge in app_layout.tsx",
-                    "harm": "F81",
-                    "id": "C2",
-                    "owner": "src/http/middleware/handle_inertia_requests.rs",
-                    "proposition": "F80",
-                    "public_observation": "F83"
-                },
-                {
-                    "admitted_input": "F87",
-                    "bypass": "F89",
-                    "constructor": "AppLayout wrapper in resolve() (single main in app_layout.tsx:79)",
-                    "consumer": "every page under resources/js/pages except Auth and Error",
-                    "harm": "F86",
-                    "id": "C3",
-                    "owner": "resources/js/app.tsx",
-                    "proposition": "F85",
-                    "public_observation": "F88"
-                }
-            ],
-            "closure": [
-                {
-                    "axis": "Safety",
-                    "basis": "F95",
-                    "design": "Pass",
-                    "runtime": "DesignedNotBuilt",
-                    "subject": "F94"
-                },
-                {
-                    "axis": "Inhabitation",
-                    "basis": "F97",
-                    "design": "Pass",
-                    "runtime": "DesignedNotBuilt",
-                    "subject": "F96"
-                },
-                {
-                    "axis": "PublicReachability",
-                    "basis": "F99",
-                    "design": "Pass",
-                    "runtime": "DesignedNotBuilt",
-                    "subject": "F98"
-                },
-                {
-                    "axis": "Liveness",
-                    "basis": "F101",
-                    "design": "Pass",
-                    "runtime": "DesignedNotBuilt",
-                    "subject": "F100"
-                }
-            ],
-            "constraints": [
-                {
-                    "id": "K1",
-                    "slices": ["S1", "S4"],
-                    "text": "F28"
-                },
-                {
-                    "id": "K2",
-                    "slices": ["S1"],
-                    "text": "F29"
-                },
-                {
-                    "id": "K3",
-                    "slices": ["S1", "S3"],
-                    "text": "F30"
-                },
-                {
-                    "id": "K4",
-                    "slices": ["S4"],
-                    "text": "F31"
-                },
-                {
-                    "id": "K5",
-                    "slices": ["S1", "S4"],
-                    "text": "F32"
-                }
-            ],
-            "constructors": [
-                {
-                    "name": "activeSection",
-                    "signature": "activeSection(currentUrl: string, href: string): boolean — true iff path segments match with href / requiring exact /"
-                },
-                {
-                    "name": "unreadBadge",
-                    "signature": "unreadBadge(count: number): { show: boolean; label: string } — renders nothing at count 0, numeric badge (99+ cap) above 0; count comes only from the shared prop notifications.unread_count"
-                }
-            ],
-            "decisions": [
-                {
-                    "id": "D1",
-                    "slices": ["S1"],
-                    "text": "F18"
-                },
-                {
-                    "id": "D2",
-                    "slices": ["S1"],
-                    "text": "F19"
-                },
-                {
-                    "id": "D3",
-                    "slices": ["S1"],
-                    "text": "F20"
-                },
-                {
-                    "id": "D4",
-                    "slices": ["S1", "S3"],
-                    "text": "F21"
-                },
-                {
-                    "id": "D5",
-                    "slices": ["S2"],
-                    "text": "F22"
-                },
-                {
-                    "id": "D6",
-                    "slices": ["S2"],
-                    "text": "F23"
-                },
-                {
-                    "id": "D7",
-                    "slices": ["S3"],
-                    "text": "F24"
-                },
-                {
-                    "id": "D8",
-                    "slices": ["S4"],
-                    "text": "F25"
-                },
-                {
-                    "id": "D9",
-                    "slices": ["S5"],
-                    "text": "F26"
-                },
-                {
-                    "id": "D10",
-                    "text": "F27"
-                }
-            ],
-            "equality": [
-                {
-                    "definition": "F46",
-                    "under": "rendered-document landmark and nav observations (main count, skip target, aria-current set)"
-                }
-            ],
-            "laws": [
-                {
-                    "id": "L1",
-                    "kind": "Invariant",
-                    "layer": "Adapter",
-                    "owner": "resources/js/layouts/app_layout.tsx",
-                    "statement": "F47",
-                    "treatment": {
-                        "cases": ["F48", "F49", "F50", "F51", "F52", "F53", "F54", "F55", "F56", "F57", "F58", "F59"],
-                        "kind": "Finite",
-                        "reason": "F60"
-                    }
-                },
-                {
-                    "id": "L2",
-                    "kind": "Invariant",
-                    "layer": "Adapter",
-                    "owner": "resources/js/lib/focus.ts",
-                    "statement": "F61",
-                    "treatment": {
-                        "cases": ["F62", "F63", "F64", "F65"],
-                        "kind": "Finite",
-                        "reason": "F66"
-                    }
-                },
-                {
-                    "id": "L3",
-                    "kind": "Invariant",
-                    "layer": "Application",
-                    "owner": "src/http/middleware/handle_inertia_requests.rs",
-                    "statement": "F67",
-                    "treatment": {
-                        "cases": ["F68", "F69", "F70"],
-                        "kind": "Finite",
-                        "reason": "F71"
-                    }
-                }
-            ],
-            "observations": [
-                {
-                    "cannot_distinguish": "F39",
-                    "description": "F38",
-                    "result_type": "number (px)"
-                },
-                {
-                    "cannot_distinguish": "F41",
-                    "description": "F40",
-                    "result_type": "integer + boolean"
-                },
-                {
-                    "cannot_distinguish": "F43",
-                    "description": "F42",
-                    "result_type": "string badge / set of hrefs"
-                },
-                {
-                    "cannot_distinguish": "F45",
-                    "description": "F44",
-                    "result_type": "element id/selector"
-                }
-            ],
-            "refuted": [
-                {
-                    "cause": "F73",
-                    "counterexample": "F74",
-                    "statement": "F72"
-                }
-            ],
-            "risks": [
-                {
-                    "allowed": "F104",
-                    "forbidden": "F105",
-                    "id": "Y1",
-                    "kind": "Stressor",
-                    "owner": "S4",
-                    "preserved": "F103",
-                    "residue": "F106",
-                    "source": "F102"
-                },
-                {
-                    "allowed": "F109",
-                    "forbidden": "F110",
-                    "id": "Y2",
-                    "kind": "SinglePointOfFailure",
-                    "owner": "S1",
-                    "preserved": "F108",
-                    "residue": "F111",
-                    "source": "F107"
-                },
-                {
-                    "allowed": "F114",
-                    "forbidden": "F115",
-                    "id": "Y3",
-                    "kind": "Bypass",
-                    "owner": "S5",
-                    "preserved": "F113",
-                    "residue": "F116",
-                    "source": "F112"
-                },
-                {
-                    "allowed": "F119",
-                    "forbidden": "F120",
-                    "id": "Y4",
-                    "kind": "Stressor",
-                    "owner": "S2",
-                    "preserved": "F118",
-                    "residue": "F121",
-                    "source": "F117"
-                }
-            ],
-            "states": [
-                {
-                    "kind": "Admitted",
-                    "owner": "resources/js/layouts/app_layout.tsx",
-                    "state": "F90"
-                },
-                {
-                    "kind": "Admitted",
-                    "owner": "resources/js/layouts/app_layout.tsx",
-                    "state": "F91"
-                },
-                {
-                    "kind": "Excluded",
-                    "owner": "resources/js/app.tsx",
-                    "state": "F92"
-                },
-                {
-                    "kind": "Unknown",
-                    "owner": "resources/js/lib/focus.ts",
-                    "state": "F93"
-                }
-            ]
-        },
-        "slices": {
-            "S1": {
-                "oracle": "tests/e2e/responsive-shell.mjs",
-                "prefactoring": {
-                    "existing_oracle": "tests/e2e/core-loop.mjs",
-                    "move": "F199",
-                    "preserved": "F200",
-                    "verification": ["npm run test:e2e", "npm run types:check"]
-                },
-                "public_oracle": {
-                    "expected": "F197",
-                    "falsifier": "F198",
-                    "promises": ["P1", "P3"],
-                    "stimulus": "F196"
-                },
-                "records": {
-                    "agreement": [
-                        {
-                            "contract": "persistent layout wrap: app.tsx resolve returns AppLayout-wrapped page for every name not starting with Auth/ and not Error",
-                            "decision": "UnchangedCompatible",
-                            "locator": "resources/js/app.tsx:30-42",
-                            "party": "Producer",
-                            "reason": "F210"
-                        },
-                        {
-                            "contract": "shared Inertia props auth used by AppLayout",
-                            "decision": "UnchangedCompatible",
-                            "locator": "src/http/middleware/handle_inertia_requests.rs:19-27",
-                            "party": "Consumer",
-                            "reason": "F211"
-                        }
-                    ],
-                    "architectural_tests": [
-                        {
-                            "command": "npm run test:e2e",
-                            "id": "T7",
-                            "obligation": "F213",
-                            "oracle": "tests/e2e/responsive-shell.mjs"
-                        }
-                    ],
-                    "impact": [
-                        {
-                            "decision": "Changed",
-                            "kind": "layout",
-                            "locator": "resources/js/layouts/app_layout.tsx:14-79",
-                            "reason": "F206"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "wiring",
-                            "locator": "resources/js/app.tsx:33",
-                            "reason": "F207"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "new-module",
-                            "locator": "resources/js/lib/focus.ts",
-                            "reason": "F208"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "new-component",
-                            "locator": "resources/js/components/mobile_drawer.tsx",
-                            "reason": "F209"
-                        }
-                    ],
-                    "not_applicable": [
-                        {
-                            "analysis": "contract_tests",
-                            "reason": "F212"
-                        }
-                    ],
-                    "reuse": [
-                        {
-                            "decision": "CreateNew",
-                            "locator": "resources/js/lib/focus.ts",
-                            "reason": "F201",
-                            "symbol": "useFocusTrap"
-                        },
-                        {
-                            "decision": "CreateNew",
-                            "locator": "resources/js/components/mobile_drawer.tsx",
-                            "reason": "F202",
-                            "symbol": "MobileDrawer"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/layouts/app_layout.tsx:12",
-                            "reason": "F203",
-                            "symbol": "AppLayout"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/app.tsx:12",
-                            "reason": "F204",
-                            "symbol": "createInertiaApp"
-                        },
-                        {
-                            "decision": "Reuse",
-                            "locator": "resources/js/components/button.tsx:19",
-                            "reason": "F205",
-                            "symbol": "Button"
-                        }
-                    ]
-                },
-                "supports": ["tests/e2e/lib.mjs"],
-                "targets": [
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/layouts/app_layout.tsx",
-                        "reason": "F192"
-                    },
-                    {
-                        "change": "Create",
-                        "path": "resources/js/lib/focus.ts",
-                        "reason": "F193"
-                    },
-                    {
-                        "change": "Create",
-                        "path": "resources/js/components/mobile_drawer.tsx",
-                        "reason": "F194"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/app.tsx",
-                        "reason": "F195"
-                    }
-                ],
-                "verification": ["npm run test:e2e", "npm run types:check"]
-            },
-            "S2": {
-                "oracle": "tests/e2e/responsive-shell.mjs",
-                "prefactoring": {
-                    "existing_oracle": "tests/notifications.rs",
-                    "move": "F128",
-                    "preserved": "F129",
-                    "verification": ["cargo test notifications", "npm run types:check"]
-                },
-                "public_oracle": {
-                    "expected": "F126",
-                    "falsifier": "F127",
-                    "promises": ["P2"],
-                    "stimulus": "F125"
-                },
-                "records": {
-                    "agreement": [
-                        {
-                            "contract": "shared Inertia props JSON: share() produces name/auth/features/palette plus new notifications.unread_count",
-                            "decision": "Migrated",
-                            "locator": "src/http/middleware/handle_inertia_requests.rs:19-27",
-                            "party": "Producer",
-                            "reason": "F137"
-                        },
-                        {
-                            "contract": "unread badge refresh: POST /notifications/read-all marks rows read then redirects to the notifications index, so the next Inertia response re-shares unread_count = 0",
-                            "decision": "Migrated",
-                            "locator": "src/http/handlers/notifications.rs:20-34",
-                            "party": "Consumer",
-                            "reason": "F138"
-                        }
-                    ],
-                    "architectural_tests": [
-                        {
-                            "command": "npm run test:e2e",
-                            "id": "T1",
-                            "obligation": "F139",
-                            "oracle": "tests/e2e/responsive-shell.mjs"
-                        }
-                    ],
-                    "contract_tests": [
-                        {
-                            "command": "cargo test notifications",
-                            "consumer": "resources/js/layouts/app_layout.tsx",
-                            "contract": "shared props JSON key notifications.unread_count: number",
-                            "id": "T2",
-                            "obligation": "F140",
-                            "observation": "F141",
-                            "oracle": "tests/notifications.rs",
-                            "producer": "src/http/middleware/handle_inertia_requests.rs"
-                        }
-                    ],
-                    "impact": [
-                        {
-                            "decision": "Changed",
-                            "kind": "shared-props",
-                            "locator": "src/http/middleware/handle_inertia_requests.rs:15-30",
-                            "reason": "F134"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "shell-render",
-                            "locator": "resources/js/layouts/app_layout.tsx:25-77",
-                            "reason": "F135"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "types",
-                            "locator": "resources/js/types/index.d.ts",
-                            "reason": "F136"
-                        }
-                    ],
-                    "reuse": [
-                        {
-                            "decision": "Extend",
-                            "locator": "src/http/middleware/handle_inertia_requests.rs:22",
-                            "reason": "F130",
-                            "symbol": "auth"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/layouts/app_layout.tsx:23",
-                            "reason": "F131",
-                            "symbol": "nav"
-                        },
-                        {
-                            "decision": "CreateNew",
-                            "locator": "resources/js/types/index.d.ts",
-                            "reason": "F132",
-                            "symbol": "SharedProps"
-                        },
-                        {
-                            "decision": "Reuse",
-                            "locator": "src/models/notification.rs:13",
-                            "reason": "F133",
-                            "symbol": "read_at"
-                        }
-                    ]
-                },
-                "supports": ["tests/notifications.rs"],
-                "targets": [
-                    {
-                        "change": "Extend",
-                        "path": "src/http/middleware/handle_inertia_requests.rs",
-                        "reason": "F122"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/layouts/app_layout.tsx",
-                        "reason": "F123"
-                    },
-                    {
-                        "change": "Create",
-                        "path": "resources/js/types/index.d.ts",
-                        "reason": "F124"
-                    }
-                ],
-                "verification": ["npm run test:e2e", "cargo test notifications"]
-            },
-            "S3": {
-                "oracle": "tests/e2e/responsive-shell.mjs",
-                "prefactoring": {
-                    "existing_oracle": "tests/e2e/core-loop.mjs",
-                    "move": "F147",
-                    "preserved": "F148",
-                    "verification": ["npm run test:e2e", "npm run types:check"]
-                },
-                "public_oracle": {
-                    "expected": "F145",
-                    "falsifier": "F146",
-                    "promises": ["P4"],
-                    "stimulus": "F144"
-                },
-                "records": {
-                    "agreement": [
-                        {
-                            "contract": "palette shared prop: repositories/change_requests/runs arrays serialized by palette() in share()",
-                            "decision": "Migrated",
-                            "locator": "src/http/middleware/handle_inertia_requests.rs:84-109",
-                            "party": "Producer",
-                            "reason": "F154"
-                        },
-                        {
-                            "contract": "palette shared prop consumed by CommandPalette destinations useMemo",
-                            "decision": "Migrated",
-                            "locator": "resources/js/components/command_palette.tsx:51-103",
-                            "party": "Consumer",
-                            "reason": "F155"
-                        }
-                    ],
-                    "architectural_tests": [
-                        {
-                            "command": "npm run test:e2e",
-                            "id": "T3",
-                            "obligation": "F156",
-                            "oracle": "tests/e2e/responsive-shell.mjs"
-                        }
-                    ],
-                    "contract_tests": [
-                        {
-                            "command": "cargo test --test repositories palette",
-                            "consumer": "resources/js/components/command_palette.tsx",
-                            "contract": "shared props JSON key palette.repositories with id/name; client derives code/history hrefs",
-                            "id": "T4",
-                            "obligation": "F157",
-                            "observation": "F158",
-                            "oracle": "tests/repositories.rs",
-                            "producer": "src/http/middleware/handle_inertia_requests.rs"
-                        }
-                    ],
-                    "impact": [
-                        {
-                            "decision": "Changed",
-                            "kind": "component",
-                            "locator": "resources/js/components/command_palette.tsx:111-185",
-                            "reason": "F152"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "shared-props",
-                            "locator": "src/http/middleware/handle_inertia_requests.rs:36-105",
-                            "reason": "F153"
-                        }
-                    ],
-                    "reuse": [
-                        {
-                            "decision": "Reuse",
-                            "locator": "resources/js/components/command_palette.tsx:108",
-                            "reason": "F149",
-                            "symbol": "router.visit"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/components/command_palette.tsx:27",
-                            "reason": "F150",
-                            "symbol": "CommandPalette"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "src/http/middleware/handle_inertia_requests.rs:36",
-                            "reason": "F151",
-                            "symbol": "palette"
-                        }
-                    ]
-                },
-                "supports": ["tests/repositories.rs"],
-                "targets": [
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/components/command_palette.tsx",
-                        "reason": "F142"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "src/http/middleware/handle_inertia_requests.rs",
-                        "reason": "F143"
-                    }
-                ],
-                "verification": ["npm run test:e2e", "cargo test --test repositories palette"]
-            },
-            "S4": {
-                "oracle": "tests/e2e/responsive-shell.mjs",
-                "prefactoring": {
-                    "existing_oracle": "tests/e2e/core-loop.mjs",
-                    "move": "F164",
-                    "preserved": "F165",
-                    "verification": ["npm run test:e2e", "npm run types:check"]
-                },
-                "public_oracle": {
-                    "expected": "F162",
-                    "falsifier": "F163",
-                    "promises": ["P1"],
-                    "stimulus": "F161"
-                },
-                "records": {
-                    "agreement": [
-                        {
-                            "contract": "pages render as children inside the AppLayout main slot (app.tsx resolve wrap)",
-                            "decision": "UnchangedCompatible",
-                            "locator": "resources/js/app.tsx:33-41",
-                            "party": "Consumer",
-                            "reason": "F170"
-                        }
-                    ],
-                    "architectural_tests": [
-                        {
-                            "command": "npm run test:e2e",
-                            "id": "T5",
-                            "obligation": "F172",
-                            "oracle": "tests/e2e/responsive-shell.mjs"
-                        }
-                    ],
-                    "impact": [
-                        {
-                            "decision": "Changed",
-                            "kind": "page-layout",
-                            "locator": "resources/js/pages/Dashboard.tsx",
-                            "reason": "F168"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "page-layout",
-                            "locator": "resources/js/pages/Repositories/Show.tsx",
-                            "reason": "F168"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "page-layout",
-                            "locator": "resources/js/pages/Code/Show.tsx",
-                            "reason": "F168"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "page-layout",
-                            "locator": "resources/js/pages/ChangeRequests/Show.tsx",
-                            "reason": "F168"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "page-layout",
-                            "locator": "resources/js/pages/ChangeRequests/Files.tsx",
-                            "reason": "F168"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "page-layout",
-                            "locator": "resources/js/pages/ChangeRequests/Diff.tsx",
-                            "reason": "F168"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "page-layout",
-                            "locator": "resources/js/pages/ChangeRequests/Plan.tsx",
-                            "reason": "F168"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "page-layout",
-                            "locator": "resources/js/pages/Builds/Show.tsx",
-                            "reason": "F168"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "page-layout",
-                            "locator": "resources/js/pages/Issues/Show.tsx",
-                            "reason": "F168"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "page-layout",
-                            "locator": "resources/js/pages/AgentRuns/Index.tsx",
-                            "reason": "F168"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "page-layout",
-                            "locator": "resources/js/pages/AgentRuns/Show.tsx",
-                            "reason": "F168"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "page-layout",
-                            "locator": "resources/js/pages/Search.tsx",
-                            "reason": "F168"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "page-layout",
-                            "locator": "resources/js/pages/Notifications/Index.tsx",
-                            "reason": "F168"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "page-layout",
-                            "locator": "resources/js/pages/Settings.tsx",
-                            "reason": "F168"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "page-layout",
-                            "locator": "resources/js/pages/Auth/Login.tsx",
-                            "reason": "F168"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "page-layout",
-                            "locator": "resources/js/pages/Auth/Register.tsx",
-                            "reason": "F168"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "page-layout",
-                            "locator": "resources/js/components/diff_view.tsx",
-                            "reason": "F168"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "page-layout",
-                            "locator": "resources/js/components/coal_bed.tsx",
-                            "reason": "F168"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "new-component",
-                            "locator": "resources/js/components/scroll_x.tsx",
-                            "reason": "F169"
-                        }
-                    ],
-                    "not_applicable": [
-                        {
-                            "analysis": "contract_tests",
-                            "reason": "F171"
-                        }
-                    ],
-                    "reuse": [
-                        {
-                            "decision": "CreateNew",
-                            "locator": "resources/js/components/scroll_x.tsx",
-                            "reason": "F166",
-                            "symbol": "ScrollX"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/pages/Dashboard.tsx:43",
-                            "reason": "F167",
-                            "symbol": "Dashboard"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/pages/Repositories/Show.tsx:117",
-                            "reason": "F167",
-                            "symbol": "Show"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/pages/Code/Show.tsx:40",
-                            "reason": "F167",
-                            "symbol": "Show"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/pages/ChangeRequests/Show.tsx:124",
-                            "reason": "F167",
-                            "symbol": "Show"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/pages/ChangeRequests/Files.tsx:45",
-                            "reason": "F167",
-                            "symbol": "Files"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/pages/ChangeRequests/Diff.tsx:37",
-                            "reason": "F167",
-                            "symbol": "Diff"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/pages/ChangeRequests/Plan.tsx:48",
-                            "reason": "F167",
-                            "symbol": "Plan"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/pages/Builds/Show.tsx:153",
-                            "reason": "F167",
-                            "symbol": "Show"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/pages/Issues/Show.tsx:22",
-                            "reason": "F167",
-                            "symbol": "Show"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/pages/AgentRuns/Index.tsx:30",
-                            "reason": "F167",
-                            "symbol": "Index"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/pages/AgentRuns/Show.tsx:22",
-                            "reason": "F167",
-                            "symbol": "Show"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/pages/Search.tsx:27",
-                            "reason": "F167",
-                            "symbol": "Search"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/pages/Notifications/Index.tsx:17",
-                            "reason": "F167",
-                            "symbol": "NotificationsIndex"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/pages/Settings.tsx:23",
-                            "reason": "F167",
-                            "symbol": "Settings"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/pages/Auth/Login.tsx:7",
-                            "reason": "F167",
-                            "symbol": "Login"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/pages/Auth/Register.tsx:7",
-                            "reason": "F167",
-                            "symbol": "Register"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/components/diff_view.tsx:15",
-                            "reason": "F167",
-                            "symbol": "DiffView"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "resources/js/components/coal_bed.tsx:22",
-                            "reason": "F167",
-                            "symbol": "CoalBed"
-                        }
-                    ]
-                },
-                "supports": ["tests/e2e/lib.mjs"],
-                "targets": [
-                    {
-                        "change": "Create",
-                        "path": "resources/js/components/scroll_x.tsx",
-                        "reason": "F159"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/pages/Dashboard.tsx",
-                        "reason": "F160"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/pages/Repositories/Show.tsx",
-                        "reason": "F160"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/pages/Code/Show.tsx",
-                        "reason": "F160"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/pages/ChangeRequests/Show.tsx",
-                        "reason": "F160"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/pages/ChangeRequests/Files.tsx",
-                        "reason": "F160"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/pages/ChangeRequests/Diff.tsx",
-                        "reason": "F160"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/pages/ChangeRequests/Plan.tsx",
-                        "reason": "F160"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/pages/Builds/Show.tsx",
-                        "reason": "F160"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/pages/Issues/Show.tsx",
-                        "reason": "F160"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/pages/AgentRuns/Index.tsx",
-                        "reason": "F160"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/pages/AgentRuns/Show.tsx",
-                        "reason": "F160"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/pages/Search.tsx",
-                        "reason": "F160"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/pages/Notifications/Index.tsx",
-                        "reason": "F160"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/pages/Settings.tsx",
-                        "reason": "F160"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/pages/Auth/Login.tsx",
-                        "reason": "F160"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/pages/Auth/Register.tsx",
-                        "reason": "F160"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/components/diff_view.tsx",
-                        "reason": "F160"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "resources/js/components/coal_bed.tsx",
-                        "reason": "F160"
-                    }
-                ],
-                "verification": ["npm run test:e2e", "npm run types:check"]
-            },
-            "S5": {
-                "oracle": "tests/e2e/responsive-shell.mjs",
-                "prefactoring": {
-                    "existing_oracle": "tests/e2e/core-loop.mjs",
-                    "move": "F179",
-                    "preserved": "F180",
-                    "verification": ["npm run test:e2e"]
-                },
-                "public_oracle": {
-                    "expected": "F177",
-                    "falsifier": "F178",
-                    "promises": ["P5"],
-                    "stimulus": "F176"
-                },
-                "records": {
-                    "agreement": [
-                        {
-                            "contract": "npm run test:e2e command: runs the Playwright suites and exits non-zero on any failure",
-                            "decision": "UnchangedCompatible",
-                            "locator": "package.json:17",
-                            "party": "Producer",
-                            "reason": "F189"
-                        }
-                    ],
-                    "architectural_tests": [
-                        {
-                            "command": "npm run test:e2e",
-                            "id": "T6",
-                            "obligation": "F191",
-                            "oracle": "tests/e2e/responsive-shell.mjs"
-                        }
-                    ],
-                    "impact": [
-                        {
-                            "decision": "Changed",
-                            "kind": "test-script",
-                            "locator": "package.json:17",
-                            "reason": "F185"
-                        },
-                        {
-                            "decision": "UnchangedCompatible",
-                            "kind": "test-file",
-                            "locator": "tests/e2e/core-loop.mjs",
-                            "reason": "F186"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "new-test-files",
-                            "locator": "tests/e2e/responsive-shell.mjs",
-                            "reason": "F187"
-                        },
-                        {
-                            "decision": "Changed",
-                            "kind": "new-test-helper",
-                            "locator": "tests/e2e/lib.mjs",
-                            "reason": "F188"
-                        }
-                    ],
-                    "not_applicable": [
-                        {
-                            "analysis": "contract_tests",
-                            "reason": "F190"
-                        }
-                    ],
-                    "reuse": [
-                        {
-                            "decision": "CreateNew",
-                            "locator": "tests/e2e/responsive-shell.mjs",
-                            "reason": "F181",
-                            "symbol": "responsiveShell"
-                        },
-                        {
-                            "decision": "CreateNew",
-                            "locator": "tests/e2e/lib.mjs",
-                            "reason": "F182",
-                            "symbol": "e2eHelpers"
-                        },
-                        {
-                            "decision": "Extend",
-                            "locator": "package.json:15",
-                            "reason": "F183",
-                            "symbol": "test:e2e"
-                        },
-                        {
-                            "decision": "Reuse",
-                            "locator": "tests/e2e/core-loop.mjs:1",
-                            "reason": "F184",
-                            "symbol": "chromium"
-                        }
-                    ]
-                },
-                "supports": ["tests/e2e/core-loop.mjs", "tests/e2e/lib.mjs"],
-                "targets": [
-                    {
-                        "change": "Create",
-                        "path": "tests/e2e/responsive-shell.mjs",
-                        "reason": "F173"
-                    },
-                    {
-                        "change": "Create",
-                        "path": "tests/e2e/lib.mjs",
-                        "reason": "F174"
-                    },
-                    {
-                        "change": "Extend",
-                        "path": "package.json",
-                        "reason": "F175"
-                    }
-                ],
-                "verification": ["npm run test:e2e"]
-            }
-        }
-    },
-    "expectations": {
-        "rows": [
-            {
-                "blocking": "yes",
-                "id": "E1",
-                "lacuna": "F215",
-                "promises": ["P1"],
-                "text": "F214"
-            },
-            {
-                "blocking": "yes",
-                "id": "E2",
-                "lacuna": "F217",
-                "promises": ["P3"],
-                "text": "F216"
-            },
-            {
-                "blocking": "yes",
-                "id": "E3",
-                "lacuna": "F219",
-                "promises": ["P2"],
-                "text": "F218"
-            },
-            {
-                "blocking": "yes",
-                "id": "E4",
-                "lacuna": "F221",
-                "promises": ["P5"],
-                "text": "F220"
-            },
-            {
-                "blocking": "yes",
-                "id": "E5",
-                "lacuna": "F223",
-                "promises": ["P4"],
-                "text": "F222"
-            }
-        ]
-    },
-    "facts": {
-        "F1": "Responsive app shell and accessible navigation (GitHub issue tacoda/kiln#5)\n\n## Outcome\n\nkiln can be read and navigated from a phone (read-only) and by keyboard/screen reader without horizontal scrolling, and the shell shows where you are and what is waiting for you.\n\n## Why now\n\nThe fixed 224px sidebar and `ml-56` content overflow every page at 390px. There is no active navigation state, no unread indicator, duplicate `<main>` landmarks, and the palette has no dialog focus management. Plan R8, D12, U-02 and U-03 remain open.\n\n## Requirements\n\n- Shell breakpoint: below `md`, the sidebar collapses to a top bar with a menu button that opens a drawer (focus trap, Escape closes, focus returns). Main content has no fixed left margin. Grids and flex rows use `min-w-0`/stacking so pages do not force horizontal overflow. Read-only views of Home, Repository, CR Overview, Files (view), Diff, Impact, Run, Issue, Sessions, Agent session, Search, Notifications, Settings and Auth fit 390px without horizontal page scroll; code/diff blocks may scroll inside their own container. Editing on a phone is not required; show a clear note only where needed.\n- Navigation: active state for Home, Search, Sessions, Notifications, Settings; unread notifications count badge in the shell (shared prop; updates after read-all/individual read); user name/email/sign-out at the bottom of the drawer/sidebar.\n- Accessibility landmarks: exactly one `<main>` per document (shell provides it; remove page-level `<main>` wrappers), skip-to-content link, visible focus states, logical heading order on core pages, focus moves to the main heading/content after Inertia navigation where practical.\n- ⌘K palette: proper dialog semantics (role, aria-modal, labelled input), focus trap/return, includes new destinations as they land (new repository, code, history), arrow/Enter/Escape fully keyboard operable; no mouse-only hover selection state required.\n- Tests: Playwright (or a documented script) asserts no horizontal page overflow at 390px on the core routes; drawer opens/closes; active nav; notification badge; palette keyboard flow; one `<main>` per page.\n\n## Acceptance criteria\n\n- [ ] 390px read-only core pages have no horizontal scroll.\n- [ ] Drawer works with keyboard and touch; focus handled.\n- [ ] Active nav, unread badge, skip link, single main; palette accessible.\n- [ ] `npm run test:e2e` passes with updated flows.\n\n## Out of scope\n\nMobile editing, visual tokens/components (`#2`), new pages/features.\n\n## Dependencies\n\nRecommended after `#2`.",
-        "F10": "The shell nav marks the current section active (Home, Search, Sessions, Notifications, Settings), shows an unread-notifications count badge that updates after read-all or an individual read, and shows user name/email/sign-out at the bottom of the sidebar/drawer",
-        "F100": "overlay and navigation transitions",
-        "F101": "no liveness claim: single-actor UI state machine, close actions (Escape/backdrop/button) are always enabled; no fairness-dependent property, so no temporal model is required",
-        "F102": "long unbroken tokens (40-char SHAs, URLs, repo slugs) and wide tables/pre blocks inside core pages at 390px",
-        "F103": "no horizontal page scroll at 390px on core routes (P1)",
-        "F104": "inner horizontal scroll inside code/diff/CodeMirror containers; wrapped or truncated tokens",
-        "F105": "page-level scrollWidth > 390 caused by page content",
-        "F106": "third-party CodeMirror content width is not fully controllable; contained by overflow-x-auto on its wrapper",
-        "F107": "resources/js/lib/focus.ts is the single owner of trap/Escape/focus-return; a defect there breaks drawer and palette together",
-        "F108": "keyboard operability of both overlays (P1/P4)",
-        "F109": "per-overlay styling and content",
-        "F11": "Shell shows where you are and what is waiting",
-        "F110": "duplicated trap logic in a second component (drift)",
-        "F111": "focus return after the opener is unmounted falls back to #main-content (recorded Unknown state)",
-        "F112": "a future page adding its own main element or hardcoded aria-current bypasses the shell-owned claims; TS cannot check DOM output",
-        "F113": "single-main and single-active-nav laws",
-        "F114": "Auth/* and Error pages keeping their own single main (they are unwrapped by design)",
-        "F115": "main or role=main inside resources/js/pages",
-        "F116": "caught only at runtime by the e2e architectural law over core routes, not at compile time",
-        "F117": "HandleInertiaRequests::share now runs one extra COUNT query per request for unread_count",
-        "F118": "badge correctness (P2)",
-        "F119": "indexed count on notifications(user_id, read_at) keeps it cheap",
-        "F12": "Cmd-K opens the palette as a proper dialog (role, aria-modal, labelled input) with the focus trapped inside, Escape closes it and focus returns, and arrows/Enter/Escape operate it fully by keyboard including new destinations (new repository, code, history)",
-        "F120": "per-row loading of notifications in share() to compute the count client-side",
-        "F121": "count query runs even on asset/partial requests that do not render the badge; accepted cost, one indexed COUNT",
-        "F122": "share() adds notifications.unread_count via one COUNT query on Notification where read_at is null",
-        "F123": "nav items derive aria-current from usePage().url via activeSection; unread badge rendered on the notifications link in sidebar, top bar and drawer; user name/email/sign-out pinned to the bottom of both",
-        "F124": "one SharedProps type (auth, palette, notifications.unread_count) so the layout, palette and pages stop re-declaring usePage generics",
-        "F125": "sign in, trigger a notification, load / and /search, then POST /notifications/read-all and land on /notifications",
-        "F126": "badge shows the unread count on every shell route; exactly one nav item has aria-current=page matching the URL; after read-all the badge is gone; user name/email/sign-out at the bottom of sidebar and drawer",
-        "F127": "badge value differs from the DB unread count, zero or multiple aria-current items, or badge still present after read-all",
-        "F128": "L1: hoist the repeated usePage generics (auth, palette) into resources/js/types/index.d.ts SharedProps; follow-up change: command_palette.tsx and pages adopt SharedProps instead of local prop types in S3 and later slices",
-        "F129": "prop shapes consumed today are byte-identical; tsc proves the switch compiles",
-        "F13": "Keyboard-operable command palette",
-        "F130": "share() extended with notifications.unread_count COUNT beside the existing auth prop",
-        "F131": "nav becomes one NAV_ITEMS list rendered in sidebar/top bar/drawer with aria-current and unread badge",
-        "F132": "new shared types file; no existing types module to extend",
-        "F133": "consulted owner: unread count reads the existing Notification.read_at column, no schema change",
-        "F134": "share() gains the unread COUNT; additive prop, every page receives it but only the shell reads it",
-        "F135": "nav links get aria-current and the badge; user block duplicated into drawer bottom; no page file changes",
-        "F136": "new shared types file; app_layout and command_palette switch to it (palette switch lands with S3)",
-        "F137": "additive prop notifications.unread_count; existing consumers keep working, app_layout reads the new key; Rust feature tests assert the shape",
-        "F138": "producer is the read-all handler + share(); consumer is the shell badge; individual-read route does not exist yet, the badge contract is defined so any future individual-read redirect satisfies it the same way",
-        "F139": "aria-current=page on exactly the matching nav item per core route; unread badge equals notifications.unread_count and drops to hidden after read-all; user name/email/sign-out visible at the bottom of sidebar and drawer",
-        "F14": "Every read-only core route (Home, Repository, CR Overview/Files/Diff/Impact, Run, Issue, Sessions, Agent session, Search, Notifications, Settings, Auth) renders at 390px with no horizontal page scroll; grids and flex rows use min-w-0/stacking; code and diff blocks scroll only inside their own container",
-        "F140": "every Inertia response for an authenticated user shares notifications.unread_count equal to the count of unread Notification rows",
-        "F141": "assert the shared prop in the rendered page props equals Notification::query().filter(read_at.is_null()).count()",
-        "F142": "add aria-modal=true and aria-labelledby to the existing role=dialog box, wire useFocusTrap (trap + Escape + focus return to the element focused before Cmd-K), aria-activedescendant listbox semantics, keep arrows/Enter fully keyboard-driven",
-        "F143": "palette() adds per-repository code (/repositories/{id}/code) and history (/repositories/{id}/history) destinations next to the existing new-repository entry",
-        "F144": "press Cmd-K on /, type a repository name, ArrowDown/ArrowUp, Enter; reopen, press Escape",
-        "F145": "dialog opens with focus in the labelled input, selection follows arrows via aria-activedescendant, Enter routes via Inertia, Escape closes and focus returns to the previously focused element; destinations include new repository, each repository code and history",
-        "F146": "focus leaves the dialog while open, Enter navigates the wrong destination, Escape does not close, or focus is not returned",
-        "F147": "L3: palette adopts useFocusTrap and SharedProps (decision from S1/S2) so dialog semantics live in one place; follow-up change: none, palette behavior is fully covered by responsive-shell.mjs keyboard flow",
-        "F148": "Cmd-K toggle, query filtering, arrows/Enter navigation and core-loop.mjs palette step stay green",
-        "F149": "Enter navigation keeps using Inertia router.visit; only focus handling changes",
-        "F15": "No horizontal scroll at 390px on core pages",
-        "F150": "palette extended: adopts useFocusTrap from resources/js/lib/focus.ts (S1 owner), aria-modal, labelled input, aria-activedescendant",
-        "F151": "palette() extended with per-repository code and history destinations",
-        "F152": "dialog semantics + focus trap + focus return; overlay click-close kept; hover selection stays but is no longer required for operation",
-        "F153": "palette payload gains code/history entries per repository; payload size stays bounded by the existing limit(10) repositories",
-        "F154": "arrays gain per-repository code/history destinations consumed by the same client code; existing Rust palette tests in tests/repositories.rs assert the wire shape and are extended for the new entries",
-        "F155": "consumer maps the same three arrays plus static entries; new destinations render through the same Destination type",
-        "F156": "Cmd-K/Ctrl-K opens the palette as role=dialog aria-modal=true with a labelled input, focus trapped, arrows move aria-activedescendant, Enter navigates, Escape closes and returns focus; new repository, code and history destinations present",
-        "F157": "the shared palette prop lists repositories with their code and history destinations (and runs/change_requests as before) for the signed-in user",
-        "F158": "assert_see on the serialized palette JSON in the page props (same mechanism as the existing palette tests)",
-        "F159": "one shared overflow-x-auto wrapper for code/diff/CodeMirror blocks so inner scroll is consistent and never leaks to page scroll",
-        "F16": "npm run test:e2e runs the Playwright suite that asserts 390px no-overflow on core routes, drawer open/close with focus handling, active nav, unread badge, palette keyboard flow and one main per page, and the suite passes",
-        "F160": "390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX",
-        "F161": "viewport 390x844; visit each read-only core route with seeded data (repository with runs, open CR with diff, notifications, sessions)",
-        "F162": "document.documentElement.scrollWidth <= 390 on every route; wide code/diff/log blocks show their own horizontal scrollbar without growing the page",
-        "F163": "scrollWidth > 390 on any core route, or a code block growing the page instead of scrolling inside its container",
-        "F164": "L2/L3: introduce ScrollX once and apply the min-w-0/flex-wrap policy page by page (largest first: Repositories/Show, Builds/Show, ChangeRequests/*); follow-up change: S5 runs the 390px no-overflow assertions over all core routes",
-        "F165": "desktop layout at >=md and all core-loop.mjs flows stay pixel-equivalent (class-only changes, no structural DOM edits)",
-        "F166": "new shared wrapper; diff_view.tsx, Code/Show.tsx, Files.tsx and Builds/Show.tsx adopt it (Reuse) so code/diff/log blocks scroll only inside their own container",
-        "F167": "page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged",
-        "F168": "class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (>=md) rendering unchanged",
-        "F169": "new wrapper component; consumed by diff_view and the code/files/build pages",
-        "F17": "Executable acceptance for the responsive, accessible shell",
-        "F170": "S4 changes only classNames inside pages; the shell children slot and all route props are unchanged",
-        "F171": "S4 touches no shared wire or persisted contract: class-only page changes ship with the shell in the same commit and deployable; the only cross-party surface (shell main slot) is covered by the architectural e2e law",
-        "F172": "at viewport 390px every read-only core route (/, /repositories/{id}, CR overview/files/diff/plan, /builds/{id}, /issues/{id}, /sessions, /agent-runs/{id}, /search, /notifications, /settings, /login, /register, code view) has document.documentElement.scrollWidth <= 390; code/diff/log blocks scroll only inside their own container",
-        "F173": "Playwright spec at 390x844 asserting no horizontal overflow on core routes, drawer open/close with focus handling, active nav, unread badge, palette keyboard flow, one main per page",
-        "F174": "shared e2e helpers (browser launch with CHROME_PATH candidates, BASE_URL, register/sign-in) extracted from core-loop.mjs",
-        "F175": "test:e2e chains node tests/e2e/core-loop.mjs && node tests/e2e/responsive-shell.mjs so the single npm command runs both suites",
-        "F176": "npm run test:e2e against a running kiln with a seeded user (repository, open change request, notification)",
-        "F177": "exit code 0: core loop passes at 1440px and the responsive spec passes at 390px (no overflow, drawer/palette keyboard flows, active nav, badge, single main)",
-        "F178": "any assertion fails or the process exits non-zero; failure screenshot written to tests/e2e/failure.png",
-        "F179": "L1: extract browser-launch/register helpers from core-loop.mjs into tests/e2e/lib.mjs so both specs share one implementation; follow-up change: none, the chain in package.json is the only wiring",
-        "F18": "Shell breakpoint is Tailwind md (768px): below md the fixed w-56 sidebar and ml-56 main margin are replaced by a top bar with a menu button opening a drawer; at md and up the current sidebar layout is kept (sidebar md:fixed md:w-56, main md:ml-56)",
-        "F180": "core-loop.mjs steps, assertions, 1440x900 viewport and failure screenshot behavior stay identical",
-        "F181": "new spec file; no existing responsive spec to extend",
-        "F182": "new shared helper module extracted from core-loop.mjs",
-        "F183": "test:e2e script chain extended to run core-loop.mjs then responsive-shell.mjs; command name unchanged",
-        "F184": "consulted owner: browser launch + register flow from core-loop.mjs is extracted into lib.mjs and reused by the new spec",
-        "F185": "test:e2e now runs core-loop.mjs then responsive-shell.mjs; the command name and exit-code contract are unchanged",
-        "F186": "only its launch/register prologue is extracted into lib.mjs; all steps and assertions stay",
-        "F187": "new files; nothing imports them except the package.json script chain",
-        "F188": "new helper module imported by both specs",
-        "F189": "the command name, exit-code contract and CI/host invocation are unchanged; only the chained file list grows",
-        "F19": "AppLayout owns the single <main> landmark of every shell-wrapped document (id main-content, tabIndex -1); app.tsx keeps excluding Auth/* and Error from the wrapper, so Login/Register/Error keep exactly one own <main>; no page component renders <main>",
-        "F190": "S5 adds a local test script; there are no producer/consumer parties that can change apart (no wire or persisted data), so no contract test applies",
-        "F191": "the suite itself is the architectural law runner: 390px no-overflow on core routes, drawer focus handling, active nav, unread badge, palette keyboard flow, exactly one main per page",
-        "F192": "sidebar/main become responsive (md: breakpoint), top bar + drawer mount, skip link, single main with id/tabIndex",
-        "F193": "single owner of useFocusTrap: Tab cycle, Escape close, focus return to opener",
-        "F194": "below-md navigation drawer consuming useFocusTrap; hosts nav, unread badge slot, user block",
-        "F195": "router on finish moves focus to #main-content after navigation unless focus is already inside it",
-        "F196": "viewport 390x844; sign in; open /; click the menu button; Tab through the drawer; press Escape",
-        "F197": "top bar visible instead of sidebar; drawer open with role=dialog, focus trapped inside; exactly one main; skip link present; Escape closes the drawer and focus returns to the menu button; scrollWidth <= 390",
-        "F198": "scrollWidth > 390, main count != 1, focus escapes the drawer, or focus not returned after Escape",
-        "F199": "L1/L3: extract overlay focus rules (trap, Escape, focus return) into the new single owner resources/js/lib/focus.ts before wiring any overlay; follow-up change: command_palette.tsx adopts useFocusTrap in S3",
-        "F2": "Kiln is readable and navigable on a phone (read-only) and by keyboard/screen reader: no horizontal scroll at 390px, one main landmark, active nav, unread badge, accessible command palette",
-        "F20": "Skip-to-content link is the first focusable element of the shell and targets #main-content; after each Inertia navigation app.tsx (router on finish) moves focus to #main-content unless focus is already inside it (e.g. an open palette)",
-        "F200": "existing palette keyboard behavior (Cmd-K toggle, arrows, Enter, Escape) and core-loop.mjs flows stay green",
-        "F201": "no focus-trap code exists today (palette has none); the hook is created once here and reused by the palette in S3",
-        "F202": "new drawer component; no existing drawer in the repo",
-        "F203": "shell extended in place: md breakpoint, top bar + drawer, skip link, single main with id/tabIndex",
-        "F204": "persistent-layout resolve wrap reused; only a router on(finish) focus-to-main handler is added",
-        "F205": "consulted owner: menu button and sign-out reuse the one Button component",
-        "F206": "fixed w-56 aside and ml-56 main become md:-prefixed; below md a top bar with menu button renders instead and main has no left margin; skip link added; drawer mounted",
-        "F207": "resolve() wrap kept identical; a router on(finish) listener is added to move focus to #main-content after navigation",
-        "F208": "new file; no existing module imports it yet (palette adoption is S3)",
-        "F209": "new file; consumed only by app_layout.tsx",
-        "F21": "One owner for overlay focus rules: resources/js/lib/focus.ts exports useFocusTrap (Tab/Shift-Tab cycle inside the overlay, Escape closes, focus returns to the element focused before open); the mobile drawer and the command palette both consume it",
-        "F210": "producer (app.tsx) and consumers (all pages) ship in the same commit; the wrap contract is unchanged in S1",
-        "F211": "app_layout.tsx keeps reading auth.user; S1 adds no prop (unread_count arrives in S2)",
-        "F212": "S1 changes no persisted or wire contract: the layout wrap and shared-prop shape are same-deployable, same-commit React/Rust pairs covered by the architectural e2e law; no party can change apart (no persisted data, single deployable)",
-        "F213": "every core route renders exactly one main landmark, a skip-to-content link targeting it, and at 390px shows the top bar with a working drawer (trap/Escape/focus return); no horizontal page scroll from the shell itself",
-        "F214": "At a 390px viewport every read-only core page (Home, Repository, the change-request overview, files, diff and impact pages, Run, Issue, Sessions, Agent session, Search, Notifications, Settings, Auth) is fully readable with no horizontal page scroll; below the md breakpoint the fixed sidebar is replaced by a top bar whose menu button opens a drawer that traps focus, closes on Escape and returns focus to the menu button, and the main content carries no fixed left margin.",
-        "F215": "The oracle sees page-level overflow at the widths it tests: it cannot see code or diff blocks scrolling inside their own container (allowed), behavior on real phone hardware or between 390px and md, or whether every inner widget stacks rather than only the page as a whole.",
-        "F216": "Every page exposes exactly one main landmark supplied by the shell, a skip-to-content link that moves focus to the content, visible focus states on interactive elements, a logical heading order on the core pages, and focus lands on the main content after each Inertia navigation where practical.",
-        "F217": "The oracle can count landmarks and sample focus at the moments it asserts: it cannot judge whether moving focus after a navigation was practical in a given case, cannot watch focus visibility continuously, and cannot hear what a screen reader announces.",
-        "F218": "The shell always shows where you are and what is waiting: the current section (Home, Search, Sessions, Notifications, Settings) is marked active in the navigation, an unread-notifications count badge reflects the unread count and updates after a read-all or an individual read, and the signed-in user name, email and a sign-out control sit at the bottom of both the sidebar and the drawer.",
-        "F219": "The oracle observes the badge and the account area at sampled moments in one session: it cannot see that the badge is fed by one shared shell value rather than per-page copies, nor unread changes arriving from another session or device in real time.",
-        "F22": "Active nav is derived, not stored: constructor activeSection(currentUrl, href) matches on path segments (href / only active on /) and renders aria-current=page; nav items come from one NAV_ITEMS list in the layout shared by sidebar and drawer",
-        "F220": "npm run test:e2e passes, with Playwright assertions proving: no horizontal overflow at 390px on the core routes, drawer open and close with focus handling, active nav state, the notification badge, the palette keyboard flow, and exactly one main landmark per page.",
-        "F221": "A green suite only sees what its assertions cover: routes, viewport widths and browsers not in the suite, real devices, and un-asserted visual or timing regressions remain unseen, as does any manual exploratory testing.",
-        "F222": "The Cmd-K palette behaves as a real dialog: role=dialog with aria-modal and a labelled input, focus trapped inside and returned on close, fully operable by keyboard (arrows to move, Enter to choose, Escape to close), and its destinations include the newly landed ones (new repository, code, history).",
-        "F223": "The oracle can only exercise the destinations that exist at test time and the key paths it scripts: it cannot see destinations that land later, every possible key combination, or pointer and hover behavior (explicitly not required).",
-        "F224": "On a 390 by 844 phone viewport, sign up and land on the home page, then read the shell: top bar, menu button, sidebar, main content margin, and horizontal page scroll",
-        "F225": "A top bar with a menu button is shown instead of the fixed sidebar, main content has no fixed left margin, and the page does not scroll horizontally (scroll width at most 390)",
-        "F226": "RED against the unmodified app at the dev server: home at 390px shows no top bar and no menu button while the fixed sidebar stays visible, main content keeps a 224px left margin, and the page scroll width is 504; the run exits non-zero at the top-bar check and writes a failure screenshot",
-        "F227": "a shell that fits 390px but keeps the fixed sidebar and offers no menu button would still pass the scroll check alone, but fails the top-bar and menu-button checks",
-        "F228": "On a 390 by 844 phone viewport, signed in on home, press the menu button in the top bar, then Tab and Shift+Tab through the open drawer and press Escape",
-        "F229": "The drawer opens as a modal dialog with focus moved inside, Tab and Shift+Tab cycle focus within it without escaping, Escape closes it, and focus returns to the menu button",
-        "F23": "Unread notifications count is a shared Inertia prop notifications.unread_count produced once in HandleInertiaRequests::share (COUNT Notification WHERE user_id = user AND read_at IS NULL); the shell badge reads it and refreshes on any Inertia visit/redirect after read-all or an individual read",
-        "F230": "RED against the unmodified app at the dev server: there is no menu button at 390px, so the drawer never opens and the run exits non-zero at the top-bar check before reaching this flow; the trap, Escape, and focus-return assertions are authored and waiting on the missing shell",
-        "F231": "a drawer that opens but closes on outside click only, without Escape or focus return, would still pass the open check alone but fails the Escape and focus-return checks",
-        "F232": "On a 390 by 844 phone viewport, load each core route (home, search, sessions, notifications, settings, a repository page) plus the sign-in and register pages while signed out, and read the main landmark count, the skip-to-content link, and the first tab stop",
-        "F233": "Every document renders exactly one main landmark carrying the skip-link target id, with a skip-to-content link targeting it as the first focusable element",
-        "F234": "RED against the unmodified app at the dev server: shell documents at 390px render one main landmark but no skip-to-content link and no target id on the main landmark (observed in the run diagnostics); the run exits non-zero before the landmark sweep because the top-bar check fails first on home",
-        "F235": "a page rendering its own second main landmark would still pass the skip-link check alone but fails the single-main count",
-        "F236": "On a 390 by 844 phone viewport, signed in as an account with two unread notifications, load each core route (home, search, sessions, notifications, settings) and a repository page, then open the navigation drawer from the top bar",
-        "F237": "On each core route exactly one nav item is marked current and matches the URL, none is marked on the repository page, the open drawer mirrors the same current item, and the bottom block of both the sidebar and the drawer shows the signed-in user name, email and a sign-out control",
-        "F238": "RED observed at the dev server: the run exits non-zero at the home route because the page shares no unread count (null) and no nav item is marked current (empty list)",
-        "F239": "a nav that derives the current item per page instead of from one shared list would pass these DOM checks alone",
-        "F24": "Palette destinations are produced server-side in palette() (handle_inertia_requests.rs) and extended per repository with code (/repositories/{id}/code) and history (/repositories/{id}/history) next to the existing new-repository entry; the palette filters and navigates client-side with arrows/Enter/Escape and aria-activedescendant",
-        "F240": "Signed in on a phone-sized viewport with two unread notifications, load every core route, then press mark all read on the notifications page and load the core routes again",
-        "F241": "Before read-all the notifications link in the top bar, the sidebar and the drawer carries a numeric badge equal to the unread count shared with the page (2); after read-all the shared count is 0 and no badge is rendered on any route",
-        "F242": "RED observed at the dev server: exit non-zero at the home route because the page shares no unread count (null) and no badge is rendered in the top bar or the sidebar",
-        "F243": "a badge showing the right number from a per-page copy would pass these DOM checks alone; the backend-counted shared value is asserted by the notifications feature test",
-        "F244": "As a signed-in account with two unread notifications, open each core route; then read one notification and open home again; then mark all read and open the notifications route",
-        "F245": "Every page response shares an unread-notifications count equal to the unread notification rows in the database: 2 on every core route, 1 after the individual read, 0 after mark all read on the redirect target",
-        "F246": "RED observed via the cargo feature test: the new test fails because the page carries no shared unread-notifications count prop (5 passed, 1 failed, exit 101); the individual-read route does not exist yet, so the individual read is exercised through the same marking writer the read-all endpoint uses",
-        "F247": "a shared count over all notifications regardless of read state would fail the after-read assertions",
-        "F248": "F144",
-        "F249": "F145",
-        "F25": "390px overflow policy: flex/grid children get min-w-0, rows use flex-wrap, fixed widths above 390px are removed, long tokens (SHAs, URLs, repo names) wrap (break-all) or truncate, and code/diff/CodeMirror blocks scroll only inside their own overflow-x-auto container",
-        "F250": "RED observed at the dev server (BASE_URL=http://127.0.0.1:8010): the run exits 1 at the first palette assertion — the open dialog carries no aria-modal (diagnostics: ariaModal=null, listboxCount=0, optionCount=0, activeDescendant=null) — so the focus-trap, destination, Enter and focus-return assertions are authored and waiting on the S3 implementation",
-        "F251": "F146",
-        "F252": "a signed-in user opens the repository page; the palette shared prop in the embedded page JSON is read",
-        "F253": "F157",
-        "F254": "RED observed via cargo (DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln cargo test --test repositories palette -- --test-threads=1): the extended palette test fails (1 failed, exit 101) because the serialized palette JSON carries no code or history href for the repository; the runs test still passes",
-        "F255": "the palette prop lists repositories without their code and history destinations, or the destinations point at the wrong hrefs",
-        "F256": "at a 390x844 phone viewport, a signed-in person visits every read-only core route with seeded data (home, repository show, repository code and file view, history, change-request overview/files/diff/plan, a fired run, a filed issue, sessions, search, notifications, settings) and a signed-out person visits sign-in and register",
-        "F257": "the document scroll width stays at 390 on every route and no element sticks out past the screen edge or is cut off by the shell (constraint K1): grids and flex rows stack or shrink, tab rows wrap, and all content stays reachable",
-        "F258": "RED observed at the dev server (BASE_URL=http://127.0.0.1:8010): BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh node tests/e2e/responsive-shell.mjs exits 1 at the first route-sweep assertion — document scrollWidth is 390 on every route only because the shell clips, while the repository page carries 9 elements cut off past the 390px screen (the non-wrapping tab row needs 831px in a 358px box and its tabs reach right=847), with the same clipped overflow on history, on every change-request page (tab row 363>310, the Runs tab at right=403, the fixed two-column files grid needing 480px), and on the run page header (right=400); all S1-S3 assertions pass before it",
-        "F259": "a page whose document scroll width is 390 only because the shell clips its inner content would still pass the page-scroll assertion alone, but fails the per-element exposed-overflow and tab-row assertions",
-        "F26": "E2E split: new tests/e2e/responsive-shell.mjs runs the 390px/keyboard assertions and npm run test:e2e chains core-loop.mjs then responsive-shell.mjs; browser launch + register helper shared via tests/e2e/lib.mjs; core-loop.mjs keeps its 1440px viewport",
-        "F260": "at a 390x844 phone viewport, on the change-request files and diff pages and the repository file view, code and diff blocks hold lines wider than the screen",
-        "F261": "every code/diff block wider than its box scrolls horizontally only inside its own overflow container (decision D8) and that container itself fits within the 390px screen",
-        "F262": "RED observed at the dev server (BASE_URL=http://127.0.0.1:8010): the same run exits 1 at the route sweep — on the change-request files page the fixed two-column file-tree/editor grid needs 480px in a 358px box, so the editor box reaches right=495 past the 390px screen and is clipped by the shell instead of scrolling inside its own container; the sweep asserts every wide pre/editor block is a self-scrolling container whose box fits the viewport",
-        "F263": "a code block that grows its parent grid until the shell clips it passes a naive page-scroll check but fails the self-scrolling-container and fits-the-viewport assertions",
-        "F264": "F176",
-        "F265": "F177",
-        "F266": "GREEN observed: the standard e2e command ran both suites against the running app and exited zero — the core loop at desktop width, then the responsive suite at phone width with every 390px route sweep line showing document scroll width equal to the viewport and zero exposed overflow",
-        "F267": "the aggregator silently dropped the responsive spec from its list, the command would still exit zero; the responsive suite's own pass lines in the command output are the observable proof it executed",
-        "F268": "the standard e2e command entry in the project manifest, before and after the wiring change, run against the app with a seeded account",
-        "F269": "the single standard command executes the core loop spec and the responsive shell spec in order and exits non-zero when any spec fails",
-        "F27": "Formal verification: no Quint/TLA+/Agda model for any claim. No model for the drawer/palette focus protocol: single actor, no shared mutable state across actors, and every transition (open, Tab cycle, Escape, choose) is executed by keyboard steps against the real DOM in tests/e2e/responsive-shell.mjs. No model for the unread badge: single writer (mark_read via /notifications/read-all) with the count re-derived per request in share(), checked by tests/notifications.rs. No model for the single-main invariant: no state, a static DOM property checked per route. Liveness non-applicable (recorded in the Liveness closure); claim-to-checker map: all claims -> Playwright e2e + cargo feature tests, none -> model checker",
-        "F270": "RED before the change: the command printed only the core loop spec and exited zero with the responsive spec never executed; after the change the same command prints both spec banners and both pass lines and exits zero",
-        "F271": "the script entry still pointed only at the core loop spec — the command would exit zero while the responsive assertions never run, which is exactly the RED state observed",
-        "F272": "visiting every core route at phone width after signing in, with a seeded repository, open change request, fired run, filed issue and agent session, plus the signed-out sign-in and register pages",
-        "F273": "every rendered document has exactly one main landmark; shell-wrapped routes also carry one skip-to-content link targeting that landmark",
-        "F274": "observed green in the standard command run: every swept route reported exactly one main landmark and one skip-to-content link, and the signed-out auth pages exactly one main landmark",
-        "F275": "at phone width, opening the navigation drawer with the top-bar menu button, then clicking the drawer's backdrop",
-        "F276": "the drawer opens as a modal dialog via the menu button; a backdrop click closes it and focus returns to the menu button",
-        "F277": "observed green in the standard command run: the menu button opened the drawer, and the backdrop click closed it with focus back on the menu button",
-        "F28": "At a 390px viewport every read-only core route (/, /repositories/{id}, change-request overview/files-view/diff/impact, /builds/{id}, /issues/{id}, /sessions, /agent-runs/{id}, /search, /notifications, /settings, /login, /register) has document.documentElement.scrollWidth <= 390; code/diff/CodeMirror containers may scroll inside their own overflow-x-auto box only",
-        "F29": "Every document has exactly one main landmark and a skip-to-content link targeting it; pages keep one h1 and logical heading order; focus states stay visible via the existing global :focus-visible ring in resources/css/app.css",
-        "F3": "Read-only core pages (Home, Repository, CR Overview/Files/Diff/Impact, Run, Issue, Sessions, Agent session, Search, Notifications, Settings, Auth) fit 390px with no horizontal page scroll; below md the sidebar collapses to a top bar whose menu button opens a drawer (focus trap, Escape closes, focus returns to the button), and main content has no fixed left margin",
-        "F30": "Drawer and command palette are fully keyboard operable: role=dialog, aria-modal=true, labelled input, focus trapped while open, Escape closes, focus returns to the opener; selection follows arrows, not mouse hover",
-        "F31": "Mobile is read-only: editing flows may show a clear note at 390px; no editing capability is promised on phones (out of scope per issue #5)",
-        "F32": "Viewport meta width=device-width initial-scale=1 stays in resources/views/app.html; the shell breakpoint is the stock Tailwind md (768px); colors only from the @theme tokens in resources/css/app.css",
-        "F33": "Inertia page render through AppLayout (resources/js/app.tsx resolve) with shared props produced by HandleInertiaRequests::share (src/http/middleware/handle_inertia_requests.rs)",
-        "F34": "page components under resources/js/pages/**, shell components (command_palette.tsx, focus overlay) under resources/js/components/**",
-        "F35": "pages and components consume the shell and shared props; the shell consumes only usePage props; the Rust middleware owns prop production; the frontend calls the backend only through declared routes in src/routes/web.rs",
-        "F36": "any core route at viewport 390px has document.documentElement.scrollWidth > 390, or an overlay/keyboard assertion fails",
-        "F37": "responsive-shell.mjs fails the step, writes tests/e2e/failure.png with the page URL, and npm run test:e2e exits non-zero",
-        "F38": "At viewport 390px, document.documentElement.scrollWidth vs 390 on each core route (Playwright page.evaluate)",
-        "F39": "inner-container overflow (allowed for code/diff) from page overflow; the assertion is page-level scrollWidth only, container scroll is asserted separately as overflow-x-auto on the block",
-        "F4": "The shell shows where you are and what is waiting: active nav state for Home, Search, Sessions, Notifications and Settings; an unread-notifications count badge in the shell (shared prop) that updates after read-all or an individual read; user name/email/sign-out at the bottom of the sidebar and drawer",
-        "F40": "document.querySelectorAll(\"main\").length per rendered route plus presence of a skip link whose href targets the main id",
-        "F41": "landmark semantics from raw tag count if a page adds role=main; the law asserts both tag count = 1 and no role=main duplicates",
-        "F42": "Shell badge text and aria-current=page attributes in the rendered nav at a given URL",
-        "F43": "why a count changed (which notifications were read); it observes only the current shared-prop-derived value",
-        "F44": "Focus position during overlay interaction: document.activeElement before open, inside trap after Tab cycles, and after Escape/close",
-        "F45": "visual focus ring pixels; it observes focusability order, the visible ring is covered by the global :focus-visible CSS",
-        "F46": "two shell renderings are equal iff both have exactly one main, the same skip-link target, and the same active nav href for the current URL; representation (sidebar vs drawer) is not part of equality",
-        "F47": "Every rendered document (shell-wrapped routes plus Auth/* and Error) has exactly one main landmark and one skip-to-content link targeting it",
-        "F48": "/",
-        "F49": "/search",
-        "F5": "Every document has exactly one main landmark provided by the shell (page-level main wrappers removed), a skip-to-content link, visible focus states, logical heading order on core pages, and focus moves to the main content after Inertia navigation where practical",
-        "F50": "/sessions",
-        "F51": "/notifications",
-        "F52": "/settings",
-        "F53": "/login",
-        "F54": "/register",
-        "F55": "/repositories/1",
-        "F56": "/change-requests/1",
-        "F57": "/builds/1",
-        "F58": "/agent-runs/1",
-        "F59": "/issues/1",
-        "F6": "The Cmd-K palette is a proper dialog (role=dialog, aria-modal=true, labelled input) with focus trap and focus return, fully keyboard operable with arrows/Enter/Escape, and includes new destinations as they land (new repository, code, history)",
-        "F60": "the route set is closed (core routes in src/routes/web.rs), so exhaustive per-route e2e assertions cover the domain; no generator needed",
-        "F61": "While a shell overlay (drawer or palette) is open, Tab/Shift-Tab cycle focus inside it, Escape closes it, and closing returns focus to the element focused before open",
-        "F62": "drawer open via menu button at 390px",
-        "F63": "palette open via Cmd-K",
-        "F64": "Escape from palette input",
-        "F65": "overlay click on backdrop",
-        "F66": "the overlay interaction set is closed (drawer, palette x open/escape/backdrop/choose), each asserted by keyboard in e2e",
-        "F67": "The unread badge equals the shared prop notifications.unread_count after every Inertia navigation (including the redirect after /notifications/read-all)",
-        "F68": "before read-all",
-        "F69": "after read-all redirect",
-        "F7": "npm run test:e2e passes with Playwright assertions: no horizontal overflow at 390px on the core routes, drawer opens/closes with focus handling, active nav state, notification badge, palette keyboard flow, and exactly one main main landmark per page",
-        "F70": "after individual read",
-        "F71": "the mutation entry points are closed (read-all today, individual read when it lands); each path ends in an Inertia visit that re-shares props",
-        "F72": "A fixed w-56 sidebar plus ml-56 main renders without horizontal overflow at a 390px viewport",
-        "F73": "224px fixed sidebar overlays content and the 224px left margin leaves ~166px for content whose min widths (tables, code blocks, flex rows) exceed it, so scrollWidth > 390",
-        "F74": "any shell-wrapped route at viewport 390px before this feature, e.g. / with the fixed sidebar (app_layout.tsx:79 ml-56)",
-        "F75": "at most one nav item is active per URL (activeSection segment-boundary match)",
-        "F76": "naive startsWith(/) marks every item active, so the shell lies about where you are (P2 broken)",
-        "F77": "usePage().url string from Inertia plus NAV_ITEMS hrefs",
-        "F78": "set of aria-current hrefs equals {activeSection(url, href) for one href} observed via DOM",
-        "F79": "a page rendering its own nav link with hardcoded aria-current; runtime check is the e2e aria-current assertion",
-        "F8": "At 390px the shell shows a top bar with a menu button instead of the fixed 224px sidebar; the button opens a drawer (focus trap, Escape closes, focus returns); main content has no fixed left margin; the document has exactly one main landmark and a skip-to-content link",
-        "F80": "the unread badge can only show values the backend counted (no client-side decrement that desyncs from read_at)",
-        "F81": "a client-computed count drifts from the database after read-all on another tab/device; shell would promise stale state (P2 broken)",
-        "F82": "Notification rows with read_at NULL for the session user",
-        "F83": "badge text equals shared prop after each navigation (e2e)",
-        "F84": "deserialization of props as any in a page that recomputes; typed SharedProps in resources/js/types makes the prop path explicit, tsc checks the type (gradual typing: construction centralised, predicate not proved)",
-        "F85": "exactly one main landmark per document",
-        "F86": "duplicate mains break screen-reader landmark navigation and the skip link target (P3 broken)",
-        "F87": "page component module from import.meta.glob plus the Auth/Error exclusion list",
-        "F88": "querySelectorAll(main).length === 1 per route (e2e)",
-        "F89": "a new page adding its own main element; the architectural e2e law over all core routes catches it at runtime (no compile-time DOM check exists in this repo)",
-        "F9": "Phone-readable shell skeleton with correct landmarks",
-        "F90": "overlay: closed | open, at most one of drawer/palette open at a time (opening one closes the other)",
-        "F91": "shell breakpoint view: below-md top bar + drawer | md-and-up fixed sidebar; chosen purely from viewport width",
-        "F92": "two main landmarks in one document; two simultaneously open overlays; horizontal page scroll at 390px",
-        "F93": "focus-return target when the opener element was unmounted by the navigation that closed the overlay; fallback is #main-content, verified by e2e",
-        "F94": "single main landmark + skip link per document",
-        "F95": "the AppLayout wrapper in app.tsx resolve() is the only main producer for shell pages; Auth/Error exclusion keeps their own single main; e2e law asserts main count = 1 on all core routes (not yet run: design phase)",
-        "F96": "shell shell-view states (top bar vs sidebar) and overlay open/closed",
-        "F97": "both breakpoint views and both overlay states are reachable by construction (viewport resize; menu button / Cmd-K); e2e exercises each at least once",
-        "F98": "every promise P1-P5 is reachable from the driving port (Inertia render through AppLayout + declared routes)",
-        "F99": "each slice drives real routes in tests/e2e/responsive-shell.mjs; no behavior is internal-only"
-    },
-    "product": {
-        "promises": [
-            {
-                "id": "P1",
-                "kind": "Outcome",
-                "text": "F3"
-            },
-            {
-                "id": "P2",
-                "kind": "Outcome",
-                "text": "F4"
-            },
-            {
-                "id": "P3",
-                "kind": "Outcome",
-                "text": "F5"
-            },
-            {
-                "id": "P4",
-                "kind": "Outcome",
-                "text": "F6"
-            },
-            {
-                "id": "P5",
-                "kind": "Outcome",
-                "text": "F7"
-            }
-        ],
-        "slices": [
-            {
-                "id": "S1",
-                "observation": "F8",
-                "promises": ["P1", "P3"],
-                "work": {
-                    "size": "L",
-                    "value": "F9"
-                }
-            },
-            {
-                "depends_on": ["S1"],
-                "id": "S2",
-                "observation": "F10",
-                "promises": ["P2"],
-                "work": {
-                    "size": "M",
-                    "value": "F11"
-                }
-            },
-            {
-                "depends_on": ["S1"],
-                "id": "S3",
-                "observation": "F12",
-                "promises": ["P4"],
-                "work": {
-                    "size": "M",
-                    "value": "F13"
-                }
-            },
-            {
-                "depends_on": ["S1"],
-                "id": "S4",
-                "observation": "F14",
-                "promises": ["P1"],
-                "work": {
-                    "size": "L",
-                    "value": "F15"
-                }
-            },
-            {
-                "depends_on": ["S1", "S2", "S3", "S4"],
-                "id": "S5",
-                "observation": "F16",
-                "promises": ["P5"],
-                "work": {
-                    "size": "M",
-                    "value": "F17"
-                }
-            }
-        ]
-    },
-    "request": "F1",
-    "schema": "nwdes.handoff",
-    "scope": {
-        "id": "responsive-shell",
-        "kind": "Feature"
-    },
-    "version": 4,
-    "work": {
-        "size": "L",
-        "value": "F2"
-    }
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T7"
+],
+"still_passes_if": "F227",
+"test": "phone-width shell layout: top bar with menu button replaces the sidebar, no fixed left margin on main, no horizontal page scroll on core routes",
+"test_path": "tests/e2e/responsive-shell.mjs"
+},
+"expected": "F225",
+"stimulus": "F224",
+"user_result": "F226"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F231",
+"test": "drawer keyboard flow: opens as modal dialog, focus trapped on Tab and Shift+Tab, Escape closes, focus returns to the menu button",
+"test_path": "tests/e2e/responsive-shell.mjs"
+},
+"expected": "F229",
+"stimulus": "F228",
+"user_result": "F230"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"T7"
+],
+"still_passes_if": "F235",
+"test": "landmarks on every core route at 390px: exactly one main landmark, skip-to-content link targeting it, first tab stop is the skip link",
+"test_path": "tests/e2e/responsive-shell.mjs"
+},
+"expected": "F233",
+"stimulus": "F232",
+"user_result": "F234"
+}
+],
+"S2": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F239",
+"test": "shell navigation: one current nav item per core route (none outside the five sections), mirrored in the drawer; user name, email and sign-out pinned to the bottom of the sidebar and the drawer",
+"test_path": "tests/e2e/responsive-shell.mjs"
+},
+"expected": "F237",
+"stimulus": "F236",
+"user_result": "F238"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1",
+"L3/F68",
+"L3/F69"
+],
+"still_passes_if": "F243",
+"test": "unread badge: the badge equals the shared unread-notifications count on every shell route before read-all and is gone after the read-all redirect, in the top bar, sidebar and drawer",
+"test_path": "tests/e2e/responsive-shell.mjs"
+},
+"expected": "F241",
+"stimulus": "F240",
+"user_result": "F242"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2",
+"L3/F69",
+"L3/F70"
+],
+"still_passes_if": "F247",
+"test": "shared unread count: every page for a signed-in user shares the unread-notifications count equal to the unread rows, dropping to 1 after an individual read and to 0 after mark all read",
+"test_path": "tests/notifications.rs"
+},
+"expected": "F245",
+"stimulus": "F244",
+"user_result": "F246"
+}
+],
+"S3": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3",
+"L2/F63",
+"L2/F64"
+],
+"still_passes_if": "F251",
+"test": "command palette keyboard flow: Ctrl-K opens a modal dialog with a labelled input and focus inside, ArrowDown/ArrowUp move the selection via aria-activedescendant over listbox options, Enter routes to new repository, repository code and history, Tab/Shift+Tab stay trapped, Escape closes and focus returns to the previously focused element",
+"test_path": "tests/e2e/responsive-shell.mjs"
+},
+"expected": "F249",
+"stimulus": "F248",
+"user_result": "F250"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F255",
+"test": "the shared palette prop lists each repository with id and name plus its code and history destinations, alongside runs and change_requests, asserted with assert_see on the serialized page JSON",
+"test_path": "tests/repositories.rs"
+},
+"expected": "F253",
+"stimulus": "F252",
+"user_result": "F254"
+}
+],
+"S4": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F259",
+"test": "390px route sweep over every read-only core route asserting document scrollWidth <= 390, zero elements exposed past the screen or clipped outside self-scrolling containers, and every tab row fitting its own width",
+"test_path": "tests/e2e/responsive-shell.mjs"
+},
+"expected": "F257",
+"stimulus": "F256",
+"user_result": "F258"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F263",
+"test": "on every swept route, any pre/editor block wider than its box must be contained by a horizontal self-scrolling box whose own box fits within the 390px viewport (code/diff scroll only inside their own container)",
+"test_path": "tests/e2e/responsive-shell.mjs"
+},
+"expected": "F261",
+"stimulus": "F260",
+"user_result": "F262"
+}
+],
+"S5": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F267",
+"test": "the standard e2e command runs every spec through one aggregator in order (core loop, then the responsive shell suite) and exits zero only when all specs pass",
+"test_path": "tests/e2e/run-all.mjs"
+},
+"expected": "F265",
+"stimulus": "F264",
+"user_result": "F266"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F271",
+"test": "the test script entry runs the spec aggregator so the command name, exit-code contract and host invocation stay unchanged while the chained spec list grows",
+"test_path": "package.json"
+},
+"expected": "F269",
+"stimulus": "F268",
+"user_result": "F270"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F48",
+"L1/F49",
+"L1/F50",
+"L1/F51",
+"L1/F52",
+"L1/F53",
+"L1/F54",
+"L1/F55",
+"L1/F56",
+"L1/F57",
+"L1/F58",
+"L1/F59"
+],
+"test": "the phone-width route sweep asserts per route exactly one main landmark and, on shell-wrapped routes, one skip-to-content link targeting it; the auth pages are asserted for their single main landmark",
+"test_path": "tests/e2e/responsive-shell.mjs"
+},
+"expected": "F273",
+"stimulus": "F272",
+"user_result": "F274"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F62",
+"L2/F65"
+],
+"test": "the drawer keyboard flow at phone width: menu button opens the modal drawer with focus inside, and clicking the backdrop closes the drawer and returns focus to the menu button",
+"test_path": "tests/e2e/responsive-shell.mjs"
+},
+"expected": "F276",
+"stimulus": "F275",
+"user_result": "F277"
+}
+]
+},
+"counters": {
+"B": 1,
+"C": 3,
+"D": 10,
+"E": 5,
+"F": 304,
+"K": 5,
+"L": 3,
+"P": 5,
+"S": 5,
+"T": 7,
+"Y": 4
+},
+"design": {
+"adrs": [
+{
+"key": "ADR-001",
+"status": "Proposed",
+"title": "Responsive shell: md breakpoint with top bar and focus-trapped drawer below md; AppLayout owns the single main landmark"
+}
+],
+"paradigm": "object_oriented",
+"shared": {
+"boundaries": {
+"dependency_direction": "F35",
+"driven_ports": [
+"F34"
+],
+"driving_port": "F33",
+"failures": [
+{
+"condition": "F36",
+"id": "B1",
+"observation": "F37",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F77",
+"bypass": "F79",
+"constructor": "activeSection",
+"consumer": "nav rendering in sidebar and drawer (aria-current=page)",
+"harm": "F76",
+"id": "C1",
+"owner": "resources/js/layouts/app_layout.tsx",
+"proposition": "F75",
+"public_observation": "F78"
+},
+{
+"admitted_input": "F82",
+"bypass": "F84",
+"constructor": "COUNT query in share() producing notifications.unread_count",
+"consumer": "unreadBadge in app_layout.tsx",
+"harm": "F81",
+"id": "C2",
+"owner": "src/http/middleware/handle_inertia_requests.rs",
+"proposition": "F80",
+"public_observation": "F83"
+},
+{
+"admitted_input": "F87",
+"bypass": "F89",
+"constructor": "AppLayout wrapper in resolve() (single main in app_layout.tsx:79)",
+"consumer": "every page under resources/js/pages except Auth and Error",
+"harm": "F86",
+"id": "C3",
+"owner": "resources/js/app.tsx",
+"proposition": "F85",
+"public_observation": "F88"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F95",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F94"
+},
+{
+"axis": "Inhabitation",
+"basis": "F97",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F96"
+},
+{
+"axis": "PublicReachability",
+"basis": "F99",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F98"
+},
+{
+"axis": "Liveness",
+"basis": "F101",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F100"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"slices": [
+"S1",
+"S4"
+],
+"text": "F28"
+},
+{
+"id": "K2",
+"slices": [
+"S1"
+],
+"text": "F29"
+},
+{
+"id": "K3",
+"slices": [
+"S1",
+"S3"
+],
+"text": "F30"
+},
+{
+"id": "K4",
+"slices": [
+"S4"
+],
+"text": "F31"
+},
+{
+"id": "K5",
+"slices": [
+"S1",
+"S4"
+],
+"text": "F32"
+}
+],
+"constructors": [
+{
+"name": "activeSection",
+"signature": "activeSection(currentUrl: string, href: string): boolean — true iff path segments match with href / requiring exact /"
+},
+{
+"name": "unreadBadge",
+"signature": "unreadBadge(count: number): { show: boolean; label: string } — renders nothing at count 0, numeric badge (99+ cap) above 0; count comes only from the shared prop notifications.unread_count"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"slices": [
+"S1"
+],
+"text": "F18"
+},
+{
+"id": "D2",
+"slices": [
+"S1"
+],
+"text": "F19"
+},
+{
+"id": "D3",
+"slices": [
+"S1"
+],
+"text": "F20"
+},
+{
+"id": "D4",
+"slices": [
+"S1",
+"S3"
+],
+"text": "F21"
+},
+{
+"id": "D5",
+"slices": [
+"S2"
+],
+"text": "F22"
+},
+{
+"id": "D6",
+"slices": [
+"S2"
+],
+"text": "F23"
+},
+{
+"id": "D7",
+"slices": [
+"S3"
+],
+"text": "F24"
+},
+{
+"id": "D8",
+"slices": [
+"S4"
+],
+"text": "F25"
+},
+{
+"id": "D9",
+"slices": [
+"S5"
+],
+"text": "F26"
+},
+{
+"id": "D10",
+"text": "F27"
+}
+],
+"equality": [
+{
+"definition": "F46",
+"under": "rendered-document landmark and nav observations (main count, skip target, aria-current set)"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "resources/js/layouts/app_layout.tsx",
+"statement": "F47",
+"treatment": {
+"cases": [
+"F48",
+"F49",
+"F50",
+"F51",
+"F52",
+"F53",
+"F54",
+"F55",
+"F56",
+"F57",
+"F58",
+"F59"
+],
+"kind": "Finite",
+"reason": "F60"
+}
+},
+{
+"id": "L2",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "resources/js/lib/focus.ts",
+"statement": "F61",
+"treatment": {
+"cases": [
+"F62",
+"F63",
+"F64",
+"F65"
+],
+"kind": "Finite",
+"reason": "F66"
+}
+},
+{
+"id": "L3",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "src/http/middleware/handle_inertia_requests.rs",
+"statement": "F67",
+"treatment": {
+"cases": [
+"F68",
+"F69",
+"F70"
+],
+"kind": "Finite",
+"reason": "F71"
+}
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F39",
+"description": "F38",
+"result_type": "number (px)"
+},
+{
+"cannot_distinguish": "F41",
+"description": "F40",
+"result_type": "integer + boolean"
+},
+{
+"cannot_distinguish": "F43",
+"description": "F42",
+"result_type": "string badge / set of hrefs"
+},
+{
+"cannot_distinguish": "F45",
+"description": "F44",
+"result_type": "element id/selector"
+}
+],
+"refuted": [
+{
+"cause": "F73",
+"counterexample": "F74",
+"statement": "F72"
+}
+],
+"risks": [
+{
+"allowed": "F104",
+"forbidden": "F105",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "S4",
+"preserved": "F103",
+"residue": "F106",
+"source": "F102"
+},
+{
+"allowed": "F109",
+"forbidden": "F110",
+"id": "Y2",
+"kind": "SinglePointOfFailure",
+"owner": "S1",
+"preserved": "F108",
+"residue": "F111",
+"source": "F107"
+},
+{
+"allowed": "F114",
+"forbidden": "F115",
+"id": "Y3",
+"kind": "Bypass",
+"owner": "S5",
+"preserved": "F113",
+"residue": "F116",
+"source": "F112"
+},
+{
+"allowed": "F119",
+"forbidden": "F120",
+"id": "Y4",
+"kind": "Stressor",
+"owner": "S2",
+"preserved": "F118",
+"residue": "F121",
+"source": "F117"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "resources/js/layouts/app_layout.tsx",
+"state": "F90"
+},
+{
+"kind": "Admitted",
+"owner": "resources/js/layouts/app_layout.tsx",
+"state": "F91"
+},
+{
+"kind": "Excluded",
+"owner": "resources/js/app.tsx",
+"state": "F92"
+},
+{
+"kind": "Unknown",
+"owner": "resources/js/lib/focus.ts",
+"state": "F93"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "tests/e2e/responsive-shell.mjs",
+"prefactoring": {
+"existing_oracle": "tests/e2e/core-loop.mjs",
+"move": "F199",
+"preserved": "F200",
+"verification": [
+"npm run test:e2e",
+"npm run types:check"
+]
+},
+"public_oracle": {
+"expected": "F197",
+"falsifier": "F198",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F196"
+},
+"records": {
+"agreement": [
+{
+"contract": "persistent layout wrap: app.tsx resolve returns AppLayout-wrapped page for every name not starting with Auth/ and not Error",
+"decision": "UnchangedCompatible",
+"locator": "resources/js/app.tsx:30-42",
+"party": "Producer",
+"reason": "F210"
+},
+{
+"contract": "shared Inertia props auth used by AppLayout",
+"decision": "UnchangedCompatible",
+"locator": "src/http/middleware/handle_inertia_requests.rs:19-27",
+"party": "Consumer",
+"reason": "F211"
+}
+],
+"architectural_tests": [
+{
+"command": "npm run test:e2e",
+"id": "T7",
+"obligation": "F213",
+"oracle": "tests/e2e/responsive-shell.mjs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "layout",
+"locator": "resources/js/layouts/app_layout.tsx:14-79",
+"reason": "F206"
+},
+{
+"decision": "Changed",
+"kind": "wiring",
+"locator": "resources/js/app.tsx:33",
+"reason": "F207"
+},
+{
+"decision": "Changed",
+"kind": "new-module",
+"locator": "resources/js/lib/focus.ts",
+"reason": "F208"
+},
+{
+"decision": "Changed",
+"kind": "new-component",
+"locator": "resources/js/components/mobile_drawer.tsx",
+"reason": "F209"
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F212"
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "resources/js/lib/focus.ts",
+"reason": "F201",
+"symbol": "useFocusTrap"
+},
+{
+"decision": "CreateNew",
+"locator": "resources/js/components/mobile_drawer.tsx",
+"reason": "F202",
+"symbol": "MobileDrawer"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/layouts/app_layout.tsx:12",
+"reason": "F203",
+"symbol": "AppLayout"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/app.tsx:12",
+"reason": "F204",
+"symbol": "createInertiaApp"
+},
+{
+"decision": "Reuse",
+"locator": "resources/js/components/button.tsx:19",
+"reason": "F205",
+"symbol": "Button"
+}
+]
+},
+"supports": [
+"tests/e2e/lib.mjs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "resources/js/layouts/app_layout.tsx",
+"reason": "F192"
+},
+{
+"change": "Create",
+"path": "resources/js/lib/focus.ts",
+"reason": "F193"
+},
+{
+"change": "Create",
+"path": "resources/js/components/mobile_drawer.tsx",
+"reason": "F194"
+},
+{
+"change": "Extend",
+"path": "resources/js/app.tsx",
+"reason": "F195"
+}
+],
+"verification": [
+"npm run test:e2e",
+"npm run types:check"
+]
+},
+"S2": {
+"oracle": "tests/e2e/responsive-shell.mjs",
+"prefactoring": {
+"existing_oracle": "tests/notifications.rs",
+"move": "F128",
+"preserved": "F129",
+"verification": [
+"cargo test notifications",
+"npm run types:check"
+]
+},
+"public_oracle": {
+"expected": "F126",
+"falsifier": "F127",
+"promises": [
+"P2"
+],
+"stimulus": "F125"
+},
+"records": {
+"agreement": [
+{
+"contract": "shared Inertia props JSON: share() produces name/auth/features/palette plus new notifications.unread_count",
+"decision": "Migrated",
+"locator": "src/http/middleware/handle_inertia_requests.rs:19-27",
+"party": "Producer",
+"reason": "F137"
+},
+{
+"contract": "unread badge refresh: POST /notifications/read-all marks rows read then redirects to the notifications index, so the next Inertia response re-shares unread_count = 0",
+"decision": "Migrated",
+"locator": "src/http/handlers/notifications.rs:20-34",
+"party": "Consumer",
+"reason": "F138"
+}
+],
+"architectural_tests": [
+{
+"command": "npm run test:e2e",
+"id": "T1",
+"obligation": "F139",
+"oracle": "tests/e2e/responsive-shell.mjs"
+}
+],
+"contract_tests": [
+{
+"command": "cargo test notifications",
+"consumer": "resources/js/layouts/app_layout.tsx",
+"contract": "shared props JSON key notifications.unread_count: number",
+"id": "T2",
+"obligation": "F140",
+"observation": "F141",
+"oracle": "tests/notifications.rs",
+"producer": "src/http/middleware/handle_inertia_requests.rs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "shared-props",
+"locator": "src/http/middleware/handle_inertia_requests.rs:15-30",
+"reason": "F134"
+},
+{
+"decision": "Changed",
+"kind": "shell-render",
+"locator": "resources/js/layouts/app_layout.tsx:25-77",
+"reason": "F135"
+},
+{
+"decision": "Changed",
+"kind": "types",
+"locator": "resources/js/types/index.d.ts",
+"reason": "F136"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "src/http/middleware/handle_inertia_requests.rs:22",
+"reason": "F130",
+"symbol": "auth"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/layouts/app_layout.tsx:23",
+"reason": "F131",
+"symbol": "nav"
+},
+{
+"decision": "CreateNew",
+"locator": "resources/js/types/index.d.ts",
+"reason": "F132",
+"symbol": "SharedProps"
+},
+{
+"decision": "Reuse",
+"locator": "src/models/notification.rs:13",
+"reason": "F133",
+"symbol": "read_at"
+}
+]
+},
+"supports": [
+"tests/notifications.rs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "src/http/middleware/handle_inertia_requests.rs",
+"reason": "F122"
+},
+{
+"change": "Extend",
+"path": "resources/js/layouts/app_layout.tsx",
+"reason": "F123"
+},
+{
+"change": "Create",
+"path": "resources/js/types/index.d.ts",
+"reason": "F124"
+}
+],
+"verification": [
+"npm run test:e2e",
+"cargo test notifications"
+]
+},
+"S3": {
+"oracle": "tests/e2e/responsive-shell.mjs",
+"prefactoring": {
+"existing_oracle": "tests/e2e/core-loop.mjs",
+"move": "F147",
+"preserved": "F148",
+"verification": [
+"npm run test:e2e",
+"npm run types:check"
+]
+},
+"public_oracle": {
+"expected": "F145",
+"falsifier": "F146",
+"promises": [
+"P4"
+],
+"stimulus": "F144"
+},
+"records": {
+"agreement": [
+{
+"contract": "palette shared prop: repositories/change_requests/runs arrays serialized by palette() in share()",
+"decision": "Migrated",
+"locator": "src/http/middleware/handle_inertia_requests.rs:84-109",
+"party": "Producer",
+"reason": "F154"
+},
+{
+"contract": "palette shared prop consumed by CommandPalette destinations useMemo",
+"decision": "Migrated",
+"locator": "resources/js/components/command_palette.tsx:51-103",
+"party": "Consumer",
+"reason": "F155"
+}
+],
+"architectural_tests": [
+{
+"command": "npm run test:e2e",
+"id": "T3",
+"obligation": "F156",
+"oracle": "tests/e2e/responsive-shell.mjs"
+}
+],
+"contract_tests": [
+{
+"command": "cargo test --test repositories palette",
+"consumer": "resources/js/components/command_palette.tsx",
+"contract": "shared props JSON key palette.repositories with id/name; client derives code/history hrefs",
+"id": "T4",
+"obligation": "F157",
+"observation": "F158",
+"oracle": "tests/repositories.rs",
+"producer": "src/http/middleware/handle_inertia_requests.rs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "resources/js/components/command_palette.tsx:111-185",
+"reason": "F152"
+},
+{
+"decision": "Changed",
+"kind": "shared-props",
+"locator": "src/http/middleware/handle_inertia_requests.rs:36-105",
+"reason": "F153"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "resources/js/components/command_palette.tsx:108",
+"reason": "F149",
+"symbol": "router.visit"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/components/command_palette.tsx:27",
+"reason": "F150",
+"symbol": "CommandPalette"
+},
+{
+"decision": "Extend",
+"locator": "src/http/middleware/handle_inertia_requests.rs:36",
+"reason": "F151",
+"symbol": "palette"
+}
+]
+},
+"supports": [
+"tests/repositories.rs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "resources/js/components/command_palette.tsx",
+"reason": "F142"
+},
+{
+"change": "Extend",
+"path": "src/http/middleware/handle_inertia_requests.rs",
+"reason": "F143"
+}
+],
+"verification": [
+"npm run test:e2e",
+"cargo test --test repositories palette"
+]
+},
+"S4": {
+"oracle": "tests/e2e/responsive-shell.mjs",
+"prefactoring": {
+"existing_oracle": "tests/e2e/core-loop.mjs",
+"move": "F164",
+"preserved": "F165",
+"verification": [
+"npm run test:e2e",
+"npm run types:check"
+]
+},
+"public_oracle": {
+"expected": "F162",
+"falsifier": "F163",
+"promises": [
+"P1"
+],
+"stimulus": "F161"
+},
+"records": {
+"agreement": [
+{
+"contract": "pages render as children inside the AppLayout main slot (app.tsx resolve wrap)",
+"decision": "UnchangedCompatible",
+"locator": "resources/js/app.tsx:33-41",
+"party": "Consumer",
+"reason": "F170"
+}
+],
+"architectural_tests": [
+{
+"command": "npm run test:e2e",
+"id": "T5",
+"obligation": "F172",
+"oracle": "tests/e2e/responsive-shell.mjs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "page-layout",
+"locator": "resources/js/pages/Dashboard.tsx",
+"reason": "F168"
+},
+{
+"decision": "Changed",
+"kind": "page-layout",
+"locator": "resources/js/pages/Repositories/Show.tsx",
+"reason": "F168"
+},
+{
+"decision": "Changed",
+"kind": "page-layout",
+"locator": "resources/js/pages/Code/Show.tsx",
+"reason": "F168"
+},
+{
+"decision": "Changed",
+"kind": "page-layout",
+"locator": "resources/js/pages/ChangeRequests/Show.tsx",
+"reason": "F168"
+},
+{
+"decision": "Changed",
+"kind": "page-layout",
+"locator": "resources/js/pages/ChangeRequests/Files.tsx",
+"reason": "F168"
+},
+{
+"decision": "Changed",
+"kind": "page-layout",
+"locator": "resources/js/pages/ChangeRequests/Diff.tsx",
+"reason": "F168"
+},
+{
+"decision": "Changed",
+"kind": "page-layout",
+"locator": "resources/js/pages/ChangeRequests/Plan.tsx",
+"reason": "F168"
+},
+{
+"decision": "Changed",
+"kind": "page-layout",
+"locator": "resources/js/pages/Builds/Show.tsx",
+"reason": "F168"
+},
+{
+"decision": "Changed",
+"kind": "page-layout",
+"locator": "resources/js/pages/Issues/Show.tsx",
+"reason": "F168"
+},
+{
+"decision": "Changed",
+"kind": "page-layout",
+"locator": "resources/js/pages/AgentRuns/Index.tsx",
+"reason": "F168"
+},
+{
+"decision": "Changed",
+"kind": "page-layout",
+"locator": "resources/js/pages/AgentRuns/Show.tsx",
+"reason": "F168"
+},
+{
+"decision": "Changed",
+"kind": "page-layout",
+"locator": "resources/js/pages/Search.tsx",
+"reason": "F168"
+},
+{
+"decision": "Changed",
+"kind": "page-layout",
+"locator": "resources/js/pages/Notifications/Index.tsx",
+"reason": "F168"
+},
+{
+"decision": "Changed",
+"kind": "page-layout",
+"locator": "resources/js/pages/Settings.tsx",
+"reason": "F168"
+},
+{
+"decision": "Changed",
+"kind": "page-layout",
+"locator": "resources/js/pages/Auth/Login.tsx",
+"reason": "F168"
+},
+{
+"decision": "Changed",
+"kind": "page-layout",
+"locator": "resources/js/pages/Auth/Register.tsx",
+"reason": "F168"
+},
+{
+"decision": "Changed",
+"kind": "page-layout",
+"locator": "resources/js/components/diff_view.tsx",
+"reason": "F168"
+},
+{
+"decision": "Changed",
+"kind": "page-layout",
+"locator": "resources/js/components/coal_bed.tsx",
+"reason": "F168"
+},
+{
+"decision": "Changed",
+"kind": "new-component",
+"locator": "resources/js/components/scroll_x.tsx",
+"reason": "F169"
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F171"
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "resources/js/components/scroll_x.tsx",
+"reason": "F166",
+"symbol": "ScrollX"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/pages/Dashboard.tsx:43",
+"reason": "F167",
+"symbol": "Dashboard"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/pages/Repositories/Show.tsx:117",
+"reason": "F167",
+"symbol": "Show"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/pages/Code/Show.tsx:40",
+"reason": "F167",
+"symbol": "Show"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/pages/ChangeRequests/Show.tsx:124",
+"reason": "F167",
+"symbol": "Show"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/pages/ChangeRequests/Files.tsx:45",
+"reason": "F167",
+"symbol": "Files"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/pages/ChangeRequests/Diff.tsx:37",
+"reason": "F167",
+"symbol": "Diff"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/pages/ChangeRequests/Plan.tsx:48",
+"reason": "F167",
+"symbol": "Plan"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/pages/Builds/Show.tsx:153",
+"reason": "F167",
+"symbol": "Show"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/pages/Issues/Show.tsx:22",
+"reason": "F167",
+"symbol": "Show"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/pages/AgentRuns/Index.tsx:30",
+"reason": "F167",
+"symbol": "Index"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/pages/AgentRuns/Show.tsx:22",
+"reason": "F167",
+"symbol": "Show"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/pages/Search.tsx:27",
+"reason": "F167",
+"symbol": "Search"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/pages/Notifications/Index.tsx:17",
+"reason": "F167",
+"symbol": "NotificationsIndex"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/pages/Settings.tsx:23",
+"reason": "F167",
+"symbol": "Settings"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/pages/Auth/Login.tsx:7",
+"reason": "F167",
+"symbol": "Login"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/pages/Auth/Register.tsx:7",
+"reason": "F167",
+"symbol": "Register"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/components/diff_view.tsx:15",
+"reason": "F167",
+"symbol": "DiffView"
+},
+{
+"decision": "Extend",
+"locator": "resources/js/components/coal_bed.tsx:22",
+"reason": "F167",
+"symbol": "CoalBed"
+}
+]
+},
+"supports": [
+"tests/e2e/lib.mjs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "resources/js/components/scroll_x.tsx",
+"reason": "F159"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/Dashboard.tsx",
+"reason": "F160"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/Repositories/Show.tsx",
+"reason": "F160"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/Code/Show.tsx",
+"reason": "F160"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/ChangeRequests/Show.tsx",
+"reason": "F160"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/ChangeRequests/Files.tsx",
+"reason": "F160"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/ChangeRequests/Diff.tsx",
+"reason": "F160"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/ChangeRequests/Plan.tsx",
+"reason": "F160"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/Builds/Show.tsx",
+"reason": "F160"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/Issues/Show.tsx",
+"reason": "F160"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/AgentRuns/Index.tsx",
+"reason": "F160"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/AgentRuns/Show.tsx",
+"reason": "F160"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/Search.tsx",
+"reason": "F160"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/Notifications/Index.tsx",
+"reason": "F160"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/Settings.tsx",
+"reason": "F160"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/Auth/Login.tsx",
+"reason": "F160"
+},
+{
+"change": "Extend",
+"path": "resources/js/pages/Auth/Register.tsx",
+"reason": "F160"
+},
+{
+"change": "Extend",
+"path": "resources/js/components/diff_view.tsx",
+"reason": "F160"
+},
+{
+"change": "Extend",
+"path": "resources/js/components/coal_bed.tsx",
+"reason": "F160"
+}
+],
+"verification": [
+"npm run test:e2e",
+"npm run types:check"
+]
+},
+"S5": {
+"oracle": "tests/e2e/responsive-shell.mjs",
+"prefactoring": {
+"existing_oracle": "tests/e2e/core-loop.mjs",
+"move": "F179",
+"preserved": "F180",
+"verification": [
+"npm run test:e2e"
+]
+},
+"public_oracle": {
+"expected": "F177",
+"falsifier": "F178",
+"promises": [
+"P5"
+],
+"stimulus": "F176"
+},
+"records": {
+"agreement": [
+{
+"contract": "npm run test:e2e command: runs the Playwright suites and exits non-zero on any failure",
+"decision": "UnchangedCompatible",
+"locator": "package.json:17",
+"party": "Producer",
+"reason": "F189"
+}
+],
+"architectural_tests": [
+{
+"command": "npm run test:e2e",
+"id": "T6",
+"obligation": "F191",
+"oracle": "tests/e2e/responsive-shell.mjs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "test-script",
+"locator": "package.json:17",
+"reason": "F185"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test-file",
+"locator": "tests/e2e/core-loop.mjs",
+"reason": "F186"
+},
+{
+"decision": "Changed",
+"kind": "new-test-files",
+"locator": "tests/e2e/responsive-shell.mjs",
+"reason": "F187"
+},
+{
+"decision": "Changed",
+"kind": "new-test-helper",
+"locator": "tests/e2e/lib.mjs",
+"reason": "F188"
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F190"
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "tests/e2e/responsive-shell.mjs",
+"reason": "F181",
+"symbol": "responsiveShell"
+},
+{
+"decision": "CreateNew",
+"locator": "tests/e2e/lib.mjs",
+"reason": "F182",
+"symbol": "e2eHelpers"
+},
+{
+"decision": "Extend",
+"locator": "package.json:15",
+"reason": "F183",
+"symbol": "test:e2e"
+},
+{
+"decision": "Reuse",
+"locator": "tests/e2e/core-loop.mjs:1",
+"reason": "F184",
+"symbol": "chromium"
+}
+]
+},
+"supports": [
+"tests/e2e/core-loop.mjs",
+"tests/e2e/lib.mjs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "tests/e2e/responsive-shell.mjs",
+"reason": "F173"
+},
+{
+"change": "Create",
+"path": "tests/e2e/lib.mjs",
+"reason": "F174"
+},
+{
+"change": "Extend",
+"path": "package.json",
+"reason": "F175"
+}
+],
+"verification": [
+"npm run test:e2e"
+]
+}
+}
+},
+"examination": {
+"E1": {
+"observations": [
+"F278",
+"F279",
+"F280",
+"F281"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F280",
+"F282",
+"F283",
+"F284",
+"F281"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F279",
+"F285",
+"F286",
+"F287",
+"F281"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F281"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F288",
+"F281"
+],
+"verdict": "met"
+}
+},
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"lacuna": "F215",
+"promises": [
+"P1"
+],
+"text": "F214"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"lacuna": "F217",
+"promises": [
+"P3"
+],
+"text": "F216"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"lacuna": "F219",
+"promises": [
+"P2"
+],
+"text": "F218"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"lacuna": "F221",
+"promises": [
+"P5"
+],
+"text": "F220"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"lacuna": "F223",
+"promises": [
+"P4"
+],
+"text": "F222"
+}
+]
+},
+"facts": {
+"F1": "Responsive app shell and accessible navigation (GitHub issue tacoda/kiln#5)\n\n## Outcome\n\nkiln can be read and navigated from a phone (read-only) and by keyboard/screen reader without horizontal scrolling, and the shell shows where you are and what is waiting for you.\n\n## Why now\n\nThe fixed 224px sidebar and `ml-56` content overflow every page at 390px. There is no active navigation state, no unread indicator, duplicate `<main>` landmarks, and the palette has no dialog focus management. Plan R8, D12, U-02 and U-03 remain open.\n\n## Requirements\n\n- Shell breakpoint: below `md`, the sidebar collapses to a top bar with a menu button that opens a drawer (focus trap, Escape closes, focus returns). Main content has no fixed left margin. Grids and flex rows use `min-w-0`/stacking so pages do not force horizontal overflow. Read-only views of Home, Repository, CR Overview, Files (view), Diff, Impact, Run, Issue, Sessions, Agent session, Search, Notifications, Settings and Auth fit 390px without horizontal page scroll; code/diff blocks may scroll inside their own container. Editing on a phone is not required; show a clear note only where needed.\n- Navigation: active state for Home, Search, Sessions, Notifications, Settings; unread notifications count badge in the shell (shared prop; updates after read-all/individual read); user name/email/sign-out at the bottom of the drawer/sidebar.\n- Accessibility landmarks: exactly one `<main>` per document (shell provides it; remove page-level `<main>` wrappers), skip-to-content link, visible focus states, logical heading order on core pages, focus moves to the main heading/content after Inertia navigation where practical.\n- ⌘K palette: proper dialog semantics (role, aria-modal, labelled input), focus trap/return, includes new destinations as they land (new repository, code, history), arrow/Enter/Escape fully keyboard operable; no mouse-only hover selection state required.\n- Tests: Playwright (or a documented script) asserts no horizontal page overflow at 390px on the core routes; drawer opens/closes; active nav; notification badge; palette keyboard flow; one `<main>` per page.\n\n## Acceptance criteria\n\n- [ ] 390px read-only core pages have no horizontal scroll.\n- [ ] Drawer works with keyboard and touch; focus handled.\n- [ ] Active nav, unread badge, skip link, single main; palette accessible.\n- [ ] `npm run test:e2e` passes with updated flows.\n\n## Out of scope\n\nMobile editing, visual tokens/components (`#2`), new pages/features.\n\n## Dependencies\n\nRecommended after `#2`.",
+"F10": "The shell nav marks the current section active (Home, Search, Sessions, Notifications, Settings), shows an unread-notifications count badge that updates after read-all or an individual read, and shows user name/email/sign-out at the bottom of the sidebar/drawer",
+"F100": "overlay and navigation transitions",
+"F101": "no liveness claim: single-actor UI state machine, close actions (Escape/backdrop/button) are always enabled; no fairness-dependent property, so no temporal model is required",
+"F102": "long unbroken tokens (40-char SHAs, URLs, repo slugs) and wide tables/pre blocks inside core pages at 390px",
+"F103": "no horizontal page scroll at 390px on core routes (P1)",
+"F104": "inner horizontal scroll inside code/diff/CodeMirror containers; wrapped or truncated tokens",
+"F105": "page-level scrollWidth > 390 caused by page content",
+"F106": "third-party CodeMirror content width is not fully controllable; contained by overflow-x-auto on its wrapper",
+"F107": "resources/js/lib/focus.ts is the single owner of trap/Escape/focus-return; a defect there breaks drawer and palette together",
+"F108": "keyboard operability of both overlays (P1/P4)",
+"F109": "per-overlay styling and content",
+"F11": "Shell shows where you are and what is waiting",
+"F110": "duplicated trap logic in a second component (drift)",
+"F111": "focus return after the opener is unmounted falls back to #main-content (recorded Unknown state)",
+"F112": "a future page adding its own main element or hardcoded aria-current bypasses the shell-owned claims; TS cannot check DOM output",
+"F113": "single-main and single-active-nav laws",
+"F114": "Auth/* and Error pages keeping their own single main (they are unwrapped by design)",
+"F115": "main or role=main inside resources/js/pages",
+"F116": "caught only at runtime by the e2e architectural law over core routes, not at compile time",
+"F117": "HandleInertiaRequests::share now runs one extra COUNT query per request for unread_count",
+"F118": "badge correctness (P2)",
+"F119": "indexed count on notifications(user_id, read_at) keeps it cheap",
+"F12": "Cmd-K opens the palette as a proper dialog (role, aria-modal, labelled input) with the focus trapped inside, Escape closes it and focus returns, and arrows/Enter/Escape operate it fully by keyboard including new destinations (new repository, code, history)",
+"F120": "per-row loading of notifications in share() to compute the count client-side",
+"F121": "count query runs even on asset/partial requests that do not render the badge; accepted cost, one indexed COUNT",
+"F122": "share() adds notifications.unread_count via one COUNT query on Notification where read_at is null",
+"F123": "nav items derive aria-current from usePage().url via activeSection; unread badge rendered on the notifications link in sidebar, top bar and drawer; user name/email/sign-out pinned to the bottom of both",
+"F124": "one SharedProps type (auth, palette, notifications.unread_count) so the layout, palette and pages stop re-declaring usePage generics",
+"F125": "sign in, trigger a notification, load / and /search, then POST /notifications/read-all and land on /notifications",
+"F126": "badge shows the unread count on every shell route; exactly one nav item has aria-current=page matching the URL; after read-all the badge is gone; user name/email/sign-out at the bottom of sidebar and drawer",
+"F127": "badge value differs from the DB unread count, zero or multiple aria-current items, or badge still present after read-all",
+"F128": "L1: hoist the repeated usePage generics (auth, palette) into resources/js/types/index.d.ts SharedProps; follow-up change: command_palette.tsx and pages adopt SharedProps instead of local prop types in S3 and later slices",
+"F129": "prop shapes consumed today are byte-identical; tsc proves the switch compiles",
+"F13": "Keyboard-operable command palette",
+"F130": "share() extended with notifications.unread_count COUNT beside the existing auth prop",
+"F131": "nav becomes one NAV_ITEMS list rendered in sidebar/top bar/drawer with aria-current and unread badge",
+"F132": "new shared types file; no existing types module to extend",
+"F133": "consulted owner: unread count reads the existing Notification.read_at column, no schema change",
+"F134": "share() gains the unread COUNT; additive prop, every page receives it but only the shell reads it",
+"F135": "nav links get aria-current and the badge; user block duplicated into drawer bottom; no page file changes",
+"F136": "new shared types file; app_layout and command_palette switch to it (palette switch lands with S3)",
+"F137": "additive prop notifications.unread_count; existing consumers keep working, app_layout reads the new key; Rust feature tests assert the shape",
+"F138": "producer is the read-all handler + share(); consumer is the shell badge; individual-read route does not exist yet, the badge contract is defined so any future individual-read redirect satisfies it the same way",
+"F139": "aria-current=page on exactly the matching nav item per core route; unread badge equals notifications.unread_count and drops to hidden after read-all; user name/email/sign-out visible at the bottom of sidebar and drawer",
+"F14": "Every read-only core route (Home, Repository, CR Overview/Files/Diff/Impact, Run, Issue, Sessions, Agent session, Search, Notifications, Settings, Auth) renders at 390px with no horizontal page scroll; grids and flex rows use min-w-0/stacking; code and diff blocks scroll only inside their own container",
+"F140": "every Inertia response for an authenticated user shares notifications.unread_count equal to the count of unread Notification rows",
+"F141": "assert the shared prop in the rendered page props equals Notification::query().filter(read_at.is_null()).count()",
+"F142": "add aria-modal=true and aria-labelledby to the existing role=dialog box, wire useFocusTrap (trap + Escape + focus return to the element focused before Cmd-K), aria-activedescendant listbox semantics, keep arrows/Enter fully keyboard-driven",
+"F143": "palette() adds per-repository code (/repositories/{id}/code) and history (/repositories/{id}/history) destinations next to the existing new-repository entry",
+"F144": "press Cmd-K on /, type a repository name, ArrowDown/ArrowUp, Enter; reopen, press Escape",
+"F145": "dialog opens with focus in the labelled input, selection follows arrows via aria-activedescendant, Enter routes via Inertia, Escape closes and focus returns to the previously focused element; destinations include new repository, each repository code and history",
+"F146": "focus leaves the dialog while open, Enter navigates the wrong destination, Escape does not close, or focus is not returned",
+"F147": "L3: palette adopts useFocusTrap and SharedProps (decision from S1/S2) so dialog semantics live in one place; follow-up change: none, palette behavior is fully covered by responsive-shell.mjs keyboard flow",
+"F148": "Cmd-K toggle, query filtering, arrows/Enter navigation and core-loop.mjs palette step stay green",
+"F149": "Enter navigation keeps using Inertia router.visit; only focus handling changes",
+"F15": "No horizontal scroll at 390px on core pages",
+"F150": "palette extended: adopts useFocusTrap from resources/js/lib/focus.ts (S1 owner), aria-modal, labelled input, aria-activedescendant",
+"F151": "palette() extended with per-repository code and history destinations",
+"F152": "dialog semantics + focus trap + focus return; overlay click-close kept; hover selection stays but is no longer required for operation",
+"F153": "palette payload gains code/history entries per repository; payload size stays bounded by the existing limit(10) repositories",
+"F154": "arrays gain per-repository code/history destinations consumed by the same client code; existing Rust palette tests in tests/repositories.rs assert the wire shape and are extended for the new entries",
+"F155": "consumer maps the same three arrays plus static entries; new destinations render through the same Destination type",
+"F156": "Cmd-K/Ctrl-K opens the palette as role=dialog aria-modal=true with a labelled input, focus trapped, arrows move aria-activedescendant, Enter navigates, Escape closes and returns focus; new repository, code and history destinations present",
+"F157": "the shared palette prop lists repositories with their code and history destinations (and runs/change_requests as before) for the signed-in user",
+"F158": "assert_see on the serialized palette JSON in the page props (same mechanism as the existing palette tests)",
+"F159": "one shared overflow-x-auto wrapper for code/diff/CodeMirror blocks so inner scroll is consistent and never leaks to page scroll",
+"F16": "npm run test:e2e runs the Playwright suite that asserts 390px no-overflow on core routes, drawer open/close with focus handling, active nav, unread badge, palette keyboard flow and one main per page, and the suite passes",
+"F160": "390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX",
+"F161": "viewport 390x844; visit each read-only core route with seeded data (repository with runs, open CR with diff, notifications, sessions)",
+"F162": "document.documentElement.scrollWidth <= 390 on every route; wide code/diff/log blocks show their own horizontal scrollbar without growing the page",
+"F163": "scrollWidth > 390 on any core route, or a code block growing the page instead of scrolling inside its container",
+"F164": "L2/L3: introduce ScrollX once and apply the min-w-0/flex-wrap policy page by page (largest first: Repositories/Show, Builds/Show, ChangeRequests/*); follow-up change: S5 runs the 390px no-overflow assertions over all core routes",
+"F165": "desktop layout at >=md and all core-loop.mjs flows stay pixel-equivalent (class-only changes, no structural DOM edits)",
+"F166": "new shared wrapper; diff_view.tsx, Code/Show.tsx, Files.tsx and Builds/Show.tsx adopt it (Reuse) so code/diff/log blocks scroll only inside their own container",
+"F167": "page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged",
+"F168": "class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (>=md) rendering unchanged",
+"F169": "new wrapper component; consumed by diff_view and the code/files/build pages",
+"F17": "Executable acceptance for the responsive, accessible shell",
+"F170": "S4 changes only classNames inside pages; the shell children slot and all route props are unchanged",
+"F171": "S4 touches no shared wire or persisted contract: class-only page changes ship with the shell in the same commit and deployable; the only cross-party surface (shell main slot) is covered by the architectural e2e law",
+"F172": "at viewport 390px every read-only core route (/, /repositories/{id}, CR overview/files/diff/plan, /builds/{id}, /issues/{id}, /sessions, /agent-runs/{id}, /search, /notifications, /settings, /login, /register, code view) has document.documentElement.scrollWidth <= 390; code/diff/log blocks scroll only inside their own container",
+"F173": "Playwright spec at 390x844 asserting no horizontal overflow on core routes, drawer open/close with focus handling, active nav, unread badge, palette keyboard flow, one main per page",
+"F174": "shared e2e helpers (browser launch with CHROME_PATH candidates, BASE_URL, register/sign-in) extracted from core-loop.mjs",
+"F175": "test:e2e chains node tests/e2e/core-loop.mjs && node tests/e2e/responsive-shell.mjs so the single npm command runs both suites",
+"F176": "npm run test:e2e against a running kiln with a seeded user (repository, open change request, notification)",
+"F177": "exit code 0: core loop passes at 1440px and the responsive spec passes at 390px (no overflow, drawer/palette keyboard flows, active nav, badge, single main)",
+"F178": "any assertion fails or the process exits non-zero; failure screenshot written to tests/e2e/failure.png",
+"F179": "L1: extract browser-launch/register helpers from core-loop.mjs into tests/e2e/lib.mjs so both specs share one implementation; follow-up change: none, the chain in package.json is the only wiring",
+"F18": "Shell breakpoint is Tailwind md (768px): below md the fixed w-56 sidebar and ml-56 main margin are replaced by a top bar with a menu button opening a drawer; at md and up the current sidebar layout is kept (sidebar md:fixed md:w-56, main md:ml-56)",
+"F180": "core-loop.mjs steps, assertions, 1440x900 viewport and failure screenshot behavior stay identical",
+"F181": "new spec file; no existing responsive spec to extend",
+"F182": "new shared helper module extracted from core-loop.mjs",
+"F183": "test:e2e script chain extended to run core-loop.mjs then responsive-shell.mjs; command name unchanged",
+"F184": "consulted owner: browser launch + register flow from core-loop.mjs is extracted into lib.mjs and reused by the new spec",
+"F185": "test:e2e now runs core-loop.mjs then responsive-shell.mjs; the command name and exit-code contract are unchanged",
+"F186": "only its launch/register prologue is extracted into lib.mjs; all steps and assertions stay",
+"F187": "new files; nothing imports them except the package.json script chain",
+"F188": "new helper module imported by both specs",
+"F189": "the command name, exit-code contract and CI/host invocation are unchanged; only the chained file list grows",
+"F19": "AppLayout owns the single <main> landmark of every shell-wrapped document (id main-content, tabIndex -1); app.tsx keeps excluding Auth/* and Error from the wrapper, so Login/Register/Error keep exactly one own <main>; no page component renders <main>",
+"F190": "S5 adds a local test script; there are no producer/consumer parties that can change apart (no wire or persisted data), so no contract test applies",
+"F191": "the suite itself is the architectural law runner: 390px no-overflow on core routes, drawer focus handling, active nav, unread badge, palette keyboard flow, exactly one main per page",
+"F192": "sidebar/main become responsive (md: breakpoint), top bar + drawer mount, skip link, single main with id/tabIndex",
+"F193": "single owner of useFocusTrap: Tab cycle, Escape close, focus return to opener",
+"F194": "below-md navigation drawer consuming useFocusTrap; hosts nav, unread badge slot, user block",
+"F195": "router on finish moves focus to #main-content after navigation unless focus is already inside it",
+"F196": "viewport 390x844; sign in; open /; click the menu button; Tab through the drawer; press Escape",
+"F197": "top bar visible instead of sidebar; drawer open with role=dialog, focus trapped inside; exactly one main; skip link present; Escape closes the drawer and focus returns to the menu button; scrollWidth <= 390",
+"F198": "scrollWidth > 390, main count != 1, focus escapes the drawer, or focus not returned after Escape",
+"F199": "L1/L3: extract overlay focus rules (trap, Escape, focus return) into the new single owner resources/js/lib/focus.ts before wiring any overlay; follow-up change: command_palette.tsx adopts useFocusTrap in S3",
+"F2": "Kiln is readable and navigable on a phone (read-only) and by keyboard/screen reader: no horizontal scroll at 390px, one main landmark, active nav, unread badge, accessible command palette",
+"F20": "Skip-to-content link is the first focusable element of the shell and targets #main-content; after each Inertia navigation app.tsx (router on finish) moves focus to #main-content unless focus is already inside it (e.g. an open palette)",
+"F200": "existing palette keyboard behavior (Cmd-K toggle, arrows, Enter, Escape) and core-loop.mjs flows stay green",
+"F201": "no focus-trap code exists today (palette has none); the hook is created once here and reused by the palette in S3",
+"F202": "new drawer component; no existing drawer in the repo",
+"F203": "shell extended in place: md breakpoint, top bar + drawer, skip link, single main with id/tabIndex",
+"F204": "persistent-layout resolve wrap reused; only a router on(finish) focus-to-main handler is added",
+"F205": "consulted owner: menu button and sign-out reuse the one Button component",
+"F206": "fixed w-56 aside and ml-56 main become md:-prefixed; below md a top bar with menu button renders instead and main has no left margin; skip link added; drawer mounted",
+"F207": "resolve() wrap kept identical; a router on(finish) listener is added to move focus to #main-content after navigation",
+"F208": "new file; no existing module imports it yet (palette adoption is S3)",
+"F209": "new file; consumed only by app_layout.tsx",
+"F21": "One owner for overlay focus rules: resources/js/lib/focus.ts exports useFocusTrap (Tab/Shift-Tab cycle inside the overlay, Escape closes, focus returns to the element focused before open); the mobile drawer and the command palette both consume it",
+"F210": "producer (app.tsx) and consumers (all pages) ship in the same commit; the wrap contract is unchanged in S1",
+"F211": "app_layout.tsx keeps reading auth.user; S1 adds no prop (unread_count arrives in S2)",
+"F212": "S1 changes no persisted or wire contract: the layout wrap and shared-prop shape are same-deployable, same-commit React/Rust pairs covered by the architectural e2e law; no party can change apart (no persisted data, single deployable)",
+"F213": "every core route renders exactly one main landmark, a skip-to-content link targeting it, and at 390px shows the top bar with a working drawer (trap/Escape/focus return); no horizontal page scroll from the shell itself",
+"F214": "At a 390px viewport every read-only core page (Home, Repository, the change-request overview, files, diff and impact pages, Run, Issue, Sessions, Agent session, Search, Notifications, Settings, Auth) is fully readable with no horizontal page scroll; below the md breakpoint the fixed sidebar is replaced by a top bar whose menu button opens a drawer that traps focus, closes on Escape and returns focus to the menu button, and the main content carries no fixed left margin.",
+"F215": "The oracle sees page-level overflow at the widths it tests: it cannot see code or diff blocks scrolling inside their own container (allowed), behavior on real phone hardware or between 390px and md, or whether every inner widget stacks rather than only the page as a whole.",
+"F216": "Every page exposes exactly one main landmark supplied by the shell, a skip-to-content link that moves focus to the content, visible focus states on interactive elements, a logical heading order on the core pages, and focus lands on the main content after each Inertia navigation where practical.",
+"F217": "The oracle can count landmarks and sample focus at the moments it asserts: it cannot judge whether moving focus after a navigation was practical in a given case, cannot watch focus visibility continuously, and cannot hear what a screen reader announces.",
+"F218": "The shell always shows where you are and what is waiting: the current section (Home, Search, Sessions, Notifications, Settings) is marked active in the navigation, an unread-notifications count badge reflects the unread count and updates after a read-all or an individual read, and the signed-in user name, email and a sign-out control sit at the bottom of both the sidebar and the drawer.",
+"F219": "The oracle observes the badge and the account area at sampled moments in one session: it cannot see that the badge is fed by one shared shell value rather than per-page copies, nor unread changes arriving from another session or device in real time.",
+"F22": "Active nav is derived, not stored: constructor activeSection(currentUrl, href) matches on path segments (href / only active on /) and renders aria-current=page; nav items come from one NAV_ITEMS list in the layout shared by sidebar and drawer",
+"F220": "npm run test:e2e passes, with Playwright assertions proving: no horizontal overflow at 390px on the core routes, drawer open and close with focus handling, active nav state, the notification badge, the palette keyboard flow, and exactly one main landmark per page.",
+"F221": "A green suite only sees what its assertions cover: routes, viewport widths and browsers not in the suite, real devices, and un-asserted visual or timing regressions remain unseen, as does any manual exploratory testing.",
+"F222": "The Cmd-K palette behaves as a real dialog: role=dialog with aria-modal and a labelled input, focus trapped inside and returned on close, fully operable by keyboard (arrows to move, Enter to choose, Escape to close), and its destinations include the newly landed ones (new repository, code, history).",
+"F223": "The oracle can only exercise the destinations that exist at test time and the key paths it scripts: it cannot see destinations that land later, every possible key combination, or pointer and hover behavior (explicitly not required).",
+"F224": "On a 390 by 844 phone viewport, sign up and land on the home page, then read the shell: top bar, menu button, sidebar, main content margin, and horizontal page scroll",
+"F225": "A top bar with a menu button is shown instead of the fixed sidebar, main content has no fixed left margin, and the page does not scroll horizontally (scroll width at most 390)",
+"F226": "RED against the unmodified app at the dev server: home at 390px shows no top bar and no menu button while the fixed sidebar stays visible, main content keeps a 224px left margin, and the page scroll width is 504; the run exits non-zero at the top-bar check and writes a failure screenshot",
+"F227": "a shell that fits 390px but keeps the fixed sidebar and offers no menu button would still pass the scroll check alone, but fails the top-bar and menu-button checks",
+"F228": "On a 390 by 844 phone viewport, signed in on home, press the menu button in the top bar, then Tab and Shift+Tab through the open drawer and press Escape",
+"F229": "The drawer opens as a modal dialog with focus moved inside, Tab and Shift+Tab cycle focus within it without escaping, Escape closes it, and focus returns to the menu button",
+"F23": "Unread notifications count is a shared Inertia prop notifications.unread_count produced once in HandleInertiaRequests::share (COUNT Notification WHERE user_id = user AND read_at IS NULL); the shell badge reads it and refreshes on any Inertia visit/redirect after read-all or an individual read",
+"F230": "RED against the unmodified app at the dev server: there is no menu button at 390px, so the drawer never opens and the run exits non-zero at the top-bar check before reaching this flow; the trap, Escape, and focus-return assertions are authored and waiting on the missing shell",
+"F231": "a drawer that opens but closes on outside click only, without Escape or focus return, would still pass the open check alone but fails the Escape and focus-return checks",
+"F232": "On a 390 by 844 phone viewport, load each core route (home, search, sessions, notifications, settings, a repository page) plus the sign-in and register pages while signed out, and read the main landmark count, the skip-to-content link, and the first tab stop",
+"F233": "Every document renders exactly one main landmark carrying the skip-link target id, with a skip-to-content link targeting it as the first focusable element",
+"F234": "RED against the unmodified app at the dev server: shell documents at 390px render one main landmark but no skip-to-content link and no target id on the main landmark (observed in the run diagnostics); the run exits non-zero before the landmark sweep because the top-bar check fails first on home",
+"F235": "a page rendering its own second main landmark would still pass the skip-link check alone but fails the single-main count",
+"F236": "On a 390 by 844 phone viewport, signed in as an account with two unread notifications, load each core route (home, search, sessions, notifications, settings) and a repository page, then open the navigation drawer from the top bar",
+"F237": "On each core route exactly one nav item is marked current and matches the URL, none is marked on the repository page, the open drawer mirrors the same current item, and the bottom block of both the sidebar and the drawer shows the signed-in user name, email and a sign-out control",
+"F238": "RED observed at the dev server: the run exits non-zero at the home route because the page shares no unread count (null) and no nav item is marked current (empty list)",
+"F239": "a nav that derives the current item per page instead of from one shared list would pass these DOM checks alone",
+"F24": "Palette destinations are produced server-side in palette() (handle_inertia_requests.rs) and extended per repository with code (/repositories/{id}/code) and history (/repositories/{id}/history) next to the existing new-repository entry; the palette filters and navigates client-side with arrows/Enter/Escape and aria-activedescendant",
+"F240": "Signed in on a phone-sized viewport with two unread notifications, load every core route, then press mark all read on the notifications page and load the core routes again",
+"F241": "Before read-all the notifications link in the top bar, the sidebar and the drawer carries a numeric badge equal to the unread count shared with the page (2); after read-all the shared count is 0 and no badge is rendered on any route",
+"F242": "RED observed at the dev server: exit non-zero at the home route because the page shares no unread count (null) and no badge is rendered in the top bar or the sidebar",
+"F243": "a badge showing the right number from a per-page copy would pass these DOM checks alone; the backend-counted shared value is asserted by the notifications feature test",
+"F244": "As a signed-in account with two unread notifications, open each core route; then read one notification and open home again; then mark all read and open the notifications route",
+"F245": "Every page response shares an unread-notifications count equal to the unread notification rows in the database: 2 on every core route, 1 after the individual read, 0 after mark all read on the redirect target",
+"F246": "RED observed via the cargo feature test: the new test fails because the page carries no shared unread-notifications count prop (5 passed, 1 failed, exit 101); the individual-read route does not exist yet, so the individual read is exercised through the same marking writer the read-all endpoint uses",
+"F247": "a shared count over all notifications regardless of read state would fail the after-read assertions",
+"F248": "F144",
+"F249": "F145",
+"F25": "390px overflow policy: flex/grid children get min-w-0, rows use flex-wrap, fixed widths above 390px are removed, long tokens (SHAs, URLs, repo names) wrap (break-all) or truncate, and code/diff/CodeMirror blocks scroll only inside their own overflow-x-auto container",
+"F250": "RED observed at the dev server (BASE_URL=http://127.0.0.1:8010): the run exits 1 at the first palette assertion — the open dialog carries no aria-modal (diagnostics: ariaModal=null, listboxCount=0, optionCount=0, activeDescendant=null) — so the focus-trap, destination, Enter and focus-return assertions are authored and waiting on the S3 implementation",
+"F251": "F146",
+"F252": "a signed-in user opens the repository page; the palette shared prop in the embedded page JSON is read",
+"F253": "F157",
+"F254": "RED observed via cargo (DATABASE_URL=postgres://postgres:kiln@127.0.0.1:5432/kiln cargo test --test repositories palette -- --test-threads=1): the extended palette test fails (1 failed, exit 101) because the serialized palette JSON carries no code or history href for the repository; the runs test still passes",
+"F255": "the palette prop lists repositories without their code and history destinations, or the destinations point at the wrong hrefs",
+"F256": "at a 390x844 phone viewport, a signed-in person visits every read-only core route with seeded data (home, repository show, repository code and file view, history, change-request overview/files/diff/plan, a fired run, a filed issue, sessions, search, notifications, settings) and a signed-out person visits sign-in and register",
+"F257": "the document scroll width stays at 390 on every route and no element sticks out past the screen edge or is cut off by the shell (constraint K1): grids and flex rows stack or shrink, tab rows wrap, and all content stays reachable",
+"F258": "RED observed at the dev server (BASE_URL=http://127.0.0.1:8010): BASE_URL=http://127.0.0.1:8010 CHROME_PATH=/tmp/chrome-wrapper.sh node tests/e2e/responsive-shell.mjs exits 1 at the first route-sweep assertion — document scrollWidth is 390 on every route only because the shell clips, while the repository page carries 9 elements cut off past the 390px screen (the non-wrapping tab row needs 831px in a 358px box and its tabs reach right=847), with the same clipped overflow on history, on every change-request page (tab row 363>310, the Runs tab at right=403, the fixed two-column files grid needing 480px), and on the run page header (right=400); all S1-S3 assertions pass before it",
+"F259": "a page whose document scroll width is 390 only because the shell clips its inner content would still pass the page-scroll assertion alone, but fails the per-element exposed-overflow and tab-row assertions",
+"F26": "E2E split: new tests/e2e/responsive-shell.mjs runs the 390px/keyboard assertions and npm run test:e2e chains core-loop.mjs then responsive-shell.mjs; browser launch + register helper shared via tests/e2e/lib.mjs; core-loop.mjs keeps its 1440px viewport",
+"F260": "at a 390x844 phone viewport, on the change-request files and diff pages and the repository file view, code and diff blocks hold lines wider than the screen",
+"F261": "every code/diff block wider than its box scrolls horizontally only inside its own overflow container (decision D8) and that container itself fits within the 390px screen",
+"F262": "RED observed at the dev server (BASE_URL=http://127.0.0.1:8010): the same run exits 1 at the route sweep — on the change-request files page the fixed two-column file-tree/editor grid needs 480px in a 358px box, so the editor box reaches right=495 past the 390px screen and is clipped by the shell instead of scrolling inside its own container; the sweep asserts every wide pre/editor block is a self-scrolling container whose box fits the viewport",
+"F263": "a code block that grows its parent grid until the shell clips it passes a naive page-scroll check but fails the self-scrolling-container and fits-the-viewport assertions",
+"F264": "F176",
+"F265": "F177",
+"F266": "GREEN observed: the standard e2e command ran both suites against the running app and exited zero — the core loop at desktop width, then the responsive suite at phone width with every 390px route sweep line showing document scroll width equal to the viewport and zero exposed overflow",
+"F267": "the aggregator silently dropped the responsive spec from its list, the command would still exit zero; the responsive suite's own pass lines in the command output are the observable proof it executed",
+"F268": "the standard e2e command entry in the project manifest, before and after the wiring change, run against the app with a seeded account",
+"F269": "the single standard command executes the core loop spec and the responsive shell spec in order and exits non-zero when any spec fails",
+"F27": "Formal verification: no Quint/TLA+/Agda model for any claim. No model for the drawer/palette focus protocol: single actor, no shared mutable state across actors, and every transition (open, Tab cycle, Escape, choose) is executed by keyboard steps against the real DOM in tests/e2e/responsive-shell.mjs. No model for the unread badge: single writer (mark_read via /notifications/read-all) with the count re-derived per request in share(), checked by tests/notifications.rs. No model for the single-main invariant: no state, a static DOM property checked per route. Liveness non-applicable (recorded in the Liveness closure); claim-to-checker map: all claims -> Playwright e2e + cargo feature tests, none -> model checker",
+"F270": "RED before the change: the command printed only the core loop spec and exited zero with the responsive spec never executed; after the change the same command prints both spec banners and both pass lines and exits zero",
+"F271": "the script entry still pointed only at the core loop spec — the command would exit zero while the responsive assertions never run, which is exactly the RED state observed",
+"F272": "visiting every core route at phone width after signing in, with a seeded repository, open change request, fired run, filed issue and agent session, plus the signed-out sign-in and register pages",
+"F273": "every rendered document has exactly one main landmark; shell-wrapped routes also carry one skip-to-content link targeting that landmark",
+"F274": "observed green in the standard command run: every swept route reported exactly one main landmark and one skip-to-content link, and the signed-out auth pages exactly one main landmark",
+"F275": "at phone width, opening the navigation drawer with the top-bar menu button, then clicking the drawer's backdrop",
+"F276": "the drawer opens as a modal dialog via the menu button; a backdrop click closes it and focus returns to the menu button",
+"F277": "observed green in the standard command run: the menu button opened the drawer, and the backdrop click closed it with focus back on the menu button",
+"F278": "At 390x844 signed in, the shell renders a top bar with a menu button (aria-label=menu, aria-expanded) instead of the fixed sidebar; main#main-content has computed margin-left 0px at 390 (md:ml-56 applies only at md+). At 1440x900 the fixed sidebar (224px at x=0) is visible, the menu button is hidden, and main margin-left is 224px.",
+"F279": "At 390px the menu button opens a drawer with role=dialog aria-modal=true; focus is inside on open; 12 Tab presses kept focus inside the drawer; Escape closed it and focus returned to the menu button (activeElement=BUTTON menu); the drawer bottom shows the user name, account email and a sign-out control.",
+"F28": "At a 390px viewport every read-only core route (/, /repositories/{id}, change-request overview/files-view/diff/impact, /builds/{id}, /issues/{id}, /sessions, /agent-runs/{id}, /search, /notifications, /settings, /login, /register) has document.documentElement.scrollWidth <= 390; code/diff/CodeMirror containers may scroll inside their own overflow-x-auto box only",
+"F280": "Own 390px route sweep (/, /search, /sessions, /notifications, /settings, /repositories/61 with history/code/code/app.js?ref=dev/commits/dev, /change-requests/43 with /files /diff /plan, /issues/22): documentElement.scrollWidth=390 on every route, exactly one <main>, skip link a[href=#main-content] present, h1 present and heading levels in order. Wide blocks (CR diff PRE scrollWidth 6545, code file PRE 5220) sit inside overflow-x-auto containers and do not grow the page.",
+"F281": "Declared suite e2e (nwdes examine suite e2e; npm run test:e2e with CHROME_PATH=/tmp/chrome-wrapper.sh BASE_URL=http://127.0.0.1:8011 against the release binary on :8011): first run exited 1 only because core-loop waited 90s for a build to reach 'succeeded' while no queue worker was running (all 4 responsive-shell specs passed even then). After starting ./target/release/kiln queue:work, the re-run exited 0; kept output scratch/suite-output/e2e.status = 'exit 0' and 'all 2 e2e specs passed', including: responsive shell at 390px (top bar, drawer with focus handling, one main, skip link, no horizontal scroll); shell navigation (exactly the matching nav item current on every core route, shared unread count=2 shown as topBarBadge and sidebarBadge on /, /search, /sessions, /notifications, /settings, badge clears and stays cleared after mark-all-read, account block pinned at bottom of sidebar and drawer); command palette (Ctrl-K modal dialog, labelled input, focus inside, arrows move aria-activedescendant, Enter routes to new repository/code/history destinations, Tab trapped, Escape closes and returns focus); 390px route sweep over every read-only core route incl. /builds/44, /change-requests/46 overview/files/diff/plan, code file view, /login, /register: docScrollWidth=390, exposed=0, tab rows wrap, wide code/diff blocks scroll only inside their own container.",
+"F282": "Signed out, /login and /register at 390px: scrollWidth=390 and exactly one <main>, but no skip-to-content link and no shell top bar (page-level centered main without id main-content). The declared e2e suite records the same (skipLinkCount=0, mainCount=1) and passes on fit+one-main only.",
+"F283": "Focus after Inertia navigation: after clicking a content link (home to /notifications) and a drawer nav link (to /sessions), document.activeElement stayed on BODY; <main> carries tabindex=-1 (used as the skip-link target) but was not focused in these samples.",
+"F284": "Visible focus state: tabbing to the skip link gave :focus-visible with outline solid 2px rgb(251,191,36) (amber) on the focused link.",
+"F285": "Unread badge: after two notifications arrived, the shell notifications link showed count '2' on both / and /search at 390px (top-bar icon link text '2'; nav link with badge span). Clicking 'mark all read (2)' on /notifications removed the badge on / (link back to icon-only text, no count span).",
+"F286": "Nav active state: on /, /search, /sessions, /notifications, /settings at both 390px and 1440px exactly one element carries aria-current=page matching the route; repository/CR/issue routes carry none.",
+"F287": "At 1440px the sidebar bottom pins the account block: user name, account email and a sign-out control (sidebar innerText ends with name/email/sign out).",
+"F288": "Cmd-K palette at 390px: Ctrl-K opens [role=dialog][aria-modal=true] labelled 'command palette' with input aria-label='command palette' and focus in the input; ArrowDown/ArrowUp move aria-activedescendant (palette-option-0 to -1); Enter navigated via Inertia to the selected destination (/repositories/60?tab=workflows); options include 'create a repository', the repository itself, 'repo · code', 'repo · history', 'repo · run a workflow'; with the menu button pre-focused, Escape closed the palette and focus returned to that button.",
+"F289": "Auth pages /login and /register have no skip-to-content link and no shell top bar at 390px",
+"F29": "Every document has exactly one main landmark and a skip-to-content link targeting it; pages keep one h1 and logical heading order; focus states stay visible via the existing global :focus-visible ring in resources/css/app.css",
+"F290": "The fixed expectation E2 says every page exposes a skip-to-content link; the signed-out pages render a page-level centered main (no id main-content) and skipLinkCount=0, though they fit 390px with exactly one main and the declared suite passes them on fit+one-main only.",
+"F291": "Observed first-hand in a 390px browser (observation O4) and in the kept suite output; if auth pages are meant to carry the skip link, that is a gap for the shell owner.",
+"F292": "routes /login, /register; observation O4",
+"F293": "Focus does not land on main after Inertia link navigation in my samples",
+"F294": "E2 qualifies this with 'where practical'; after clicking a content link (home to /notifications) and a drawer link (to /sessions) at 390px, activeElement stayed on BODY while main has tabindex=-1 (used as the skip-link target). The declared suite does not assert post-navigation focus and passes.",
+"F295": "Observed first-hand at 390px (observation O9); keyboard/screen-reader users may lose their place on navigation - flagging to the shell owner to confirm whether focus-on-main was intended.",
+"F296": "inertia nav via content and drawer links; observation O9",
+"F297": "Individual (per-notification) read was not exercised first-hand",
+"F298": "E3 says the badge updates after a read-all or an individual read; I observed the badge count 2 and its clearing after mark-all-read (O6) and the suite asserts the same, but no per-row individual-read control was found on /notifications in my probe.",
+"F299": "Not a failure - the row's observable claims held in all sampled moments; recorded so the owner knows individual read was covered only indirectly.",
+"F3": "Read-only core pages (Home, Repository, CR Overview/Files/Diff/Impact, Run, Issue, Sessions, Agent session, Search, Notifications, Settings, Auth) fit 390px with no horizontal page scroll; below md the sidebar collapses to a top bar whose menu button opens a drawer (focus trap, Escape closes, focus returns to the button), and main content has no fixed left margin",
+"F30": "Drawer and command palette are fully keyboard operable: role=dialog, aria-modal=true, labelled input, focus trapped while open, Escape closes, focus returns to the opener; selection follows arrows, not mouse hover",
+"F300": "route /notifications; observation O6, O11",
+"F301": "EXA-1/EXA-2: examine verbs' help runs and refusals are informative",
+"F302": "nwdes examine --help lists and describes every examine verb (ran successfully); a read of a non-public scratch path was refused with WHAT (ReadRefused), WHY (path not in public projection) and HOW (how to fix), satisfying the standing requests for verb help and refusal quality.",
+"F303": "Observed while reading the packet and the kept suite output.",
+"F304": "nwdes examine --help; nwdes examine read --workspace W scratch/... refusal",
+"F31": "Mobile is read-only: editing flows may show a clear note at 390px; no editing capability is promised on phones (out of scope per issue #5)",
+"F32": "Viewport meta width=device-width initial-scale=1 stays in resources/views/app.html; the shell breakpoint is the stock Tailwind md (768px); colors only from the @theme tokens in resources/css/app.css",
+"F33": "Inertia page render through AppLayout (resources/js/app.tsx resolve) with shared props produced by HandleInertiaRequests::share (src/http/middleware/handle_inertia_requests.rs)",
+"F34": "page components under resources/js/pages/**, shell components (command_palette.tsx, focus overlay) under resources/js/components/**",
+"F35": "pages and components consume the shell and shared props; the shell consumes only usePage props; the Rust middleware owns prop production; the frontend calls the backend only through declared routes in src/routes/web.rs",
+"F36": "any core route at viewport 390px has document.documentElement.scrollWidth > 390, or an overlay/keyboard assertion fails",
+"F37": "responsive-shell.mjs fails the step, writes tests/e2e/failure.png with the page URL, and npm run test:e2e exits non-zero",
+"F38": "At viewport 390px, document.documentElement.scrollWidth vs 390 on each core route (Playwright page.evaluate)",
+"F39": "inner-container overflow (allowed for code/diff) from page overflow; the assertion is page-level scrollWidth only, container scroll is asserted separately as overflow-x-auto on the block",
+"F4": "The shell shows where you are and what is waiting: active nav state for Home, Search, Sessions, Notifications and Settings; an unread-notifications count badge in the shell (shared prop) that updates after read-all or an individual read; user name/email/sign-out at the bottom of the sidebar and drawer",
+"F40": "document.querySelectorAll(\"main\").length per rendered route plus presence of a skip link whose href targets the main id",
+"F41": "landmark semantics from raw tag count if a page adds role=main; the law asserts both tag count = 1 and no role=main duplicates",
+"F42": "Shell badge text and aria-current=page attributes in the rendered nav at a given URL",
+"F43": "why a count changed (which notifications were read); it observes only the current shared-prop-derived value",
+"F44": "Focus position during overlay interaction: document.activeElement before open, inside trap after Tab cycles, and after Escape/close",
+"F45": "visual focus ring pixels; it observes focusability order, the visible ring is covered by the global :focus-visible CSS",
+"F46": "two shell renderings are equal iff both have exactly one main, the same skip-link target, and the same active nav href for the current URL; representation (sidebar vs drawer) is not part of equality",
+"F47": "Every rendered document (shell-wrapped routes plus Auth/* and Error) has exactly one main landmark and one skip-to-content link targeting it",
+"F48": "/",
+"F49": "/search",
+"F5": "Every document has exactly one main landmark provided by the shell (page-level main wrappers removed), a skip-to-content link, visible focus states, logical heading order on core pages, and focus moves to the main content after Inertia navigation where practical",
+"F50": "/sessions",
+"F51": "/notifications",
+"F52": "/settings",
+"F53": "/login",
+"F54": "/register",
+"F55": "/repositories/1",
+"F56": "/change-requests/1",
+"F57": "/builds/1",
+"F58": "/agent-runs/1",
+"F59": "/issues/1",
+"F6": "The Cmd-K palette is a proper dialog (role=dialog, aria-modal=true, labelled input) with focus trap and focus return, fully keyboard operable with arrows/Enter/Escape, and includes new destinations as they land (new repository, code, history)",
+"F60": "the route set is closed (core routes in src/routes/web.rs), so exhaustive per-route e2e assertions cover the domain; no generator needed",
+"F61": "While a shell overlay (drawer or palette) is open, Tab/Shift-Tab cycle focus inside it, Escape closes it, and closing returns focus to the element focused before open",
+"F62": "drawer open via menu button at 390px",
+"F63": "palette open via Cmd-K",
+"F64": "Escape from palette input",
+"F65": "overlay click on backdrop",
+"F66": "the overlay interaction set is closed (drawer, palette x open/escape/backdrop/choose), each asserted by keyboard in e2e",
+"F67": "The unread badge equals the shared prop notifications.unread_count after every Inertia navigation (including the redirect after /notifications/read-all)",
+"F68": "before read-all",
+"F69": "after read-all redirect",
+"F7": "npm run test:e2e passes with Playwright assertions: no horizontal overflow at 390px on the core routes, drawer opens/closes with focus handling, active nav state, notification badge, palette keyboard flow, and exactly one main main landmark per page",
+"F70": "after individual read",
+"F71": "the mutation entry points are closed (read-all today, individual read when it lands); each path ends in an Inertia visit that re-shares props",
+"F72": "A fixed w-56 sidebar plus ml-56 main renders without horizontal overflow at a 390px viewport",
+"F73": "224px fixed sidebar overlays content and the 224px left margin leaves ~166px for content whose min widths (tables, code blocks, flex rows) exceed it, so scrollWidth > 390",
+"F74": "any shell-wrapped route at viewport 390px before this feature, e.g. / with the fixed sidebar (app_layout.tsx:79 ml-56)",
+"F75": "at most one nav item is active per URL (activeSection segment-boundary match)",
+"F76": "naive startsWith(/) marks every item active, so the shell lies about where you are (P2 broken)",
+"F77": "usePage().url string from Inertia plus NAV_ITEMS hrefs",
+"F78": "set of aria-current hrefs equals {activeSection(url, href) for one href} observed via DOM",
+"F79": "a page rendering its own nav link with hardcoded aria-current; runtime check is the e2e aria-current assertion",
+"F8": "At 390px the shell shows a top bar with a menu button instead of the fixed 224px sidebar; the button opens a drawer (focus trap, Escape closes, focus returns); main content has no fixed left margin; the document has exactly one main landmark and a skip-to-content link",
+"F80": "the unread badge can only show values the backend counted (no client-side decrement that desyncs from read_at)",
+"F81": "a client-computed count drifts from the database after read-all on another tab/device; shell would promise stale state (P2 broken)",
+"F82": "Notification rows with read_at NULL for the session user",
+"F83": "badge text equals shared prop after each navigation (e2e)",
+"F84": "deserialization of props as any in a page that recomputes; typed SharedProps in resources/js/types makes the prop path explicit, tsc checks the type (gradual typing: construction centralised, predicate not proved)",
+"F85": "exactly one main landmark per document",
+"F86": "duplicate mains break screen-reader landmark navigation and the skip link target (P3 broken)",
+"F87": "page component module from import.meta.glob plus the Auth/Error exclusion list",
+"F88": "querySelectorAll(main).length === 1 per route (e2e)",
+"F89": "a new page adding its own main element; the architectural e2e law over all core routes catches it at runtime (no compile-time DOM check exists in this repo)",
+"F9": "Phone-readable shell skeleton with correct landmarks",
+"F90": "overlay: closed | open, at most one of drawer/palette open at a time (opening one closes the other)",
+"F91": "shell breakpoint view: below-md top bar + drawer | md-and-up fixed sidebar; chosen purely from viewport width",
+"F92": "two main landmarks in one document; two simultaneously open overlays; horizontal page scroll at 390px",
+"F93": "focus-return target when the opener element was unmounted by the navigation that closed the overlay; fallback is #main-content, verified by e2e",
+"F94": "single main landmark + skip link per document",
+"F95": "the AppLayout wrapper in app.tsx resolve() is the only main producer for shell pages; Auth/Error exclusion keeps their own single main; e2e law asserts main count = 1 on all core routes (not yet run: design phase)",
+"F96": "shell shell-view states (top bar vs sidebar) and overlay open/closed",
+"F97": "both breakpoint views and both overlay states are reachable by construction (viewport resize; menu button / Cmd-K); e2e exercises each at least once",
+"F98": "every promise P1-P5 is reachable from the driving port (Inertia render through AppLayout + declared routes)",
+"F99": "each slice drives real routes in tests/e2e/responsive-shell.mjs; no behavior is internal-only"
+},
+"outside": {
+"notes": [
+{
+"how": "F291",
+"locator": "F292",
+"what": "F289",
+"why": "F290"
+},
+{
+"how": "F295",
+"locator": "F296",
+"what": "F293",
+"why": "F294"
+},
+{
+"how": "F299",
+"locator": "F300",
+"what": "F297",
+"why": "F298"
+},
+{
+"how": "F303",
+"locator": "F304",
+"what": "F301",
+"why": "F302"
+}
+]
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+}
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F8",
+"promises": [
+"P1",
+"P3"
+],
+"work": {
+"size": "L",
+"value": "F9"
+}
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F10",
+"promises": [
+"P2"
+],
+"work": {
+"size": "M",
+"value": "F11"
+}
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S3",
+"observation": "F12",
+"promises": [
+"P4"
+],
+"work": {
+"size": "M",
+"value": "F13"
+}
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S4",
+"observation": "F14",
+"promises": [
+"P1"
+],
+"work": {
+"size": "L",
+"value": "F15"
+}
+},
+{
+"depends_on": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"id": "S5",
+"observation": "F16",
+"promises": [
+"P5"
+],
+"work": {
+"size": "M",
+"value": "F17"
+}
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "responsive-shell",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "L",
+"value": "F2"
+}
 }

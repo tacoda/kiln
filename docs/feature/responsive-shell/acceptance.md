@@ -576,4 +576,100 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+At 390x844 signed in, the shell renders a top bar with a menu button (aria-label=menu, aria-expanded) instead of the fixed sidebar; main#main-content has computed margin-left 0px at 390 (md:ml-56 applies only at md+). At 1440x900 the fixed sidebar (224px at x=0) is visible, the menu button is hidden, and main margin-left is 224px.
+```
+
+```text
+At 390px the menu button opens a drawer with role=dialog aria-modal=true; focus is inside on open; 12 Tab presses kept focus inside the drawer; Escape closed it and focus returned to the menu button (activeElement=BUTTON menu); the drawer bottom shows the user name, account email and a sign-out control.
+```
+
+```text
+Own 390px route sweep (/, /search, /sessions, /notifications, /settings, /repositories/61 with history/code/code/app.js?ref=dev/commits/dev, /change-requests/43 with /files /diff /plan, /issues/22): documentElement.scrollWidth=390 on every route, exactly one <main>, skip link a[href=#main-content] present, h1 present and heading levels in order. Wide blocks (CR diff PRE scrollWidth 6545, code file PRE 5220) sit inside overflow-x-auto containers and do not grow the page.
+```
+
+```text
+Declared suite e2e (nwdes examine suite e2e; npm run test:e2e with CHROME_PATH=/tmp/chrome-wrapper.sh BASE_URL=http://127.0.0.1:8011 against the release binary on :8011): first run exited 1 only because core-loop waited 90s for a build to reach 'succeeded' while no queue worker was running (all 4 responsive-shell specs passed even then). After starting ./target/release/kiln queue:work, the re-run exited 0; kept output scratch/suite-output/e2e.status = 'exit 0' and 'all 2 e2e specs passed', including: responsive shell at 390px (top bar, drawer with focus handling, one main, skip link, no horizontal scroll); shell navigation (exactly the matching nav item current on every core route, shared unread count=2 shown as topBarBadge and sidebarBadge on /, /search, /sessions, /notifications, /settings, badge clears and stays cleared after mark-all-read, account block pinned at bottom of sidebar and drawer); command palette (Ctrl-K modal dialog, labelled input, focus inside, arrows move aria-activedescendant, Enter routes to new repository/code/history destinations, Tab trapped, Escape closes and returns focus); 390px route sweep over every read-only core route incl. /builds/44, /change-requests/46 overview/files/diff/plan, code file view, /login, /register: docScrollWidth=390, exposed=0, tab rows wrap, wide code/diff blocks scroll only inside their own container.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Own 390px route sweep (/, /search, /sessions, /notifications, /settings, /repositories/61 with history/code/code/app.js?ref=dev/commits/dev, /change-requests/43 with /files /diff /plan, /issues/22): documentElement.scrollWidth=390 on every route, exactly one <main>, skip link a[href=#main-content] present, h1 present and heading levels in order. Wide blocks (CR diff PRE scrollWidth 6545, code file PRE 5220) sit inside overflow-x-auto containers and do not grow the page.
+```
+
+```text
+Signed out, /login and /register at 390px: scrollWidth=390 and exactly one <main>, but no skip-to-content link and no shell top bar (page-level centered main without id main-content). The declared e2e suite records the same (skipLinkCount=0, mainCount=1) and passes on fit+one-main only.
+```
+
+```text
+Focus after Inertia navigation: after clicking a content link (home to /notifications) and a drawer nav link (to /sessions), document.activeElement stayed on BODY; <main> carries tabindex=-1 (used as the skip-link target) but was not focused in these samples.
+```
+
+```text
+Visible focus state: tabbing to the skip link gave :focus-visible with outline solid 2px rgb(251,191,36) (amber) on the focused link.
+```
+
+```text
+Declared suite e2e (nwdes examine suite e2e; npm run test:e2e with CHROME_PATH=/tmp/chrome-wrapper.sh BASE_URL=http://127.0.0.1:8011 against the release binary on :8011): first run exited 1 only because core-loop waited 90s for a build to reach 'succeeded' while no queue worker was running (all 4 responsive-shell specs passed even then). After starting ./target/release/kiln queue:work, the re-run exited 0; kept output scratch/suite-output/e2e.status = 'exit 0' and 'all 2 e2e specs passed', including: responsive shell at 390px (top bar, drawer with focus handling, one main, skip link, no horizontal scroll); shell navigation (exactly the matching nav item current on every core route, shared unread count=2 shown as topBarBadge and sidebarBadge on /, /search, /sessions, /notifications, /settings, badge clears and stays cleared after mark-all-read, account block pinned at bottom of sidebar and drawer); command palette (Ctrl-K modal dialog, labelled input, focus inside, arrows move aria-activedescendant, Enter routes to new repository/code/history destinations, Tab trapped, Escape closes and returns focus); 390px route sweep over every read-only core route incl. /builds/44, /change-requests/46 overview/files/diff/plan, code file view, /login, /register: docScrollWidth=390, exposed=0, tab rows wrap, wide code/diff blocks scroll only inside their own container.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+At 390px the menu button opens a drawer with role=dialog aria-modal=true; focus is inside on open; 12 Tab presses kept focus inside the drawer; Escape closed it and focus returned to the menu button (activeElement=BUTTON menu); the drawer bottom shows the user name, account email and a sign-out control.
+```
+
+```text
+Unread badge: after two notifications arrived, the shell notifications link showed count '2' on both / and /search at 390px (top-bar icon link text '2'; nav link with badge span). Clicking 'mark all read (2)' on /notifications removed the badge on / (link back to icon-only text, no count span).
+```
+
+```text
+Nav active state: on /, /search, /sessions, /notifications, /settings at both 390px and 1440px exactly one element carries aria-current=page matching the route; repository/CR/issue routes carry none.
+```
+
+```text
+At 1440px the sidebar bottom pins the account block: user name, account email and a sign-out control (sidebar innerText ends with name/email/sign out).
+```
+
+```text
+Declared suite e2e (nwdes examine suite e2e; npm run test:e2e with CHROME_PATH=/tmp/chrome-wrapper.sh BASE_URL=http://127.0.0.1:8011 against the release binary on :8011): first run exited 1 only because core-loop waited 90s for a build to reach 'succeeded' while no queue worker was running (all 4 responsive-shell specs passed even then). After starting ./target/release/kiln queue:work, the re-run exited 0; kept output scratch/suite-output/e2e.status = 'exit 0' and 'all 2 e2e specs passed', including: responsive shell at 390px (top bar, drawer with focus handling, one main, skip link, no horizontal scroll); shell navigation (exactly the matching nav item current on every core route, shared unread count=2 shown as topBarBadge and sidebarBadge on /, /search, /sessions, /notifications, /settings, badge clears and stays cleared after mark-all-read, account block pinned at bottom of sidebar and drawer); command palette (Ctrl-K modal dialog, labelled input, focus inside, arrows move aria-activedescendant, Enter routes to new repository/code/history destinations, Tab trapped, Escape closes and returns focus); 390px route sweep over every read-only core route incl. /builds/44, /change-requests/46 overview/files/diff/plan, code file view, /login, /register: docScrollWidth=390, exposed=0, tab rows wrap, wide code/diff blocks scroll only inside their own container.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+Declared suite e2e (nwdes examine suite e2e; npm run test:e2e with CHROME_PATH=/tmp/chrome-wrapper.sh BASE_URL=http://127.0.0.1:8011 against the release binary on :8011): first run exited 1 only because core-loop waited 90s for a build to reach 'succeeded' while no queue worker was running (all 4 responsive-shell specs passed even then). After starting ./target/release/kiln queue:work, the re-run exited 0; kept output scratch/suite-output/e2e.status = 'exit 0' and 'all 2 e2e specs passed', including: responsive shell at 390px (top bar, drawer with focus handling, one main, skip link, no horizontal scroll); shell navigation (exactly the matching nav item current on every core route, shared unread count=2 shown as topBarBadge and sidebarBadge on /, /search, /sessions, /notifications, /settings, badge clears and stays cleared after mark-all-read, account block pinned at bottom of sidebar and drawer); command palette (Ctrl-K modal dialog, labelled input, focus inside, arrows move aria-activedescendant, Enter routes to new repository/code/history destinations, Tab trapped, Escape closes and returns focus); 390px route sweep over every read-only core route incl. /builds/44, /change-requests/46 overview/files/diff/plan, code file view, /login, /register: docScrollWidth=390, exposed=0, tab rows wrap, wide code/diff blocks scroll only inside their own container.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+Cmd-K palette at 390px: Ctrl-K opens [role=dialog][aria-modal=true] labelled 'command palette' with input aria-label='command palette' and focus in the input; ArrowDown/ArrowUp move aria-activedescendant (palette-option-0 to -1); Enter navigated via Inertia to the selected destination (/repositories/60?tab=workflows); options include 'create a repository', the repository itself, 'repo · code', 'repo · history', 'repo · run a workflow'; with the menu button pre-focused, Escape closed the palette and focus returned to that button.
+```
+
+```text
+Declared suite e2e (nwdes examine suite e2e; npm run test:e2e with CHROME_PATH=/tmp/chrome-wrapper.sh BASE_URL=http://127.0.0.1:8011 against the release binary on :8011): first run exited 1 only because core-loop waited 90s for a build to reach 'succeeded' while no queue worker was running (all 4 responsive-shell specs passed even then). After starting ./target/release/kiln queue:work, the re-run exited 0; kept output scratch/suite-output/e2e.status = 'exit 0' and 'all 2 e2e specs passed', including: responsive shell at 390px (top bar, drawer with focus handling, one main, skip link, no horizontal scroll); shell navigation (exactly the matching nav item current on every core route, shared unread count=2 shown as topBarBadge and sidebarBadge on /, /search, /sessions, /notifications, /settings, badge clears and stays cleared after mark-all-read, account block pinned at bottom of sidebar and drawer); command palette (Ctrl-K modal dialog, labelled input, focus inside, arrows move aria-activedescendant, Enter routes to new repository/code/history destinations, Tab trapped, Escape closes and returns focus); 390px route sweep over every read-only core route incl. /builds/44, /change-requests/46 overview/files/diff/plan, code file view, /login, /register: docScrollWidth=390, exposed=0, tab rows wrap, wide code/diff blocks scroll only inside their own container.
+```

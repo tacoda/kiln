@@ -1,2763 +1,2369 @@
 <!doctype html>
-<html>
-    <head>
-        <meta charset="utf-8" />
-        <style>
-            :root {
-                /* The font stack is inlined here because the nwdes renderer injects only
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
      this stylesheet; the nwave_ai page builder takes the same stack from
      manifest.json. Both carriers are pinned by tests. */
-                --nwave-font-stack: 'Lato', -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-                --paper: #131316;
-                --ink: #f2f2f2;
-                --muted: #a3a3a8;
-                --rule: #313135;
-                --panel: #181820;
-                --raised: #1f1f24;
-                --accent: #fbcf09;
-                --accent-soft: rgba(251, 207, 9, 0.14);
-                --ready: #0f766e;
-                --wip: #1d4ed8;
-                --done: #15803d;
-                --quar: #a16207;
-                --cont: #7e22ce;
-                --guard: #475569;
-                --dsn: #c2410c;
-                --keep: #15803d;
-                --simp: #1d4ed8;
-                --drop: #b91c1c;
-                --unk: #6b7280;
-            }
-            @media (prefers-color-scheme: dark) {
-                :root {
-                    --paper: #131316;
-                    --ink: #f2f2f2;
-                    --muted: #a3a3a8;
-                    --rule: #313135;
-                    --panel: #181820;
-                    --raised: #1f1f24;
-                    --accent: #fbcf09;
-                    --accent-soft: rgba(251, 207, 9, 0.14);
-                    --ready: #5eead4;
-                    --wip: #93c5fd;
-                    --done: #86efac;
-                    --quar: #fcd34d;
-                    --cont: #d8b4fe;
-                    --guard: #94a3b8;
-                    --dsn: #fb923c;
-                    --keep: #86efac;
-                    --simp: #93c5fd;
-                    --drop: #fca5a5;
-                    --unk: #9ca3af;
-                }
-            }
-            :root[data-theme='light'] {
-                --paper: #131316;
-                --ink: #f2f2f2;
-                --muted: #a3a3a8;
-                --rule: #313135;
-                --panel: #181820;
-                --raised: #1f1f24;
-                --accent: #fbcf09;
-                --accent-soft: rgba(251, 207, 9, 0.14);
-                --ready: #0f766e;
-                --wip: #1d4ed8;
-                --done: #15803d;
-                --quar: #a16207;
-                --cont: #7e22ce;
-                --guard: #475569;
-                --dsn: #c2410c;
-                --keep: #15803d;
-                --simp: #1d4ed8;
-                --drop: #b91c1c;
-                --unk: #6b7280;
-            }
-            :root[data-theme='dark'] {
-                --paper: #131316;
-                --ink: #f2f2f2;
-                --muted: #a3a3a8;
-                --rule: #313135;
-                --panel: #181820;
-                --raised: #1f1f24;
-                --accent: #fbcf09;
-                --accent-soft: rgba(251, 207, 9, 0.14);
-                --ready: #5eead4;
-                --wip: #93c5fd;
-                --done: #86efac;
-                --quar: #fcd34d;
-                --cont: #d8b4fe;
-                --guard: #94a3b8;
-                --dsn: #fb923c;
-                --keep: #86efac;
-                --simp: #93c5fd;
-                --drop: #fca5a5;
-                --unk: #9ca3af;
-            }
-            * {
-                box-sizing: border-box;
-            }
-            body {
-                margin: 0;
-                background: var(--paper);
-                color: var(--ink);
-                font-family: var(--nwave-font-stack);
-                font-size: 15px;
-                line-height: 1.62;
-                -webkit-font-smoothing: antialiased;
-            }
-            .wrap {
-                max-width: 1180px;
-                margin: 0 auto;
-                padding: 2.5rem 1.5rem 6rem;
-                display: flex;
-                flex-direction: column;
-                gap: 1.1rem;
-            }
-            .brandbar {
-                background: #131316;
-                border-radius: 4px;
-                padding: 0.7rem 1rem;
-                display: flex;
-                align-items: center;
-            }
-            .brandbar-logo {
-                height: 1.9rem;
-                width: auto;
-                display: block;
-            }
-            .provenance {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 0.5rem 0.9rem;
-                align-items: baseline;
-                background: var(--accent-soft);
-                border-left: 3px solid var(--accent);
-                padding: 0.7rem 0.95rem;
-                border-radius: 0 4px 4px 0;
-                font-size: 0.8rem;
-                color: var(--muted);
-            }
-            .provenance strong {
-                color: var(--ink);
-                font-weight: 600;
-            }
-            .provenance code {
-                background: none;
-                padding: 0;
-                color: var(--accent);
-            }
-            h1,
-            h2,
-            h3,
-            h4 {
-                text-wrap: balance;
-                line-height: 1.22;
-                margin: 0;
-                font-weight: 640;
-            }
-            h1 {
-                font-size: 1.9rem;
-                letter-spacing: -0.018em;
-                margin-top: 0.6rem;
-            }
-            h2 {
-                font-size: 1.28rem;
-                letter-spacing: -0.01em;
-                margin-top: 2.2rem;
-                padding-bottom: 0.4rem;
-                border-bottom: 1px solid var(--rule);
-            }
-            h3 {
-                font-size: 1.02rem;
-                margin-top: 1.5rem;
-                color: var(--accent);
-            }
-            h4 {
-                font-size: 0.9rem;
-                margin-top: 1.1rem;
-                text-transform: uppercase;
-                letter-spacing: 0.07em;
-                color: var(--muted);
-            }
-            p {
-                margin: 0;
-                max-width: 74ch;
-            }
-            ul,
-            ol {
-                margin: 0;
-                padding-left: 1.3rem;
-                display: flex;
-                flex-direction: column;
-                gap: 0.35rem;
-                max-width: 74ch;
-            }
-            hr {
-                border: 0;
-                border-top: 1px solid var(--rule);
-                margin: 1.6rem 0;
-                width: 100%;
-            }
-            a {
-                color: var(--accent);
-                text-decoration-thickness: 1px;
-                text-underline-offset: 2px;
-            }
-            a:focus-visible,
-            summary:focus-visible {
-                outline: 2px solid var(--accent);
-                outline-offset: 2px;
-            }
-            code {
-                font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-                font-size: 0.86em;
-                background: var(--accent-soft);
-                padding: 0.1em 0.34em;
-                border-radius: 3px;
-            }
-            pre {
-                background: var(--panel);
-                border: 1px solid var(--rule);
-                border-radius: 5px;
-                padding: 1rem 1.1rem;
-                overflow-x: auto;
-                margin: 0;
-                font-size: 0.78rem;
-                line-height: 1.5;
-            }
-            pre code {
-                background: none;
-                padding: 0;
-                font-size: inherit;
-            }
-            blockquote {
-                margin: 0;
-                padding: 0.75rem 1rem;
-                background: var(--panel);
-                border-left: 3px solid var(--quar);
-                border-radius: 0 4px 4px 0;
-                color: var(--muted);
-                max-width: 74ch;
-            }
-            .tablewrap {
-                overflow-x: auto;
-                border: 1px solid var(--rule);
-                border-radius: 5px;
-                background: var(--panel);
-            }
-            table {
-                border-collapse: collapse;
-                width: 100%;
-                font-size: 0.83rem;
-                font-variant-numeric: tabular-nums;
-            }
-            th {
-                position: sticky;
-                top: 0;
-                background: var(--panel);
-                text-align: left;
-                font-size: 0.72rem;
-                text-transform: uppercase;
-                letter-spacing: 0.06em;
-                color: var(--muted);
-                font-weight: 620;
-                padding: 0.6rem 0.75rem;
-                border-bottom: 1px solid var(--rule);
-                white-space: nowrap;
-            }
-            td {
-                padding: 0.55rem 0.75rem;
-                border-bottom: 1px solid var(--rule);
-                vertical-align: top;
-            }
-            tbody tr:last-child td {
-                border-bottom: 0;
-            }
-            .chip {
-                display: inline-block;
-                padding: 0.12em 0.55em;
-                border-radius: 100px;
-                font-size: 0.7rem;
-                font-weight: 650;
-                letter-spacing: 0.03em;
-                white-space: nowrap;
-                border: 1px solid currentColor;
-            }
-            .s-ready {
-                color: var(--ready);
-            }
-            .s-wip {
-                color: var(--wip);
-            }
-            .s-done {
-                color: var(--done);
-            }
-            .s-quar {
-                color: var(--quar);
-            }
-            .s-cont {
-                color: var(--cont);
-            }
-            .s-guard {
-                color: var(--guard);
-            }
-            .s-dsn {
-                color: var(--dsn);
-            }
-            .v-keep {
-                color: var(--keep);
-            }
-            .v-simp {
-                color: var(--simp);
-            }
-            .v-drop {
-                color: var(--drop);
-            }
-            .v-unk {
-                color: var(--unk);
-            }
-            /* --- directory tree: connectors drawn with borders, not characters,
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
    so the chips stay aligned regardless of name length --- */
-            .treewrap {
-                border: 1px solid var(--rule);
-                border-radius: 5px;
-                background: var(--panel);
-                padding: 0.9rem 1.1rem;
-                overflow-x: auto;
-            }
-            ul.tree {
-                list-style: none;
-                margin: 0;
-                padding: 0;
-                display: block;
-                max-width: none;
-                font-size: 0.83rem;
-                line-height: 1.5;
-            }
-            ul.tree ul.tree {
-                margin-left: 0.62rem;
-                padding-left: 0.95rem;
-                border-left: 1px solid var(--rule);
-            }
-            ul.tree li {
-                position: relative;
-                padding: 0.16rem 0 0.16rem 0.95rem;
-                margin: 0;
-            }
-            ul.tree ul.tree > li::before {
-                content: '';
-                position: absolute;
-                left: -0.95rem;
-                top: 0.72rem;
-                width: 0.82rem;
-                border-top: 1px solid var(--rule);
-            }
-            ul.tree ul.tree > li:last-child::after {
-                content: '';
-                position: absolute;
-                left: -1.02rem;
-                top: 0.75rem;
-                bottom: 0;
-                width: 1px;
-                background: var(--panel);
-            }
-            ul.tree summary {
-                cursor: pointer;
-                list-style: none;
-                padding: 0.16rem 0;
-                margin-left: -0.95rem;
-                padding-left: 0.95rem;
-                border-radius: 3px;
-            }
-            ul.tree summary::-webkit-details-marker {
-                display: none;
-            }
-            ul.tree summary::before {
-                content: '▾';
-                position: absolute;
-                left: -0.15rem;
-                color: var(--muted);
-                font-size: 0.7rem;
-                transition: transform 0.12s ease;
-            }
-            ul.tree details:not([open]) > summary::before {
-                content: '▸';
-            }
-            ul.tree summary:hover {
-                background: var(--accent-soft);
-            }
-            ul.tree summary:focus-visible {
-                outline: 2px solid var(--accent);
-                outline-offset: 1px;
-            }
-            .t-id {
-                font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-                font-weight: 650;
-                color: var(--accent);
-                margin-right: 0.55rem;
-                white-space: nowrap;
-            }
-            .t-name {
-                color: var(--ink);
-                margin-right: 0.55rem;
-            }
-            .t-badge {
-                display: inline-block;
-                font-size: 0.7rem;
-                color: var(--muted);
-                border: 1px solid var(--rule);
-                border-radius: 3px;
-                padding: 0.02em 0.4em;
-                margin-right: 0.35rem;
-                white-space: nowrap;
-            }
-            li.t-branch > details > summary .t-id {
-                font-size: 0.86rem;
-                letter-spacing: 0.01em;
-            }
-            /* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
-            li.row-s-done > .t-name,
-            li.row-s-done > details > summary .t-name {
-                color: var(--done);
-                text-decoration: line-through;
-                text-decoration-thickness: 1px;
-                opacity: 0.82;
-            }
-            li.row-s-done > .t-id,
-            li.row-s-done > details > summary .t-id {
-                color: var(--done);
-            }
-            li.row-s-wip > .t-name,
-            li.row-s-wip > details > summary .t-name {
-                color: var(--wip);
-                font-weight: 560;
-            }
-            li.row-s-wip > .t-id,
-            li.row-s-wip > details > summary .t-id {
-                color: var(--wip);
-            }
-            li.row-s-wip > details > summary {
-                background: color-mix(in srgb, var(--wip) 9%, transparent);
-                border-left: 2px solid var(--wip);
-                margin-left: -1.15rem;
-                padding-left: 1.1rem;
-            }
-            li.row-s-quar > .t-name,
-            li.row-s-quar > details > summary .t-name {
-                color: var(--muted);
-                opacity: 0.72;
-            }
-            li.row-s-cont > .t-name,
-            li.row-s-cont > details > summary .t-name {
-                color: var(--cont);
-            }
-            li.row-s-dsn > .t-name,
-            li.row-s-dsn > details > summary .t-name {
-                color: var(--dsn);
-            }
-            li.row-s-dsn > .t-id,
-            li.row-s-dsn > details > summary .t-id {
-                color: var(--dsn);
-            }
-            /* leaf with detail: closed by default, so the tree stays scannable
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
    and the full row is a click away instead of a table to search */
-            li.t-has-detail > details > summary::before {
-                content: '›';
-                font-size: 0.85rem;
-            }
-            li.t-has-detail > details[open] > summary::before {
-                content: '⌄';
-                font-size: 0.7rem;
-            }
-            li.t-has-detail > details[open] > summary {
-                background: var(--accent-soft);
-            }
-            dl.t-detail {
-                display: grid;
-                grid-template-columns: auto 1fr;
-                gap: 0.28rem 0.9rem;
-                margin: 0.45rem 0 0.6rem 0.3rem;
-                padding: 0.6rem 0.8rem;
-                font-size: 0.78rem;
-                background: var(--paper);
-                border: 1px solid var(--rule);
-                border-radius: 4px;
-            }
-            dl.t-detail dt {
-                color: var(--muted);
-                font-size: 0.7rem;
-                text-transform: uppercase;
-                letter-spacing: 0.05em;
-                font-weight: 620;
-                white-space: nowrap;
-                padding-top: 0.06rem;
-            }
-            dl.t-detail dd {
-                margin: 0;
-                color: var(--ink);
-            }
-            @media (max-width: 640px) {
-                .wrap {
-                    padding: 1.5rem 1rem 4rem;
-                }
-                h1 {
-                    font-size: 1.5rem;
-                }
-            }
-            @media (prefers-reduced-motion: reduce) {
-                * {
-                    animation: none !important;
-                    transition: none !important;
-                }
-            }
-        </style>
-    </head>
-    <body>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
-            <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
-            <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
-                <path
-                    d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
-                    fill="#fbcf09"
-                    aria-label="n"
-                />
-                <path
-                    fill="#ffffff"
-                    d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
-                    aria-label="Wave"
-                />
-            </g>
-        </svg>
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
 
-        <h1>Architecture brief: responsive-shell</h1>
+<h1>Architecture brief: responsive-shell</h1>
 
-        <h2>Paradigm</h2>
+<h2>Paradigm</h2>
 
-        <p>object_oriented</p>
+<p>object_oriented</p>
 
-        <h2>Shared records</h2>
+<h2>Shared records</h2>
 
-        <h3>Decisions</h3>
+<h3>Decisions</h3>
 
-        <h4>D1</h4>
+<h4>D1</h4>
 
-        <pre><code>Shell breakpoint is Tailwind md (768px): below md the fixed w-56 sidebar and ml-56 main margin are replaced by a top bar with a menu button opening a drawer; at md and up the current sidebar layout is kept (sidebar md:fixed md:w-56, main md:ml-56)
+<pre><code>Shell breakpoint is Tailwind md (768px): below md the fixed w-56 sidebar and ml-56 main margin are replaced by a top bar with a menu button opening a drawer; at md and up the current sidebar layout is kept (sidebar md:fixed md:w-56, main md:ml-56)
 </code></pre>
-        <p>Governed slices: S1</p>
+<p>Governed slices: S1</p>
 
-        <h4>D2</h4>
+<h4>D2</h4>
 
-        <pre><code>AppLayout owns the single &lt;main&gt; landmark of every shell-wrapped document (id main-content, tabIndex -1); app.tsx keeps excluding Auth/* and Error from the wrapper, so Login/Register/Error keep exactly one own &lt;main&gt;; no page component renders &lt;main&gt;
+<pre><code>AppLayout owns the single &lt;main&gt; landmark of every shell-wrapped document (id main-content, tabIndex -1); app.tsx keeps excluding Auth/* and Error from the wrapper, so Login/Register/Error keep exactly one own &lt;main&gt;; no page component renders &lt;main&gt;
 </code></pre>
-        <p>Governed slices: S1</p>
+<p>Governed slices: S1</p>
 
-        <h4>D3</h4>
+<h4>D3</h4>
 
-        <pre><code>Skip-to-content link is the first focusable element of the shell and targets #main-content; after each Inertia navigation app.tsx (router on finish) moves focus to #main-content unless focus is already inside it (e.g. an open palette)
+<pre><code>Skip-to-content link is the first focusable element of the shell and targets #main-content; after each Inertia navigation app.tsx (router on finish) moves focus to #main-content unless focus is already inside it (e.g. an open palette)
 </code></pre>
-        <p>Governed slices: S1</p>
+<p>Governed slices: S1</p>
 
-        <h4>D4</h4>
+<h4>D4</h4>
 
-        <pre><code>One owner for overlay focus rules: resources/js/lib/focus.ts exports useFocusTrap (Tab/Shift-Tab cycle inside the overlay, Escape closes, focus returns to the element focused before open); the mobile drawer and the command palette both consume it
+<pre><code>One owner for overlay focus rules: resources/js/lib/focus.ts exports useFocusTrap (Tab/Shift-Tab cycle inside the overlay, Escape closes, focus returns to the element focused before open); the mobile drawer and the command palette both consume it
 </code></pre>
-        <p>Governed slices: S1, S3</p>
+<p>Governed slices: S1, S3</p>
 
-        <h4>D5</h4>
+<h4>D5</h4>
 
-        <pre><code>Active nav is derived, not stored: constructor activeSection(currentUrl, href) matches on path segments (href / only active on /) and renders aria-current=page; nav items come from one NAV_ITEMS list in the layout shared by sidebar and drawer
+<pre><code>Active nav is derived, not stored: constructor activeSection(currentUrl, href) matches on path segments (href / only active on /) and renders aria-current=page; nav items come from one NAV_ITEMS list in the layout shared by sidebar and drawer
 </code></pre>
-        <p>Governed slices: S2</p>
+<p>Governed slices: S2</p>
 
-        <h4>D6</h4>
+<h4>D6</h4>
 
-        <pre><code>Unread notifications count is a shared Inertia prop notifications.unread_count produced once in HandleInertiaRequests::share (COUNT Notification WHERE user_id = user AND read_at IS NULL); the shell badge reads it and refreshes on any Inertia visit/redirect after read-all or an individual read
+<pre><code>Unread notifications count is a shared Inertia prop notifications.unread_count produced once in HandleInertiaRequests::share (COUNT Notification WHERE user_id = user AND read_at IS NULL); the shell badge reads it and refreshes on any Inertia visit/redirect after read-all or an individual read
 </code></pre>
-        <p>Governed slices: S2</p>
+<p>Governed slices: S2</p>
 
-        <h4>D7</h4>
+<h4>D7</h4>
 
-        <pre><code>Palette destinations are produced server-side in palette() (handle_inertia_requests.rs) and extended per repository with code (/repositories/{id}/code) and history (/repositories/{id}/history) next to the existing new-repository entry; the palette filters and navigates client-side with arrows/Enter/Escape and aria-activedescendant
+<pre><code>Palette destinations are produced server-side in palette() (handle_inertia_requests.rs) and extended per repository with code (/repositories/{id}/code) and history (/repositories/{id}/history) next to the existing new-repository entry; the palette filters and navigates client-side with arrows/Enter/Escape and aria-activedescendant
 </code></pre>
-        <p>Governed slices: S3</p>
+<p>Governed slices: S3</p>
 
-        <h4>D8</h4>
+<h4>D8</h4>
 
-        <pre><code>390px overflow policy: flex/grid children get min-w-0, rows use flex-wrap, fixed widths above 390px are removed, long tokens (SHAs, URLs, repo names) wrap (break-all) or truncate, and code/diff/CodeMirror blocks scroll only inside their own overflow-x-auto container
+<pre><code>390px overflow policy: flex/grid children get min-w-0, rows use flex-wrap, fixed widths above 390px are removed, long tokens (SHAs, URLs, repo names) wrap (break-all) or truncate, and code/diff/CodeMirror blocks scroll only inside their own overflow-x-auto container
 </code></pre>
-        <p>Governed slices: S4</p>
+<p>Governed slices: S4</p>
 
-        <h4>D9</h4>
+<h4>D9</h4>
 
-        <pre><code>E2E split: new tests/e2e/responsive-shell.mjs runs the 390px/keyboard assertions and npm run test:e2e chains core-loop.mjs then responsive-shell.mjs; browser launch + register helper shared via tests/e2e/lib.mjs; core-loop.mjs keeps its 1440px viewport
+<pre><code>E2E split: new tests/e2e/responsive-shell.mjs runs the 390px/keyboard assertions and npm run test:e2e chains core-loop.mjs then responsive-shell.mjs; browser launch + register helper shared via tests/e2e/lib.mjs; core-loop.mjs keeps its 1440px viewport
 </code></pre>
-        <p>Governed slices: S5</p>
+<p>Governed slices: S5</p>
 
-        <h4>D10</h4>
+<h4>D10</h4>
 
-        <pre><code>Formal verification: no Quint/TLA+/Agda model for any claim. No model for the drawer/palette focus protocol: single actor, no shared mutable state across actors, and every transition (open, Tab cycle, Escape, choose) is executed by keyboard steps against the real DOM in tests/e2e/responsive-shell.mjs. No model for the unread badge: single writer (mark_read via /notifications/read-all) with the count re-derived per request in share(), checked by tests/notifications.rs. No model for the single-main invariant: no state, a static DOM property checked per route. Liveness non-applicable (recorded in the Liveness closure); claim-to-checker map: all claims -&gt; Playwright e2e + cargo feature tests, none -&gt; model checker
+<pre><code>Formal verification: no Quint/TLA+/Agda model for any claim. No model for the drawer/palette focus protocol: single actor, no shared mutable state across actors, and every transition (open, Tab cycle, Escape, choose) is executed by keyboard steps against the real DOM in tests/e2e/responsive-shell.mjs. No model for the unread badge: single writer (mark_read via /notifications/read-all) with the count re-derived per request in share(), checked by tests/notifications.rs. No model for the single-main invariant: no state, a static DOM property checked per route. Liveness non-applicable (recorded in the Liveness closure); claim-to-checker map: all claims -&gt; Playwright e2e + cargo feature tests, none -&gt; model checker
 </code></pre>
 
-        <h3>Constraints</h3>
+<h3>Constraints</h3>
 
-        <h4>K1</h4>
+<h4>K1</h4>
 
-        <pre><code>At a 390px viewport every read-only core route (/, /repositories/{id}, change-request overview/files-view/diff/impact, /builds/{id}, /issues/{id}, /sessions, /agent-runs/{id}, /search, /notifications, /settings, /login, /register) has document.documentElement.scrollWidth &lt;= 390; code/diff/CodeMirror containers may scroll inside their own overflow-x-auto box only
+<pre><code>At a 390px viewport every read-only core route (/, /repositories/{id}, change-request overview/files-view/diff/impact, /builds/{id}, /issues/{id}, /sessions, /agent-runs/{id}, /search, /notifications, /settings, /login, /register) has document.documentElement.scrollWidth &lt;= 390; code/diff/CodeMirror containers may scroll inside their own overflow-x-auto box only
 </code></pre>
-        <p>Governed slices: S1, S4</p>
+<p>Governed slices: S1, S4</p>
 
-        <h4>K2</h4>
+<h4>K2</h4>
 
-        <pre><code>Every document has exactly one main landmark and a skip-to-content link targeting it; pages keep one h1 and logical heading order; focus states stay visible via the existing global :focus-visible ring in resources/css/app.css
+<pre><code>Every document has exactly one main landmark and a skip-to-content link targeting it; pages keep one h1 and logical heading order; focus states stay visible via the existing global :focus-visible ring in resources/css/app.css
 </code></pre>
-        <p>Governed slices: S1</p>
+<p>Governed slices: S1</p>
 
-        <h4>K3</h4>
+<h4>K3</h4>
 
-        <pre><code>Drawer and command palette are fully keyboard operable: role=dialog, aria-modal=true, labelled input, focus trapped while open, Escape closes, focus returns to the opener; selection follows arrows, not mouse hover
+<pre><code>Drawer and command palette are fully keyboard operable: role=dialog, aria-modal=true, labelled input, focus trapped while open, Escape closes, focus returns to the opener; selection follows arrows, not mouse hover
 </code></pre>
-        <p>Governed slices: S1, S3</p>
+<p>Governed slices: S1, S3</p>
 
-        <h4>K4</h4>
+<h4>K4</h4>
 
-        <pre><code>Mobile is read-only: editing flows may show a clear note at 390px; no editing capability is promised on phones (out of scope per issue #5)
+<pre><code>Mobile is read-only: editing flows may show a clear note at 390px; no editing capability is promised on phones (out of scope per issue #5)
 </code></pre>
-        <p>Governed slices: S4</p>
+<p>Governed slices: S4</p>
 
-        <h4>K5</h4>
+<h4>K5</h4>
 
-        <pre><code>Viewport meta width=device-width initial-scale=1 stays in resources/views/app.html; the shell breakpoint is the stock Tailwind md (768px); colors only from the @theme tokens in resources/css/app.css
+<pre><code>Viewport meta width=device-width initial-scale=1 stays in resources/views/app.html; the shell breakpoint is the stock Tailwind md (768px); colors only from the @theme tokens in resources/css/app.css
 </code></pre>
-        <p>Governed slices: S1, S4</p>
+<p>Governed slices: S1, S4</p>
 
-        <h3>Reuse</h3>
+<h3>Reuse</h3>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>Impact</h3>
+<h3>Impact</h3>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>Agreement</h3>
+<h3>Agreement</h3>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>Not applicable</h3>
+<h3>Not applicable</h3>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>Boundaries</h3>
+<h3>Boundaries</h3>
 
-        <pre><code>Inertia page render through AppLayout (resources/js/app.tsx resolve) with shared props produced by HandleInertiaRequests::share (src/http/middleware/handle_inertia_requests.rs)
+<pre><code>Inertia page render through AppLayout (resources/js/app.tsx resolve) with shared props produced by HandleInertiaRequests::share (src/http/middleware/handle_inertia_requests.rs)
 </code></pre>
 
-        <h4>Driven ports</h4>
+<h4>Driven ports</h4>
 
-        <pre><code>page components under resources/js/pages/**, shell components (command_palette.tsx, focus overlay) under resources/js/components/**
+<pre><code>page components under resources/js/pages/**, shell components (command_palette.tsx, focus overlay) under resources/js/components/**
 </code></pre>
 
-        <pre><code>pages and components consume the shell and shared props; the shell consumes only usePage props; the Rust middleware owns prop production; the frontend calls the backend only through declared routes in src/routes/web.rs
+<pre><code>pages and components consume the shell and shared props; the shell consumes only usePage props; the Rust middleware owns prop production; the frontend calls the backend only through declared routes in src/routes/web.rs
 </code></pre>
 
-        <h4>Failures</h4>
+<h4>Failures</h4>
 
-        <h5>B1</h5>
+<h5>B1</h5>
 
-        <pre><code>any core route at viewport 390px has document.documentElement.scrollWidth &gt; 390, or an overlay/keyboard assertion fails
+<pre><code>any core route at viewport 390px has document.documentElement.scrollWidth &gt; 390, or an overlay/keyboard assertion fails
 </code></pre>
 
-        <p>Refusal</p>
+<p>Refusal</p>
 
-        <pre><code>responsive-shell.mjs fails the step, writes tests/e2e/failure.png with the page URL, and npm run test:e2e exits non-zero
+<pre><code>responsive-shell.mjs fails the step, writes tests/e2e/failure.png with the page URL, and npm run test:e2e exits non-zero
 </code></pre>
 
-        <h3>Observations</h3>
+<h3>Observations</h3>
 
-        <pre><code>At viewport 390px, document.documentElement.scrollWidth vs 390 on each core route (Playwright page.evaluate)
+<pre><code>At viewport 390px, document.documentElement.scrollWidth vs 390 on each core route (Playwright page.evaluate)
 </code></pre>
 
-        <p>number (px)</p>
+<p>number (px)</p>
 
-        <pre><code>inner-container overflow (allowed for code/diff) from page overflow; the assertion is page-level scrollWidth only, container scroll is asserted separately as overflow-x-auto on the block
+<pre><code>inner-container overflow (allowed for code/diff) from page overflow; the assertion is page-level scrollWidth only, container scroll is asserted separately as overflow-x-auto on the block
 </code></pre>
 
-        <pre><code>document.querySelectorAll(&quot;main&quot;).length per rendered route plus presence of a skip link whose href targets the main id
+<pre><code>document.querySelectorAll(&quot;main&quot;).length per rendered route plus presence of a skip link whose href targets the main id
 </code></pre>
 
-        <p>integer + boolean</p>
+<p>integer + boolean</p>
 
-        <pre><code>landmark semantics from raw tag count if a page adds role=main; the law asserts both tag count = 1 and no role=main duplicates
+<pre><code>landmark semantics from raw tag count if a page adds role=main; the law asserts both tag count = 1 and no role=main duplicates
 </code></pre>
 
-        <pre><code>Shell badge text and aria-current=page attributes in the rendered nav at a given URL
+<pre><code>Shell badge text and aria-current=page attributes in the rendered nav at a given URL
 </code></pre>
 
-        <p>string badge / set of hrefs</p>
+<p>string badge / set of hrefs</p>
 
-        <pre><code>why a count changed (which notifications were read); it observes only the current shared-prop-derived value
+<pre><code>why a count changed (which notifications were read); it observes only the current shared-prop-derived value
 </code></pre>
 
-        <pre><code>Focus position during overlay interaction: document.activeElement before open, inside trap after Tab cycles, and after Escape/close
+<pre><code>Focus position during overlay interaction: document.activeElement before open, inside trap after Tab cycles, and after Escape/close
 </code></pre>
 
-        <p>element id/selector</p>
+<p>element id/selector</p>
 
-        <pre><code>visual focus ring pixels; it observes focusability order, the visible ring is covered by the global :focus-visible CSS
+<pre><code>visual focus ring pixels; it observes focusability order, the visible ring is covered by the global :focus-visible CSS
 </code></pre>
 
-        <h3>Equality</h3>
+<h3>Equality</h3>
 
-        <p>rendered-document landmark and nav observations (main count, skip target, aria-current set)</p>
+<p>rendered-document landmark and nav observations (main count, skip target, aria-current set)</p>
 
-        <pre><code>two shell renderings are equal iff both have exactly one main, the same skip-link target, and the same active nav href for the current URL; representation (sidebar vs drawer) is not part of equality
+<pre><code>two shell renderings are equal iff both have exactly one main, the same skip-link target, and the same active nav href for the current URL; representation (sidebar vs drawer) is not part of equality
 </code></pre>
 
-        <h3>Constructors</h3>
+<h3>Constructors</h3>
 
-        <p>activeSection</p>
+<p>activeSection</p>
 
-        <p>
-            activeSection(currentUrl: string, href: string): boolean — true iff path segments match with href /
-            requiring exact /
-        </p>
+<p>activeSection(currentUrl: string, href: string): boolean — true iff path segments match with href / requiring exact /</p>
 
-        <p>unreadBadge</p>
+<p>unreadBadge</p>
 
-        <p>
-            unreadBadge(count: number): { show: boolean; label: string } — renders nothing at count 0, numeric badge
-            (99+ cap) above 0; count comes only from the shared prop notifications.unread_count
-        </p>
+<p>unreadBadge(count: number): { show: boolean; label: string } — renders nothing at count 0, numeric badge (99+ cap) above 0; count comes only from the shared prop notifications.unread_count</p>
 
-        <h3>Laws</h3>
+<h3>Laws</h3>
 
-        <h4>L1</h4>
+<h4>L1</h4>
 
-        <pre><code>Every rendered document (shell-wrapped routes plus Auth/* and Error) has exactly one main landmark and one skip-to-content link targeting it
+<pre><code>Every rendered document (shell-wrapped routes plus Auth/* and Error) has exactly one main landmark and one skip-to-content link targeting it
 </code></pre>
 
-        <p>Invariant</p>
+<p>Invariant</p>
 
-        <p>Adapter</p>
+<p>Adapter</p>
 
-        <p>resources/js/layouts/app_layout.tsx</p>
+<p>resources/js/layouts/app_layout.tsx</p>
 
-        <h5>Treatment</h5>
+<h5>Treatment</h5>
 
-        <p>Finite</p>
+<p>Finite</p>
 
-        <h6>Cases</h6>
+<h6>Cases</h6>
 
-        <pre><code>/
+<pre><code>/
 </code></pre>
 
-        <pre><code>/search
+<pre><code>/search
 </code></pre>
 
-        <pre><code>/sessions
+<pre><code>/sessions
 </code></pre>
 
-        <pre><code>/notifications
+<pre><code>/notifications
 </code></pre>
 
-        <pre><code>/settings
+<pre><code>/settings
 </code></pre>
 
-        <pre><code>/login
+<pre><code>/login
 </code></pre>
 
-        <pre><code>/register
+<pre><code>/register
 </code></pre>
 
-        <pre><code>/repositories/1
+<pre><code>/repositories/1
 </code></pre>
 
-        <pre><code>/change-requests/1
+<pre><code>/change-requests/1
 </code></pre>
 
-        <pre><code>/builds/1
+<pre><code>/builds/1
 </code></pre>
 
-        <pre><code>/agent-runs/1
+<pre><code>/agent-runs/1
 </code></pre>
 
-        <pre><code>/issues/1
+<pre><code>/issues/1
 </code></pre>
 
-        <pre><code>the route set is closed (core routes in src/routes/web.rs), so exhaustive per-route e2e assertions cover the domain; no generator needed
+<pre><code>the route set is closed (core routes in src/routes/web.rs), so exhaustive per-route e2e assertions cover the domain; no generator needed
 </code></pre>
 
-        <h5>Evidence</h5>
+<h5>Evidence</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>L2</h4>
+<h4>L2</h4>
 
-        <pre><code>While a shell overlay (drawer or palette) is open, Tab/Shift-Tab cycle focus inside it, Escape closes it, and closing returns focus to the element focused before open
+<pre><code>While a shell overlay (drawer or palette) is open, Tab/Shift-Tab cycle focus inside it, Escape closes it, and closing returns focus to the element focused before open
 </code></pre>
 
-        <p>Invariant</p>
+<p>Invariant</p>
 
-        <p>Adapter</p>
+<p>Adapter</p>
 
-        <p>resources/js/lib/focus.ts</p>
+<p>resources/js/lib/focus.ts</p>
 
-        <h5>Treatment</h5>
+<h5>Treatment</h5>
 
-        <p>Finite</p>
+<p>Finite</p>
 
-        <h6>Cases</h6>
+<h6>Cases</h6>
 
-        <pre><code>drawer open via menu button at 390px
+<pre><code>drawer open via menu button at 390px
 </code></pre>
 
-        <pre><code>palette open via Cmd-K
+<pre><code>palette open via Cmd-K
 </code></pre>
 
-        <pre><code>Escape from palette input
+<pre><code>Escape from palette input
 </code></pre>
 
-        <pre><code>overlay click on backdrop
+<pre><code>overlay click on backdrop
 </code></pre>
 
-        <pre><code>the overlay interaction set is closed (drawer, palette x open/escape/backdrop/choose), each asserted by keyboard in e2e
+<pre><code>the overlay interaction set is closed (drawer, palette x open/escape/backdrop/choose), each asserted by keyboard in e2e
 </code></pre>
 
-        <h5>Evidence</h5>
+<h5>Evidence</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>L3</h4>
+<h4>L3</h4>
 
-        <pre><code>The unread badge equals the shared prop notifications.unread_count after every Inertia navigation (including the redirect after /notifications/read-all)
+<pre><code>The unread badge equals the shared prop notifications.unread_count after every Inertia navigation (including the redirect after /notifications/read-all)
 </code></pre>
 
-        <p>Invariant</p>
+<p>Invariant</p>
 
-        <p>Application</p>
+<p>Application</p>
 
-        <p>src/http/middleware/handle_inertia_requests.rs</p>
+<p>src/http/middleware/handle_inertia_requests.rs</p>
 
-        <h5>Treatment</h5>
+<h5>Treatment</h5>
 
-        <p>Finite</p>
+<p>Finite</p>
 
-        <h6>Cases</h6>
+<h6>Cases</h6>
 
-        <pre><code>before read-all
+<pre><code>before read-all
 </code></pre>
 
-        <pre><code>after read-all redirect
+<pre><code>after read-all redirect
 </code></pre>
 
-        <pre><code>after individual read
+<pre><code>after individual read
 </code></pre>
 
-        <pre><code>the mutation entry points are closed (read-all today, individual read when it lands); each path ends in an Inertia visit that re-shares props
+<pre><code>the mutation entry points are closed (read-all today, individual read when it lands); each path ends in an Inertia visit that re-shares props
 </code></pre>
 
-        <h5>Evidence</h5>
+<h5>Evidence</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>Refuted</h3>
+<h3>Refuted</h3>
 
-        <pre><code>A fixed w-56 sidebar plus ml-56 main renders without horizontal overflow at a 390px viewport
+<pre><code>A fixed w-56 sidebar plus ml-56 main renders without horizontal overflow at a 390px viewport
 </code></pre>
 
-        <pre><code>224px fixed sidebar overlays content and the 224px left margin leaves ~166px for content whose min widths (tables, code blocks, flex rows) exceed it, so scrollWidth &gt; 390
+<pre><code>224px fixed sidebar overlays content and the 224px left margin leaves ~166px for content whose min widths (tables, code blocks, flex rows) exceed it, so scrollWidth &gt; 390
 </code></pre>
 
-        <pre><code>any shell-wrapped route at viewport 390px before this feature, e.g. / with the fixed sidebar (app_layout.tsx:79 ml-56)
+<pre><code>any shell-wrapped route at viewport 390px before this feature, e.g. / with the fixed sidebar (app_layout.tsx:79 ml-56)
 </code></pre>
 
-        <h3>Claims</h3>
+<h3>Claims</h3>
 
-        <h4>C1</h4>
+<h4>C1</h4>
 
-        <pre><code>at most one nav item is active per URL (activeSection segment-boundary match)
+<pre><code>at most one nav item is active per URL (activeSection segment-boundary match)
 </code></pre>
 
-        <pre><code>naive startsWith(/) marks every item active, so the shell lies about where you are (P2 broken)
+<pre><code>naive startsWith(/) marks every item active, so the shell lies about where you are (P2 broken)
 </code></pre>
 
-        <p>resources/js/layouts/app_layout.tsx</p>
+<p>resources/js/layouts/app_layout.tsx</p>
 
-        <pre><code>usePage().url string from Inertia plus NAV_ITEMS hrefs
+<pre><code>usePage().url string from Inertia plus NAV_ITEMS hrefs
 </code></pre>
 
-        <p>activeSection</p>
+<p>activeSection</p>
 
-        <p>nav rendering in sidebar and drawer (aria-current=page)</p>
+<p>nav rendering in sidebar and drawer (aria-current=page)</p>
 
-        <pre><code>set of aria-current hrefs equals {activeSection(url, href) for one href} observed via DOM
+<pre><code>set of aria-current hrefs equals {activeSection(url, href) for one href} observed via DOM
 </code></pre>
 
-        <pre><code>a page rendering its own nav link with hardcoded aria-current; runtime check is the e2e aria-current assertion
+<pre><code>a page rendering its own nav link with hardcoded aria-current; runtime check is the e2e aria-current assertion
 </code></pre>
 
-        <h4>C2</h4>
+<h4>C2</h4>
 
-        <pre><code>the unread badge can only show values the backend counted (no client-side decrement that desyncs from read_at)
+<pre><code>the unread badge can only show values the backend counted (no client-side decrement that desyncs from read_at)
 </code></pre>
 
-        <pre><code>a client-computed count drifts from the database after read-all on another tab/device; shell would promise stale state (P2 broken)
+<pre><code>a client-computed count drifts from the database after read-all on another tab/device; shell would promise stale state (P2 broken)
 </code></pre>
 
-        <p>src/http/middleware/handle_inertia_requests.rs</p>
+<p>src/http/middleware/handle_inertia_requests.rs</p>
 
-        <pre><code>Notification rows with read_at NULL for the session user
+<pre><code>Notification rows with read_at NULL for the session user
 </code></pre>
 
-        <p>COUNT query in share() producing notifications.unread_count</p>
+<p>COUNT query in share() producing notifications.unread_count</p>
 
-        <p>unreadBadge in app_layout.tsx</p>
+<p>unreadBadge in app_layout.tsx</p>
 
-        <pre><code>badge text equals shared prop after each navigation (e2e)
+<pre><code>badge text equals shared prop after each navigation (e2e)
 </code></pre>
 
-        <pre><code>deserialization of props as any in a page that recomputes; typed SharedProps in resources/js/types makes the prop path explicit, tsc checks the type (gradual typing: construction centralised, predicate not proved)
+<pre><code>deserialization of props as any in a page that recomputes; typed SharedProps in resources/js/types makes the prop path explicit, tsc checks the type (gradual typing: construction centralised, predicate not proved)
 </code></pre>
 
-        <h4>C3</h4>
+<h4>C3</h4>
 
-        <pre><code>exactly one main landmark per document
+<pre><code>exactly one main landmark per document
 </code></pre>
 
-        <pre><code>duplicate mains break screen-reader landmark navigation and the skip link target (P3 broken)
+<pre><code>duplicate mains break screen-reader landmark navigation and the skip link target (P3 broken)
 </code></pre>
 
-        <p>resources/js/app.tsx</p>
+<p>resources/js/app.tsx</p>
 
-        <pre><code>page component module from import.meta.glob plus the Auth/Error exclusion list
+<pre><code>page component module from import.meta.glob plus the Auth/Error exclusion list
 </code></pre>
 
-        <p>AppLayout wrapper in resolve() (single main in app_layout.tsx:79)</p>
+<p>AppLayout wrapper in resolve() (single main in app_layout.tsx:79)</p>
 
-        <p>every page under resources/js/pages except Auth and Error</p>
+<p>every page under resources/js/pages except Auth and Error</p>
 
-        <pre><code>querySelectorAll(main).length === 1 per route (e2e)
+<pre><code>querySelectorAll(main).length === 1 per route (e2e)
 </code></pre>
 
-        <pre><code>a new page adding its own main element; the architectural e2e law over all core routes catches it at runtime (no compile-time DOM check exists in this repo)
+<pre><code>a new page adding its own main element; the architectural e2e law over all core routes catches it at runtime (no compile-time DOM check exists in this repo)
 </code></pre>
 
-        <h3>States</h3>
+<h3>States</h3>
 
-        <p>Admitted</p>
+<p>Admitted</p>
 
-        <pre><code>overlay: closed | open, at most one of drawer/palette open at a time (opening one closes the other)
+<pre><code>overlay: closed | open, at most one of drawer/palette open at a time (opening one closes the other)
 </code></pre>
 
-        <p>resources/js/layouts/app_layout.tsx</p>
+<p>resources/js/layouts/app_layout.tsx</p>
 
-        <p>Admitted</p>
+<p>Admitted</p>
 
-        <pre><code>shell breakpoint view: below-md top bar + drawer | md-and-up fixed sidebar; chosen purely from viewport width
+<pre><code>shell breakpoint view: below-md top bar + drawer | md-and-up fixed sidebar; chosen purely from viewport width
 </code></pre>
 
-        <p>resources/js/layouts/app_layout.tsx</p>
+<p>resources/js/layouts/app_layout.tsx</p>
 
-        <p>Excluded</p>
+<p>Excluded</p>
 
-        <pre><code>two main landmarks in one document; two simultaneously open overlays; horizontal page scroll at 390px
+<pre><code>two main landmarks in one document; two simultaneously open overlays; horizontal page scroll at 390px
 </code></pre>
 
-        <p>resources/js/app.tsx</p>
+<p>resources/js/app.tsx</p>
 
-        <p>Unknown</p>
+<p>Unknown</p>
 
-        <pre><code>focus-return target when the opener element was unmounted by the navigation that closed the overlay; fallback is #main-content, verified by e2e
+<pre><code>focus-return target when the opener element was unmounted by the navigation that closed the overlay; fallback is #main-content, verified by e2e
 </code></pre>
 
-        <p>resources/js/lib/focus.ts</p>
+<p>resources/js/lib/focus.ts</p>
 
-        <h3>Models</h3>
+<h3>Models</h3>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>Closure</h3>
+<h3>Closure</h3>
 
-        <pre><code>single main landmark + skip link per document
+<pre><code>single main landmark + skip link per document
 </code></pre>
 
-        <p>Safety</p>
+<p>Safety</p>
 
-        <p>Pass</p>
+<p>Pass</p>
 
-        <p>DesignedNotBuilt</p>
+<p>DesignedNotBuilt</p>
 
-        <pre><code>the AppLayout wrapper in app.tsx resolve() is the only main producer for shell pages; Auth/Error exclusion keeps their own single main; e2e law asserts main count = 1 on all core routes (not yet run: design phase)
+<pre><code>the AppLayout wrapper in app.tsx resolve() is the only main producer for shell pages; Auth/Error exclusion keeps their own single main; e2e law asserts main count = 1 on all core routes (not yet run: design phase)
 </code></pre>
 
-        <h5>Evidence</h5>
+<h5>Evidence</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <pre><code>shell shell-view states (top bar vs sidebar) and overlay open/closed
+<pre><code>shell shell-view states (top bar vs sidebar) and overlay open/closed
 </code></pre>
 
-        <p>Inhabitation</p>
+<p>Inhabitation</p>
 
-        <p>Pass</p>
+<p>Pass</p>
 
-        <p>DesignedNotBuilt</p>
+<p>DesignedNotBuilt</p>
 
-        <pre><code>both breakpoint views and both overlay states are reachable by construction (viewport resize; menu button / Cmd-K); e2e exercises each at least once
+<pre><code>both breakpoint views and both overlay states are reachable by construction (viewport resize; menu button / Cmd-K); e2e exercises each at least once
 </code></pre>
 
-        <h5>Evidence</h5>
+<h5>Evidence</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <pre><code>every promise P1-P5 is reachable from the driving port (Inertia render through AppLayout + declared routes)
+<pre><code>every promise P1-P5 is reachable from the driving port (Inertia render through AppLayout + declared routes)
 </code></pre>
 
-        <p>PublicReachability</p>
+<p>PublicReachability</p>
 
-        <p>Pass</p>
+<p>Pass</p>
 
-        <p>DesignedNotBuilt</p>
+<p>DesignedNotBuilt</p>
 
-        <pre><code>each slice drives real routes in tests/e2e/responsive-shell.mjs; no behavior is internal-only
+<pre><code>each slice drives real routes in tests/e2e/responsive-shell.mjs; no behavior is internal-only
 </code></pre>
 
-        <h5>Evidence</h5>
+<h5>Evidence</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <pre><code>overlay and navigation transitions
+<pre><code>overlay and navigation transitions
 </code></pre>
 
-        <p>Liveness</p>
+<p>Liveness</p>
 
-        <p>Pass</p>
+<p>Pass</p>
 
-        <p>DesignedNotBuilt</p>
+<p>DesignedNotBuilt</p>
 
-        <pre><code>no liveness claim: single-actor UI state machine, close actions (Escape/backdrop/button) are always enabled; no fairness-dependent property, so no temporal model is required
+<pre><code>no liveness claim: single-actor UI state machine, close actions (Escape/backdrop/button) are always enabled; no fairness-dependent property, so no temporal model is required
 </code></pre>
 
-        <h5>Evidence</h5>
+<h5>Evidence</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>Risks</h3>
+<h3>Risks</h3>
 
-        <h4>Y1</h4>
+<h4>Y1</h4>
 
-        <p>Stressor</p>
+<p>Stressor</p>
 
-        <pre><code>long unbroken tokens (40-char SHAs, URLs, repo slugs) and wide tables/pre blocks inside core pages at 390px
+<pre><code>long unbroken tokens (40-char SHAs, URLs, repo slugs) and wide tables/pre blocks inside core pages at 390px
 </code></pre>
 
-        <pre><code>no horizontal page scroll at 390px on core routes (P1)
+<pre><code>no horizontal page scroll at 390px on core routes (P1)
 </code></pre>
 
-        <pre><code>inner horizontal scroll inside code/diff/CodeMirror containers; wrapped or truncated tokens
+<pre><code>inner horizontal scroll inside code/diff/CodeMirror containers; wrapped or truncated tokens
 </code></pre>
 
-        <pre><code>page-level scrollWidth &gt; 390 caused by page content
+<pre><code>page-level scrollWidth &gt; 390 caused by page content
 </code></pre>
 
-        <pre><code>third-party CodeMirror content width is not fully controllable; contained by overflow-x-auto on its wrapper
+<pre><code>third-party CodeMirror content width is not fully controllable; contained by overflow-x-auto on its wrapper
 </code></pre>
 
-        <p>S4</p>
+<p>S4</p>
 
-        <h4>Y2</h4>
+<h4>Y2</h4>
 
-        <p>SinglePointOfFailure</p>
+<p>SinglePointOfFailure</p>
 
-        <pre><code>resources/js/lib/focus.ts is the single owner of trap/Escape/focus-return; a defect there breaks drawer and palette together
+<pre><code>resources/js/lib/focus.ts is the single owner of trap/Escape/focus-return; a defect there breaks drawer and palette together
 </code></pre>
 
-        <pre><code>keyboard operability of both overlays (P1/P4)
+<pre><code>keyboard operability of both overlays (P1/P4)
 </code></pre>
 
-        <pre><code>per-overlay styling and content
+<pre><code>per-overlay styling and content
 </code></pre>
 
-        <pre><code>duplicated trap logic in a second component (drift)
+<pre><code>duplicated trap logic in a second component (drift)
 </code></pre>
 
-        <pre><code>focus return after the opener is unmounted falls back to #main-content (recorded Unknown state)
+<pre><code>focus return after the opener is unmounted falls back to #main-content (recorded Unknown state)
 </code></pre>
 
-        <p>S1</p>
+<p>S1</p>
 
-        <h4>Y3</h4>
+<h4>Y3</h4>
 
-        <p>Bypass</p>
+<p>Bypass</p>
 
-        <pre><code>a future page adding its own main element or hardcoded aria-current bypasses the shell-owned claims; TS cannot check DOM output
+<pre><code>a future page adding its own main element or hardcoded aria-current bypasses the shell-owned claims; TS cannot check DOM output
 </code></pre>
 
-        <pre><code>single-main and single-active-nav laws
+<pre><code>single-main and single-active-nav laws
 </code></pre>
 
-        <pre><code>Auth/* and Error pages keeping their own single main (they are unwrapped by design)
+<pre><code>Auth/* and Error pages keeping their own single main (they are unwrapped by design)
 </code></pre>
 
-        <pre><code>main or role=main inside resources/js/pages
+<pre><code>main or role=main inside resources/js/pages
 </code></pre>
 
-        <pre><code>caught only at runtime by the e2e architectural law over core routes, not at compile time
+<pre><code>caught only at runtime by the e2e architectural law over core routes, not at compile time
 </code></pre>
 
-        <p>S5</p>
+<p>S5</p>
 
-        <h4>Y4</h4>
+<h4>Y4</h4>
 
-        <p>Stressor</p>
+<p>Stressor</p>
 
-        <pre><code>HandleInertiaRequests::share now runs one extra COUNT query per request for unread_count
+<pre><code>HandleInertiaRequests::share now runs one extra COUNT query per request for unread_count
 </code></pre>
 
-        <pre><code>badge correctness (P2)
+<pre><code>badge correctness (P2)
 </code></pre>
 
-        <pre><code>indexed count on notifications(user_id, read_at) keeps it cheap
+<pre><code>indexed count on notifications(user_id, read_at) keeps it cheap
 </code></pre>
 
-        <pre><code>per-row loading of notifications in share() to compute the count client-side
+<pre><code>per-row loading of notifications in share() to compute the count client-side
 </code></pre>
 
-        <pre><code>count query runs even on asset/partial requests that do not render the badge; accepted cost, one indexed COUNT
+<pre><code>count query runs even on asset/partial requests that do not render the badge; accepted cost, one indexed COUNT
 </code></pre>
 
-        <p>S2</p>
+<p>S2</p>
 
-        <h3>Architectural tests</h3>
+<h3>Architectural tests</h3>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>Contract tests</h3>
+<h3>Contract tests</h3>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h2>Slices</h2>
+<h2>Slices</h2>
 
-        <h3>S1</h3>
+<h3>S1</h3>
 
-        <h4>Targets</h4>
+<h4>Targets</h4>
 
-        <p>resources/js/layouts/app_layout.tsx</p>
+<p>resources/js/layouts/app_layout.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>sidebar/main become responsive (md: breakpoint), top bar + drawer mount, skip link, single main with id/tabIndex
+<pre><code>sidebar/main become responsive (md: breakpoint), top bar + drawer mount, skip link, single main with id/tabIndex
 </code></pre>
 
-        <p>resources/js/lib/focus.ts</p>
+<p>resources/js/lib/focus.ts</p>
 
-        <p>Create</p>
+<p>Create</p>
 
-        <pre><code>single owner of useFocusTrap: Tab cycle, Escape close, focus return to opener
+<pre><code>single owner of useFocusTrap: Tab cycle, Escape close, focus return to opener
 </code></pre>
 
-        <p>resources/js/components/mobile_drawer.tsx</p>
+<p>resources/js/components/mobile_drawer.tsx</p>
 
-        <p>Create</p>
+<p>Create</p>
 
-        <pre><code>below-md navigation drawer consuming useFocusTrap; hosts nav, unread badge slot, user block
+<pre><code>below-md navigation drawer consuming useFocusTrap; hosts nav, unread badge slot, user block
 </code></pre>
 
-        <p>resources/js/app.tsx</p>
+<p>resources/js/app.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>router on finish moves focus to #main-content after navigation unless focus is already inside it
+<pre><code>router on finish moves focus to #main-content after navigation unless focus is already inside it
 </code></pre>
 
-        <p>tests/e2e/responsive-shell.mjs</p>
+<p>tests/e2e/responsive-shell.mjs</p>
 
-        <h4>Verification</h4>
+<h4>Verification</h4>
 
-        <pre><code>npm run test:e2e
+<pre><code>npm run test:e2e
 npm run types:check
 </code></pre>
 
-        <h4>Supports</h4>
+<h4>Supports</h4>
 
-        <p>tests/e2e/lib.mjs</p>
+<p>tests/e2e/lib.mjs</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>Public oracle</h4>
+<h4>Public oracle</h4>
 
-        <pre><code>viewport 390x844; sign in; open /; click the menu button; Tab through the drawer; press Escape
+<pre><code>viewport 390x844; sign in; open /; click the menu button; Tab through the drawer; press Escape
 </code></pre>
 
-        <pre><code>top bar visible instead of sidebar; drawer open with role=dialog, focus trapped inside; exactly one main; skip link present; Escape closes the drawer and focus returns to the menu button; scrollWidth &lt;= 390
+<pre><code>top bar visible instead of sidebar; drawer open with role=dialog, focus trapped inside; exactly one main; skip link present; Escape closes the drawer and focus returns to the menu button; scrollWidth &lt;= 390
 </code></pre>
 
-        <pre><code>scrollWidth &gt; 390, main count != 1, focus escapes the drawer, or focus not returned after Escape
+<pre><code>scrollWidth &gt; 390, main count != 1, focus escapes the drawer, or focus not returned after Escape
 </code></pre>
 
-        <h5>Promises</h5>
+<h5>Promises</h5>
 
-        <p>P1</p>
+<p>P1</p>
 
-        <p>P3</p>
+<p>P3</p>
 
-        <h4>Prefactoring</h4>
+<h4>Prefactoring</h4>
 
-        <pre><code>L1/L3: extract overlay focus rules (trap, Escape, focus return) into the new single owner resources/js/lib/focus.ts before wiring any overlay; follow-up change: command_palette.tsx adopts useFocusTrap in S3
+<pre><code>L1/L3: extract overlay focus rules (trap, Escape, focus return) into the new single owner resources/js/lib/focus.ts before wiring any overlay; follow-up change: command_palette.tsx adopts useFocusTrap in S3
 </code></pre>
 
-        <pre><code>existing palette keyboard behavior (Cmd-K toggle, arrows, Enter, Escape) and core-loop.mjs flows stay green
+<pre><code>existing palette keyboard behavior (Cmd-K toggle, arrows, Enter, Escape) and core-loop.mjs flows stay green
 </code></pre>
 
-        <p>tests/e2e/core-loop.mjs</p>
+<p>tests/e2e/core-loop.mjs</p>
 
-        <h5>Verification</h5>
+<h5>Verification</h5>
 
-        <pre><code>npm run test:e2e
+<pre><code>npm run test:e2e
 npm run types:check
 </code></pre>
 
-        <h4>Records</h4>
+<h4>Records</h4>
 
-        <h5>Decisions</h5>
+<h5>Decisions</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constraints</h5>
+<h5>Constraints</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Reuse</h5>
+<h5>Reuse</h5>
 
-        <p>useFocusTrap</p>
+<p>useFocusTrap</p>
 
-        <p>resources/js/lib/focus.ts</p>
+<p>resources/js/lib/focus.ts</p>
 
-        <p>CreateNew</p>
+<p>CreateNew</p>
 
-        <pre><code>no focus-trap code exists today (palette has none); the hook is created once here and reused by the palette in S3
+<pre><code>no focus-trap code exists today (palette has none); the hook is created once here and reused by the palette in S3
 </code></pre>
 
-        <p>MobileDrawer</p>
+<p>MobileDrawer</p>
 
-        <p>resources/js/components/mobile_drawer.tsx</p>
+<p>resources/js/components/mobile_drawer.tsx</p>
 
-        <p>CreateNew</p>
+<p>CreateNew</p>
 
-        <pre><code>new drawer component; no existing drawer in the repo
+<pre><code>new drawer component; no existing drawer in the repo
 </code></pre>
 
-        <p>AppLayout</p>
+<p>AppLayout</p>
 
-        <p>resources/js/layouts/app_layout.tsx:12</p>
+<p>resources/js/layouts/app_layout.tsx:12</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>shell extended in place: md breakpoint, top bar + drawer, skip link, single main with id/tabIndex
+<pre><code>shell extended in place: md breakpoint, top bar + drawer, skip link, single main with id/tabIndex
 </code></pre>
 
-        <p>createInertiaApp</p>
+<p>createInertiaApp</p>
 
-        <p>resources/js/app.tsx:12</p>
+<p>resources/js/app.tsx:12</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>persistent-layout resolve wrap reused; only a router on(finish) focus-to-main handler is added
+<pre><code>persistent-layout resolve wrap reused; only a router on(finish) focus-to-main handler is added
 </code></pre>
 
-        <p>Button</p>
+<p>Button</p>
 
-        <p>resources/js/components/button.tsx:19</p>
+<p>resources/js/components/button.tsx:19</p>
 
-        <p>Reuse</p>
+<p>Reuse</p>
 
-        <pre><code>consulted owner: menu button and sign-out reuse the one Button component
+<pre><code>consulted owner: menu button and sign-out reuse the one Button component
 </code></pre>
 
-        <h5>Impact</h5>
+<h5>Impact</h5>
 
-        <p>layout</p>
+<p>layout</p>
 
-        <p>resources/js/layouts/app_layout.tsx:14-79</p>
+<p>resources/js/layouts/app_layout.tsx:14-79</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>fixed w-56 aside and ml-56 main become md:-prefixed; below md a top bar with menu button renders instead and main has no left margin; skip link added; drawer mounted
+<pre><code>fixed w-56 aside and ml-56 main become md:-prefixed; below md a top bar with menu button renders instead and main has no left margin; skip link added; drawer mounted
 </code></pre>
 
-        <p>wiring</p>
+<p>wiring</p>
 
-        <p>resources/js/app.tsx:33</p>
+<p>resources/js/app.tsx:33</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>resolve() wrap kept identical; a router on(finish) listener is added to move focus to #main-content after navigation
+<pre><code>resolve() wrap kept identical; a router on(finish) listener is added to move focus to #main-content after navigation
 </code></pre>
 
-        <p>new-module</p>
+<p>new-module</p>
 
-        <p>resources/js/lib/focus.ts</p>
+<p>resources/js/lib/focus.ts</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>new file; no existing module imports it yet (palette adoption is S3)
+<pre><code>new file; no existing module imports it yet (palette adoption is S3)
 </code></pre>
 
-        <p>new-component</p>
+<p>new-component</p>
 
-        <p>resources/js/components/mobile_drawer.tsx</p>
+<p>resources/js/components/mobile_drawer.tsx</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>new file; consumed only by app_layout.tsx
+<pre><code>new file; consumed only by app_layout.tsx
 </code></pre>
 
-        <h5>Agreement</h5>
+<h5>Agreement</h5>
 
-        <p>
-            persistent layout wrap: app.tsx resolve returns AppLayout-wrapped page for every name not starting with
-            Auth/ and not Error
-        </p>
+<p>persistent layout wrap: app.tsx resolve returns AppLayout-wrapped page for every name not starting with Auth/ and not Error</p>
 
-        <p>resources/js/app.tsx:30-42</p>
+<p>resources/js/app.tsx:30-42</p>
 
-        <p>Producer</p>
+<p>Producer</p>
 
-        <p>UnchangedCompatible</p>
+<p>UnchangedCompatible</p>
 
-        <pre><code>producer (app.tsx) and consumers (all pages) ship in the same commit; the wrap contract is unchanged in S1
+<pre><code>producer (app.tsx) and consumers (all pages) ship in the same commit; the wrap contract is unchanged in S1
 </code></pre>
 
-        <p>shared Inertia props auth used by AppLayout</p>
+<p>shared Inertia props auth used by AppLayout</p>
 
-        <p>src/http/middleware/handle_inertia_requests.rs:19-27</p>
+<p>src/http/middleware/handle_inertia_requests.rs:19-27</p>
 
-        <p>Consumer</p>
+<p>Consumer</p>
 
-        <p>UnchangedCompatible</p>
+<p>UnchangedCompatible</p>
 
-        <pre><code>app_layout.tsx keeps reading auth.user; S1 adds no prop (unread_count arrives in S2)
+<pre><code>app_layout.tsx keeps reading auth.user; S1 adds no prop (unread_count arrives in S2)
 </code></pre>
 
-        <h5>Not applicable</h5>
+<h5>Not applicable</h5>
 
-        <p>contract_tests</p>
+<p>contract_tests</p>
 
-        <pre><code>S1 changes no persisted or wire contract: the layout wrap and shared-prop shape are same-deployable, same-commit React/Rust pairs covered by the architectural e2e law; no party can change apart (no persisted data, single deployable)
+<pre><code>S1 changes no persisted or wire contract: the layout wrap and shared-prop shape are same-deployable, same-commit React/Rust pairs covered by the architectural e2e law; no party can change apart (no persisted data, single deployable)
 </code></pre>
 
-        <h5>Boundaries</h5>
+<h5>Boundaries</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Observations</h5>
+<h5>Observations</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Equality</h5>
+<h5>Equality</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constructors</h5>
+<h5>Constructors</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Laws</h5>
+<h5>Laws</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Refuted</h5>
+<h5>Refuted</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Claims</h5>
+<h5>Claims</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>States</h5>
+<h5>States</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Models</h5>
+<h5>Models</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Closure</h5>
+<h5>Closure</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Risks</h5>
+<h5>Risks</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Architectural tests</h5>
+<h5>Architectural tests</h5>
 
-        <h6>T7</h6>
+<h6>T7</h6>
 
-        <pre><code>every core route renders exactly one main landmark, a skip-to-content link targeting it, and at 390px shows the top bar with a working drawer (trap/Escape/focus return); no horizontal page scroll from the shell itself
+<pre><code>every core route renders exactly one main landmark, a skip-to-content link targeting it, and at 390px shows the top bar with a working drawer (trap/Escape/focus return); no horizontal page scroll from the shell itself
 </code></pre>
 
-        <p>tests/e2e/responsive-shell.mjs</p>
+<p>tests/e2e/responsive-shell.mjs</p>
 
-        <pre><code>npm run test:e2e
+<pre><code>npm run test:e2e
 </code></pre>
 
-        <h5>Contract tests</h5>
+<h5>Contract tests</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>S2</h3>
+<h3>S2</h3>
 
-        <h4>Targets</h4>
+<h4>Targets</h4>
 
-        <p>src/http/middleware/handle_inertia_requests.rs</p>
+<p>src/http/middleware/handle_inertia_requests.rs</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>share() adds notifications.unread_count via one COUNT query on Notification where read_at is null
+<pre><code>share() adds notifications.unread_count via one COUNT query on Notification where read_at is null
 </code></pre>
 
-        <p>resources/js/layouts/app_layout.tsx</p>
+<p>resources/js/layouts/app_layout.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>nav items derive aria-current from usePage().url via activeSection; unread badge rendered on the notifications link in sidebar, top bar and drawer; user name/email/sign-out pinned to the bottom of both
+<pre><code>nav items derive aria-current from usePage().url via activeSection; unread badge rendered on the notifications link in sidebar, top bar and drawer; user name/email/sign-out pinned to the bottom of both
 </code></pre>
 
-        <p>resources/js/types/index.d.ts</p>
+<p>resources/js/types/index.d.ts</p>
 
-        <p>Create</p>
+<p>Create</p>
 
-        <pre><code>one SharedProps type (auth, palette, notifications.unread_count) so the layout, palette and pages stop re-declaring usePage generics
+<pre><code>one SharedProps type (auth, palette, notifications.unread_count) so the layout, palette and pages stop re-declaring usePage generics
 </code></pre>
 
-        <p>tests/e2e/responsive-shell.mjs</p>
+<p>tests/e2e/responsive-shell.mjs</p>
 
-        <h4>Verification</h4>
+<h4>Verification</h4>
 
-        <pre><code>npm run test:e2e
+<pre><code>npm run test:e2e
 cargo test notifications
 </code></pre>
 
-        <h4>Supports</h4>
+<h4>Supports</h4>
 
-        <p>tests/notifications.rs</p>
+<p>tests/notifications.rs</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>Public oracle</h4>
+<h4>Public oracle</h4>
 
-        <pre><code>sign in, trigger a notification, load / and /search, then POST /notifications/read-all and land on /notifications
+<pre><code>sign in, trigger a notification, load / and /search, then POST /notifications/read-all and land on /notifications
 </code></pre>
 
-        <pre><code>badge shows the unread count on every shell route; exactly one nav item has aria-current=page matching the URL; after read-all the badge is gone; user name/email/sign-out at the bottom of sidebar and drawer
+<pre><code>badge shows the unread count on every shell route; exactly one nav item has aria-current=page matching the URL; after read-all the badge is gone; user name/email/sign-out at the bottom of sidebar and drawer
 </code></pre>
 
-        <pre><code>badge value differs from the DB unread count, zero or multiple aria-current items, or badge still present after read-all
+<pre><code>badge value differs from the DB unread count, zero or multiple aria-current items, or badge still present after read-all
 </code></pre>
 
-        <h5>Promises</h5>
+<h5>Promises</h5>
 
-        <p>P2</p>
+<p>P2</p>
 
-        <h4>Prefactoring</h4>
+<h4>Prefactoring</h4>
 
-        <pre><code>L1: hoist the repeated usePage generics (auth, palette) into resources/js/types/index.d.ts SharedProps; follow-up change: command_palette.tsx and pages adopt SharedProps instead of local prop types in S3 and later slices
+<pre><code>L1: hoist the repeated usePage generics (auth, palette) into resources/js/types/index.d.ts SharedProps; follow-up change: command_palette.tsx and pages adopt SharedProps instead of local prop types in S3 and later slices
 </code></pre>
 
-        <pre><code>prop shapes consumed today are byte-identical; tsc proves the switch compiles
+<pre><code>prop shapes consumed today are byte-identical; tsc proves the switch compiles
 </code></pre>
 
-        <p>tests/notifications.rs</p>
+<p>tests/notifications.rs</p>
 
-        <h5>Verification</h5>
+<h5>Verification</h5>
 
-        <pre><code>cargo test notifications
+<pre><code>cargo test notifications
 npm run types:check
 </code></pre>
 
-        <h4>Records</h4>
+<h4>Records</h4>
 
-        <h5>Decisions</h5>
+<h5>Decisions</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constraints</h5>
+<h5>Constraints</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Reuse</h5>
+<h5>Reuse</h5>
 
-        <p>auth</p>
+<p>auth</p>
 
-        <p>src/http/middleware/handle_inertia_requests.rs:22</p>
+<p>src/http/middleware/handle_inertia_requests.rs:22</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>share() extended with notifications.unread_count COUNT beside the existing auth prop
+<pre><code>share() extended with notifications.unread_count COUNT beside the existing auth prop
 </code></pre>
 
-        <p>nav</p>
+<p>nav</p>
 
-        <p>resources/js/layouts/app_layout.tsx:23</p>
+<p>resources/js/layouts/app_layout.tsx:23</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>nav becomes one NAV_ITEMS list rendered in sidebar/top bar/drawer with aria-current and unread badge
+<pre><code>nav becomes one NAV_ITEMS list rendered in sidebar/top bar/drawer with aria-current and unread badge
 </code></pre>
 
-        <p>SharedProps</p>
+<p>SharedProps</p>
 
-        <p>resources/js/types/index.d.ts</p>
+<p>resources/js/types/index.d.ts</p>
 
-        <p>CreateNew</p>
+<p>CreateNew</p>
 
-        <pre><code>new shared types file; no existing types module to extend
+<pre><code>new shared types file; no existing types module to extend
 </code></pre>
 
-        <p>read_at</p>
+<p>read_at</p>
 
-        <p>src/models/notification.rs:13</p>
+<p>src/models/notification.rs:13</p>
 
-        <p>Reuse</p>
+<p>Reuse</p>
 
-        <pre><code>consulted owner: unread count reads the existing Notification.read_at column, no schema change
+<pre><code>consulted owner: unread count reads the existing Notification.read_at column, no schema change
 </code></pre>
 
-        <h5>Impact</h5>
+<h5>Impact</h5>
 
-        <p>shared-props</p>
+<p>shared-props</p>
 
-        <p>src/http/middleware/handle_inertia_requests.rs:15-30</p>
+<p>src/http/middleware/handle_inertia_requests.rs:15-30</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>share() gains the unread COUNT; additive prop, every page receives it but only the shell reads it
+<pre><code>share() gains the unread COUNT; additive prop, every page receives it but only the shell reads it
 </code></pre>
 
-        <p>shell-render</p>
+<p>shell-render</p>
 
-        <p>resources/js/layouts/app_layout.tsx:25-77</p>
+<p>resources/js/layouts/app_layout.tsx:25-77</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>nav links get aria-current and the badge; user block duplicated into drawer bottom; no page file changes
+<pre><code>nav links get aria-current and the badge; user block duplicated into drawer bottom; no page file changes
 </code></pre>
 
-        <p>types</p>
+<p>types</p>
 
-        <p>resources/js/types/index.d.ts</p>
+<p>resources/js/types/index.d.ts</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>new shared types file; app_layout and command_palette switch to it (palette switch lands with S3)
+<pre><code>new shared types file; app_layout and command_palette switch to it (palette switch lands with S3)
 </code></pre>
 
-        <h5>Agreement</h5>
+<h5>Agreement</h5>
 
-        <p>
-            shared Inertia props JSON: share() produces name/auth/features/palette plus new notifications.unread_count
-        </p>
+<p>shared Inertia props JSON: share() produces name/auth/features/palette plus new notifications.unread_count</p>
 
-        <p>src/http/middleware/handle_inertia_requests.rs:19-27</p>
+<p>src/http/middleware/handle_inertia_requests.rs:19-27</p>
 
-        <p>Producer</p>
+<p>Producer</p>
 
-        <p>Migrated</p>
+<p>Migrated</p>
 
-        <pre><code>additive prop notifications.unread_count; existing consumers keep working, app_layout reads the new key; Rust feature tests assert the shape
+<pre><code>additive prop notifications.unread_count; existing consumers keep working, app_layout reads the new key; Rust feature tests assert the shape
 </code></pre>
 
-        <p>
-            unread badge refresh: POST /notifications/read-all marks rows read then redirects to the notifications
-            index, so the next Inertia response re-shares unread_count = 0
-        </p>
+<p>unread badge refresh: POST /notifications/read-all marks rows read then redirects to the notifications index, so the next Inertia response re-shares unread_count = 0</p>
 
-        <p>src/http/handlers/notifications.rs:20-34</p>
+<p>src/http/handlers/notifications.rs:20-34</p>
 
-        <p>Consumer</p>
+<p>Consumer</p>
 
-        <p>Migrated</p>
+<p>Migrated</p>
 
-        <pre><code>producer is the read-all handler + share(); consumer is the shell badge; individual-read route does not exist yet, the badge contract is defined so any future individual-read redirect satisfies it the same way
+<pre><code>producer is the read-all handler + share(); consumer is the shell badge; individual-read route does not exist yet, the badge contract is defined so any future individual-read redirect satisfies it the same way
 </code></pre>
 
-        <h5>Not applicable</h5>
+<h5>Not applicable</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Boundaries</h5>
+<h5>Boundaries</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Observations</h5>
+<h5>Observations</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Equality</h5>
+<h5>Equality</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constructors</h5>
+<h5>Constructors</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Laws</h5>
+<h5>Laws</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Refuted</h5>
+<h5>Refuted</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Claims</h5>
+<h5>Claims</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>States</h5>
+<h5>States</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Models</h5>
+<h5>Models</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Closure</h5>
+<h5>Closure</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Risks</h5>
+<h5>Risks</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Architectural tests</h5>
+<h5>Architectural tests</h5>
 
-        <h6>T1</h6>
+<h6>T1</h6>
 
-        <pre><code>aria-current=page on exactly the matching nav item per core route; unread badge equals notifications.unread_count and drops to hidden after read-all; user name/email/sign-out visible at the bottom of sidebar and drawer
+<pre><code>aria-current=page on exactly the matching nav item per core route; unread badge equals notifications.unread_count and drops to hidden after read-all; user name/email/sign-out visible at the bottom of sidebar and drawer
 </code></pre>
 
-        <p>tests/e2e/responsive-shell.mjs</p>
+<p>tests/e2e/responsive-shell.mjs</p>
 
-        <pre><code>npm run test:e2e
+<pre><code>npm run test:e2e
 </code></pre>
 
-        <h5>Contract tests</h5>
+<h5>Contract tests</h5>
 
-        <h6>T2</h6>
+<h6>T2</h6>
 
-        <pre><code>every Inertia response for an authenticated user shares notifications.unread_count equal to the count of unread Notification rows
+<pre><code>every Inertia response for an authenticated user shares notifications.unread_count equal to the count of unread Notification rows
 </code></pre>
 
-        <p>shared props JSON key notifications.unread_count: number</p>
+<p>shared props JSON key notifications.unread_count: number</p>
 
-        <p>src/http/middleware/handle_inertia_requests.rs</p>
+<p>src/http/middleware/handle_inertia_requests.rs</p>
 
-        <p>resources/js/layouts/app_layout.tsx</p>
+<p>resources/js/layouts/app_layout.tsx</p>
 
-        <pre><code>assert the shared prop in the rendered page props equals Notification::query().filter(read_at.is_null()).count()
+<pre><code>assert the shared prop in the rendered page props equals Notification::query().filter(read_at.is_null()).count()
 </code></pre>
 
-        <p>tests/notifications.rs</p>
+<p>tests/notifications.rs</p>
 
-        <pre><code>cargo test notifications
+<pre><code>cargo test notifications
 </code></pre>
 
-        <h3>S3</h3>
+<h3>S3</h3>
 
-        <h4>Targets</h4>
+<h4>Targets</h4>
 
-        <p>resources/js/components/command_palette.tsx</p>
+<p>resources/js/components/command_palette.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>add aria-modal=true and aria-labelledby to the existing role=dialog box, wire useFocusTrap (trap + Escape + focus return to the element focused before Cmd-K), aria-activedescendant listbox semantics, keep arrows/Enter fully keyboard-driven
+<pre><code>add aria-modal=true and aria-labelledby to the existing role=dialog box, wire useFocusTrap (trap + Escape + focus return to the element focused before Cmd-K), aria-activedescendant listbox semantics, keep arrows/Enter fully keyboard-driven
 </code></pre>
 
-        <p>src/http/middleware/handle_inertia_requests.rs</p>
+<p>src/http/middleware/handle_inertia_requests.rs</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>palette() adds per-repository code (/repositories/{id}/code) and history (/repositories/{id}/history) destinations next to the existing new-repository entry
+<pre><code>palette() adds per-repository code (/repositories/{id}/code) and history (/repositories/{id}/history) destinations next to the existing new-repository entry
 </code></pre>
 
-        <p>tests/e2e/responsive-shell.mjs</p>
+<p>tests/e2e/responsive-shell.mjs</p>
 
-        <h4>Verification</h4>
+<h4>Verification</h4>
 
-        <pre><code>npm run test:e2e
+<pre><code>npm run test:e2e
 cargo test --test repositories palette
 </code></pre>
 
-        <h4>Supports</h4>
+<h4>Supports</h4>
 
-        <p>tests/repositories.rs</p>
+<p>tests/repositories.rs</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>Public oracle</h4>
+<h4>Public oracle</h4>
 
-        <pre><code>press Cmd-K on /, type a repository name, ArrowDown/ArrowUp, Enter; reopen, press Escape
+<pre><code>press Cmd-K on /, type a repository name, ArrowDown/ArrowUp, Enter; reopen, press Escape
 </code></pre>
 
-        <pre><code>dialog opens with focus in the labelled input, selection follows arrows via aria-activedescendant, Enter routes via Inertia, Escape closes and focus returns to the previously focused element; destinations include new repository, each repository code and history
+<pre><code>dialog opens with focus in the labelled input, selection follows arrows via aria-activedescendant, Enter routes via Inertia, Escape closes and focus returns to the previously focused element; destinations include new repository, each repository code and history
 </code></pre>
 
-        <pre><code>focus leaves the dialog while open, Enter navigates the wrong destination, Escape does not close, or focus is not returned
+<pre><code>focus leaves the dialog while open, Enter navigates the wrong destination, Escape does not close, or focus is not returned
 </code></pre>
 
-        <h5>Promises</h5>
+<h5>Promises</h5>
 
-        <p>P4</p>
+<p>P4</p>
 
-        <h4>Prefactoring</h4>
+<h4>Prefactoring</h4>
 
-        <pre><code>L3: palette adopts useFocusTrap and SharedProps (decision from S1/S2) so dialog semantics live in one place; follow-up change: none, palette behavior is fully covered by responsive-shell.mjs keyboard flow
+<pre><code>L3: palette adopts useFocusTrap and SharedProps (decision from S1/S2) so dialog semantics live in one place; follow-up change: none, palette behavior is fully covered by responsive-shell.mjs keyboard flow
 </code></pre>
 
-        <pre><code>Cmd-K toggle, query filtering, arrows/Enter navigation and core-loop.mjs palette step stay green
+<pre><code>Cmd-K toggle, query filtering, arrows/Enter navigation and core-loop.mjs palette step stay green
 </code></pre>
 
-        <p>tests/e2e/core-loop.mjs</p>
+<p>tests/e2e/core-loop.mjs</p>
 
-        <h5>Verification</h5>
+<h5>Verification</h5>
 
-        <pre><code>npm run test:e2e
+<pre><code>npm run test:e2e
 npm run types:check
 </code></pre>
 
-        <h4>Records</h4>
+<h4>Records</h4>
 
-        <h5>Decisions</h5>
+<h5>Decisions</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constraints</h5>
+<h5>Constraints</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Reuse</h5>
+<h5>Reuse</h5>
 
-        <p>router.visit</p>
+<p>router.visit</p>
 
-        <p>resources/js/components/command_palette.tsx:108</p>
+<p>resources/js/components/command_palette.tsx:108</p>
 
-        <p>Reuse</p>
+<p>Reuse</p>
 
-        <pre><code>Enter navigation keeps using Inertia router.visit; only focus handling changes
+<pre><code>Enter navigation keeps using Inertia router.visit; only focus handling changes
 </code></pre>
 
-        <p>CommandPalette</p>
+<p>CommandPalette</p>
 
-        <p>resources/js/components/command_palette.tsx:27</p>
+<p>resources/js/components/command_palette.tsx:27</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>palette extended: adopts useFocusTrap from resources/js/lib/focus.ts (S1 owner), aria-modal, labelled input, aria-activedescendant
+<pre><code>palette extended: adopts useFocusTrap from resources/js/lib/focus.ts (S1 owner), aria-modal, labelled input, aria-activedescendant
 </code></pre>
 
-        <p>palette</p>
+<p>palette</p>
 
-        <p>src/http/middleware/handle_inertia_requests.rs:36</p>
+<p>src/http/middleware/handle_inertia_requests.rs:36</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>palette() extended with per-repository code and history destinations
+<pre><code>palette() extended with per-repository code and history destinations
 </code></pre>
 
-        <h5>Impact</h5>
+<h5>Impact</h5>
 
-        <p>component</p>
+<p>component</p>
 
-        <p>resources/js/components/command_palette.tsx:111-185</p>
+<p>resources/js/components/command_palette.tsx:111-185</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>dialog semantics + focus trap + focus return; overlay click-close kept; hover selection stays but is no longer required for operation
+<pre><code>dialog semantics + focus trap + focus return; overlay click-close kept; hover selection stays but is no longer required for operation
 </code></pre>
 
-        <p>shared-props</p>
+<p>shared-props</p>
 
-        <p>src/http/middleware/handle_inertia_requests.rs:36-105</p>
+<p>src/http/middleware/handle_inertia_requests.rs:36-105</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>palette payload gains code/history entries per repository; payload size stays bounded by the existing limit(10) repositories
+<pre><code>palette payload gains code/history entries per repository; payload size stays bounded by the existing limit(10) repositories
 </code></pre>
 
-        <h5>Agreement</h5>
+<h5>Agreement</h5>
 
-        <p>palette shared prop: repositories/change_requests/runs arrays serialized by palette() in share()</p>
+<p>palette shared prop: repositories/change_requests/runs arrays serialized by palette() in share()</p>
 
-        <p>src/http/middleware/handle_inertia_requests.rs:84-109</p>
+<p>src/http/middleware/handle_inertia_requests.rs:84-109</p>
 
-        <p>Producer</p>
+<p>Producer</p>
 
-        <p>Migrated</p>
+<p>Migrated</p>
 
-        <pre><code>arrays gain per-repository code/history destinations consumed by the same client code; existing Rust palette tests in tests/repositories.rs assert the wire shape and are extended for the new entries
+<pre><code>arrays gain per-repository code/history destinations consumed by the same client code; existing Rust palette tests in tests/repositories.rs assert the wire shape and are extended for the new entries
 </code></pre>
 
-        <p>palette shared prop consumed by CommandPalette destinations useMemo</p>
+<p>palette shared prop consumed by CommandPalette destinations useMemo</p>
 
-        <p>resources/js/components/command_palette.tsx:51-103</p>
+<p>resources/js/components/command_palette.tsx:51-103</p>
 
-        <p>Consumer</p>
+<p>Consumer</p>
 
-        <p>Migrated</p>
+<p>Migrated</p>
 
-        <pre><code>consumer maps the same three arrays plus static entries; new destinations render through the same Destination type
+<pre><code>consumer maps the same three arrays plus static entries; new destinations render through the same Destination type
 </code></pre>
 
-        <h5>Not applicable</h5>
+<h5>Not applicable</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Boundaries</h5>
+<h5>Boundaries</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Observations</h5>
+<h5>Observations</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Equality</h5>
+<h5>Equality</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constructors</h5>
+<h5>Constructors</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Laws</h5>
+<h5>Laws</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Refuted</h5>
+<h5>Refuted</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Claims</h5>
+<h5>Claims</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>States</h5>
+<h5>States</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Models</h5>
+<h5>Models</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Closure</h5>
+<h5>Closure</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Risks</h5>
+<h5>Risks</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Architectural tests</h5>
+<h5>Architectural tests</h5>
 
-        <h6>T3</h6>
+<h6>T3</h6>
 
-        <pre><code>Cmd-K/Ctrl-K opens the palette as role=dialog aria-modal=true with a labelled input, focus trapped, arrows move aria-activedescendant, Enter navigates, Escape closes and returns focus; new repository, code and history destinations present
+<pre><code>Cmd-K/Ctrl-K opens the palette as role=dialog aria-modal=true with a labelled input, focus trapped, arrows move aria-activedescendant, Enter navigates, Escape closes and returns focus; new repository, code and history destinations present
 </code></pre>
 
-        <p>tests/e2e/responsive-shell.mjs</p>
+<p>tests/e2e/responsive-shell.mjs</p>
 
-        <pre><code>npm run test:e2e
+<pre><code>npm run test:e2e
 </code></pre>
 
-        <h5>Contract tests</h5>
+<h5>Contract tests</h5>
 
-        <h6>T4</h6>
+<h6>T4</h6>
 
-        <pre><code>the shared palette prop lists repositories with their code and history destinations (and runs/change_requests as before) for the signed-in user
+<pre><code>the shared palette prop lists repositories with their code and history destinations (and runs/change_requests as before) for the signed-in user
 </code></pre>
 
-        <p>shared props JSON key palette.repositories with id/name; client derives code/history hrefs</p>
+<p>shared props JSON key palette.repositories with id/name; client derives code/history hrefs</p>
 
-        <p>src/http/middleware/handle_inertia_requests.rs</p>
+<p>src/http/middleware/handle_inertia_requests.rs</p>
 
-        <p>resources/js/components/command_palette.tsx</p>
+<p>resources/js/components/command_palette.tsx</p>
 
-        <pre><code>assert_see on the serialized palette JSON in the page props (same mechanism as the existing palette tests)
+<pre><code>assert_see on the serialized palette JSON in the page props (same mechanism as the existing palette tests)
 </code></pre>
 
-        <p>tests/repositories.rs</p>
+<p>tests/repositories.rs</p>
 
-        <pre><code>cargo test --test repositories palette
+<pre><code>cargo test --test repositories palette
 </code></pre>
 
-        <h3>S4</h3>
+<h3>S4</h3>
 
-        <h4>Targets</h4>
+<h4>Targets</h4>
 
-        <p>resources/js/components/scroll_x.tsx</p>
+<p>resources/js/components/scroll_x.tsx</p>
 
-        <p>Create</p>
+<p>Create</p>
 
-        <pre><code>one shared overflow-x-auto wrapper for code/diff/CodeMirror blocks so inner scroll is consistent and never leaks to page scroll
+<pre><code>one shared overflow-x-auto wrapper for code/diff/CodeMirror blocks so inner scroll is consistent and never leaks to page scroll
 </code></pre>
 
-        <p>resources/js/pages/Dashboard.tsx</p>
+<p>resources/js/pages/Dashboard.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
 </code></pre>
 
-        <p>resources/js/pages/Repositories/Show.tsx</p>
+<p>resources/js/pages/Repositories/Show.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
 </code></pre>
 
-        <p>resources/js/pages/Code/Show.tsx</p>
+<p>resources/js/pages/Code/Show.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
 </code></pre>
 
-        <p>resources/js/pages/ChangeRequests/Show.tsx</p>
+<p>resources/js/pages/ChangeRequests/Show.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
 </code></pre>
 
-        <p>resources/js/pages/ChangeRequests/Files.tsx</p>
+<p>resources/js/pages/ChangeRequests/Files.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
 </code></pre>
 
-        <p>resources/js/pages/ChangeRequests/Diff.tsx</p>
+<p>resources/js/pages/ChangeRequests/Diff.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
 </code></pre>
 
-        <p>resources/js/pages/ChangeRequests/Plan.tsx</p>
+<p>resources/js/pages/ChangeRequests/Plan.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
 </code></pre>
 
-        <p>resources/js/pages/Builds/Show.tsx</p>
+<p>resources/js/pages/Builds/Show.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
 </code></pre>
 
-        <p>resources/js/pages/Issues/Show.tsx</p>
+<p>resources/js/pages/Issues/Show.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
 </code></pre>
 
-        <p>resources/js/pages/AgentRuns/Index.tsx</p>
+<p>resources/js/pages/AgentRuns/Index.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
 </code></pre>
 
-        <p>resources/js/pages/AgentRuns/Show.tsx</p>
+<p>resources/js/pages/AgentRuns/Show.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
 </code></pre>
 
-        <p>resources/js/pages/Search.tsx</p>
+<p>resources/js/pages/Search.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
 </code></pre>
 
-        <p>resources/js/pages/Notifications/Index.tsx</p>
+<p>resources/js/pages/Notifications/Index.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
 </code></pre>
 
-        <p>resources/js/pages/Settings.tsx</p>
+<p>resources/js/pages/Settings.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
 </code></pre>
 
-        <p>resources/js/pages/Auth/Login.tsx</p>
+<p>resources/js/pages/Auth/Login.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
 </code></pre>
 
-        <p>resources/js/pages/Auth/Register.tsx</p>
+<p>resources/js/pages/Auth/Register.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
 </code></pre>
 
-        <p>resources/js/components/diff_view.tsx</p>
+<p>resources/js/components/diff_view.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
 </code></pre>
 
-        <p>resources/js/components/coal_bed.tsx</p>
+<p>resources/js/components/coal_bed.tsx</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
+<pre><code>390px overflow fix: min-w-0 on flex/grid children, flex-wrap on rows, long tokens break-all/truncate, code blocks inside ScrollX
 </code></pre>
 
-        <p>tests/e2e/responsive-shell.mjs</p>
+<p>tests/e2e/responsive-shell.mjs</p>
 
-        <h4>Verification</h4>
+<h4>Verification</h4>
 
-        <pre><code>npm run test:e2e
+<pre><code>npm run test:e2e
 npm run types:check
 </code></pre>
 
-        <h4>Supports</h4>
+<h4>Supports</h4>
 
-        <p>tests/e2e/lib.mjs</p>
+<p>tests/e2e/lib.mjs</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>Public oracle</h4>
+<h4>Public oracle</h4>
 
-        <pre><code>viewport 390x844; visit each read-only core route with seeded data (repository with runs, open CR with diff, notifications, sessions)
+<pre><code>viewport 390x844; visit each read-only core route with seeded data (repository with runs, open CR with diff, notifications, sessions)
 </code></pre>
 
-        <pre><code>document.documentElement.scrollWidth &lt;= 390 on every route; wide code/diff/log blocks show their own horizontal scrollbar without growing the page
+<pre><code>document.documentElement.scrollWidth &lt;= 390 on every route; wide code/diff/log blocks show their own horizontal scrollbar without growing the page
 </code></pre>
 
-        <pre><code>scrollWidth &gt; 390 on any core route, or a code block growing the page instead of scrolling inside its container
+<pre><code>scrollWidth &gt; 390 on any core route, or a code block growing the page instead of scrolling inside its container
 </code></pre>
 
-        <h5>Promises</h5>
+<h5>Promises</h5>
 
-        <p>P1</p>
+<p>P1</p>
 
-        <h4>Prefactoring</h4>
+<h4>Prefactoring</h4>
 
-        <pre><code>L2/L3: introduce ScrollX once and apply the min-w-0/flex-wrap policy page by page (largest first: Repositories/Show, Builds/Show, ChangeRequests/*); follow-up change: S5 runs the 390px no-overflow assertions over all core routes
+<pre><code>L2/L3: introduce ScrollX once and apply the min-w-0/flex-wrap policy page by page (largest first: Repositories/Show, Builds/Show, ChangeRequests/*); follow-up change: S5 runs the 390px no-overflow assertions over all core routes
 </code></pre>
 
-        <pre><code>desktop layout at &gt;=md and all core-loop.mjs flows stay pixel-equivalent (class-only changes, no structural DOM edits)
+<pre><code>desktop layout at &gt;=md and all core-loop.mjs flows stay pixel-equivalent (class-only changes, no structural DOM edits)
 </code></pre>
 
-        <p>tests/e2e/core-loop.mjs</p>
+<p>tests/e2e/core-loop.mjs</p>
 
-        <h5>Verification</h5>
+<h5>Verification</h5>
 
-        <pre><code>npm run test:e2e
+<pre><code>npm run test:e2e
 npm run types:check
 </code></pre>
 
-        <h4>Records</h4>
+<h4>Records</h4>
 
-        <h5>Decisions</h5>
+<h5>Decisions</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constraints</h5>
+<h5>Constraints</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Reuse</h5>
+<h5>Reuse</h5>
 
-        <p>ScrollX</p>
+<p>ScrollX</p>
 
-        <p>resources/js/components/scroll_x.tsx</p>
+<p>resources/js/components/scroll_x.tsx</p>
 
-        <p>CreateNew</p>
+<p>CreateNew</p>
 
-        <pre><code>new shared wrapper; diff_view.tsx, Code/Show.tsx, Files.tsx and Builds/Show.tsx adopt it (Reuse) so code/diff/log blocks scroll only inside their own container
+<pre><code>new shared wrapper; diff_view.tsx, Code/Show.tsx, Files.tsx and Builds/Show.tsx adopt it (Reuse) so code/diff/log blocks scroll only inside their own container
 </code></pre>
 
-        <p>Dashboard</p>
+<p>Dashboard</p>
 
-        <p>resources/js/pages/Dashboard.tsx:43</p>
+<p>resources/js/pages/Dashboard.tsx:43</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
 </code></pre>
 
-        <p>Show</p>
+<p>Show</p>
 
-        <p>resources/js/pages/Repositories/Show.tsx:117</p>
+<p>resources/js/pages/Repositories/Show.tsx:117</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
 </code></pre>
 
-        <p>Show</p>
+<p>Show</p>
 
-        <p>resources/js/pages/Code/Show.tsx:40</p>
+<p>resources/js/pages/Code/Show.tsx:40</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
 </code></pre>
 
-        <p>Show</p>
+<p>Show</p>
 
-        <p>resources/js/pages/ChangeRequests/Show.tsx:124</p>
+<p>resources/js/pages/ChangeRequests/Show.tsx:124</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
 </code></pre>
 
-        <p>Files</p>
+<p>Files</p>
 
-        <p>resources/js/pages/ChangeRequests/Files.tsx:45</p>
+<p>resources/js/pages/ChangeRequests/Files.tsx:45</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
 </code></pre>
 
-        <p>Diff</p>
+<p>Diff</p>
 
-        <p>resources/js/pages/ChangeRequests/Diff.tsx:37</p>
+<p>resources/js/pages/ChangeRequests/Diff.tsx:37</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
 </code></pre>
 
-        <p>Plan</p>
+<p>Plan</p>
 
-        <p>resources/js/pages/ChangeRequests/Plan.tsx:48</p>
+<p>resources/js/pages/ChangeRequests/Plan.tsx:48</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
 </code></pre>
 
-        <p>Show</p>
+<p>Show</p>
 
-        <p>resources/js/pages/Builds/Show.tsx:153</p>
+<p>resources/js/pages/Builds/Show.tsx:153</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
 </code></pre>
 
-        <p>Show</p>
+<p>Show</p>
 
-        <p>resources/js/pages/Issues/Show.tsx:22</p>
+<p>resources/js/pages/Issues/Show.tsx:22</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
 </code></pre>
 
-        <p>Index</p>
+<p>Index</p>
 
-        <p>resources/js/pages/AgentRuns/Index.tsx:30</p>
+<p>resources/js/pages/AgentRuns/Index.tsx:30</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
 </code></pre>
 
-        <p>Show</p>
+<p>Show</p>
 
-        <p>resources/js/pages/AgentRuns/Show.tsx:22</p>
+<p>resources/js/pages/AgentRuns/Show.tsx:22</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
 </code></pre>
 
-        <p>Search</p>
+<p>Search</p>
 
-        <p>resources/js/pages/Search.tsx:27</p>
+<p>resources/js/pages/Search.tsx:27</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
 </code></pre>
 
-        <p>NotificationsIndex</p>
+<p>NotificationsIndex</p>
 
-        <p>resources/js/pages/Notifications/Index.tsx:17</p>
+<p>resources/js/pages/Notifications/Index.tsx:17</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
 </code></pre>
 
-        <p>Settings</p>
+<p>Settings</p>
 
-        <p>resources/js/pages/Settings.tsx:23</p>
+<p>resources/js/pages/Settings.tsx:23</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
 </code></pre>
 
-        <p>Login</p>
+<p>Login</p>
 
-        <p>resources/js/pages/Auth/Login.tsx:7</p>
+<p>resources/js/pages/Auth/Login.tsx:7</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
 </code></pre>
 
-        <p>Register</p>
+<p>Register</p>
 
-        <p>resources/js/pages/Auth/Register.tsx:7</p>
+<p>resources/js/pages/Auth/Register.tsx:7</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
 </code></pre>
 
-        <p>DiffView</p>
+<p>DiffView</p>
 
-        <p>resources/js/components/diff_view.tsx:15</p>
+<p>resources/js/components/diff_view.tsx:15</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
 </code></pre>
 
-        <p>CoalBed</p>
+<p>CoalBed</p>
 
-        <p>resources/js/components/coal_bed.tsx:22</p>
+<p>resources/js/components/coal_bed.tsx:22</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
+<pre><code>page component extended in place with 390px overflow classes only (min-w-0, flex-wrap, break-all, ScrollX); desktop unchanged
 </code></pre>
 
-        <h5>Impact</h5>
+<h5>Impact</h5>
 
-        <p>page-layout</p>
+<p>page-layout</p>
 
-        <p>resources/js/pages/Dashboard.tsx</p>
+<p>resources/js/pages/Dashboard.tsx</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
 </code></pre>
 
-        <p>page-layout</p>
+<p>page-layout</p>
 
-        <p>resources/js/pages/Repositories/Show.tsx</p>
+<p>resources/js/pages/Repositories/Show.tsx</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
 </code></pre>
 
-        <p>page-layout</p>
+<p>page-layout</p>
 
-        <p>resources/js/pages/Code/Show.tsx</p>
+<p>resources/js/pages/Code/Show.tsx</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
 </code></pre>
 
-        <p>page-layout</p>
+<p>page-layout</p>
 
-        <p>resources/js/pages/ChangeRequests/Show.tsx</p>
+<p>resources/js/pages/ChangeRequests/Show.tsx</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
 </code></pre>
 
-        <p>page-layout</p>
+<p>page-layout</p>
 
-        <p>resources/js/pages/ChangeRequests/Files.tsx</p>
+<p>resources/js/pages/ChangeRequests/Files.tsx</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
 </code></pre>
 
-        <p>page-layout</p>
+<p>page-layout</p>
 
-        <p>resources/js/pages/ChangeRequests/Diff.tsx</p>
+<p>resources/js/pages/ChangeRequests/Diff.tsx</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
 </code></pre>
 
-        <p>page-layout</p>
+<p>page-layout</p>
 
-        <p>resources/js/pages/ChangeRequests/Plan.tsx</p>
+<p>resources/js/pages/ChangeRequests/Plan.tsx</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
 </code></pre>
 
-        <p>page-layout</p>
+<p>page-layout</p>
 
-        <p>resources/js/pages/Builds/Show.tsx</p>
+<p>resources/js/pages/Builds/Show.tsx</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
 </code></pre>
 
-        <p>page-layout</p>
+<p>page-layout</p>
 
-        <p>resources/js/pages/Issues/Show.tsx</p>
+<p>resources/js/pages/Issues/Show.tsx</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
 </code></pre>
 
-        <p>page-layout</p>
+<p>page-layout</p>
 
-        <p>resources/js/pages/AgentRuns/Index.tsx</p>
+<p>resources/js/pages/AgentRuns/Index.tsx</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
 </code></pre>
 
-        <p>page-layout</p>
+<p>page-layout</p>
 
-        <p>resources/js/pages/AgentRuns/Show.tsx</p>
+<p>resources/js/pages/AgentRuns/Show.tsx</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
 </code></pre>
 
-        <p>page-layout</p>
+<p>page-layout</p>
 
-        <p>resources/js/pages/Search.tsx</p>
+<p>resources/js/pages/Search.tsx</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
 </code></pre>
 
-        <p>page-layout</p>
+<p>page-layout</p>
 
-        <p>resources/js/pages/Notifications/Index.tsx</p>
+<p>resources/js/pages/Notifications/Index.tsx</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
 </code></pre>
 
-        <p>page-layout</p>
+<p>page-layout</p>
 
-        <p>resources/js/pages/Settings.tsx</p>
+<p>resources/js/pages/Settings.tsx</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
 </code></pre>
 
-        <p>page-layout</p>
+<p>page-layout</p>
 
-        <p>resources/js/pages/Auth/Login.tsx</p>
+<p>resources/js/pages/Auth/Login.tsx</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
 </code></pre>
 
-        <p>page-layout</p>
+<p>page-layout</p>
 
-        <p>resources/js/pages/Auth/Register.tsx</p>
+<p>resources/js/pages/Auth/Register.tsx</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
 </code></pre>
 
-        <p>page-layout</p>
+<p>page-layout</p>
 
-        <p>resources/js/components/diff_view.tsx</p>
+<p>resources/js/components/diff_view.tsx</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
 </code></pre>
 
-        <p>page-layout</p>
+<p>page-layout</p>
 
-        <p>resources/js/components/coal_bed.tsx</p>
+<p>resources/js/components/coal_bed.tsx</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
+<pre><code>class-only change: min-w-0 on flex/grid children, flex-wrap on rows, break-all/truncate on long tokens, code blocks in ScrollX; desktop (&gt;=md) rendering unchanged
 </code></pre>
 
-        <p>new-component</p>
+<p>new-component</p>
 
-        <p>resources/js/components/scroll_x.tsx</p>
+<p>resources/js/components/scroll_x.tsx</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>new wrapper component; consumed by diff_view and the code/files/build pages
+<pre><code>new wrapper component; consumed by diff_view and the code/files/build pages
 </code></pre>
 
-        <h5>Agreement</h5>
+<h5>Agreement</h5>
 
-        <p>pages render as children inside the AppLayout main slot (app.tsx resolve wrap)</p>
+<p>pages render as children inside the AppLayout main slot (app.tsx resolve wrap)</p>
 
-        <p>resources/js/app.tsx:33-41</p>
+<p>resources/js/app.tsx:33-41</p>
 
-        <p>Consumer</p>
+<p>Consumer</p>
 
-        <p>UnchangedCompatible</p>
+<p>UnchangedCompatible</p>
 
-        <pre><code>S4 changes only classNames inside pages; the shell children slot and all route props are unchanged
+<pre><code>S4 changes only classNames inside pages; the shell children slot and all route props are unchanged
 </code></pre>
 
-        <h5>Not applicable</h5>
+<h5>Not applicable</h5>
 
-        <p>contract_tests</p>
+<p>contract_tests</p>
 
-        <pre><code>S4 touches no shared wire or persisted contract: class-only page changes ship with the shell in the same commit and deployable; the only cross-party surface (shell main slot) is covered by the architectural e2e law
+<pre><code>S4 touches no shared wire or persisted contract: class-only page changes ship with the shell in the same commit and deployable; the only cross-party surface (shell main slot) is covered by the architectural e2e law
 </code></pre>
 
-        <h5>Boundaries</h5>
+<h5>Boundaries</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Observations</h5>
+<h5>Observations</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Equality</h5>
+<h5>Equality</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constructors</h5>
+<h5>Constructors</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Laws</h5>
+<h5>Laws</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Refuted</h5>
+<h5>Refuted</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Claims</h5>
+<h5>Claims</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>States</h5>
+<h5>States</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Models</h5>
+<h5>Models</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Closure</h5>
+<h5>Closure</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Risks</h5>
+<h5>Risks</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Architectural tests</h5>
+<h5>Architectural tests</h5>
 
-        <h6>T5</h6>
+<h6>T5</h6>
 
-        <pre><code>at viewport 390px every read-only core route (/, /repositories/{id}, CR overview/files/diff/plan, /builds/{id}, /issues/{id}, /sessions, /agent-runs/{id}, /search, /notifications, /settings, /login, /register, code view) has document.documentElement.scrollWidth &lt;= 390; code/diff/log blocks scroll only inside their own container
+<pre><code>at viewport 390px every read-only core route (/, /repositories/{id}, CR overview/files/diff/plan, /builds/{id}, /issues/{id}, /sessions, /agent-runs/{id}, /search, /notifications, /settings, /login, /register, code view) has document.documentElement.scrollWidth &lt;= 390; code/diff/log blocks scroll only inside their own container
 </code></pre>
 
-        <p>tests/e2e/responsive-shell.mjs</p>
+<p>tests/e2e/responsive-shell.mjs</p>
 
-        <pre><code>npm run test:e2e
+<pre><code>npm run test:e2e
 </code></pre>
 
-        <h5>Contract tests</h5>
+<h5>Contract tests</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h3>S5</h3>
+<h3>S5</h3>
 
-        <h4>Targets</h4>
+<h4>Targets</h4>
 
-        <p>tests/e2e/responsive-shell.mjs</p>
+<p>tests/e2e/responsive-shell.mjs</p>
 
-        <p>Create</p>
+<p>Create</p>
 
-        <pre><code>Playwright spec at 390x844 asserting no horizontal overflow on core routes, drawer open/close with focus handling, active nav, unread badge, palette keyboard flow, one main per page
+<pre><code>Playwright spec at 390x844 asserting no horizontal overflow on core routes, drawer open/close with focus handling, active nav, unread badge, palette keyboard flow, one main per page
 </code></pre>
 
-        <p>tests/e2e/lib.mjs</p>
+<p>tests/e2e/lib.mjs</p>
 
-        <p>Create</p>
+<p>Create</p>
 
-        <pre><code>shared e2e helpers (browser launch with CHROME_PATH candidates, BASE_URL, register/sign-in) extracted from core-loop.mjs
+<pre><code>shared e2e helpers (browser launch with CHROME_PATH candidates, BASE_URL, register/sign-in) extracted from core-loop.mjs
 </code></pre>
 
-        <p>package.json</p>
+<p>package.json</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>test:e2e chains node tests/e2e/core-loop.mjs &amp;&amp; node tests/e2e/responsive-shell.mjs so the single npm command runs both suites
+<pre><code>test:e2e chains node tests/e2e/core-loop.mjs &amp;&amp; node tests/e2e/responsive-shell.mjs so the single npm command runs both suites
 </code></pre>
 
-        <p>tests/e2e/responsive-shell.mjs</p>
+<p>tests/e2e/responsive-shell.mjs</p>
 
-        <h4>Verification</h4>
+<h4>Verification</h4>
 
-        <pre><code>npm run test:e2e
+<pre><code>npm run test:e2e
 </code></pre>
 
-        <h4>Supports</h4>
+<h4>Supports</h4>
 
-        <p>tests/e2e/core-loop.mjs</p>
+<p>tests/e2e/core-loop.mjs</p>
 
-        <p>tests/e2e/lib.mjs</p>
+<p>tests/e2e/lib.mjs</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h4>Public oracle</h4>
+<h4>Public oracle</h4>
 
-        <pre><code>npm run test:e2e against a running kiln with a seeded user (repository, open change request, notification)
+<pre><code>npm run test:e2e against a running kiln with a seeded user (repository, open change request, notification)
 </code></pre>
 
-        <pre><code>exit code 0: core loop passes at 1440px and the responsive spec passes at 390px (no overflow, drawer/palette keyboard flows, active nav, badge, single main)
+<pre><code>exit code 0: core loop passes at 1440px and the responsive spec passes at 390px (no overflow, drawer/palette keyboard flows, active nav, badge, single main)
 </code></pre>
 
-        <pre><code>any assertion fails or the process exits non-zero; failure screenshot written to tests/e2e/failure.png
+<pre><code>any assertion fails or the process exits non-zero; failure screenshot written to tests/e2e/failure.png
 </code></pre>
 
-        <h5>Promises</h5>
+<h5>Promises</h5>
 
-        <p>P5</p>
+<p>P5</p>
 
-        <h4>Prefactoring</h4>
+<h4>Prefactoring</h4>
 
-        <pre><code>L1: extract browser-launch/register helpers from core-loop.mjs into tests/e2e/lib.mjs so both specs share one implementation; follow-up change: none, the chain in package.json is the only wiring
+<pre><code>L1: extract browser-launch/register helpers from core-loop.mjs into tests/e2e/lib.mjs so both specs share one implementation; follow-up change: none, the chain in package.json is the only wiring
 </code></pre>
 
-        <pre><code>core-loop.mjs steps, assertions, 1440x900 viewport and failure screenshot behavior stay identical
+<pre><code>core-loop.mjs steps, assertions, 1440x900 viewport and failure screenshot behavior stay identical
 </code></pre>
 
-        <p>tests/e2e/core-loop.mjs</p>
+<p>tests/e2e/core-loop.mjs</p>
 
-        <h5>Verification</h5>
+<h5>Verification</h5>
 
-        <pre><code>npm run test:e2e
+<pre><code>npm run test:e2e
 </code></pre>
 
-        <h4>Records</h4>
+<h4>Records</h4>
 
-        <h5>Decisions</h5>
+<h5>Decisions</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constraints</h5>
+<h5>Constraints</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Reuse</h5>
+<h5>Reuse</h5>
 
-        <p>responsiveShell</p>
+<p>responsiveShell</p>
 
-        <p>tests/e2e/responsive-shell.mjs</p>
+<p>tests/e2e/responsive-shell.mjs</p>
 
-        <p>CreateNew</p>
+<p>CreateNew</p>
 
-        <pre><code>new spec file; no existing responsive spec to extend
+<pre><code>new spec file; no existing responsive spec to extend
 </code></pre>
 
-        <p>e2eHelpers</p>
+<p>e2eHelpers</p>
 
-        <p>tests/e2e/lib.mjs</p>
+<p>tests/e2e/lib.mjs</p>
 
-        <p>CreateNew</p>
+<p>CreateNew</p>
 
-        <pre><code>new shared helper module extracted from core-loop.mjs
+<pre><code>new shared helper module extracted from core-loop.mjs
 </code></pre>
 
-        <p>test:e2e</p>
+<p>test:e2e</p>
 
-        <p>package.json:15</p>
+<p>package.json:15</p>
 
-        <p>Extend</p>
+<p>Extend</p>
 
-        <pre><code>test:e2e script chain extended to run core-loop.mjs then responsive-shell.mjs; command name unchanged
+<pre><code>test:e2e script chain extended to run core-loop.mjs then responsive-shell.mjs; command name unchanged
 </code></pre>
 
-        <p>chromium</p>
+<p>chromium</p>
 
-        <p>tests/e2e/core-loop.mjs:1</p>
+<p>tests/e2e/core-loop.mjs:1</p>
 
-        <p>Reuse</p>
+<p>Reuse</p>
 
-        <pre><code>consulted owner: browser launch + register flow from core-loop.mjs is extracted into lib.mjs and reused by the new spec
+<pre><code>consulted owner: browser launch + register flow from core-loop.mjs is extracted into lib.mjs and reused by the new spec
 </code></pre>
 
-        <h5>Impact</h5>
+<h5>Impact</h5>
 
-        <p>test-script</p>
+<p>test-script</p>
 
-        <p>package.json:17</p>
+<p>package.json:17</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>test:e2e now runs core-loop.mjs then responsive-shell.mjs; the command name and exit-code contract are unchanged
+<pre><code>test:e2e now runs core-loop.mjs then responsive-shell.mjs; the command name and exit-code contract are unchanged
 </code></pre>
 
-        <p>test-file</p>
+<p>test-file</p>
 
-        <p>tests/e2e/core-loop.mjs</p>
+<p>tests/e2e/core-loop.mjs</p>
 
-        <p>UnchangedCompatible</p>
+<p>UnchangedCompatible</p>
 
-        <pre><code>only its launch/register prologue is extracted into lib.mjs; all steps and assertions stay
+<pre><code>only its launch/register prologue is extracted into lib.mjs; all steps and assertions stay
 </code></pre>
 
-        <p>new-test-files</p>
+<p>new-test-files</p>
 
-        <p>tests/e2e/responsive-shell.mjs</p>
+<p>tests/e2e/responsive-shell.mjs</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>new files; nothing imports them except the package.json script chain
+<pre><code>new files; nothing imports them except the package.json script chain
 </code></pre>
 
-        <p>new-test-helper</p>
+<p>new-test-helper</p>
 
-        <p>tests/e2e/lib.mjs</p>
+<p>tests/e2e/lib.mjs</p>
 
-        <p>Changed</p>
+<p>Changed</p>
 
-        <pre><code>new helper module imported by both specs
+<pre><code>new helper module imported by both specs
 </code></pre>
 
-        <h5>Agreement</h5>
+<h5>Agreement</h5>
 
-        <p>npm run test:e2e command: runs the Playwright suites and exits non-zero on any failure</p>
+<p>npm run test:e2e command: runs the Playwright suites and exits non-zero on any failure</p>
 
-        <p>package.json:17</p>
+<p>package.json:17</p>
 
-        <p>Producer</p>
+<p>Producer</p>
 
-        <p>UnchangedCompatible</p>
+<p>UnchangedCompatible</p>
 
-        <pre><code>the command name, exit-code contract and CI/host invocation are unchanged; only the chained file list grows
+<pre><code>the command name, exit-code contract and CI/host invocation are unchanged; only the chained file list grows
 </code></pre>
 
-        <h5>Not applicable</h5>
+<h5>Not applicable</h5>
 
-        <p>contract_tests</p>
+<p>contract_tests</p>
 
-        <pre><code>S5 adds a local test script; there are no producer/consumer parties that can change apart (no wire or persisted data), so no contract test applies
+<pre><code>S5 adds a local test script; there are no producer/consumer parties that can change apart (no wire or persisted data), so no contract test applies
 </code></pre>
 
-        <h5>Boundaries</h5>
+<h5>Boundaries</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Observations</h5>
+<h5>Observations</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Equality</h5>
+<h5>Equality</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Constructors</h5>
+<h5>Constructors</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Laws</h5>
+<h5>Laws</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Refuted</h5>
+<h5>Refuted</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Claims</h5>
+<h5>Claims</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>States</h5>
+<h5>States</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Models</h5>
+<h5>Models</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Closure</h5>
+<h5>Closure</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Risks</h5>
+<h5>Risks</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h5>Architectural tests</h5>
+<h5>Architectural tests</h5>
 
-        <h6>T6</h6>
+<h6>T6</h6>
 
-        <pre><code>the suite itself is the architectural law runner: 390px no-overflow on core routes, drawer focus handling, active nav, unread badge, palette keyboard flow, exactly one main per page
+<pre><code>the suite itself is the architectural law runner: 390px no-overflow on core routes, drawer focus handling, active nav, unread badge, palette keyboard flow, exactly one main per page
 </code></pre>
 
-        <p>tests/e2e/responsive-shell.mjs</p>
+<p>tests/e2e/responsive-shell.mjs</p>
 
-        <pre><code>npm run test:e2e
+<pre><code>npm run test:e2e
 </code></pre>
 
-        <h5>Contract tests</h5>
+<h5>Contract tests</h5>
 
-        <p>None.</p>
+<p>None.</p>
 
-        <h2>ADRs</h2>
+<h2>ADRs</h2>
 
-        <p>
-            - ADR-001 Responsive shell: md breakpoint with top bar and focus-trapped drawer below md; AppLayout owns the
-            single main landmark — Proposed
-        </p>
-    </body>
-</html>
+<p>- ADR-001 Responsive shell: md breakpoint with top bar and focus-trapped drawer below md; AppLayout owns the single main landmark — Proposed</p>
+
+</body></html>
