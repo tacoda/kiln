@@ -1,10 +1,12 @@
 use laravel::auth::Auth;
+use laravel::config::Section;
 use laravel::hash::Password;
 use laravel::inertia::{self, Page, props};
 use laravel::model::update;
 use laravel::prelude::*;
 use laravel::validation::{Valid, invalid};
 
+use crate::config::llm::Llm;
 use crate::models::User;
 use crate::support::{self, AgentConfig, INTERNAL_TOOLS};
 
@@ -12,6 +14,10 @@ pub async fn show(user: Authenticated<User>, request: Request) -> laravel::Resul
     // The plain token is flashed once, on the response that minted it; the
     // database only holds its SHA-256.
     let git_token: Option<String> = request.session()?.pull("git_token");
+
+    // The test-connection result is flashed once, like the git token.
+    let llm_test_ok: Option<bool> = request.session()?.pull("llm_test_ok");
+    let llm_test_error: Option<String> = request.session()?.pull("llm_test_error");
 
     let has_git_token = user.git_token_hash.is_some();
 
@@ -28,9 +34,12 @@ pub async fn show(user: Authenticated<User>, request: Request) -> laravel::Resul
             llm_base_url => &user.llm_base_url,
             llm_model => &user.llm_model,
             llm_api_key_set => user.llm_api_key.is_some(),
+            llm_test_ok,
+            llm_test_error,
             agent_tools => &agent_config.tools,
             available_tools => INTERNAL_TOOLS,
             mcp_servers_text => agent_config.mcp_servers_text(),
+            mcp_servers_with_auth => &agent_config.mcp_servers_with_auth(),
             agent_skills => &agent_config.skills,
             agent_plugins => &agent_config.plugins,
         },
@@ -104,15 +113,44 @@ pub async fn store_llm(user: Authenticated<User>, Valid(input): Valid<NewLlmConn
     Ok(redirect!(crate::http::handlers::settings::show))
 }
 
+/// Verifies the stored provider connection with one small safe request and
+/// flashes the outcome; nothing is stored.
+pub async fn test_llm(user: Authenticated<User>, llm: Section<Llm>, request: Request) -> laravel::Result<Redirect> {
+    let Some(credentials) = crate::services::llm::resolve(&user.0, llm) else {
+        request.session()?.flash("llm_test_ok", false);
+        request.session()?.flash(
+            "llm_test_error",
+            "no provider connected yet — connect one first".to_owned(),
+        );
+
+        return Ok(redirect!(crate::http::handlers::settings::show));
+    };
+
+    match crate::services::llm::test_connection(&credentials).await {
+        Ok(()) => {
+            request.session()?.flash("llm_test_ok", true);
+            request.session()?.flash("llm_test_error", "".to_owned());
+        }
+        Err(error) => {
+            request.session()?.flash("llm_test_ok", false);
+            request.session()?.flash("llm_test_error", error.to_string());
+        }
+    }
+
+    Ok(redirect!(crate::http::handlers::settings::show))
+}
+
 #[laravel::input]
 #[validate(authenticated)]
 pub struct NewAgentConfig {
     tools: Option<Vec<String>>,
     mcp_servers: Option<String>,
+    mcp_auth: Option<String>,
 }
 
 /// Saves what agents dispatched by this user may do: the enabled internal
-/// tools and the external MCP servers they may call.
+/// tools, the external MCP servers they may call, and the per-server auth
+/// those calls send. Auth values are encrypted at rest and never shown again.
 pub async fn store_agents(user: Authenticated<User>, Valid(input): Valid<NewAgentConfig>) -> laravel::Result<Redirect> {
     let tools = input.tools.unwrap_or_default();
 
@@ -122,9 +160,21 @@ pub async fn store_agents(user: Authenticated<User>, Valid(input): Valid<NewAgen
         }
     }
 
-    let mcp_servers = AgentConfig::parse_mcp_servers(input.mcp_servers.as_deref().unwrap_or(""))?;
+    let mut mcp_servers = AgentConfig::parse_mcp_servers(input.mcp_servers.as_deref().unwrap_or(""))?;
 
     let mut config = AgentConfig::for_user(user.agent_config.as_ref());
+
+    // Servers that stay listed keep their stored auth unless an auth line
+    // replaces or clears it, so saving capabilities never drops auth silently.
+    for server in &mut mcp_servers {
+        if server.auth.is_none()
+            && let Some(previous) = config.mcp_servers.iter().find(|previous| previous.name == server.name)
+        {
+            server.auth = previous.auth.clone();
+        }
+    }
+
+    AgentConfig::parse_mcp_auth(input.mcp_auth.as_deref().unwrap_or(""), &mut mcp_servers)?;
 
     config.tools = tools;
     config.mcp_servers = mcp_servers;

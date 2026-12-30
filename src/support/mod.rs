@@ -7,7 +7,9 @@ mod refusal;
 mod shell;
 mod worktree;
 
-pub use agent_config::{AgentConfig, AgentPlugin, AgentSkill, INTERNAL_TOOLS, McpServer, PluginManifest};
+pub use agent_config::{
+    AgentConfig, AgentPlugin, AgentSkill, INTERNAL_TOOLS, McpAuth, McpHeader, McpServer, PluginManifest,
+};
 pub use artifacts as artifact_store;
 pub use refusal::{Refusal, refused};
 pub use shell::shell;

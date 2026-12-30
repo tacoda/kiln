@@ -205,12 +205,16 @@ pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewRepository>
     Ok(redirect!(crate::http::handlers::repositories::show, &repository))
 }
 
-pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel::Result<Page> {
+pub async fn show(user: Authenticated<User>, repository: Repository, request: Request) -> laravel::Result<Page> {
     user.authorize(RepositoryPolicy::view, &repository).await?;
 
     let can_write = user.can(RepositoryPolicy::write, &repository).await?;
 
     let can_admin = user.can(RepositoryPolicy::admin, &repository).await?;
+
+    // The repo provider test-connection result is flashed once, like the git token.
+    let llm_test_ok: Option<bool> = request.session()?.pull("llm_test_ok");
+    let llm_test_error: Option<String> = request.session()?.pull("llm_test_error");
 
     let owner = repository.user().first_or_fail().await?;
 
@@ -343,6 +347,12 @@ pub async fn show(user: Authenticated<User>, repository: Repository) -> laravel:
             owner,
             can_write,
             can_admin,
+            llm_provider => &repository.llm_provider,
+            llm_base_url => &repository.llm_base_url,
+            llm_model => &repository.llm_model,
+            llm_api_key_set => repository.llm_api_key.is_some(),
+            llm_test_ok,
+            llm_test_error,
             has_ci,
             clone_url,
             default_branch,

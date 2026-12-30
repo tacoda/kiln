@@ -1,4 +1,5 @@
 use laravel::auth::policy;
+use laravel::crypt::Encrypted;
 use laravel::db::Json;
 use laravel::model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
@@ -14,6 +15,15 @@ pub struct Repository {
     pub commands: Json<Vec<String>>,
     /// An archived repository is read-only: every write path refuses it.
     pub archived: bool,
+    /// The repository's own LLM provider, configured by an admin in repository
+    /// settings. Agent runs on the repository resolve this credential first,
+    /// before the dispatching user's. The key is stored encrypted and never
+    /// serialized to the browser.
+    pub llm_provider: Option<String>,
+    pub llm_base_url: Option<String>,
+    #[serde(skip)]
+    pub llm_api_key: Option<Encrypted<String>>,
+    pub llm_model: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 

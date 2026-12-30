@@ -80,6 +80,18 @@ pub fn routes(route: &mut Router) {
         route.post("/repositories/{repository}/members", members::store);
         route.post("/repositories/{repository}/members/delete", members::destroy);
         route.post("/repositories/{repository}/settings", repository_settings::update);
+        route.post(
+            "/repositories/{repository}/settings/llm",
+            repository_settings::store_llm,
+        );
+        route.post(
+            "/repositories/{repository}/settings/llm/clear",
+            repository_settings::clear_llm,
+        );
+        route.post(
+            "/repositories/{repository}/settings/llm/test",
+            repository_settings::test_llm,
+        );
         route.post("/repositories/{repository}/archive", repository_settings::archive);
         route.post("/repositories/{repository}/unarchive", repository_settings::unarchive);
         route.post("/repositories/{repository}/transfer", repository_settings::transfer);
@@ -158,6 +170,7 @@ pub fn routes(route: &mut Router) {
         route.post("/settings/password", settings::update_password);
         route.post("/settings/tokens", settings::store);
         route.post("/settings/llm", settings::store_llm);
+        route.post("/settings/llm/test", settings::test_llm);
         route.post("/settings/agents", settings::store_agents);
         route.post("/settings/agent-skills", agent_skills::store);
         route.post("/settings/agent-skills/delete", agent_skills::destroy);

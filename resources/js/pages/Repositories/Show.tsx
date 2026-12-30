@@ -110,6 +110,12 @@ type Props = {
     branches: Branch[];
     mirror: Mirror | null;
     code: CodeTree;
+    llm_provider: string | null;
+    llm_base_url: string | null;
+    llm_model: string | null;
+    llm_api_key_set: boolean;
+    llm_test_ok: boolean | null;
+    llm_test_error: string | null;
 };
 
 // Repository tabs use the shared vocabulary and live in the URL as ?tab=code,
@@ -140,6 +146,12 @@ export default function Show({
     branches,
     mirror,
     code,
+    llm_provider,
+    llm_base_url,
+    llm_model,
+    llm_api_key_set,
+    llm_test_ok,
+    llm_test_error,
 }: Props) {
     // The tab lives in the URL, so it is linkable, deep links work, and
     // reload/back/forward preserve it. Read from the Inertia page URL so the
@@ -915,6 +927,111 @@ export default function Show({
                                 changing the default branch changes where change requests land and which branch mirrors
                                 sync by default. Direct pushes to the new default stay blocked.
                             </p>
+                        </section>
+
+                        <section className="mb-8">
+                            <h3 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">
+                                agent provider
+                            </h3>
+                            <p className="mt-2 text-xs text-kiln-dim">
+                                Workflow agent steps and dispatched agents on this repository use this provider first,
+                                falling back to each member's own credential. The key is stored encrypted and is never
+                                shown again.
+                            </p>
+                            <p className="mt-2 font-mono text-[10px] text-kiln-muted">
+                                Stored: provider {llm_provider ?? 'none'} · base URL {llm_base_url ?? 'default'} · model{' '}
+                                {llm_model ?? 'default'} · key {llm_api_key_set ? 'set' : 'not set'}
+                            </p>
+                            {llm_test_ok !== null && (
+                                <p
+                                    className={`mt-2 font-mono text-xs ${llm_test_ok ? 'text-kiln-success' : 'text-kiln-danger'}`}
+                                >
+                                    {llm_test_ok
+                                        ? 'Connection OK — the base URL, key and model answered.'
+                                        : `Connection failed: ${llm_test_error ?? 'unknown error'}`}
+                                </p>
+                            )}
+                            <Form
+                                action={`/repositories/${repository.id}/settings/llm/test`}
+                                method="post"
+                                className="mt-3"
+                            >
+                                {({ processing }) => (
+                                    <Button
+                                        type="submit"
+                                        processing={processing}
+                                        variant="ghost"
+                                        className="px-3 py-1.5 text-xs"
+                                    >
+                                        test connection
+                                    </Button>
+                                )}
+                            </Form>
+                            <Form
+                                action={`/repositories/${repository.id}/settings/llm`}
+                                method="post"
+                                className="mt-3 space-y-2"
+                            >
+                                {({ processing, errors }) => (
+                                    <>
+                                        <FormField
+                                            as="select"
+                                            name="provider"
+                                            label="Provider"
+                                            defaultValue="anthropic"
+                                        >
+                                            <option value="anthropic">Anthropic-compatible</option>
+                                        </FormField>
+                                        <FormField
+                                            name="base_url"
+                                            label="Base URL (optional)"
+                                            defaultValue={llm_base_url ?? ''}
+                                            placeholder="https://gateway.example"
+                                        />
+                                        <FormField
+                                            name="api_key"
+                                            type="password"
+                                            label="API key"
+                                            hint={llm_api_key_set ? 'Leave empty to keep the stored key' : undefined}
+                                            placeholder={llm_api_key_set ? 'API key (leave empty to keep)' : 'API key'}
+                                            error={errors.api_key}
+                                        />
+                                        <FormField
+                                            name="model"
+                                            label="Model (optional)"
+                                            defaultValue={llm_model ?? ''}
+                                            placeholder="claude-sonnet-4-5"
+                                        />
+                                        <div className="flex flex-wrap gap-2">
+                                            <Button
+                                                type="submit"
+                                                processing={processing}
+                                                className="px-3 py-1.5 text-xs"
+                                            >
+                                                connect provider
+                                            </Button>
+                                        </div>
+                                    </>
+                                )}
+                            </Form>
+                            {llm_api_key_set && (
+                                <Form
+                                    action={`/repositories/${repository.id}/settings/llm/clear`}
+                                    method="post"
+                                    className="mt-2"
+                                >
+                                    {({ processing }) => (
+                                        <Button
+                                            type="submit"
+                                            processing={processing}
+                                            variant="ghost"
+                                            className="px-3 py-1.5 text-xs text-kiln-muted hover:text-kiln-danger"
+                                        >
+                                            clear stored key
+                                        </Button>
+                                    )}
+                                </Form>
+                            )}
                         </section>
 
                         <section className="mb-8">

@@ -34,7 +34,9 @@ pub struct User {
     pub llm_api_key: Option<Encrypted<String>>,
     pub llm_model: Option<String>,
     /// What agents dispatched by this user may do: enabled tools and external
-    /// MCP servers. Absent means the defaults.
+    /// MCP servers. Absent means the defaults. Never serialized to the
+    /// browser: it can hold encrypted MCP auth, which stays on the server.
+    #[serde(skip)]
     pub agent_config: Option<Json<AgentConfig>>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,

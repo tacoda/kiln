@@ -610,7 +610,9 @@ impl BuildPipeline {
         let repository = build.repository().first_or_fail().await?;
         let owner = repository.user().first_or_fail().await?;
 
-        let Some(credentials) = services::llm::resolve(&owner, llm.clone()) else {
+        // A kiln/agent step resolves the repository's provider first, then
+        // the repository owner's credential.
+        let Some(credentials) = services::llm::resolve_for_repository(&repository, &owner, llm.clone()) else {
             if required {
                 return Err(laravel::Error::msg(format!(
                     "{name}: required agent step but no LLM provider is connected"
