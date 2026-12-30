@@ -26,12 +26,6 @@
     },
     "lanes": {
         "trunk": "main",
-        "disposable": [
-            "target",
-            "node_modules",
-            "public/build",
-            ".vite",
-            "bootstrap/ssr"
-        ]
+        "disposable": ["target", "node_modules", "public/build", ".vite", "bootstrap/ssr"]
     }
 }
