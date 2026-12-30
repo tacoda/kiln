@@ -372,6 +372,142 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A signed-in member of a repository that holds an open change request with a firing and an unread notification visits the home page
+</code></pre>
+
+<pre><code>The home page renders its sections in body order: open changes, then repositories, then unread notifications
+</code></pre>
+
+<pre><code>The returning user lands on a home whose open changes come first, then their repositories, then their unread notifications
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/dashboard.rs</p>
+
+<p>a_returning_user_sees_open_changes_then_repositories_then_unread_notifications_in_that_order</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A signed-in user who owns one repository and is a member of another visits the home page; both readable repositories hold open changes, one change has an older failed firing and a newer passing one, another change is already decided, and a repository the user cannot read holds a change of its own
+</code></pre>
+
+<pre><code>The home lists exactly the open changes of the readable repositories, each with title, repository, branch, state, a link to the change, and its newest check state; and each readable repository with name, description, open-change count, and a link; decided changes and unreadable repositories stay off
+</code></pre>
+
+<pre><code>The user sees every open change across their repositories with its latest check state and a link to it, and every repository with its open-change count
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/dashboard.rs</p>
+
+<p>the_home_lists_open_changes_with_their_latest_check_state_and_repositories_with_open_change_counts_for_an_owner_and_a_member</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A brand-new signed-in user with no repositories, no open changes, and no notifications visits the home page
+</code></pre>
+
+<pre><code>The home page renders with the open-changes, repositories, and unread-notifications sections present but empty, and with no journey feed in the page payload
+</code></pre>
+
+<pre><code>The new user gets the empty home that explains the three-step loop and offers a new repository, with no journey feed behind it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/dashboard.rs</p>
+
+<p>a_new_user_gets_the_home_with_empty_sections_and_no_journey_feed</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A signed-in user whose repository has a recorded journey event visits the home page
+</code></pre>
+
+<pre><code>The page payload carries no journey feed and none of its entries, while the journey event itself is still recorded
+</code></pre>
+
+<pre><code>The user no longer sees the cross-repository journey feed on the home, and the record behind it is kept
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/dashboard.rs</p>
+
+<p>the_home_carries_no_journey_feed_while_the_journey_record_itself_is_kept</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A signed-in member with three unread notifications — one about a change request, one about a build, one about nothing in particular — plus one already-read notification visits the home page
+</code></pre>
+
+<pre><code>The three unread notifications appear most recent first, each linked to its target when one exists — the change request or the build — and the already-read one stays off
+</code></pre>
+
+<pre><code>The user sees their most recent unread notifications, each leading to what it is about
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>tests/dashboard.rs</p>
+
+<p>unread_notifications_are_listed_most_recent_first_each_linked_to_its_target_when_one_exists</p>
+
+<pre><code>A notification without a target could serialize its link as an explicit null instead of omitting it
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

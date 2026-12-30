@@ -243,6 +243,158 @@ None.
 
 None.
 
+### S2
+
+##### Covers
+
+P2
+
+```text
+A signed-in member of a repository that holds an open change request with a firing and an unread notification visits the home page
+```
+
+```text
+The home page renders its sections in body order: open changes, then repositories, then unread notifications
+```
+
+```text
+The returning user lands on a home whose open changes come first, then their repositories, then their unread notifications
+```
+
+##### Disposition
+
+Tested
+
+tests\/dashboard\.rs
+
+a\_returning\_user\_sees\_open\_changes\_then\_repositories\_then\_unread\_notifications\_in\_that\_order
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A signed-in user who owns one repository and is a member of another visits the home page; both readable repositories hold open changes, one change has an older failed firing and a newer passing one, another change is already decided, and a repository the user cannot read holds a change of its own
+```
+
+```text
+The home lists exactly the open changes of the readable repositories, each with title, repository, branch, state, a link to the change, and its newest check state; and each readable repository with name, description, open-change count, and a link; decided changes and unreadable repositories stay off
+```
+
+```text
+The user sees every open change across their repositories with its latest check state and a link to it, and every repository with its open-change count
+```
+
+##### Disposition
+
+Tested
+
+tests\/dashboard\.rs
+
+the\_home\_lists\_open\_changes\_with\_their\_latest\_check\_state\_and\_repositories\_with\_open\_change\_counts\_for\_an\_owner\_and\_a\_member
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A brand-new signed-in user with no repositories, no open changes, and no notifications visits the home page
+```
+
+```text
+The home page renders with the open-changes, repositories, and unread-notifications sections present but empty, and with no journey feed in the page payload
+```
+
+```text
+The new user gets the empty home that explains the three-step loop and offers a new repository, with no journey feed behind it
+```
+
+##### Disposition
+
+Tested
+
+tests\/dashboard\.rs
+
+a\_new\_user\_gets\_the\_home\_with\_empty\_sections\_and\_no\_journey\_feed
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A signed-in user whose repository has a recorded journey event visits the home page
+```
+
+```text
+The page payload carries no journey feed and none of its entries, while the journey event itself is still recorded
+```
+
+```text
+The user no longer sees the cross-repository journey feed on the home, and the record behind it is kept
+```
+
+##### Disposition
+
+Tested
+
+tests\/dashboard\.rs
+
+the\_home\_carries\_no\_journey\_feed\_while\_the\_journey\_record\_itself\_is\_kept
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A signed-in member with three unread notifications — one about a change request, one about a build, one about nothing in particular — plus one already-read notification visits the home page
+```
+
+```text
+The three unread notifications appear most recent first, each linked to its target when one exists — the change request or the build — and the already-read one stays off
+```
+
+```text
+The user sees their most recent unread notifications, each leading to what it is about
+```
+
+##### Disposition
+
+Tested
+
+tests\/dashboard\.rs
+
+unread\_notifications\_are\_listed\_most\_recent\_first\_each\_linked\_to\_its\_target\_when\_one\_exists
+
+```text
+A notification without a target could serialize its link as an explicit null instead of omitting it
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

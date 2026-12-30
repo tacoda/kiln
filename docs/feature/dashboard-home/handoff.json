@@ -115,13 +115,87 @@
 "stimulus": "F131",
 "user_result": "F133"
 }
+],
+"S2": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "a_returning_user_sees_open_changes_then_repositories_then_unread_notifications_in_that_order",
+"test_path": "tests/dashboard.rs"
+},
+"expected": "F135",
+"stimulus": "F134",
+"user_result": "F136"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F59"
+],
+"test": "the_home_lists_open_changes_with_their_latest_check_state_and_repositories_with_open_change_counts_for_an_owner_and_a_member",
+"test_path": "tests/dashboard.rs"
+},
+"expected": "F138",
+"stimulus": "F137",
+"user_result": "F139"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "a_new_user_gets_the_home_with_empty_sections_and_no_journey_feed",
+"test_path": "tests/dashboard.rs"
+},
+"expected": "F141",
+"stimulus": "F140",
+"user_result": "F142"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F60"
+],
+"test": "the_home_carries_no_journey_feed_while_the_journey_record_itself_is_kept",
+"test_path": "tests/dashboard.rs"
+},
+"expected": "F144",
+"stimulus": "F143",
+"user_result": "F145"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F149",
+"test": "unread_notifications_are_listed_most_recent_first_each_linked_to_its_target_when_one_exists",
+"test_path": "tests/dashboard.rs"
+},
+"expected": "F147",
+"stimulus": "F146",
+"user_result": "F148"
+}
 ]
 },
 "counters": {
 "C": 1,
 "D": 10,
 "E": 8,
-"F": 133,
+"F": 149,
 "K": 6,
 "L": 2,
 "P": 2,
@@ -681,7 +755,23 @@
 "F131": "In a browser, a signed-in user opens the command palette, chooses the create-a-repository entry, and submits the create form on the page it leads to",
 "F132": "The palette entry leads to the new repository page, which shows the create form with the starter-workflow box checked by default and an import field, and no commands field; submitting creates the repository",
 "F133": "The user creates a repository from the focused page reached through the palette, with no legacy commands field anywhere",
+"F134": "A signed-in member of a repository that holds an open change request with a firing and an unread notification visits the home page",
+"F135": "The home page renders its sections in body order: open changes, then repositories, then unread notifications",
+"F136": "The returning user lands on a home whose open changes come first, then their repositories, then their unread notifications",
+"F137": "A signed-in user who owns one repository and is a member of another visits the home page; both readable repositories hold open changes, one change has an older failed firing and a newer passing one, another change is already decided, and a repository the user cannot read holds a change of its own",
+"F138": "The home lists exactly the open changes of the readable repositories, each with title, repository, branch, state, a link to the change, and its newest check state; and each readable repository with name, description, open-change count, and a link; decided changes and unreadable repositories stay off",
+"F139": "The user sees every open change across their repositories with its latest check state and a link to it, and every repository with its open-change count",
 "F14": "Each open change request on the dashboard carries title, repository, branch, state, a link, and its latest check state (newest Build on its head_branch, same query shape as branches::summaries); each repository carries name, description, link, and an open-change count",
+"F140": "A brand-new signed-in user with no repositories, no open changes, and no notifications visits the home page",
+"F141": "The home page renders with the open-changes, repositories, and unread-notifications sections present but empty, and with no journey feed in the page payload",
+"F142": "The new user gets the empty home that explains the three-step loop and offers a new repository, with no journey feed behind it",
+"F143": "A signed-in user whose repository has a recorded journey event visits the home page",
+"F144": "The page payload carries no journey feed and none of its entries, while the journey event itself is still recorded",
+"F145": "The user no longer sees the cross-repository journey feed on the home, and the record behind it is kept",
+"F146": "A signed-in member with three unread notifications — one about a change request, one about a build, one about nothing in particular — plus one already-read notification visits the home page",
+"F147": "The three unread notifications appear most recent first, each linked to its target when one exists — the change request or the build — and the already-read one stays off",
+"F148": "The user sees their most recent unread notifications, each leading to what it is about",
+"F149": "A notification without a target could serialize its link as an explicit null instead of omitting it",
 "F15": "Unread notifications are the most recent few with a link to /notifications; each item links to its target when the underlying journey event carries change_request_id (/change-requests/{id}) or build_id (/builds/{id}), rendered only when present",
 "F16": "The journey event record itself is untouched: actions::record_journey keeps writing it and it moves to the repository History tab in a separate issue; only the dashboard feed and prop are removed",
 "F17": "Home (/) keeps the existing shell/layout; only the body is replaced; sections are capped (10 open change requests, 10 notifications) so the repository list sits above the fold on a normal desktop viewport",
