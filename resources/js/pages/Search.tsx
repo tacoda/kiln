@@ -18,13 +18,36 @@ type LogHit = {
     repository: string;
 };
 
+type ConsoleHit = {
+    console_run_id: number;
+    change_request_id: number;
+    command: string;
+    excerpt_before: string;
+    excerpt_match: string;
+    excerpt_after: string;
+    repository: string;
+};
+
 type Props = {
     q: string | null;
     session_hits: SessionHit[];
     log_hits: LogHit[];
+    console_hits: ConsoleHit[];
 };
 
-export default function Search({ q, session_hits, log_hits }: Props) {
+/// One excerpt around the first match: the match is its own text node so the
+/// page can highlight it with <mark> without ever injecting markup.
+function Excerpt({ before, match, after }: { before: string; match: string; after: string }) {
+    return (
+        <p className="mt-1 break-words font-mono text-xs text-kiln-muted">
+            {before}
+            <mark className="bg-ember/30 text-ember-bright">{match}</mark>
+            {after}
+        </p>
+    );
+}
+
+export default function Search({ q, session_hits, log_hits, console_hits }: Props) {
     const asked = (q ?? '').trim().length > 0;
 
     return (
@@ -47,7 +70,7 @@ export default function Search({ q, session_hits, log_hits }: Props) {
                 </Button>
             </form>
 
-            {asked && session_hits.length === 0 && log_hits.length === 0 && (
+            {asked && session_hits.length === 0 && log_hits.length === 0 && console_hits.length === 0 && (
                 <p className="mt-8 font-mono text-xs text-kiln-muted">nothing in the logs matches.</p>
             )}
 
@@ -100,6 +123,38 @@ export default function Search({ q, session_hits, log_hits }: Props) {
                                     </span>
                                 </div>
                                 <p className="mt-1 break-words font-mono text-xs text-kiln-muted">{hit.excerpt}</p>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
+
+            {console_hits.length > 0 && (
+                <section className="mt-6">
+                    <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">console</h2>
+                    <ul className="mt-2 space-y-2">
+                        {console_hits.map((hit, index) => (
+                            <li
+                                key={`${hit.console_run_id}-${index}`}
+                                className="rounded-lg border border-kiln-border bg-kiln-surface p-3"
+                            >
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <Link
+                                        href={`/change-requests/${hit.change_request_id}`}
+                                        className="min-w-0 break-words font-mono text-xs text-ember-bright hover:underline"
+                                    >
+                                        change request #{hit.change_request_id}
+                                    </Link>
+                                    <span className="break-all font-mono text-xs text-kiln-muted">
+                                        {hit.repository}
+                                    </span>
+                                </div>
+                                <p className="mt-1 truncate font-mono text-xs text-kiln-dim">{hit.command}</p>
+                                <Excerpt
+                                    before={hit.excerpt_before}
+                                    match={hit.excerpt_match}
+                                    after={hit.excerpt_after}
+                                />
                             </li>
                         ))}
                     </ul>
