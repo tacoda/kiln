@@ -1,0 +1,17 @@
+{
+    "files": [
+        { "path": "tests/worktree_presence.rs", "change": "Created" },
+        { "path": "database/migrations/2026_12_30_000001_create_worktree_presences_table.rs", "change": "Created" },
+        { "path": "src/models/worktree_presence.rs", "change": "Created" },
+        { "path": "src/http/handlers/change_request_presence.rs", "change": "Created" },
+        { "path": "src/routes/web.rs", "change": "Modified" },
+        { "path": "src/http/handlers/mod.rs", "change": "Modified" },
+        { "path": "src/http/handlers/change_request_files.rs", "change": "Modified" },
+        { "path": "src/models/mod.rs", "change": "Modified" }
+    ],
+    "commands": [{ "command": "cargo test --test worktree_presence -- --test-threads=1", "exit": 0 }],
+    "outcome": "accepted",
+    "diagnostic": "Presence heartbeat/list endpoints with a 30s TTL (explicit clock in tests, expired rows purged, no ghosts) and last-writer + presence props on the Files page; oracle tests/worktree_presence.rs 4/4 pass. typesafe: no open choice",
+    "blocked_by": null,
+    "slice": "S5"
+}

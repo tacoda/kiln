@@ -1,10 +1,30 @@
 use laravel::process::Process;
 use serde::Serialize;
+use sha2::Digest;
+use std::collections::HashMap;
+use std::sync::{Arc, LazyLock};
 
 use super::refused;
 
 use crate::models::ChangeRequest;
 use crate::support::{head_sha, repository_dir, worktree_dir};
+
+/// One write lock per change request's worktree, so a version check and
+/// the write it guards cannot interleave with another writer's.
+static WORKTREE_WRITE_LOCKS: LazyLock<tokio::sync::Mutex<HashMap<u64, Arc<tokio::sync::Mutex<()>>>>> =
+    LazyLock::new(|| tokio::sync::Mutex::new(HashMap::new()));
+
+/// The write lock for one change request's worktree. Hold it across a
+/// version check and the write that follows, so a concurrent writer cannot
+/// slip between them.
+pub async fn worktree_write_lock(change_request_id: u64) -> Arc<tokio::sync::Mutex<()>> {
+    WORKTREE_WRITE_LOCKS
+        .lock()
+        .await
+        .entry(change_request_id)
+        .or_default()
+        .clone()
+}
 
 /// Everything the browser editor needs, jailed to a change request's
 /// worktree: paths never escape it, and writes stay inside it.
@@ -540,6 +560,90 @@ pub async fn write(change_request: &ChangeRequest, path: &str, content: &str) ->
     Ok(())
 }
 
+/// The content version of one worktree file: a hash of its current bytes.
+/// `None` when the file is absent, so a file that vanished outside the editor
+/// is a conflict too.
+pub async fn version_of(change_request: &ChangeRequest, path: &str) -> laravel::Result<Option<String>> {
+    let full = jail(&worktree_dir(change_request.id), path)?;
+
+    match tokio::fs::read(&full).await {
+        Ok(bytes) => Ok(Some(hex::encode(sha2::Sha256::digest(&bytes)))),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(laravel::Error::msg(format!("couldn't read {path}: {error}"))),
+    }
+}
+
+/// Records who last wrote a worktree file and at which content version.
+/// Saves, renames, deletes, and commits all land here; the row is keyed by
+/// (change request, path), so the latest writer replaces the earlier one.
+pub async fn record_file_writer(
+    change_request: &ChangeRequest,
+    path: &str,
+    writer_name: &str,
+    user_id: Option<u64>,
+    version: Option<String>,
+) -> laravel::Result<()> {
+    use crate::models::WorktreeFileEdit;
+
+    let existing = WorktreeFileEdit::query()
+        .filter(WorktreeFileEdit::change_request_id.eq(change_request.id))
+        .filter(WorktreeFileEdit::path.eq(path))
+        .first()
+        .await?;
+
+    match existing {
+        Some(mut row) => {
+            laravel::model::update!(row {
+                writer_name: writer_name.to_owned(),
+                user_id,
+                version,
+            })
+            .await?;
+        }
+        None => {
+            laravel::model::create!(WorktreeFileEdit {
+                change_request_id: change_request.id,
+                path: path.to_owned(),
+                writer_name: writer_name.to_owned(),
+                user_id,
+                version,
+            })
+            .await?;
+        }
+    }
+
+    Ok(())
+}
+
+/// Drops the last-writer row of a path, for renames and deletes.
+pub async fn forget_file_writer(change_request: &ChangeRequest, path: &str) -> laravel::Result<()> {
+    use crate::models::WorktreeFileEdit;
+
+    WorktreeFileEdit::query()
+        .filter(WorktreeFileEdit::change_request_id.eq(change_request.id))
+        .filter(WorktreeFileEdit::path.eq(path))
+        .delete()
+        .await?;
+
+    Ok(())
+}
+
+/// The path a `git status --porcelain` line names, following a rename to its
+/// new path and stripping git's quoting. The line may already be trimmed, so
+/// the two status columns are dropped, not a fixed width.
+fn status_path(line: &str) -> &str {
+    let rest = line.get(2..).unwrap_or(line).trim_start();
+
+    let path = match rest.split_once(" -> ") {
+        Some((_, new)) => new,
+        None => rest,
+    };
+
+    path.strip_prefix('"')
+        .and_then(|stripped| stripped.strip_suffix('"'))
+        .unwrap_or(path)
+}
+
 /// Deletes one file from the worktree. Directories are refused: the browser
 /// tree lists files, and a recursive delete is too easy to misdirect.
 pub async fn delete(change_request: &ChangeRequest, path: &str) -> laravel::Result<()> {
@@ -624,8 +728,9 @@ fn sanitize_identity(value: &str, fallback: &str) -> String {
 
 /// Commits everything in the worktree as `name <email>` and returns the new
 /// tip. The caller fires checks on it. Browser commits pass the signed-in
-/// user; agent-filed work passes the agent identity. Refused while a rebase is
-/// mid-flight: the commit would trample the rebase's state.
+/// user; agent-filed work passes the agent identity. Each committed file's
+/// last-writer row is recorded with the committer's name. Refused while a
+/// rebase is mid-flight: the commit would trample the rebase's state.
 pub async fn commit_as(
     change_request: &ChangeRequest,
     message: &str,
@@ -674,7 +779,26 @@ pub async fn commit_as(
         .trim()
         .to_owned();
 
+    // The commit is the last writer of every file it touched; agent commits
+    // carry the agent identity in the name alone.
+    for line in &changed {
+        let path = status_path(line);
+
+        let version = version_of(change_request, path).await?;
+
+        record_file_writer(change_request, path, name, None, version).await?;
+    }
+
     Ok(tip)
+}
+
+/// The paths a worktree's git status currently reports as changed.
+pub async fn changed_paths(change_request: &ChangeRequest) -> laravel::Result<Vec<String>> {
+    Ok(status(change_request)
+        .await?
+        .iter()
+        .map(|line| status_path(line).to_owned())
+        .collect())
 }
 
 /// Records a configuration change's check: the workflow file parses. This is
