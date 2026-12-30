@@ -21,7 +21,11 @@
         },
         {
             "name": "checks",
-            "argv": ["bash", "-c", "cargo fmt --check && cargo clippy --all-targets -- -D warnings && npm run types:check && npm run check && npm run build"],
+            "argv": [
+                "bash",
+                "-c",
+                "cargo fmt --check && cargo clippy --all-targets -- -D warnings && npm run types:check && npm run check && npm run build"
+            ],
             "forward": [],
             "timeout": 1800
         }
