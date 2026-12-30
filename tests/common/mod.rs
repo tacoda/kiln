@@ -16,6 +16,7 @@ pub async fn seed_repository(user_name: &str, name: &str) -> laravel::Result<(Re
     .await?;
 
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name,
         commands: (laravel::db::Json(vec!["echo building".to_owned(), "echo testing".to_owned()])),

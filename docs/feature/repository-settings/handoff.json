@@ -1,0 +1,20 @@
+{
+    "counters": {
+        "F": 2
+    },
+    "facts": {
+        "F1": "GitHub issue tacoda/kiln#10: repository settings (rename/description/default branch), lifecycle (archive/unarchive, transfer, leave, delete with confirmation), and mirror management (create/edit/disable/enable, status, sync, token security) with admin enforcement, archived read-only blocking, and default-branch push protection verified after a default-branch change.",
+        "F2": "Repository admins can edit settings, manage mirrors with live status, and archive/transfer/delete a repository safely — with no terminal and no dead ends."
+    },
+    "request": "F1",
+    "schema": "nwdes.handoff",
+    "scope": {
+        "id": "repository-settings",
+        "kind": "Feature"
+    },
+    "version": 4,
+    "work": {
+        "size": "L",
+        "value": "F2"
+    }
+}

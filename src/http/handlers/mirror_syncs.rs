@@ -8,6 +8,8 @@ use crate::workflows::SyncMirror;
 pub async fn store(user: Authenticated<crate::models::User>, repository: Repository) -> laravel::Result<Redirect> {
     user.authorize(RepositoryPolicy::admin, &repository).await?;
 
+    repository.ensure_writable()?;
+
     if let Some(mirror) = Mirror::query()
         .filter(Mirror::repository_id.eq(repository.id) & Mirror::enabled.eq(true))
         .first()

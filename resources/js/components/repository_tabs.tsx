@@ -19,15 +19,17 @@ export function RepositoryTabs({
     repositoryId,
     active,
     className = '',
+    tabs = REPOSITORY_TABS,
 }: {
     repositoryId: number;
     active: string;
     className?: string;
+    tabs?: { key: string; label: string }[];
 }) {
     return (
         <Tabs
             className={className}
-            tabs={REPOSITORY_TABS.map((tab) => ({
+            tabs={tabs.map((tab) => ({
                 label: tab.label,
                 href:
                     tab.key === 'history'

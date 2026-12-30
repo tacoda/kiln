@@ -16,6 +16,7 @@ async fn syncing_pushes_without_the_token_on_the_command_line(app: Application) 
     .await?;
 
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),
@@ -23,6 +24,7 @@ async fn syncing_pushes_without_the_token_on_the_command_line(app: Application) 
     .await?;
 
     let mirror = create!(Mirror {
+        last_error: None,
         repository: &repository,
         forge: Forge::Github,
         remote: "github.com/tacoda/kiln-demo".to_owned(),
@@ -70,7 +72,7 @@ async fn creating_a_repository_creates_its_mirror(app: Application) -> laravel::
             ("name", "kiln-demo"),
             ("commands", "echo hi"),
             ("mirror_forge", "github"),
-            ("mirror_remote", "tacoda/kiln-demo"),
+            ("mirror_remote", "github.com/tacoda/kiln-demo"),
             ("mirror_token", "secret-token"),
         ])
         .await
@@ -85,7 +87,7 @@ async fn creating_a_repository_creates_its_mirror(app: Application) -> laravel::
         .unwrap();
 
     assert_eq!(mirror.forge, Forge::Github);
-    assert_eq!(mirror.remote, "tacoda/kiln-demo");
+    assert_eq!(mirror.remote, "github.com/tacoda/kiln-demo");
     assert_eq!(&*mirror.token, "secret-token");
 
     // A repo created without mirror settings stays local.
@@ -120,6 +122,7 @@ async fn pushes_start_mirror_syncs(app: Application) -> laravel::Result<()> {
     .await?;
 
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),
@@ -129,6 +132,7 @@ async fn pushes_start_mirror_syncs(app: Application) -> laravel::Result<()> {
     app::support::create_repository(repository.id).await?;
 
     create!(Mirror {
+        last_error: None,
         repository: &repository,
         forge: Forge::Github,
         remote: "github.com/tacoda/kiln-demo".to_owned(),
@@ -190,6 +194,7 @@ async fn push_urls_follow_the_forge_conventions(_app: Application) -> laravel::R
         ),
     ] {
         let repository = create!(Repository {
+            archived: false,
             user: &user,
             name: format!("kiln-{:?}-demo", forge).replace('_', "-"),
             commands: (laravel::db::Json(Vec::new())),
@@ -197,6 +202,7 @@ async fn push_urls_follow_the_forge_conventions(_app: Application) -> laravel::R
         .await?;
 
         let mirror = create!(Mirror {
+            last_error: None,
             repository: &repository,
             forge,
             remote: remote.to_owned(),
@@ -223,6 +229,7 @@ async fn build_statuses_reach_each_forges_api(_app: Application) -> laravel::Res
     .await?;
 
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),
@@ -268,6 +275,7 @@ async fn build_statuses_reach_each_forges_api(_app: Application) -> laravel::Res
             .await?;
 
         create!(Mirror {
+            last_error: None,
             repository: &repository,
             forge,
             remote: remote.to_owned(),

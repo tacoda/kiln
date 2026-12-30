@@ -37,6 +37,7 @@ async fn the_api_lists_the_token_holders_repositories(app: Application) -> larav
     let user = user_with_token("Taylor", "taylor@example.com").await?;
 
     let repository = create!(app::models::Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),
@@ -76,6 +77,7 @@ async fn the_api_shows_a_firing_and_its_steps(app: Application) -> laravel::Resu
     let user = user_with_token("Taylor", "taylor@example.com").await?;
 
     let repository = create!(app::models::Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),

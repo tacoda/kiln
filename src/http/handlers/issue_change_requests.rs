@@ -10,6 +10,7 @@ pub async fn store(user: Authenticated<User>, issue: Issue) -> laravel::Result<R
     let repository = issue.repository().first_or_fail().await?;
 
     user.authorize(RepositoryPolicy::write, &repository).await?;
+    repository.ensure_writable()?;
 
     let change_request =
         actions::open_change_request(&repository, &user, &issue.title, &issue.body, Some(&issue)).await?;

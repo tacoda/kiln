@@ -18,7 +18,7 @@ pub use git::{
     build_dir, configure_repository, create_branch, create_change_branch, create_repository, default_branch,
     delete_branch, delete_branch_lease, ensure_repository_dir, files_at_ref, head_commit, head_sha,
     install_default_branch_hook, is_ancestor, list_branches, merge_base, merge_dir, remove_worktree, repository_dir,
-    seed_repository, update_branch_ref, validate_branch_name, workflow_files, worktree_dir,
+    seed_repository, set_default_branch, update_branch_ref, validate_branch_name, workflow_files, worktree_dir,
 };
 pub use git_token::{
     authenticate as authenticate_git_token, authenticate_bearer as authenticate_api_token, hash as git_token_hash,

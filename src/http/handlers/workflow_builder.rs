@@ -31,6 +31,8 @@ pub async fn store(
 ) -> laravel::Result<Redirect> {
     user.authorize(RepositoryPolicy::write, &repository).await?;
 
+    repository.ensure_writable()?;
+
     let path = format!(".kiln/workflows/{}.toml", input.name);
 
     definition::parse(&path, &input.toml).map_err(|error| support::refused(error.to_string()))?;

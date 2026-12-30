@@ -4,11 +4,13 @@ use laravel::queue::Queueable;
 use laravel::time::ToSpan;
 use laravel::workflow::{Run, workflow};
 
+use crate::actions;
 use crate::models::Mirror;
 
 /// Pushes a repository to its second forge (GitHub or GitLab). The step
 /// retries with growing backoff, so an outage on the other forge is caught up
-/// automatically once it ends.
+/// automatically once it ends. The outcome lands on the mirror row — last
+/// sync time on success, the error on failure — so the UI can show it inline.
 #[derive(Queueable)]
 pub struct SyncMirror {
     pub mirror_id: u64,
@@ -25,6 +27,13 @@ impl SyncMirror {
         run.step("record sync", self.record()).await?;
 
         Ok(())
+    }
+
+    /// The push step exhausted its retries: the error lands on the mirror
+    /// row so the UI shows the failure inline, and the next sync (on the next
+    /// push, or "Sync now") tries again.
+    async fn failed(self, error: &laravel::Error) -> laravel::Result<()> {
+        self.record_failure(error).await
     }
 }
 
@@ -79,15 +88,40 @@ impl SyncMirror {
         let mut mirror = Mirror::find_or_fail(self.mirror_id).await?;
 
         update!(mirror {
-            last_synced_at: laravel::now()
+            last_synced_at: laravel::now(),
+            last_error: None,
         })
         .await?;
 
         if let Some(repository) = mirror.repository().first().await? {
-            crate::actions::record_journey(
+            actions::record_journey(
                 &repository,
                 "mirror.synced",
                 &format!("mirror synced to {}", mirror.clean_url()),
+                None,
+                None,
+                None,
+                None,
+            )
+            .await?;
+        }
+
+        Ok(())
+    }
+
+    async fn record_failure(&self, error: &laravel::Error) -> laravel::Result<()> {
+        let mut mirror = Mirror::find_or_fail(self.mirror_id).await?;
+
+        update!(mirror {
+            last_error: Some(error.to_string()),
+        })
+        .await?;
+
+        if let Some(repository) = mirror.repository().first().await? {
+            actions::record_journey(
+                &repository,
+                "mirror.sync_failed",
+                &format!("mirror sync to {} failed: {error}", mirror.clean_url()),
                 None,
                 None,
                 None,

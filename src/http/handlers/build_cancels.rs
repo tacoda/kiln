@@ -11,6 +11,7 @@ pub async fn store(user: Authenticated<User>, build: Build) -> laravel::Result<R
     let repository = build.repository().first_or_fail().await?;
 
     user.authorize(RepositoryPolicy::write, &repository).await?;
+    repository.ensure_writable()?;
 
     if !matches!(build.status, BuildStatus::Queued | BuildStatus::Running) {
         return Err(support::refused("this firing is already finished").into());

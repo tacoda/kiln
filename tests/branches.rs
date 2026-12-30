@@ -487,6 +487,7 @@ async fn an_empty_repository_shows_an_honest_empty_branch_list(app: Application)
     .await?;
 
     let repository = create!(app::models::Repository {
+        archived: false,
         user: &owner,
         name: "empty".to_owned(),
         commands: (laravel::db::Json(vec!["echo hi".to_owned()])),

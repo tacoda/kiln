@@ -42,6 +42,7 @@ async fn the_git_bridge_challenges_an_unauthenticated_read(app: Application) -> 
     let user = user_with_token("Taylor", "taylor@example.com").await?;
 
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),
@@ -68,6 +69,7 @@ async fn the_git_bridge_advertises_upload_pack_to_a_token_holder(app: Applicatio
     let user = user_with_token("Taylor", "taylor@example.com").await?;
 
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),
@@ -90,6 +92,7 @@ async fn the_git_bridge_refuses_a_stranger_without_membership(app: Application) 
     let user = user_with_token("Taylor", "taylor@example.com").await?;
 
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),
@@ -139,6 +142,7 @@ async fn a_direct_push_to_the_default_branch_is_refused_and_other_branches_accep
     let user = user_with_token("Taylor", "taylor@example.com").await?;
 
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),

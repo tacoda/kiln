@@ -20,6 +20,7 @@ pub async fn store(
     let repository = issue.repository().first_or_fail().await?;
 
     user.authorize(RepositoryPolicy::write, &repository).await?;
+    repository.ensure_writable()?;
 
     let comment = create!(IssueComment {
         issue: &issue,
@@ -55,6 +56,7 @@ pub async fn store_on_change_request(
     let repository = change_request.repository().first_or_fail().await?;
 
     user.authorize(RepositoryPolicy::write, &repository).await?;
+    repository.ensure_writable()?;
 
     create!(IssueComment {
         change_request_id: Some(change_request.id),

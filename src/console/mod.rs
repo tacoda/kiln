@@ -34,6 +34,13 @@ pub async fn sync_due_mirrors() -> laravel::Result<()> {
     let mirrors = Mirror::query().filter(Mirror::enabled.eq(true)).get().await?;
 
     for mirror in mirrors {
+        // An archived repository is read-only; its mirror stays put too.
+        if let Some(repository) = mirror.repository().first().await?
+            && repository.archived
+        {
+            continue;
+        }
+
         let due = mirror
             .last_synced_at
             .is_none_or(|last_synced_at| last_synced_at < cutoff.timestamp());

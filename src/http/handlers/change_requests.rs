@@ -180,6 +180,7 @@ pub async fn store(
     Valid(input): Valid<NewChangeRequest>,
 ) -> laravel::Result<Redirect> {
     user.authorize(RepositoryPolicy::write, &repository).await?;
+    repository.ensure_writable()?;
 
     let base_branch = input.base_branch.as_deref().map(str::trim).filter(|b| !b.is_empty());
     let head_branch = input.head_branch.as_deref().map(str::trim).filter(|b| !b.is_empty());

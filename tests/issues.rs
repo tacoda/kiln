@@ -13,6 +13,7 @@ async fn members_file_and_comment_on_issues(app: Application) -> laravel::Result
     .await?;
 
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),
@@ -68,6 +69,7 @@ async fn numbers_count_up_per_repository(app: Application) -> laravel::Result<()
     .await?;
 
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),
@@ -105,6 +107,7 @@ async fn a_read_member_cannot_change_issue_state(app: Application) -> laravel::R
     .await?;
 
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),

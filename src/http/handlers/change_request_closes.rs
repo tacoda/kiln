@@ -11,6 +11,7 @@ pub async fn store(user: Authenticated<User>, change_request: ChangeRequest) -> 
     let repository = change_request.repository().first_or_fail().await?;
 
     user.authorize(RepositoryPolicy::write, &repository).await?;
+    repository.ensure_writable()?;
 
     if change_request.state != ChangeRequestState::Open {
         return Err(support::refused("this change request has already been decided").into());

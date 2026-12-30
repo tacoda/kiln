@@ -12,6 +12,8 @@ pub struct Repository {
     pub name: String,
     pub description: Option<String>,
     pub commands: Json<Vec<String>>,
+    /// An archived repository is read-only: every write path refuses it.
+    pub archived: bool,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
@@ -25,6 +27,22 @@ pub struct Repository {
     pub change_requests: HasMany<ChangeRequest>,
     #[has_many]
     pub members: HasMany<Membership>,
+}
+
+impl Repository {
+    /// Archived repositories are read-only: change requests, runs, agent
+    /// dispatch, discussion, branch writes, and pushes all refuse them.
+    pub fn ensure_writable(&self) -> laravel::Result<()> {
+        if self.archived {
+            return Err(crate::support::refused(format!(
+                "'{}' is archived and read-only — unarchive it to make changes",
+                self.name
+            ))
+            .into());
+        }
+
+        Ok(())
+    }
 }
 
 pub struct RepositoryPolicy;
@@ -63,6 +81,7 @@ pub struct RepositoryFactory;
 impl RepositoryFactory {
     fn definition(fake: &mut Faker) -> impl IntoCreate<Repository> {
         create!(Repository {
+            archived: false,
             user_id: 1,
             name: fake.word(),
             description: Some(fake.sentence()),

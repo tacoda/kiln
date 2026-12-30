@@ -20,6 +20,7 @@ pub async fn store(
     let repository = change_request.repository().first_or_fail().await?;
 
     user.authorize(RepositoryPolicy::write, &repository).await?;
+    repository.ensure_writable()?;
 
     let agent_run =
         actions::dispatch_agent(&user, &repository, &input.prompt, None, Some(&change_request), llm).await?;

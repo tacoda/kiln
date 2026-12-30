@@ -51,6 +51,7 @@ pub async fn store(
     Valid(input): Valid<NewIssue>,
 ) -> laravel::Result<Redirect> {
     user.authorize(RepositoryPolicy::write, &repository).await?;
+    repository.ensure_writable()?;
 
     let issue = db::transaction(async |_| {
         let last = repository.issues().order_by(Issue::number.desc()).first().await?;
@@ -92,6 +93,7 @@ pub async fn update(
     let repository = issue.repository().first_or_fail().await?;
 
     user.authorize(RepositoryPolicy::write, &repository).await?;
+    repository.ensure_writable()?;
 
     let state = match input.state.as_str() {
         "closed" => IssueState::Closed,

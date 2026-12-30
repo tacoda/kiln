@@ -82,6 +82,8 @@ pub async fn recreate(user: Authenticated<User>, change_request: ChangeRequest) 
 
     user.authorize(RepositoryPolicy::write, &repository).await?;
 
+    repository.ensure_writable()?;
+
     if change_request.state != ChangeRequestState::Open {
         return Err(support::refused("this change request has already been decided").into());
     }
@@ -351,7 +353,11 @@ async fn ensure_worktree(change_request: &ChangeRequest) -> laravel::Result<()> 
 async fn authorize_write(user: &User, change_request: &ChangeRequest) -> laravel::Result<()> {
     let repository = change_request.repository().first_or_fail().await?;
 
-    user.authorize(RepositoryPolicy::write, &repository).await
+    user.authorize(RepositoryPolicy::write, &repository).await?;
+
+    repository.ensure_writable()?;
+
+    Ok(())
 }
 
 async fn authorize(user: &User, change_request: &ChangeRequest) -> laravel::Result<()> {

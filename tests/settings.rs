@@ -62,6 +62,7 @@ async fn pushes_without_a_token_get_challenged(app: Application) -> laravel::Res
     .await?;
 
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),
@@ -95,6 +96,7 @@ async fn pushes_with_a_valid_token_land(app: Application) -> laravel::Result<()>
     .await?;
 
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),
@@ -128,6 +130,7 @@ async fn pushes_with_a_read_only_token_get_rejected(app: Application) -> laravel
     .await?;
 
     let repository = create!(Repository {
+        archived: false,
         user: &user,
         name: "kiln-demo",
         commands: (laravel::db::Json(Vec::new())),

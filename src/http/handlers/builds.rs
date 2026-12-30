@@ -144,6 +144,8 @@ pub async fn re_run(user: Authenticated<User>, build: Build) -> laravel::Result<
 
     user.authorize(RepositoryPolicy::write, &repository).await?;
 
+    repository.ensure_writable()?;
+
     let inputs = build.inputs.clone().map(|laravel::db::Json(inputs)| inputs);
 
     if let Some(path) = &build.workflow_path {
