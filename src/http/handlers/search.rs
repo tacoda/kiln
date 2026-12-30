@@ -2,15 +2,21 @@ use laravel::db::FromRow;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use serde::Serialize;
+use serde_json::json;
 
 use crate::models::{Membership, Repository, User};
 
 /// Chars of context kept on each side of the match in an excerpt.
 const EXCERPT_SIDE: i32 = 80;
 
+/// Hits per type per page.
+const PER_PAGE: i64 = 20;
+
 #[laravel::query]
 pub struct SearchQuery {
     q: Option<String>,
+    repository: Option<String>,
+    r#type: Option<String>,
 }
 
 /// One hit in a session transcript: the session it belongs to and what it
@@ -52,6 +58,20 @@ pub struct ConsoleHit {
     pub repository: String,
 }
 
+/// One repository id row, for resolving the repository filter within the
+/// readable set.
+#[derive(FromRow)]
+struct IdRow {
+    id: u64,
+}
+
+/// One repository option for the filter dropdown.
+#[derive(Clone, Serialize, FromRow)]
+struct RepositoryOption {
+    id: u64,
+    name: String,
+}
+
 /// The repositories whose logs the viewer may search: owned plus
 /// memberships.
 async fn readable_repositories(user: &User) -> laravel::Result<Vec<u64>> {
@@ -89,25 +109,75 @@ fn escape_like_literal(value: &str) -> String {
     out
 }
 
-/// The log house's search: one box over agent transcripts and firing logs,
-/// reaching only the repositories the viewer can read.
+/// The log house's search: one box over agent transcripts, firing logs and
+/// console output, reaching only the repositories the viewer can read. The
+/// repository and type narrow the lists; every filter lives in the URL.
 pub async fn show(user: Authenticated<User>, query: Query<SearchQuery>) -> laravel::Result<Page> {
     let q = query.q.clone().unwrap_or_default();
 
-    let repository_ids = readable_repositories(&user).await?;
-
     // The trimmed query is the literal needle; the ILIKE pattern wraps it in
-    // wildcards (ILIKE's default escape character is the backslash, so the
-    // pattern's escapes are honored). The excerpt locates the needle itself.
+    // wildcards with every metacharacter escaped. The excerpt locates the
+    // needle itself.
     let needle = q.trim().to_owned();
     let pattern = format!("%{}%", escape_like_literal(&needle));
     let side = EXCERPT_SIDE;
+    let per_page = PER_PAGE;
 
-    if needle.is_empty() || repository_ids.is_empty() {
+    // The type filter is one of the declared values; anything else is refused
+    // at this driving port, before any hit query runs.
+    let r#type = match query.r#type.as_deref() {
+        None | Some("all") => "all".to_owned(),
+        Some(value @ ("sessions" | "logs" | "console")) => value.to_owned(),
+        Some(other) => laravel::abort!(422, "unknown search type {other:?}"),
+    };
+
+    let repository_ids = readable_repositories(&user).await?;
+
+    // The repository filter resolves only within the readable ids, so an
+    // unreadable or unknown name yields zero hits and leaks no existence.
+    let scope_ids: Vec<u64> = match &query.repository {
+        None => repository_ids.clone(),
+        Some(name) => laravel::db::query!(
+            r#"
+            SELECT id FROM repositories
+            WHERE name = {name} AND id IN ({...repository_ids})
+            "#,
+        )
+        .select_as::<IdRow>()
+        .await?
+        .into_iter()
+        .map(|row| row.id)
+        .collect(),
+    };
+
+    // The repository options for the filter dropdown: the readable ones.
+    let repositories: Vec<RepositoryOption> = if repository_ids.is_empty() {
+        Vec::new()
+    } else {
+        laravel::db::query!(
+            r#"
+            SELECT id, name FROM repositories
+            WHERE id IN ({...repository_ids})
+            ORDER BY name ASC
+            "#,
+        )
+        .select_as::<RepositoryOption>()
+        .await?
+    };
+
+    let echo_q = if needle.is_empty() { None } else { Some(needle.clone()) };
+
+    let filters = json!({ "repository": query.repository, "type": r#type });
+
+    // An empty-after-trim query runs no hit queries at all.
+    if needle.is_empty() || scope_ids.is_empty() {
         return Ok(inertia::render(
             "Search",
             props! {
-                q => query.q.clone(),
+                q => echo_q,
+                filters => filters,
+                counts => json!({ "sessions": 0, "logs": 0, "console": 0 }),
+                repositories => repositories,
                 session_hits => Vec::<SessionHit>::new(),
                 log_hits => Vec::<LogHit>::new(),
                 console_hits => Vec::<ConsoleHit>::new(),
@@ -115,79 +185,142 @@ pub async fn show(user: Authenticated<User>, query: Query<SearchQuery>) -> larav
         ));
     }
 
-    let session_hits: Vec<SessionHit> = laravel::db::query!(
+    // Per-type totals under the query and repository, so truncation is never
+    // silent; the type filter narrows the lists, not the counts.
+    let session_count: i64 = laravel::db::query!(
         r#"
-        SELECT l.agent_run_id, r.prompt, rep.name AS repository,
-               CASE WHEN p.pos - 1 > {side}
-                    THEN '…' || substring(l.content from p.pos - {side} for {side})
-                    ELSE substring(l.content from 1 for p.pos - 1) END AS excerpt_before,
-               substring(l.content from p.pos for length({needle})) AS excerpt_match,
-               CASE WHEN length(l.content) - p.pos + 1 - length({needle}) > {side}
-                    THEN substring(l.content from p.pos + length({needle}) for {side}) || '…'
-                    ELSE substring(l.content from p.pos + length({needle})) END AS excerpt_after
-        FROM agent_session_lines l
+        SELECT COUNT(*) FROM agent_session_lines l
         JOIN agent_runs r ON r.id = l.agent_run_id
-        JOIN repositories rep ON rep.id = r.repository_id
-        CROSS JOIN LATERAL (SELECT strpos(lower(l.content), lower({needle})) AS pos) p
-        WHERE r.repository_id IN ({...repository_ids})
+        WHERE r.repository_id IN ({...scope_ids})
           AND l.content ILIKE {pattern}
-        ORDER BY l.agent_run_id DESC, l.sequence ASC
-        LIMIT 20
         "#,
     )
-    .select_as::<SessionHit>()
-    .await?;
+    .scalar::<i64>()
+    .await?
+    .unwrap_or(0);
 
-    let log_hits: Vec<LogHit> = laravel::db::query!(
+    let log_count: i64 = laravel::db::query!(
         r#"
-        SELECT s.build_id, s.name, rep.name AS repository,
-               CASE WHEN p.pos - 1 > {side}
-                    THEN '…' || substring(s.output from p.pos - {side} for {side})
-                    ELSE substring(s.output from 1 for p.pos - 1) END AS excerpt_before,
-               substring(s.output from p.pos for length({needle})) AS excerpt_match,
-               CASE WHEN length(s.output) - p.pos + 1 - length({needle}) > {side}
-                    THEN substring(s.output from p.pos + length({needle}) for {side}) || '…'
-                    ELSE substring(s.output from p.pos + length({needle})) END AS excerpt_after
-        FROM build_steps s
+        SELECT COUNT(*) FROM build_steps s
         JOIN builds b ON b.id = s.build_id
-        JOIN repositories rep ON rep.id = b.repository_id
-        CROSS JOIN LATERAL (SELECT strpos(lower(s.output), lower({needle})) AS pos) p
-        WHERE b.repository_id IN ({...repository_ids})
+        WHERE b.repository_id IN ({...scope_ids})
           AND s.output ILIKE {pattern}
-        ORDER BY s.build_id DESC, s.id ASC
-        LIMIT 20
         "#,
     )
-    .select_as::<LogHit>()
-    .await?;
+    .scalar::<i64>()
+    .await?
+    .unwrap_or(0);
 
-    let console_hits: Vec<ConsoleHit> = laravel::db::query!(
+    let console_count: i64 = laravel::db::query!(
         r#"
-        SELECT c.id AS console_run_id, c.change_request_id, c.command, rep.name AS repository,
-               CASE WHEN p.pos - 1 > {side}
-                    THEN '…' || substring(c.output from p.pos - {side} for {side})
-                    ELSE substring(c.output from 1 for p.pos - 1) END AS excerpt_before,
-               substring(c.output from p.pos for length({needle})) AS excerpt_match,
-               CASE WHEN length(c.output) - p.pos + 1 - length({needle}) > {side}
-                    THEN substring(c.output from p.pos + length({needle}) for {side}) || '…'
-                    ELSE substring(c.output from p.pos + length({needle})) END AS excerpt_after
-        FROM console_runs c
+        SELECT COUNT(*) FROM console_runs c
         JOIN change_requests cr ON cr.id = c.change_request_id
-        JOIN repositories rep ON rep.id = cr.repository_id
-        CROSS JOIN LATERAL (SELECT strpos(lower(c.output), lower({needle})) AS pos) p
-        WHERE cr.repository_id IN ({...repository_ids})
+        WHERE cr.repository_id IN ({...scope_ids})
           AND c.output ILIKE {pattern}
-        ORDER BY c.id DESC
-        LIMIT 20
         "#,
     )
-    .select_as::<ConsoleHit>()
-    .await?;
+    .scalar::<i64>()
+    .await?
+    .unwrap_or(0);
+
+    let counts = json!({
+        "sessions": session_count,
+        "logs": log_count,
+        "console": console_count,
+    });
+
+    let want_sessions = r#type == "all" || r#type == "sessions";
+    let want_logs = r#type == "all" || r#type == "logs";
+    let want_console = r#type == "all" || r#type == "console";
+
+    let session_hits: Vec<SessionHit> = if want_sessions {
+        laravel::db::query!(
+            r#"
+            SELECT l.agent_run_id, r.prompt, rep.name AS repository,
+                   CASE WHEN p.pos - 1 > {side}
+                        THEN '…' || substring(l.content from p.pos - {side} for {side})
+                        ELSE substring(l.content from 1 for p.pos - 1) END AS excerpt_before,
+                   substring(l.content from p.pos for length({needle})) AS excerpt_match,
+                   CASE WHEN length(l.content) - p.pos + 1 - length({needle}) > {side}
+                        THEN substring(l.content from p.pos + length({needle}) for {side}) || '…'
+                        ELSE substring(l.content from p.pos + length({needle})) END AS excerpt_after
+            FROM agent_session_lines l
+            JOIN agent_runs r ON r.id = l.agent_run_id
+            JOIN repositories rep ON rep.id = r.repository_id
+            CROSS JOIN LATERAL (SELECT strpos(lower(l.content), lower({needle})) AS pos) p
+            WHERE r.repository_id IN ({...scope_ids})
+              AND l.content ILIKE {pattern}
+            ORDER BY l.agent_run_id DESC, l.sequence ASC
+            LIMIT {per_page}
+            "#,
+        )
+        .select_as::<SessionHit>()
+        .await?
+    } else {
+        Vec::new()
+    };
+
+    let log_hits: Vec<LogHit> = if want_logs {
+        laravel::db::query!(
+            r#"
+            SELECT s.build_id, s.name, rep.name AS repository,
+                   CASE WHEN p.pos - 1 > {side}
+                        THEN '…' || substring(s.output from p.pos - {side} for {side})
+                        ELSE substring(s.output from 1 for p.pos - 1) END AS excerpt_before,
+                   substring(s.output from p.pos for length({needle})) AS excerpt_match,
+                   CASE WHEN length(s.output) - p.pos + 1 - length({needle}) > {side}
+                        THEN substring(s.output from p.pos + length({needle}) for {side}) || '…'
+                        ELSE substring(s.output from p.pos + length({needle})) END AS excerpt_after
+            FROM build_steps s
+            JOIN builds b ON b.id = s.build_id
+            JOIN repositories rep ON rep.id = b.repository_id
+            CROSS JOIN LATERAL (SELECT strpos(lower(s.output), lower({needle})) AS pos) p
+            WHERE b.repository_id IN ({...scope_ids})
+              AND s.output ILIKE {pattern}
+            ORDER BY s.build_id DESC, s.id ASC
+            LIMIT {per_page}
+            "#,
+        )
+        .select_as::<LogHit>()
+        .await?
+    } else {
+        Vec::new()
+    };
+
+    let console_hits: Vec<ConsoleHit> = if want_console {
+        laravel::db::query!(
+            r#"
+            SELECT c.id AS console_run_id, c.change_request_id, c.command, rep.name AS repository,
+                   CASE WHEN p.pos - 1 > {side}
+                        THEN '…' || substring(c.output from p.pos - {side} for {side})
+                        ELSE substring(c.output from 1 for p.pos - 1) END AS excerpt_before,
+                   substring(c.output from p.pos for length({needle})) AS excerpt_match,
+                   CASE WHEN length(c.output) - p.pos + 1 - length({needle}) > {side}
+                        THEN substring(c.output from p.pos + length({needle}) for {side}) || '…'
+                        ELSE substring(c.output from p.pos + length({needle})) END AS excerpt_after
+            FROM console_runs c
+            JOIN change_requests cr ON cr.id = c.change_request_id
+            JOIN repositories rep ON rep.id = cr.repository_id
+            CROSS JOIN LATERAL (SELECT strpos(lower(c.output), lower({needle})) AS pos) p
+            WHERE cr.repository_id IN ({...scope_ids})
+              AND c.output ILIKE {pattern}
+            ORDER BY c.id DESC
+            LIMIT {per_page}
+            "#,
+        )
+        .select_as::<ConsoleHit>()
+        .await?
+    } else {
+        Vec::new()
+    };
 
     Ok(inertia::render(
         "Search",
         props! {
-            q => query.q.clone(),
+            q => echo_q,
+            filters => filters,
+            counts => counts,
+            repositories => repositories,
             session_hits,
             log_hits,
             console_hits,

@@ -31,10 +31,31 @@ type ConsoleHit = Excerpt & {
 
 type Props = {
     q: string | null;
+    filters: { repository: string | null; type: string };
+    counts: { sessions: number; logs: number; console: number };
+    repositories: { id: number; name: string }[];
     session_hits: SessionHit[];
     log_hits: LogHit[];
     console_hits: ConsoleHit[];
 };
+
+const TYPES = [
+    { key: 'all', label: 'all' },
+    { key: 'sessions', label: 'sessions' },
+    { key: 'logs', label: 'logs' },
+    { key: 'console', label: 'console' },
+];
+
+/// One URL for the search page with the given filters applied, so the filter
+/// controls and the result links all keep the same state.
+function searchUrl(q: string, repository: string | null, type: string) {
+    const params = new URLSearchParams();
+    if (q.trim().length > 0) params.set('q', q);
+    if (repository) params.set('repository', repository);
+    if (type !== 'all') params.set('type', type);
+    const query = params.toString();
+    return `/search${query ? `?${query}` : ''}`;
+}
 
 /// One excerpt around the first match: the match is its own text node so the
 /// page can highlight it with <mark> without ever injecting markup.
@@ -48,8 +69,10 @@ function Excerpt({ before, match, after }: { before: string; match: string; afte
     );
 }
 
-export default function Search({ q, session_hits, log_hits, console_hits }: Props) {
-    const asked = (q ?? '').trim().length > 0;
+export default function Search({ q, filters, counts, repositories, session_hits, log_hits, console_hits }: Props) {
+    const asked = q !== null && q.trim().length > 0;
+    const filtered = filters.repository !== null || filters.type !== 'all';
+    const noResults = asked && counts.sessions === 0 && counts.logs === 0 && counts.console === 0;
 
     return (
         <div className="mx-auto min-h-screen max-w-4xl bg-kiln-bg px-6 py-10 text-kiln-text">
@@ -66,18 +89,53 @@ export default function Search({ q, session_hits, log_hits, console_hits }: Prop
                     placeholder="which agent touched src/models?"
                     className="min-w-0 flex-1"
                 />
+                <FormField
+                    as="select"
+                    name="repository"
+                    label="repository"
+                    defaultValue={filters.repository ?? ''}
+                    className="min-w-0"
+                >
+                    <option value="">all repositories</option>
+                    {repositories.map((repository) => (
+                        <option key={repository.id} value={repository.name}>
+                            {repository.name}
+                        </option>
+                    ))}
+                </FormField>
+                <FormField as="select" name="type" label="type" defaultValue={filters.type} className="min-w-0">
+                    {TYPES.map((type) => (
+                        <option key={type.key} value={type.key}>
+                            {type.label}
+                        </option>
+                    ))}
+                </FormField>
                 <Button type="submit" className="px-4 py-2 text-xs">
                     Search
                 </Button>
+                {filtered && (
+                    <Link
+                        href={searchUrl(q ?? '', null, 'all')}
+                        className="rounded-md border border-kiln-border px-3 py-2 font-mono text-xs text-kiln-muted hover:text-kiln-text"
+                    >
+                        clear filters
+                    </Link>
+                )}
             </form>
 
-            {asked && session_hits.length === 0 && log_hits.length === 0 && console_hits.length === 0 && (
-                <p className="mt-8 font-mono text-xs text-kiln-muted">nothing in the logs matches.</p>
+            {!asked && (
+                <p className="mt-8 font-mono text-xs text-kiln-muted">
+                    type a query above to search agent transcripts, run logs and console output.
+                </p>
             )}
+
+            {noResults && <p className="mt-8 font-mono text-xs text-kiln-muted">nothing in the logs matches.</p>}
 
             {session_hits.length > 0 && (
                 <section className="mt-6">
-                    <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">sessions</h2>
+                    <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">
+                        sessions ({counts.sessions})
+                    </h2>
                     <ul className="mt-2 space-y-2">
                         {session_hits.map((hit, index) => (
                             <li
@@ -109,7 +167,9 @@ export default function Search({ q, session_hits, log_hits, console_hits }: Prop
 
             {log_hits.length > 0 && (
                 <section className="mt-6">
-                    <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">run logs</h2>
+                    <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">
+                        run logs ({counts.logs})
+                    </h2>
                     <ul className="mt-2 space-y-2">
                         {log_hits.map((hit, index) => (
                             <li
@@ -140,7 +200,9 @@ export default function Search({ q, session_hits, log_hits, console_hits }: Prop
 
             {console_hits.length > 0 && (
                 <section className="mt-6">
-                    <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">console</h2>
+                    <h2 className="font-mono text-xs uppercase tracking-wider text-kiln-muted">
+                        console ({counts.console})
+                    </h2>
                     <ul className="mt-2 space-y-2">
                         {console_hits.map((hit, index) => (
                             <li
