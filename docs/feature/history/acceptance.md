@@ -297,4 +297,56 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+O3: browser probe against the running lane build: repository tab bar reads Changes, Issues, Runs, Workflows, Deploys, Members, Branches, Mirror, History; deep link GET /repositories/10/history renders event row 'repository created' / 'HistProbe created the repository' / actor HistProbe / timestamp, plus filter chips all+Changes+Runs+Issues+Agents+Reviews+Deploys+Admin and an actor select with 'every actor', 'system', and the user. No page errors.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+O5: permissions observed live: a guest hitting /repositories/10/history is redirected to /login; a second registered account gets HTTP 403 with copy 'THIS ACTION IS UNAUTHORIZED. You are not allowed to do that in this repository.' plus a 'back to the dashboard' affordance.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+O4: URL state observed live: /repositories/10/history?kind=admin keeps the 'repository created' row; ?kind=runs removes it and renders the empty state 'Nothing matches this filter - clear it to see the whole history.' with a clear-filter control; the address bar carries the filter. ?kind=bogus is rejected by query validation (redirect); ?actor=bogus returns HTTP 400.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+O3: browser probe against the running lane build: repository tab bar reads Changes, Issues, Runs, Workflows, Deploys, Members, Branches, Mirror, History; deep link GET /repositories/10/history renders event row 'repository created' / 'HistProbe created the repository' / actor HistProbe / timestamp, plus filter chips all+Changes+Runs+Issues+Agents+Reviews+Deploys+Admin and an actor select with 'every actor', 'system', and the user. No page errors.
+```
+
+```text
+O6: public projection read (README.md, docs/feature/history/brief|acceptance|architecture.md): acceptance record lists every slice row (page render, pagination 50/page newest-first, kind/actor URL filters + empty result, guest/stranger/member/owner permissions, repository.created, member events, environment events without secret values, mirror events without token, issue events with links) with disposition Tested; architecture states the single label/group map on the model and RepositoryPolicy::view authorization.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+O4: URL state observed live: /repositories/10/history?kind=admin keeps the 'repository created' row; ?kind=runs removes it and renders the empty state 'Nothing matches this filter - clear it to see the whole history.' with a clear-filter control; the address bar carries the filter. ?kind=bogus is rejected by query validation (redirect); ?actor=bogus returns HTTP 400.
+```
